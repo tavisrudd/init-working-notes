@@ -1,0 +1,61 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{thm:main}
+
+Fit a mixture with infinitely many components to data from $r$ components. The posterior will usually contain some extra components. Which of them survive the data, and how many clusters do they add to the count?
+
+Two scales decide this. Let a superfluous component have weight $a$, and let there be $n$ observations.
+\begin{itemize}
+\item It is \emph{occupied}, and so counted as a cluster, when $a$ is of larger order than $n^{-1}$.
+\item It is \emph{detected}, and so excluded by the data, when $a$ is of larger order than some power $n^{-1/\beta}$.
+\end{itemize}
+Components with weights between the two scales are occupied and undetected. They are the surplus clusters. The exponent $\beta\in[1,2]$ depends on the component. The squared Hellinger distance between the true density $p$ and the contaminated density $(1-a)p+aq$ is of order $a^\beta$, up to factors $a^{o(1)}$. For two normal densities with the same covariance matrix $\beta=2$. A component $q$ that is much wider than $p$ puts points where $p$ has almost
+none, a few such points betray it, and $\beta$ is smaller.
+
+For a Dirichlet process with concentration of order $1/\log n$ the prior spreads the exponents $y=-\log a/\log n$ of the small weights evenly over $(0,\infty)$. The surplus clusters are those with $1/\beta<y<1$, so their expected number is proportional to $1-1/\beta$. For normal components this share has a simple form. If the superfluous component has variance $\rho$ times the true one, then $\beta<2$ exactly when $\rho>2$, and
+\[
+ 1-\frac1\beta=\frac1{\max(2,\rho)} .
+\]
+This holds in every dimension, with $\rho$ the largest eigenvalue of the covariance matrix relative to the true one.
+
+\begin{theorem}[Hidden clusters]\label{thm:main}
+Let $S_1,\dots,S_J$ be distinct known positive definite matrices and $\Theta\subset\R^d$ compact. The data $X=(X_1,\dots,X_n)$ are independent observations from $\sum_{l=1}^rw_lN(z_l,S_{j_l})$, with $w_l>0$, $\sum_lw_l=1$, distinct pairs $(z_l,j_l)$, and $z_l$ in the interior of $\Theta$. Fit a Dirichlet process mixture of the densities $N(\theta,S_j)$ with $\theta\in\Theta$ and $j\le J$ both unknown. Its base law chooses type $j$ with probability $\gamma_j$, and then $\theta$ with a bounded density
+$g_j$ on $\Theta$. For each true component $\gamma_{j_l}>0$, and $g_{j_l}$ is continuous and positive at $z_l$. Let $\rho_j$ be the relative width \eqref{eq:width-ratio} of type $j$. For $d=1$ it is $S_j$ divided by the largest true variance. Let $N_n$ be the number of clusters. All limits are in probability under the law of the data.
+\begin{enumerate}
+\item[(i)] Let the concentration $M_n$ satisfy $M_n\log n\to c\in[0,\infty)$, and $M_n\ge n^{-A}$ for some $A$ if $r\ge2$. Then the posterior law of $N_n-r$ converges to the Poisson law with mean
+\[
+ c\,\sum_{j=1}^J\frac{\gamma_j}{\max(2,\rho_j)} .
+\]
+\item[(ii)] Let the concentration $M>0$ be fixed. Then for every $\zeta>0$ the posterior probability that $N_n/\log n$ differs from $M\sum_j\gamma_j/\max(2,\rho_j)$ by more than $\zeta$ tends to $0$.
+\item[(iii)] Let the concentration have a prior density $\pi$ on a bounded interval $(0,\bar M]$ with $\pi(t)\le Ct^{h-1}$, and let $\pi(t)/t^{h-1}$ have a positive limit as $t\to0$, for some $h>0$. Then $\Pi(N_n=r\mid X)\to\bigl(1-\sum_j\gamma_j/\max(2,\rho_j)\bigr)^{h+r-1}$.
+\end{enumerate}
+\end{theorem}\uses{sec:types,sec:window,eq:width-ratio}
+
+\begin{proof}
+These are Theorem~\ref{thm:types-window}(i), Theorem~\ref{thm:fixed-types} with $x=0$, and Theorem~\ref{thm:coin} with $x=0$.
+\end{proof}\uses{thm:types-window,thm:fixed-types,thm:coin}
+
+For comparison, under the prior the number of clusters beyond the first has the Poisson law with mean $c$ as its limit in case (i), and $N_n/\log n$ tends to $M$ in case (ii). The data remove at least half of the small clusters. They remove more if the prior allows wide components.
+
+\paragraph{A warning about sample sizes.}
+These limits are approached extremely slowly for every type that is wider than the truth, also for those with $1<\rho\le2$, if its mean differs from the true one. In simulations for $d=1$ with a truth $N(0,1)$ and $n$ from $10^3$ to $10^{24}$, the worst case is $\rho=2$. There the observed growth rate is $0.31$ for means $\pm3$, and $0.40$ on average over means in $[-3,3]$, where the theorem has $0.50$. For means $\pm3$ it is $0.39$ against $0.50$ for $\rho=1.5$, and $0.17$ against $0.25$ for $\rho=4$. A heuristic expansion for $\rho\ge2$, which agrees with these simulations, gives an error of relative order $1/\sqrt{\log n}$. At realistic sample sizes the constants of the theorem should not be used as numbers (Section~\ref{sec:finite}).
+
+\subsection*{The idea of the proof}
+
+The detection scale is computed for two arbitrary densities first (Section~\ref{sec:detect}). The upper and the lower side need different tools. Above the scale one counts observations in a region that the superfluous component reaches and the truth does not. Below the scale the likelihood ratio may have infinite variance, so the usual second-moment argument fails. We compare the two product densities in Hellinger distance instead.
+
+For the Dirichlet process three further things must be controlled. Superfluous components may lie close to a true one, or merge with it. The detection scale differs between types. And the evidence must be known up to a factor $1+o(1)$, because the result lives on the scale $1/\log n$. The method for the first and the third is that of \ClusterChapter{}. It rests on a compactness lemma, which says that the $L^1$ distance to the truth is comparable to a sum of masses and moments. The new step in this lemma is that the types separate, by the decay
+of their Fourier transforms (Lemma~\ref{lem:comparison}).
+
+\subsection*{Relation to other work}
+
+This chapter continues \ClusterChapter{} of these notes, which treats one known covariance matrix, that is $J=1$. There the surplus has mean $c/2$ in case (i). It also contains consequences for users, the case of finitely many components, and a comparison with the literature on the number of clusters. The present chapter repeats what it needs and can be read alone.
+
+The number $1/\beta$ for normal densities is known from the detection of sparse mixtures. There one tests $N(0,1)$ against $(1-a)N(0,1)+aN(\mu,\sigma^2)$ with $a=n^{-\nu}$. The \emph{detection boundary} is the value of $\nu$ below which some test detects the mixture with error probabilities tending to zero, and above which every test fails in the limit. Cai and Wu \cite{cai-wu} characterise the detection boundary by the Hellinger distance and compute it for a large class of mixtures. Their display (67) gives $\nu=\max(\frac12,1-1/\sigma^2)$ for $\mu=0$ and $\sigma\ge1$, and displays (65) and (66) with $r=0$ give $\frac12$ for $\sigma<1$. Arias-Castro and Huang \cite[Theorem 3]{arias-castro-huang}
+show that for $\nu>\frac12$ and $\sigma<1/\sqrt{1-\nu}$ no test has power in the limit. For unequal variances in this problem both papers refer to the earlier work of Cai, Jeng and Jin \cite{cai-jeng-jin}. These are statements about tests. What is added here is the consequence for the posterior law of a Dirichlet process.
+
+Yang, Xia, Ho and Jordan \cite[Theorem 3.1, Corollary 3.3]{yang-et-al} study the ratio of the posterior probabilities of $s+1$ and $s$ clusters for normal components on the line with one known variance and fixed concentration. If the data lie in the interval on which the prior of the means is uniform, they bound it from below, and state that it tends to infinity for each fixed $s$. The growth of $N_n$ like $\log n$ in (ii) is in accordance with this. 
+
+For fixed concentration and one type the closest results are those of Ascolani \cite{ascolani-2026}. They hold for location mixtures with smooth positive densities, compact parameters and a continuous bounded base density. Theorem~1 there is the lower bound $n^{-(rd+r-1+M)/2}$ for the evidence. Theorem~2 bounds the total weight outside the first $r$ sticks by $n^{-1/2+\delta}$, for every $\delta>0$. By Theorem~4, when $M$ exceeds some constant, the number of clusters lies between two constant multiples of $M\log n$, whose values are not specified. By Theorem~5 the components after the $r$-th have at most $n^{1/2+\delta}$ observations in total. All hold with probability tending to one or as close to one as desired. What is added here for fixed concentration is the case of several types and the constant.
+
+Section~\ref{sec:counting} counts only the clusters above a size $n^x$. This is close to removing small atoms. Guha, Ho and Nguyen \cite[Theorem 3.2]{guha-ho-nguyen} recover $r$ by a procedure that merges and truncates the atoms of a posterior draw of the mixing measure, and \cite[Theorem 5]{ascolani-2026} bounds the observations outside the first $r$ components. What is added is the law of the count at every threshold $n^x$, and that $x=\frac12$ is the exact threshold for concentrations of order $1/\log n$.
+
+No earlier source was located, in a bounded search, for Theorem~\ref{thm:main} with several types, for the posterior law with a general exponent in Theorem~\ref{thm:two-component}, or, apart from these two neighbours, for the count above a size.

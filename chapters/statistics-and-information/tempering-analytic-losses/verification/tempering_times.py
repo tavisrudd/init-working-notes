@@ -14,6 +14,8 @@ Model 4: six XY spins, 32 K = |S1+S2+S3+S4|^2 + |S1-S2+S5+S6|^2. Given S1, S2 th
   exp(-n|r+e^(ix)+e^(iy)|^2/32) over x, y. The best Rayleigh quotient among functions of phi, |grad phi|^2 = 2, gives a lower
   bound for the relaxation time of the Langevin diffusion of the six spins. Also printed: its local exponent, the probability
   of |sin(phi)| > 1/2, and n times the mean of K, from Z(n) by a central difference in log n.
+Asymptotic variance: V = 2 <h, L^(-1) h> for h = 1{i=J} g / w_J on model 2, for g the sign that separates the two wells and
+  for g = K, both centred and normalised under the law at level n. Time averages of h over a long time S have variance V/S.
 Grids are geometric towards the zero set. L is factorised after one node of largest mass is grounded."""
 import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as sla
 from scipy.special import logsumexp, gammainc, gammaincc, i0e
@@ -87,6 +89,22 @@ def circle(wells, N=220):
                  {'0': (np.array([0]), np.array([1 / c[0]])), '1': (np.array([len(c) - 1]), np.array([1 / (hi - c[-1])]))}, tied=wells == 1)
 
 
+def asymptotic_variance(S, ns, g, kill):        # L f = M h, V = 2 h' M f; kill: names of sides with odd parity
+    r, _ = S.levels(ns); N, J = len(S.K), len(ns) - 1; a, n = np.arange(N), len(S.K) * len(ns); I, H, C = [], [], []
+    for l, x in enumerate(r):
+        for i, j, c in S.edges: I.append(i + l * N); H.append(j + l * N); C.append(c * np.exp((x[i] + x[j]) / 2))
+        if l: I.append(a + (l - 1) * N); H.append(a + l * N); C.append(np.exp(S.logv + np.minimum(x, r[l - 1])))
+    I, H, C = map(np.concatenate, (I, H, C)); d = np.bincount(I, C, n) + np.bincount(H, C, n)
+    for x in kill:
+        for l, y in enumerate(r): np.add.at(d, S.sides[x][0] + l * N, S.sides[x][1] * np.exp(y[S.sides[x][0]]))
+    d = np.maximum(d, 1e-280); D = sp.diags(1 / np.sqrt(d)); L = sp.diags(d) - sp.csr_matrix((C, (I, H)), (n, n)) - sp.csr_matrix((C, (H, I)), (n, n))
+    p = np.exp(S.logv + r[-1]); p /= p.sum(); g = g if kill else g - p @ g; g = g / np.sqrt(p @ g ** 2)
+    b = np.zeros(n); b[J * N:] = p * g             # M h: the mass at level J is w_J p
+    keep = np.arange(n) if kill else np.delete(np.arange(n), int(np.argmax(d)))
+    A = (D @ L @ D).tocsc()[keep][:, keep].tocsc(); z = np.zeros(n); q = 1 / np.sqrt(d)
+    z[keep] = q[keep] * sla.splu(A).solve(q[keep] * b[keep]); return 2 * b @ z
+
+
 def pair_weight(r, n, N=6000):                  # log h(r), with e^(ix)+e^(iy) = 2 cos(y) e^(ix) in new angles
     y = (np.arange(N) + .5) * np.pi / 2 / N; out = []
     for part in np.array_split(r, max(1, len(r) // 50)):
@@ -121,6 +139,9 @@ if __name__ == '__main__':
     print('circle, 2 wells, error delta in the learning coefficient: T/J^2 and stationary probability of the target level')
     for d in (0., .25, -.25, -.5):
         print(f'  {d:5.2f} ', ' '.join(f'{C.tempering(ladder(J), d) / J**2:7.3f} {C.levels(ladder(J), d)[1][-1]:8.1e}' for J in (4, 8, 12, 16)))
+    print(f'circle, 2 wells, asymptotic variance V at level n: V/J^2 for the sign of the well (proved lower limit {2/theta(.5,2):.3f}), V for K')
+    for J in (4, 8, 12, 16, 24):
+        print(f'  {J:3d} {asymptotic_variance(C, ladder(J), np.ones(len(C.K)), ["1"]) / J**2:7.3f} {asymptotic_variance(C, ladder(J), C.K, []):9.1e}')
     print('six XY spins: lower bound for the Langevin time, local exponent (compare 1/4), P(|sin phi| > 1/2), n E[K] (limit 7/4)')
     old = None
     for e in range(2, 8):

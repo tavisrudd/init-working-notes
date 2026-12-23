@@ -8,6 +8,8 @@ For the circle with two wells it also prints the time and the stationary probabi
 
 For six XY spins it prints a lower bound for the relaxation time of the Langevin diffusion, from functions of the angle between the first two spins, its local exponent, the probability that these spins are far from collinear, and n times the mean energy.
 
+For the circle with two wells it prints the asymptotic variance of time averages at the target level, for the sign of the well and for the energy.
+
 Run
 
     uv run --no-project --with numpy==2.5.5 --with scipy==1.18.1 python tempering_times.py

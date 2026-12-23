@@ -12,10 +12,12 @@
   re-draws that look at the statistic, for 3000 random statistics, most of them with ties.
 6 the recipe for an experiment already run has the same law as the recipe before it, four units.
 7 two-valued statistics on four points.
+8 balanced re-draws: the eigenvalues of the balance relation for all n up to 200 divisible by 4;
+  the table of bounds at level 0.05, with rounding; the first n where the second bound is smaller.
 """
 from fractions import Fraction as F
 from itertools import combinations, permutations
-from math import factorial
+from math import comb, factorial
 import random
 
 
@@ -141,4 +143,34 @@ for m in range(16):
     assert F(sum(m >> x & 1 and not m >> y & 1 for x in range(4) for y in range(4) if x != y), 12) <= F(1, 3)
 assert F(sum(x > y for x in range(4) for y in range(4) if x != y), 12) == F(1, 2)
 print("four points: two-valued statistics at most 1/3, a statistic without ties 1/2")
+
+# 8
+for k in range(2, 101, 2):
+    n, d = 2 * k, comb(k, k // 2) ** 2
+    phi = [F(sum((-1) ** h * comb(j, h) * (comb(k - j, k // 2 - h) if h <= k // 2 else 0) ** 2
+                 for h in range(j + 1)), d) for j in range(k + 1)]
+    assert phi[0] == 1 and phi[2] == F(-1, n - 2) and all(abs(p) <= F(1, n - 2) for p in phi[1:])
+first = lambda n, a: 2 * a * F(n - 2, n - 1) + F(1, n - 1)
+old = lambda n, a: 2 * a * F(n - 2, n - 1) + F(2, n - 1)
+
+
+def second(n, a):  # a + delta_n(a), rounded down to a multiple of 2^-40
+    lo, hi = 0, 3 << 40
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        x = F(mid, 1 << 40)
+        lo, hi = (mid, hi) if 4 * (n - 2) ** 2 * x ** 3 <= 27 * (a + 2 * x / 3) else (lo, mid)
+    return a + F(lo, 1 << 40)
+
+
+level = F(1, 20)
+for n in (24, 100, 1000):
+    lo, hi = 0, 1 << 30
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        a = F(mid, 1 << 30)
+        lo, hi = (mid, hi) if min(first(n, a), second(n, a)) <= level else (lo, mid)
+    print(f"n={n}: {float(old(n, level)):.3f} {float(first(n, level)):.3f} {float(second(n, level)):.3f}, needed {lo / 2 ** 30:.4f}")
+print("second bound smaller at 0.05 from n =", min(n for n in range(8, 400, 4) if second(n, level) < first(n, level)))
+assert all(second(n, level) < first(n, level) for n in range(48, 2001, 4))
 print("all checks passed")

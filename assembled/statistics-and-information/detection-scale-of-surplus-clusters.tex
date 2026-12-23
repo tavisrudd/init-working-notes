@@ -1,0 +1,582 @@
+\part{Which Surplus Clusters Stay Hidden: Components of Different Widths}\label{part:detection-scale-of-surplus-clusters}
+\begingroup
+\newcommand{\ClusterChapter}{\ifcsname r@part:how-many-clusters-a-mixture-finds\endcsname Chapter~\ref{part:how-many-clusters-a-mixture-finds}\else the chapter \emph{How Many Clusters a Bayesian Mixture Finds}\fi}
+\begin{abstract}
+A Bayesian mixture with infinitely many components usually reports more clusters than there are groups. We show that the surplus is governed by two scales: the smallest weight at which a superfluous component receives observations, which is $1/n$, and the smallest weight at which $n$ observations detect it, which is $n^{-1/\beta}$. The exponent $\beta\in[1,2]$ is that of the squared Hellinger distance between the true density $p$ and $(1-a)p+aq$ as $a\to0$. It is the smaller of $2$ and the critical order of the moments of $q/p$ under $p$, whenever it exists. For normal densities whose variances have ratio $\rho$ it is less than $2$ exactly for $\rho>2$, and then $1-1/\beta=1/\rho$. This detection boundary is known from work of Cai and Wu and of Arias-Castro and Huang, who refer to earlier work of Cai, Jeng and Jin. We prove what it implies for a Dirichlet process mixture of normal components with unknown means in a compact set and finitely many known covariances, for data from such a mixture and base densities that are bounded, and continuous and positive at the true means. All limits are in probability. If the concentration is $c/\log n$, the number of surplus clusters under the posterior converges to a Poisson law with mean $c\sum_j\gamma_j/\max(2,\rho_j)$, where type $j$ has prior probability $\gamma_j$ and width $\rho_j$ relative to the truth. For fixed concentration $M$ the number of clusters divided by $\log n$ tends to $M\sum_j\gamma_j/\max(2,\rho_j)$. We also treat a prior on the concentration and the number of clusters above a given size. The limits are approached very slowly for components that are wider than the truth and have a different mean. In simulations up to $n=10^{24}$ the growth rate for ratio $2$ is $0.40$ on average, and $0.31$ for a distant mean, where the limit is $0.50$. A heuristic expansion for ratios of at least $2$ gives a relative error of order $1/\sqrt{\log n}$. The case of a variance that is unknown in an interval stays open.
+\end{abstract}
+\section{Introduction}\label{sec:detection-scale-of-surplus-clusters--intro}\ReaderFocus{thm:detection-scale-of-surplus-clusters--main}
+
+Fit a mixture with infinitely many components to data from $r$ components. The posterior will usually contain some extra components. Which of them survive the data, and how many clusters do they add to the count?
+
+Two scales decide this. Let a superfluous component have weight $a$, and let there be $n$ observations.
+\begin{itemize}
+\item It is \emph{occupied}, and so counted as a cluster, when $a$ is of larger order than $n^{-1}$.
+\item It is \emph{detected}, and so excluded by the data, when $a$ is of larger order than some power $n^{-1/\beta}$.
+\end{itemize}
+Components with weights between the two scales are occupied and undetected. They are the surplus clusters. The exponent $\beta\in[1,2]$ depends on the component. The squared Hellinger distance between the true density $p$ and the contaminated density $(1-a)p+aq$ is of order $a^\beta$, up to factors $a^{o(1)}$. For two normal densities with the same covariance matrix $\beta=2$. A component $q$ that is much wider than $p$ puts points where $p$ has almost
+none, a few such points betray it, and $\beta$ is smaller.
+
+For a Dirichlet process with concentration of order $1/\log n$ the prior spreads the exponents $y=-\log a/\log n$ of the small weights evenly over $(0,\infty)$. The surplus clusters are those with $1/\beta<y<1$, so their expected number is proportional to $1-1/\beta$. For normal components this share has a simple form. If the superfluous component has variance $\rho$ times the true one, then $\beta<2$ exactly when $\rho>2$, and
+\[
+ 1-\frac1\beta=\frac1{\max(2,\rho)} .
+\]
+This holds in every dimension, with $\rho$ the largest eigenvalue of the covariance matrix relative to the true one.
+
+\begin{theorem}[Hidden clusters]\label{thm:detection-scale-of-surplus-clusters--main}
+Let $S_1,\dots,S_J$ be distinct known positive definite matrices and $\Theta\subset\R^d$ compact. The data $X=(X_1,\dots,X_n)$ are independent observations from $\sum_{l=1}^rw_lN(z_l,S_{j_l})$, with $w_l>0$, $\sum_lw_l=1$, distinct pairs $(z_l,j_l)$, and $z_l$ in the interior of $\Theta$. Fit a Dirichlet process mixture of the densities $N(\theta,S_j)$ with $\theta\in\Theta$ and $j\le J$ both unknown. Its base law chooses type $j$ with probability $\gamma_j$, and then $\theta$ with a bounded density
+$g_j$ on $\Theta$. For each true component $\gamma_{j_l}>0$, and $g_{j_l}$ is continuous and positive at $z_l$. Let $\rho_j$ be the relative width \eqref{eq:detection-scale-of-surplus-clusters--width-ratio} of type $j$. For $d=1$ it is $S_j$ divided by the largest true variance. Let $N_n$ be the number of clusters. All limits are in probability under the law of the data.
+\begin{enumerate}
+\item[(i)] Let the concentration $M_n$ satisfy $M_n\log n\to c\in[0,\infty)$, and $M_n\ge n^{-A}$ for some $A$ if $r\ge2$. Then the posterior law of $N_n-r$ converges to the Poisson law with mean
+\[
+ c\,\sum_{j=1}^J\frac{\gamma_j}{\max(2,\rho_j)} .
+\]
+\item[(ii)] Let the concentration $M>0$ be fixed. Then for every $\zeta>0$ the posterior probability that $N_n/\log n$ differs from $M\sum_j\gamma_j/\max(2,\rho_j)$ by more than $\zeta$ tends to $0$.
+\item[(iii)] Let the concentration have a prior density $\pi$ on a bounded interval $(0,\bar M]$ with $\pi(t)\le Ct^{h-1}$, and let $\pi(t)/t^{h-1}$ have a positive limit as $t\to0$, for some $h>0$. Then $\Pi(N_n=r\mid X)\to\bigl(1-\sum_j\gamma_j/\max(2,\rho_j)\bigr)^{h+r-1}$.
+\end{enumerate}
+\end{theorem}\uses{sec:detection-scale-of-surplus-clusters--types,sec:detection-scale-of-surplus-clusters--window,eq:detection-scale-of-surplus-clusters--width-ratio}
+
+\begin{proof}
+These are Theorem~\ref{thm:detection-scale-of-surplus-clusters--types-window}(i), Theorem~\ref{thm:detection-scale-of-surplus-clusters--fixed-types} with $x=0$, and Theorem~\ref{thm:detection-scale-of-surplus-clusters--coin} with $x=0$.
+\end{proof}\uses{thm:detection-scale-of-surplus-clusters--types-window,thm:detection-scale-of-surplus-clusters--fixed-types,thm:detection-scale-of-surplus-clusters--coin}
+
+For comparison, under the prior the number of clusters beyond the first has the Poisson law with mean $c$ as its limit in case (i), and $N_n/\log n$ tends to $M$ in case (ii). The data remove at least half of the small clusters. They remove more if the prior allows wide components.
+
+\paragraph{A warning about sample sizes.}
+These limits are approached extremely slowly for every type that is wider than the truth, also for those with $1<\rho\le2$, if its mean differs from the true one. In simulations for $d=1$ with a truth $N(0,1)$ and $n$ from $10^3$ to $10^{24}$, the worst case is $\rho=2$. There the observed growth rate is $0.31$ for means $\pm3$, and $0.40$ on average over means in $[-3,3]$, where the theorem has $0.50$. For means $\pm3$ it is $0.39$ against $0.50$ for $\rho=1.5$, and $0.17$ against $0.25$ for $\rho=4$. A heuristic expansion for $\rho\ge2$, which agrees with these simulations, gives an error of relative order $1/\sqrt{\log n}$. At realistic sample sizes the constants of the theorem should not be used as numbers (Section~\ref{sec:detection-scale-of-surplus-clusters--finite}).
+
+\subsection*{The idea of the proof}
+
+The detection scale is computed for two arbitrary densities first (Section~\ref{sec:detection-scale-of-surplus-clusters--detect}). The upper and the lower side need different tools. Above the scale one counts observations in a region that the superfluous component reaches and the truth does not. Below the scale the likelihood ratio may have infinite variance, so the usual second-moment argument fails. We compare the two product densities in Hellinger distance instead.
+
+For the Dirichlet process three further things must be controlled. Superfluous components may lie close to a true one, or merge with it. The detection scale differs between types. And the evidence must be known up to a factor $1+o(1)$, because the result lives on the scale $1/\log n$. The method for the first and the third is that of \ClusterChapter{}. It rests on a compactness lemma, which says that the $L^1$ distance to the truth is comparable to a sum of masses and moments. The new step in this lemma is that the types separate, by the decay
+of their Fourier transforms (Lemma~\ref{lem:detection-scale-of-surplus-clusters--comparison}).
+
+\subsection*{Relation to other work}
+
+This chapter continues \ClusterChapter{} of these notes, which treats one known covariance matrix, that is $J=1$. There the surplus has mean $c/2$ in case (i). It also contains consequences for users, the case of finitely many components, and a comparison with the literature on the number of clusters. The present chapter repeats what it needs and can be read alone.
+
+The number $1/\beta$ for normal densities is known from the detection of sparse mixtures. There one tests $N(0,1)$ against $(1-a)N(0,1)+aN(\mu,\sigma^2)$ with $a=n^{-\nu}$. The \emph{detection boundary} is the value of $\nu$ below which some test detects the mixture with error probabilities tending to zero, and above which every test fails in the limit. Cai and Wu \cite{detection-scale-of-surplus-clusters--cai-wu} characterise the detection boundary by the Hellinger distance and compute it for a large class of mixtures. Their display (67) gives $\nu=\max(\frac12,1-1/\sigma^2)$ for $\mu=0$ and $\sigma\ge1$, and displays (65) and (66) with $r=0$ give $\frac12$ for $\sigma<1$. Arias-Castro and Huang \cite[Theorem 3]{detection-scale-of-surplus-clusters--arias-castro-huang}
+show that for $\nu>\frac12$ and $\sigma<1/\sqrt{1-\nu}$ no test has power in the limit. For unequal variances in this problem both papers refer to the earlier work of Cai, Jeng and Jin \cite{detection-scale-of-surplus-clusters--cai-jeng-jin}. These are statements about tests. What is added here is the consequence for the posterior law of a Dirichlet process.
+
+Yang, Xia, Ho and Jordan \cite[Theorem 3.1, Corollary 3.3]{how-many-clusters-a-mixture-finds--yang-et-al} study the ratio of the posterior probabilities of $s+1$ and $s$ clusters for normal components on the line with one known variance and fixed concentration. If the data lie in the interval on which the prior of the means is uniform, they bound it from below, and state that it tends to infinity for each fixed $s$. The growth of $N_n$ like $\log n$ in (ii) is in accordance with this. 
+
+For fixed concentration and one type the closest results are those of Ascolani \cite{how-many-clusters-a-mixture-finds--ascolani-2026}. They hold for location mixtures with smooth positive densities, compact parameters and a continuous bounded base density. Theorem~1 there is the lower bound $n^{-(rd+r-1+M)/2}$ for the evidence. Theorem~2 bounds the total weight outside the first $r$ sticks by $n^{-1/2+\delta}$, for every $\delta>0$. By Theorem~4, when $M$ exceeds some constant, the number of clusters lies between two constant multiples of $M\log n$, whose values are not specified. By Theorem~5 the components after the $r$-th have at most $n^{1/2+\delta}$ observations in total. All hold with probability tending to one or as close to one as desired. What is added here for fixed concentration is the case of several types and the constant.
+
+Section~\ref{sec:detection-scale-of-surplus-clusters--counting} counts only the clusters above a size $n^x$. This is close to removing small atoms. Guha, Ho and Nguyen \cite[Theorem 3.2]{how-many-clusters-a-mixture-finds--guha-ho-nguyen} recover $r$ by a procedure that merges and truncates the atoms of a posterior draw of the mixing measure, and \cite[Theorem 5]{how-many-clusters-a-mixture-finds--ascolani-2026} bounds the observations outside the first $r$ components. What is added is the law of the count at every threshold $n^x$, and that $x=\frac12$ is the exact threshold for concentrations of order $1/\log n$.
+
+No earlier source was located, in a bounded search, for Theorem~\ref{thm:detection-scale-of-surplus-clusters--main} with several types, for the posterior law with a general exponent in Theorem~\ref{thm:detection-scale-of-surplus-clusters--two-component}, or, apart from these two neighbours, for the count above a size.
+\section{When does a small component become visible?}\label{sec:detection-scale-of-surplus-clusters--detect}\ReaderFocus{thm:detection-scale-of-surplus-clusters--two-component}
+
+A small component of weight $a$ changes the density of the data a little. This section finds the weight at which $n$ observations notice the change, for any two densities, and what follows for the number of clusters in the simplest model.
+
+Let $p$ and $q$ be probability densities with respect to a measure $\lambda$, not equal almost everywhere. For $0\le a\le1$ put
+\[
+ p_a=(1-a)p+aq,\qquad h^2(a)=\int(\sqrt{p}-\sqrt{p_a})^2\,\dd\lambda .
+\]
+Let $R=q/p$ where $p>0$ and $R=\infty$ where $p=0<q$. We write $\E_p$ for the expectation under $p$ and $Q(A)=\int_Aq\,\dd\lambda$. For $s>1$ we put $\E_pR^s=\infty$ if $Q(R=\infty)>0$.
+
+\begin{proposition}[Two-sided estimate]\label{prop:detection-scale-of-surplus-clusters--two-sided}
+For all probability densities $p$, $q$ with respect to a common measure and $0<a\le\frac12$,
+\[
+ \tfrac1{20}A(a)\le h^2(a)\le A(a),\qquad A(a)=a^2\,\E_p\bigl[(R-1)^2;R\le1/a\bigr]+a\,Q(R>1/a).
+\]
+\end{proposition}\uses{sec:detection-scale-of-surplus-clusters--detect}\ReaderCites{detection-scale-of-surplus-clusters--cai-wu}
+
+The elementary inequality behind this is \cite[Lemma 4(2)]{detection-scale-of-surplus-clusters--cai-wu}. The lower bound can fail for $a$ near $1$.
+
+\begin{proof}
+Where $p=0$ the integrand is $aq$ and $R=\infty$. Where $p>0$ it is $p(\sqrt{1+x}-1)^2$ with $x=a(R-1)\ge-a$. We have $(\sqrt{1+x}-1)^2=x^2/(\sqrt{1+x}+1)^2$. If $R\le1/a$, then $x\le1$ and the denominator lies between $1$ and $(1+\sqrt2)^2<6$. If $R>1/a$, put $y=aR>1$ and $\delta=1-a\in[\frac12,1)$. Then $\sqrt{\delta+y}-1\le\sqrt y$. The function
+$y\mapsto(\sqrt{\delta+y}-1)/\sqrt y$ is increasing, because its derivative has the sign of $y-(\delta+y)+\sqrt{\delta+y}=\sqrt{\delta+y}-\delta>0$. At $y=1$ it is at least $\sqrt{3/2}-1$, whose square exceeds $\frac1{20}$. So the integrand lies between $\frac1{20}aq$ and $aq$. Integrate.
+\end{proof}\uses{sec:detection-scale-of-surplus-clusters--detect}
+
+\begin{proposition}[The exponent is a critical moment]\label{prop:detection-scale-of-surplus-clusters--critical-order}
+Let $p\ne q$ be probability densities with respect to a common measure. Let $s_*=\sup\{s\ge1:\E_pR^s<\infty\}$, with $s_*=1$ if no $s>1$ is allowed. Then
+\[
+ \liminf_{a\to0}\frac{\log h^2(a)}{\log a}=\min(2,s_*).
+\]
+\end{proposition}\uses{prop:detection-scale-of-surplus-clusters--two-sided}
+
+In other words $s_*$ is the largest order at which the R\'enyi divergence of $q$ from $p$ is finite.
+
+\begin{proof}
+Let $1\le s\le2$, and $\E_pR^s<\infty$ if $s>1$. On $R\le1/a$ we have $a^2(R-1)^2\le a^2+(aR)^2\le a^2+(aR)^s$, and on $R>1/a$ we have $aR\le(aR)^s$. For $s>1$ this gives $A(a)\le a^2+a^s\E_pR^s$, and for $s=1$ it gives $A(a)\le a^2+a$. So the lower limit is at least $\min(2,s_*)$. Call it $\ell$. As
+$\|p-p_a\|_{L^1}=a\|p-q\|_{L^1}\le2h(a)$, we have $h^2(a)\ge ca^2$ and $\ell\le2$. Let $\ell>1$ and $1<s<s'<\ell$. For small $a$ Proposition~\ref{prop:detection-scale-of-surplus-clusters--two-sided} gives $a\,Q(R>1/a)\le20h^2(a)\le20a^{s'}$, so $Q(R>t)\le20t^{1-s'}$ for large $t$. Then $Q(R=\infty)=0$ and
+$\E_pR^s=\int R^{s-1}\dd Q=\int_0^\infty(s-1)t^{s-2}Q(R>t)\,\dd t<\infty$. So $s_*\ge\ell$.
+\end{proof}\uses{prop:detection-scale-of-surplus-clusters--two-sided}
+
+We say that the pair $(p,q)$ has \emph{detection exponent} $\beta$ if $\log h^2(a)/\log a\to\beta$ as $a\to0$. Then $\beta=\min(2,s_*)\in[1,2]$. A slowly varying factor in $h^2$ does not matter.
+
+Now let the data $X=(X_1,\dots,X_n)$ be independent with density $p$, and fit $p_a$. The weights $(1-a,a)$ have the symmetric Dirichlet law with parameter $\alpha$. Observations get independent labels, $2$ with probability $a$ and $1$ otherwise. Given label $1$ the density is $p$ and given label $2$ it is $q$. Let $N_n$ be the number of labels that occur, and $y=-\log a/\log n$.
+
+\begin{theorem}[One true and one misplaced component]\label{thm:detection-scale-of-surplus-clusters--two-component}
+Let $p\ne q$ be probability densities with respect to a common measure for which the limit $\beta=\lim_{a\to0}\log h^2(a)/\log a$ exists. Let $X_1,\dots,X_n$ be independent with density $p$. Fit $(1-a)p+aq$ with $p$ and $q$ known, where $(1-a,a)$ has the symmetric Dirichlet law with parameter $\alpha=\alpha_n$, and $c_n=\alpha_n\log n\to c\in[0,\infty)$. Then in probability under the law of the data the posterior satisfies
+\[
+ \Pi(N_n=1\mid X)\to e^{-c(1-1/\beta)} .
+\]
+If $c>0$, the posterior law of $y-1/\beta$ converges to the exponential law of rate $c$.
+\end{theorem}\uses{sec:detection-scale-of-surplus-clusters--detect}
+
+The case $\beta=2$ is that of regular components, such as normal ones with a common covariance. It is treated, with the earlier work on it, in \ClusterChapter{}. For $\beta=1$ the true number is found for every $c$. This includes every $q$ that puts mass where $p$ vanishes.
+
+\begin{proof}
+Let $L(a)=\prod_ip_a(X_i)/p(X_i)$, let $\pi$ be the prior law of $a$, and let $\E_0$ be the expectation under the data. Fix a small $\kappa>0$ and put $t_\pm=n^{-1/\beta\pm\kappa}$.
+
+\emph{Visible weights.} We have $nh^2(t_+)\ge n^{\eta}$ for some $\eta>0$ and all large $n$. Let $\varphi=1$ if $L(t_+)\ge1$ and $\varphi=0$ otherwise. With $\rho=\int\sqrt{pp_{t_+}}=1-\frac12h^2(t_+)$ we have $\E_0\varphi\le\E_0L(t_+)^{1/2}\le\rho^n$. For $a\ge t_+$ the expectation of $1-\varphi$ under $p_a$ is at most $(\int p_ag)^n$ with
+$g=(p/p_{t_+})^{1/2}$. Here $g=(1-t_++t_+R)^{-1/2}$ is a decreasing function of $R$ which vanishes where $R=\infty$, and $g=1$ at $R=1$. So
+\[
+ \frac{\dd}{\dd a}\int p_ag=\E_p[(R-1)g]\le\E_p[R-1]\le0,
+\]
+and $\int p_ag\le\int p_{t_+}g=\rho$ for $a\ge t_+$. Hence $\E_0\bigl[(1-\varphi)\int_{a\ge t_+}L\,\dd\pi\bigr]\le\rho^n\le e^{-n^\eta/2}$. The evidence of $\{a\ge t_+\}$ tends to $0$ in probability.
+
+\emph{Invisible weights.} The function $h^2$ is convex with minimum $h^2(0)=0$, so it is nondecreasing, and $nh^2(t_-)\to0$. For product densities the squared Hellinger distance is at most $n$ times that of the factors, and the $L^1$ distance is at most twice the Hellinger distance. So $\E_0|L(a)-1|\le2\sqrt n\,h(t_-)\to0$ uniformly in $a\le t_-$.
+
+\emph{The prior.} As $\alpha_n\to0$, the density of $a$ is $(1+o(1))\frac{\alpha_n}2a^{\alpha_n-1}$ uniformly on $(0,t_+]$. So $\pi(t_-\le a\le t_+)\le2\kappa c_n$ for large $n$. As $\E_0L\le1$, the evidence of this interval has mean at most $2\kappa c_n$. For every measurable set $I\subset(1/\beta+\kappa,\infty)$ the evidence of $\{y\in I\}$ is $\frac12\int_Ic_ne^{-c_ny}\dd y+o(1)$ in $L^1$,
+uniformly in $I$. Let $n\to\infty$ and then $\kappa\to0$. The total evidence tends to $\frac12e^{-c/\beta}$ in probability, and the claim on $y$ follows.
+
+\emph{Labels.} The joint density of data and labels given $a$ has the marginal $\prod p_a(X_i)$ on the data. So for every event $E$ on the labels and every set $\mathcal A$ of weights
+\begin{equation}\label{eq:detection-scale-of-surplus-clusters--label-measure}
+ \E_0\int_{\mathcal A}\Pr(E\mid a,X)\,L(a)\,\dd\pi(a)\le\int_{\mathcal A}\Pr(E\mid a)\,\dd\pi(a),
+\end{equation}
+where on the right the labels are independent of any data. Label $1$ is absent with probability $a^n$. For $y<1-\kappa$ label $2$ is absent with probability $(1-a)^n\le e^{-n^\kappa}$, and for $y>1+\kappa$ it occurs with probability at most $n^{-\kappa}$. So for $y\ge1/\beta+\kappa$ label $2$ occurs if and only if $y<1$, up to events of vanishing posterior probability as $n\to\infty$ and then $\kappa\to0$.
+The evidence of $\{y>1\}$ is $\frac12e^{-c}+o(1)$. Divide by $\frac12e^{-c/\beta}$.
+\end{proof}\uses{sec:detection-scale-of-surplus-clusters--detect,prop:detection-scale-of-surplus-clusters--critical-order}
+
+\begin{example}[Normal components of different variance]\label{ex:detection-scale-of-surplus-clusters--normal-pair}
+Let $p$ and $q$ be the normal densities on $\R^d$ with means $\mu_0,\mu$ and covariances $S_0,S$, and let $\rho$ be the largest eigenvalue of $S_0^{-1}S$. Then $\E_pR^s$ is finite if $sS^{-1}-(s-1)S_0^{-1}$ is positive definite, that is, $s<\rho/(\rho-1)$ when $\rho>1$ and every $s$ when $\rho\le1$. It is infinite for $s>\rho/(\rho-1)$. By Lemma~\ref{lem:detection-scale-of-surplus-clusters--type-exponent} below the detection exponent exists. So
+\[
+ \beta=\begin{cases}2,&\rho\le2,\\ \rho/(\rho-1),&\rho>2,\end{cases}\qquad 1-\frac1\beta=\frac1{\max(2,\rho)} .
+\]
+The dimension and the means do not enter. They enter the slowly varying factor: for equal means and $S=\rho S_0$ one has $\log R=\frac{\rho-1}2\chi-\frac d2\log\rho$ under $q$, where $\chi$ has the $\chi^2_d$ law, so $Q(R>t)$ is of the order $t^{-1/(\rho-1)}(\log t)^{d/2-1}$. So $\beta<2$ if and only if $\rho>2$.
+
+The weight $n^{-\max(1/2,\,1-1/\rho)}$ is known as the detection boundary for $d=1$ and equal means. For $\rho\ge1$ it is \cite[display (67)]{detection-scale-of-surplus-clusters--cai-wu}, and for $\rho<1$ it is the case $r=0$ of their displays (65) and (66). Arias-Castro and Huang \cite[Theorem 3]{detection-scale-of-surplus-clusters--arias-castro-huang} prove that smaller weights are undetectable. Both papers refer to Cai, Jeng and Jin \cite{detection-scale-of-surplus-clusters--cai-jeng-jin} for normal mixtures with unequal variances.
+\end{example}\uses{prop:detection-scale-of-surplus-clusters--critical-order,lem:detection-scale-of-surplus-clusters--type-exponent}\ReaderCites{detection-scale-of-surplus-clusters--cai-wu,detection-scale-of-surplus-clusters--arias-castro-huang,detection-scale-of-surplus-clusters--cai-jeng-jin}
+
+\begin{remark}[The same number in classical inference]\label{rem:detection-scale-of-surplus-clusters--boundary-mle}
+Battey, McCullagh and Xiang \cite{detection-scale-of-surplus-clusters--battey-mccullagh-xiang} take the standard normal density for $p$ and a fixed heavy-tailed density for $q$, and let $R$ under $p$ be in the domain of attraction of a stable law of index $\beta\in[1,2]$. By their abstract, the maximum likelihood estimate of the weight $a$ is positive with probability tending to $1-1/\beta$ when the true weight is $0$. This is the rate at which surplus clusters appear per unit of $c$ in Theorem~\ref{thm:detection-scale-of-surplus-clusters--two-component}. In both cases $1/\beta$ is the scaling exponent of
+the sums of $R-1$. We have no direct argument that turns one statement into the other.
+\end{remark}\uses{thm:detection-scale-of-surplus-clusters--two-component}\ReaderCites{detection-scale-of-surplus-clusters--battey-mccullagh-xiang}
+\section{Normal components of several known covariances}\label{sec:detection-scale-of-surplus-clusters--types}\ReaderFocus{prop:detection-scale-of-surplus-clusters--evidence}
+
+Let $\Theta\subset\R^d$ be compact and let $S_1,\dots,S_J$ be distinct positive definite matrices. We call $j\in\{1,\dots,J\}$ a \emph{type}. Put $\Xi=\Theta\times\{1,\dots,J\}$, and for $\xi=(\theta,j)$ let $f_\xi$ be the density of $N(\theta,S_j)$. For a probability measure $P$ on $\Xi$ put $f_P=\int f_\xi\,\dd P(\xi)$. The truth is
+$P_0=\sum_{l=1}^rw_l\delta_{\zeta_l}$ with $w_l>0$, $\sum_lw_l=1$ and distinct $\zeta_l=(z_l,j_l)$, where $z_l$ is interior to $\Theta$. Put $p_0=f_{P_0}$. The data $X_1,\dots,X_n$ are independent with density $p_0$. $\mathbb P_0$ and $\E_0$ refer to the truth and $\E_P$ to the density $f_P$. Put $L_n(P)=\prod_if_P(X_i)/p_0(X_i)$. The evidence of a set $\mathcal A$ of mixing measures is
+$\int_{\mathcal A}L_n\,\dd\Pi$.
+
+A type is \emph{true} if it is one of the $j_l$. For every type put
+\begin{equation}\label{eq:detection-scale-of-surplus-clusters--width-ratio}
+ \rho_j=\max_{e\ne0}\min_{l\le r}\frac{e^{\mathsf T}S_{j_l}^{-1}e}{e^{\mathsf T}S_j^{-1}e},\qquad b_j=1-\frac1{\max(2,\rho_j)}\in[\tfrac12,1).
+\end{equation}
+For $d=1$ this is $\rho_j=S_j/\max_lS_{j_l}$. If all true types have the covariance $S$, then $\rho_j$ is the largest eigenvalue of $S^{-1}S_j$. True types have $\rho_j\le1$. A type with $\rho_j>2$ is called \emph{wide}, and we put $\beta_j=1/b_j=\rho_j/(\rho_j-1)$ for it.
+
+Fix $\delta\in(0,\frac12]$ so small that the sets $B_l=\{(\theta,j_l):|\theta-z_l|<\delta\}$ have disjoint closures, with $\theta$ in the interior of $\Theta$. Let $F=\Xi\setminus\bigcup B_l$ and $F_j=F\cap(\Theta\times\{j\})$. Put
+\[
+ \Delta(P)=P(F)+\sum_{l=1}^r\Bigl(|P(B_l)-w_l|+\Bigl|\int_{B_l}(\theta-z_l)\,\dd P\Bigr|+\int_{B_l}|\theta-z_l|^2\,\dd P\Bigr).
+\]
+Constants $c,C>0$ may change from line to line. They do not depend on $n$, on $P$ or on the data.
+
+\begin{lemma}[Comparison]\label{lem:detection-scale-of-surplus-clusters--comparison}
+Let the covariances $S_1,\dots,S_J$ be known and distinct and $\Theta$ compact, as above. There is a compact set $\mathcal K\subset L^1(\R^d)$ not containing $0$ with $f_P-p_0\in\Delta(P)\mathcal K$ for all probability measures $P$ on $\Xi$. In particular $c\Delta(P)\le\|f_P-p_0\|_{L^1}\le C\Delta(P)$.
+\end{lemma}\uses{sec:detection-scale-of-surplus-clusters--types}
+
+\begin{proof}
+For $0<\rho\le\delta$ and a unit vector $\omega$ let $T_l(\rho,\omega)=\rho^{-2}(f_{(z_l+\rho\omega,j_l)}-f_{\zeta_l}-\rho\omega\cdot\nabla f_{\zeta_l})$ and $T_l(0,\omega)=\frac12\omega^{\mathsf T}\nabla^2f_{\zeta_l}\omega$, with derivatives in $\theta$. This is a continuous map from the compact set $\hat B=[0,\delta]\times S^{d-1}$ to $L^1$. With $c_l=P(B_l)-w_l$,
+$m_l=\int_{B_l}(\theta-z_l)\dd P$ and $\mu_l$ the image of $|\theta-z_l|^2\dd P|_{B_l}$ on $\hat B$,
+\[
+ f_P-p_0=A(\nu):=\int_Ff_\xi\,\dd\nu_F+\sum_l\Bigl(c_lf_{\zeta_l}+m_l\cdot\nabla f_{\zeta_l}+\int_{\hat B}T_l\,\dd\mu_l\Bigr),\qquad\nu=(P|_F,(c_l,m_l,\mu_l)_l),
+\]
+and $\Delta(P)=\nu_F(F)+\sum_l(|c_l|+|m_l|+\mu_l(\hat B))=:|\nu|$. Let $\mathcal N$ be the set of all $\nu$ with nonnegative finite measures $\nu_F$, $\mu_l$, real $c_l$, $m_l\in\R^d$ and $|\nu|=1$. It is compact for weak convergence and $A$ is continuous on it with values in $L^1$. Put $\mathcal K=A(\mathcal N)$. We show that $A(\nu)=0$ is impossible on $\mathcal N$.
+
+\emph{The types separate.} We have $A(\nu)=\sum_jn_j*D_j$, where $n_j$ is the density of $N(0,S_j)$ and $D_j$ is the distribution of compact support collecting the terms of type $j$. Let $A(\nu)=0$, and let $\mathcal J$ be the set of $j$ with $D_j\neq0$. Suppose that $\mathcal J$ is not empty. The Fourier transform gives $\sum_{j\in\mathcal J}e^{-\frac12e^{\mathsf T}S_je\,t^2}\hat D_j(te)=0$ for all $e\in\R^d$, $t\in\R$. The
+functions $\hat D_j$ are entire and grow at most polynomially on $\R^d$. The matrices are distinct, so for $e$ in a dense open set the numbers $e^{\mathsf T}S_je$ are distinct. Hence there are $j_0\in\mathcal J$ and a nonempty open set $U$ of $e$ for which $e^{\mathsf T}S_{j_0}e$ is the smallest. For $e\in U$ the function $t\mapsto\hat D_{j_0}(te)$ is $O(e^{-\eta t^2})$ on $\R$ with some $\eta>0$. It is the Fourier transform of a distribution
+of compact support on $\R$, namely the image of $D_{j_0}$ under $x\mapsto e\cdot x$. A function whose Fourier transform is $O(e^{-\eta t^2})$ is real analytic, and with compact support it is $0$. So $\hat D_{j_0}=0$ on the open set $\{te:e\in U,t\ne0\}$, hence everywhere, and $D_{j_0}=0$. This is a contradiction.
+
+\emph{One type.} So $D_j=0$ for all $j$. Apply $D_j$ to $\psi_j(\theta)=\prod_{l:j_l=j}|\theta-z_l|^2$, where the empty product is $1$. At $z_l$ the function $\psi_j$ and its gradient vanish and its Hessian is a positive multiple of the identity. So
+\[
+ 0=\int_{F_j}\psi_j\,\dd\nu_F+\sum_{l:j_l=j}\Bigl(\int_{\rho>0}\rho^{-2}\psi_j(z_l+\rho\omega)\,\dd\mu_l+\tfrac12\int_{\rho=0}\omega^{\mathsf T}\nabla^2\psi_j(z_l)\omega\,\dd\mu_l\Bigr)
+\]
+with positive integrands. For the closed balls the zeros of $\psi_j$ are only the points $z_l$, by the choice of $\delta$. Hence $\nu_F=0$ and $\mu_l=0$. Then $\sum_{l:j_l=j}(c_l\delta_{z_l}-m_l\cdot\nabla\delta_{z_l})=0$, so all $c_l$ and $m_l$ vanish, against $|\nu|=1$.
+\end{proof}\uses{sec:detection-scale-of-surplus-clusters--types}
+
+For a type narrower than a true one the constant $c$ can be tiny. A normal density is a mixture of narrower ones with means in all of $\R^d$, and only the compactness of $\Theta$ excludes this. The limits below are not affected, but for such types they may be reached very late.
+
+\begin{proposition}[Upper bound for the evidence]\label{prop:detection-scale-of-surplus-clusters--evidence}
+Let the covariances $S_1,\dots,S_J$ be known and distinct and $\Theta$ compact, as above. Let $Q\ge0$. There are $c_1>0$ and a function $\tau$ with $\tau(K)\to0$ as $K\to\infty$ such that the following holds for every finite measure $\Lambda$ on mixing measures.
+\begin{enumerate}
+\item[(i)] If $D>0$ and $\Lambda\{\Delta\le sn^{-1/2}\}\le Ds^Q$ for all $s\ge1$, then $\int_{\Delta>Kn^{-1/2}}L_n\,\dd\Lambda\le\tau(K)D$ with $\mathbb P_0$-probability at least $1-\tau(K)$, for all $K\geq1$, and $\E_0\int_{\Delta\le Kn^{-1/2}}L_n\,\dd\Lambda\le DK^Q$.
+\item[(ii)] For $K\ge1$, with $\mathbb P_0$-probability at least $1-C e^{-c_1K^2/2}$, $\int_{\Delta>Kn^{-1/2}}L_n\,\dd\Lambda\le Ce^{-c_1K^2/2}\Lambda(\Delta>Kn^{-1/2})$.
+\end{enumerate}
+If the hypothesis of (i) is known only for $s\le\varepsilon_0n^{1/2}$, and if $\Lambda$ has mass at most $1$ and $D\ge n^{-A}$, then it holds for all $s\ge1$ with $\max(Q,2A)$ and $CD$ in place of $Q$ and $D$.
+\end{proposition}\uses{sec:detection-scale-of-surplus-clusters--types}
+
+The proof is that of the corresponding statement in \ClusterChapter{}. We repeat it because the comparison lemma is a different one.
+
+\begin{proof}
+Let $c_0>0$ be the minimum of the $L^1$ norm on $\mathcal K$. Cover $\mathcal K$ by $N_1$ balls in $L^1$ of radius $c_0/4$ with centres $g_k\in\mathcal K$ and let $\psi_k$ be the sign of $g_k$. Let $\varphi_\varepsilon=1$ if $\frac1n\sum_i\psi_k(X_i)-\int\psi_kp_0>\frac14c_0\varepsilon$ for some $k$, and $0$ otherwise. If $\varepsilon/2\le\Delta(P)\le\varepsilon$, then for some $k$
+$\int\psi_k(f_P-p_0)\ge\frac34c_0\Delta(P)\ge\frac38c_0\varepsilon$. By Hoeffding's inequality $\E_0\varphi_\varepsilon\le N_1e^{-c_1n\varepsilon^2}$ and $\E_P(1-\varphi_\varepsilon)\le e^{-c_1n\varepsilon^2}$ with $c_1=c_0^2/128$. Let $\varepsilon_j=2^jKn^{-1/2}$, $j\ge1$. The probability that some $\varphi_{\varepsilon_j}$ is $1$ is at most
+$\sum_jN_1e^{-c_14^jK^2}$. By Fubini's theorem
+\[
+ \E_0\sum_j(1-\varphi_{\varepsilon_j})\int_{\varepsilon_j/2<\Delta\le\varepsilon_j}L_n\,\dd\Lambda\le\sum_je^{-c_14^jK^2}\Lambda(\varepsilon_j/2<\Delta\le\varepsilon_j).
+\]
+The masses are at most $D(2^jK)^Q$ in (i) and at most $\Lambda(\Delta>Kn^{-1/2})$ in (ii). Use Markov's inequality. The second claim in (i) is $\E_0L_n(P)=1$. For the last claim note that $1\le Dn^A\le D(s/\varepsilon_0)^{2A}$ for $s>\varepsilon_0n^{1/2}$.
+\end{proof}\uses{lem:detection-scale-of-surplus-clusters--comparison}
+
+\begin{lemma}[Visible and invisible weights of a type]\label{lem:detection-scale-of-surplus-clusters--type-exponent}
+Let the covariances $S_1,\dots,S_J$ be known and distinct and $\Theta$ compact, as above. Let $f_j^*(x)=\sup_{\theta\in\Theta}f_{(\theta,j)}(x)$.
+\begin{enumerate}
+\item[(i)] Let $1\le s\le2$, and $s<\rho_j/(\rho_j-1)$ if $\rho_j>1$. Then $\int(f_j^*)^s\,p_0^{1-s}\,e^{C|x|}\,\dd x<\infty$ for every $C$.
+\item[(ii)] Let $j$ be wide. For all small $t>0$ there is a ball $A_t\subset\R^d$ such that $m_t=\inf_{\theta\in\Theta}\int_{A_t}f_{(\theta,j)}\,\dd x$ satisfies $\int_{A_t}p_0\,\dd x\le\frac12tm_t$ and $tm_t\ge t^{\beta_j+o(1)}$ as $t\to0$.
+\end{enumerate}
+In particular, for fixed $\theta$ the pair $(p_0,f_{(\theta,j)})$ has detection exponent $\beta_j$ if $j$ is wide, and $2$ if it is not and $f_{(\theta,j)}\ne p_0$.
+\end{lemma}\uses{sec:detection-scale-of-surplus-clusters--types,eq:detection-scale-of-surplus-clusters--width-ratio}
+
+\begin{proof}
+(i) Put $k_j(x)=x^{\mathsf T}S_j^{-1}x$ and $k_0(x)=\min_lk_{j_l}(x)$. Then $f_j^*\le Ce^{-k_j/2+C|x|}$, and $p_0\ge ce^{-k_0/2-C|x|}$, because $p_0\ge w_lf_{\zeta_l}$ for every $l$. The exponent of the integrand is at most $-\frac12(sk_j-(s-1)k_0)+C|x|$, and $k_0\le\rho_jk_j$ by \eqref{eq:detection-scale-of-surplus-clusters--width-ratio}. So
+$sk_j-(s-1)k_0\ge\min(1,s-(s-1)\rho_j)k_j$, which is at least a positive multiple of $|x|^2$.
+
+(ii) Choose $e$ with $k_j(e)=1$ and $k_0(e)=\rho_j$. Let $A$ be the ball of radius $1$ about $\lambda e$, $\lambda\ge1$. On $A$ we have $p_0\le Ce^{-\rho_j\lambda^2/2+C\lambda}$ and $f_{(\theta,j)}\ge ce^{-\lambda^2/2-C\lambda}$ for all $\theta\in\Theta$. So the quotient of the two integrals is at most $C'e^{-(\rho_j-1)\lambda^2/2+C'\lambda}=:t/2$. This $t$ runs through all small positive numbers as
+$\lambda\to\infty$, and $\log t=-\frac{\rho_j-1}2\lambda^2+O(\lambda)$. Then $\log(tm_t)\ge-\frac{\rho_j}2\lambda^2-O(\lambda)=(\beta_j+o(1))\log t$.
+
+For the last claim let $q=f_{(\theta,j)}$. By (i) and Proposition~\ref{prop:detection-scale-of-surplus-clusters--critical-order} the lower limit of $\log h^2(a)/\log a$ is at least $\beta_j$, or $2$. If $j$ is not wide, $h^2(a)\ge ca^2$ finishes the proof. If $j$ is wide, then with $u(A)=\int_Au$
+\[
+ h^2(a)\ge\bigl(\sqrt{p_a(A_t)}-\sqrt{p_0(A_t)}\bigr)^2,\qquad p_a(A_t)\ge aq(A_t)\ge am_t .
+\]
+With $t=a$ the right side is at least $(1-2^{-1/2})^2am_a\ge a^{\beta_j+o(1)}$.
+\end{proof}\uses{prop:detection-scale-of-surplus-clusters--critical-order,eq:detection-scale-of-surplus-clusters--width-ratio}
+
+\begin{lemma}[Small perturbations]\label{lem:detection-scale-of-surplus-clusters--perturbation}
+Let $f,f'$ be probability densities, $f'>0$, with $|f-f'|\le\sum_iS_i$ for countably many functions $S_i\ge0$. Then for the $n$-fold products
+\[
+ \|f^{\otimes n}-f'^{\otimes n}\|_{L^1}\le2\sqrt n\,\sum_i\Bigl(\int\min(S_i^2/f',S_i)\,\dd x\Bigr)^{1/2} .
+\]
+\end{lemma}\uses{sec:detection-scale-of-surplus-clusters--types}
+
+\begin{proof}
+The Hellinger distance $h$ satisfies $h^2(f^{\otimes n},f'^{\otimes n})\le nh^2(f,f')$, and the $L^1$ distance is at most $2h$. Pointwise $(\sqrt f-\sqrt{f'})^2=(f-f')^2/(\sqrt f+\sqrt{f'})^2\le\min((f-f')^2/f',|f-f'|)=\phi(|f-f'|)^2$ with $\phi(x)=\min(x/\sqrt{f'},\sqrt x)$. For fixed $f'$ the function $\phi$ is increasing and concave with $\phi(0)=0$, so it is subadditive. Use the triangle
+inequality in $L^2$.
+\end{proof}\uses{sec:detection-scale-of-surplus-clusters--types}
+
+For $u=(u_l)\in(\R^d)^r$ and $v\in\R^r$ with $\sum_lv_l=0$ let $P_{u,v}$ be the measure with atoms $(z_l+n^{-1/2}u_l,j_l)$ of weights $w_l+n^{-1/2}v_l$.
+
+\begin{lemma}[The regular part]\label{lem:detection-scale-of-surplus-clusters--regular}
+Let the covariances $S_1,\dots,S_J$ be known and distinct and $\Theta$ compact, as above. Let $K\ge1$. For every $\zeta>0$ there is $c_\zeta>0$, depending on $K$, such that for all large $n$ and every probability measure $\Gamma$ on $\{|(u,v)|\le K\}$, $\int L_n(P_{u,v})\,\dd\Gamma\ge c_\zeta$ with $\mathbb P_0$-probability at least $1-\zeta$.
+\end{lemma}\uses{sec:detection-scale-of-surplus-clusters--types}
+
+\begin{proof}
+We have $p_0\ge w_lf_{\zeta_l}$, and near $z_l$ the derivatives of $f_{(\theta,j_l)}/f_{\zeta_l}$ in $\theta$ up to order two are at most $Ce^{C|x|}$. By Taylor's theorem $f_{P_{u,v}}/p_0=1+n^{-1/2}g_n$ with $g_n\to q_{u,v}=p_0^{-1}\sum_l(v_lf_{\zeta_l}+w_lu_l\cdot\nabla f_{\zeta_l})$ in $L^2(p_0)$, uniformly on $|(u,v)|\le K$. Consider a sequence $(u_n,v_n)$ in this ball. After passing to a subsequence $g_n\to q_\infty$ in $L^2(p_0)$.
+Put $Y_i=n^{-1/2}g_n(X_i)$. The $g_n^2$ are uniformly integrable, so $\max_i|Y_i|\to0$ and $\sum_iY_i^2\to\|q_\infty\|^2$ in probability, and $\log L_n=\sum_iY_i-\frac12\|q_\infty\|^2+o_{\mathbb P_0}(1)$. As $\E_0g_n(X_i)=0$, the variance of $\sum Y_i$ is bounded. So $\log L_n(P_{u,v})$ is tight, uniformly on the ball, and there is $b$ with $\mathbb P_0(L_n(P_{u,v})<e^{-b})\le\zeta/2$ for large $n$.
+By Fubini's theorem and Markov's inequality $\Gamma\{L_n<e^{-b}\}\le\frac12$ with probability at least $1-\zeta$, and then the integral is at least $\frac12e^{-b}$.
+\end{proof}\uses{sec:detection-scale-of-surplus-clusters--types}
+\section{The Dirichlet process with several types}\label{sec:detection-scale-of-surplus-clusters--window}\ReaderFocus{thm:detection-scale-of-surplus-clusters--types-window}
+
+The setting is that of Section~\ref{sec:detection-scale-of-surplus-clusters--types}. The mixing measure $P$ has the law of the Dirichlet process with concentration $M>0$ and base probability $G$ on $\Xi$,
+\begin{equation}\label{eq:detection-scale-of-surplus-clusters--base-law}
+ G(\dd\theta\times\{j\})=\gamma_j\,g_j(\theta)\,\dd\theta,\qquad\gamma_j\ge0,\quad\sum_{j=1}^J\gamma_j=1,
+\end{equation}
+where each $g_j$ is a bounded probability density on $\Theta$. For every true component we assume $\gamma_{j_l}>0$, and that $g_{j_l}$ is continuous and positive at $z_l$. So a component has an unknown mean and an unknown type. Observations with the same atom of $P$ form a cluster and $N_n$ is the number of clusters. With $b_j$ from \eqref{eq:detection-scale-of-surplus-clusters--width-ratio} put
+\begin{equation}\label{eq:detection-scale-of-surplus-clusters--visible-share}
+ b(\theta,j)=b_j,\qquad v=\sum_j\gamma_jb_j,\qquad 1-v=\sum_{j=1}^J\frac{\gamma_j}{\max(2,\rho_j)} .
+\end{equation}
+
+Let $g_{B,l}=G(B_l)$ and $g_{F,j}=G(F_j)$. The vector $(P(B_l))_l,(P(F_j))_j$ has the Dirichlet law with parameters $Mg_{B,l}$ and $Mg_{F,j}$. It is independent of the normalised restrictions $P_l=P(\cdot\mid B_l)$ and $P_{F,j}=P(\cdot\mid F_j)$, which are independent Dirichlet processes with concentrations $Mg_{B,l}$, $Mg_{F,j}$ and normalised base laws. Indices with $g_{F,j}=0$ are omitted. The stick-breaking form gives
+\[
+ P_l=(1-T_l)\delta_{\xi_l}+T_lP_l',\qquad T_l\ \text{of density}\ Mg_{B,l}\,t^{Mg_{B,l}-1}\ \text{on}\ (0,1),
+\]
+with independent $T_l$, $\xi_l$, $P_l'$, where $P_l'$ has the law of $P_l$. Put $T_{F,j}=P(F_j)$. For a point $\xi=(\theta,j_l)$ in $B_l$ we write $\xi-\zeta_l$ for $\theta-z_l$.
+
+\begin{lemma}[Small balls]\label{lem:detection-scale-of-surplus-clusters--small-balls}
+Let $\Theta$ be compact, let the base law be \eqref{eq:detection-scale-of-surplus-clusters--base-law} with bounded densities $g_j$, let $l\le r$ with $G(B_l)>0$, and $0<M\le\bar M$. (a) The supremum over $a\in\R^d$ of the probability that $|\int(\xi-\zeta_l)\dd P_l-a|\le\varepsilon$ is at most $C\varepsilon^d$. (b) $\Pr(\int|\xi-\zeta_l|^2\dd P_l\le\varepsilon)\le C\varepsilon^{1/2}$. The constants depend on $\bar M$.
+\end{lemma}\uses{sec:detection-scale-of-surplus-clusters--window}
+
+\begin{proof}
+(a) Let $\pi_k$ be the stick weights. Given them the first moment has a density at most $C(\max\pi_k)^{-d}$. If $\max\pi_k<t\le\frac14$, then for $i\le1/(2t)$ the mass left before stick $i$ is at least $\frac12$, so $V_i<2t$. This has probability at most $(Ct)^{\lfloor1/(2t)\rfloor}$, so $\E(\max\pi_k)^{-d}\le C$.
+(b) With the first stick $V_1$ the integral is at least $V_1|\xi_l-\zeta_l|^2$, so the probability is at most $\E\min(1,C(\varepsilon/V_1)^{d/2})\le C\varepsilon^{1/2}\E V_1^{-1/2}$, and $\E V_1^{-1/2}\le C$.
+\end{proof}\uses{sec:detection-scale-of-surplus-clusters--window}
+
+Convergence in law under the posterior, in $\mathbb P_0$-probability, means that the posterior expectation of every bounded continuous function converges in $\mathbb P_0$-probability to the expectation under the limit law. For point processes the test functions are those of the vague topology on the stated domain.
+
+\begin{theorem}[Hidden clusters, by type]\label{thm:detection-scale-of-surplus-clusters--types-window}
+Let $S_1,\dots,S_J$ be distinct positive definite matrices and $\Theta\subset\R^d$ compact. Let the data be independent with density $p_0=\sum_{l\le r}w_lf_{\zeta_l}$, where $w_l>0$, $\sum_lw_l=1$, and the $\zeta_l=(z_l,j_l)$ are distinct with $z_l$ interior to $\Theta$. Let the mixing measure be a Dirichlet process whose base law \eqref{eq:detection-scale-of-surplus-clusters--base-law} gives type $j$ the probability $\gamma_j$ and the mean a bounded density $g_j$ on $\Theta$, where for every $l$ $\gamma_{j_l}>0$ and $g_{j_l}$ is continuous and positive at $z_l$.
+Let its concentration $M=M_n$ satisfy $c_n=M_n\log n\to c\in[0,\infty)$, and if $r\ge2$ let $M_n\ge n^{-A}$ for some $A$. Under the posterior, in $\mathbb P_0$-probability, the following hold.
+\begin{enumerate}
+\item[(i)] $N_n-r$ converges in law to the Poisson law with mean $c(1-v)=c\sum_j\gamma_j/\max(2,\rho_j)$.
+\item[(ii)] Let $l\le r$. Exactly one atom in each $B_l$ has weight tending to $w_l$, and all other atoms of $P$ have weight tending to $0$. For the other atoms, of weight $a$ and position $\xi$, the points $(-\log a/\log n,\xi)$ converge in law to the Poisson process on $\{(y,\xi):y>b(\xi)\}$ with intensity $c\,\dd y\,G(\dd\xi)$. The probability that one of them has $y\le b(\xi)-\kappa$ tends to $0$ for every $\kappa>0$.
+\item[(iii)] For the clusters of these other atoms, of $k$ observations each and position $\xi$, the points $(\log k/\log n,\xi)$ converge in law to the Poisson process on $\{(x,\xi):0<x<1-b(\xi)\}$ with intensity $c\,\dd x\,G(\dd\xi)$. For every $x_0\in[0,1)$ the number of points with $\log k/\log n\ge x_0$ converges to the Poisson law with mean $c\sum_j\gamma_j(1-b_j-x_0)_+$.
+\end{enumerate}
+\end{theorem}\uses{sec:detection-scale-of-surplus-clusters--window,eq:detection-scale-of-surplus-clusters--base-law,eq:detection-scale-of-surplus-clusters--visible-share}
+
+For $J=1$ the mean is $c/2$, and this is a theorem of \ClusterChapter{}. A type that is $\rho$ times as wide as the truth, with $\rho>2$, hides on the share $1/\rho$ of the logarithmic scale instead of $\frac12$.
+
+\begin{proof}
+Let $D_n=M^{r-1}n^{-(rd+r-1)/2}$, $\varepsilon=sn^{-1/2}$ small, $s\ge1$. For $r=1$ the factor $M^{r-1}$ is $1$, so in all cases $D_n\ge n^{-A'}$ for some $A'$.
+
+\emph{Mass bounds.} On $\{\Delta\le\varepsilon\}$ we have $P(B_l)\ge w_l/2$ and $T_{F,j}\le\varepsilon$, and $r-1$ of the masses $P(B_l)$ lie in intervals of length $2\varepsilon$. The constant of the Dirichlet density is at most $CM^{-1}\prod_l(Mg_{B,l})\prod_j(Mg_{F,j})$. So the density of the masses is at most
+$CM^{r-1}\prod_jMg_{F,j}T_{F,j}^{Mg_{F,j}-1}$, and each of the last factors has integral $1$ over $(0,1)$. By Lemma~\ref{lem:detection-scale-of-surplus-clusters--small-balls}(a) the conditions on the first moments, which are $|\int(\xi-\zeta_l)\dd P_l|\le C\varepsilon$, have probability at most $C\varepsilon^{rd}$. So
+\begin{equation}\label{eq:detection-scale-of-surplus-clusters--mass-total}
+ \Pi\{\Delta\le sn^{-1/2}\}\le CD_ns^{rd+r-1} .
+\end{equation}
+Let $\mathcal B$ be the set where some $T_{F,j}\ge n^{-1/2}$ or some $T_l\ge n^{-1/2}$. For $T_{F,j}$ the factor $1$ is replaced by at most $\int_{n^{-1/2}}^{\varepsilon}M\,\dd t/t\le Ms$. For $n^{-1/2}\le T_l\le\frac12$, given $T_l$ and $P_l'$ the first moment confines $\xi_l$ to a ball of radius $C\varepsilon$, and the second moment gives
+$T_l\int|\xi-\zeta_l|^2\dd P_l'\le C\varepsilon$. By Lemma~\ref{lem:detection-scale-of-surplus-clusters--small-balls}(b) this part contributes at most $C\varepsilon^d\int_{n^{-1/2}}^1M(\varepsilon/t)^{1/2}\dd t/t\le CMs^{1/2}\varepsilon^d$. For $T_l>\frac12$, which has probability at most $CM$, apply Lemma~\ref{lem:detection-scale-of-surplus-clusters--small-balls}(a) to $P_l'$ given $T_l$ and $\xi_l$. This gives $CM\varepsilon^d$. So
+$\Pi(\mathcal B\cap\{\Delta\le sn^{-1/2}\})\le CMD_ns^Q$ with a fixed $Q$. Let $\mathcal B_\kappa$ be the set outside $\mathcal B$ where some $T_l\in[n^{-1/2-\kappa},n^{-1/2}]$ or some $T_{F,j}\in[n^{-b_j-\kappa},n^{-b_j+\kappa}]$. In the same way, with $\int M\,\dd t/t\le2\kappa c_n$ over such an interval, $\Pi(\mathcal B_\kappa\cap\{\Delta\le sn^{-1/2}\})\le C\kappa c_nD_ns^Q$. By Proposition~\ref{prop:detection-scale-of-surplus-clusters--evidence}(i),
+applied to the restrictions of $\Pi$ with $D=C\max(M,n^{-1})D_n$ and $D=C\max(\kappa c_n,n^{-1})D_n$,
+\begin{equation}\label{eq:detection-scale-of-surplus-clusters--negligible-sets}
+ \int_{\mathcal B}L_n\,\dd\Pi=o_{\mathbb P_0}(D_n),\qquad\int_{\mathcal B_\kappa}L_n\,\dd\Pi\le\eta(\kappa)D_n ,
+\end{equation}
+the second with probability at least $1-\eta(\kappa)$ for large $n$, where $\eta(\kappa)\to0$ as $\kappa\to0$.
+
+\emph{Wide types above their boundary.} Let $j$ be wide and let $\mathcal W_j$ be the set where $T_{F,j}\ge t:=n^{-b_j+\kappa}$. No true component has type $j$, so $T_{F,j}$ is the total mass of type $j$. Take $A_t$ and $m_t$ from Lemma~\ref{lem:detection-scale-of-surplus-clusters--type-exponent}(ii) and $\lambda_n=ntm_t$. As $b_j\beta_j=1$, $\lambda_n\ge n^{1-(b_j-\kappa)(\beta_j+o(1))}\ge n^{\kappa}$ for large $n$. Let $\varphi=1$ if at least $\frac34\lambda_n$ observations lie in
+$A_t$. Under $p_0$ their number is binomial with mean at most $\frac12\lambda_n$. Under $f_P$ with $P\in\mathcal W_j$ it is binomial with mean at least $\lambda_n$, since $f_P\ge\int_{F_j}f_\xi\dd P$. By Chernoff's bounds $\E_0\varphi+\sup_{\mathcal W_j}\E_P(1-\varphi)\le2e^{-c\lambda_n}$. So by Fubini's theorem the evidence of $\mathcal W_j$ is at most $e^{-c\lambda_n/2}=o(D_n)$ with probability tending to one.
+
+\emph{Main part.} Let $\mathcal M=\mathcal M_{\kappa,K}$ be the set where $T_l\le n^{-1/2-\kappa}$ for all $l$, $T_{F,j}\le n^{-b_j-\kappa}$ for all $j$, and $|(u,v')|\le K$. Here $\xi_l=(z_l+n^{-1/2}u_l,j_l)$, $P(B_l)=w_l+n^{-1/2}v'_l$ for $l\ge2$ and $v'_1=-\sum_{l\ge2}v'_l$, so that $P(B_1)=w_1+n^{-1/2}v'_1-\sum_jT_{F,j}$. If all $T_l$ and $T_{F,j}$ satisfy these bounds and
+$|(u,v')|>K$, then $\Delta(P)\ge cKn^{-1/2}$ for large $n$. By \eqref{eq:detection-scale-of-surplus-clusters--mass-total} and Proposition~\ref{prop:detection-scale-of-surplus-clusters--evidence}(i) that part has evidence at most $\tau(cK)CD_n$ with probability at least $1-\tau(cK)$.
+
+On $\mathcal M$ compare $f=f_P$ with $f'=f_{P_{u,v'}}$. We have
+\[
+ |f-f'|\le\sum_lT_l\bigl(f_{\xi_l}+f_{P_l'}\bigr)+\sum_jT_{F,j}\bigl(f_{P_{F,j}}+f_{\xi_1}\bigr),\qquad f'\ge ce^{-C|x|}p_0 .
+\]
+For $s\in[1,2]$ we have $\min(x^2,x)\le x^s$ for $x\ge0$, so a term $S=Tq$ satisfies $\int\min(S^2/f',S)\le T^s\int q^sf'^{1-s}\le CT^s\int q^sp_0^{1-s}e^{C|x|}\dd x$. If $q$ is an average of densities of type $j$, then $q\le f_j^*$, and by Lemma~\ref{lem:detection-scale-of-surplus-clusters--type-exponent}(i) the integral is bounded for $s=2$ if $j$ is a true type, and for every fixed
+$s<1/b_j$ in all cases. True types occur with $T\le n^{-1/2-\kappa}$, and $nT^2\to0$. For $f_{P_{F,j}}$ choose $s<1/b_j$ so close to $1/b_j$ that $s(b_j+\kappa)>1$. Then $nT_{F,j}^s\to0$. By Lemma~\ref{lem:detection-scale-of-surplus-clusters--perturbation}
+\begin{equation}\label{eq:detection-scale-of-surplus-clusters--replace}
+ \sup_{P\in\mathcal M}\E_0|L_n(P)-L_n(P_{u,v'})|=\sup_{P\in\mathcal M}\|f_P^{\otimes n}-f_{P_{u,v'}}^{\otimes n}\|_{L^1}\longrightarrow0 .
+\end{equation}
+The prior on $\mathcal M$ is, uniformly,
+\[
+ (1+o(1))D_n\prod_{l=1}^r\frac{\gamma_{j_l}g_{j_l}(z_l)}{w_l}\ \dd u\,\dd v'_2\cdots\dd v'_r\ \prod_{l}Mg_{B,l}T_l^{Mg_{B,l}-1}\dd T_l\prod_jMg_{F,j}T_{F,j}^{Mg_{F,j}-1}\dd T_{F,j}
+\]
+times the laws of $P_l'$ and $P_{F,j}$. Let $J_n=\int_{|(u,v')|\le K}L_n(P_{u,v'})\,\dd u\,\dd v'$ and let $\mathbf Q_\kappa$ be the law under which all variables are independent, $P_l'$ and $P_{F,j}$ have their prior laws, and $T_l$, $T_{F,j}$ have their densities conditioned to $T_l\le n^{-1/2-\kappa}$ and $T_{F,j}\le n^{-b_j-\kappa}$. By \eqref{eq:detection-scale-of-surplus-clusters--replace} and Fubini's theorem, for all measurable $\Psi$ with
+values in $[0,1]$ that depend on $((T_l,P_l')_l,(T_{F,j},P_{F,j})_j)$ only, uniformly in $\Psi$,
+\begin{equation}\label{eq:detection-scale-of-surplus-clusters--factorisation}
+ \frac1{D_n}\int_{\mathcal M}\Psi L_n\,\dd\Pi=C_0J_n\,e^{-c_n(v+\kappa)}\int\Psi\,\dd\mathbf Q_\kappa+o_{\mathbb P_0}(1),
+\end{equation}
+with a constant $C_0>0$. The exponential is the prior probability of the conditions on the $T$'s: they give the factor $n^{-M[\sum_lg_{B,l}(1/2+\kappa)+\sum_jg_{F,j}(b_j+\kappa)]}$, and $b_{j_l}=\frac12$. By Lemma~\ref{lem:detection-scale-of-surplus-clusters--regular} $J_n$ is bounded below by a positive constant with probability close to one, and it increases with $K$. As $\E_0J_n\le C_K$, it is bounded in probability. The sets $\mathcal B$, $\mathcal B_\kappa$, $\mathcal W_j$ for $\kappa$, $\mathcal M_{\kappa,K}$
+and the part $|(u,v')|>K$ cover everything. Let $n\to\infty$, then $K\to\infty$, then $\kappa\to0$. So the posterior law of $((T_l,P_l'),(T_{F,j},P_{F,j}))$ is, up to $o_{\mathbb P_0}(1)$ in total variation, the law $\mathbf Q_0$.
+
+\emph{The point process.} Let $\mu=Mg$ with $g=g_{B,l}$ or $g_{F,j}$. If $T$ has density $\mu t^{\mu-1}$, then $-\log T/\log n$ is exponential with rate $\mu\log n\to cg$. The atoms of $T_lP'_l$ have weights $T_l\prod_{i<k}(1-V_i)V_k$, where $1-V_i$ has the law of $T_l$ and $V_k\to1$ in probability. So in the scale $-\log a/\log n$ they are, up to $o(1)$, the partial sums of independent exponential variables of rate $cg_{B,l}$, the first
+conditioned to exceed $\frac12$. By the lack of memory these form a Poisson process of rate $cg_{B,l}$ on $(\frac12,\infty)$ in the limit, and the positions are independent with the normalised base law. For $T_{F,j}P_{F,j}$ the same holds with $b_j$ in place of $\frac12$. The superposition has intensity $c\,\dd y\,G(\dd\xi)$ on $y>b(\xi)$. This is (ii). For $c=0$ the atoms escape to infinity.
+
+\emph{Clusters.} As in \eqref{eq:detection-scale-of-surplus-clusters--label-measure}, for every event $E$ that depends on $P$ and the labels,
+\begin{equation}\label{eq:detection-scale-of-surplus-clusters--labels-given-P}
+ \E_0\int_{\mathcal M}\Pr(E\mid P,X)L_n\,\dd\Pi=\int_{\mathcal M}\Pr(E\mid P)\,\dd\Pi(P)=\Pi(\mathcal M)\,\Pr(E\mid\mathcal M),
+\end{equation}
+where on the right the $n$ labels are independent and choose an atom with probability equal to its weight. As $\Pi(\mathcal M)\le C_KD_n$, events with $\Pr(E\mid\mathcal M)\to0$ have vanishing posterior probability up to the errors above. Under $\Pr(\cdot\mid\mathcal M)$ the atoms have, up to a relative error $o(1)$ in density, the law $\mathbf Q_\kappa$. The number of atoms with $y\le1+\kappa$ is tight. An atom with $y\le1-\kappa$ has a binomial number of observations with mean $n^{1-y}\ge n^\kappa$, and this number is
+$n^{1-y+o(1)}$ with probability tending to one. The number of sticks that start from a remaining mass above $n^{-1-\kappa/2}$ is tight, and none of them has $V_k<n^{-\kappa/2}$ with probability tending to one. So the atoms with $y>1+\kappa$ have total weight at most $Cn^{-1-\kappa/2}$ and receive no observation with probability tending to one. With probability at least $1-C\kappa$ in the limit there is no atom with $|y-1|\le\kappa$ or
+$|y-(1-x_0)|\le\kappa$. The $r$ heavy atoms are occupied. So the number of clusters outside the heavy atoms with $\log k/\log n\ge x_0$ converges to the number of points of the Poisson process in (ii) with $y<1-x_0$. Its mean is $c\sum_j\gamma_j(1-x_0-b_j)_+$. For $x_0=0$ this is (i), and in general (iii).
+\end{proof}\uses{lem:detection-scale-of-surplus-clusters--small-balls,prop:detection-scale-of-surplus-clusters--evidence,lem:detection-scale-of-surplus-clusters--type-exponent,lem:detection-scale-of-surplus-clusters--perturbation,lem:detection-scale-of-surplus-clusters--regular,eq:detection-scale-of-surplus-clusters--label-measure,eq:detection-scale-of-surplus-clusters--visible-share}
+
+\begin{remark}[Why unknown variances are not covered]\label{rem:detection-scale-of-surplus-clusters--heat}
+In Theorem~\ref{thm:detection-scale-of-surplus-clusters--types-window} the covariances form a finite list. If the variance varies in an interval around the true one, Lemma~\ref{lem:detection-scale-of-surplus-clusters--comparison} fails. For $d=1$ let $\phi(\theta,s)$ be the density of $N(\theta,s)$, so that $\partial_s\phi=\frac12\partial_\theta^2\phi$. For small $\eta$ and $0<a<1$ the two-point spread $\frac a2(\phi(\eta,s)+\phi(-\eta,s))+(1-a)\phi(0,s')$ with $s'=s-\frac{a}{1-a}\eta^2$ differs from
+$\phi(0,s)$ by $O(a\eta^4)$ in $L^1$ if $a\le\frac12$, while $\int\theta^2\dd P=a\eta^2$. A linear functional cannot repair this. A function $\psi(\theta,s)=\int\phi(\theta,s)(x)k(x)\,\dd x$ with bounded $k$ solves the same heat equation, so by the strong maximum principle it has no strict local minimum at an interior point, while the proof of Lemma~\ref{lem:detection-scale-of-surplus-clusters--comparison} rests on such a functional. The other steps would then need new versions of
+Lemma~\ref{lem:detection-scale-of-surplus-clusters--small-balls} and of the mass bounds. We have not proved them.
+\end{remark}\uses{lem:detection-scale-of-surplus-clusters--comparison,thm:detection-scale-of-surplus-clusters--types-window}
+\section{Size thresholds and a random concentration}\label{sec:detection-scale-of-surplus-clusters--counting}\ReaderFocus{thm:detection-scale-of-surplus-clusters--coin}
+
+The setting is that of Section~\ref{sec:detection-scale-of-surplus-clusters--window}. For $k\ge1$ let $N_n^{(k)}$ be the number of clusters with at least $k$ observations, so $N_n=N_n^{(1)}$. For $x\in[0,1]$ put $v(x)=\sum_j\gamma_j(1-b_j-x)_+$. Then $v(0)=1-v$, and $v(x)=0$ exactly for $x\ge\frac12$, because true types have $b_j=\frac12$ and $\gamma_j>0$.
+
+\begin{corollary}[Counting only large clusters]\label{cor:detection-scale-of-surplus-clusters--threshold-count}
+Let $S_1,\dots,S_J$ be distinct positive definite matrices and $\Theta\subset\R^d$ compact. Let the data be independent with density $p_0=\sum_{l\le r}w_lf_{\zeta_l}$, where $w_l>0$, $\sum_lw_l=1$, and the $\zeta_l=(z_l,j_l)$ are distinct with $z_l$ interior to $\Theta$. Let the mixing measure be a Dirichlet process whose base law \eqref{eq:detection-scale-of-surplus-clusters--base-law} gives type $j$ the probability $\gamma_j$ and the mean a bounded density $g_j$ on $\Theta$, where for every $l$ $\gamma_{j_l}>0$ and $g_{j_l}$ is continuous and positive at $z_l$.
+Let its concentration satisfy $M_n\log n\to c\in[0,\infty)$, and $M_n\ge n^{-A}$ for some $A$ if $r\ge2$. Let $k_n\ge1$ be integers with $\log k_n/\log n\to x\in[0,1]$ and $k_n\le\eta n$ for some $\eta<\min_lw_l$. Under the posterior, in $\mathbb P_0$-probability, $N_n^{(k_n)}-r$ converges in law, and in total variation, to the Poisson law with mean $c\,v(x)$. In particular
+\[
+ \Pi(N_n^{(k_n)}=r\mid X)\to e^{-c\,v(x)} .
+\]
+For $c>0$ the true number is found if and only if $x\ge\frac12$. For one type the limit is $\exp(-c(\frac12-x)_+)$.
+\end{corollary}\uses{thm:detection-scale-of-surplus-clusters--types-window}
+
+\begin{proof}
+The $r$ heavy atoms have weights tending to $w_l$, and by \eqref{eq:detection-scale-of-surplus-clusters--labels-given-P} and the law of large numbers more than $\eta n\ge k_n$ observations. For the other clusters use Theorem~\ref{thm:detection-scale-of-surplus-clusters--types-window}(iii) with $x_0=x\pm\kappa$, and with $x_0=0$ as the upper bound if $x=0$, and let $\kappa\to0$. The limit is continuous in $x_0$. For $x=1$ use $x_0=1-\kappa$. The variables are integers and the limit is a probability law on the integers, so convergence of each probability implies convergence in total variation.
+\end{proof}\uses{thm:detection-scale-of-surplus-clusters--types-window,eq:detection-scale-of-surplus-clusters--labels-given-P}
+
+The nearest earlier results, on procedures that remove small atoms \cite[Theorem 3.2]{how-many-clusters-a-mixture-finds--guha-ho-nguyen} and on the observations outside the first $r$ components \cite[Theorem 5]{how-many-clusters-a-mixture-finds--ascolani-2026}, are described in the introduction.
+
+A threshold that grows more slowly than every power of $n$ changes nothing in the limit. A threshold $n^x$ removes a share of the surplus that is linear in $x$ on each interval between the values $1-b_j$. All of it is removed at $\sqrt n$, up to factors $n^{o(1)}$, and not before.
+
+\begin{theorem}[A prior on the concentration]\label{thm:detection-scale-of-surplus-clusters--coin}
+Let $S_1,\dots,S_J$ be distinct positive definite matrices and $\Theta\subset\R^d$ compact. Let the data be independent with density $p_0=\sum_{l\le r}w_lf_{\zeta_l}$, where $w_l>0$, $\sum_lw_l=1$, and the $\zeta_l=(z_l,j_l)$ are distinct with $z_l$ interior to $\Theta$. Let the mixing measure be a Dirichlet process whose base law \eqref{eq:detection-scale-of-surplus-clusters--base-law} gives type $j$ the probability $\gamma_j$ and the mean a bounded density $g_j$ on $\Theta$, where for every $l$ $\gamma_{j_l}>0$ and $g_{j_l}$ is continuous and positive at $z_l$.
+Let its concentration $M$ have a prior density $\pi$ on $(0,\bar M]$ with $\pi(t)\le Ct^{h-1}$ and $\pi(t)/t^{h-1}\to\pi_0>0$ as $t\to0$, for some $h>0$, and put $b_0=h+r-1$. Under the posterior, in $\mathbb P_0$-probability, $M\log n$ converges in law to the Gamma law of shape $b_0$ and rate $v$. For $k_n$ as in Corollary~\ref{cor:detection-scale-of-surplus-clusters--threshold-count} and $q_x=v/(v+v(x))$,
+\[
+ \Pi(N_n^{(k_n)}=r+k\mid X)\to\frac{\Gamma(b_0+k)}{k!\,\Gamma(b_0)}\,q_x^{b_0}(1-q_x)^k\qquad(k\ge0),
+\]
+also in total variation. In particular $\Pi(N_n=r\mid X)\to v^{h+r-1}$, and for one type $\Pi(N_n^{(k_n)}=r\mid X)\to(2-2x)^{-(h+r-1)}$ for $x\le\frac12$.
+\end{theorem}\uses{cor:detection-scale-of-surplus-clusters--threshold-count,eq:detection-scale-of-surplus-clusters--visible-share}
+
+For a prior with a positive limit at $0$, for instance a uniform one, $h=1$ and $b_0=r$. Then the limit law of $N_n$ is the law of the number of tosses until the $r$-th head, for a coin that shows heads with probability $v$. For one type the coin is fair. The wider the types that the prior allows, the more often the coin shows heads, and the fewer surplus clusters remain.
+
+\begin{proof}
+\emph{Mass bounds with $M$ as a variable.} On $\{\Delta\le\varepsilon\}$, $\varepsilon=sn^{-1/2}$ small, the masses $T_{F,j}\le\varepsilon$ cost $\prod_j\varepsilon^{Mg_{F,j}}$. The condition on the first and second moment of $P_l$ costs at most
+\[
+\begin{aligned}
+ &C\varepsilon^d\Bigl(\int_0^{1/2}Mg_{B,l}t^{Mg_{B,l}-1}\min\bigl(1,C(\varepsilon/t)^{1/2}\bigr)\dd t+\int_0^{1/2}CM\min\bigl(1,C(\varepsilon/t)^{1/2}\bigr)\dd t\Bigr)\\
+ &\qquad\le C\varepsilon^ds^Qe^{-\eta Mg_{B,l}\log n}
+\end{aligned}
+\]
+with $\eta>0$ depending on $\bar M$. The second integral belongs to $T_l>\frac12$ with $t=1-T_l$, where $t|\xi_l-\zeta_l|^2\le C\varepsilon$, and given these the first moment is controlled by $P_l'$ and Lemma~\ref{lem:detection-scale-of-surplus-clusters--small-balls}(a). So the prior mass of $\{\Delta\le sn^{-1/2},M\log n\in I\}$ is at most $CD_n^\circ s^Q\int_Ic^{b_0-1}e^{-\eta c}\dd c$ with
+$D_n^\circ=(\log n)^{-b_0}n^{-(rd+r-1)/2}$. By Proposition~\ref{prop:detection-scale-of-surplus-clusters--evidence}(i) the evidence of $\{M\log n\notin[C_0^{-1},C_0]\}$ is at most $\eta'(C_0)D_n^\circ$ with probability at least $1-\eta'(C_0)$ for large $n$, where $\eta'(C_0)\to0$ as $C_0\to\infty$.
+
+\emph{Compact range.} For $M\log n=c\in[C_0^{-1},C_0]$ all estimates in the proof of Theorem~\ref{thm:detection-scale-of-surplus-clusters--types-window} hold with $c$ as a further variable of integration, with constants depending on $C_0$. The factor $D_n$ is $c^{r-1}(\log n)^{-(r-1)}n^{-(rd+r-1)/2}$ and the prior density of $c$ is $(1+o(1))\pi_0c^{h-1}(\log n)^{-h}$. By \eqref{eq:detection-scale-of-surplus-clusters--factorisation} with $\kappa\to0$ the limit density of $c$ is
+proportional to $c^{h-1}c^{r-1}e^{-cv}$, and given $c$ the limit law of $N_n^{(k_n)}-r$ is the one of Corollary~\ref{cor:detection-scale-of-surplus-clusters--threshold-count}. Finally
+\[
+ \frac{v^{b_0}}{\Gamma(b_0)}\int_0^\infty c^{b_0-1}e^{-vc}e^{-cv(x)}\frac{(cv(x))^k}{k!}\dd c=\frac{\Gamma(b_0+k)}{k!\,\Gamma(b_0)}\,\frac{v^{b_0}v(x)^k}{(v+v(x))^{b_0+k}} .
+\]
+For $x=0$ we have $v+v(0)=1$. For one type $v=\frac12$ and $v(x)=\frac12-x$.
+\end{proof}\uses{thm:detection-scale-of-surplus-clusters--types-window,cor:detection-scale-of-surplus-clusters--threshold-count,prop:detection-scale-of-surplus-clusters--evidence,lem:detection-scale-of-surplus-clusters--small-balls,eq:detection-scale-of-surplus-clusters--factorisation}
+
+\begin{corollary}[The posterior mode]\label{cor:detection-scale-of-surplus-clusters--mode}
+Under the hypotheses of Theorem~\ref{thm:detection-scale-of-surplus-clusters--coin}, which include those on the data, the base law and the prior density of $M$, let $b_0=h+r-1$. The limit law of $N_n$ has its mode at $r$ if and only if $b_0(1-v)\le1$, and only there if and only if $b_0(1-v)<1$. If $b_0(1-v)>1$, the modes are the integers $r+k$ with $k_0\le k\le k_0+1$, where $k_0=(b_0(1-v)-1)/v$. When the limit law has a single mode, the posterior mode of $N_n$ equals it with $\mathbb P_0$-probability tending to one.
+\end{corollary}\uses{thm:detection-scale-of-surplus-clusters--coin}
+
+\begin{proof}
+The limit probabilities $P_k$ satisfy $P_{k+1}/P_k=(1-v)(b_0+k)/(k+1)$. This exceeds $1$ if and only if $k<k_0$, and equals $1$ if and only if $k=k_0$. So $P_k$ increases up to the smallest integer $k\ge k_0$, $k\ge0$, and decreases afterwards, with a tie if $k_0$ is a nonnegative integer. Total variation convergence gives the last claim.
+\end{proof}\uses{thm:detection-scale-of-surplus-clusters--coin}
+
+For one type and a uniform prior the modes are $2r-2$ and $2r-1$ for $r\ge2$. This case, and finitely many components, are treated in \ClusterChapter{}.
+\section{Fixed concentration}\label{sec:detection-scale-of-surplus-clusters--fixed}\ReaderFocus{thm:detection-scale-of-surplus-clusters--fixed-types}
+
+The setting is that of Section~\ref{sec:detection-scale-of-surplus-clusters--window}, now with a fixed concentration $M>0$. The notation $T_l$, $T_{F,j}$, $v$, $v(x)$, $N_n^{(k)}$ is as before.
+
+\begin{lemma}[Small balls with the remaining mass]\label{lem:detection-scale-of-surplus-clusters--remaining-mass}
+Let $\Theta$ be compact, let the base law be \eqref{eq:detection-scale-of-surplus-clusters--base-law} with bounded densities $g_j$, let $M>0$ be fixed, let $l\le r$ with $G(B_l)>0$, and put $\mu=Mg_{B,l}$. For $C_1>0$ and small $\varepsilon>0$ let $E_\varepsilon$ be the event that $|\int(\xi-\zeta_l)\dd P_l|\le C_1\varepsilon$ and $\int|\xi-\zeta_l|^2\dd P_l\le C_1\varepsilon$. Then $\Pr(E_\varepsilon)\le C\varepsilon^{d+\mu}\log^C(1/\varepsilon)$, and for every $\kappa\in(0,1)$ there is $\eta>0$ with $\Pr(E_\varepsilon,T_l\ge\varepsilon^{1-\kappa})\le C\varepsilon^{d+\mu+\eta}$.
+\end{lemma}\uses{sec:detection-scale-of-surplus-clusters--fixed}
+
+\begin{proof}
+Let $\phi(\varepsilon)=\Pr(\int|\xi-\zeta_l|^2\dd P_l\le C_1\varepsilon)$, and let $\psi(\varepsilon)$ be the supremum over $a$ of the probability that $|\int(\xi-\zeta_l)\dd P_l-a|\le C_1\varepsilon$ and $\int|\xi-\zeta_l|^2\dd P_l\le C_1\varepsilon$. The constants $C$ inside the arguments may be absorbed, since the bounds below are power laws. The part
+$T_l\le\frac12$ requires $|\xi_l-\zeta_l|^2\le C\varepsilon$ and $T_l\int|\xi-\zeta_l|^2\dd P_l'\le C\varepsilon$. The part $T_l>\frac12$ requires $(1-T_l)|\xi_l-\zeta_l|^2\le C\varepsilon$ and $\int|\xi-\zeta_l|^2\dd P_l'\le C\varepsilon$, and near $T_l=1$ the density of $T_l$ is bounded. So
+\[
+ \phi(\varepsilon)\le C\varepsilon^{d/2}\Bigl(\varepsilon^\mu+\int_\varepsilon^{1/2}\mu t^{\mu-1}\phi(C\varepsilon/t)\dd t\Bigr)+C\varepsilon^{1/2}\log(1/\varepsilon)\,\phi(C\varepsilon).
+\]
+If $\phi(\varepsilon)\le C\varepsilon^\sigma\log^C(1/\varepsilon)$ with $0\le\sigma\le\frac d2+\mu$, the right side is at most $C(\varepsilon^{d/2+\min(\sigma,\mu)}+\varepsilon^{\sigma+1/2})\log^{C}(1/\varepsilon)$. Starting from $\sigma=0$, finitely many steps give $\phi(\varepsilon)\le C\varepsilon^{d/2+\mu}\log^C(1/\varepsilon)$. For $T_l\le\frac12$ the first moment confines $\xi_l$ to a ball of radius $C\varepsilon$, given $T_l$ and $P_l'$. For
+$T_l>\frac12$ given $T_l$ and $\xi_l$ it gives a condition of the same kind on $P_l'$. So
+\[
+ \psi(\varepsilon)\le C\varepsilon^d\Bigl(\varepsilon^\mu+\int_\varepsilon^{1/2}\mu t^{\mu-1}\phi(C\varepsilon/t)\dd t\Bigr)+C\varepsilon^{1/2}\log(1/\varepsilon)\,\psi(C\varepsilon).
+\]
+Iteration gives the first claim, and the last term, which is the part $T_l>\frac12$, is smaller by a factor $\varepsilon^{1/2}$ up to logarithms. The part $t\ge\varepsilon^{1-\kappa}$ of the integral is at most $C\varepsilon^{d/2+\mu}\log^C(1/\varepsilon)\int_{\varepsilon^{1-\kappa}}^\infty t^{-1-d/2}\dd t\le C\varepsilon^{\mu+\kappa d/2}\log^C(1/\varepsilon)$.
+\end{proof}\uses{lem:detection-scale-of-surplus-clusters--small-balls}
+
+\begin{theorem}[Fixed concentration, by type]\label{thm:detection-scale-of-surplus-clusters--fixed-types}
+Let $S_1,\dots,S_J$ be distinct positive definite matrices and $\Theta\subset\R^d$ compact. Let the data be independent with density $p_0=\sum_{l\le r}w_lf_{\zeta_l}$, where $w_l>0$, $\sum_lw_l=1$, and the $\zeta_l=(z_l,j_l)$ are distinct with $z_l$ interior to $\Theta$. Let the mixing measure be a Dirichlet process whose base law \eqref{eq:detection-scale-of-surplus-clusters--base-law} gives type $j$ the probability $\gamma_j$ and the mean a bounded density $g_j$ on $\Theta$, where for every $l$ $\gamma_{j_l}>0$ and $g_{j_l}$ is continuous and positive at $z_l$.
+Let its concentration $M>0$ be fixed. Let $k_n\geq1$ be integers with $\log k_n/\log n\to x\in[0,1)$. Then for every $\zeta>0$
+\[
+ \Pi\Bigl(\Bigl|\frac{N_n^{(k_n)}}{\log n}-M\,v(x)\Bigr|>\zeta\ \Big|\ X\Bigr)\to0\quad\text{in }\mathbb P_0\text{-probability},\qquad v(x)=\sum_j\gamma_j(1-b_j-x)_+ .
+\]
+In particular $N_n/\log n\to M\sum_j\gamma_j/\max(2,\rho_j)$. If $x>\frac12$, then $\Pi(N_n^{(k_n)}=r\mid X)\to1$.
+\end{theorem}\uses{sec:detection-scale-of-surplus-clusters--fixed,eq:detection-scale-of-surplus-clusters--base-law,eq:detection-scale-of-surplus-clusters--visible-share}\ReaderCites{how-many-clusters-a-mixture-finds--ascolani-2026}
+
+\begin{proof}
+Put $D=n^{-(rd+r-1)/2-Mv}$. Let $\kappa_1>0$ be small and $\kappa>0$ much smaller. An event is called negligible if its posterior probability tends to $0$ in $\mathbb P_0$-probability.
+
+\emph{Evidence from below.} For one type this step is \cite[Theorem 1]{how-many-clusters-a-mixture-finds--ascolani-2026}, without the loss $n^{-M\kappa}$. The set $\mathcal M_{\kappa,1}$ of the proof of Theorem~\ref{thm:detection-scale-of-surplus-clusters--types-window} has prior mass at least $cn^{-M\kappa}D$, and \eqref{eq:detection-scale-of-surplus-clusters--replace} holds on it, because its proof does not use the size of $M$. By Lemma~\ref{lem:detection-scale-of-surplus-clusters--regular} the evidence is at least $c_\zeta n^{-M\kappa}D$ with probability at least $1-\zeta$.
+
+\emph{Restriction.} By Proposition~\ref{prop:detection-scale-of-surplus-clusters--evidence}(ii) with $K=n^\kappa$ the event $\Delta>\varepsilon:=n^{-1/2+\kappa}$ is negligible. The events $\mathcal W_j$, where $T_{F,j}\ge n^{-b_j+\kappa}$ for a wide type $j$, are negligible by the test in the proof of Theorem~\ref{thm:detection-scale-of-surplus-clusters--types-window}. Let $\mathcal R$ be the remaining set, where $\Delta\le\varepsilon$ and $T_{F,j}\le n^{-b_j+\kappa}$ for all $j$. (For $b_j=\frac12$ this follows from
+$\Delta\le\varepsilon$.) As $\E_0L_n=1$, an event with prior mass at most $n^{-M\kappa-\eta}D$ on $\mathcal R$ for some $\eta>0$ is negligible.
+
+\emph{Location of the remaining masses.} On $\mathcal R$ the density of the masses $P(B_l)$, $T_{F,j}$ is at most $C\prod_jT_{F,j}^{Mg_{F,j}-1}$, and $r-1$ of the $P(B_l)$ lie in intervals of length $C\varepsilon$. So by Lemma~\ref{lem:detection-scale-of-surplus-clusters--remaining-mass}
+\[
+ \Pi(\mathcal R)\le C\varepsilon^{rd+r-1}\prod_l\varepsilon^{Mg_{B,l}}\prod_jn^{-(b_j-\kappa)Mg_{F,j}}\log^Cn\le n^{C_2\kappa}D
+\]
+with $C_2$ depending on $r$, $d$, $M$ only. If in addition some $T_l\ge n^{-1/2+\kappa_1}$, then $T_l\ge\varepsilon^{1-\kappa_1}$, and Lemma~\ref{lem:detection-scale-of-surplus-clusters--remaining-mass} gives a further factor $n^{-\eta(\kappa_1)}$. If some $T_{F,j}\le n^{-b_j-\kappa_1}$, there is a further factor $n^{-\kappa_1Mg_{F,j}}$. If some $T_l\le n^{-1/2-\kappa_1}$, use the first moment only: given $T_l\le\frac12$ and $P_l'$ it confines $\xi_l$ to a ball of radius
+$C\varepsilon$. So the condition on $P_l$ costs at most $C\varepsilon^dn^{-(1/2+\kappa_1)Mg_{B,l}}$, again with a gain $n^{-\kappa_1Mg_{B,l}/2}$. For $\kappa$ small in terms of $\kappa_1$ all these events are negligible. So up to negligible events
+\begin{equation}\label{eq:detection-scale-of-surplus-clusters--located}
+ n^{-1/2-\kappa_1}\le T_l\le n^{-1/2+\kappa_1},\qquad n^{-b_j-\kappa_1}\le T_{F,j}\le n^{-b_j+\kappa_1}.
+\end{equation}
+
+\emph{Counting sticks.} Let $\mathcal A$ be an event that depends on the $T$'s and on the $P_l'$, $P_{F,j}$. Since the first moment confines $\xi_l$ whatever $P_l'$ is, the prior mass of $\mathcal R$ with \eqref{eq:detection-scale-of-surplus-clusters--located} and $\mathcal A$ is at most $n^{C_2\kappa_1}D\sup\Pr(\mathcal A\mid(T_l),(T_{F,j}))$, with the supremum over \eqref{eq:detection-scale-of-surplus-clusters--located} and a larger $C_2$. So $\mathcal A$ is negligible if the
+supremum is at most $n^{-\eta}$ with $\eta>(C_2+M)\kappa_1$.
+
+For $T_lP_l'$ and $z\ge0$ let $S_l(z)$ be the number of sticks that start from a remaining mass of at least $n^{-z}$. The variables $-\log(1-V_i)$ are independent and exponential with rate $Mg_{B,l}$. So given $T_l=n^{-y_l}$ the variable $S_l(z)$ is $1$ plus a Poisson variable with mean $Mg_{B,l}(z-y_l)\log n$ if $z\ge y_l$, and $0$ otherwise. The same holds for $T_{F,j}P_{F,j}$ with rate $Mg_{F,j}$. Let $S(z)$ be the sum of
+these numbers. Given \eqref{eq:detection-scale-of-surplus-clusters--located} its mean is $M\sum_j\gamma_j(z-b_j)_+\log n+O(1+\kappa_1\log n)$, because $\sum_{l:j_l=j}g_{B,l}+g_{F,j}=\gamma_j$. By Chernoff's bound $S(z)$ deviates from $M\sum_j\gamma_j(z-b_j)_+\log n$ by more than $\frac\zeta4\log n$ with probability at most $n^{-\eta(\zeta)}$, where $\eta(\zeta)>0$ does not depend on small $\kappa_1$. This holds for $z$ within $3\kappa_1$ of $1-x$. For small $\kappa_1$ these events are negligible.
+
+\emph{From sticks to clusters.} We use \eqref{eq:detection-scale-of-surplus-clusters--labels-given-P} with the set \eqref{eq:detection-scale-of-surplus-clusters--located} in place of $\mathcal M$. So an event on the labels is negligible if its probability given $P$ is $O(n^{-B})$ for every $B$. \emph{Upper bound, $x>0$.} The atoms that belong to sticks not counted in $S(1-x+2\kappa_1)$ have total mass at most $(r+J)n^{-1+x-2\kappa_1}$. Their total number of observations is at least $k_n=n^{x+o(1)}$ with
+probability at most $e^{-n^{x/2}}$ for large $n$. So $N_n^{(k_n)}\le r+S(1-x+2\kappa_1)$. \emph{Upper bound, $x=0$.} The atoms that belong to sticks not counted in $S(1)$ have total mass at most $(r+J)/n$. The probability that they receive more than $\frac\zeta4\log n$ observations is at most $(C/\log n)^{(\zeta/4)\log n}$, which is $O(n^{-B})$ for every $B$. So $N_n\le r+S(1)+\frac\zeta4\log n$. \emph{Lower bound.} The atoms counted in
+$S(1-x-2\kappa_1)$ with $V_k\ge n^{-\kappa_1}$ have weight at least $n^{-1+x+\kappa_1}$. Up to probability $e^{-n^{\kappa_1/2}}$ all of the first $\log^2n$ of them have at least $k_n$ observations. The number of $k\le C\log n$ with $V_k<n^{-\kappa_1}$ exceeds $\frac\zeta4\log n$ with probability less than every power of $1/n$, because each $V_k<n^{-\kappa_1}$ has probability at most $Cn^{-\kappa_1}$. So $N_n^{(k_n)}\ge S(1-x-2\kappa_1)-\frac\zeta4\log n$. Let
+$\kappa_1$ be small in terms of $\zeta$.
+
+\emph{Exact recovery.} Let $x>\frac12$ and $\kappa_1<\frac12(x-\frac12)$. By \eqref{eq:detection-scale-of-surplus-clusters--located} all atoms except $\xi_1,\dots,\xi_r$ have total mass at most $Cn^{-1/2+\kappa_1}$, so with probability at least $1-O(n^{-B})$ they receive fewer than $k_n$ observations together. The atoms $\xi_l$ have weights tending to $w_l$ and more than $k_n=n^{x+o(1)}$ observations.
+\end{proof}\uses{thm:detection-scale-of-surplus-clusters--types-window,lem:detection-scale-of-surplus-clusters--remaining-mass,lem:detection-scale-of-surplus-clusters--regular,prop:detection-scale-of-surplus-clusters--evidence,eq:detection-scale-of-surplus-clusters--replace,eq:detection-scale-of-surplus-clusters--labels-given-P}
+
+Under the prior $N_n/\log n\to M$. So the data remove the share $v$ of the prior clusters. The share is $\frac12$ if $\rho_j\le2$ for every type of positive probability, and it is larger otherwise. For one type this is a theorem of \ClusterChapter{}. For one type and $x>\frac12$, that no surplus cluster has $n^x$ observations is contained in \cite[Theorem 5]{how-many-clusters-a-mixture-finds--ascolani-2026}, and the upper bound for the $T_l$ and $T_{F,j}$ in \eqref{eq:detection-scale-of-surplus-clusters--located} corresponds to \cite[Theorem 2]{how-many-clusters-a-mixture-finds--ascolani-2026}. The case $x=\frac12$ of the last claim is not decided.
+\section{Finite sample sizes}\label{sec:detection-scale-of-surplus-clusters--finite}
+
+The theorems give limits. This section shows how far from them one is at finite $n$. The expansion below is a heuristic, and the tables are simulations in floating-point arithmetic. No proof uses either.
+
+\paragraph{What is measured.}
+Let $d=1$, let the truth be $N(0,1)$, and let the means lie in $[-3,3]$ with a uniform base density. Let one surplus component have variance $\rho$, with $\rho=1$ for the true type. For small concentration $M$ the posterior odds of two clusters against one are $M\sum_j\gamma_jJ_j$ to first order in $M$, where $J_j$ depends on the data and on the type. Theorem~\ref{thm:detection-scale-of-surplus-clusters--types-window} corresponds to
+\[
+ \frac{J_j}{\log n}\to\frac1{\max(2,\rho_j)} .
+\]
+A constant added to $J_j$ is invisible in the limit but large at finite $n$. So the tables show the \emph{slope}: the increase of the median of $J_j$ over data sets, divided by the increase of $\log n$. The mean of $J_j$ is not used, since it has heavy tails. The slope should tend to $1/\max(2,\rho_j)$.
+
+The data of Table~\ref{tab:detection-scale-of-surplus-clusters--slopes} are not lists of $n$ observations. They are counts on a lattice of step $0.02$ with the normal weights, drawn as independent Poisson variables, or by their normal approximation when the mean exceeds $10^9$. So the sample size is Poisson with mean $n$, and the cost does not grow with $n$. For $\rho>1$ the mean of the true component is integrated against its normal limit law, of variance $1/n$, in place of the uniform base law.
+
+\paragraph{A heuristic expansion.}
+Let $\rho>2$ and let the surplus component have mean $\theta$ and weight $a$. Write $L=\log n$. The largest of $n$ observations from $N(0,1)$ is near $\sqrt{2L}$. The component shows when it is expected to place at least one point beyond that value, that is, when $na\Pr(N(\theta,\rho)>\sqrt{2L})$ is of order one. Taking the signs so that $\theta$ and the point lie on the same side, the undetected and occupied range of $\log(1/a)$ has length
+\begin{equation}\label{eq:detection-scale-of-surplus-clusters--expansion}
+ \frac{(\sqrt{2L}-|\theta|)^2}{2\rho}+O(\log L)=\frac L\rho-\frac{|\theta|\sqrt{2L}}\rho+\frac{1-1/\rho}2\log L+O(1).
+\end{equation}
+The coefficient of $\log L$ comes from the tail $t^{-1/(\rho-1)}(\log t)^{-1/2}$ in Example~\ref{ex:detection-scale-of-surplus-clusters--normal-pair} for $\theta=0$, and is taken over for other $\theta$ without an argument. For $\rho=2$ the same reasoning gives the formula without the term in $\log L$. The leading term is the one of the theorem. The next one is smaller by a factor $|\theta|\sqrt{2/L}$ only. This is the error of relative order $1/\sqrt{\log n}$. For $|\theta|=1$ the factor is $0.38$ at $n=10^6$, and to halve it one must raise $n$ to the fourth power.
+The expansion contains no fitted constant.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Second component & limit & expansion & seed 1 & seed 2 & seed 3\\
+\midrule
+$\rho=1$, any mean & 0.500 & & 0.483 (0.010) & 0.505 (0.010) & 0.488 (0.010)\\
+$\rho=1.5$, any mean & 0.500 & & 0.464 (0.003) & 0.469 (0.003) &\\
+\quad mean $0$ & 0.500 & & 0.489 & 0.499 &\\
+\quad mean $\pm3$ & 0.500 & & 0.388 & 0.392 &\\
+$\rho=2$, any mean & 0.500 & 0.395 & 0.401 (0.003) & 0.396 (0.003) &\\
+\quad mean $0$ & 0.500 & 0.500 & 0.479 & 0.479 &\\
+\quad mean $\pm3$ & 0.500 & 0.289 & 0.308 & 0.306 &\\
+$\rho=4$, any mean & 0.250 & 0.213 & 0.217 (0.002) & 0.214 (0.002) &\\
+\quad mean $0$ & 0.250 & 0.266 & 0.263 & 0.260 &\\
+\quad mean $\pm3$ & 0.250 & 0.161 & 0.169 & 0.166 &\\
+$\rho=8$, any mean & 0.125 & 0.117 & 0.118 (0.001) & 0.118 (0.001) &\\
+\quad mean $0$ & 0.125 & 0.144 & 0.139 & 0.139 &\\
+\quad mean $\pm3$ & 0.125 & 0.091 & 0.094 & 0.093 &\\
+\bottomrule
+\end{tabular}
+\caption{Slopes of the median of $J$ in $\log n$, for a truth $N(0,1)$. The first row includes surplus components that merge with the true one, with $40$ data sets for each seed and sample size and $n$ from $10^3$ to $10^{18}$. The other rows have $200$ data sets and $n$ from $10^3$ to $10^{24}$. ``Any mean'' is an average over means uniform on $[-3,3]$. Standard errors are in brackets. The column ``expansion'' is the slope of \eqref{eq:detection-scale-of-surplus-clusters--expansion} over the same range, for $\rho\ge2$.}\label{tab:detection-scale-of-surplus-clusters--slopes}
+\end{table}
+
+\paragraph{What the tables show.}
+For the true type, with merging, the slope agrees with $\frac12$ (Table~\ref{tab:detection-scale-of-surplus-clusters--slopes}). Over the three seeds together it is $0.493$ with standard error $0.005$, and $0.501$ with standard error $0.012$ from $10^{12}$ on. For all types that are wider than the truth the averaged slopes stay below the limits.
+
+The largest gaps belong to types that are not wide in the sense of Section~\ref{sec:detection-scale-of-surplus-clusters--types}, so that their limit is $\frac12$. For $\rho=2$ the slope is $0.40$ on average and $0.31$ for means $\pm3$. For $\rho=1.5$ it is $0.467$ with standard error $0.002$ over both seeds, and $0.39$ for means $\pm3$. We offer no expansion for $1<\rho<2$.
+
+For $\rho=2$, $4$ and $8$ the slopes agree with the expansion, for central and distant means, to within about $0.02$. So the data support the leading term together with the correction, and not the leading term alone.
+
+A second program, with another discretisation, $40$ data sets for each size and $n$ from $10^3$ to $10^9$, gave the overall slopes $0.520$ $(0.021)$ and $0.567$ $(0.026)$ for $\rho=1$ (seeds $1$ and $2$), and $0.193$ $(0.013)$ and $0.198$ $(0.010)$ for $\rho=4$, with standard errors in brackets. The value $0.567$ is about two and a half standard errors above the limit and above the first program. The expansion gives $0.206$ for $\rho=4$ on this range. Its runs for $\rho=8$ are incomplete and are not used.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{slope of $J$, $n=10^2$ to $10^{12}$} & \multicolumn{3}{c}{$\Pi(N_n=1\mid X)$ at $n=10^{12}$}\\
+$\rho$ & limit & seed 1 & seed 2 & limit & seed 1 & seed 2\\
+\midrule
+1.5 & 0.500 & 0.500 & 0.497 & 0.607 & 0.559 & 0.560\\
+2 & 0.500 & 0.471 & 0.467 & 0.607 & 0.586 & 0.588\\
+3 & 0.333 & 0.348 & 0.349 & 0.717 & 0.666 & 0.668\\
+5 & 0.200 & 0.223 & 0.223 & 0.819 & 0.764 & 0.767\\
+10 & 0.100 & 0.123 & 0.120 & 0.905 & 0.855 & 0.858\\
+\bottomrule
+\end{tabular}
+\caption{The model of Theorem~\ref{thm:detection-scale-of-surplus-clusters--two-component} with $p=N(0,1)$, $q=N(0,\rho)$ and $\alpha=1/\log n$, so $c=1$, with $1500$ data sets for each seed and sample size. The probabilities are means over the data sets, with standard errors at most $0.002$.}\label{tab:detection-scale-of-surplus-clusters--pair}
+\end{table}
+
+Table~\ref{tab:detection-scale-of-surplus-clusters--pair} concerns the simplest model, with equal means, where the term with $\sqrt{2L}$ is absent. The slopes for $\rho>2$ lie above the limits, as \eqref{eq:detection-scale-of-surplus-clusters--expansion} predicts for $\theta=0$. The posterior probability of the true number is still $0.02$ to $0.06$ below its limit at $n=10^{12}$.
+
+\paragraph{Consequence.}
+The order of the effects is reliable: a type that is more than twice as wide as the truth adds fewer surplus clusters per unit of prior mass, and the more so the wider it is. The numerical values $1/\rho$ are not a description of data sets of ordinary size. The runs cover $d=1$, one true component and the first order in the concentration (Table~\ref{tab:detection-scale-of-surplus-clusters--slopes}), or two fixed components (Table~\ref{tab:detection-scale-of-surplus-clusters--pair}). They do not test types narrower than the truth, for which the constant in Lemma~\ref{lem:detection-scale-of-surplus-clusters--comparison} suggests a very late approach. They also do not test several true components, higher dimension, or the Poisson law beyond its first-order term.
+\section{Conclusion and limits}\label{sec:detection-scale-of-surplus-clusters--limits}
+
+A surplus cluster lives between two scales, the least weight that yields an observation and the least weight that the data can see. The first is $1/n$ for every component. The second is a power of $1/n$ that one can compute from two densities alone, as the critical moment of their ratio. The Dirichlet process with a small concentration spreads its components evenly on the scale of $\log(1/a)/\log n$, so the number of hidden clusters is read off the distance between the two scales. For normal components this distance is $1/\max(2,\rho)$. Two ways
+to detect a component meet at $\rho=2$: by a small shift of all averages, or by a few extreme points.
+
+The statements have the following limits.
+\begin{itemize}
+\item The covariance matrices form a finite known list. If the variance is unknown and varies in an interval around the true one, nothing is proved, and Lemma~\ref{lem:detection-scale-of-surplus-clusters--comparison} fails (Remark~\ref{rem:detection-scale-of-surplus-clusters--heat}). Whether the surplus is again Poisson, with mean $c$ times the average of $1/\max(2,\rho)$ under the base law, is open.
+\item The means lie in a compact set with the true ones in its interior, and the base densities are bounded. A normal base law for the mean is not covered.
+\item The truth is fixed and belongs to the model. The limits are not uniform over truths.
+\item For the Dirichlet process the concentration is of order $1/\log n$ or smaller, or fixed, or has a prior on a bounded interval with a density of power order at $0$. For $r\ge2$ a deterministic sequence of concentrations must be at least a power of $1/n$.
+\item Beyond normal components only the model with two known densities is treated.
+\item Convergence is in probability under the truth. No rates are proved. By Section~\ref{sec:detection-scale-of-surplus-clusters--finite} the approach is very slow, so the limits describe a mechanism and not the output at a given $n$.
+\end{itemize}
+\endgroup

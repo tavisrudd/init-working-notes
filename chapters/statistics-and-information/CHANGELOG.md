@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.8.0
+
+One new chapter: Which Surplus Clusters Stay Hidden: Components of Different Widths. Three chapters are extended. "How Many Clusters a Bayesian Mixture Finds" now describes the posterior mode and a size threshold that recovers the true number in the limit, with a warning about small samples. "Exact Randomisation Tests with Balanced Re-Draws and the Existence of Designs" now bounds the size of the test that uses all balanced re-draws, and is linked to the chapter on joint tests. The chapter on simulated tempering now shows that an effective sample at the target level takes time of order at most (log n)^2, and its remark on annealing is made more precise. The theorems and proofs published earlier are unchanged.
+
 ## v0.7.0
 
 One new chapter: With Balanced Weights, Simulated Tempering of Analytic Losses Relaxes in Log-Squared Time. It continues the two chapters on Langevin sampling, and has a section on the physical reading, with finite spin systems and lattice gauge theories as examples. The earlier chapters are unchanged.
