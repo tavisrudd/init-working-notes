@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.4.1
+
+The priority of Khai-Hoan Nguyen-Dang, "Minimal recurrences for binomial power sums" (hexagonmath.org/2611.00019v1, 2 November 2026), is acknowledged. That preprint already proves the least orders of recurrences for the ordinary and the alternating sums of powers of binomial coefficients, for all powers. The chapter on these sums now presents its argument as another proof, obtained independently, and no longer claims the theorem as new. The chapter on random walks, permutations and tableaux credits the same preprint with the lower bound by singular points of a measure. No theorem or proof has changed.
+
 ## v0.4.0
 
 One new chapter: The Worst Failure of Joint Tests Is a Shannon Capacity. The theorems and proofs of the earlier chapters are unchanged.
