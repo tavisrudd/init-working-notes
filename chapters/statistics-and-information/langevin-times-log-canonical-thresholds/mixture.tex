@@ -1,0 +1,168 @@
+\section{An overfitted Gaussian mixture}\label{sec:mixture}\ReaderFocus{thm:mixture}
+
+We fit two Gaussian components with known covariance to data that come from one. Let $\phi_b$ be the density of $N(b,I_p)$ on $\R^p$, and let the data be drawn from $\phi_0$. Fit two components,
+\[
+ p_{b_1,b_2,\theta}=\cos^2\!\theta\,\phi_{b_1}+\sin^2\!\theta\,\phi_{b_2},\qquad
+ (b_1,b_2,\theta)\in X=[-R,R]^{2p}\times[0,\tfrac\pi2],
+\]
+with $R>0$ and the Euclidean metric, a prior on $(b_1,b_2)$ with smooth positive density, and the Dirichlet
+prior with both parameters $\alpha>0$ on the weights $(1-a,a)$, $a=\sin^2\theta$. In the coordinate $\theta$
+this prior is proportional to $(\sin\theta\cos\theta)^{2\alpha-1}$. The density $\varrho$ is the product of the two priors. Let
+$K=\mathrm{KL}(\phi_0\,\|\,p_{b_1,b_2,\theta})$ be the population loss, the Kullback--Leibler divergence. Its zero set is
+\[
+ M=\{\theta=0,b_1=0\}\cup\{\theta=\tfrac\pi2,b_2=0\}\cup\{b_1=b_2=0\}.
+\]
+On the first two parts one component is empty, and its mean is free. On the third the two components have merged, and the weight is free. The zero set is connected, so no barrier separates the two
+labellings. The first two parts meet only the third, and a path from one labelling to the other must follow it.
+
+Write $\mathsf c=b_2-b_1$ and $\bar b=(1-a)b_1+ab_2$, so that $\dd b_1\dd b_2=\dd\bar b\,\dd\mathsf c$.
+
+\begin{lemma}[Size of the divergence]\label{lem:kl-size}
+On $X$, $K$ lies between constant multiples of $|\bar b|^2+a^2(1-a)^2|\mathsf c|^4$. Moreover
+$|\log(\phi_0/p_{b_1,b_2,\theta})(x)|\le Ce^{C|x|}\sqrt{K}$ for all $x$.
+\end{lemma}\uses{sec:mixture}
+
+\begin{proof}
+Let $\xi$ take the value $-a\mathsf c$ with probability $1-a$ and $(1-a)\mathsf c$ with probability $a$. Then $\E\xi=0$,
+$\E|\xi|^2=a(1-a)|\mathsf c|^2$ and $p/\phi_0(x)=\E H(\bar b+\xi)$ with $H(b)=e^{b\cdot x-|b|^2/2}$. By Taylor's formula
+at $\bar b$ and then at $0$, $|p/\phi_0-1|\le C(1+|x|^2)e^{C|x|}(|\bar b|+a(1-a)|\mathsf c|^2)$. Also $e^{-C-C|x|}\le p/\phi_0\le e^{C|x|}$. This bounds
+$|\log(p/\phi_0)|$ as well, and $K\le\int(p-\phi_0)^2/p\le C(|\bar b|^2+a^2(1-a)^2|\mathsf c|^4)$.
+Conversely $\int(\sqrt p-\sqrt{\phi_0})^2\le K$, so Cauchy--Schwarz gives $|\int\psi(p-\phi_0)|^2\le CK$ for each fixed polynomial
+$\psi$. Taking first and second moments, $|\bar b|^2\le CK$ and
+$|\bar b\bar b^{\top}+a(1-a)\mathsf c\mathsf c^\top|^2\le CK$. As $|\bar b|^4\le C|\bar b|^2$, this gives $a^2(1-a)^2|\mathsf c|^4\le CK$. The
+second claim now follows from the first.
+\end{proof}
+
+\begin{lemma}[No spurious equilibria]\label{lem:no-spurious}
+$(K,\varrho)$ satisfies the escape condition on $X$.
+\end{lemma}\uses{def:escape, sec:mixture}
+
+\begin{proof}
+We show that at each point off $M$ some coordinate $x_1=b_{i,l}$ satisfies (i) or (iii) of
+Definition~\ref{def:escape} (after a reflection for the face $-R$). The singular factor of $\varrho$ depends only on $\theta$. $K$ is
+smooth on a neighbourhood of $X$, so the strict inequalities persist nearby. If no coordinate qualifies, then every
+$b_{i,l}$ is either interior with $\partial K=0$, or on a face where the outward derivative of $K$ is at most $0$.
+
+Let $a\in(0,1)$, let $r=a\phi_{b_2}/p$, $\bar r=\E r$ and $\Theta=\E[r(1-r)]$ under $\phi_0$. Since $\nabla_xr=r(1-r)\mathsf c$, Stein's
+identity gives $\E[xr]=\Theta\mathsf c$, so
+\[
+ -\partial_{b_2}K=\E[r(x-b_2)]=\Theta\mathsf c-\bar rb_2,\qquad
+ -\partial_{b_1}K=-\Theta\mathsf c-(1-\bar r)b_1 .
+\]
+With $T(y)=\max(-R,\min(R,y))$, the condition above says $b_{2,l}=T(\Theta\mathsf c_l/\bar r)$ and
+$b_{1,l}=T(-\Theta\mathsf c_l/(1-\bar r))$ for all $l$. Since $T$ is $1$-Lipschitz,
+$|\mathsf c_l|\le|\mathsf c_l|\,\Theta/(\bar r(1-\bar r))$. If $\mathsf c\ne0$, then $r$ is not constant and
+$\Theta=\bar r-\E r^2<\bar r(1-\bar r)$, so $\mathsf c_l=0$ for all $l$, a contradiction. So $\mathsf c=0$ and $b_1=b_2=T(0)=0$, a point
+of $M$. If $a=0$, then $K=|b_1|^2/2$ and the condition forces $b_1=0$, again a point of $M$. The case $a=1$ is the same.
+\end{proof}\uses{def:escape}
+
+\begin{theorem}[Overfitted mixture, population loss]\label{thm:mixture}
+Let $X=[-R,R]^{2p}\times[0,\frac\pi2]$, let $K$ be the Kullback--Leibler divergence of $\cos^2\!\theta\,N(b_1,I_p)+\sin^2\!\theta\,N(b_2,I_p)$ from the truth $N(0,I_p)$, and let $\varrho$ be the product of a smooth positive prior density for
+$(b_1,b_2)$ and the Dirichlet$(\alpha,\alpha)$ prior for the weights. For $\nu_n=\varrho e^{-nK}$ and every $p\ge1$, $\alpha>0$:
+\begin{enumerate}[label=(\roman*)]
+ \item if $\alpha<p/2$, then
+ $c\,\ell(n)^{-(2p+2)}n^{-(p/2-\alpha)/2}\le\sigma_1(n)\le C\,n^{-(p/2-\alpha)/2}$, and $\sigma_2(n)\ge c\,\ell(n)^{-(2p+2)}$.
+ The mass of $\nu_n$, normalised, tends to $\frac12$ near each of $\{\theta=0,b_1=0\}$ and $\{\theta=\frac\pi2,b_2=0\}$ if the prior on
+ $(b_1,b_2)$ is symmetric;
+ \item if $\alpha\ge p/2$, then $\sigma_1(n)\ge c\,\ell(n)^{-(2p+2)}$.
+\end{enumerate}
+\end{theorem}\uses{sec:mixture, sec:setting}
+
+The threshold $\alpha=p/2$, below which the posterior empties the redundant component, is due to Rousseau and Mengersen
+\cite{rousseau-mengersen}. The theorem adds a time scale: below the same threshold the exchange of the two labels takes polynomial time, with this exponent.
+
+\begin{proof}
+\emph{Upper bound in (i).} Let $f$ be the odd piecewise linear function of $\theta-\frac\pi4$ that is $\pm1$ off $[\frac\pi8,\frac{3\pi}8]$. On this
+interval $K\ge c(|\bar b|^2+|\mathsf c|^4)$, so $\mathcal E_n(f)\le C\int e^{-cn(|\bar b|^2+|\mathsf c|^4)}\dd\bar b\,\dd\mathsf c\le Cn^{-3p/4}$. The set
+$|b_1|\le n^{-1/2}$, $\theta\le n^{-1/4}$, $b_2$ arbitrary, has $nK\le C$ by Lemma~\ref{lem:kl-size}, and prior mass at least
+$cn^{-p/2}n^{-\alpha/2}$. The same holds near $\theta=\frac\pi2$. So the variance integral of $f$ is at least $cn^{-(p+\alpha)/2}$, and the
+quotient is at most $Cn^{-(3p/4-p/2-\alpha/2)}$.
+
+\emph{Atlas.} Near points of $M$ with $\theta=0$ and $b_1=b_2=0$ write $\bar b=\rho_1\omega_1$, $\mathsf c=\rho_2\omega_2$ in polar coordinates. By
+Lemma~\ref{lem:kl-size}, $K$ is comparable with $\rho_1^2+\theta^4\rho_2^4$, and $\nu_n$ has the density
+$\rho_1^{p-1}\rho_2^{p-1}\theta^{2\alpha-1}e^{-nK}$ up to bounded factors. For small $(\rho_1,\theta,\rho_2)$ use the three monomial maps, with
+$u\in[0,r]^3$ for a fixed $r>1$, restricted to small values of $(\rho_1,\theta,\rho_2)$,
+\begin{align*}
+ &G_1:\ \rho_1=u_1u_A^2u_B^2,\ \theta=u_A,\ \rho_2=u_B; &&
+ G_2:\ \rho_1=u_A^2,\ \theta=u_1u_A,\ \rho_2=u_2;\\
+ &G_3:\ \rho_1=u_A^2u_B^2,\ \theta=u_A,\ \rho_2=u_2u_B .
+\end{align*}
+In the coordinates $-\log$ they are linear with images the cones spanned by
+$\{e_1,v_A,v_B\}$, $\{e_\theta,e_2,v_A\}$ and $\{e_2,v_A,v_B\}$, where $v_A=(2,1,0)$, $v_B=(2,0,1)$, and $e_1,e_\theta,e_2$ are the unit vectors. These
+three cones subdivide the orthant and meet only along faces. Since the coordinates, in particular $u_1$ and $u_2$, run past $1$ up to $r$, the images
+cover a neighbourhood of the point, and neighbouring images overlap in sets that contain an open part of $\{u_A=0\}$ or $\{u_B=0\}$, not only in null sets.
+Up to constant factors, $\rho_1\le\theta^2\rho_2^2$ on $G_1$, and the opposite holds on $G_2$ and $G_3$. So $K\circ G$ is comparable with
+$u_A^4u_B^4$, $u_A^4$ and $u_A^4u_B^4$ respectively. 
+\emph{The quotient by the monomial.} The function $K$ is smooth on $X$, since the derivatives of $\log p$ in the parameters are at most $Ce^{C|x|}$. It is not real analytic at $b_1=b_2=0$, $\theta=\frac\pi4$: along $b_2=-b_1$ its Taylor series diverges. So we use only smoothness. $K\circ G$ is smooth in $(u,\omega)$, since $\bar b$, $\mathsf c$ and $\theta$ are.
+Let first $F$ be a smooth function with $|F|\le Cu_A^{k}$ for $u_A\ge0$, where $k\ge1$. Then $F$ and its first $k-1$ derivatives in $u_A$ vanish at $u_A=0$, and Hadamard's formula gives
+\begin{equation}\label{eq:hadamard}
+ F=u_A^{k}\int_0^1\frac{(1-t)^{k-1}}{(k-1)!}\,(\partial_{u_A}^{k}F)(tu_A,\cdot)\,\dd t .
+\end{equation}
+So $F/u_A^{k}$ extends to a smooth function, and its derivatives of order $i$ are bounded by those of $F$ of order at most $i+k$. If moreover $|F|\le Cu_A^{k}u_B^{k}$, then $|F/u_A^{k}|\le Cu_B^{k}$ for $u_A>0$, and for $u_A=0$ by continuity. The same step in
+$u_B$ shows that $F/(u_A^{k}u_B^{k})$ is smooth. Apply this to $F=K\circ G$ with $k=4$. The quotient of $K\circ G$ by $u_A^4u_B^4$, or by $u_A^4$, is smooth. It is at least a positive constant where the monomial is not $0$, and so everywhere by continuity.
+Near a point with $u_A=0$ let $U$ be this quotient. Then $u_A\mapsto u_AU^{1/4}$, with the other coordinates fixed, is a smooth change of coordinates that keeps $\{u_A=0\}$ and removes the factor $U$. Near a point with $u_B=0$ and $u_A>0$ use $u_B$ instead. This gives monomial charts near all points of $\{u_Au_B=0\}$. The exponent of $u_v$ in the density is
+$v\cdot(p,2\alpha,p)$ for a ray $v$, by the change of variables for monomial maps. So
+\begin{equation}\label{eq:mixture-thresholds}
+ \lambda_A=\frac{2p+2\alpha}{4}=\frac p2+\frac\alpha2,\qquad \lambda_B=\frac{2p+p}{4}=\frac{3p}4 .
+\end{equation}
+Near points with $\theta=0$, $b_1=0$, $b_2\ne0$, $K$ is comparable with $|b_1|^2+\theta^4$. The two maps
+$|b_1|=u_1u_A^2,\theta=u_A$ and $|b_1|=u_A^2,\theta=u_1u_A$, again with $u_1$ up to $r>1$, give charts with threshold $\lambda_A$. Near points with
+$b_1=b_2=0$, $0<\theta<\frac\pi2$, it is comparable with $|\bar b|^2+|\mathsf c|^4$, and the same two maps with $|\mathsf c|$ in place of $\theta$ give
+threshold $\lambda_B$. In all these maps $K\circ G$ is comparable with $u_A^4$, and the division by \eqref{eq:hadamard} is the same. The remaining free coordinates, on boxes cut by the faces of $X$, enter $Y$. Near $\theta=\frac\pi2$ exchange the
+components. By compactness finitely many charts form an atlas.
+
+\emph{Links.} Let $F_A^0$, $F_A^1$ be the loci $u_A=0$ over $\theta=0$ and $\theta=\frac\pi2$, and $F_B$ the locus $u_B=0$. Overlaps that meet one of
+these loci are links of strength $\lambda_A$ or $\lambda_B$, by Lemma~\ref{lem:mass}. For $p\ge2$ the loci $F_A^0,F_A^1,F_B$ are connected, since
+the spheres of $\omega_1,\omega_2$ and the box of $b_2$ without the origin are connected. For $p=1$ the
+walls $\rho_1=0$ and $\rho_2=0$ have $a_j=p=1<2$ and $\kappa_j=0$, so wall links connect the opposite signs of $\omega_1$ and $\omega_2$ at the same thresholds.
+The locus $F_B$ lies over the whole segment $b_1=b_2=0$ and meets both $F_A^0$ and $F_A^1$. So up to bars of length $0$, $\Gamma$ is the path
+$F_A^0-F_B-F_A^1$. If $\alpha<p/2$, then $\lambda_A<\lambda_B$ and there is one positive bar, of length
+$\lambda_B-\lambda_A=(p/2-\alpha)/2$. If $\alpha\ge p/2$, then $\lambda_A\ge\lambda_B$ and there is none. Theorem~\ref{thm:gluing} with $D=2p+1$ and
+Lemma~\ref{lem:no-spurious} give the lower bounds. In case (i) all charts not meeting $F_A^0\cup F_A^1$ have threshold $\lambda_B>\lambda_A$, which gives the
+statement on the mass by the symmetry $(b_1,b_2,\theta)\mapsto(b_2,b_1,\frac\pi2-\theta)$.
+\end{proof}\uses{lem:kl-size, lem:no-spurious, lem:mass, thm:gluing}
+
+\subsection*{The posterior of data}
+
+Let $x_1,\dots,x_n$ be independent with density $\phi_0$, and let
+\begin{equation}\label{eq:empirical-loss}
+ K_n=\frac1n\sum_{i=1}^n\log\frac{\phi_0(x_i)}{p_{b_1,b_2,\theta}(x_i)} .
+\end{equation}
+Up to a constant factor, $\varrho e^{-nK_n}\mathrm{vol}$ is the posterior measure of $(b_1,b_2,\theta)$.
+
+\begin{lemma}[Standard form of the likelihood]\label{lem:mixture-standard}
+In the atlas of the proof of Theorem~\ref{thm:mixture} the functions $K_n$ of \eqref{eq:empirical-loss} have standard form. Moreover
+$\Xi_n=\sup_{X\setminus M}\sqrt n\,|K_n-K|/\sqrt K$ is bounded in probability.
+\end{lemma}\uses{def:standard-form, thm:mixture, eq:empirical-loss}
+
+\begin{proof}
+Let $\mathsf f(x,\cdot)=\log(\phi_0/p)(x)$, so that $\E\mathsf f(x_i,\cdot)=K$. In a chart, before the positive factor of $K$ is absorbed, $\sqrt{K\circ G}$ is comparable with the monomial
+$\mathsf m=u_A^2u_B^2$, $u_A^2$ or $u_B^2$. By Lemma~\ref{lem:kl-size}, $|\mathsf f(x,G(u))|\le Ce^{C|x|}\mathsf m(u)$, and for fixed $x$ the function $\mathsf f(x,G(u))$ is smooth in the chart coordinates.
+So by \eqref{eq:hadamard} with $k=2$ the quotient $\mathsf a(x,u)=\mathsf f(x,G(u))/\mathsf m(u)$ extends smoothly, and its derivatives are bounded by those of
+$\mathsf f(x,G(\cdot))$ of order higher by at most $4$.
+
+Every derivative of $\log p$ in the parameters is at most $Ce^{C|x|}$, with $C$ depending on the order. Indeed $p\ge ce^{-C|x|}\phi_0$ on $X$, because one of the two weights is at least $\frac12$, and every derivative of $p$ is at most $Ce^{C|x|}\phi_0$.
+The square of $e^{C|x|}$ is integrable under $\phi_0$. So every derivative of $\mathsf a$ of order at most $2p+4$ has second moment under $\phi_0$ bounded uniformly in $u$. Let
+$\widetilde Z_n(u)=n^{-1/2}\sum_i(\mathsf a(x_i,u)-\E\mathsf a(x_i,u))$. The expected square of its Sobolev norm of order $2p+4$ is bounded in $n$, and in dimension $2p+1$ this norm
+controls the $C^2$ norm. As $\sqrt n(K_n-K)\circ G=\mathsf m\,\widetilde Z_n$, the supremum over $\{0<K\le2c_0\}$ is bounded in probability. The absorption of the positive factor is a smooth change of coordinates after which $\mathsf m$ is
+$u^{\kappa}$ times a smooth positive function. After rescaling this gives \eqref{eq:standard-form}, with $Z_n$ equal to $-\widetilde Z_n$ times a smooth function. On $\{K\ge c\}$, for every $c>0$, the same argument, applied to $\mathsf f$ itself, gives
+$\|K_n-K\|_{C^2}=O(n^{-1/2})$ in probability.
+\end{proof}\uses{lem:kl-size, thm:mixture}
+
+\begin{corollary}[Overfitted mixture, posterior of data]\label{cor:mixture-data}
+Let $x_1,\dots,x_n$ be independent with law $N(0,I_p)$. Fit $\cos^2\!\theta\,N(b_1,I_p)+\sin^2\!\theta\,N(b_2,I_p)$, with $(b_1,b_2,\theta)\in[-R,R]^{2p}\times[0,\frac\pi2]$, a smooth positive prior density for $(b_1,b_2)$ and a
+Dirichlet$(\alpha,\alpha)$ prior for the weights, $\alpha>0$. Let $\widehat\sigma_1(n)$ be the spectral gap of the continuous-time Langevin diffusion of the posterior, with reflection, in the coordinates $(b_1,b_2,\theta)$. For every $\eta>0$ there are $c,C>0$ such that for each large $n$, with probability at least $1-\eta$,
+\begin{align*}
+ c\,\ell(n)^{-(2p+2)}n^{-\frac12(\frac p2-\alpha)}\le\widehat\sigma_1(n)&\le C\,n^{-\frac12(\frac p2-\alpha)}&&\text{if }\alpha<\tfrac p2,\\
+ \widehat\sigma_1(n)&\ge c\,\ell(n)^{-(2p+2)}&&\text{if }\alpha\ge\tfrac p2 .
+\end{align*}
+\end{corollary}\uses{thm:posterior, thm:mixture}
+
+\begin{proof}
+\emph{Upper bound.} By Lemma~\ref{lem:mixture-standard}, $|nK_n-nK|\le\Xi_n\sqrt{nK}\le\frac12nK+\frac12\Xi_n^2$, so $e^{-nK_n}$ lies between $e^{-\Xi_n^2/2}e^{-3nK/2}$ and
+$e^{\Xi_n^2/2}e^{-nK/2}$. The upper bound in the proof of Theorem~\ref{thm:mixture} uses only upper bounds for the mass over
+$\theta\in[\frac\pi8,\frac{3\pi}8]$ and lower bounds for the masses near the two ends. A constant factor in $n$ does not change these up to constants. So the same
+test function gives the result, with a constant depending on a bound for $\Xi_n$.
+
+\emph{Lower bounds.} The atlas has dimension $D=2p+1$ and only the links of Definition~\ref{def:atlas}, and $L_1(\Gamma)=\frac12(\frac p2-\alpha)$ if $\alpha<\frac p2$ and $L_1(\Gamma)=0$ otherwise. The escape condition is Lemma~\ref{lem:no-spurious}. Apply Theorem~\ref{thm:posterior} with $k=1$.
+\end{proof}\uses{lem:mixture-standard, thm:posterior, thm:mixture, lem:no-spurious}

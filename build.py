@@ -419,8 +419,15 @@ def letter(volume, part):
     return string.ascii_uppercase[names.index(part) if part in names else len(names)]
 
 
+def abstract(volume, parts):
+    """The abstract of the volume: its opening and the chapter titles. The introduction describes the chapters."""
+    return ' '.join([volume['summary']] + [
+        f'Part {letter(volume, part.name)}, {part.meta["title"]}, has the chapters: '
+        + '; '.join(c.meta['title'] for c in part.chapters) + '.' for part in parts])
+
+
 def describe(volume, parts):
-    """The abstract of the volume: one sentence or two on each listed chapter."""
+    """The description of the deposit: one sentence or two on each listed chapter."""
     return ' '.join([volume['summary']] + [c.meta['summary'] for part in parts for c in part.chapters])
 
 
@@ -477,7 +484,7 @@ def theorem_table(chapters):
     While all first versions agree, one sentence gives the version. Otherwise a column does.
     """
     versions = {row[2] for _, rows in chapters for row in rows}
-    widths, names = (29, 74, 39), ('Result', 'Statement', 'First version')
+    widths, names = (31, 72, 39), ('Result', 'Statement', 'First version')
     before = ''
     if len(versions) == 1:
         widths, names = (31, 116), names[:2]
@@ -525,7 +532,7 @@ def assembly(mode='draft', released=None, only=None):
     files['assembled/version.tex'] = (f'\\title{{{volume["title"]}\\\\[.25em]\\large {volume["subtitle"]}}}\n'
                                       f'\\date{{{volume["date"]}}}\n'
                                       f'\\newcommand{{\\VolumeVersion}}{{{volume["version"]}}}\n')
-    files['assembled/abstract.tex'] = describe(volume, parts) + '\n'
+    files['assembled/abstract.tex'] = abstract(volume, parts) + '\n'
     files['assembled/parts.tex'] = '\n'.join(index)
     files['assembled/theorems.tex'] = theorem_table(table)
     files['assembled/refs.bib'] = '\n\n'.join(linked(sources[k]) for k in sorted(sources, key=str.lower)) + '\n'

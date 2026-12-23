@@ -1,0 +1,88 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{thm:main}
+
+A mixture model describes a population made of groups: each observation comes from group $i$ with probability $a_i$, and then from
+a density with parameter $\theta_i$. The number of groups is rarely known, so one fits more components than one expects and hopes that the data remove the
+spare ones. In a Bayesian analysis a spare component can disappear in two ways. It can lose its weight, or it can keep its weight and move
+onto a component that is already there. In the second case one group is reported as several.
+
+A \emph{repulsive prior} is meant to prevent the second outcome. It multiplies the prior density by a factor that vanishes when two parameters coincide. How much
+repulsion is enough? Suppose the factor is the product, over all pairs of components, of the distance between their parameters to the power $\beta$. Then the answer is a rate of exchange between $\beta$ and the Dirichlet parameter $\alpha$ of the
+weights, whose prior density contains the factors $a_i^{\alpha-1}$.
+
+\begin{theorem}[Gaussian means]\label{thm:main}
+Let $\Theta\subset\R^p$ be compact with nonempty interior, and let $\Sigma$ be a known positive definite matrix. The data are $n$ independent observations from
+$\sum_{l=1}^rw_lN(z_l,\Sigma)$, with $w_l>0$, $\sum_lw_l=1$ and distinct points $z_l$ in the interior of $\Theta$. Fit $\sum_{i=1}^Ha_iN(\theta_i,\Sigma)$ with $H>r$ and $\theta_i\in\Theta$, under a
+prior whose density lies between two positive constants times
+\begin{equation}\label{eq:intro-prior}
+ \prod_{i=1}^Ha_i^{\alpha-1}\prod_{i<j}|\theta_i-\theta_j|^\beta,\qquad\alpha>0,\quad\beta\ge0.
+\end{equation}
+Let $0<\zeta<\frac12$. Each of the following events has posterior probability tending to one, in probability under the law of the data.
+\begin{enumerate}
+\item[(i)] If $\alpha<\frac{p+\beta}2$: exactly $r$ weights exceed $n^{-\zeta}$, and the other $H-r$ are at most $n^{-1/2+\zeta}$.
+\item[(ii)] If $\alpha>\frac{p+\beta}2$: at least $r+1$ weights exceed $n^{-\zeta}$.
+\item[(iii)] If the weights have the symmetric Dirichlet law with parameter $\alpha$, independently of the $\theta_i$, and each observation is given a component drawn from the weights: every one of the $H$ components receives at least one
+observation, for all $\alpha>0$ and $\beta\ge0$.
+\end{enumerate}
+\end{theorem}\uses{sec:ladder,sec:posterior}
+
+\begin{proof}
+The family is regular by Lemma~\ref{lem:gaussian-regular}, and the repulsion has the ladder $e_j=\beta j$ by Lemma~\ref{lem:power}. Parts (i) and (ii) are
+Corollary~\ref{cor:emptying-threshold} together with Theorem~\ref{thm:phase-diagram}(ii), and part (iii) is Theorem~\ref{thm:occupied}.
+\end{proof}\uses{lem:gaussian-regular,lem:power,cor:emptying-threshold,thm:phase-diagram,thm:occupied}
+
+Two units of repulsion therefore buy one unit of $\alpha$. In this chapter a component is called \emph{empty} in the sense of (i): its weight is of order $n^{-1/2}$, up to factors
+$n^{\pm\zeta}$ (Remark~\ref{rem:two-meanings}). By (iii) this does not mean that it has no observations. With $\alpha$ fixed, no $\beta$ makes the number of occupied components converge to $r$. The posterior probability that this number equals $r$ is at most
+$n^{-(H-r)\alpha/2+o(1)}$ in probability (Theorem~\ref{thm:occupied}).
+
+\paragraph{Mechanism.}
+Let one spare component have weight $a$ and sit at displacement $b$ from a true parameter. The heavy component there can move to cancel the first-order effect $ab$ on the density. The second-order effect $a\,bb^{\mathsf T}$ cannot be cancelled,
+because weights are nonnegative. So at distance $\varepsilon$ from the truth, $b$ ranges over a ball of radius $(\varepsilon/a)^{1/2}$. The repulsive prior gives this ball mass
+of order $(\varepsilon/a)^{(p+\beta)/2}$, and the weight contributes $a^\alpha$. The product is a power of $a$, so it is largest at one of the two ends. Either $a$ is of order one, at the price
+$\varepsilon^{(p+\beta)/2}$, or $a$ is of order $\varepsilon$, at the price $\varepsilon^\alpha$. With $n$ observations the relevant $\varepsilon$ is about $n^{-1/2}$. That explains both the threshold and the size of an empty weight.
+
+\paragraph{Shells.}
+With several spare components each further one pays more, because it is repelled by those already there. The $j$-th spare component at one true parameter has the price $\kappa_j=\frac12(p+e_j)$, where $e_j$ is
+the order of the repulsion it meets, and it keeps its weight when $\kappa_j<\alpha$. Theorem~\ref{thm:occupation} turns this rule into an exact exponent for the prior mass near the truth. For the prior \eqref{eq:intro-prior} $e_j=\beta j$, and the
+components at each true parameter fill up one by one as $\alpha$ grows. For a prior given by the determinant of a smooth kernel the prices are $\frac p2$ plus the degrees of the monomials in $p$ variables. These are the
+energy levels of the quantum harmonic oscillator, and the clusters fill in complete shells of sizes $1,\ 1+p,\ \binom{p+2}2,\dots$ (Corollary~\ref{cor:shells}). The form of the repulsion matters, not only its strength, as
+Table~\ref{tab:thresholds} shows.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}@{}}
+\toprule
+Factor of the prior in $\theta$ & Spare weights empty if & Otherwise\\
+\midrule
+$\prod_{i<j}|\theta_i-\theta_j|^\beta$, $\beta>0$ & $\alpha<\frac p2+\frac\beta2$ & $\min(H,r(1+k))$ large weights if\newline $\frac{p+\beta k}2<\alpha<\frac{p+\beta(k+1)}2$\\ \addlinespace[7pt]
+determinant of a smooth nondegenerate kernel & $\alpha<\frac p2+1$ & $\min\bigl(H,r\binom{p+D}p\bigr)$ large weights if\newline $\frac p2+D<\alpha<\frac p2+D+1$\\ \addlinespace[7pt]
+$\min_{i<j}|\theta_i-\theta_j|^\beta$, $\beta>0$ & $\alpha<\frac p2+\frac\beta{2(H-r)}$ & all $H$ weights large if $\alpha>\frac p2+\frac\beta{2(H-r)}$\\ \addlinespace[7pt]
+infinite order, or hard core with room & always & does not occur\\
+\bottomrule
+\end{tabular}
+\caption{Repulsion and emptying for regular families, in particular for Gaussian means with known covariance. A weight is large if it exceeds $n^{-\zeta}$ and empty if it is at most $n^{-1/2+\zeta}$. The statements hold with posterior
+probability tending to one, in probability. They are Corollary~\ref{cor:emptying-threshold}, Theorem~\ref{thm:closest-pair} and Theorem~\ref{thm:infinite-order}, which contain the hypotheses on the kernel, the
+hard core and the prior on the weights. Thresholds themselves are excluded.}\label{tab:thresholds}
+\end{table}
+
+\subsection*{Related work}
+
+For priors without repulsion the threshold $\alpha=\frac p2$ is due to Rousseau and Mengersen \cite{rousseau-mengersen}. Under their conditions the weights of the spare components vanish at the rate $n^{-1/2}$, up to logarithms, when
+every Dirichlet parameter is below $\frac p2$, and their sum is not small when every parameter is above it. Petralia, Rao and Dunson \cite{petralia-rao-dunson} proposed repulsive priors for mixtures, with the product and the closest-pair form, and proved emptying for
+$\alpha<\frac p2$. Under their other conditions two extensions are one line from their display (8), which bounds the repulsive factor by its value for one close pair. If there is one spare component, $H=r+1$, and the factor for a pair is at most a constant times the distance to the power $\beta$, it gives emptying
+for $\alpha<\frac{p+\beta}2$. This holds for both forms, which have the same order in this case. For more spare components the two forms have different thresholds (Table~\ref{tab:thresholds}). If the factor for a pair is $\exp(-us^{-v})$ at distance $s$, their choice (5), display (8)
+gives emptying for every $\alpha$ and any number of spare components.
+
+F\'uquene, Steel and Rossell \cite{fuquene-steel-rossell} multiply a repulsive factor of product form by a Dirichlet density with parameter $q>1$ and treat the repulsive factor times a power of the weights as a penalty on spare components. Their Theorem~1(iii) shows, under their conditions, that this penalty
+is at most of order $n^{-(H-r)(q-\delta)/2}$, for small $\delta>0$, with probability tending to one under the posterior for the prior without the penalty. They also connect the evidence for different numbers
+of components with the posterior probability that a component receives no observations. We use that identity in Section~\ref{sec:occupied}.
+
+Mixtures with determinantal priors are studied by Bianchini, Guglielmi and Quintana \cite{bianchini-guglielmi-quintana} and in earlier work cited there. For a projection determinantal prior and a fixed number of Gaussian components, Song, Camerlenghi, Shen, Guindani and Beraha
+\cite[version 1, Theorem 4]{song-et-al} state emptying when the weight parameter is below half the dimension of the means, as a consequence of \cite{rousseau-mengersen}. In \cite[version 2, Proposition 4]{song-et-al}, for a random number of components, they compare the posterior probability of nearby
+means with that under independent means. Each redundant mean at distance at most $\delta$ contributes a factor $\delta^2$ to their bound.
+
+The exponent of the prior mass near the truth is known in statistics as the learning coefficient. Without repulsion, $\beta=0$, parts of the formula are known. T. and S. Watanabe \cite[Theorem 5.1]{watanabe-multinomial} find
+the learning coefficient and its multiplicity for two multinomial components, one true component and Dirichlet weights, with the critical value $\alpha=\frac p2$, and in their Section 7 they speak of a phase transition there. As they report in Section 4, Yamazaki and
+Kaji \cite{yamazaki-kaji} have the corresponding expression for Bernoulli mixtures with Dirichlet weights, as an upper bound for any number of components and exactly for one spare component. This account of \cite{watanabe-multinomial} rests on the sections named, not on the
+whole paper. Learning coefficients of mixtures and of related singularities are also the subject of \cite{sato-watanabe} and \cite{aoyagi}, described here from their abstracts, and of \cite{yamazaki-watanabe}, listed here from its title.
+
+No earlier source was located, in a bounded search, for the exponent with repulsion of finite order, the thresholds after the first, the shells, the jump for closest-pair repulsion, or the exponents for the number of occupied components.
