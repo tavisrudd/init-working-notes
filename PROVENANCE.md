@@ -1,6 +1,6 @@
 # Export provenance
 
 - Public repository: `https://github.com/tavisrudd/init-working-notes`
-- Exported-content SHA-256: `9db135c81f0937f55592e0e1dbf7e65698d6333b047cef7be60a94d25c7fdf50`
+- Exported-content SHA-256: `00ccab93a8d0532fffb82793d73d8c02052ec5a30fc3925ab0ad8f9ecd8b9a47`
 - Export method: deterministic, content-addressed source materialization.
 - File hashes are recorded in `export-manifest.json`; the public Git commit is the repository's own `git rev-parse HEAD`.

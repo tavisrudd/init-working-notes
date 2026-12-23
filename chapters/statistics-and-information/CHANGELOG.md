@@ -1,5 +1,11 @@
 # Statistics and Information: changes
 
+## v0.10.0
+
+One new chapter: The Roots of a b-Function Give the Law of a Likelihood Ratio, the Volume of an Orbit and the Degree of a Variety.
+
+One correction. The chapter on random walks, permutations and tableaux wrongly said that the dimension of a walk never changes the least order of the recurrence for its moments. This fails for steps 1, 1, 2, 3, whose orders in dimensions 1, 2 and 3 are 4, 6 and 3. No theorem depended on the sentence. The chapter now also credits our earlier paper on planar walks (doi 10.5281/zenodo.25156682), which has the planar case for all step lengths, and Dumitraşcu and Suciu (arXiv:2607.25160), who have the least orders for unit steps in the plane and for closed lattice walks. The theorems and proofs published earlier are unchanged.
+
 ## v0.9.0
 
 One new chapter: Weighted Annealing Estimates Normalising Constants of Analytic Losses in Log-Squared Time, with a Constant No Run Reveals. It continues the chapter on simulated tempering and uses one lemma of it. The chapter on simulated tempering now points to it for a way to find the level constants, with a warning: the size of the pilot depends on the loss, and a pilot that is too small can fail without a sign. The theorems and proofs published earlier are unchanged.
