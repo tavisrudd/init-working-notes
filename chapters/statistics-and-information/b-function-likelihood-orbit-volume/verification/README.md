@@ -10,7 +10,7 @@
 6. the degrees of the subadjoint varieties: the Gamma product of the roots against the degree from Weyl's dimension formula, computed from the root system; for the product of a line and a quadric, against 2(l-1) for l below 60;
 7. in floating point, the classical volumes of U(m), U(m)/O(m) and U(2m)/Sp(m), built from volumes of spheres, against the volume formula for m up to 8.
 
-Run `python3 roots_check.py` in this directory. It takes less than a second, and the output must equal `runs/roots.out`. `python3 roots_check.py --check` makes this comparison. `runs/RUNS.json` records the command and the SHA-256 of the program and the output.
+Run `python3 roots_check.py` in this directory. It takes less than a second, and the output must equal `runs/roots.txt`. `python3 roots_check.py --check` makes this comparison. `runs/RUNS.json` records the command and the SHA-256 of the program and the output.
 
 The roots are typed from the table of Kimura (1982), Section 12, and for row 11 from Yano and Ozeki (1997). The program does not derive them. In row 7 it uses 8/3 where the table prints 8/5; with 8/5 the first test fails.
 

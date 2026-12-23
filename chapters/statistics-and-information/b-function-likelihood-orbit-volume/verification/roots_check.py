@@ -2,7 +2,7 @@
 
 Standard library only, rational arithmetic (item 7: floating point), about a second.
   python3 roots_check.py           prints the results
-  python3 roots_check.py --check   compares them with the stored output runs/roots.out
+  python3 roots_check.py --check   compares them with the stored output runs/roots.txt
 
 1. Each row of the table, with n = dim V, d = deg f and roots a_1 <= ... <= a_d: there are d roots, their sum is
    (n+d)/2, a -> n/d+1-a permutes them, and i/d <= a_i <= (n+i-1)/d. Rows with parameters are tested in a range.
@@ -242,7 +242,7 @@ def report():
 if __name__ == '__main__':
     text = report()
     if sys.argv[1:] == ['--check']:
-        if open('runs/roots.out').read() != text:
+        if open('runs/roots.txt').read() != text:
             sys.exit('the stored output differs')
         print('stored output reproduced; all conditions hold')
     else:

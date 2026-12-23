@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.10.1
+
+The stored output of the check program of the chapter on b-functions is now included. No text has changed.
+
 ## v0.10.0
 
 One new chapter: The Roots of a b-Function Give the Law of a Likelihood Ratio, the Volume of an Orbit and the Degree of a Variety.
