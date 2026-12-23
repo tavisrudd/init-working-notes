@@ -1,0 +1,39 @@
+\section{Finite sample sizes}\label{sec:practice}
+
+The limits in this chapter are approached at the rate $1/\log n$. This rate is what a computed example shows and what a simple argument suggests. It is not proved. This section shows what it means at sample sizes that occur.
+
+\paragraph{Why the approach is slow.}
+The proofs treat a surplus weight $a=n^{-y}$ as visible for $y<\frac12$ and invisible for $y>\frac12$, and as occupied for $y<1$. At finite $n$ each boundary is a transition over a constant factor in $a$. A constant factor changes $y=-\log a/\log n$ by a constant divided by $\log n$. The probability of any range of $y$ then changes by an amount of the same order. The size of the constant depends on the true parameters, on the prior for the component parameters and on the data. The value of $1/\log n$ is $0.22$ at $n=10^2$, $0.11$ at $n=10^4$ and $0.05$ at $n=10^9$. Halving it means squaring the sample size.
+
+\paragraph{A computed case.}
+Table~\ref{tab:finite} concerns data from $N(0,1)$ and two fitted components $N(\theta_i,1)$, with independent $\theta_i$ uniform on $[-3,3]$ and Dirichlet parameter $\alpha$. So $r=1$ and $H=2$. The posterior quantities were computed by deterministic quadrature for simulated data sets, with the programs in \texttt{verification/}. The arithmetic is floating-point without error
+bounds, and no proof uses the numbers.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Posterior quantity and $\alpha$ & $n=10^2$ & $10^4$ & $10^6$ & $10^9$ & limit\\
+\midrule
+$\Pi(N_n=1\mid X)$, $\alpha=1/n$ & 0.95 (0.01) & 1.00 (0.00) & 1.00 (0.00) & 1.00 (0.00) & 1\\
+$\Pi(N_n=1\mid X)$, $\alpha=1/(2\log n)$ & 0.69 (0.03) & 0.74 (0.01) & 0.76 (0.01) & 0.77 (0.01) & 0.78\\
+$\Pi(N_n=1\mid X)$, $\alpha=1/\log n$ & 0.50 (0.02) & 0.55 (0.01) & 0.58 (0.01) & 0.59 (0.01) & 0.61\\
+$\Pi(N_n=1\mid X)$, $\alpha=2/\log n$ & 0.26 (0.02) & 0.30 (0.01) & 0.33 (0.01) & 0.35 (0.01) & 0.37\\
+$\Pi(N_n=1\mid X)$, $\alpha$ uniform on $(0,1)$ & 0.37 (0.02) & 0.34 (0.01) & 0.38 (0.01) & 0.43 (0.01) & 0.50\\
+$\Pi(N_n=1\mid X)$, $\alpha=1$ & 0.05 (0.00) & 0.00 (0.00) & 0.00 (0.00) & 0.00 (0.00) & 0\rlap{$^*$}\\
+median of $U$, $\alpha=\frac12$ & 1.25 (0.04) & 0.88 (0.02) & 0.75 (0.01) & 0.66 (0.01) & 0.50\\
+\bottomrule
+\end{tabular}
+\caption{One true and two fitted normal components on the line, variance $1$ known. Entries are means over $32$ simulated data sets, with the standard error in brackets. The true number of components is $1$. In the last row $U=-2\log a/\log n$ for the smaller weight $a$, and $\alpha=\frac12$ is the threshold of Theorem~\ref{thm:threshold-law}. The limits without a star are from Theorem~\ref{thm:window},
+Corollaries~\ref{cor:consistency-scale} and~\ref{cor:hyperprior-finite}, and Theorem~\ref{thm:threshold-law}. The limit with a star is not proved in this chapter. It concerns a fixed $\alpha$ above $\frac p2$, for which the second part of \cite[Theorem 1]{rousseau-mengersen} gives, under the conditions there, a surplus weight of at least a negative power of $\log n$, hence an occupied surplus component.}\label{tab:finite}
+\end{table}
+
+\paragraph{What a user can take from this.}
+For normal components with known covariance, the results suggest the following.
+\begin{itemize}
+\item With a fixed concentration (the case proved here is the Dirichlet process), or with a prior on it that has a positive density at $0$, the posterior for the number of occupied components should not be read as a statement about the number of true components. More data do not repair this. In the table, for the uniform prior, the probability of the correct answer hardly changes from a hundred to a million observations.
+\item The limits, such as $2^{-(h+r-1)}$, are a description of very large samples. At $n=10^4$ the table has $0.34$ where the limit is $0.50$. A posterior probability well below the limit at a realistic $n$ does not contradict the theorems, and a simulation at a few sample sizes cannot tell a limit such as $\frac12$ from a slow drift.
+\item A concentration of order $1/n$ finds the true number in this example already at $n=10^4$, and any power $n^{-A}$ does so in the limit. The dependence on the scale is gradual. At $n=1000$, where $\log n$ is about $7$, the parameter $c=\alpha\log n$ is about $7\alpha$. So $\alpha=0.01$ and $\alpha=0.1$ have $c=0.07$ and $c=0.7$, and for one surplus component the limit formula $e^{-c/2}$ gives $0.97$ and $0.71$.
+\item A very small concentration has a cost when $r\ge2$. The prior then disfavours the second and every later true component by a factor of the order of the concentration, and a small sample may not outweigh that.
+\item The surplus clusters are small, with fewer than about $\sqrt n$ observations. In the limit the number of clusters with more than $n^{1/2+\kappa}$ observations equals $r$ under the conditions of Theorem~\ref{thm:process-window}, for every fixed $\kappa\in(0,\frac12)$.
+\end{itemize}

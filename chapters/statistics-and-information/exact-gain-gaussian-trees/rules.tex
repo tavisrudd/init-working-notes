@@ -1,0 +1,138 @@
+\section{From eigenfunctions to estimators}\label{sec:rules}\ReaderFocus{thm:tree-rule}
+
+\subsection*{Estimating a score}
+
+A \emph{noise density} is a locally Lipschitz probability density $q$ on $\mathcal Q_T$, with respect to the Riemannian volume, whose information $I(q)=\int_{\{q>0\}}|\nabla q|^2/q$ is finite. Let one point $x$ with density $q$ be observed. A measurable vector field $V$ on $\mathcal Q_T$ estimates the score $\nabla\log q(x)$. Its gain over the zero field is
+\[
+ \gamma(V,q)=I(q)-\E_q|V(x)-\nabla\log q(x)|^2 .
+\]
+
+\begin{lemma}[Gain of an eigenfunction]\label{lem:rule-gain}
+Let $q$ be a noise density on $\mathcal Q_T$.
+\begin{enumerate}
+\item If $\psi>0$ is smooth with $-\Delta\psi=\mu\psi$, then $\gamma(2\nabla\log\psi,q)=4\mu$.
+\item For every vector field $V$, the infimum of $\gamma(V,q)$ over all noise densities $q$ is at most $4\lambda_0(T)$.
+\end{enumerate}
+\end{lemma}\uses{sec:rules}\ReaderCites{BessaMontenegro2007}
+
+\begin{proof}
+Let $F=\sqrt q$. Its weak gradient is $\nabla q/(2\sqrt q)$ on $\{q>0\}$ and $0$ elsewhere, so $I(q)=4\int|\nabla F|^2$, and
+\begin{equation}\label{eq:gain-square}
+ \gamma(V,q)=4\int|\nabla F|^2-\int|FV-2\nabla F|^2 .
+\end{equation}
+(1) By Lemma~\ref{lem:tree-coordinates} the metric is complete. So there are Lipschitz functions $F_j$ of compact support with $F_j\to F$ and $\nabla F_j\to\nabla F$ in $L^2$ and almost everywhere. Let $\Phi=\nabla\log\psi$. By \eqref{eq:ground-state} for $F_j-F_l$, the fields $\nabla F_j-F_j\Phi$ form a Cauchy sequence in $L^2$, with limit $\nabla F-F\Phi$. So \eqref{eq:ground-state} holds for $F=\sqrt q$, and \eqref{eq:gain-square} with $V=2\Phi$ gives $4\mu$.
+
+(2) By \eqref{eq:gain-square}, $\gamma(V,q)\le4\int|\nabla F|^2$. The infimum of the right side over $q=F^2$, with $F$ Lipschitz of compact support and $\int F^2=1$, is $4\lambda_0(T)$.
+\end{proof}\uses{lem:tree-coordinates}
+
+\subsection*{The dictionary}
+
+A covector at $x\in\mathcal Q_T$ is a symmetric $p\times p$ matrix $\eta$ with zeros at the pairs that are not joined; it acts by $\operatorname{tr}(\eta\,\dd x)$, where $\dd x$ is the matrix with the entries $\dd x_{ij}$. By \eqref{eq:cometric} its squared length is the variance of $z^{\mathsf T}\eta z$ for a centred Gaussian $z$ with covariance matrix $\hat S(x)$, so
+\begin{equation}\label{eq:covector-length}
+ |\eta|^2=2\operatorname{tr}\big[(\eta\hat S(x))^2\big].
+\end{equation}
+
+\begin{lemma}[The model as a score problem]\label{lem:dictionary}
+Let $\nu\ge2$. The law of $x(S)$ has a noise density $q_\Omega$ on $\mathcal Q_T$, whose score is the covector $\frac12(\nu K(x)-\Omega)$. A rule $\hat\Omega$ corresponds to the vector field $V$ with covector $\frac12(\nu K(x)-\hat\Omega)$. The loss \eqref{eq:loss} is $2|V-\nabla\log q_\Omega|^2$, and the gain of $\hat\Omega$ at $\Omega$ is $2\gamma(V,q_\Omega)$. The maximum likelihood estimator corresponds to $V=0$.
+\end{lemma}\uses{sec:intro,sec:rules}\ReaderCites{LetacMassam2007}
+
+\begin{proof}
+\emph{The density.} We show by induction over leaves that $x=x(S)$ has a density, with respect to $\dd x$, equal to a constant depending on $\Omega$ times
+\begin{equation}\label{eq:wishart}
+ \prod_e|x|_e^{(\nu-3)/2}\prod_vx_v^{-(d_v-1)(\nu-2)/2}\,e^{-\frac12\operatorname{tr}\Omega S}.
+\end{equation}
+For one vertex this is the density of a multiple of a chi-square variable, with the factor $x_v^{(\nu-2)/2}$. Let $w$ be a leaf attached to $v$. Given the data at the other vertices, regress $z_w$ on $z_v$ over the $\nu$ copies. The coefficient $\beta=x_{vw}/x_v$ is normal with variance proportional to $1/x_v$. The residual sum of squares $\delta^2=|x|_{vw}/x_v$ is independent of it and is a multiple of a chi-square variable with $\nu-1$ degrees of freedom. Their joint density is
+$x_v^{1/2}(\delta^2)^{(\nu-3)/2}$ times an exponential, and $\dd x_{vw}\,\dd x_w=x_v\,\dd\beta\,\dd\delta^2$. So the leaf contributes the factor
+\[
+ x_v^{-1/2}(|x|_{vw}/x_v)^{(\nu-3)/2}=|x|_{vw}^{(\nu-3)/2}x_v^{-(\nu-2)/2} .
+\]
+This is \eqref{eq:wishart}. The exponential factors combine to $e^{-\frac12\operatorname{tr}\Omega S}$, the likelihood, and the trace involves only the entries of $S$ at vertices and edges.
+
+\emph{The score.} By the proof of Lemma~\ref{lem:tree-coordinates} the Riemannian volume is a constant times $\prod_vx_v^{d_v-1}\prod_e|x|_e^{-3/2}\,\dd x$. So
+\[
+ q_\Omega=\text{const}\cdot\Big(\prod_e|x|_e\prod_vx_v^{-(d_v-1)}\Big)^{\nu/2}e^{-\frac12\operatorname{tr}\Omega S}.
+\]
+By \eqref{eq:fitted-precision} the differential of the logarithm of the product in brackets is $\operatorname{tr}(K(x)\,\dd x)$. Hence the score is $\frac12(\nu K(x)-\Omega)$.
+
+\emph{Loss and information.} The covector of $V-\nabla\log q_\Omega$ is $\frac12(\Omega-\hat\Omega)$, and by \eqref{eq:covector-length} twice its squared length is \eqref{eq:loss}. The density $q_\Omega$ is smooth. By \eqref{eq:covector-length} its information is $\frac12\E\operatorname{tr}[(\nu-\Omega\hat S(x))^2]$, which is finite, since the entries of $\hat S(x)$ are at most $(x_vx_w)^{1/2}$ in absolute value. The likelihood of $\Omega$ is maximal where the fitted
+covariance matrix agrees with $S/\nu$ at vertices and edges, so the estimator is $K(x/\nu)=\nu K(x)$, and it corresponds to $V=0$.
+\end{proof}\uses{lem:tree-coordinates}
+
+\begin{proof}[Proof of Theorem~\ref{thm:tree-rule}]
+Let $\psi=\psi_c$ with $c=1-\frac2p$. By Theorem~\ref{thm:tree-gap}~(1) and Lemma~\ref{lem:rule-gain}~(1), $V=2\nabla\log\psi$ has gain $4(p-1)(p-2)/p$ at $q_\Omega$. By Lemma~\ref{lem:dictionary} the corresponding estimator has twice this gain. Its covector equation is $\frac12(\nu K-\hat\Omega)=2\,\dd\log\psi$, and
+\[
+ \dd\log\psi=\frac c2\sum_e\big[x_{[e]}^{-1}\big]^0-\frac{1+c}2\sum_v\frac{d_v-1}{x_v}E_{vv}
+ =\frac c2K(x)-\frac12\sum_v\frac{d_v-1}{x_v}E_{vv} .
+\]
+So $\hat\Omega=\nu K-4\,\dd\log\psi$ is the rule \eqref{eq:tree-rule}. It is positive definite, since $\nu-2c>0$, $K(x)$ is positive definite and $d_v\ge1$.
+\end{proof}\proves{thm:tree-rule}\uses{thm:tree-gap,lem:rule-gain,lem:dictionary}
+
+\begin{proof}[Proof of Corollary~\ref{cor:sharp}]
+For the path on four vertices the gain in Theorem~\ref{thm:tree-rule} is $12=8\lambda_0(T)$ by Theorem~\ref{thm:tree-gap}~(3). For a star take the function $\psi$ from the proof of Theorem~\ref{thm:tree-gap}~(3), with eigenvalue $\lambda_0(T)=\frac{p(p-1)}8$. Here $\log\psi=\frac14\sum_vu_v-\frac p4u_0-\frac12\sum_e\log\cosh t_e$. With $\log|x|_e=u_v+u_w-2\log\cosh t_e$ this is
+\[
+ \psi=x_0^{-(p-1)/2}\prod_e|x|_e^{1/4}.
+\]
+By \eqref{eq:fitted-precision}, $\sum_e[x_{[e]}^{-1}]^0=K(x)+\frac{p-2}{x_0}E_{00}$. So $4\,\dd\log\psi=K(x)+\frac{p-2}{x_0}E_{00}-\frac{2(p-1)}{x_0}E_{00}=K(x)-\frac p{x_0}E_{00}$, and $\nu K-4\,\dd\log\psi$ is \eqref{eq:star-rule}. Its gain is $8\lambda_0(T)$ by Lemmas~\ref{lem:rule-gain}~(1) and~\ref{lem:dictionary}. The last claim is Lemma~\ref{lem:rule-gain}~(2), with the factor $2$ of Lemma~\ref{lem:dictionary}.
+\end{proof}\proves{cor:sharp}\uses{thm:tree-rule,thm:tree-gap,lem:rule-gain,lem:dictionary}
+
+\subsection*{Stars: the rule from the group}
+
+For a star the rule \eqref{eq:star-rule} has a second description. Let $T$ be a star with centre $0$ and leaves $1,\dots,p-1$, and let $G$ be the group of the $p\times p$ matrices $A$ with positive diagonal whose only other entries that may differ from zero are $A_{i0}$ for the leaves $i$. This is the group that Sun and Sun \cite{SunSun2005} use, in the case of blocks of size one. If $z$ is Markov on $T$, so is $Az$. A rule is \emph{equivariant} if it is changed into $A^{-\mathsf T}\hat\Omega A^{-1}$ when the data
+$z$ are changed into $Az$, for every $A\in G$.
+
+\begin{proposition}[The best equivariant rule on a star]\label{prop:star-equivariant}
+Let $T$ be a star on $p\ge2$ vertices and $\nu\ge2$. Among all rules that are equivariant under $G$, the rule \eqref{eq:star-rule} has the smallest risk for the loss \eqref{eq:loss}, at every $\Omega$.
+\end{proposition}\uses{sec:rules,sec:intro}\ReaderCites{SunSun2005}
+
+\begin{proof}
+For each $x\in\mathcal Q_T$ there is exactly one $L\in G$ with $\hat S(x)=LL^{\mathsf T}$. Its entries are given by
+\[
+ L_{00}^2=x_0,\qquad L_{i0}=x_{0i}/x_0^{1/2},\qquad L_{ii}^2=|x|_{0i}/x_0 .
+\]
+So $G$ acts simply transitively on $\mathcal Q_T$, and the equivariant rules are $\hat\Omega=L^{-\mathsf T}CL^{-1}$ with a constant symmetric matrix $C$. For leaves $i\ne j$ the entry of $\hat\Omega$ at $(i,j)$ is $C_{ij}/(L_{ii}L_{jj})$, so $C_{ij}=0$. The loss does not change when data, $\Omega$ and rule are moved by $G$, so we may take $\Omega=1$. With $M=L^{\mathsf T}L$ the loss is
+\[
+ \operatorname{tr}\big[(L^{-\mathsf T}CL^{\mathsf T}-LL^{\mathsf T})^2\big]=\operatorname{tr}\big[(C-M)^2\big]=\operatorname{tr}C^2-2\operatorname{tr}(CM)+\operatorname{tr}M^2 .
+\]
+By the regression step in the proof of Lemma~\ref{lem:dictionary} the entries of $L$ are independent, $L_{00}^2$ is a chi-square variable with $\nu$ degrees of freedom, $L_{i0}$ is standard normal, and $L_{ii}^2$ is a chi-square variable with $\nu-1$ degrees of freedom. Hence $\E M_{00}=\nu+p-1$, $\E M_{ii}=\nu-1$ and $\E M_{0i}=\E L_{i0}L_{ii}=0$. The risk is
+\begin{equation}\label{eq:star-risk}
+ \big(C_{00}-(\nu+p-1)\big)^2+\sum_i\big(C_{ii}-(\nu-1)\big)^2+2\sum_iC_{0i}^2+\text{const}.
+\end{equation}
+It is smallest for $C=(\nu-1)+pE_{00}$ only. As $K(x)=L^{-\mathsf T}L^{-1}$ and $E_{00}/x_0=L^{-\mathsf T}E_{00}L^{-1}$, this is the rule \eqref{eq:star-rule}.
+\end{proof}\uses{lem:dictionary}
+
+Maximum likelihood is $C=\nu$, and \eqref{eq:star-risk} gives its excess risk $(p-1)^2+(p-1)=p(p-1)$. This is a second proof of Corollary~\ref{cor:sharp} for the Gaussian model on a star, by the method of James and Stein for full covariance matrices \cite{JamesStein1961}. The rule \eqref{eq:tree-rule} is equivariant as well. On a star its gain is smaller than $p(p-1)$ by $(p-1)(p-4)^2/p$. So for $p\ge3$ and $p\ne4$ the rule \eqref{eq:star-rule} is better than \eqref{eq:tree-rule} at every $\Omega$.
+
+\begin{remark}[Other trees]\label{rem:attained}
+For every tree there is a positive smooth $\psi$ with $-\Delta\psi=\lambda_0(T)\psi$, by a known theorem on noncompact connected manifolds \cite[Theorem~2.1]{Sullivan1987}, in which $\lambda_0$ has the opposite sign. With Lemma~\ref{lem:rule-gain} it follows that $8\lambda_0(T)$ is the best uniform gain over all noise densities on $\mathcal Q_T$ for every tree $T$, and that it is attained. For trees other than stars and the path on four vertices we have no formula for $\psi$ or for $\lambda_0(T)$.
+\end{remark}
+
+\subsection*{A numerical illustration}
+
+Table~\ref{tab:simulation} compares the gain with simulated risks. Each row is for one precision matrix. Rule and loss are equivariant under rescaling of the coordinates, so the variances do not matter, and all are $1$. The rows differ in the correlations and in $\nu$, and five of them have $\nu<p$. On the path on four vertices with $\nu=4$ the risk of maximum likelihood changes with the correlations, while the gain stays at $12$. No proof uses the table.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}llrlrrr@{}}
+\toprule
+tree & rule & $\nu$ & correlations & risk & gain, simulated & exact\\
+\midrule
+path, $p=3$ & \eqref{eq:tree-rule} & 4 & $0.9, -0.5$ & 42.0 & 5.321 (0.007) & 5.333\\
+path, $p=4$ & \eqref{eq:tree-rule} & 4 & $0.9, -0.5, 0.3$ & 60.8 & 12.017 (0.013) & 12.000\\
+path, $p=4$ & \eqref{eq:tree-rule} & 10 & $0.9, -0.5, 0.3$ & 144.5 & 12.004 (0.018) & 12.000\\
+path, $p=4$ & \eqref{eq:tree-rule} & 4 & $0.5, 0.95, -0.5$ & 61.8 & 12.012 (0.016) & 12.000\\
+path, $p=4$ & \eqref{eq:tree-rule} & 3 & $0, 0, 0$ & 46.7 & 12.021 (0.012) & 12.000\\
+path, $p=4$ & \eqref{eq:tree-rule} & 2 & $0.3, 0.8, -0.9$ & 33.4 & 11.985 (0.012) & 12.000\\
+path, $p=5$ & \eqref{eq:tree-rule} & 5 & $0.9, -0.5, 0.3, 0.7$ & 97.4 & 19.214 (0.018) & 19.200\\
+path, $p=5$ & \eqref{eq:tree-rule} & 5 & $0.1, 0.9, -0.9, 0.4$ & 100.3 & 19.171 (0.026) & 19.200\\
+path, $p=5$ & \eqref{eq:tree-rule} & 2 & $0.7, -0.3, 0.6, 0.99$ & 44.9 & 19.188 (0.018) & 19.200\\
+spider, $p=5$ & \eqref{eq:tree-rule} & 5 & $0.9, -0.5, 0.3, 0.7$ & 99.0 & 19.194 (0.023) & 19.200\\
+spider, $p=5$ & \eqref{eq:tree-rule} & 3 & $0, -0.8, 0, 0.9$ & 63.4 & 19.210 (0.021) & 19.200\\
+star, $p=5$ & \eqref{eq:tree-rule} & 5 & $0.9, -0.5, 0.3, 0.7$ & 102.0 & 19.249 (0.030) & 19.200\\
+star, $p=5$ & \eqref{eq:star-rule} & 5 & $0.9, -0.5, 0.3, 0.7$ & 102.0 & 20.001 (0.025) & 20.000\\
+star, $p=5$ & \eqref{eq:star-rule} & 2 & $0, 0.99, -0.99, 0.5$ & 48.0 & 19.987 (0.020) & 20.000\\
+star, $p=4$ & \eqref{eq:star-rule} & 4 & $0.9, -0.5, 0.3$ & 62.0 & 11.963 (0.017) & 12.000\\
+\bottomrule
+\end{tabular}
+\caption{Simulated risk of the maximum likelihood estimator $\nu K(x)$, simulated gain and exact gain, from two million samples each, with standard errors in brackets. The correlations belong to the edges. For a path they are listed from one end to the other. The spider has a centre of degree three; the first two correlations belong to its legs of length one, and the last two to the leg of length two, from the centre outwards.}
+\label{tab:simulation}
+\end{table}

@@ -1,5 +1,11 @@
 # Statistics and Information: changes
 
+## v0.5.0
+
+Four new chapters: how many clusters a Bayesian mixture finds, Langevin relaxation times on surfaces and for one-forms, the cost of symmetry on a semisimple group, and an exact gain over maximum likelihood on Gaussian trees. The chapter "The Worst Failure of Joint Tests Is a Shannon Capacity" has two new sections, on how much an experiment that is valid by itself can increase the inflation of another, and on the experiments that never do. The matrix facts behind them are known and credited there. The theorems and proofs published earlier are unchanged.
+
+Priority is corrected in two earlier chapters. The identity behind "Evidence at Negative Sample Size Counts Data Sets" was displayed by Erik Panzer in slides of September 2025 and proved, for constant terms, by Christopher D. Long (hexagonmath.org/2612.02228v1, 15 December 2026); the chapter now presents its argument as another proof, obtained independently, and says what it adds. The chapter on the squared Wasserstein distance credits Toru Tanaka (hexagonmath.org/2612.03848v1, 18 December 2026), whose theorem implies its corollary on uniform selection, and Khot and Naor (2009) for three coordinates. The chapter on sums of powers of binomial coefficients credits Francis Brown and Erik Panzer for common recurrences of integrals and constant terms of Feynman graphs.
+
 ## v0.4.1
 
 The priority of Khai-Hoan Nguyen-Dang, "Minimal recurrences for binomial power sums" (hexagonmath.org/2611.00019v1, 2 November 2026), is acknowledged. That preprint already proves the least orders of recurrences for the ordinary and the alternating sums of powers of binomial coefficients, for all powers. The chapter on these sums now presents its argument as another proof, obtained independently, and no longer claims the theorem as new. The chapter on random walks, permutations and tableaux credits the same preprint with the lower bound by singular points of a measure. No theorem or proof has changed.

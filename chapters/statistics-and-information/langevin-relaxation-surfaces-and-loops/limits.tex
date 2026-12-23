@@ -1,0 +1,49 @@
+\section{Losses that scale, numerical illustration and limits}\label{sec:limits}
+
+\begin{proposition}[Losses that scale have no bars]\label{prop:scaling}
+Let $K\ge0$ be a polynomial on $\R^D$, not identically zero, with $K(\delta_tx)=t^dK(x)$ for all $t>0$, where $d>0$ and $\delta_t=\operatorname{diag}(t^{w_1},\dots,t^{w_D})$ with all $w_i>0$. Let $\lambda$ be its local learning coefficient on $M=\{K=0\}\subset\R^D$. Then every nonempty set $M_{\le s}=\{x\in M:\lambda(x)\le s\}$ contains $0$ and is connected.
+So the family $(M_{\le s})$ has no bars.
+\end{proposition}\uses{eq:lambda, def:bars}
+
+\begin{proof}
+The map $\delta_t$ is a diffeomorphism that multiplies $K$ by a constant. So it maps $M$ to itself and $\lambda(\delta_tx)=\lambda(x)$. The set $M_{\le s}$ is closed. So with $x$ it contains $\lim_{t\to0}\delta_tx=0$, and the path $t\mapsto\delta_tx$, $0<t\le1$, joins $x$ to $0$ in it.
+\end{proof}\uses{eq:lambda}
+
+This applies to $K(A,B)=|AB|^2$, for matrices $A,B$ whose product is defined, which is the loss of reduced-rank regression with true matrix $0$ and white covariates. It applies to $K=|W_l\cdots W_1|^2$, the loss of a deep linear network in the same case. The proposition is about the learning coefficient and says nothing about relaxation:
+there could still be passages that $\lambda$ does not show, as in Remark~\ref{rem:condition-needed}, and $\R^D$ is not compact.
+
+\paragraph{Numerical illustration.}
+The table shows the least nonzero eigenvalue for Examples~\ref{ex:circles} and~\ref{ex:equator}, computed with finite volumes in floating-point arithmetic, without error bounds. No proof uses it. In both cases the eigenfunction is odd in $x_2$. The local exponent is minus the slope of $\log\sigma_1$ against $\log n$ between this value of $n$
+and the one before in the table. The program is in \texttt{verification/}.
+
+\begin{center}
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+$n$ & $10^2$ & $10^3$ & $10^4$ & $10^5$ & $10^6$ & $10^7$\\
+\midrule
+three circles: $\sigma_1(n)$ & $0.889$ & $0.469$ & $0.285$ & $0.181$ & $0.118$ & $0.078$\\
+\quad local exponent (limit $\frac16$) & & $0.277$ & $0.217$ & $0.196$ & $0.186$ & $0.179$\\
+circle, no bar: $\sigma_1(n)$ & $0.849$ & $0.757$ & $0.698$ & $0.654$ & $0.622$ & $0.597$\\
+\quad local exponent (limit $0$) & & $0.050$ & $0.036$ & $0.028$ & $0.022$ & $0.018$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The local exponents decrease towards the limits given by Theorem~\ref{thm:surfaces}, which allows powers of $\log n$.
+
+\paragraph{Limits.}
+\begin{enumerate}[label=(\alph*)]
+ \item All relaxation statements concern the spectrum of a diffusion in continuous time on a compact space without boundary. They say nothing about discretised or stochastic-gradient dynamics, or about the time from a given starting point.
+ \item The lower bounds for $\sigma_k$ need a negative Hessian direction at each critical point off $M$. Powers of $\log n$ are not determined.
+ \item Theorem~\ref{thm:surfaces} needs real analytic $K$. The proof of Lemma~\ref{lem:valley} uses this to compare the coefficients of $K$ along a valley.
+ \item Real connectedness is sufficient in Theorem~\ref{thm:real}, not necessary, and depends on the resolution. In Example~\ref{ex:equator} it fails for every resolution by blow-ups of points.
+ \item Theorem~\ref{thm:loops} bounds eigenvalues on one-forms from above only. It is for divisors on projective manifolds and uses the imported connectedness lemma.
+\end{enumerate}
+
+\paragraph{Open questions.}
+\begin{enumerate}[label=(\arabic*)]
+ \item Which invariant of a real analytic loss and the metric gives the relaxation exponents in every dimension? By \DivisorChapter{} it must see more than $\lambda$ from dimension four on, and Remark~\ref{rem:condition-needed} shows this from dimension five on.
+ \item For divisors, is there a matching lower bound for the eigenvalues on one-forms?
+\end{enumerate}
+
+A sampler feels a singular zero set through its mass and through the width of its passages. On a surface every passage leads through a disc around a singular point that is wide enough, so the mass alone decides, and the learning coefficient measures the mass. The same bookkeeping works one degree higher. Components of the sets $M_{\le s}$ hold back
+functions, and loops hold back one-forms.
