@@ -8,7 +8,7 @@ For a tree on $p\ge3$ vertices the answer here is an explicit rule. It beats max
  \frac{8(p-1)(p-2)}p
 \]
 for every precision matrix with these zeros and at every sample size covered, under a loss that measures the error on the scale of the fitted covariance matrix. The number depends on the tree only through $p$. It comes from geometry. The Fisher information metric makes the set of Gaussian laws on the tree a Riemannian manifold, and the possible gain is tied to the bottom of the spectrum of its Laplace
-operator. We bound this spectral value for every tree and compute it for stars and for the path on four vertices.
+operator. We bound this spectral value for every tree and compute it for an explicit class of trees that contains the stars and the path on four vertices. For these trees we give a rule with a larger exact gain, and we determine the sample sizes from which on no rule has a larger uniform gain.
 
 One reason to look at trees is symmetry. For a full covariance matrix, and for a star, a group of linear maps acts transitively on the model, and exact risks usually come from such a group. For any other tree there is no such group \cite[Theorem~5.1]{DraismaKuhntZwiernik2013}. The exact gain survives all the same.
 
@@ -60,23 +60,23 @@ $\displaystyle\frac{(p-1)(p-2)}p\ \le\ \lambda_0(T)\ \le\ \min\Big\{\frac{p(p-1)
 \end{enumerate}
 \end{theorem}\uses{sec:intro}
 
-So the shape of the tree matters: $\lambda_0(T)$ grows like $p^2/8$ for stars and like $p$ for paths. Table~\ref{tab:bounds} lists the bounds for small trees.
+So the shape of the tree matters: $\lambda_0(T)$ grows like $p^2/8$ for stars and like $p$ for paths. Table~\ref{tab:bounds} lists the bounds for small trees. Theorem~\ref{thm:convex-bound} improves both upper bounds in (2) by a convex minimisation, and Theorems~\ref{thm:exact-trees} and~\ref{thm:classification} give the exact value for a larger class of trees that contains those in (3).
 
 \begin{table}[ht]
 \centering
-\begin{tabular}{@{}rccc@{}}
+\begin{tabular}{@{}rcccc@{}}
 \toprule
-$p$ & star, exact & path, lower bound & path, upper bound\\
+$p$ & star, exact & path, lower bound & path, upper bound & path, convex bound\\
 \midrule
-3 & 0.75 & 0.667 & 0.750\\
-4 & 1.50 & 1.500 & 1.500\\
-5 & 2.50 & 2.400 & 2.500\\
-6 & 3.75 & 3.333 & 3.750\\
-7 & 5.25 & 4.286 & 5.016\\
-8 & 7.00 & 5.250 & 6.008\\
+3 & 0.75 & 0.667 & 0.750 & 0.750\\
+4 & 1.50 & 1.500 & 1.500 & 1.500\\
+5 & 2.50 & 2.400 & 2.500 & 2.433\\
+6 & 3.75 & 3.333 & 3.750 & 3.415\\
+7 & 5.25 & 4.286 & 5.016 & 4.410\\
+8 & 7.00 & 5.250 & 6.008 & 5.409\\
 \bottomrule
 \end{tabular}
-\caption{Values of $\lambda_0(T)$ and bounds from Theorem~\ref{thm:tree-gap}, rounded to three decimals. The path on three vertices is a star, so its exact value is $0.75$.}
+\caption{Values of $\lambda_0(T)$ and bounds from Theorem~\ref{thm:tree-gap}, rounded to three decimals. The last column is the smaller upper bound $U(T)$ of Theorem~\ref{thm:convex-bound}, rounded up. The path on three vertices is a star, so its exact value is $0.75$.}
 \label{tab:bounds}
 \end{table}
 
@@ -90,20 +90,51 @@ Let $T$ be a star with centre $0$ on $p\ge2$ vertices, or the path on four verti
 and in the second let $\hat\Omega$ be the rule \eqref{eq:tree-rule}. For $\nu\ge2$ the gain at every $\Omega$ is exactly $8\lambda_0(T)$, that is, $p(p-1)$ for the star and $12$ for the path. In the problem with an arbitrary noise density $q$ on $\mathcal Q_T$, defined in Section~\ref{sec:rules}, no rule has a uniform gain larger than $8\lambda_0(T)$.
 \end{corollary}\uses{sec:intro,sec:rules,thm:tree-gap}
 
-The last statement compares rules over all noise densities. The laws of $x$ in the Gaussian model are a smaller family, and for them we do not prove that $8\lambda_0(T)$ is the best uniform gain. For stars, \eqref{eq:star-rule} is the best estimator that is equivariant under a triangular group (Proposition~\ref{prop:star-equivariant}). So on a star the constant gain is a consequence of the group. On other trees no transitive group is available, and the proof uses the Laplacian instead.
+The last statement compares rules over all noise densities. The laws of $x$ in the Gaussian model are a smaller family, but Theorem~\ref{thm:best-gain} below shows that for these trees with $p\ge3$ the number $8\lambda_0(T)$ is the best uniform gain in the Gaussian model as well. For stars, \eqref{eq:star-rule} is the best estimator that is equivariant under a triangular group (Proposition~\ref{prop:star-equivariant}). So on a star the constant gain is a consequence of the group. On other trees no transitive group is available, and the proof uses the Laplacian instead.
+
+\subsection*{When an explicit rule has the best uniform gain}
+
+The next theorem extends Corollary~\ref{cor:sharp} to more trees and answers the question within the Gaussian model. For a vertex $v$ let $d^\circ_v$ be the number of its neighbours that are not leaves, and $a_v=d_v-d^\circ_v$ the number of its neighbours that are leaves.
+
+\begin{theorem}[The best uniform gain]\label{thm:best-gain}
+Let $T$ be a tree on $p\ge3$ vertices and $k$ the number of its vertices of degree at least two. Suppose that there is a number $\sigma$ with
+\[
+ d_v+d^\circ_v=\sigma+2\qquad\text{for every vertex $v$ of degree at least two.}
+\]
+Let $\nu\ge2$, and consider the loss \eqref{eq:loss}.
+\begin{enumerate}
+\item The rule
+\[
+ \hat\Omega=\nu K(x)-\sum_e s_e\big[x_{[e]}^{-1}\big]^0+\sum_{v:\,d_v\ge2}\frac{2a_v+\sigma d^\circ_v}{x_v}E_{vv},\qquad s_e=\begin{cases}1&\text{if $e$ contains a leaf,}\\\sigma&\text{otherwise,}\end{cases}
+\]
+has at every $\Omega$ the gain $8\lambda_0(T)=8p-20+k(\sigma-1)(\sigma-2)$.
+\item If $T$ is a star or $\nu\ge\sigma$, then no rule has a larger uniform gain in the Gaussian model, and this rule is positive definite.
+\item If $T$ is not a star and $\nu<\sigma$, then some rule has a uniform gain larger than $8\lambda_0(T)$, and the rule in (1) is not positive definite for some $x$.
+\end{enumerate}
+\end{theorem}\uses{sec:intro}
+
+A star satisfies the condition with $\sigma=p-3$, and the path on four vertices with $\sigma=1$. For $\sigma=2$ the condition describes the star on five vertices and the paths that fork into two leaves at both ends, with gain $8p-20$ for every $\nu\ge2$. Every tree with at least two vertices is what remains after removing the leaves from such a tree, for every large integer $\sigma$ (Theorem~\ref{thm:classification}). A tree with two vertices of degree at least two always has a rule of this kind, also if the condition fails: with $a$ and $b$ leaves at these vertices, $\sqrt{ab}$ takes the place of $\sigma$ (Corollary~\ref{cor:one-core-edge}). The general statements are Theorem~\ref{thm:exact-trees}, Corollary~\ref{cor:exact-rule} and Theorem~\ref{thm:gaussian-sharp}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:best-gain}]
+For a star $\sigma=p-3$, $k=1$, and the rule is \eqref{eq:star-rule}, since $\sum_e[x_{[e]}^{-1}]^0=K(x)+\frac{p-2}{x_0}E_{00}$ and $a_0=p-1$. Its gain is $p(p-1)=8p-20+(p-4)(p-5)$. It is positive definite, and (2) is Theorem~\ref{thm:gaussian-sharp}. In all other cases Theorem~\ref{thm:classification} shows that \eqref{eq:matching} holds with $\sigma_e=\sigma\ge1$, and it gives $\lambda_0(T)$. The rule is \eqref{eq:exact-rule}, so (1) is Corollary~\ref{cor:exact-rule}. The other statements are Theorem~\ref{thm:gaussian-sharp} and Proposition~\ref{prop:rule-posterior}.
+\end{proof}\uses{thm:classification,cor:exact-rule,thm:gaussian-sharp,prop:rule-posterior}
 
 \subsection*{How the proof works}
 
 In suitable coordinates, the logarithms of the variances and the hyperbolic angles of the correlations, the Fisher metric of a tree has entries that are polynomials in the correlations. If $\psi$ is a product of powers of the $x_v$ and the $|x|_e$, then $\Delta\psi/\psi$ is a constant plus a linear combination of the squared correlations $\rho_{vw}^2$ over all pairs $v\ne w$. For a
 one-parameter family of powers every one of these coefficients vanishes. So $\psi$ is a positive eigenfunction, and a positive eigenfunction with eigenvalue $\mu$ gives a rule of constant gain, by an integration by parts. The upper bounds come from two test functions.
 
+The larger class of trees comes from a reduction. The leaves of the tree can be integrated out, and $\lambda_0(T)$ becomes the bottom of the spectrum of an operator in the correlations of the remaining edges. A product of powers of hyperbolic cosines gives an upper bound with one exponent for each edge. It is an eigenfunction exactly when the exponents solve one equation for each pair of vertices, and Theorem~\ref{thm:classification} solves these equations. In the Gaussian model the gain is linear in the density of the data. So the best uniform gain is twice the least information of a mixture of the model, for every tree (Proposition~\ref{prop:mixture-value}), and the question is whether the square of the eigenfunction is such a mixture.
+
 \subsection*{Related work}
 
 \emph{Estimation on graphs.} Wiesel, Eldar and Hero \cite{WieselEldarHero2010} show that maximum likelihood can be beaten for the precision matrix of every decomposable Gaussian graphical model, which includes trees, under the unweighted squared error $\|\hat\Omega-\Omega\|^2$. They prove that the mean squared error of the unbiased estimator with least variance is never larger, and that this estimator is itself beaten. Their proof uses an unbiased estimate of
 risk. The loss differs from \eqref{eq:loss}, and they give no constant gain. Konno \cite{Konno2001} constructs minimax estimators of covariance matrices with lattice conditional independence under Stein's loss, by a factorisation of the likelihood. The maximum likelihood estimator has constant risk there and is not minimax, so it can be beaten; we rely on the abstract of that paper.
 
-For stars, Sun and Sun \cite{SunSun2005} find the best equivariant estimators of the precision matrix under a group of triangular matrices, with their risks, for the entropy loss and a symmetric form of it. Their stars may have blocks of variables in place of single vertices. They conclude that maximum likelihood can be beaten, and from the theorem of Kiefer \cite{Kiefer1957} that the best equivariant estimators are minimax for these losses. The rule \eqref{eq:star-rule} is the corresponding estimator for the loss \eqref{eq:loss}. What
+For stars, Sun and Sun \cite{SunSun2005} find the best equivariant estimators of the precision matrix under a group of triangular matrices, with their risks, for the entropy loss and a symmetric form of it. Their stars may have blocks of variables in place of single vertices. They conclude that maximum likelihood can be beaten, and from the theorem of Kiefer \cite{Kiefer1957} that the best equivariant estimators are minimax for these losses. The rule \eqref{eq:star-rule} is the corresponding estimator for the loss \eqref{eq:loss}, and Theorem~\ref{thm:best-gain}~(2) for stars is the analogue of their minimaxity statement \cite[Remark~4]{SunSun2005}, with a proof that does not use Kiefer's theorem. What
 we add for stars is this loss, the closed form of the rule, and the identity $p(p-1)=8\lambda_0(T)$.
+
+Rajaratnam, Massam and Carvalho \cite{RajaratnamMassamCarvalho2008} give Bayes estimators in closed form for the precision matrix on every decomposable graph, with priors from the Wishart laws of Letac and Massam \cite{LetacMassam2007}, and compare their risks numerically. Our rules belong to the same algebraic family as their posterior means \cite[Proposition~3.2]{RajaratnamMassamCarvalho2008}. What we add is the choice of the shape parameters, the exact gain, and the sample size from which on the gain is the best possible one.
 
 \emph{Groups.} Draisma, Kuhnt and Zwiernik \cite{DraismaKuhntZwiernik2013} determine, for every graph, the largest group of linear maps of the data that preserves the Gaussian model. It acts transitively on the model exactly when the graph is decomposable and has no path on four vertices as an induced subgraph \cite[Theorem~5.1]{DraismaKuhntZwiernik2013}. A tree has this property only if it is a star. They credit this theorem to Letac and Massam \cite[Theorem~2.2]{LetacMassam2007}, who state it for homogeneous cones. In the transitive case they
 describe all equivariant estimators of the precision matrix and ask which of them are best for a given loss \cite[Proposition~5.3]{DraismaKuhntZwiernik2013}. Letac and Massam study the Wishart laws of decomposable graphs, the source of the densities in Section~\ref{sec:rules}.
@@ -111,4 +142,4 @@ describe all equivariant estimators of the precision matrix and ask which of the
 \emph{Rules from positive functions.} For the normal mean, George, Liang and Xu \cite[(10)]{GeorgeLiangXu2012} give the identity that expresses the change of risk of an estimator $X+\nabla\log m(X)$ by $4\Delta\sqrt m/\sqrt m$, and attribute it to Stein. Brown \cite{Brown1971} connects admissibility with diffusions. Komaki \cite{Komaki2006} studies shrinkage priors for predictive distributions. According to the abstract, they improve asymptotically on the Jeffreys prior, in Kullback--Leibler risk, when the model manifold satisfies certain conditions of differential geometry. Lower bounds for a spectrum from positive functions are Barta's method; Bessa and Montenegro \cite{BessaMontenegro2007} give the form with vector fields. Levit \cite{Levit1982} connects minimax estimation with positive solutions of elliptic equations; we rely on the abstract of
 that paper. Two further papers of Levit \cite{Levit1983,Levit1986} were not available. By their titles they concern second-order optimality and positive solutions of the Schr\"odinger equation. They may contain a form in flat space of Lemma~\ref{lem:rule-gain}, for which we claim no priority. Nothing in the titles or the abstract points to graphical models.
 
-A bounded search of the literature on precision matrices of graphical models, on Wishart laws of decomposable graphs and on the spectrum of Fisher metrics located no earlier source for the rule \eqref{eq:tree-rule} with its exact gain, or for the bounds in Theorem~\ref{thm:tree-gap}.
+A bounded search of the literature on precision matrices of graphical models, on Wishart laws of decomposable graphs and on the spectrum of Fisher metrics located no earlier source for the rule \eqref{eq:tree-rule} with its exact gain, for the bounds in Theorem~\ref{thm:tree-gap}, or for Theorems~\ref{thm:best-gain}, \ref{thm:exact-trees} and~\ref{thm:gaussian-sharp}.

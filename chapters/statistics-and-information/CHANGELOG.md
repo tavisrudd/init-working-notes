@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.6.0
+
+One new chapter: Exact Randomisation Tests with Balanced Re-Draws and the Existence of Designs. Two chapters are extended. "The Cost of Symmetry on a Semisimple Group" now gives the cost for every translate of a round noise law, with a closed formula for matrices of determinant one, and treats all left-invariant loss functions. "An Exact Gain over Maximum Likelihood on Gaussian Trees" now finds the bottom of the Fisher spectrum for a class of trees that contains the stars, and shows from which sample size on an explicit estimator has the best possible uniform gain. The chapter on Rényi entropy credits Eriksson with the exact range of orders for the heat flow on Euclidean space. The theorems and proofs published earlier are unchanged.
+
 ## v0.5.1
 
 Related work is added to three chapters, after a comparison with recent preprints. The chapter on formulas for the logistic regression estimate describes more exactly which models are covered by the earlier theorem of Adam Guetz (hexagonmath.org/2612.04335v1), among them two factors without interaction, and cites work of Okamura and Sivarajan. The chapter on lattice gases credits Sivarajan (hexagonmath.org/2612.04051v1) with the count of six solutions for the Ising model on the triangle. The chapter on cubic variance functions cites a theorem of Ercan. No theorem or proof has changed.
