@@ -432,6 +432,7 @@ def disclosure():
     return f'## {match[1]}\n\n{match[2]}\n'
 
 
+PDF_URL = 'https://tavisrudd.github.io/init-working-notes/main.pdf'
 README_BLOCK = r'(<!-- generated: {} -->\n).*?(<!-- end -->)'
 
 
@@ -443,11 +444,12 @@ def readme(volume, parts, text):
         badge = (f'[![DOI](https://img.shields.io/badge/DOI-{doi.replace("/", "%2F")}-blue.svg)](https://doi.org/{doi}) · '
                  f'Originally published {volume["first_date"]} ([{volume["first_doi"]}](https://doi.org/{volume["first_doi"]}))\n\n')
     blocks['header'] = f'# {volume["title"]}\n\n{badge}Tavis Rudd · Working notes · {volume["date"]}\n'
-    blocks['summary'] = describe(volume, parts) + '\n'
+    # The chapters are listed below it, so the opening paragraph does not repeat them.
+    blocks['summary'] = volume['summary'] + '\n'
     listing = []
     for part in parts:
         listing.append(f'### Part {letter(volume, part.name)}. {part.meta["title"]}\n\n' + ''.join(
-            f'{n}. **[{c.meta["title"]}](chapters/{part.name}/{c.slug}/chapter.tex).** {c.meta["summary"]}\n'
+            f'{n}. **[{c.meta["title"]}]({PDF_URL}#page=@{c.slug}@).** {c.meta["summary"]}\n'
             for n, c in enumerate(part.chapters, 1)))
     blocks['chapters'] = '\n'.join(listing)
     blocks['disclosure'] = disclosure()
@@ -591,15 +593,26 @@ def compile_pdf(folder, details=True):
     return (folder / 'main.pdf').read_bytes(), problems
 
 
-def build_volume(files=None, details=False):
-    """Compile the tree in a scratch folder, with the given generated files in place."""
+def link_chapters(files, aux):
+    """Put the first page of each chapter, from the LaTeX aux file, into the links of README.md."""
+    pages = dict(re.findall(r'\\newlabel\{part:([\w-]+)\}\{\{[^{}]*\}\{(\d+)\}', aux))
+    try:
+        files['README.md'] = re.sub(r'#page=@([\w-]+)@', lambda m: f'#page={pages[m[1]]}', files['README.md'])
+    except KeyError as missing:
+        raise Problem(f'no page found for chapter {missing}')
+
+
+def build_volume(files, details=False):
+    """Compile the tree in a scratch folder with the given generated files, and complete the links of README.md in them."""
     with tempfile.TemporaryDirectory() as directory:
         scratch = Path(directory) / 'volume'
         shutil.copytree(ROOT, scratch, ignore=shutil.ignore_patterns('main.pdf', '*.aux', '__pycache__', '.git'))
-        for name, text in (files or {}).items():
+        for name, text in files.items():
             (scratch / name).parent.mkdir(parents=True, exist_ok=True)
             (scratch / name).write_text(text)
-        return compile_pdf(scratch, details)
+        result = compile_pdf(scratch, details)
+        link_chapters(files, (scratch / 'main.aux').read_text(errors='replace'))
+        return result
 
 
 def main():
@@ -638,9 +651,9 @@ def main():
             args.pdf.write_bytes(pdf)
     elif args.command == 'update':
         files, notes = assembly()
+        pdf, problems = build_volume(files)
         write(files)
         print('\n'.join(notes + [f'assembled {len(files)} files']))
-        pdf, problems = build_volume()
         (ROOT / 'main.pdf').write_bytes(pdf)
     else:
         mode = load_json(ROOT / 'assembled/manifest.json')['build']
@@ -650,11 +663,11 @@ def main():
         if mode == 'release':
             volume = load_json(ROOT / 'volume.json')
             check_release(volume, load_parts(volume), load_json(ROOT / 'released.json'))
+        pdf, problems = build_volume(files)
         stale = [name for name, text in files.items()
                  if not (ROOT / name).is_file() or (ROOT / name).read_text() != text]
         if stale:
             raise Problem(f'stale generated files: {stale}')
-        pdf, problems = build_volume()
         if (ROOT / 'main.pdf').read_bytes() != pdf:
             raise Problem('the rebuilt PDF differs from main.pdf')
     if problems:
