@@ -1,0 +1,61 @@
+\section{Computed values and limits}\label{sec:limits}
+
+\subsection{Computed values}\label{sec:computed}
+All numbers here are floating-point values without error bounds, for chains on a grid that are reversible for the discretised $\mu_t$, and no proof uses them. The diffusion over the time $\tau$ at level $t$ is replaced by four steps of the backward Euler scheme. The program is in \texttt{verification/}. We take $n_0=1$, $\tau=1$ and $J=\lceil L^2\rceil$, unless stated. Model $\mathrm S$ is the circle with $K=\sin^2x$, $\varrho=1$. Model $\mathrm B_\eta$ is the circle with
+\[
+ K=c\,\sin^8(x/2)\cos^2(x/2)\,e^{3\cos x},\qquad\varrho=e^{-\eta\cos x},
+\]
+and $c$ such that $\max K=1$. Its flat well $A$ at $x=0$ has exponent $\frac18$ and carries all mass in the limit. The well at $x=\pi$ is quadratic, with exponent $\frac12$. The density $\varrho$ makes $A$ improbable at the hot levels.
+
+\begin{center}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+& $n=$ & $10^2$ & $10^4$ & $10^6$ & $10^8$ & $10^{10}$\\
+\midrule
+$\mathrm S$ & $\E\bar W_J^2$ & $1.51$ & $1.58$ & $1.60$ & $1.61$ & $1.62$\\
+\midrule
+$\mathrm B_2$ & $\E\bar W_J^2$ & $1.30$ & $2.84$ & $12.7$ & $23.9$ & $27.5$\\
+& $a^2/p$ & $0.11$ & $1.66$ & $10.5$ & $20.3$ & $23.5$\\
+\midrule
+$\mathrm B_{3.5}$ & $\E\bar W_J^2$ & $1.23$ & $1.48$ & $4.35$ & $49.3$ & $222$\\
+& $a^2/p$ & $0.004$ & $0.10$ & $2.57$ & $40.7$ & $187$\\
+& $a=\mu_n(A)$ & $0.0040$ & $0.018$ & $0.090$ & $0.35$ & $0.75$\\
+& $p$, a run ends in $A$ & $0.0036$ & $0.0033$ & $0.0032$ & $0.0031$ & $0.0030$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In model $\mathrm B_{3.5}$ the bound of Theorem~\ref{thm:ais} is far from visible at $n=10^8$: between $10^6$ and $10^8$ the second moment grows by a factor of more than $11$. The lower bound $a^2/p$ of Proposition~\ref{prop:missed} explains most of it. As $n$ grows, $a$ tends to $1$ and $p$ hardly changes, so the lower bound tends to about $1/0.0030$. The runs reach $A$ with about the least share that $A$ has along the ladder.
+
+\paragraph{Pilots.} A pilot consists of $9$ groups of $32$ runs. It fails if at the last level, or at one of the levels $j=12,24,\dots$, the median of the group averages of $\bar W_j$ is outside $[\frac12,\frac32]$. The first kernel is the one above. The second is a random walk with Metropolis acceptance and three sweeps over its step sizes per level, on the continuous circle. It is a local substitute and not the diffusion.
+\begin{center}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Model, $n$ & kernel & $J$ & pilots & failed\\
+\midrule
+$\mathrm S$, $10^6$ & backward Euler & $191$ & $50$ & $0$\\
+$\mathrm B_2$, $10^8$ & backward Euler & $340$ & $50$ & $10$\\
+$\mathrm B_2$, $10^8$ & random walk & $340$ & $100$ & $18$\\
+$\mathrm B_{3.5}$, $10^{10}$ & backward Euler & $531$ & $50$ & $50$\\
+$\mathrm B_{3.5}$, $10^{10}$ & random walk & $531$ & $50$ & $50$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The fourth row does not rest on the simulation alone: from $p$ and the first two moments of $\bar W_J$ on runs that end outside $A$, Chebyshev's inequality gives a failure probability of at least $0.998$ for each pilot, again in floating-point arithmetic. In the fourth row the median over the pilots of the estimate of $Z(n)/Z(1)$ is $0.248$ times the true value, and $1-a=0.246$. All $14400$ runs of that row together give $1.12$ times the true value, because $0.35$ percent of them end in $A$. With groups of $1024$ runs and the random walk, $4$ of $4$ pilots passed in $\mathrm B_{3.5}$ at $n=10^{10}$.
+
+\paragraph{Fixed ratio.} In model $\mathrm S$ with ratio $2$ and $\tau=1$ the second moment is $2.476$, $4.413$, $7.847$, $13.95$, $24.80$ for $J=6,10,14,18,22$. The growth per level is $1.1547$ from $J=10$ on, and Proposition~\ref{prop:ladder-size} gives $(4/3)^{1/2}=1.1547$ for perfect mixing.
+
+\paragraph{A guess for the constant.} The numbers suggest that $\E\bar W_J^2$ is close to $e^{\lambda_0L^2/J}$ times a factor $\sum_Aa_A(n)^2/p_A$, where $A$ runs over the regions that the diffusion cannot leave in the end, $a_A(n)$ is the share of $A$ under $\mu_n$ and $p_A$ is the probability that an unweighted run ends in $A$. This is a conjecture. We do not have a proof, nor a formulation with all regions made precise.
+
+\subsection{What may be concluded}
+For one fixed analytic loss on a compact manifold, and exact simulation of the diffusion:
+\begin{itemize}
+ \item Without resampling, take a number of levels proportional to $(\log(n/n_0))^2$, not to $\log(n/n_0)$. The part of the variance that comes from inside the regions is then under control. With resampling a small fixed ratio is enough.
+ \item The part that comes from the shares of the regions is bounded for large $n$, with a constant that depends on $K$ and cannot be read off a run. An even set of weights and agreement between groups are no evidence that all regions were found.
+ \item One cooling run without weights is right for bounded test functions up to an error that does not depend on $n$, if it was in equilibrium at a level that depends on the error. It says nothing about regions of small share.
+\end{itemize}
+
+\subsection{Limits}
+The results are for the diffusion in continuous time at each level, for a compact manifold without boundary and for a fixed real analytic loss. Nothing is proved about discretised or Metropolis chains, nor about how the constants grow with the dimension or with the size of a system. An empirical loss that changes with $n$ is not covered. The start must be close to $\mu_{n_0}$ in $L^2$ (Remark~\ref{rem:cost}). Resolution of singularities and the Poincar\'e inequality on chambers are imported.
+We do not know if a time of order $L^2$ per run is necessary for a fixed $\tau$, if the factor $\ell(n)^{m_0-1}$ in Theorem~\ref{thm:smc} can be dropped, or if relative accuracy of small shares costs a power of $n$ for the diffusion itself.
+
+The picture is this. As the temperature falls, an analytic loss sorts the regions by their exponents, and after a bounded number of scales every region loses share, or gains at most a bounded factor over all later scales. So the weights have to correct the shares by a bounded factor once, and not at every scale. The rest of the variance is a sum of small independent-looking contributions, one for each level, and $(\log n)^2$ levels make it bounded.

@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.9.0
+
+One new chapter: Weighted Annealing Estimates Normalising Constants of Analytic Losses in Log-Squared Time, with a Constant No Run Reveals. It continues the chapter on simulated tempering and uses one lemma of it. The chapter on simulated tempering now points to it for a way to find the level constants, with a warning: the size of the pilot depends on the loss, and a pilot that is too small can fail without a sign. The theorems and proofs published earlier are unchanged.
+
 ## v0.8.0
 
 One new chapter: Which Surplus Clusters Stay Hidden: Components of Different Widths. Three chapters are extended. "How Many Clusters a Bayesian Mixture Finds" now describes the posterior mode and a size threshold that recovers the true number in the limit, with a warning about small samples. "Exact Randomisation Tests with Balanced Re-Draws and the Existence of Designs" now bounds the size of the test that uses all balanced re-draws, and is linked to the chapter on joint tests. The chapter on simulated tempering now shows that an effective sample at the target level takes time of order at most (log n)^2, and its remark on annealing is made more precise. The theorems and proofs published earlier are unchanged.

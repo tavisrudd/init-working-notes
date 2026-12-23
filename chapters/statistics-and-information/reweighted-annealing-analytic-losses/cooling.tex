@@ -1,0 +1,45 @@
+\section{One unweighted cooling run}\label{sec:cooling}\ReaderFocus{thm:cooling}
+
+Cool once, without weights and without resampling. When the diffusion can no longer pass between regions, their shares freeze. What this costs depends on the meaning of accuracy. In total variation it costs little: the shares under $\mu_t$ converge as $t\to\infty$, so shares that froze at a high level are nearly right, and Theorem~\ref{thm:cooling} gives a time polylogarithmic in $n$. In relative terms it costs much: a region whose share under $\mu_n$ is of order $n^{-\Delta}$ keeps a share that is too large by a power of $n$. We prove the second statement in a model with two states only.
+This makes the heuristic remark on simulated annealing in \TemperingChapter{} precise.
+
+\begin{theorem}[Cooling in total variation]\label{thm:cooling}
+In the setting of Section~\ref{sec:setting} there is $C$, and for every $\delta\in(0,1)$ there are $t_1(\delta)\ge t_0$ and $T_0(\delta)<\infty$, depending only on $X,K,\varrho,\delta$, such that the following holds for every $n\ge2t_1(\delta)$ and every starting point. Run the Langevin diffusion for the time $T_0(\delta)$ at level $t_1=t_1(\delta)$, and then for the time $\tau=C(\log n)^2\delta^{-2}$ at each of the levels
+$t_1(n/t_1)^{j/J}$, $1\le j\le J$, where $J$ is the least integer with $(n/t_1)^{1/J}\le\frac32$. The law of the endpoint has total variation distance at most $\delta$ from $\mu_n$. The total time is at most $T_0(\delta)+C(\log n)^3\delta^{-2}$. One can take $t_1(\delta)=e^{C/\delta}$.
+\end{theorem}\uses{sec:setting, lem:excess}
+
+\begin{proof}
+Total variation distance is half the $L^1$ norm. Let $n_j$ be the levels, $n_0=t_1$, and $e_j$ the difference of the law of the run after level $n_j$ and $\mu_{n_j}$. On the compact connected manifold $X$ the diffusion at a fixed level converges to its invariant law in total variation, uniformly in the starting point. So $T_0(\delta)$ can be chosen with $\|e_0\|_1\le\delta/2$. Since $\mu_{n_{j+1}}$ is invariant for $P=P^\tau_{n_{j+1}}$,
+\[
+ e_{j+1}=e_jP+(\mu_{n_j}-\mu_{n_{j+1}})P,\qquad \|e_{j+1}\|_1\le\|e_j\|_1+\|PF\|_{L^1(\mu_{n_{j+1}})},\qquad F=\frac{\dd\mu_{n_j}}{\dd\mu_{n_{j+1}}}-1 .
+\]
+Put $t=n_{j+1}$ and norms in $L^2(\mu_t)$. As $n_{j+1}\le\frac32n_j$, Lemma~\ref{lem:excess}(a) gives
+\[
+ \|F+1\|^2=\frac{Z(2n_j-n_{j+1})\,Z(n_{j+1})}{Z(n_j)^2}\le C .
+\] Let $m_i$ be the mean of $F$ for $\chi_i\mu_t$ and $F_0=\sum_i\chi_im_i+\chi_*F$ with $\chi_*=1-\sum\chi_i$. By \eqref{eq:project} with $G=P\psi$, $\|\psi\|\le1$, and $\cE_t(P\psi)\le1/(2\tau)$, $\|P(F-F_0)\|\le C\tau^{-1/2}$. Moreover
+\[
+ \|PF_0\|_1\le\|F_0\|_1\le\sum_i\bigl|\mu_{n_j}(\chi_i)-\mu_{n_{j+1}}(\chi_i)\bigr|+\mu_{n_j}(K>k_0)+\mu_{n_{j+1}}(K>k_0).
+\]
+Summing over $j$,
+\begin{equation}\label{eq:tv-sum}
+ \|e_J\|_1\le\frac\delta2+CJ\tau^{-1/2}+\sum_i\int_{t_1}^\infty\mu_t(\chi_i)|d_i(t)|\frac{\dd t}t+C\sum_je^{-k_0n_j/2}.
+\end{equation}
+By Lemma~\ref{lem:excess}(b),(c), $\mu_t(\chi_i)|d_i(t)|\le Ct^{-(\lambda_i-\lambda_0)}\ell(t)^{D}$ for $i\notin\mathcal S$. If $i\in\mathcal S$ and $m_i<m_0$ it is at most $C\ell(t)^{-2}$, one factor from the mass and one from $d_i$. If $i\in\mathcal S$ and $m_i=m_0$ it is at most $C\ell(t)^{-2}$ by Lemma~\ref{lem:excess}(c). So the last two sums in \eqref{eq:tv-sum} are at most $C/\ell(t_1)$. Choose $t_1=e^{C/\delta}$ and $\tau=C(\log n)^2\delta^{-2}$, with $J\le C\log n$.
+\end{proof}\uses{lem:excess, eq:project, eq:excess, lem:regions}
+
+That annealing can sample where the chain at the target level mixes slowly from a bad start is the theme of Huang, Mohanty, Rajaraman and Wu \cite{weak-poincare}, who chain warm starts by weak Poincar\'e inequalities.
+
+The number $T_0(\delta)$ does not depend on $n$, but it can be very large: if $K$ has barriers of positive height, it is exponential in $t_1(\delta)$, which with our choice is exponential in $1/\delta$. In Theorem~\ref{thm:ais} the number of runs is of order $\delta^{-2}$ instead. The bound says nothing about sets of small $\mu_n$-measure beyond the error $\delta$.
+
+\begin{proposition}[Relative shares freeze, reduced model]\label{prop:freeze}
+Let $\Delta>0$, $\kappa>0$, $q>0$, let $a(t)=a_0t^{-\Delta}$ with $a_0\in(0,1)$, and let $r(t)=\kappa t^{-q}$ for $t\ge1$. Let $t\colon[0,S]\to[1,n]$ be any measurable schedule, and let $m\colon[0,S]\to[0,1]$ be the absolutely continuous solution of $m'(s)=-r(t(s))\bigl(m(s)-a(t(s))\bigr)$ with $m(0)=a_0$. If $m(S)\le2a(n)$ and $n^\Delta\ge4$, then
+\[
+ S\ge\frac{\log2}{\kappa}\,4^{-q/\Delta}\,n^q .
+\]
+\end{proposition}\uses{sec:cooling}
+
+\begin{proof}
+Let $s_1$ be the last time with $m(s_1)=4a(n)$. It exists, since $m(0)=a_0\ge4a(n)$ and $m(S)\le2a(n)$. For $s>s_1$, $m(s)<4a(n)$. At almost every $s>s_1$ with $m'(s)<0$ we have $a(t(s))<m(s)<4a(n)$, so $t(s)>4^{-1/\Delta}n$ and $r(t(s))\le\kappa4^{q/\Delta}n^{-q}$. As $a\ge0$, $m'\ge-r\,m$. So $(\log m)'\ge-\kappa4^{q/\Delta}n^{-q}$ almost everywhere on $(s_1,S)$, and $\log m$ falls by at least $\log2$ there.
+\end{proof}\uses{sec:cooling}
+
+Here $m$ is the share of a region $B$ in a two-state chain with stationary share $a(t)$ and total rate $r(t)$. The model describes a region whose exponent exceeds $\lambda_0$ by $\Delta$ and which is left at the rate $t^{-q}$. The same power $n^q$ is the relaxation time $1/r(n)$ at the fixed level $n$. The diffusion at level $n$, started with the share $a_0$, reaches the share $2a(n)$ after a time of order $n^q\log n$. So for relative accuracy cooling gains at most a factor of order $\log n$ over the diffusion at level $n$, and no power of $n$. We do not prove the corresponding statement for the diffusion on $X$.

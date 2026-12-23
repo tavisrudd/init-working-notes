@@ -1,0 +1,492 @@
+\part{Weighted Annealing Estimates Normalising Constants of Analytic Losses in Log-Squared Time, with a Constant No Run Reveals}\label{part:reweighted-annealing-analytic-losses}
+\begingroup
+\newcommand{\cE}{\mathcal E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\TemperingChapter}{\ifcsname r@part:tempering-analytic-losses\endcsname Chapter~\ref{part:tempering-analytic-losses}\else the chapter \emph{With Balanced Weights, Simulated Tempering of Analytic Losses Relaxes in Log-Squared Time} of these notes\fi}
+\begin{abstract}
+Annealed importance sampling estimates $Z(n)/Z(n_0)$, with $Z(t)=\int\varrho e^{-tK}$, by raising the inverse temperature in steps, running the Langevin diffusion for a fixed time at each level, and weighting the endpoints. We prove that for every nonconstant real analytic loss $K$ on a compact connected manifold without boundary, of order $(\log(n/n_0))^2$ levels in geometric progression keep the relative second moment of the weight bounded, uniformly in $n$. So $N$ independent runs started in equilibrium at level $n_0$ give $Z(n)/Z(n_0)$ and bounded test functions at level $n$ with mean square error at most $C/N$. Barriers, degenerate critical points and regions with different exponents are allowed. The same runs supply balanced level weights for simulated tempering, on a ladder taken from their levels. The constant $C$ depends on $K$, it can be large, and nothing in a run reveals it: a pilot with too few runs can miss a region that carries most of the mass and then fails silently. In a computed example on the circle with $n=10^{10}$ all $50$ pilots of $9$ groups of $32$ runs failed. The count of $(\log n)^2$ levels, and the failure of ladders with a fixed ratio without resampling, are known in an idealised model with independent levels, as the global barrier of Syed, Bouchard-C\^ot\'e, Chern and Doucet. We prove the upper bound without that idealisation. With resampling a multiple of $\log(n/n_0)$ levels and polylogarithmically many particles suffice. This agrees with a conjecture of Lee and Santana-Gijzen: for analytic losses a least component weight that falls like a power of $n$ costs no power of $n$. A single cooling run without weights reaches the target in total variation in polylogarithmic time, but this says nothing about the relative accuracy of small shares. The input is that the share of a region grows, as the temperature falls, at a rate that is integrable over all scales, which follows from resolution of singularities. Nothing is proved for discretised chains or about the dependence on the dimension.
+\end{abstract}
+\section{Introduction}\label{sec:reweighted-annealing-analytic-losses--intro}\ReaderFocus{thm:reweighted-annealing-analytic-losses--main}
+
+Let $K\ge0$ be a loss with $\min K=0$, and suppose that we want the normalising constant $Z(n)=\int e^{-nK}$ or samples from the density proportional to $e^{-nK}$, for large $n$. If the zero set of $K$ is singular or has several parts, the Langevin diffusion for this density may pass between regions only after a time that is a power of $n$ or exponential in $n$. Annealed importance sampling, introduced by Neal \cite{reweighted-annealing-analytic-losses--neal}, avoids waiting. It starts at a small inverse temperature $n_0$, raises it in steps
+$n_0<n_1<\dots<n_J=n$, lets the diffusion run for a time $\tau$ at each level, and gives the endpoint the weight $\prod_je^{-(n_{j+1}-n_j)K(Y_j)}$, where $Y_j$ is the state at level $n_j$. The mean of the weight is $Z(n)/Z(n_0)$. The question is its variance.
+
+We prove that for every real analytic loss about $(\log n)^2$ levels and a fixed time per level keep the relative variance bounded, uniformly in $n$. The regions may have different exponents, there may be barriers between them, and critical points may be degenerate.
+
+\begin{theorem}[Weighted annealing]\label{thm:reweighted-annealing-analytic-losses--main}
+Let $X$ be a compact connected real analytic manifold without boundary with a smooth Riemannian metric, $K\colon X\to\R$ real analytic and not constant with $\min K=0$ and $\max K\le1$, and $\varrho$ a smooth positive function on $X$. Let $\mu_t$ be the probability measure proportional to $\varrho e^{-tK}\,\mathrm{vol}$ and $Z(t)$ its normalising constant. Let $1\le n_0<n$ with $L=\log(n/n_0)\ge1$ and $n_j=n_0(n/n_0)^{j/J}$.
+\begin{enumerate}
+ \item[(a)] For every $\tau>0$ there is a constant $C$ that depends only on $X,K,\varrho,\tau$, such that for all such $n_0,n$ and all $J\ge CL^2$ the following holds. Take $N$ independent runs of the diffusion $\dd Y=\nabla(\log\varrho-n_jK)(Y)\,\dd s+\sqrt2\,\dd B_s$ along the levels $j=1,\dots,J$, for the time $\tau$ at each, started in $\mu_{n_0}$ and weighted as above. The average weight estimates $Z(n)/Z(n_0)$ with mean square relative error at most $C/N$. For every $f$ with $|f|\le1$ the self-normalised weighted average of $f$ over the endpoints estimates $\int f\,\dd\mu_n$ with mean square error at most $C/N$.
+ \item[(b)] Take $\tau=1$, $C\ge2$ as in (a) and $J=\lceil CL^2\rceil$. The weights of such runs, split into groups of a size $N_0$ that depends only on $X,K,\varrho$, supply level constants for simulated tempering. For any ladder from $n_0$ to $n$ taken from the $n_j$, with ratios in $[R_1,R_2]$ for fixed $1<R_1\le R_2$, they are correct within a factor $2$ at all its levels, with probability at least $1-\epsilon$. With the least number of groups that Theorem~\ref{thm:reweighted-annealing-analytic-losses--balanced} allows, the total time of the runs is at most $C'L^2\log((L+1)/\epsilon)$, with $C'$ depending only on $X,K,\varrho,R_1$. Such ladders exist for $R_1=e^{1/2}$, $R_2=e^{5/2}$.
+\end{enumerate}
+\end{theorem}\uses{sec:reweighted-annealing-analytic-losses--intro}
+
+\begin{proof}
+Part (a) is Theorem~\ref{thm:reweighted-annealing-analytic-losses--ais}(b). Part (b) is Theorem~\ref{thm:reweighted-annealing-analytic-losses--balanced}.
+\end{proof}\uses{thm:reweighted-annealing-analytic-losses--ais,thm:reweighted-annealing-analytic-losses--balanced}
+
+\paragraph{A warning.} The constants $C$, $C'$ and $N_0$ depend on $K$, they can be large, and nothing in a run reveals them. If $A$ is a region with $\mu_n(A)=a$ and an unweighted run ends in $A$ with probability $p$, then the second moment of the weight, relative to its mean, is at least $a^2/p$. With far fewer than $1/p$ runs, all runs miss $A$ with probability close to one, and the estimate of $Z(n)/Z(n_0)$ is then on average too small by a factor of about $1-a$, without any sign of trouble (Proposition~\ref{prop:reweighted-annealing-analytic-losses--missed}). This happens.
+For a loss on the circle with a narrow well and a flat well, and a density that makes the flat well improbable at first, the share of the flat well is below $0.01$ up to $t=10^3$ and is $0.75$ at $n=10^{10}$. With $n_0=1$, $\tau=1$ and $\lceil L^2\rceil=531$ levels, $50$ of $50$ pilots with $9$ groups of $32$ runs gave a wrong level constant, and half of them put $Z(n)$ at less than a quarter of its value. Section~\ref{sec:reweighted-annealing-analytic-losses--computed} has the details. So the theorem is a statement about large $n$ for a fixed loss. It is not a stopping rule.
+
+\paragraph{Why it works.} The variance has two sources. Inside a region the weight fluctuates, and with $J$ steps of relative size about $L/J$ this costs a factor $e^{O(L^2/J)}$. Between regions the runs do not mix, and the weights have to repair the shares. This costs a bounded factor if the share of a region cannot grow again and again as the temperature falls. Resolution of singularities gives this in a strong form: the logarithmic growth rate of the share of a region, per unit of $\log t$, is at most $C/(\log t)^2$ (Lemma~\ref{lem:reweighted-annealing-analytic-losses--excess}). This is integrable, so the growth is bounded over all scales together.
+The two sources are controlled in one estimate for the $L^2$ norm of a density. So no assumption is needed that the diffusion stays in a region, or that it leaves it.
+
+\paragraph{Further results.} With resampling a multiple of $L$ levels and polylogarithmically many particles are enough (Theorem~\ref{thm:reweighted-annealing-analytic-losses--smc}). In the ideal case of perfect mixing at each level, a ladder with a fixed ratio fails without resampling: the second moment grows like a power of $n$ (Proposition~\ref{prop:reweighted-annealing-analytic-losses--ladder-size}). A single cooling run without weights also reaches $\mu_n$ in polylogarithmic time, if accuracy is measured in total variation (Theorem~\ref{thm:reweighted-annealing-analytic-losses--cooling}).
+Nothing is proved here for discretised diffusions, and nothing about the dependence of the constants on the dimension.
+
+\subsection*{Earlier work}
+
+\paragraph{The count of levels.} The order $L^2$ is known in an idealised model. Syed, Bouchard-C\^ot\'e, Chern and Doucet \cite{reweighted-annealing-analytic-losses--syed} assume that the incremental weights at different levels are independent and distributed as in equilibrium. Then the relative variance is given by a formula that goes back to Neal \cite{reweighted-annealing-analytic-losses--neal}, and the number of levels needed is of the order of the square of a global barrier $\Lambda$. For our path $\Lambda$ is about $\lambda_0^{1/2}L$, where $\lambda_0$ is the learning coefficient of $K$. The failure at a fixed ratio is part of the same picture.
+What we add is the proof for the diffusion with a fixed time per level, where neither independence nor equilibrium between regions holds.
+
+\paragraph{Langevin annealed importance sampling.} Agarwal, Iyer, Jameson, Son and Wimmer \cite{reweighted-annealing-analytic-losses--langevin-ais} treat the same algorithm on the torus for a double well with nondegenerate critical points and wells of equal depth. For fixed error their total time is quadratic in the inverse temperature, in the clock where the drift does not depend on the temperature. They control the product of the sup norms of $P_j(g_j^2)$, with $P_j$ the transition operator and $g_j$ the incremental weight at level $j$. Son \cite{reweighted-annealing-analytic-losses--langevin-ais-rd} extends this to $\R^d$ and finitely many wells of comparable mass.
+In their clock our time is of order $n\log n$ on the torus (Corollary~\ref{cor:reweighted-annealing-analytic-losses--torus}), and degenerate critical points and regions of different exponents are allowed, but the loss must be analytic. Guo, Tao and Chen \cite{reweighted-annealing-analytic-losses--guo-tao-chen} bound the time for the Jarzynski estimator in continuous time by the action of the path in the Wasserstein metric. We have not examined how large the action is here.
+
+\paragraph{Resampling.} Finite-sample bounds under global mixing were proved by Eberle and Marinelli \cite{reweighted-annealing-analytic-losses--eberle-marinelli} and by Marion, Mathews and Schmidler \cite{reweighted-annealing-analytic-losses--marion}. Whiteley \cite{reweighted-annealing-analytic-losses--whiteley} proves stability under drift and minorisation conditions, and Beskos, Crisan and Jasra \cite{reweighted-annealing-analytic-losses--beskos} treat product targets of growing dimension. At low temperature global mixing takes a power of $n$ or longer.
+For local mixing, Schweizer \cite{reweighted-annealing-analytic-losses--schweizer} has finite-sample bounds that depend on the mass gained by the components, under the assumption that the dynamics never leaves a component. Mathews and Schmidler \cite{reweighted-annealing-analytic-losses--mathews-schmidler} work with a partition and local mixing times, and their number of particles contains the inverse square of the least mass of a part. Lee and Santana-Gijzen \cite{reweighted-annealing-analytic-losses--lee-santana} allow moves between components and need logarithmic Sobolev inequalities and a lower bound for the least weight. Their Remark 2 conjectures that a bottleneck coefficient or the total variation of the weights should replace the least weight. Theorem~\ref{thm:reweighted-annealing-analytic-losses--smc}(a) proves for analytic losses that the least weight at level $n$ does not enter, and leaves open how the constant depends on the weights.
+Paulin, Jasra and Thiery \cite{reweighted-annealing-analytic-losses--paulin-jasra-thiery} bound the asymptotic variance by a product over the levels of the largest growth factor of a component, plus an error term in the sup norm. Lemma~\ref{lem:reweighted-annealing-analytic-losses--excess} bounds the product of the growth factors. Han, Iyer and Slep\v{c}ev \cite{reweighted-annealing-analytic-losses--han-iyer-slepcev} prove polynomial bounds for resampling with Langevin dynamics in double wells, and in a model with ideal local mixing for shares of bounded variation in logarithmic scale. Han \cite{reweighted-annealing-analytic-losses--han} extends the result for double wells to $\R^d$, in probability.
+
+In a bounded search we located no earlier source for Theorem~\ref{thm:reweighted-annealing-analytic-losses--main} or Lemma~\ref{lem:reweighted-annealing-analytic-losses--excess}, that is, for general analytic losses with regions of different exponents and constants uniform in $n$.
+\section{Setting}\label{sec:reweighted-annealing-analytic-losses--setting}
+
+Let $X$ be a compact connected real analytic manifold without boundary, of dimension $D\ge1$, with a smooth Riemannian metric and volume measure $\mathrm{vol}$. Let $K\colon X\to\R$ be real analytic and not constant, with $\min K=0$ and $\max K\le1$, and let $\varrho$ be a smooth positive function on $X$. For $t\ge0$ put
+\begin{equation}\label{eq:reweighted-annealing-analytic-losses--gibbs}
+ \nu_t=\varrho e^{-tK}\mathrm{vol},\qquad Z(t)=\nu_t(X),\qquad \mu_t=\nu_t/Z(t),\qquad \langle K\rangle_t=\int K\,\dd\mu_t,
+\end{equation}
+and $\ell(t)=1+\log(1+t)$.
+Let $P_t^\tau$ be the transition operator, over the time $\tau$, of the Langevin diffusion $\dd Y=\nabla(\log\varrho-tK)(Y)\,\dd s+\sqrt2\,\dd B_s$. It is self-adjoint in $L^2(\mu_t)$, with Dirichlet form $\cE_t(f)=\int|\nabla f|^2\,\dd\mu_t$. Unless another measure is named, $\|f\|$ is the norm of $L^2(\mu_t)$ at the level $t$ in question.
+Constants $c,C>0$ depend on $X,K,\varrho$ and on what a statement names, never on $t$, $n$, $n_0$ or test functions, and they change from line to line. They are not computed, and they can be large. $A\asymp B$ means $cB\le A\le CB$.
+
+Let $1\le n_0<n$ with $L=\log(n/n_0)\ge1$, let $J\ge L$ be an integer and
+\begin{equation}\label{eq:reweighted-annealing-analytic-losses--ladder}
+ n_j=n_0(1+v)^j,\qquad 1+v=(n/n_0)^{1/J},\qquad g_j=\frac{\dd\mu_{n_{j+1}}}{\dd\mu_{n_j}}=\frac{Z(n_j)}{Z(n_{j+1})}\,e^{-(n_{j+1}-n_j)K}.
+\end{equation}
+So $L/J\le v\le2L/J$. Fix the \emph{run length} $\tau>0$. An \emph{annealing run} is the Markov chain $Y_0,\dots,Y_J$ in which $Y_{j+1}$ has law $P^\tau_{n_{j+1}}(Y_j,\cdot)$. Its weights are
+\begin{equation}\label{eq:reweighted-annealing-analytic-losses--weights}
+ W_j=\prod_{i<j}e^{-(n_{i+1}-n_i)K(Y_i)},\qquad \bar W_j=\frac{Z(n_0)}{Z(n_j)}W_j=\prod_{i<j}g_i(Y_i).
+\end{equation}
+A run needs $K$ and its gradient. It needs no normalising constant and no knowledge of regions. If $Y_0$ has law $\mu_{n_0}$, then
+\begin{equation}\label{eq:reweighted-annealing-analytic-losses--unbiased}
+ \E\bar W_jf(Y_j)=\int f\,\dd\mu_{n_j}
+\end{equation}
+for bounded $f$. This identity of annealed importance sampling \cite{reweighted-annealing-analytic-losses--neal} follows from $\mu_{n_{j}}g_j=\mu_{n_{j+1}}$ and the invariance of $\mu_{n_{j+1}}$ under $P^\tau_{n_{j+1}}$.
+\section{Regions and their energies}\label{sec:reweighted-annealing-analytic-losses--regions}\ReaderFocus{lem:reweighted-annealing-analytic-losses--excess}
+
+The setting of Section~\ref{sec:reweighted-annealing-analytic-losses--setting} is in force. We cut the part of $X$ where $K$ is small into finitely many pieces, independent of $t$, on which $\mu_t$ satisfies a Poincar\'e inequality with one constant for all $t$. The new input is Lemma~\ref{lem:reweighted-annealing-analytic-losses--excess}: as the temperature falls, the share of a piece grows only at a rate that is integrable over all scales.
+
+\begin{lemma}[Chambers, imported]\label{lem:reweighted-annealing-analytic-losses--chamber}
+Let $d\ge1$, let $a_j,k_j\ge1$ be integers and $\Delta_d=\{1\ge u_1\ge\dots\ge u_d\ge0\}$. There is a constant $C$, depending only on $a$ and $k$, such that for all $N\ge0$ the probability measure $\eta$ on $\Delta_d$ with density proportional to $\prod_ju_j^{a_j-1}e^{-N\prod_ju_j^{k_j}}$ satisfies $\Var_\eta(f)\le C\int|\nabla f|^2\,\dd\eta$ for Lipschitz $f$.
+\end{lemma}\uses{sec:reweighted-annealing-analytic-losses--regions}\ReaderCites{langevin-times-log-canonical-thresholds--kls,langevin-relaxation-surfaces-and-loops--huet}
+
+This is the first case of the lemma \emph{Chambers relax uniformly} in the section \emph{Regions that relax at every level} of \TemperingChapter{}, where it is proved. For $d=1$ the density is log-concave and the bound is the theorem of Kannan, Lov\'asz and Simonovits \cite{langevin-times-log-canonical-thresholds--kls}, in the form of \cite[Theorem 1]{langevin-relaxation-surfaces-and-loops--huet}. The step to larger $d$ is an induction with the largest coordinate as radius. The lemma is the only statement of that chapter that is used in the proofs of Theorems~\ref{thm:reweighted-annealing-analytic-losses--ais}, \ref{thm:reweighted-annealing-analytic-losses--smc} and~\ref{thm:reweighted-annealing-analytic-losses--cooling}.
+
+\begin{lemma}[Smooth regions]\label{lem:reweighted-annealing-analytic-losses--regions}
+There are $k_0\in(0,1)$, finitely many measurable functions $\chi_i\colon X\to[0,1]$ and a constant $C_P$ with the following properties.
+\begin{enumerate}
+ \item[(i)] $\sum_i\chi_i\le1$ on $X$, and $\sum_i\chi_i=1$ almost everywhere on $\{K\le k_0\}$.
+ \item[(ii)] For all $t\ge0$, all $i$ and all Lipschitz $f$, with $m$ the mean of $f$ for $\chi_i\nu_t$, $\int\chi_i|f-m|^2\,\dd\nu_t\le C_P\int\chi_i|\nabla f|^2\,\dd\nu_t$.
+ \item[(iii)] For every $i$ there are $1\le d\le D$, integers $a_j,k_j\ge1$, a number $c>0$ and a smooth function $A\ge0$ on $\Delta_d\times[0,1]^{D-d}$ with $A>0$ near $0$, such that for every bounded Borel $\psi$ on $[0,\infty)$
+ \[
+ \int\chi_i\,\psi(K)\varrho\,\dd\mathrm{vol}=\int_{\Delta_d\times[0,1]^{D-d}}A(u,y)\,\psi\bigl(c\,\textstyle\prod_ju_j^{k_j}\bigr)\prod_{j=1}^du_j^{a_j-1}\,\dd u\,\dd y .
+ \]
+\end{enumerate}
+\end{lemma}\uses{sec:reweighted-annealing-analytic-losses--regions}\ReaderCites{langevin-times-log-canonical-thresholds--bierstone-milman}
+
+\begin{proof}
+By \cite[Theorem 1.10]{langevin-times-log-canonical-thresholds--bierstone-milman}, applied to the ideal generated by $K$ on the compact manifold $X$, there is a composite $g\colon\widetilde X\to X$ of finitely many blowings-up with smooth centres over $M=\{K=0\}$, such that near every point of $g^{-1}(M)$ there are coordinates in which $K\circ g$ and the Jacobian determinant of $g$ are nowhere zero functions times monomials. The map $g$ is proper, and an isomorphism off $M$.
+Let $q\in g^{-1}(M)$. Absorb the nowhere zero factor of $K\circ g\ge0$ into one coordinate and rescale. So there are coordinates $w\in[-1,1]^D$ around $q$, defined on a neighbourhood of the closed cube, with
+\[
+ K\circ g=c\prod_{j\le d}|w_j|^{k_j},\qquad g^*(\varrho\,\mathrm{vol})=\beta(w)\prod_{j\le d}|w_j|^{a_j-1}\,\dd w,\qquad d\ge1,
+\]
+with $\beta$ smooth and positive on the closed cube. Let $b_0\colon[0,\infty)\to[0,1]$ be smooth and nonincreasing, equal to $1$ on $[0,\frac12]$, positive on $[0,1)$ and $0$ on $[1,\infty)$. Put $b_q(w)=\prod_{j\le D}b_0(|w_j|)$, extended by $0$ to $\widetilde X$. This is smooth. The open half cubes cover the compact set $g^{-1}(M)$, so finitely many of them do, and, as $g$ is proper, they cover
+$g^{-1}\{K\le k_0\}$ for some $k_0>0$. Let $\theta$ be the sum of the corresponding functions $b_q$, so $\theta\ge1$ on $g^{-1}\{K\le k_0\}$. Let $H(x)=x$ for $x\ge1$ and $H(x)=x+e^{-1/(1-x)}$ for $0\le x<1$. This is smooth, $H(x)\ge x$ and $H\ge c>0$. The functions $b_q/H(\theta)$ are smooth, have sum at most $1$, and sum $1$ on $g^{-1}\{K\le k_0\}$.
+Cut each cube into the $2^D$ orthants, and each orthant into the $d!$ pieces on which the $|w_j|$, $j\le d$, are in a given order. Let $\chi_i$, for a cube $q$ and a piece $P$, be the function $1_Pb_q/H(\theta)$, transported to $X\setminus M$ by $g$ and $0$ on the null set $M$. This proves (i), and (iii) with $A=b_q\beta/H(\theta)$, after renumbering coordinates.
+
+(ii) Write $z=(u,y)$ and $P=\Delta_d\times[0,1]^{D-d}$. As $g$ is Lipschitz, $|\nabla(f\circ g)|\le C|\nabla f|\circ g$ almost everywhere. A density may be changed by a factor in $[C^{-1},C]$, so it suffices to treat $\omega(z)=b(z)\prod_{j\le d}u_j^{a_j-1}e^{-tc\prod u_j^{k_j}}$ on $P$, with $b(z)=\prod_{j\le D}b_0(z_j)$. Let $s\in[\frac12,1]$. Then $sP\subset P$, and since $b$ and the exponential are nonincreasing in every coordinate,
+$\omega(z)\le C\omega(sz)$ for $z\in P$. For Lipschitz $f$ and a constant $m'$,
+\[
+ \int_P|f-m'|^2\omega\le2\int_P|f(z)-f(\tfrac z2)|^2\omega(z)\,\dd z+2\int_P|f(\tfrac z2)-m'|^2\omega(z)\,\dd z .
+\]
+The first integral is at most $C\int_{1/2}^1\int_P|\nabla f(sz)|^2\omega(sz)\,\dd z\,\dd s\le C\int_P|\nabla f|^2\omega$. The second is at most $C\int_{P/2}|f-m'|^2\omega$. On $P/2$ we have $b=1$. After the substitution $z=z'/2$ the measure $\omega\,\dd z$ on $P/2$ is a constant times a product of a measure as in Lemma~\ref{lem:reweighted-annealing-analytic-losses--chamber}, with $N=2^{-\sum k_j}tc$, and Lebesgue measure on a cube. Products preserve the Poincar\'e inequality with the larger constant. With $m'$ the mean of $f$ on $P/2$ the claim follows, since the mean $m$
+minimises the left side.
+\end{proof}\uses{lem:reweighted-annealing-analytic-losses--chamber}
+
+Write $\mu_t(\chi_i)=\int\chi_i\,\dd\mu_t$, let $K_i(t)$ be the mean of $K$ for $\chi_i\mu_t$, and put
+\begin{equation}\label{eq:reweighted-annealing-analytic-losses--excess}
+ d_i(t)=t\bigl(\langle K\rangle_t-K_i(t)\bigr)=t\frac{\dd}{\dd t}\log\mu_t(\chi_i).
+\end{equation}
+The second equality follows by differentiating $\mu_t(\chi_i)=\int\chi_i\,\dd\nu_t/Z(t)$.
+
+\begin{lemma}[Expansions]\label{lem:reweighted-annealing-analytic-losses--expansion}
+Let $F(t)=\int\chi_i\,\dd\nu_t$ for one $i$. There are $\lambda_i>0$, an integer $m_i\ge1$, $\epsilon>0$ and a polynomial $p_i$ of degree $m_i-1$ with positive leading coefficient, such that for $t\ge2$
+\[
+ F(t)=t^{-\lambda_i}p_i(\log t)+O(t^{-\lambda_i-\epsilon}),\qquad -tF'(t)=t^{-\lambda_i}(\lambda_ip_i-p_i')(\log t)+O(t^{-\lambda_i-\epsilon}),
+\]
+and $t^2F''(t)=t^{-\lambda_i}q_i(\log t)+O(t^{-\lambda_i-\epsilon})$ with a polynomial $q_i$ of degree $m_i-1$ whose leading coefficient is $\lambda_i(\lambda_i+1)$ times that of $p_i$.
+\end{lemma}\uses{lem:reweighted-annealing-analytic-losses--regions}
+
+\begin{proof}
+By Lemma~\ref{lem:reweighted-annealing-analytic-losses--regions}(iii) with $\psi(\sigma)=\phi(t\sigma)$ and $\phi(v)=e^{-v},\,ve^{-v},\,v^2e^{-v}$, the three functions $F$, $-tF'$, $t^2F''$ are integrals over $\Delta_d\times[0,1]^{D-d}$. Substitute $u_l=s_1\cdots s_l$. The remaining coordinates $y$ are also called $s_l$, $l>d$. The integrals become
+\begin{equation}\label{eq:reweighted-annealing-analytic-losses--cube-integral}
+ J_\phi(t)=\int_{[0,1]^D}A(s)\prod_{l=1}^Ds_l^{\alpha_l-1}\phi\Bigl(ct\prod_{l=1}^Ds_l^{q_l}\Bigr)\dd s,
+\end{equation}
+with $A$ smooth, $\alpha_l>0$, $q_l\ge0$, and $q_l>0$ exactly for $l\le d$. Let $\lambda=\min_{l\le d}\alpha_l/q_l$, let $S$ be the set of $l$ where the minimum is attained, and $m=|S|$.
+
+\emph{Claim.} For smooth $A$, $J_\phi(t)=t^{-\lambda}p_\phi(\log t)+O(t^{-\lambda-\epsilon})$ for $t\ge2$, with $\deg p_\phi\le m-1$. The coefficient of $(\log t)^{m-1}$ is $c'\int_0^\infty v^{\lambda-1}\phi(v)\,\dd v\cdot\int A(0_S,s')\prod_{l\notin S}s_l^{\alpha_l-q_l\lambda-1}\,\dd s'$ with $c'>0$ independent of $\phi$ and $A$. Here $s'=(s_l)_{l\notin S}$ and $0_S$ means $s_l=0$ for $l\in S$.
+
+We use induction on $m$. For $l\in S$, $A(s)-A(s)|_{s_l=0}=s_lA_l(s)$ with $A_l$ smooth. Replacing the variables in $S$ by $0$ one after the other writes $A$ as $A(0_S,s')$ plus $m$ terms of this form. A term $s_lA_l$ gives an integral of type \eqref{eq:reweighted-annealing-analytic-losses--cube-integral} with $\alpha_l+1$ in place of $\alpha_l$. If $m\ge2$ its exponent is again $\lambda$, with multiplicity $m-1$, so by induction it contributes a polynomial of degree at most $m-2$. If $m=1$ its exponent is larger than $\lambda$, and it is $O(t^{-\lambda-\epsilon})$,
+because $|\phi(v)|\le C_\gamma v^{-\gamma}$ for every $\gamma\ge0$, and the integral of $\prod s_l^{\alpha_l-1-\gamma q_l}$, with the new $\alpha_l$, is finite for some $\gamma>\lambda$. It remains to treat $A(0_S,s')$. The image of $\prod_{l\in S}s_l^{\alpha_l-1}\,\dd s$ under $\sigma=\prod_{l\in S}s_l^{q_l}$ is $c''\sigma^{\lambda-1}(\log\frac1\sigma)^{m-1}\,\dd\sigma$ on $(0,1)$, because $-\log\sigma$ is up to normalisation a sum of $m$ independent
+exponential variables of rate $\lambda$. For $T>0$
+\[
+ I(T)=\int_0^1\sigma^{\lambda-1}\bigl(\log\tfrac1\sigma\bigr)^{m-1}\phi(T\sigma)\,\dd\sigma=T^{-\lambda}\int_0^Tv^{\lambda-1}\bigl(\log T-\log v\bigr)^{m-1}\phi(v)\,\dd v .
+\]
+If the upper limit $T$ is replaced by $\infty$, the result is $T^{-\lambda}r(\log T)$ with a polynomial $r$ of degree $m-1$ and leading coefficient $\int_0^\infty v^{\lambda-1}\phi$. The error $I(T)-T^{-\lambda}r(\log T)$ is $O(T^{-\lambda-\epsilon})$ for every $T>0$: for $T\ge1$ because $\phi$ decays fast, and for $T<1$ because $I$ is bounded and $|r(\log T)|\le CT^{-\epsilon/2}$. Put $T=ct\prod_{l\notin S}s_l^{q_l}$ and integrate against $A(0_S,s')\prod_{l\notin S}s_l^{\alpha_l-1}$.
+Since $\alpha_l>q_l\lambda$ for $l\notin S$, all integrals converge if $\epsilon$ is small, also with powers of $\log s_l$. This proves the claim.
+
+In our case $A\ge0$, and $A>0$ near $u=0,y=0$, that is near $s_1=0$, $y=0$, by Lemma~\ref{lem:reweighted-annealing-analytic-losses--regions}(iii). The points with $s_S=0$ and all other $s_l$ small and positive are among them, so the integral in the claim is positive. Put $\lambda_i=\lambda$, $m_i=m$, $p_i=p_\phi$ for $\phi=e^{-v}$. Let $\tilde q$ be the polynomial for $\phi=ve^{-v}$. As $F(t)\to0$, integrating $-F'(t)=t^{-1}(t^{-\lambda}\tilde q(\log t)+O(t^{-\lambda-\epsilon}))$ from $t$ to $\infty$ gives $F(t)=t^{-\lambda}\hat p(\log t)+O(t^{-\lambda-\epsilon})$ with
+$\lambda\hat p-\hat p'=\tilde q$, so $\hat p=p_i$. The last statement is the claim for $\phi=v^2e^{-v}$, since $\Gamma(\lambda+2)=\lambda(\lambda+1)\Gamma(\lambda)$.
+\end{proof}\uses{lem:reweighted-annealing-analytic-losses--regions}
+
+\begin{lemma}[One-sided excess]\label{lem:reweighted-annealing-analytic-losses--excess}
+There are $\lambda_0>0$, an integer $m_0\ge1$, $t_0\ge2$, $g>0$ and $C$ such that the following holds. Let $\mathcal S$ be the set of $i$ with $\lambda_i=\lambda_0$.
+\begin{enumerate}
+ \item[(a)] $Z(t)\asymp(1+t)^{-\lambda_0}\ell(t)^{m_0-1}$ for $t\ge0$. For $t\ge1$, $t\langle K\rangle_t\le C$ and $c\le t^2\Var_{\mu_t}(K)\le C$, and $t^2\Var_{\mu_t}(K)\to\lambda_0$ as $t\to\infty$.
+ \item[(b)] $\mu_t(\chi_i)\asymp t^{-(\lambda_i-\lambda_0)}\ell(t)^{m_i-m_0}$ for $t\ge1$, $\int\chi_i(tK)^2\,\dd\mu_t\le C\mu_t(\chi_i)$ and $\int\chi_ie^{tK/2}\,\dd\mu_t\le C\mu_t(\chi_i)$.
+ \item[(c)] For $t\ge t_0$: $d_i(t)\le C/\ell(t)^2$ for all $i$, and $d_i(t)\le-g$ for $i\notin\mathcal S$. Moreover $|d_i(t)|\le C$ for all $i$, $|d_i(t)|\le C/\ell(t)$ for $i\in\mathcal S$, and $|d_i(t)|\le C/\ell(t)^2$ if $i\in\mathcal S$ and $m_i=m_0$.
+ \item[(d)] $\langle K\rangle_t\le k_0/2$ for $t\ge t_0$.
+\end{enumerate}
+\end{lemma}\uses{lem:reweighted-annealing-analytic-losses--expansion,eq:reweighted-annealing-analytic-losses--excess,lem:reweighted-annealing-analytic-losses--regions}
+
+\begin{proof}
+On $\{K>k_0\}$ the mass $\nu_t$ is at most $Ce^{-k_0t}$. So by Lemma~\ref{lem:reweighted-annealing-analytic-losses--regions}(i), $Z=\sum_iF_i+O(e^{-k_0t})$ with $F_i(t)=\int\chi_i\,\dd\nu_t$, and the same for $-tZ'$ and $t^2Z''$. Let $\lambda_0=\min\lambda_i$, and let $m_0$ be the largest $m_i$ with $\lambda_i=\lambda_0$. Leading coefficients are positive and do not cancel. So $Z$ has an expansion as in Lemma~\ref{lem:reweighted-annealing-analytic-losses--expansion} with exponent $\lambda_0$ and a polynomial $p$ of degree $m_0-1$, and $-tZ'$ has $\lambda_0p-p'$. This gives the first claim in (a), with bounded $t$ covered by compactness.
+Since $K_i=-F_i'/F_i$ and $\langle K\rangle_t=-Z'/Z$,
+\begin{align*}
+ tK_i(t)&=\lambda_i-\frac{p_i'}{p_i}(\log t)+O(t^{-\epsilon/2})=\lambda_i-\frac{m_i-1}{\log t}+O\Bigl(\frac1{\log^2t}\Bigr),\\
+ t\langle K\rangle_t&=\lambda_0-\frac{m_0-1}{\log t}+O\Bigl(\frac1{\log^2t}\Bigr).
+\end{align*}
+Hence $d_i(t)=-(\lambda_i-\lambda_0)+(m_i-m_0)/\log t+O(1/\log^2t)$. If $i\in\mathcal S$, then $m_i\le m_0$. This gives (c), and (d) for large $t_0$. Next, $t^2\Var_{\mu_t}(K)=t^2Z''/Z-(tZ'/Z)^2\to\lambda_0(\lambda_0+1)-\lambda_0^2=\lambda_0$, and the variance is positive and continuous for $t\ge1$, because $K$ is not constant. The first statement in (b) is $F_i/Z$, the second is $t^2F_i''/F_i$, and the third is $F_i(t/2)/F_i(t)$.
+\end{proof}\uses{lem:reweighted-annealing-analytic-losses--expansion,lem:reweighted-annealing-analytic-losses--regions,eq:reweighted-annealing-analytic-losses--excess}
+
+So the relative mass of a region can grow, as the temperature falls, only at a rate that is integrable over all scales: $\int_{t_0}^\infty\max_i d_i(t)_+\,\dd t/t<\infty$. This is stronger than persistence, which bounds the mass of one region at a time. The product over the levels of the largest growth factor of a region is the quantity in the variance bound of Paulin, Jasra and Thiery \cite[Theorem 3.2]{reweighted-annealing-analytic-losses--paulin-jasra-thiery} for sequential Monte Carlo, and Han, Iyer and Slep\v{c}ev \cite[Theorem 2.2]{reweighted-annealing-analytic-losses--han-iyer-slepcev} assume a two-sided version. The lemma says that it is bounded for every analytic loss.
+
+\begin{lemma}[One step]\label{lem:reweighted-annealing-analytic-losses--step}
+Let $\tau>0$, $C_0\ge0$ and $r\in[1,3]$. There are $v_1\in(0,1)$ and $c,C>0$, depending also on $\tau$ and $C_0$, such that the following holds for $t\ge t_0$, $0<v\le v_1$, measurable $h\colon X\to\R$ with $h\le vt(\langle K\rangle_t-K)+C_0v^2$, and Lipschitz $f$.
+\begin{enumerate}
+ \item[(a)] $\int e^{rh}f^2\,\dd\mu_t\le\bigl(1+C\,v\,\ell(t)^{-2}+Cv^2\bigr)\|f\|^2+2\tau\,\cE_t(f)$.
+ \item[(b)] If $f\ge0$ and $\int f\,\dd\mu_t\le1$, then $\int e^{rh}f^2\,\dd\mu_t\le(1-cv)\|f\|^2+Cv\,\ell(t)^{m_0-1}+\tau\,\cE_t(f)$.
+\end{enumerate}
+\end{lemma}\uses{lem:reweighted-annealing-analytic-losses--excess,lem:reweighted-annealing-analytic-losses--regions}
+
+\begin{proof}
+On $\{K>k_0\}$, Lemma~\ref{lem:reweighted-annealing-analytic-losses--excess}(d) gives $h\le-vtk_0/2+C_0v^2\le-cv$ for small $v$, so $e^{rh}\le1-cv$ there. This controls the part of the integral with weight $1-\sum\chi_i$. Fix $i$. Let $K^\sharp=\min(K,v^{-3/4}/t)$ and $\tilde h=vt(\langle K\rangle_t-K^\sharp)+C_0v^2$. Then $h\le\tilde h$ and $-v^{1/4}\le\tilde h\le Cv$, so $e^{rh}\le1+r\tilde h+C\tilde h^2$.
+Let $m$ be the mean of $f$ for $\chi_i\mu_t$, $\varphi=f-m$, $a=\mu_t(\chi_i)$ and $\|\varphi\|_i^2=\int\chi_i\varphi^2\,\dd\mu_t$. So $\int\chi_if^2\,\dd\mu_t=m^2a+\|\varphi\|_i^2$, and by Lemma~\ref{lem:reweighted-annealing-analytic-losses--regions}(ii), $\sum_i\|\varphi\|_i^2\le C_P\cE_t(f)$. In
+\[
+ \int\chi_i\tilde hf^2\,\dd\mu_t=m^2\int\chi_i\tilde h\,\dd\mu_t+2m\int\chi_i\varphi\tilde h\,\dd\mu_t+\int\chi_i\varphi^2\tilde h\,\dd\mu_t
+\]
+the three terms are bounded as follows. Since $x1_{x>b}\le4e^{-b/4}e^{x/2}$, Lemma~\ref{lem:reweighted-annealing-analytic-losses--excess}(b) with $b=v^{-3/4}$ shows that replacing $K$ by $K^\sharp$ changes the mean of $tK$ for $\chi_i\mu_t$ by at most $Ce^{-v^{-3/4}/4}\le Cv$. So the first term is at most $m^2a(v\,d_i(t)+Cv^2)$. In the second only the part $-vtK^\sharp$ of $\tilde h$ counts, as $\int\chi_i\varphi\,\dd\mu_t=0$. By Lemma~\ref{lem:reweighted-annealing-analytic-losses--excess}(b) the term is at most
+$Cv|m|a^{1/2}\|\varphi\|_i\le v\theta m^2a+Cv\theta^{-1}\|\varphi\|_i^2$, for any $\theta>0$. The third is at most $Cv\|\varphi\|_i^2$. Finally $\tilde h^2\le Cv^2(1+(tK)^2)$ and $\tilde h^2\le Cv^{1/2}$, so $\int\chi_i\tilde h^2f^2\,\dd\mu_t\le Cv^2m^2a+Cv^{1/2}\|\varphi\|_i^2$. Together, with $r\le3$,
+\begin{equation}\label{eq:reweighted-annealing-analytic-losses--one-region}
+ \int\chi_ie^{rh}f^2\,\dd\mu_t\le\bigl(1+rv\,d_i(t)+3v\theta+Cv^2\bigr)m^2a+\bigl(1+C_1v\theta^{-1}+C_1v+C_1v^{1/2}\bigr)\|\varphi\|_i^2 .
+\end{equation}
+
+(a) Take $\theta=C_1C_Pv/\tau$. The excess of the last bracket over $1$, multiplied by $C_P$, is at most $\tau+C(v+v^{1/2})\le2\tau$ for small $v$. Use $d_i\le C\ell(t)^{-2}$ and sum over $i$.
+
+(b) Take $\theta=g/6$. If $i\notin\mathcal S$, the first bracket is at most $1-gv+gv/2+Cv^2\le1-cv$. If $i\in\mathcal S$, it is at most $1+Cv$, and $m^2a=(\int\chi_if\,\dd\mu_t)^2/a\le1/a\le C\ell(t)^{m_0-1}$. So in both cases the first term is at most $(1-cv)m^2a+Cv\ell(t)^{m_0-1}$. The last bracket is at most $(1-cv)+C(v+v^{1/2})$, and $C(v+v^{1/2})C_P\le\tau$ for small $v$. Sum over $i$.
+\end{proof}\uses{lem:reweighted-annealing-analytic-losses--excess,lem:reweighted-annealing-analytic-losses--regions}
+\section{Weights without resampling}\label{sec:reweighted-annealing-analytic-losses--weights}\ReaderFocus{thm:reweighted-annealing-analytic-losses--ais}
+
+The setting of Section~\ref{sec:reweighted-annealing-analytic-losses--setting} is in force, with the ladder \eqref{eq:reweighted-annealing-analytic-losses--ladder} and the annealing runs defined there.
+
+\begin{lemma}[Two bounds for the weight]\label{lem:reweighted-annealing-analytic-losses--logweight}
+Let $t_0$ be as in Lemma~\ref{lem:reweighted-annealing-analytic-losses--excess}. For all $j$, $\log g_j\le vn_j(\langle K\rangle_{n_j}-K)$, and with $t=n_{j+1}$ and $v'=v/(1+v)$, $\log g_j\le v't(\langle K\rangle_t-K)+Cv'^2$. Moreover $\sup g_j\le e^{Cv}$, and the product of $\sup g_j$ over the $j$ with $n_j<t_0$ is at most $C$.
+\end{lemma}\uses{eq:reweighted-annealing-analytic-losses--ladder,lem:reweighted-annealing-analytic-losses--excess}
+
+\begin{proof}
+We have $\log g_j=\int_{n_j}^{n_{j+1}}(\langle K\rangle_s-K)\,\dd s$, and $s\mapsto\langle K\rangle_s$ is nonincreasing with derivative $-\Var_{\mu_s}(K)$. This gives the first bound. By Lemma~\ref{lem:reweighted-annealing-analytic-losses--excess}(a), $\langle K\rangle_s\le\langle K\rangle_t+Cv/t$ for $n_j\le s\le t$, as $J\ge L$ gives $v\le2$. This gives the second one. Since $K\ge0$, $\sup g_j=Z(n_j)/Z(n_{j+1})\le e^{vn_j\langle K\rangle_{n_j}}\le e^{Cv}$. The product telescopes and is at most $Z(1)/Z(3t_0)$.
+\end{proof}\uses{lem:reweighted-annealing-analytic-losses--excess}
+
+\begin{theorem}[Annealed importance sampling]\label{thm:reweighted-annealing-analytic-losses--ais}
+For every $\tau>0$ there is a constant $C$, depending only on $X,K,\varrho,\tau$ and in general not known, such that for all $1\le n_0<n$ with $L=\log(n/n_0)\ge1$ and all $J\ge CL^2$ the following holds.
+\begin{enumerate}
+ \item[(a)] If $Y_0$ has law $\eta\ll\mu_{n_0}$, then $\E\bar W_j^2\le C\,\|\dd\eta/\dd\mu_{n_0}\|_{L^2(\mu_{n_0})}$ for $0\le j\le J$.
+ \item[(b)] Let $Y^{(1)},\dots,Y^{(N)}$ be independent runs with $Y_0$ of law $\mu_{n_0}$, and $f$ a function on $X$ with $|f|\le1$. Then
+ \[
+ \E\Bigl(\frac{\frac1N\sum_aW_J^{(a)}}{Z(n)/Z(n_0)}-1\Bigr)^2\le\frac CN,\qquad
+ \E\Bigl(\frac{\sum_aW_J^{(a)}f(Y_J^{(a)})}{\sum_aW_J^{(a)}}-\int f\,\dd\mu_n\Bigr)^2\le\frac CN .
+ \]
+\end{enumerate}
+\end{theorem}\uses{sec:reweighted-annealing-analytic-losses--setting,eq:reweighted-annealing-analytic-losses--ladder}
+
+\begin{proof}
+(a) Let $\zeta_0=\dd\eta/\dd\mu_{n_0}$, with finite norm, and let $\zeta_j$ be the density with respect to $\mu_{n_j}$ of the measure $A\mapsto\E[\bar W_j^2;Y_j\in A]$. Since $g_j^2\zeta_j\mu_{n_j}=g_j\zeta_j\mu_{n_{j+1}}$ and $P^\tau_{n_{j+1}}$ is self-adjoint in $L^2(\mu_{n_{j+1}})$, $\zeta_{j+1}=P^\tau_{n_{j+1}}F_j$ with $F_j=g_j\zeta_j$. For $F\in L^2(\mu_t)$ the function $s\mapsto\cE_t(P^s_tF)$ is nonincreasing and
+$\frac{\dd}{\dd s}\|P_t^sF\|^2=-2\cE_t(P_t^sF)$, so
+\begin{equation}\label{eq:reweighted-annealing-analytic-losses--dissipation}
+ \|P_t^\tau F\|^2+2\tau\,\cE_t(P_t^\tau F)\le\|F\|^2 .
+\end{equation}
+Let $\Phi_j=\|F_j\|^2_{L^2(\mu_{n_{j+1}})}=\int g_j^3\zeta_j^2\,\dd\mu_{n_j}$. Let $j\ge1$ and $n_j\ge t_0$. Lemma~\ref{lem:reweighted-annealing-analytic-losses--step}(a) applies with $t=n_j$, $f=\zeta_j$, $r=3$ and $h=\log g_j$, by Lemma~\ref{lem:reweighted-annealing-analytic-losses--logweight}, if $J\ge CL$. The function $\zeta_j$ is smooth because $\tau>0$. With \eqref{eq:reweighted-annealing-analytic-losses--dissipation}
+\[
+ \Phi_j\le\bigl(1+Cv\ell(n_j)^{-2}+Cv^2\bigr)\|\zeta_j\|^2+2\tau\cE_{n_j}(\zeta_j)\le\bigl(1+Cv\ell(n_j)^{-2}+Cv^2\bigr)\Phi_{j-1}.
+\]
+If $n_j<t_0$, then $\Phi_j\le(\sup g_j)^3\Phi_{j-1}$, and $\Phi_0\le(\sup g_0)^3\|\zeta_0\|^2$. Now $\sum_jv\,\ell(n_j)^{-2}\le C\int_1^\infty\ell(t)^{-2}\,\dd t/t\le C$, and $Jv^2\le4L^2/J\le4$. With Lemma~\ref{lem:reweighted-annealing-analytic-losses--logweight} all $\Phi_j$ are at most $C\|\zeta_0\|^2$. Finally $\E\bar W_j^2=\int\zeta_j\,\dd\mu_{n_j}\le\|\zeta_j\|\le\Phi_{j-1}^{1/2}$ for $j\ge1$.
+
+(b) The first bound is (a) with $\eta=\mu_{n_0}$. For the second let $f_0=f-\int f\,\dd\mu_n$, $A=\frac1N\sum\bar W^{(a)}_Jf_0(Y_J^{(a)})$ and $B=\frac1N\sum\bar W^{(a)}_J$. Then $A/B=A+(A/B)(1-B)$ and $|A/B|\le2$, so $\E(A/B)^2\le2\E A^2+8\E(1-B)^2\le C/N$, since $\E A=0$ and $\E(\bar W_Jf_0(Y_J))^2\le4\E\bar W_J^2$.
+\end{proof}\uses{lem:reweighted-annealing-analytic-losses--step,lem:reweighted-annealing-analytic-losses--logweight,lem:reweighted-annealing-analytic-losses--excess,eq:reweighted-annealing-analytic-losses--ladder}
+
+\begin{remark}[Start and cost]\label{rem:reweighted-annealing-analytic-losses--cost}
+The exact start in $\mu_{n_0}$ can be replaced by a start in a law $\eta$ with $\epsilon=\|\dd\eta/\dd\mu_{n_0}-1\|_{L^2(\mu_{n_0})}\le1$. Part (a) covers it. For $|f|\le1$ the mean of $\bar W_Jf(Y_J)$ moves by at most $\epsilon\,\|h\|_{L^2(\mu_{n_0})}\le C\epsilon$, where $h(x)$ is the mean of $\bar W_J$ for the start $x$, and $\|h\|^2\le\E\bar W_J^2\le C$ for the exact start, by Jensen's inequality. So, if $C\epsilon\le\frac12$, the bounds in (b) hold with $C/N$ replaced by $C(1/N+\epsilon^2)$.
+Running the diffusion at level $n_0$ first makes $\epsilon$ small. This costs the relaxation time $1/\sigma_1(n_0)$ of level $n_0$ times a logarithm, and it is the only place where the global relaxation of the diffusion enters. So $n_0$ should be bounded.
+
+With $J$ of order $L^2$ the diffusion time of one run is $J\tau$, of order $L^2$. In the time scale $s'=\int t\,\dd s$, in which the drift is $-\nabla K$, up to the term with $\varrho$, and the noise is $(2/t)^{1/2}\,\dd B$, one run takes $\tau\sum_{j\ge1}n_j\le\tau n(1+v)/v$, which is of order $n\log(n/n_0)$.
+\end{remark}
+
+\subsection{How large the constant is, and why a run does not show it}\label{sec:reweighted-annealing-analytic-losses--silent}
+Theorem~\ref{thm:reweighted-annealing-analytic-losses--ais} says that $C$ exists. It says nothing about its size. For any set $A$ the following holds.
+
+\begin{proposition}[Missed regions]\label{prop:reweighted-annealing-analytic-losses--missed}
+Let $Y_0$ have law $\mu_{n_0}$, let $J\ge1$ and $\tau>0$ be arbitrary, let $A\subset X$ be a Borel set, $a=\mu_n(A)<1$ and $p=\PP(Y_J\in A)$.
+\begin{enumerate}
+ \item[(a)] If $p>0$, then $\E\bar W_J^2\ge a^2/p$.
+ \item[(b)] Take $N$ independent runs. With probability at least $1-Np$ none of them ends in $A$, and then the self-normalised estimate of $\mu_n(A)$ is $0$. For every $\theta\in(0,1)$ the estimate of $Z(n)/Z(n_0)$ is less than $(1-a)/\theta$ times its true value, with probability at least $1-Np-\theta$. Given that no run ends in $A$, the mean of this estimate is $(1-a)/(1-p)$ times the true value.
+\end{enumerate}
+\end{proposition}\uses{sec:reweighted-annealing-analytic-losses--setting,eq:reweighted-annealing-analytic-losses--ladder}
+
+\begin{proof}
+(a) $a=\E\bar W_J1_{\{Y_J\in A\}}\le(\E\bar W_J^2)^{1/2}p^{1/2}$. (b) The first claim is the union bound. The mean of $\frac1N\sum_a\bar W^{(a)}_J1_{\{Y_J^{(a)}\notin A\}}$ is $1-a$, so by Markov's inequality this average is at least $(1-a)/\theta$ with probability at most $\theta$. If no run ends in $A$, it equals the average of all weights. Since $\E\bar W_J1_{\{Y_J\notin A\}}=1-a>0$, we have $p<1$, and given $Y_J\notin A$ the mean of $\bar W_J$ is $(1-a)/(1-p)$. The runs are independent, so given that none ends in $A$ each of them has the law of one run given $Y_J\notin A$, and the average of the weights has the same mean.
+\end{proof}\uses{sec:reweighted-annealing-analytic-losses--setting}
+
+So $C\ge a^2/p$. Let $A$ be a region whose share is small at the hot levels and close to one at level $n$. The runs without weights reach it with about the share that it had when passage between the regions stopped, and the weights must make up for the difference. In the example of Section~\ref{sec:reweighted-annealing-analytic-losses--computed} the constant is about one over the smallest share of the winning region along the ladder. The bound $a^2/p$ holds for every number of levels and every run length. If far fewer than $1/p$ runs are made, all of them miss $A$ with probability close to one.
+Then their weights are about as even as if $A$ did not exist, the estimate is on average too small by a factor of about $1-a$, and nothing in the output shows it. The effective sample size does not show it either.
+
+\begin{corollary}[Low temperatures on a torus]\label{cor:reweighted-annealing-analytic-losses--torus}
+Let $U$ be a nonconstant real analytic function on a flat torus with $\min U=0$. Let $0<\delta\le1$. For $0<\varepsilon\le\frac12$ let $\pi_\varepsilon\propto e^{-U/\varepsilon}$. Independent annealing runs from temperature $1$ to $\varepsilon$, with exact simulation of $\dd X=-\nabla U(X)\,\dd s+\sqrt{2\varepsilon'}\,\dd B_s$ at the intermediate temperatures $\varepsilon'$ and exact start in $\pi_1$, estimate $\int f\,\dd\pi_\varepsilon$ for $|f|\le1$ with mean square error at most $\delta^2$ in total simulated time at most $C_U\,\delta^{-2}\varepsilon^{-1}\log(1/\varepsilon)$. The constant $C_U$ depends on $U$ and is in general not known. The critical points may be degenerate, and the number and the shares of the wells are arbitrary, but they enter $C_U$.
+\end{corollary}\uses{thm:reweighted-annealing-analytic-losses--ais,rem:reweighted-annealing-analytic-losses--cost}
+
+\begin{proof}
+Put $K=U/\max U$ and $t=\max U/\varepsilon'$. If $\max U<1$ or $\varepsilon$ is close to $1$, add a bounded number of levels, or start at $t=\max U$ with one importance step, which changes constants only: for $t$ in a bounded interval all densities $\dd\mu_t/\dd\mu_{t'}$ are bounded. If $\log(1/\varepsilon)<1$ use one importance step in place of the ladder. Otherwise apply Theorem~\ref{thm:reweighted-annealing-analytic-losses--ais} with $\tau=1$ and $N=\lceil C\delta^{-2}\rceil$, and Remark~\ref{rem:reweighted-annealing-analytic-losses--cost}. A time $s$ at level $t$ is the time $st/\max U$ in the clock of the corollary.
+\end{proof}\uses{thm:reweighted-annealing-analytic-losses--ais,rem:reweighted-annealing-analytic-losses--cost}
+
+For nondegenerate critical points and wells of comparable mass, Agarwal, Iyer, Jameson, Son and Wimmer \cite{reweighted-annealing-analytic-losses--langevin-ais} on the torus and Son \cite{reweighted-annealing-analytic-losses--langevin-ais-rd} on $\R^d$ prove a mean square error $\delta^2$ at a cost of order $\delta^{-2}\varepsilon^{-2}$, up to logarithms, with temperatures whose inverses are equally spaced. Their losses need not be analytic. So for analytic losses the corollary lowers the power of $1/\varepsilon$ from $2$ to $1$ and drops the hypotheses on the wells.
+
+\subsection{The number of levels}
+The next statement treats the ideal case in which the run at each level forgets everything. In this case the count of levels is known: under assumptions of independence Neal \cite{reweighted-annealing-analytic-losses--neal} and, in general form, Syed, Bouchard-C\^ot\'e, Chern and Doucet \cite[Theorems 1 and 3]{reweighted-annealing-analytic-losses--syed} find that the relative variance of $N$ runs without resampling is $(e^{\mathcal D}-1)/N$, where $\mathcal D$ is the sum of the R\'enyi divergences of order $2$ between consecutive levels, and that $\mathcal D\approx\Lambda^2/J$ for the best ladder of $J$ levels.
+Here $\Lambda$ is the global barrier, which for our path is $\int_{n_0}^n\Var_{\mu_t}(K)^{1/2}\,\dd t\approx\lambda_0^{1/2}L$. The proposition only evaluates these quantities for analytic losses. Theorem~\ref{thm:reweighted-annealing-analytic-losses--ais} says that the order $L^2$ remains right as an upper bound when $\tau$ is fixed and the levels are not independent.
+
+\begin{proposition}[Perfect mixing: a fixed ratio fails without resampling]\label{prop:reweighted-annealing-analytic-losses--ladder-size}
+Suppose that $Y_0,\dots,Y_{J-1}$ are independent and $Y_j$ has law $\mu_{n_j}$, for any increasing sequence $n_0<\dots<n_J=n$ with $n_0\ge1$. This is the limit $\tau\to\infty$. Then
+\[
+ \E\bar W_J^2\ge\exp\bigl(c\min(L,L^2/J)\bigr).
+\]
+If $n_{j+1}/n_j=R>1$ for all $j$, then $\frac1J\log\E\bar W_J^2\to\lambda_0\log\frac{R^2}{2R-1}>0$ as $J\to\infty$, so $\E\bar W_J^2$ grows like a power of $n$, up to a factor $n^{o(1)}$.
+\end{proposition}\uses{sec:reweighted-annealing-analytic-losses--setting,eq:reweighted-annealing-analytic-losses--ladder,lem:reweighted-annealing-analytic-losses--excess}
+
+\begin{proof}
+Let $\phi=\log Z$ and $\delta_j=n_{j+1}-n_j$. Then $\log\E g_j(Y_j)^2=\phi(n_j+2\delta_j)+\phi(n_j)-2\phi(n_j+\delta_j)$. By Lemma~\ref{lem:reweighted-annealing-analytic-losses--excess}(a), $\phi''(t)=\Var_{\mu_t}(K)\ge ct^{-2}$ for $t\ge1$, so $\phi+c\log t$ is convex, and the second difference is at least $c\log\frac{R_j^2}{2R_j-1}$ with $R_j=n_{j+1}/n_j$. With $x_j=\log R_j$ this is at least $c'\min(x_j,x_j^2)$, since $\frac{R^2}{2R-1}=1+\frac{(R-1)^2}{2R-1}$. As $\sum x_j=L$, either the $x_j>1$ have sum at least $L/2$, or the others do, and then the sum of their squares
+is at least $L^2/(4J)$ by the Cauchy--Schwarz inequality. For a fixed ratio, $\phi(at)-\phi(t)\to-\lambda_0\log a$ as $t\to\infty$, so the second difference tends to $\lambda_0\log\frac{R^2}{2R-1}$.
+\end{proof}\uses{lem:reweighted-annealing-analytic-losses--excess}
+
+The proposition is about independent draws. For finite $\tau$ we have only the computed values of Section~\ref{sec:reweighted-annealing-analytic-losses--computed}, which show the same growth. That sequential importance sampling can fail exponentially where resampling works was shown before by Schweizer \cite[Section 3.4]{reweighted-annealing-analytic-losses--schweizer} in a model on trees, where the reason is the shift of mass between components.
+\section{Resampling}\label{sec:reweighted-annealing-analytic-losses--resampling}\ReaderFocus{thm:reweighted-annealing-analytic-losses--smc}
+
+With resampling the ladder may be as short as a multiple of $L$. This algorithm is known as population annealing in physics (Hukushima and Iba \cite{reweighted-annealing-analytic-losses--hukushima-iba}, Machta \cite{reweighted-annealing-analytic-losses--machta}) and as a sequential Monte Carlo sampler in statistics. Keep the ladder \eqref{eq:reweighted-annealing-analytic-losses--ladder}. The \emph{particle system} starts with $N$ independent points $X_0^a$ of law $\mu_{n_0}$. Given $X_j^1,\dots,X_j^N$, draw independently for each $a$ an index $b$ with probability proportional to $e^{-(n_{j+1}-n_j)K(X_j^b)}$ and let $X_{j+1}^a$ have law $P^\tau_{n_{j+1}}(X_j^b,\cdot)$. Put
+\begin{equation}\label{eq:reweighted-annealing-analytic-losses--gamma}
+ \gamma_k=\prod_{j<k}\frac1N\sum_{a=1}^Ng_j(X_j^a),\qquad \widehat Z_k=\prod_{j<k}\frac1N\sum_{a=1}^Ne^{-(n_{j+1}-n_j)K(X_j^a)}=\gamma_k\frac{Z(n_k)}{Z(n_0)} .
+\end{equation}
+For $j\le k$ let $q_jf=g_jP^\tau_{n_{j+1}}f$ and $h_j^k=q_jq_{j+1}\cdots q_{k-1}1$, $h_k^k=1$. Then $\int q_jf\,\dd\mu_{n_j}=\int f\,\dd\mu_{n_{j+1}}$, so $\int h_j^k\,\dd\mu_{n_j}=1$. By reversibility $h_j^k\mu_{n_j}$ is the law, at level $n_j$, of a chain that starts in $\mu_{n_k}$ and is heated along the ladder. This is the time reversal of Crooks and Jarzynski \cite{reweighted-annealing-analytic-losses--crooks,reweighted-annealing-analytic-losses--jarzynski}, as used in \cite{reweighted-annealing-analytic-losses--guo-tao-chen}.
+
+\begin{proposition}[Second moments are enough]\label{prop:reweighted-annealing-analytic-losses--particles}
+Let $B\ge1$ be a bound for $\|h_j^k\|^2_{L^2(\mu_{n_j})}$, $0\le j\le k\le J$. Then for $0<\delta\le\frac12$ and $|f|\le1$
+\begin{gather*}
+ \PP\Bigl(\max_{k\le J}|\gamma_k-1|>\tfrac12\Bigr)\le\frac{6(J+1)^2B}N,\qquad \PP(|\gamma_J-1|>\delta)\le\frac{8(J+1)^2B}{N}+\frac{2(J+1)B}{\delta^2N},\\
+ \E\Bigl(\frac1N\sum_af(X_J^a)-\int f\,\dd\mu_n\Bigr)^2\le\frac{60(J+1)^2B}N .
+\end{gather*}
+\end{proposition}\uses{sec:reweighted-annealing-analytic-losses--resampling,eq:reweighted-annealing-analytic-losses--gamma}
+
+\begin{proof}
+Let $\mathcal F_j$ be generated by $X_0,\dots,X_j$. So $\gamma_{j+1}$ is $\mathcal F_j$-measurable. For bounded $\psi$, by the choice of the index $b$,
+\begin{equation}\label{eq:reweighted-annealing-analytic-losses--one-draw}
+ \E[\psi(X_{j+1}^a)\mid\mathcal F_j]=\frac{\sum_bq_j\psi(X_j^b)}{\sum_bg_j(X_j^b)},\quad\text{so}\quad \gamma_{j+1}\E\Bigl[\frac1N\sum_a\psi(X_{j+1}^a)\Bigm|\mathcal F_j\Bigr]=\gamma_j\frac1N\sum_bq_j\psi(X_j^b).
+\end{equation}
+By induction $\E[\gamma_j\frac1N\sum_a\psi(X_j^a)]=\int\psi\,\dd\mu_{n_j}$. This is the well-known unbiasedness of these estimators \cite{reweighted-annealing-analytic-losses--del-moral}. Fix $k$ and a function $\psi$ with $|\psi|\le1$, and put $h_j=q_j\cdots q_{k-1}\psi$, so $|h_j|\le h_j^k$. By \eqref{eq:reweighted-annealing-analytic-losses--one-draw} $A_j=\gamma_j\frac1N\sum_ah_j(X_j^a)$ is a martingale for $0\le j\le k$, with mean $\int\psi\,\dd\mu_{n_k}$. Given $\mathcal F_{j}$ the $X_{j+1}^a$ are independent with one law, so
+\[
+ \Var(A_{j+1}\mid\mathcal F_j)\le\frac{\gamma_{j+1}^2}N\E[h_{j+1}(X_{j+1}^1)^2\mid\mathcal F_j]=\frac{\gamma_{j+1}\gamma_j}N\cdot\frac1N\sum_bq_j(h_{j+1}^2)(X_j^b).
+\]
+Let $\widetilde A$ be the martingale with $\widetilde A_0=A_0$ and increments $1_{\{\gamma_{j+1}\le3/2\}}(A_{j+1}-A_j)$. Then
+\begin{equation}\label{eq:reweighted-annealing-analytic-losses--killed}
+ \Var(\widetilde A_k)\le\frac BN+\sum_{j<k}\frac3{2N}\int q_j(h_{j+1}^2)\,\dd\mu_{n_j}=\frac BN+\sum_{j<k}\frac3{2N}\int h_{j+1}^2\,\dd\mu_{n_{j+1}}\le\frac{3(J+1)B}{2N}.
+\end{equation}
+First let $\psi=1$. Then $A_k=\gamma_k$ is $\mathcal F_{k-1}$-measurable for $k\ge1$, so the last increment $A_k-A_{k-1}$ vanishes. Let $T$ be the first $k$ with $|\gamma_k-1|>\frac12$. On $\{T=k\}$ all $\gamma_i$ with $i<k$ are at most $\frac32$, so $\widetilde A_k=A_k=\gamma_k$. Hence $\PP(T=k)\le4\Var(\widetilde A_k)\le6(J+1)B/N$. Since $\gamma_0=1$, summing over $1\le k\le J$ gives the first bound. On $\{T>J\}$, $\widetilde A_J=\gamma_J$ for $k=J$, which gives the second.
+
+For the last bound let $k=J$ and $\psi=\frac12(f-\int f\,\dd\mu_n)$. On $\{T>J\}$, $\frac1N\sum_a\psi(X_J^a)=\widetilde A_J/\gamma_J$ has absolute value at most $2|\widetilde A_J|$, and $\E\widetilde A_J=0$. So the left side is at most $4\bigl(4\cdot\frac{3(J+1)B}{2N}+\PP(T\le J)\bigr)\le48(J+1)^2B/N$.
+\end{proof}\uses{eq:reweighted-annealing-analytic-losses--gamma}
+
+\begin{theorem}[Resampling at every level]\label{thm:reweighted-annealing-analytic-losses--smc}
+Let $\tau>0$, $1\le n_0<n$ and $L=\log(n/n_0)\ge1$. Let $m_0$ be the multiplicity in Lemma~\ref{lem:reweighted-annealing-analytic-losses--excess}. For the bound $B$ in Proposition~\ref{prop:reweighted-annealing-analytic-losses--particles} one can take the following values, with constants that depend only on $X,K,\varrho$ and the parameters named.
+\begin{enumerate}
+ \item[(a)] $B=C_\tau\,\ell(n)^{m_0-1}$ if $J\ge C_\tau L$. So levels with a fixed ratio close enough to $1$ and a fixed run length suffice, and $B$ is bounded if $m_0=1$.
+ \item[(b)] $B=C_\tau$ if $J\ge C_\tau L^2$.
+ \item[(c)] $B=C_R$ for a ladder with fixed ratio $n_{j+1}/n_j=R>1$ of any size and $\tau\ge C_RJ^4$.
+\end{enumerate}
+In particular, for levels as in (a) with $J\le C_\tau'L$, $N\ge C_\tau\ell(n)^{m_0-1}(L^2\epsilon^{-1}+L\delta^{-2}\epsilon^{-1})$ particles give $|\widehat Z_J/(Z(n)/Z(n_0))-1|\le\delta$ with probability at least $1-\epsilon$, where $0<\delta\le\frac12$. The diffusion time per particle is of order $L$, and all numbers are polynomial in $\log n$, with constants that are in general not known.
+\end{theorem}\uses{prop:reweighted-annealing-analytic-losses--particles,eq:reweighted-annealing-analytic-losses--gamma,lem:reweighted-annealing-analytic-losses--excess}
+
+\begin{proof}
+Fix $k$, write $h_j=h_j^k$ and $u_{j+1}=P^\tau_{n_{j+1}}h_{j+1}$, so $h_j=g_ju_{j+1}$. As $g_j\mu_{n_j}=\mu_{n_{j+1}}$, with norms at the level of the function,
+\[
+ \|h_j\|^2=\int g_ju_{j+1}^2\,\dd\mu_{n_{j+1}},\qquad \|u_{j+1}\|^2+2\tau\,\cE_{n_{j+1}}(u_{j+1})\le\|h_{j+1}\|^2,\qquad \int u_{j+1}\,\dd\mu_{n_{j+1}}=1 .
+\]
+The inequality is \eqref{eq:reweighted-annealing-analytic-losses--dissipation}. If $n_{j+1}<t_0$ we use $\|h_j\|^2\le\sup g_j\,\|h_{j+1}\|^2$, and the product of these factors is at most $C$ by Lemma~\ref{lem:reweighted-annealing-analytic-losses--logweight}. Let $n_{j+1}\ge t_0$. Lemma~\ref{lem:reweighted-annealing-analytic-losses--step} applies with $t=n_{j+1}$, $r=1$, $h=\log g_j$, $f=u_{j+1}$ and $v'=v/(1+v)$ in place of $v$, by the second bound in Lemma~\ref{lem:reweighted-annealing-analytic-losses--logweight}.
+
+(b) Part (a) of Lemma~\ref{lem:reweighted-annealing-analytic-losses--step} gives $\|h_j\|^2\le(1+Cv\ell(n_{j+1})^{-2}+Cv^2)\|h_{j+1}\|^2$, and the product of these factors is bounded, as in the proof of Theorem~\ref{thm:reweighted-annealing-analytic-losses--ais}.
+
+(a) Part (b) of Lemma~\ref{lem:reweighted-annealing-analytic-losses--step} gives, for small $v$, $\|h_j\|^2\le(1-cv)\|h_{j+1}\|^2+Cv\ell(n)^{m_0-1}$. As $\|h_k\|=1$, all norms are at most $1+C\ell(n)^{m_0-1}$.
+
+(c) Let $\chi_*=1-\sum_i\chi_i$, $t=n_j$ and $F=h_j=g_ju_{j+1}$. Let $m_i$ be the mean of $F$ for $\chi_i\mu_t$, and $F_0=\sum_i\chi_im_i+\chi_*F$. For Lipschitz $G$ with means $m_i'$,
+\begin{equation}\label{eq:reweighted-annealing-analytic-losses--project}
+ \Bigl|\int(F-F_0)G\,\dd\mu_t\Bigr|=\Bigl|\sum_i\int\chi_i(F-m_i)(G-m_i')\,\dd\mu_t\Bigr|\le\|F\|\,(C_P\,\cE_t(G))^{1/2}.
+\end{equation}
+Take $G=P_t^{2\tau}F$, for which $\cE_t(G)\le\|F\|^2/(4\tau)$. For $j\ge1$ and $u_j=P_t^\tau F$,
+\[
+ \|u_j\|^2=\int F\,P_t^{2\tau}F\,\dd\mu_t\le\|F_0\|\,\|u_j\|+C\tau^{-1/2}\|F\|^2,\quad\text{hence}\quad \|u_j\|\le\|F_0\|+C\tau^{-1/4}\|F\| .
+\]
+Here $\|F\|^2=\int g_ju_{j+1}^2\,\dd\mu_{n_{j+1}}\le C_R\|u_{j+1}\|^2$. By convexity $\|F_0\|^2\le\sum_i\mu_t(\chi_i)m_i^2+\int\chi_*F^2\,\dd\mu_t$. Now $\mu_t(\chi_i)m_i=\int\chi_iu_{j+1}\,\dd\mu_{n_{j+1}}$, so
+\[
+ \mu_t(\chi_i)m_i^2\le\frac{\mu_{n_{j+1}}(\chi_i)}{\mu_{n_j}(\chi_i)}\int\chi_iu_{j+1}^2\,\dd\mu_{n_{j+1}} .
+\]
+If $n_j\ge t_0$, then $g_j\le1$ where $\chi_*>0$, almost everywhere, by Lemma~\ref{lem:reweighted-annealing-analytic-losses--excess}(d), so $\int\chi_*F^2\,\dd\mu_t\le\int\chi_*u_{j+1}^2\,\dd\mu_{n_{j+1}}$. By \eqref{eq:reweighted-annealing-analytic-losses--excess} and Lemma~\ref{lem:reweighted-annealing-analytic-losses--excess}(c) the ratio of masses is at most $e^{\rho_j}$ with $\rho_j=C\int_{n_j}^{n_{j+1}}\ell(t)^{-2}\,\dd t/t$. So $\|u_j\|\le(e^{\rho_j/2}+C_R\tau^{-1/4})\|u_{j+1}\|$, and with $\tau\ge J^4$ the product over $j$ is bounded, because $\sum\rho_j\le C$. For $n_j<t_0$ use $\|u_j\|^2\le\|h_j\|^2\le\sup g_j\|u_{j+1}\|^2$ as before.
+The start is $\|u_k\|=1$, and $\|h_j\|^2\le C_R\|u_{j+1}\|^2$.
+
+The last statement is the second bound in Proposition~\ref{prop:reweighted-annealing-analytic-losses--particles} with $J$ of order $L$.
+\end{proof}\uses{lem:reweighted-annealing-analytic-losses--step,lem:reweighted-annealing-analytic-losses--logweight,lem:reweighted-annealing-analytic-losses--excess,lem:reweighted-annealing-analytic-losses--regions,prop:reweighted-annealing-analytic-losses--particles,thm:reweighted-annealing-analytic-losses--ais}
+
+Lee and Santana-Gijzen \cite[Theorem 3]{reweighted-annealing-analytic-losses--lee-santana} prove a bound for a mixture decomposition whose components satisfy logarithmic Sobolev inequalities. Moves between the components are allowed. Their number of particles is a polynomial in $1/w^*$, with $w^*$ the least weight of a component at any level, which here can be a power of $1/n$. They write that a component of small weight should matter only if its weight grows between the levels, and call it a natural conjecture that the complexity depends on a bottleneck coefficient or on the total variation of the weights
+instead \cite[Remark 2]{reweighted-annealing-analytic-losses--lee-santana}. Part (a) proves the negative half of this for analytic losses: regions whose share falls like a power of $n$ do not enter the number of particles through their share at level $n$. The factor $\ell(n)^{m_0-1}$ and the square of $J$ in Proposition~\ref{prop:reweighted-annealing-analytic-losses--particles} come from our proof, and we do not know if they are needed. We do not express the constant through a bottleneck coefficient or the total variation of the weights.
+\section{A pilot for simulated tempering}\label{sec:reweighted-annealing-analytic-losses--pilot}\ReaderFocus{thm:reweighted-annealing-analytic-losses--balanced}
+
+Simulated tempering moves the level up and down a ladder while the diffusion runs. According to \TemperingChapter{}, on a geometric ladder with bounded first level and fixed swap rate its relaxation time is of order $(\log n)^2$, if the stationary probabilities of the levels are equal up to a constant factor. This needs level constants that are inverse to $Z(n_i)$ up to a constant factor. Weighted annealing supplies them. That such estimates can be made part of the method, with a proof, was shown by Ge, Lee and Risteski \cite{tempering-analytic-losses--ge-lee-risteski-two} for mixtures of log-concave densities of the same shape. They estimate the
+constants level by level, with the tempering chain on the levels below.
+
+\begin{theorem}[Balanced weights for simulated tempering]\label{thm:reweighted-annealing-analytic-losses--balanced}
+Let $C\ge2$ be a constant for which Theorem~\ref{thm:reweighted-annealing-analytic-losses--ais} holds with $\tau=1$. Let $1\le n_0<n$ with $L=\log(n/n_0)\ge1$, let $J\ge CL^2$ be an integer, and choose $n_0=n_0'<n_1'<\dots<n_I'=n$ among the levels $n_j$ of the ladder \eqref{eq:reweighted-annealing-analytic-losses--ladder}, with ratios $n_i'/n_{i-1}'\in[R_1,R_2]$, where $1<R_1\le R_2$. For $R_1=e^{1/2}$ and $R_2=e^{5/2}$ such a choice always exists: $I=\lfloor L\rfloor$ and $n_i'=n_j$ with $j=\lfloor iJ/I\rfloor$. Let $0<\epsilon<1$. Take $N$ independent annealing runs as in Theorem~\ref{thm:reweighted-annealing-analytic-losses--ais}(b), split into $q\ge4\log((I+1)/\epsilon)$ groups of size $N_0\ge32C$, and let $\widehat Z_i$ be the median over the groups of the group averages of the weight $W_j$ at the level $n_j=n_i'$. With probability at least $1-\epsilon$, for all $i$ at once,
+\[
+ \tfrac12\le\frac{\widehat Z_i}{Z(n_i')/Z(n_0)}\le\tfrac32 .
+\]
+On this event the level constants $\gamma_i=1/\widehat Z_i$ are balanced with constant $3$: the stationary probabilities $w_i\propto\gamma_iZ(n_i')$ of the levels in simulated tempering satisfy $\frac13\le(I+1)w_i\le3$. If $J=\lceil CL^2\rceil$, with the $n_i'$ chosen among the levels of that ladder, and if $q$ and $N_0$ are the least integers allowed, the total diffusion time is at most $C'L^2\log((L+1)/\epsilon)$, with $C'$ depending on $X,K,\varrho,R_1$. The numbers $C$ and $N_0$ depend on $K$ and are in general not known.
+\end{theorem}\uses{thm:reweighted-annealing-analytic-losses--ais,eq:reweighted-annealing-analytic-losses--ladder}
+
+\begin{proof}
+\emph{The choice of levels.} The logarithm of $n_{j+1}/n_j$ is $L/J\le1/(CL)\le\frac12$. Let $I=\lfloor L\rfloor$, so $1\le L/I<2$ and $J\ge I$. The integers $\lfloor iJ/I\rfloor$, $0\le i\le I$, begin with $0$, end with $J$, and have differences between $J/I-1$ and $J/I+1$. So $\log(n_i'/n_{i-1}')$ lies between $L/I-L/J\ge\frac12$ and $L/I+L/J\le\frac52$.
+
+\emph{The estimates.} By Theorem~\ref{thm:reweighted-annealing-analytic-losses--ais}(a) the variance of $\bar W_j$ is at most $C$, for every $j$. By Chebyshev's inequality a group average of $\bar W_j$ misses $[\frac12,\frac32]$ with probability at most $4C/N_0\le\frac18$. If the median misses it, at least $q/2$ of the groups do. By Hoeffding's inequality this has probability at most $e^{-2q(3/8)^2}\le e^{-q/4}\le\epsilon/(I+1)$. Sum over $i$. On the event, the numbers $Z(n_i')/(Z(n_0)\widehat Z_i)$ lie in $[\frac23,2]$, so their ratios are at most $3$. The total time is $N_0qJ$. In the last case $J\le CL^2+1$, $N_0\le32C+1$ and $q\le4\log((I+1)/\epsilon)+1$, and $I\le L/\log R_1$. As $L\ge1$ and $\log((L+1)/\epsilon)\ge\log2$, the bound follows.
+\end{proof}\uses{thm:reweighted-annealing-analytic-losses--ais}
+
+So the main theorem of \TemperingChapter{} applies on this event to the ladder $n_0',\dots,n_I'$, with balance constant $3$. The ladder for tempering has to be chosen among the levels of the pilot. If it is prescribed first, a geometric ladder that contains it may need many more levels than $CL^2$. For bounded $n_0$ and fixed swap rate the pilot with $J=\lceil CL^2\rceil$ takes the same time as one relaxation time of the tempering chain, up to the size of the constants and the factor $\log((L+1)/\epsilon)$. The pilot gives estimates at level $n$ as well, so tempering is not needed to get one estimate. It is of use when many samples are wanted.
+
+\paragraph{The pilot cannot certify itself.} The theorem needs $N_0\ge32C$, and $C\ge a^2/p$ by Proposition~\ref{prop:reweighted-annealing-analytic-losses--missed}. With a smaller $N_0$ the median can be wrong at the last levels in every pilot: if $N_0p$ is small, most groups contain no run that ends in the region $A$. Agreement between the groups is no sign of success, since the groups that miss $A$ agree with each other. Section~\ref{sec:reweighted-annealing-analytic-losses--computed} has an example in which all pilots with groups of $32$ fail.
+\section{One unweighted cooling run}\label{sec:reweighted-annealing-analytic-losses--cooling}\ReaderFocus{thm:reweighted-annealing-analytic-losses--cooling}
+
+Cool once, without weights and without resampling. When the diffusion can no longer pass between regions, their shares freeze. What this costs depends on the meaning of accuracy. In total variation it costs little: the shares under $\mu_t$ converge as $t\to\infty$, so shares that froze at a high level are nearly right, and Theorem~\ref{thm:reweighted-annealing-analytic-losses--cooling} gives a time polylogarithmic in $n$. In relative terms it costs much: a region whose share under $\mu_n$ is of order $n^{-\Delta}$ keeps a share that is too large by a power of $n$. We prove the second statement in a model with two states only.
+This makes the heuristic remark on simulated annealing in \TemperingChapter{} precise.
+
+\begin{theorem}[Cooling in total variation]\label{thm:reweighted-annealing-analytic-losses--cooling}
+In the setting of Section~\ref{sec:reweighted-annealing-analytic-losses--setting} there is $C$, and for every $\delta\in(0,1)$ there are $t_1(\delta)\ge t_0$ and $T_0(\delta)<\infty$, depending only on $X,K,\varrho,\delta$, such that the following holds for every $n\ge2t_1(\delta)$ and every starting point. Run the Langevin diffusion for the time $T_0(\delta)$ at level $t_1=t_1(\delta)$, and then for the time $\tau=C(\log n)^2\delta^{-2}$ at each of the levels
+$t_1(n/t_1)^{j/J}$, $1\le j\le J$, where $J$ is the least integer with $(n/t_1)^{1/J}\le\frac32$. The law of the endpoint has total variation distance at most $\delta$ from $\mu_n$. The total time is at most $T_0(\delta)+C(\log n)^3\delta^{-2}$. One can take $t_1(\delta)=e^{C/\delta}$.
+\end{theorem}\uses{sec:reweighted-annealing-analytic-losses--setting,lem:reweighted-annealing-analytic-losses--excess}
+
+\begin{proof}
+Total variation distance is half the $L^1$ norm. Let $n_j$ be the levels, $n_0=t_1$, and $e_j$ the difference of the law of the run after level $n_j$ and $\mu_{n_j}$. On the compact connected manifold $X$ the diffusion at a fixed level converges to its invariant law in total variation, uniformly in the starting point. So $T_0(\delta)$ can be chosen with $\|e_0\|_1\le\delta/2$. Since $\mu_{n_{j+1}}$ is invariant for $P=P^\tau_{n_{j+1}}$,
+\[
+ e_{j+1}=e_jP+(\mu_{n_j}-\mu_{n_{j+1}})P,\qquad \|e_{j+1}\|_1\le\|e_j\|_1+\|PF\|_{L^1(\mu_{n_{j+1}})},\qquad F=\frac{\dd\mu_{n_j}}{\dd\mu_{n_{j+1}}}-1 .
+\]
+Put $t=n_{j+1}$ and norms in $L^2(\mu_t)$. As $n_{j+1}\le\frac32n_j$, Lemma~\ref{lem:reweighted-annealing-analytic-losses--excess}(a) gives
+\[
+ \|F+1\|^2=\frac{Z(2n_j-n_{j+1})\,Z(n_{j+1})}{Z(n_j)^2}\le C .
+\] Let $m_i$ be the mean of $F$ for $\chi_i\mu_t$ and $F_0=\sum_i\chi_im_i+\chi_*F$ with $\chi_*=1-\sum\chi_i$. By \eqref{eq:reweighted-annealing-analytic-losses--project} with $G=P\psi$, $\|\psi\|\le1$, and $\cE_t(P\psi)\le1/(2\tau)$, $\|P(F-F_0)\|\le C\tau^{-1/2}$. Moreover
+\[
+ \|PF_0\|_1\le\|F_0\|_1\le\sum_i\bigl|\mu_{n_j}(\chi_i)-\mu_{n_{j+1}}(\chi_i)\bigr|+\mu_{n_j}(K>k_0)+\mu_{n_{j+1}}(K>k_0).
+\]
+Summing over $j$,
+\begin{equation}\label{eq:reweighted-annealing-analytic-losses--tv-sum}
+ \|e_J\|_1\le\frac\delta2+CJ\tau^{-1/2}+\sum_i\int_{t_1}^\infty\mu_t(\chi_i)|d_i(t)|\frac{\dd t}t+C\sum_je^{-k_0n_j/2}.
+\end{equation}
+By Lemma~\ref{lem:reweighted-annealing-analytic-losses--excess}(b),(c), $\mu_t(\chi_i)|d_i(t)|\le Ct^{-(\lambda_i-\lambda_0)}\ell(t)^{D}$ for $i\notin\mathcal S$. If $i\in\mathcal S$ and $m_i<m_0$ it is at most $C\ell(t)^{-2}$, one factor from the mass and one from $d_i$. If $i\in\mathcal S$ and $m_i=m_0$ it is at most $C\ell(t)^{-2}$ by Lemma~\ref{lem:reweighted-annealing-analytic-losses--excess}(c). So the last two sums in \eqref{eq:reweighted-annealing-analytic-losses--tv-sum} are at most $C/\ell(t_1)$. Choose $t_1=e^{C/\delta}$ and $\tau=C(\log n)^2\delta^{-2}$, with $J\le C\log n$.
+\end{proof}\uses{lem:reweighted-annealing-analytic-losses--excess,eq:reweighted-annealing-analytic-losses--project,eq:reweighted-annealing-analytic-losses--excess,lem:reweighted-annealing-analytic-losses--regions}
+
+That annealing can sample where the chain at the target level mixes slowly from a bad start is the theme of Huang, Mohanty, Rajaraman and Wu \cite{reweighted-annealing-analytic-losses--weak-poincare}, who chain warm starts by weak Poincar\'e inequalities.
+
+The number $T_0(\delta)$ does not depend on $n$, but it can be very large: if $K$ has barriers of positive height, it is exponential in $t_1(\delta)$, which with our choice is exponential in $1/\delta$. In Theorem~\ref{thm:reweighted-annealing-analytic-losses--ais} the number of runs is of order $\delta^{-2}$ instead. The bound says nothing about sets of small $\mu_n$-measure beyond the error $\delta$.
+
+\begin{proposition}[Relative shares freeze, reduced model]\label{prop:reweighted-annealing-analytic-losses--freeze}
+Let $\Delta>0$, $\kappa>0$, $q>0$, let $a(t)=a_0t^{-\Delta}$ with $a_0\in(0,1)$, and let $r(t)=\kappa t^{-q}$ for $t\ge1$. Let $t\colon[0,S]\to[1,n]$ be any measurable schedule, and let $m\colon[0,S]\to[0,1]$ be the absolutely continuous solution of $m'(s)=-r(t(s))\bigl(m(s)-a(t(s))\bigr)$ with $m(0)=a_0$. If $m(S)\le2a(n)$ and $n^\Delta\ge4$, then
+\[
+ S\ge\frac{\log2}{\kappa}\,4^{-q/\Delta}\,n^q .
+\]
+\end{proposition}\uses{sec:reweighted-annealing-analytic-losses--cooling}
+
+\begin{proof}
+Let $s_1$ be the last time with $m(s_1)=4a(n)$. It exists, since $m(0)=a_0\ge4a(n)$ and $m(S)\le2a(n)$. For $s>s_1$, $m(s)<4a(n)$. At almost every $s>s_1$ with $m'(s)<0$ we have $a(t(s))<m(s)<4a(n)$, so $t(s)>4^{-1/\Delta}n$ and $r(t(s))\le\kappa4^{q/\Delta}n^{-q}$. As $a\ge0$, $m'\ge-r\,m$. So $(\log m)'\ge-\kappa4^{q/\Delta}n^{-q}$ almost everywhere on $(s_1,S)$, and $\log m$ falls by at least $\log2$ there.
+\end{proof}\uses{sec:reweighted-annealing-analytic-losses--cooling}
+
+Here $m$ is the share of a region $B$ in a two-state chain with stationary share $a(t)$ and total rate $r(t)$. The model describes a region whose exponent exceeds $\lambda_0$ by $\Delta$ and which is left at the rate $t^{-q}$. The same power $n^q$ is the relaxation time $1/r(n)$ at the fixed level $n$. The diffusion at level $n$, started with the share $a_0$, reaches the share $2a(n)$ after a time of order $n^q\log n$. So for relative accuracy cooling gains at most a factor of order $\log n$ over the diffusion at level $n$, and no power of $n$. We do not prove the corresponding statement for the diffusion on $X$.
+\section{Computed values and limits}\label{sec:reweighted-annealing-analytic-losses--limits}
+
+\subsection{Computed values}\label{sec:reweighted-annealing-analytic-losses--computed}
+All numbers here are floating-point values without error bounds, for chains on a grid that are reversible for the discretised $\mu_t$, and no proof uses them. The diffusion over the time $\tau$ at level $t$ is replaced by four steps of the backward Euler scheme. The program is in \texttt{verification/}. We take $n_0=1$, $\tau=1$ and $J=\lceil L^2\rceil$, unless stated. Model $\mathrm S$ is the circle with $K=\sin^2x$, $\varrho=1$. Model $\mathrm B_\eta$ is the circle with
+\[
+ K=c\,\sin^8(x/2)\cos^2(x/2)\,e^{3\cos x},\qquad\varrho=e^{-\eta\cos x},
+\]
+and $c$ such that $\max K=1$. Its flat well $A$ at $x=0$ has exponent $\frac18$ and carries all mass in the limit. The well at $x=\pi$ is quadratic, with exponent $\frac12$. The density $\varrho$ makes $A$ improbable at the hot levels.
+
+\begin{center}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+& $n=$ & $10^2$ & $10^4$ & $10^6$ & $10^8$ & $10^{10}$\\
+\midrule
+$\mathrm S$ & $\E\bar W_J^2$ & $1.51$ & $1.58$ & $1.60$ & $1.61$ & $1.62$\\
+\midrule
+$\mathrm B_2$ & $\E\bar W_J^2$ & $1.30$ & $2.84$ & $12.7$ & $23.9$ & $27.5$\\
+& $a^2/p$ & $0.11$ & $1.66$ & $10.5$ & $20.3$ & $23.5$\\
+\midrule
+$\mathrm B_{3.5}$ & $\E\bar W_J^2$ & $1.23$ & $1.48$ & $4.35$ & $49.3$ & $222$\\
+& $a^2/p$ & $0.004$ & $0.10$ & $2.57$ & $40.7$ & $187$\\
+& $a=\mu_n(A)$ & $0.0040$ & $0.018$ & $0.090$ & $0.35$ & $0.75$\\
+& $p$, a run ends in $A$ & $0.0036$ & $0.0033$ & $0.0032$ & $0.0031$ & $0.0030$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In model $\mathrm B_{3.5}$ the bound of Theorem~\ref{thm:reweighted-annealing-analytic-losses--ais} is far from visible at $n=10^8$: between $10^6$ and $10^8$ the second moment grows by a factor of more than $11$. The lower bound $a^2/p$ of Proposition~\ref{prop:reweighted-annealing-analytic-losses--missed} explains most of it. As $n$ grows, $a$ tends to $1$ and $p$ hardly changes, so the lower bound tends to about $1/0.0030$. The runs reach $A$ with about the least share that $A$ has along the ladder.
+
+\paragraph{Pilots.} A pilot consists of $9$ groups of $32$ runs. It fails if at the last level, or at one of the levels $j=12,24,\dots$, the median of the group averages of $\bar W_j$ is outside $[\frac12,\frac32]$. The first kernel is the one above. The second is a random walk with Metropolis acceptance and three sweeps over its step sizes per level, on the continuous circle. It is a local substitute and not the diffusion.
+\begin{center}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Model, $n$ & kernel & $J$ & pilots & failed\\
+\midrule
+$\mathrm S$, $10^6$ & backward Euler & $191$ & $50$ & $0$\\
+$\mathrm B_2$, $10^8$ & backward Euler & $340$ & $50$ & $10$\\
+$\mathrm B_2$, $10^8$ & random walk & $340$ & $100$ & $18$\\
+$\mathrm B_{3.5}$, $10^{10}$ & backward Euler & $531$ & $50$ & $50$\\
+$\mathrm B_{3.5}$, $10^{10}$ & random walk & $531$ & $50$ & $50$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The fourth row does not rest on the simulation alone: from $p$ and the first two moments of $\bar W_J$ on runs that end outside $A$, Chebyshev's inequality gives a failure probability of at least $0.998$ for each pilot, again in floating-point arithmetic. In the fourth row the median over the pilots of the estimate of $Z(n)/Z(1)$ is $0.248$ times the true value, and $1-a=0.246$. All $14400$ runs of that row together give $1.12$ times the true value, because $0.35$ percent of them end in $A$. With groups of $1024$ runs and the random walk, $4$ of $4$ pilots passed in $\mathrm B_{3.5}$ at $n=10^{10}$.
+
+\paragraph{Fixed ratio.} In model $\mathrm S$ with ratio $2$ and $\tau=1$ the second moment is $2.476$, $4.413$, $7.847$, $13.95$, $24.80$ for $J=6,10,14,18,22$. The growth per level is $1.1547$ from $J=10$ on, and Proposition~\ref{prop:reweighted-annealing-analytic-losses--ladder-size} gives $(4/3)^{1/2}=1.1547$ for perfect mixing.
+
+\paragraph{A guess for the constant.} The numbers suggest that $\E\bar W_J^2$ is close to $e^{\lambda_0L^2/J}$ times a factor $\sum_Aa_A(n)^2/p_A$, where $A$ runs over the regions that the diffusion cannot leave in the end, $a_A(n)$ is the share of $A$ under $\mu_n$ and $p_A$ is the probability that an unweighted run ends in $A$. This is a conjecture. We do not have a proof, nor a formulation with all regions made precise.
+
+\subsection{What may be concluded}
+For one fixed analytic loss on a compact manifold, and exact simulation of the diffusion:
+\begin{itemize}
+ \item Without resampling, take a number of levels proportional to $(\log(n/n_0))^2$, not to $\log(n/n_0)$. The part of the variance that comes from inside the regions is then under control. With resampling a small fixed ratio is enough.
+ \item The part that comes from the shares of the regions is bounded for large $n$, with a constant that depends on $K$ and cannot be read off a run. An even set of weights and agreement between groups are no evidence that all regions were found.
+ \item One cooling run without weights is right for bounded test functions up to an error that does not depend on $n$, if it was in equilibrium at a level that depends on the error. It says nothing about regions of small share.
+\end{itemize}
+
+\subsection{Limits}
+The results are for the diffusion in continuous time at each level, for a compact manifold without boundary and for a fixed real analytic loss. Nothing is proved about discretised or Metropolis chains, nor about how the constants grow with the dimension or with the size of a system. An empirical loss that changes with $n$ is not covered. The start must be close to $\mu_{n_0}$ in $L^2$ (Remark~\ref{rem:reweighted-annealing-analytic-losses--cost}). Resolution of singularities and the Poincar\'e inequality on chambers are imported.
+We do not know if a time of order $L^2$ per run is necessary for a fixed $\tau$, if the factor $\ell(n)^{m_0-1}$ in Theorem~\ref{thm:reweighted-annealing-analytic-losses--smc} can be dropped, or if relative accuracy of small shares costs a power of $n$ for the diffusion itself.
+
+The picture is this. As the temperature falls, an analytic loss sorts the regions by their exponents, and after a bounded number of scales every region loses share, or gains at most a bounded factor over all later scales. So the weights have to correct the shares by a bounded factor once, and not at every scale. The rest of the variance is a sum of small independent-looking contributions, one for each level, and $(\log n)^2$ levels make it bounded.
+\endgroup
