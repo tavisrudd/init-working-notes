@@ -1,0 +1,71 @@
+\section{Computed values, use and limits}\label{sec:limits}
+
+\subsection{Computed values}
+All numbers here are floating-point values without error bounds, from finite volumes, and no proof uses them. The program is in \texttt{verification/}. The ladder is $n_i=2^i$, $0\le i\le J$, $n=2^J$, with $\kappa=1$ and equal probabilities $w_i=1/(J+1)$ unless stated.
+
+\paragraph{Two spheres.} For the loss of the introduction, restricted to functions of the two polar angles, $\lambda_0=\frac13$. The values are lower bounds for the times on $S^2\times S^2$, since other functions are not examined.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+$J=\log_2n$ & $8$ & $12$ & $16$ & $20$\\
+\midrule
+Langevin diffusion at level $n$ & $27.5$ & $162$ & $1010$ & $6350$\\
+tempering, $T$ & $9.73$ & $22.6$ & $49.3$ & $90.8$\\
+$T/J^2$ & $0.152$ & $0.157$ & $0.193$ & $0.227$\\
+diffusion for the average law $\bar\mu$ & $2.45$ & $3.67$ & $4.94$ & $6.24$\\
+target $\mu_n$ with mobility $\dd\bar\mu/\dd\mu_n$ & $2.92$ & $4.26$ & $5.60$ & $6.93$\\
+tempering, ladder from $2^{J/2}$ to $2^J$ & $10.8$ & $33.8$ & $99.2$ & $283$\\
+\bottomrule
+\end{tabular}
+\end{center}
+On a coarser grid the first two rows are $6310$ and $90.7$ at $J=20$. The ratio $T/J^2$ is still rising. By Theorem~\ref{thm:constant} its lower limit is at least $0.465$, so the values are far from the limit. The ladder that starts at $2^{J/2}$ gives longer times than the full one, although it has half as many steps, as Theorem~\ref{thm:bottom} predicts for large $n$.
+
+\paragraph{The constant.} On the circle, $K=\sin^2(t/2)$ has one zero and $K=\sin^2t$ has two, separated by barriers. In both cases $\lambda_0=\frac12$.
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+$T/J^2$ for $J=$ & $4$ & $8$ & $12$ & $16$ & $24$ & Conjecture~\ref{conj:constant}\\
+\midrule
+one well & $0.219$ & $0.162$ & $0.146$ & $0.139$ & $0.132$ & $0.121$\\
+two wells & $0.650$ & $0.562$ & $0.536$ & $0.523$ & $0.511$ & $0.486$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Wrong weights.} For the two wells let the level constants be $\gamma_i=n_i^\delta/Z(n_i)$, which is the effect of an error $\delta$ in the learning coefficient. The table shows $T/J^2$ and, in parentheses, the stationary probability $w_J$ of the target level. The row $\delta=-\frac12$ is the case without any correction, up to bounded factors.
+\begin{center}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+$\delta$ & $J=4$ & $J=8$ & $J=12$ & $J=16$\\
+\midrule
+$0$ & $0.650$ ($0.20$) & $0.562$ ($0.11$) & $0.536$ ($0.077$) & $0.523$ ($0.059$)\\
+$\frac14$ & $0.877$ ($0.27$) & $1.075$ ($0.20$) & $1.457$ ($0.18$) & $2.059$ ($0.17$)\\
+$-\frac14$ & $0.493$ ($0.14$) & $0.322$ ($0.050$) & $0.241$ ($0.022$) & $0.189$ ($0.010$)\\
+$-\frac12$ & $0.387$ ($0.089$) & $0.204$ ($0.019$) & $0.131$ ($0.0046$) & $0.091$ ($0.0011$)\\
+\bottomrule
+\end{tabular}
+\end{center}
+If the exponent is too large by $\frac14$, the chain rarely visits the low levels where it can cross, and $T/J^2$ grows with $n$. If it is too small, the chain relaxes quickly but hardly ever visits the target. This is an observation on one example.
+
+\subsection{What the theorem says about cost}\label{sec:cost}
+Let $g$ be a function with $\int g\,\dd\mu_n=0$ and $\int g^2\,\dd\mu_n=1$, and estimate $\int g\,\dd\mu_n$ by the time average of $g$ over the times at which the chain is at level $n$. In practice one divides by the observed fraction of time at that level. For a long run this differs from $w_J$ by a factor close to one, so for the asymptotic variance we may divide by $w_J$, which is not known. For a reversible process started in its stationary law, the variance of a time average over a long time $S$ is at most $2T/S$ times the variance of the observable. Here this variance is $1/w_J\le W(J+1)$.
+So for bounded $n_0$ and fixed $\kappa$, one effective sample at level $n$ takes at most $CJT$, that is of order $(\log n)^3$, units of time. If an explicit scheme takes about $t$ steps for a unit of time at level $t$, then a unit of time costs about $n/(J+1)$ steps on average, and an effective sample about $n(\log n)^2$ steps. The same count for the Langevin diffusion at level $n$ gives $n/\sigma_1(n)$ steps. The number of steps is a count for a scheme whose errors we do not analyse. It is not a theorem.
+
+One may conclude the following, for one fixed real analytic loss on a compact manifold.
+\begin{itemize}
+ \item With balanced level constants and a geometric ladder down to a bounded level, the continuous-time chain has relaxation time of order $(\log n)^2$, also when the Langevin diffusion must cross barriers or narrow passages.
+ \item The lowest level should be bounded. Slow modes of that level that come from the learning coefficient remain otherwise. No junction of the zero set needs a specially placed level.
+ \item When the diffusion at level $n$ is slow by a power of $n$ or exponentially, tempering is faster for large $n$. When it relaxes in bounded time, tempering is slower for large $n$: its time is at least of order $(\log n)^2$, whatever $K$ is.
+\end{itemize}
+One may not conclude the following.
+\begin{itemize}
+ \item That the constants are moderate, or uniform over losses. They depend on $K$ through the volumes of the regions, and they can grow exponentially with the dimension. For large models or for losses that depend on $n$, such as an empirical loss, the theorem says nothing.
+ \item That the weights can be ignored. They need the ratios $Z(n_i)/Z(n_{i'})$ up to a bounded factor, or $\lambda_0$ and $m_0$ at the price of a constant that may be large (Remark~\ref{rem:weights}), and in a singular model these are often what one wants to find out. How to learn them during the simulation is not treated here.
+ \item That $T$ is a running time. It has to be multiplied by the cost of a unit of time and by the number of units for one visit to the target. It is a rate in $L^2$. For a start far from equilibrium the logarithm of the initial density in $L^2(\pi)$ enters, and this can be of order $n$ for a start at level $n$ in a place where $K$ is not small. A start at the lowest level avoids this.
+ \item That the mobility of Theorem~\ref{thm:average}(b) is an algorithm. It is exponentially large in places (Remark~\ref{rem:mobility-cost}).
+\end{itemize}
+
+\subsection{Limits}
+The results are for simulated tempering in continuous time, for a compact manifold without boundary, and for real analytic $K$. We make no claim about parallel tempering beyond the citation of \cite{rudzis}, about discretised or Metropolis chains, about noncompact spaces, or about losses that are not real analytic. Resolution of singularities is imported. Conjecture~\ref{conj:constant} and the guess in Remark~\ref{rem:swap-rate} are open.
+
+The picture behind the proofs is simple. Raising the temperature of a fixed analytic loss moves mass away from the most singular part of the zero set and towards all other regions. So no region loses its share on the way down the ladder, up to a constant factor, and a sampler that may change its temperature need not pass from one region to another at the low temperature. The distribution of the mass at low temperature, which gives the Langevin diffusion its exponents, enters the time of the tempering chain only through the constant.

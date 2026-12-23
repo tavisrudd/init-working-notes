@@ -1,0 +1,74 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{thm:main}
+
+Take two unit spheres with polar angles $\theta_1,\theta_2$ and the loss $K=\sin^6\!\theta_1\,\sin^2\!\theta_2$ on $S^2\times S^2$. Its zero set is connected. Langevin sampling from the density proportional to $e^{-nK}$ is slow all the same: the mass concentrates on the two
+spheres $\theta_1=0$ and $\theta_1=\pi$, and the way from one to the other leads through a part of the zero set that has little mass. According to \DivisorChapter{} of these notes, the relaxation time is $n^{2/3}$ up to powers of $\log n$.
+
+Simulated tempering, introduced by Marinari and Parisi \cite{marinari-parisi}, lets the inverse temperature move as well. The sampler carries a level $i$, runs the Langevin diffusion for $e^{-n_iK}$, and jumps now and then to a neighbouring level of a ladder $n_0<\dots<n_J=n$.
+For $n_i=2^i$ the computed relaxation times are as follows, in one common clock and for functions of the two polar angles. They are lower bounds for the relaxation times on $S^2\times S^2$.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+$n$ & $2^8$ & $2^{12}$ & $2^{16}$ & $2^{20}$\\
+\midrule
+Langevin diffusion for $e^{-nK}$ & $27.5$ & $162$ & $1010$ & $6350$\\
+simulated tempering, ladder $1,2,4,\dots,n$ & $9.73$ & $22.6$ & $49.3$ & $90.8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are floating-point values without error bounds. They do not count the cost of a unit of time or the visits of the chain to level $n$ (Section~\ref{sec:cost}). We prove that the relaxation time of the tempering chain grows like $(\log n)^2$, and that this holds for every real analytic loss that is not constant, if the levels are weighted correctly.
+
+\paragraph{The result.} Let $\sigma_1(t)$ be the spectral gap of the Langevin diffusion with drift $\nabla(\log\varrho-tK)$ and noise $\sqrt2\,\dd B$. Let $Z(t)=\int\varrho e^{-tK}$.
+
+\begin{theorem}[Relaxation time of simulated tempering]\label{thm:main}
+Let $X$ be a compact connected real analytic manifold without boundary with a smooth Riemannian metric, $\varrho$ a smooth positive density, and $K$ a real analytic function on $X$, not constant, with $\min K=0$ and $\max K\le1$. Consider the tempering chain of Definition~\ref{def:chain}, in continuous time, with levels $1\le n_0<\dots<n_J=n$, $J\ge1$, whose consecutive ratios
+lie in $[R_1,R_2]$, $1<R_1\le R_2$. Suppose that the level constants $\gamma_i$ are chosen so that the stationary probability $w_i=\gamma_iZ(n_i)/\sum_l\gamma_lZ(n_l)$ of each level satisfies $W^{-1}\le(J+1)w_i\le W$. Let $\kappa>0$ be the rate of attempted jumps to each neighbouring level. Then the relaxation time $T$ satisfies
+\[
+ c\,\frac{J^2}\kappa\le T\le C\Bigl(1+\frac1\kappa\Bigr)J^2+\frac{CJ}{\sigma_1(n_0)},
+\]
+with $c,C>0$ that depend only on $X,K,\varrho,R_1,R_2,W$. If $n_0$ is bounded and $\kappa$ is fixed, then $T\asymp(\log n)^2$.
+\end{theorem}\uses{def:chain}
+
+\begin{proof}
+This is Theorem~\ref{thm:tempering}.
+\end{proof}\uses{thm:tempering}
+
+The zero set need not be connected, and nothing is assumed about critical points: degenerate saddles and local minima at positive height are allowed. The hypothesis on the weights is a real one. It asks for the ratios of the normalising constants $Z(n_i)$ up to a bounded factor. By Proposition~\ref{prop:regions} it is enough to know the learning coefficient $\lambda_0$ of $K$ and
+its multiplicity $m_0$, since $Z(t)\asymp t^{-\lambda_0}(\log t)^{m_0-1}$, and in practice $\lambda_0$ is often the unknown.
+
+\paragraph{Why it works.} The Langevin diffusion may have slow modes at every level but the lowest ones. The tempering chain avoids them. It leaves a region of the zero set by going down the ladder to the lowest level, where nothing is slow, and comes back somewhere else. This needs two facts. First, resolution of singularities cuts $X$ into finitely many regions, the same for all levels, in each of which the diffusion relaxes in bounded time at every level
+(Lemma~\ref{lem:chamber}). Second, no region loses more than a constant factor of its relative mass when the temperature rises (Proposition~\ref{prop:regions}(d)). The second fact is special to a fixed loss.
+
+\paragraph{Further results.} If the ladder stops at a level $n_0$ that is not bounded, the slow modes of that level that come from the filtration of the zero set by the local learning coefficient remain (Theorem~\ref{thm:bottom}). For geometric ladders with equal weights there are lower limits for $T/J^2$ that depend on the loss only through $\lambda_0$ and a yes--no question (Theorem~\ref{thm:constant}). Section~\ref{sec:physical} reads the results in terms of energy and temperature, and applies them to finite systems of classical spins and to lattice gauge theory on a finite lattice. Section~\ref{sec:six-spins} is an example with six spins. The average of the laws on the ladder has a Langevin diffusion with relaxation time at most $C\log n$, and this gives a
+position-dependent mobility for $e^{-nK}$ itself (Theorem~\ref{thm:average}).
+
+\subsection*{Earlier work}
+
+\paragraph{The method.} The upper bound follows the decomposition method for tempering: cut the space into regions that relax fast at each level, and control the overlap of neighbouring levels and the change of the mass of each region along the ladder. Madras and Randall \cite{madras-randall} introduced the decomposition of Markov chains used here. Madras and Zheng \cite{madras-zheng} and Zheng \cite{zheng} applied it to
+swapping and simulated tempering. Woodard, Schmidler and Huber \cite{wsh-rapid} gave general bounds. Their Corollary 3.1 treats simulated tempering in discrete time with $N+1$ levels and a partition of the space into $r$ pieces $A_j$:
+\[
+ \mathrm{Gap}\ \ge\ \frac{\mathsf p^{r+3}\mathsf o^3}{2^{14}(N+1)^5r^3}\ \mathrm{Gap}(\bar T_0)\ \min_{k,j}\mathrm{Gap}(T_k|_{A_j}).
+\]
+Here $\mathsf o$ measures the overlap of neighbouring levels, the persistence $\mathsf p$ is the least over $j$ of a product over the levels of the factors by which the mass of $A_j$ falls when one level hotter, counted only when it falls, $T_k|_{A_j}$ is the chain of level $k$ restricted to $A_j$, and $\bar T_0$ is the chain of the hottest level seen on the pieces. If the regions below could be arranged as a partition with the same properties, and $\mathsf p$ were bounded
+below, this would give a relaxation time of order at most $(\log n)^5$ steps of such a chain. We have not carried this out. In their chain the levels have equal probability by definition, and the level is drawn from its conditional law. Lee and Shen \cite{lee-shen} improve the bound for parallel tempering, and Garg, Balasubramanian and Zhou \cite{garg} treat simulated tempering for mixtures. Our proof runs the same scheme directly for overlapping regions. What we add is the input, namely regions from resolution of singularities with constants that do not depend on the level, and with it an upper bound of the order $J^2$ of the lower bound.
+
+The order $J^2$ itself is the well-known scaling of a random walk on the levels. Nadler and Hansmann \cite{nadler-hansmann-dynamics} find in a model of parallel tempering that the first passage time through the ladder grows quadratically with the number of replicas. Sakai and Hukushima \cite{sakai-hukushima} describe the dynamics of the temperature in reversible simulated tempering as diffusive. What has to be proved is that nothing else slows the chain down.
+
+\paragraph{The phenomenon.} That a tempering chain can turn an exponential time into a power of $n$ for very general losses is due to Rudzis \cite{rudzis}, for parallel tempering, where all levels are simulated at once and neighbours exchange their states. Let $\pi_\beta$ be proportional to $e^{-\beta V}$ with $V\ge0$, $\min V=0$, on any measure space, and suppose that the chain of level $\beta$ has spectral gap at least $k_0e^{-M_0\beta}$, with $k_0\le1$, for
+$\beta\in[D/M_0,\beta_*]$. Suppose that $D<M_0\beta_*$ and
+\[
+ 2\sup_{0<\beta\le\beta_*}\int\beta V\,\dd\pi_\beta+2\sup_{0<\beta\le\beta_*}\Bigl(\int\beta^2V^2\,\dd\pi_\beta\Bigr)^{1/2}\le D .
+\]
+Then, for $\rho\log B$ levels in geometric progression with ratio $e^{1/\rho}$ and last level $\beta_*$, where $B=M_0\beta_*/D$ and $\rho\log B\ge2$ is an integer, and exchange rate $a$, the spectral gap $g$ of parallel tempering in continuous time satisfies \cite[Corollary 2.6]{rudzis}
+\[
+ \frac1g\le\frac{e^D}{k_0(2+2a^{-1})}\,B^{\,D\rho(e^{1/\rho}-1)+\rho\log(2+2a^{-1})} .
+\]
+No weights are needed. For $V=K$ as in Theorem~\ref{thm:main} the hypotheses hold with constants independent of $\beta_*=n$: the first by the perturbation principle of Holley and Stroock, as in \cite[Section 2.3.1]{rudzis}, and the second because $\int(tK)^2\,\dd\mu_t\le4Z(t/2)/Z(t)\le C$ by Proposition~\ref{prop:regions}(c). So Rudzis's bound is a power of $n$ for every such
+$K$, whatever its barriers. It loses a constant factor at each level, so it does not give a power of $\log n$. Theorem~\ref{thm:main} concerns a different chain, which needs weights, and gives the order $(\log n)^2$. We prove nothing about parallel tempering.
+
+Son \cite{son} proves polynomial bounds, of order $11$ and $12$ in the temperature, for parallel and simulated tempering built from Metropolis random walks, for losses on a torus with nondegenerate critical points and two wells of comparable mass. Those chains run in discrete time, which ours does not. Ge, Lee and Risteski \cite{ge-lee-risteski,ge-lee-risteski-two} prove polynomial bounds for simulated tempering with Langevin dynamics when the target is a mixture of Gaussian or
+log-concave densities of the same shape. Tempering can also be exponentially slow. Woodard, Schmidler and Huber \cite{wsh-torpid} give conditions for this. According to Rudzis's account they cover mean-field Potts models and mixtures of Gaussians with different variances. There the size of the system grows, while here the loss is fixed.
+
+\paragraph{The singular side.} The asymptotics of $Z(t)$ belong to Watanabe's singular learning theory, and Larsson \cite{larsson} studies the Langevin diffusion near the zero set of a real analytic loss at one level. The slow modes themselves are the subject of \DivisorChapter{} and \SurfaceChapter{}. The present chapter uses no result of theirs in a proof. The acceptance rate of exchanges between neighbouring levels in singular models was
+computed by Nagata and Watanabe \cite{nagata-watanabe}; see Section~\ref{sec:acceptance}. The credits for the average law are in Section~\ref{sec:average}.
+
+In a bounded search we located no earlier source for a relaxation time of order $(\log n)^2$ for simulated tempering of general real analytic losses, or for Lemma~\ref{lem:chamber}.

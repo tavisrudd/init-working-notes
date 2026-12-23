@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.7.0
+
+One new chapter: With Balanced Weights, Simulated Tempering of Analytic Losses Relaxes in Log-Squared Time. It continues the two chapters on Langevin sampling, and has a section on the physical reading, with finite spin systems and lattice gauge theories as examples. The earlier chapters are unchanged.
+
 ## v0.6.0
 
 One new chapter: Exact Randomisation Tests with Balanced Re-Draws and the Existence of Designs. Two chapters are extended. "The Cost of Symmetry on a Semisimple Group" now gives the cost for every translate of a round noise law, with a closed formula for matrices of determinant one, and treats all left-invariant loss functions. "An Exact Gain over Maximum Likelihood on Gaussian Trees" now finds the bottom of the Fisher spectrum for a class of trees that contains the stars, and shows from which sample size on an explicit estimator has the best possible uniform gain. The chapter on Rényi entropy credits Eriksson with the exact range of orders for the heat flow on Euclidean space. The theorems and proofs published earlier are unchanged.
