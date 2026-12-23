@@ -1,0 +1,118 @@
+\section{Positive kernels and randomised statistics}\label{sec:setting}\ReaderFocus{lem:lift}
+
+Let $(E,\pi)$ be a probability space and $P$ a Markov kernel on $E$. Write
+$\E f=\int f\,\dd\pi$ and $\langle f,g\rangle=\E(fg)$, and let $P$ also denote the
+operator $Pf(x)=\int f(y)\,P(x,\dd y)$. The kernel is \emph{stationary} if
+$\pi P=\pi$. It is \emph{reversible} if the measure
+$M(\dd x,\dd y)=\pi(\dd x)P(x,\dd y)$ on $E\times E$ is symmetric. A reversible
+kernel is \emph{positive} if $\langle f,Pf\rangle\ge0$ for all $f\in L^2(\pi)$.
+Every stationary kernel satisfies $P1=1$ and $\E Pf=\E f$, and therefore
+\begin{equation}\label{eq:centre}
+ \langle f,Pf\rangle=(\E f)^2+\langle f^\circ,Pf^\circ\rangle ,\qquad
+ f^\circ=f-\E f,\quad f\in L^2(\pi).
+\end{equation}
+Throughout, $X\sim\pi$, $Y\sim P(X,\cdot)$ given $X$, and $Y_1,\dots,Y_m$ are
+independent draws from $P(X,\cdot)$ given $X$.
+
+\subsection*{Positive and forward--backward kernels}
+
+\begin{definition}[Forward--backward kernel]\label{def:forward-backward}
+A kernel $P$ with stationary law $\pi$ is \emph{forward--backward} if there is a random
+variable $Z$, defined jointly with $X$ and $Y$, such that $X$ and $Y$ are conditionally
+independent with the same conditional law given $Z$.
+\end{definition}
+
+The name and the condition are those of Barber and Ramdas \cite{BarberRamdas}. A
+forward--backward kernel is reversible and positive, since
+$\langle f,Pf\rangle=\E\bigl(\E[f(X)\mid Z]^2\bigr)$.
+
+\begin{remark}[Prior result]\label{rem:prior}
+Theorem~1 of \cite{BarberRamdas} states that for a forward--backward kernel
+$\Pr(p_m\le a)\le2a$ for every $a\in[0,1]$, for every finite $m$ and for $m=\infty$, where
+$p_m$ is the Monte Carlo p-value defined below. The proof shows that $p_m$ lies below the
+uniform law in the decreasing convex order. They deduce the bound for every even number of
+steps of a reversible chain. Below, positivity replaces the latent variable.
+\end{remark}\ReaderCites{BarberRamdas}
+
+\begin{example}[Positive kernels]\label{ex:positive-kernels}
+\begin{enumerate}
+\item[(a)] If $Q$ is reversible, $Q^{2k}$ is forward--backward: let $Z$ be the state after
+$k$ of the $2k$ steps.
+\item[(b)] If $Q$ is reversible, the lazy kernel $\frac12(I+Q)$ is forward--backward. Let
+$X'\sim Q(X,\cdot)$, let $Z$ be the unordered pair $\{X,X'\}$, and pick $Y$ uniformly from the
+two. By exchangeability, given $Z$ both $X$ and $Y$ are independent uniform picks.
+\item[(c)] In data augmentation, one step draws $Z$ from its law given $X$ and then $Y$ from
+the law of $X$ given $Z$. This is forward--backward by construction.
+\item[(d)] A Metropolis kernel need not be positive. On two states with $\pi$ uniform, the
+proposal that always switches is always accepted, and $f=(1,-1)$ has
+$\langle f,Pf\rangle=-1$.
+\end{enumerate}
+\end{example}
+
+\begin{example}[Positive but not forward--backward]\label{ex:five-cycle}
+Let $B$ be the adjacency matrix of the $5$-cycle, $\pi$ uniform, and
+$P=(I+cB)/(1+2c)$ with $\frac12<c\le\frac{\sqrt5-1}2$. The eigenvalues of $I+cB$ are
+$1+2c\cos(2\pi k/5)$, and the least is $1+2c\cos(4\pi/5)=1-\frac{1+\sqrt5}2c\ge0$. So $P$ is
+positive. Suppose it were forward--backward. Then $I+cB$ would be a mixture, with positive
+weights, of matrices $(\mu(x)\mu(y))_{x,y}$ with $\mu\ge0$. Since $I+cB$ vanishes at pairs of
+distinct nonadjacent points, each $\mu$ is supported on a vertex or on an edge. Those
+supported on an edge $e=\{x,y\}$ give the entry $c$ at $(x,y)$, and by
+$\mu(x)^2+\mu(y)^2\ge2\mu(x)\mu(y)$ they contribute at least $2c$ to the trace. Summing over
+the five edges, the trace is at least $10c>5$, but it is $5$.
+\end{example}
+
+On a finite space, $P$ is forward--backward exactly if the matrix of $M$ is
+\emph{completely positive}, that is, a sum of matrices $\mu\mu^{\top}$ with $\mu\ge0$, and
+reversible and positive exactly if that matrix is \emph{doubly nonnegative}, that is,
+symmetric, positive semidefinite and entrywise nonnegative. By a theorem of Maxfield and
+Minc \cite{MaxfieldMinc}, quoted in \cite{SoXu}, the two classes agree for matrices of order at
+most four. So on at most four states every positive kernel is forward--backward, and the upper
+bounds for p-values below are those of Barber and Ramdas.
+
+\subsection*{The lifted kernel}
+
+Attach to each state drawn its own independent uniform variable. That is, use the
+lifted kernel $\widehat P((x,v),\dd y\,\dd v')=P(x,\dd y)\,\dd v'$ on
+$E\times[0,1]$ with law $\widehat\pi=\pi\otimes\dd v$. Let
+$\widehat X=(X,V)\sim\widehat\pi$ and $\widehat Y=(Y,V')\sim\widehat P(\widehat X,\cdot)$.
+
+\begin{definition}[Randomised statistic]\label{def:randomised}
+A \emph{randomised statistic} is a measurable map
+$U\colon E\times[0,1]\to\R^2$, where $\R^2$ has the lexicographic order, such that
+$\Pr(U(\widehat X)=U(\widehat Y))=0$. Small values of $U$ are \emph{extreme}, that is, count as evidence against the null
+law. Its rank p-value is
+\begin{equation}\label{eq:rank-pvalue}
+ p_U(x,v)=\widehat P\bigl((x,v),\{U\le U(x,v)\}\bigr).
+\end{equation}
+A real-valued $U$ is included by giving it second coordinate zero.
+\end{definition}
+
+For an ordinary statistic, a measurable $T\colon E\to\R$, we follow the opposite and more
+common convention that large values are extreme. Its p-value and its Monte Carlo p-value
+are
+\[
+ p(x)=P(x,\{T\ge T(x)\}),\qquad
+ p_m=\frac{1+\#\{i\le m:T(Y_i)\ge T(X)\}}{m+1}.
+\]
+Put $U_T(x,v)=(-T(x),v)$; the sign changes one convention into the other. This is a randomised statistic, because two independent
+uniform variables are almost surely different, and
+\begin{equation}\label{eq:ties}
+ p_{U_T}(x,v)=P(x,\{T>T(x)\})+v\,P(x,\{T=T(x)\})\le p(x).
+\end{equation}
+Values in $\R^2$ are needed here: if $T$ takes uncountably many values, the
+lexicographic order on the pairs $(-T(x),v)$ does not embed in the real line, because the
+sets $\{-T(x)\}\times[0,1]$ would be mapped into uncountably many disjoint intervals.
+
+\begin{lemma}[The lift]\label{lem:lift}
+If $P$ is reversible, then $\widehat P$ is reversible for $\widehat\pi$. For
+$f\in L^2(\widehat\pi)$ and $g(x)=\int_0^1f(x,v)\,\dd v$,
+$\langle f,\widehat Pf\rangle_{\widehat\pi}=\langle g,Pg\rangle$. Hence
+$\widehat P$ is positive if and only if $P$ is.
+\end{lemma}\uses{sec:setting}
+
+\begin{proof}
+The law of $(\widehat X,\widehat Y)$ is $M\otimes\dd v\,\dd v'$, which is symmetric.
+The function $f(x,v)f(y,v')$ is integrable by the Cauchy--Schwarz inequality, and
+integrating over $v$ and $v'$ gives the identity. The map $f\mapsto g$
+is onto $L^2(\pi)$.
+\end{proof}\uses{sec:setting}

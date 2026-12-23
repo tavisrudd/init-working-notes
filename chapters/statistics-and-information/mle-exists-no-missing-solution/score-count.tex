@@ -1,0 +1,268 @@
+\section{Complete counts and the existence of the estimate}\label{sec:score}\ReaderFocus{thm:existence}
+
+In a logistic regression with covariate vectors $a_1,\dots,a_m\in\Z^d$, cell $k$ consists of $N_k$ independent
+trials, each a success with probability $t^{a_k}/(1+t^{a_k})$. Here $t=(t_1,\dots,t_d)$ holds the exponentials of
+the regression coefficients, and $t^a=\prod_it_i^{a_i}$. If $s_k$ successes are seen in cell $k$, the derivatives of the log-likelihood in the
+coefficients vanish when
+\begin{equation}\label{eq:logistic-score}
+ \sum_{k=1}^mN_k\frac{t^{a_k}}{1+t^{a_k}}\,a_k=\sum_{k=1}^ms_ka_k .
+\end{equation}
+The left side is the expected value and the right side the observed value of the sufficient statistic, the function of
+the data on which the likelihood depends. These are the \emph{score equations}. The maximum
+likelihood estimate (MLE) is the point $t\in\R_{>0}^d$ at which the likelihood is largest, if there is one. We
+also solve \eqref{eq:logistic-score} in complex numbers. A solution is counted \emph{with multiplicity}: a
+simple solution counts once, and several solutions that merge as the data vary count together.
+
+\begin{theorem}[The MLE exists exactly when no solution is missing]\label{thm:existence}
+Let $a_1,\dots,a_m\in\Z^d$ be nonzero and span $\R^d$, let $N_k>0$ and $0\le s_k\le N_k$ be real. Put
+$U=\{t\in(\C^*)^d:t^{a_k}\neq-1\text{ for all }k\}$, and let $D$ be the number of connected components of the set of
+$t\in U$ with $|t_1|=\dots=|t_d|=1$.
+\begin{enumerate}
+\item If the MLE exists, the score equations have finitely many solutions in $U$, and exactly $D$
+counted with multiplicity.
+\item If the MLE does not exist, they have finitely many solutions in $U$, and at most
+$D-1$ counted with multiplicity. As interior data approach the given data along a segment, their MLE is a solution
+that leaves every compact subset of $U$.
+\end{enumerate}
+\end{theorem}\uses{sec:score}
+
+Here data are interior if their MLE exists. The proof, in a wider setting, ends with
+Theorem~\ref{thm:cells} and Corollary~\ref{cor:chambers}.
+
+\begin{example}[Two cells and one parameter]\label{ex:model}
+Take $d=1$, $a_1=1$, $a_2=2$ and one trial in each cell. Then $U=\C\setminus\{0,-1,i,-i\}$. The three points $-1,\pm i$
+cut the unit circle into three arcs, so $D=3$. With $X=s_1+2s_2$ the score equation is the cubic
+\[
+ (3-X)t^3+(2-X)t^2+(1-X)t-X=0 .
+\]
+At $-1$ and $\pm i$ the left side equals $-2$ and $-2\mp2i$, so no root is ever at a removed point. For $0<X<3$ there are three
+roots in $U$, and the MLE is the positive one. At $X=\frac32$, the value for one half success per cell, the roots are $1$
+and $(-2\pm i\sqrt5)/3$. All have modulus one, and there is one in each arc. As $X\to0$, which means that there are no successes, one
+root tends to $0$, a point outside $U$. It is the positive root. The other two tend to
+$(-1\pm i\sqrt2)/3$ and stay. So two solutions are left, and the missing one was the MLE.
+\end{example}
+
+\begin{remark}[Integral covariates]\label{rem:lattice}
+The number $D$ depends on the integer vectors $a_k$ and not only on the statistical model. Replacing a single covariate $a=1$ by
+$a=2$ gives the same model with $t^2$ in place of $t$, and $D$ changes from $1$ to $2$. Rational covariates can be
+scaled to be integral. If no linear change of coordinates makes the covariates integral, the $t^{a_k}$ are not functions on a complex torus, and
+we make no claim. Data with one trial per row are allowed. Rows with equal $a_k$ may be merged
+or not: neither $U$ nor \eqref{eq:logistic-score} changes.
+\end{remark}
+
+\subsection*{Cells with several outcomes}
+
+The argument uses only that each cell depends on one monomial $t^{a_k}$. We therefore let a cell have any finite number of outcomes.
+
+\begin{definition}[Cells and score map]\label{def:cells}
+Let $d,m\ge1$ and let $a_1,\dots,a_m\in\Z^d$ be nonzero vectors that span $\R^d$.
+For each $k\le m$ let $R_k\subset\C\setminus\{0\}$ be a finite nonempty set, and give each
+$\zeta\in R_k$ a weight $w_{k\zeta}>0$. Put $M_k=\sum_{\zeta\in R_k}w_{k\zeta}$. Define
+\[
+ \begin{gathered}U=\{t\in(\C^*)^d: t^{a_k}\notin R_k\text{ for all }k\},\qquad
+ \mu_k(z)=\sum_{\zeta\in R_k}\frac{w_{k\zeta}\,z}{z-\zeta},\\
+ F(t)=\sum_{k=1}^m\mu_k(t^{a_k})\,a_k\in\C^d .
+ \end{gathered}
+\]
+The zonotope of the design is $Z=\sum_k[0,M_k]\,a_k\subset\R^d$, with support function
+$h(v)=\sum_kM_k\max(a_k\cdot v,0)$.
+\end{definition}\uses{sec:score}
+
+For $X\in\C^d$ the score equations are $F(t)=X$ with $t\in U$. They are the critical
+equations of $X\cdot\log t-\sum_{k,\zeta}w_{k\zeta}\log(t^{a_k}-\zeta)$. In statistical terms $F$ is the mean-value map, and $X-F$ is
+the score, the gradient of the log-likelihood.
+
+\begin{definition}[Positive cells]\label{def:positive}
+The cells are \emph{positive} if for each $k$ there are $N_k>0$ and a polynomial $g_k$ of degree
+at least one, with nonnegative coefficients and nonzero constant and leading coefficients, such
+that $R_k$ is the zero set of $g_k$ and $w_{k\zeta}=N_k\operatorname{ord}_\zeta(g_k)$. Then
+$\mu_k(z)=N_kzg_k'(z)/g_k(z)$. The log-likelihood at $X\in Z$ is
+$\ell_X(x)=X\cdot x-\sum_kN_k\log g_k(e^{a_k\cdot x})$ for $x\in\R^d$, and the MLE exists if $\ell_X$ attains its supremum on $\R^d$.
+We call $e^x$ the MLE when $x$ is the maximiser.
+\end{definition}\uses{def:cells}
+
+\begin{example}[Logistic regression and separation]\label{ex:logistic}
+Take $g_k(z)=1+z$, so $R_k=\{-1\}$ and $M_k=N_k$. The likelihood is $e^{\ell_X}$ with $X=\sum_ks_ka_k$.
+For a vector $v$ one has
+\[
+ h(v)-X\cdot v=\sum_{a_k\cdot v>0}(N_k-s_k)\,a_k\cdot v+\sum_{a_k\cdot v<0}s_k\,|a_k\cdot v| .
+\]
+This is zero for some $v\ne0$ exactly when $v$ \emph{separates} the
+data: $s_k=N_k$ where $a_k\cdot v>0$ and $s_k=0$ where $a_k\cdot v<0$. So $X$ is an interior point
+of $Z$ exactly when the data are not separated. Cells with $a_k\cdot v=0$ are allowed here. If there are such
+cells the separation is called quasi-complete.
+\end{example}
+
+The following criterion is classical. See Haberman \cite{haberman1974} for log-linear models, and Silvapulle
+\cite{silvapulle1981} and Albert and Anderson \cite{albertanderson1984} for logistic regression.
+
+\begin{lemma}[Existence criterion]\label{lem:classical}
+Let the cells be positive and $X\in Z$. The MLE exists if and only if $X\in\operatorname{int}Z$. It
+is then the only critical point of $\ell_X$ in $\R^d$. If $X\in\partial Z$, then $\ell_X$ has no
+critical point in $\R^d$.
+\end{lemma}\uses{def:cells,def:positive}\ReaderCites{haberman1974,silvapulle1981,albertanderson1984}
+
+\begin{proof}
+The function $r\mapsto\log g_k(e^r)$ is strictly convex on $\R$: its second derivative is the variance of
+a distribution on the exponents of $g_k$, which gives mass to $0$ and to $\deg g_k$. As the $a_k$
+span $\R^d$, $\ell_X$ is strictly concave, so a critical point is the unique maximiser. Also
+$|N_k\log g_k(e^r)-M_k\max(r,0)|$ is bounded in $r$. Hence $\ell_X(x)=X\cdot x-h(x)+O(1)$. If $X$ is
+interior, $h(x)-X\cdot x\ge\delta|x|$ for some $\delta>0$ and the supremum is attained. If
+$X\in\partial Z$, choose $v\ne0$ with $X\cdot v=h(v)$. For every $x$,
+\[
+ v\cdot\nabla\ell_X(x)=\sum_{a_k\cdot v>0}\bigl(M_k-\mu_k(e^{a_k\cdot x})\bigr)a_k\cdot v
+ +\sum_{a_k\cdot v<0}\mu_k(e^{a_k\cdot x})\,|a_k\cdot v|>0,
+\]
+because $0<\mu_k(z)<M_k$ for real $z>0$ and some $a_k\cdot v\neq0$. So there is no critical point.
+\end{proof}\uses{def:cells,def:positive}
+
+\subsection*{Where a solution can go}
+
+The next lemma is the main step. A path of solutions that leaves $U$ is paired with its own logarithm. If the
+path runs to $0$ or $\infty$ in some coordinates, the limit of this pairing says that $X$ lies on the boundary of $Z$.
+If the path runs into a removed hypersurface, the limit says that a sum of positive weights is zero.
+
+\begin{lemma}[No escape]\label{lem:noescape}
+Let $w^0$ be a system of positive weights and let $X^0\in Z_{w^0}$. Let
+$w(\varepsilon)\to w^0$ and $X(\varepsilon)\to X^0$ be complex analytic in $\varepsilon$ near $0$, and
+let $t(\varepsilon)$ be a vector of convergent Laurent series, nonzero in each coordinate, with
+$t(\varepsilon)\in U$ and $F_{w(\varepsilon)}(t(\varepsilon))=X(\varepsilon)$ for small
+$\varepsilon\ne0$. Write $t_i(\varepsilon)=\varepsilon^{-v_i}\gamma_i(\varepsilon)$ with $v\in\Z^d$, possibly $v=0$, and $\gamma_i$
+analytic, $\gamma_i(0)\ne0$.
+\begin{enumerate}
+\item $X^0\cdot v=h(v)$, with $h$ the support function of $Z_{w^0}$.
+\item If $v=0$, then $t(\varepsilon)$ converges to a point of $U$.
+\end{enumerate}
+In particular $t(\varepsilon)$ converges to a point of $U$ whenever $X^0\in\operatorname{int}Z_{w^0}$.
+\end{lemma}\uses{def:cells}
+
+\begin{proof}
+For the first claim let $v\neq0$, and take the scalar product of the score equation with $v$. Terms with
+$a_k\cdot v=0$ vanish identically. If $a_k\cdot v>0$ then $t^{a_k}\to\infty$ and $\mu_k\to M_k$. If
+$a_k\cdot v<0$ then $t^{a_k}\to0$ and $\mu_k\to0$. The limit is
+$X^0\cdot v=\sum_{a_k\cdot v>0}M_k\,a_k\cdot v=h(v)$. If $X^0$ is an
+interior point of $Z_{w^0}$, then $X^0\cdot v<h(v)$ for $v\ne0$, so $v=0$.
+
+For the second claim let $v=0$. Then $t(\varepsilon)\to t^0\in(\C^*)^d$. Suppose $t^0\notin U$, and let
+$K=\{k:(t^0)^{a_k}\in R_k\}\ne\emptyset$. Put $u(\varepsilon)=\log(t(\varepsilon)/t^0)\to0$, with
+the logarithm taken coordinatewise near $1$. Take the scalar product with $u(\varepsilon)$. The right
+side $X\cdot u$ tends to $0$, and so do the terms with $k\notin K$, where $\mu_k$ stays bounded. For
+$k\in K$ let $\zeta=(t^0)^{a_k}$ and $r=a_k\cdot u(\varepsilon)$. Then $r\neq0$ for
+$\varepsilon\neq0$ because $t(\varepsilon)\in U$, and
+\[
+ \mu_k(\zeta e^{r})\,r=w_{k\zeta}(\varepsilon)\frac{r\,e^{r}}{e^{r}-1}+O(r)\longrightarrow w^0_{k\zeta}.
+\]
+So $0=\sum_{k\in K}w^0_{k\zeta}>0$, a contradiction.
+\end{proof}\uses{def:cells}
+
+\begin{lemma}[Finitely many solutions]\label{lem:finite}
+For all positive weights and all $X\in Z$, the score equations $F(t)=X$ have only finitely many
+solutions in $U$.
+\end{lemma}\uses{def:cells}
+
+\begin{proof}
+Let $S=\{v\in\R^d:X\cdot v=h(v)\}$. Each $a_k$ has constant sign on $S$. Indeed, if $a_k\cdot v>0>a_k\cdot v'$ with
+$v,v'\in S$, then $h(v+v')<h(v)+h(v')=X\cdot(v+v')$. This contradicts $X\in Z$, since $X\cdot v''\le h(v'')$ for all $v''$. Choose $\sigma_k=\pm1$ with
+$\sigma_ka_k\cdot v\le0$ for all $v\in S$.
+
+Suppose there are infinitely many solutions. Then the solution set, closed in $U$, contains an
+irreducible curve that is closed in $U$. Let $\mathcal C$ be the normalisation of its projective closure. At a
+point of $\mathcal C$ that does not lie over $U$, a local parameter $\varepsilon$ gives an arc as in
+Lemma~\ref{lem:noescape}, with constant $w$ and $X$ and with $v\in S$. So
+$t^{\sigma_ka_k}$ has order $-\sigma_ka_k\cdot v\ge0$ there. It is also regular over $U$. Hence every
+$t^{\sigma_ka_k}$ is regular on the projective curve $\mathcal C$ and is constant. As the $a_k$ span $\R^d$, only
+finitely many $t$ have given values of all $t^{a_k}$, a contradiction.
+\end{proof}\uses{lem:noescape,def:cells}
+
+\subsection*{The count is constant}
+
+The multiplicity of a solution $t$ of $F(t)=X$ is the length of the local ring of the fibre $F^{-1}(X)$ at $t$. It is one exactly when the
+Jacobian matrix of $F$ at $t$ is invertible.
+
+\begin{theorem}[Constant count]\label{thm:constant}
+Fix $a_1,\dots,a_m$ and $R_1,\dots,R_m$ as in Definition~\ref{def:cells}. There is an integer
+$D\ge1$, depending only on these, with the following property. For all positive weights $w$ and all
+$X\in\operatorname{int}Z_w$, the score equations $F_w(t)=X$ have finitely many solutions in $U$,
+and their number counted with multiplicity is $D$.
+\end{theorem}\uses{def:cells}
+
+\begin{proof}
+Finiteness is Lemma~\ref{lem:finite}. Let $R=\{(k,\zeta):\zeta\in R_k\}$ and let $\Phi:U\times\C^R\to\C^d\times\C^R$,
+$\Phi(t,w)=(F_w(t),w)$. Source and target are smooth and irreducible of the same dimension. The fibre of $\Phi$ over $(X,w)$ is
+the fibre of $F_w$ over $X$. Let $\overline U$ be a projective closure of
+$U$, let $\mathcal G\subset U\times\C^d\times\C^R$ be the set of $(t,X,w)$ with $F_w(t)=X$, and let
+$\overline{\mathcal G}$ be its closure in $\overline U\times\C^d\times\C^R$. The projection of
+$\overline{\mathcal G}$ to $\C^d\times\C^R$ is proper, so the image $B$ of $\overline{\mathcal G}\setminus\mathcal G$ is
+a closed algebraic set. Let $(X^0,w^0)\in B$ be the image of $p\in\overline{\mathcal G}\setminus\mathcal G$. There is an irreducible
+algebraic curve in $\overline{\mathcal G}$ through $p$ that meets $\mathcal G$. A local parameter $\varepsilon$ of its normalisation at a
+point over $p$ gives an analytic arc that lies in $\mathcal G$ for
+$\varepsilon\ne0$. Its coordinates $t_i$ are convergent Laurent series and it does not converge in
+$U$. By Lemma~\ref{lem:noescape}, $B$ contains no point with $w^0>0$ and
+$X^0\in\operatorname{int}Z_{w^0}$.
+
+Over the connected manifold $\Omega=(\C^d\times\C^R)\setminus B$ the map $\Phi$ is proper. Its fibres
+are compact and affine, hence finite, so $\Phi$ is finite over $\Omega$. A finite map between smooth
+varieties of the same dimension is flat \cite[Theorem~23.1]{matsumura1986}, so the length of the fibre is a constant $D$ on $\Omega$.
+It remains to see that $D\ge1$, for which it is enough that $\Phi$ is dominant. In the coordinates
+$\log t_i$ the Jacobian matrix of $F_w$ is $\sum_k(z\mu_k')(t^{a_k})\,a_ka_k^{\mathsf T}$, where
+$z\mu_k'(z)=-\sum_\zeta w_{k\zeta}\,\zeta z/(z-\zeta)^2$. Fix $t\in U$, choose $k_1,\dots,k_d$ with
+$a_{k_1},\dots,a_{k_d}$ a basis, and choose $w$ so that exactly one weight of each cell $k_j$ is
+nonzero and all other weights are zero. Then the matrix is invertible, so $\Phi$ is a local
+isomorphism at $(t,w)$ and its image is dense.
+\end{proof}\uses{def:cells,lem:noescape,lem:finite}\ReaderCites{matsumura1986}
+
+By convention $D=1$ for the lattice $\Z^0$ with no cells: the torus is a point, and so is the only solution.
+
+The next theorem identifies $D$ topologically. Varieties like $U$, which are closed in a torus $(\C^*)^n$, are called \emph{very affine}, and
+the number of critical points of a general product of powers of the coordinates on such a variety is its \emph{maximum
+likelihood degree}. Huh showed that for a smooth variety this number is, up to sign, the Euler characteristic $\chi$.
+
+\begin{theorem}[The count is an Euler characteristic]\label{thm:euler}
+The number $D$ of Theorem~\ref{thm:constant} equals $(-1)^d\chi(U)$.
+\end{theorem}\uses{def:cells,thm:constant}\ReaderCites{huh2013}
+
+\begin{proof}
+The functions $t_i$ and $t^{a_k}-\zeta$, for $\zeta\in R_k$, are units on the smooth variety $U$ and
+embed it as a closed subvariety of a torus. By Huh's theorem \cite[Theorem~1]{huh2013}, outside a
+proper algebraic subset of exponents the function
+$\prod_it_i^{X_i}\prod_{k,\zeta}(t^{a_k}-\zeta)^{-w_{k\zeta}}$ has exactly $(-1)^d\chi(U)$ critical
+points, all nondegenerate. Huh states this for integral exponents avoiding the zero set of a nonzero
+polynomial. The set of $(X,w)$ with $w>0$ and $X\in\operatorname{int}Z_w$ is an open cone, so it
+contains integral points outside that zero set. There the count is $D$.
+\end{proof}\uses{def:cells,thm:constant}
+
+\begin{theorem}[Existence for positive cells]\label{thm:cells}
+Let the cells be positive, let $X\in Z$, and let $D$ be the number of Theorem~\ref{thm:constant}.
+\begin{enumerate}
+\item If the MLE exists, the score equations have finitely many solutions in $U$, and exactly $D$
+counted with multiplicity.
+\item If the MLE does not exist, they have finitely many solutions in $U$, and at most
+$D-1$ counted with multiplicity. As $X'\to X$ along a segment from $\operatorname{int}Z$, the MLE for $X'$ is
+a solution that leaves every compact subset of $U$.
+\end{enumerate}
+\end{theorem}\uses{def:positive,thm:constant,lem:classical,lem:finite}
+
+\begin{proof}
+If the MLE exists, then $X\in\operatorname{int}Z$ by Lemma~\ref{lem:classical}, and Theorem~\ref{thm:constant} applies. This is part 1.
+
+For part 2, $X\in\partial Z$ by the same lemma. There are finitely many solutions by Lemma~\ref{lem:finite}. Let $D'$ be their number with
+multiplicity, and choose disjoint compact balls in $U$, one around each solution. For $X'$
+close to $X$ these balls contain exactly $D'$ solutions of $F=X'$, with multiplicity. Take
+$X'=(1-\varepsilon)X+\varepsilon X^*$ with $X^*\in\operatorname{int}Z$. Then
+$X'\in\operatorname{int}Z$ and there are $D$ solutions in all. One of them is $t'=e^{x'}$, with $x'$ the
+real maximiser. If $t'$ stayed in a compact subset of $U$ along a sequence $\varepsilon\to0$, a limit
+point would lie in $\R_{>0}^d$ and would solve $F=X$, so $\ell_X$ would have a real critical point,
+against Lemma~\ref{lem:classical}. Hence $t'$ is outside every ball for small $\varepsilon$, and
+$D'\le D-1$.
+\end{proof}\uses{lem:classical,lem:finite,thm:constant,def:positive}
+
+Theorem~\ref{thm:existence} is the case $g_k=1+z$, once Corollary~\ref{cor:chambers} below has identified $D$ with the
+number of components.
+\proves{thm:existence}\uses{thm:cells,ex:logistic,cor:chambers}
+
+For Bradley--Terry models of paired comparisons, treated in Section~\ref{sec:designs}, both results follow from work of Guetz, a series of
+preprints. He shows that in the coordinates given by the win probabilities the score map is finite and flat,
+with fibres of the same length at every score vector \cite[Theorems~4.1 and~4.5]{guetz2026iii}. He also shows that each boundary divisor
+of the closed model maps finitely and onto the hyperplane of one facet \cite[Proposition~4.4]{guetz2026iii}. So over an interior score vector the whole fibre
+lies in $U$, which is Theorem~\ref{thm:constant} for these models. Over a boundary score vector some point of the fibre lies outside $U$, and this gives
+the Bradley--Terry case of Theorem~\ref{thm:existence}, although he does not state it.
