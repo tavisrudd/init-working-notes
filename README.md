@@ -1,6 +1,8 @@
 <!-- generated: header -->
 # Working Notes in Mathematics and Statistics
 
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25574602-blue.svg)](https://doi.org/10.5281/zenodo.25574602) · Originally published 2026-12-23 ([10.5281/zenodo.25574603](https://doi.org/10.5281/zenodo.25574603))
+
 Tavis Rudd · Working notes · December 2026
 <!-- end -->
 
@@ -40,7 +42,7 @@ The notes are released early to put results on record. The author has not yet ch
 ## Citation
 
 <!-- generated: citation -->
-Tavis Rudd, *Working Notes in Mathematics and Statistics*, working notes, December 2026.
+Tavis Rudd, *Working Notes in Mathematics and Statistics*, working notes, December 2026, DOI [10.5281/zenodo.25574602](https://doi.org/10.5281/zenodo.25574602).
 <!-- end -->
 
 ## License
