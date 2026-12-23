@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.5.1
+
+Related work is added to three chapters, after a comparison with recent preprints. The chapter on formulas for the logistic regression estimate describes more exactly which models are covered by the earlier theorem of Adam Guetz (hexagonmath.org/2612.04335v1), among them two factors without interaction, and cites work of Okamura and Sivarajan. The chapter on lattice gases credits Sivarajan (hexagonmath.org/2612.04051v1) with the count of six solutions for the Ising model on the triangle. The chapter on cubic variance functions cites a theorem of Ercan. No theorem or proof has changed.
+
 ## v0.5.0
 
 Four new chapters: how many clusters a Bayesian mixture finds, Langevin relaxation times on surfaces and for one-forms, the cost of symmetry on a semisimple group, and an exact gain over maximum likelihood on Gaussian trees. The chapter "The Worst Failure of Joint Tests Is a Shannon Capacity" has two new sections, on how much an experiment that is valid by itself can increase the inflation of another, and on the experiments that never do. The matrix facts behind them are known and credited there. The theorems and proofs published earlier are unchanged.
