@@ -1,5 +1,14 @@
 # Positivity and Hidden Structure: changes
 
+## v0.45.0
+
+Two new chapters.
+
+- Reflection Positivity for Continuous Functions of the Lattice Laplacian Is Operator Monotonicity.
+- The Social-Balance Flow Keeps Planar Resistor Networks Planar, Never Lowers a Circular Minor and Conserves Dual Conductances.
+
+Each has a footnote that names the sources we have not yet read. The earlier chapters are unchanged.
+
 ## v0.44.0
 
 Two new chapters, and additions to three earlier ones.
