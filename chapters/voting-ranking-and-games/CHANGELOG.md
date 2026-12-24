@@ -1,5 +1,13 @@
 # Voting, Ranking and Games: changes
 
+## v0.31.0
+
+One new chapter.
+
+- In a Bradley–Terry Round Robin, Whoever Finished Higher More Likely Won the Direct Game.
+
+It has a footnote that names the sources we have not yet read. The earlier chapters are unchanged.
+
 ## v0.30.0
 
 Two new chapters.
