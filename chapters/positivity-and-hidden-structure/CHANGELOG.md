@@ -1,5 +1,14 @@
 # Positivity and Hidden Structure: changes
 
+## v0.35.0
+
+Two new chapters.
+
+- Distance Kernels on Grassmann and Related Graphs Are Positive Exactly at Wishart Degrees of Freedom.
+- On Exactly Ten Groups, Every Nonnegative Positive Definite Function Is Completely Positive.
+
+Each has a footnote that names the sources we have not yet read. The earlier chapters are unchanged.
+
 ## v0.34.0
 
 A new part with two chapters.
