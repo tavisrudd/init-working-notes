@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.23.1
+
+The abstract of the volume names the subjects of its parts instead of every chapter title. No chapter has changed.
+
 ## v0.23.0
 
 One new chapter: Exact Sampling from Random Pairwise Comparisons: For Bounded Ratios Along Edges, the Inverse Spectral Gap Suffices up to Logarithms. Under two assumptions of Fotakis, Kalavasis and Tzamos it removes the factor n² from their bound for exact sampling from pairwise comparisons, which answers their question whether the bound is tight. Only orders are claimed; the constants in the proofs are large. The chapter on duels points to it. No earlier theorem or proof has changed.

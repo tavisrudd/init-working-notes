@@ -1,5 +1,8 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.23.1
+- The abstract of the volume names the subjects of its parts instead of every chapter title. No chapter has changed.
+
 ## v0.22.0
 - Added Part B (Probability, Geometry, and Computation) with six chapters:
   - `lattice-rounding-floor-and-batch-feedback` (B1)

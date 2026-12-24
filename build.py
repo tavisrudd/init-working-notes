@@ -376,10 +376,11 @@ class Part:
         if not NAME.fullmatch(name):
             raise Problem(f'{name}: names have lower-case letters, digits and single hyphens')
         self.meta = load_json(self.folder / 'part.json')
-        fields(self.meta, PART_REQUIRED, f'part {name}')
+        fields({k: v for k, v in self.meta.items() if k != 'subjects'}, PART_REQUIRED, f'part {name}')
         if self.meta['part'] != name:
             raise Problem(f'part {name}: part.json has another name')
         plain(self.meta['title'], f'part {name}: title')
+        plain(self.meta.get('subjects', 'none'), f'part {name}: subjects')
         if not (self.folder / 'introduction.tex').is_file():
             raise Problem(f'part {name}: no introduction.tex')
         self.introduction = strip_comments((self.folder / 'introduction.tex').read_text()).strip() + '\n'
@@ -420,10 +421,12 @@ def letter(volume, part):
 
 
 def abstract(volume, parts):
-    """The abstract of the volume: its opening and the chapter titles. The introduction describes the chapters."""
+    """The abstract of the volume: its opening and the subjects of the parts, on one page. A part without "subjects" in its
+    part.json lists its chapter titles. The contents and the introduction list and describe the chapters."""
     return ' '.join([volume['summary']] + [
-        f'Part {letter(volume, part.name)}, {part.meta["title"]}, has the chapters: '
-        + '; '.join(c.meta['title'] for c in part.chapters) + '.' for part in parts])
+        f'Part {letter(volume, part.name)}, {part.meta["title"]}, '
+        + (f'is about {part.meta["subjects"]}.' if part.meta.get('subjects')
+           else 'has the chapters: ' + '; '.join(c.meta['title'] for c in part.chapters) + '.') for part in parts])
 
 
 def describe(volume, parts):
