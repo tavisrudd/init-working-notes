@@ -1,5 +1,13 @@
 # Positivity and Hidden Structure: changes
 
+## v0.51.0
+
+One new chapter.
+
+- Vertex-Transitive Graphs Without Cut Vertex: Positive Critical Exponent Means Complete or an Odd Cycle.
+
+It answers a question of Koolen, Abdullah, Gebremichel and Hayat on distance-regular graphs, and it names the sources we have not yet read. Chapter D26 points to it.
+
 ## v0.50.0
 
 Chapter higher-rank-finite-index: the fixed subspace in the main theorem is now positive definite over every field treated, so a representation of finite index is trivial plus unitary. New consequences for functions, isometric actions, products, displacement and the whole group G(k), with examples for SL(2). The released numbers of theorems and equations are unchanged; the conclusion is now Section 9, and Subsection 3.3 is now 3.5.
