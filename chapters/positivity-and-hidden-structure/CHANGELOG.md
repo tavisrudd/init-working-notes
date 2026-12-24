@@ -1,5 +1,17 @@
 # Positivity and Hidden Structure: changes
 
+## v0.44.0
+
+Two new chapters, and additions to three earlier ones.
+
+- Oscillator Memories in Pieces: Hebb Networks of Orthogonal Patterns That Split, in Weak Noise.
+- For Exactly Twelve Finite Groups, the Lovász Number of Every Cayley Graph Is Its Independence Number.
+- The chapter on ten oscillators and six normal readings has a new proposition at the end of its section on the one bit: over all choices of signs of the ground states, one bit is the most that an ordered reading can reveal.
+- The chapter on stored patterns and hexads now points to the new chapter for the noise on a hexad.
+- The chapter on ten groups now credits Farrokhi and Mohammadian for connection sets in the table of excluded groups.
+
+Each new chapter has a footnote that names the sources we have not yet read. No earlier statement has changed.
+
 ## v0.43.0
 
 One new chapter, and an addition to an earlier one.
