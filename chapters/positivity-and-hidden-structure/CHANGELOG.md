@@ -1,5 +1,16 @@
 # Positivity and Hidden Structure: changes
 
+## v0.48.0
+
+Three new chapters, and a pointer in an earlier one.
+
+- Large Cliques with Small Pieces: The Connected Graphs with Positive Critical Exponent.
+- Positive up to One over the Growth Rate: Exponentials of Word Length and Graph Distance with a Small Base.
+- Groups of Rank at Least Two and Forms with Finitely Many Plus Signs: Continuous Representations over Non-Archimedean Fields, and Powers of the Generic Norm.
+- The chapter on graph distances of hyperbolic type says in three places that the first new chapter answers the question it leaves open.
+
+Each new chapter names the sources we have not yet read. No earlier statement has changed.
+
 ## v0.47.0
 
 Two new chapters.
