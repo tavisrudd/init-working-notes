@@ -1,5 +1,14 @@
 # Positivity and Hidden Structure: changes
 
+## v0.36.0
+
+Two new chapters.
+
+- Groups on Which Every Left-Invariant Distance of Negative Type Is a Metric.
+- Positive Real Three-by-Three Pencils and Quadratic Maps of the Two-Sphere Come from Triangles.
+
+Each has a footnote that names the sources we have not yet read. The earlier chapters are unchanged.
+
 ## v0.35.0
 
 Two new chapters.
