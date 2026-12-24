@@ -1,5 +1,13 @@
 # Voting, Ranking and Games: changes
 
+## v0.29.0
+
+One new chapter.
+
+- Finitely Many Mixed Solutions of a Symmetric Two-Action Game Are Always Simple.
+
+It has a footnote that names the sources we have not yet read. The earlier chapters are unchanged.
+
 ## v0.28.0
 
 Two new chapters.
