@@ -1,5 +1,13 @@
 # Voting, Ranking and Games: changes
 
+## v0.27.0
+
+One new chapter.
+
+- From Random Endowments, Arriving Owners Trade in Batches Distributed Like Cycles of a Random Permutation.
+
+It has a footnote that names the sources we have not yet read. The earlier chapters are unchanged.
+
 ## v0.26.0
 
 Nine new chapters.
