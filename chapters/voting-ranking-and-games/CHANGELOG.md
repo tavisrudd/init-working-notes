@@ -1,5 +1,14 @@
 # Voting, Ranking and Games: changes
 
+## v0.30.0
+
+Two new chapters.
+
+- Carousels Contain the Most Regular Subtournaments of Every Odd Size.
+- Distribution-Free Dirichlet Block Coverages: A Counting Test on Samples of Bounded Size.
+
+Each has a footnote that names the sources we have not yet read. The earlier chapters are unchanged.
+
 ## v0.29.0
 
 One new chapter.
