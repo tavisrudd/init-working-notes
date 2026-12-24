@@ -1,5 +1,14 @@
 # Voting, Ranking and Games: changes
 
+## v0.33.0
+
+Two new chapters.
+
+- Refreshed Sample Prices Secure 1-1/e of Optimal Welfare for Unit-Demand Buyers in Random Order.
+- With Exponential Costs, the Two Ends of the Assignment Core Are One Buyer Apart.
+
+Each has a footnote that names the sources we have not yet read. The earlier chapters are unchanged.
+
 ## v0.32.0
 
 One new chapter.
