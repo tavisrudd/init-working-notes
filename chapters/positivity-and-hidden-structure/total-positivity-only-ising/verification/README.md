@@ -2,7 +2,7 @@
 
 All programs use integers and fractions only.
 
-One result rests on a computation. In the theorem on three by three minors, the case q > 2 uses one coefficient of a polynomial and a comparison of exponents. `check_minors.py` computes both by enumerating the 128 edge sets of the hexagon with one chord. It also checks the formula for the hexagon and the numbers in the introduction, and prints a choice of odds with a negative determinant for q = 3.
+One result rests on a computation. In the theorem on three by three minors, the case q > 2 uses the nine entries of a matrix, which are sums over the 128 edge sets of the hexagon with one chord. `check_minors.py` computes them and the determinant. It also checks the formula for the hexagon and the numbers in the introduction.
 
 `four_vertices.py` does the count for the 32 graphs on the four terminals in the proposition on reductions.
 

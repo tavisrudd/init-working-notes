@@ -1,5 +1,13 @@
 # Positivity and Hidden Structure: changes
 
+## v0.53.0
+
+Chapter balance-flow-planar-networks: new Section 10 on friendships that are not mutual, with the limit from every nonnegative strongly connected start, and with planar networks whose edges have a weight for each direction, which stay planar and whose circular minors never decrease; planar networks also stay planar under noise in the personal rates; credits to three earlier papers of the author and to Fairlie and Ueno for the form of the flow and the case of four people. No earlier statement has changed. The released numbers of theorems and equations are unchanged; the conclusion is now Section 11.
+
+Chapter total-positivity-only-ising: the case q > 2 now rests on one explicit choice of the odds and a determinant that can be checked by hand from its nine entries. No statement has changed.
+
+Chapter twelve-groups-lovasz-theta: one sentence on the Shannon capacity.
+
 ## v0.52.0
 
 Two new chapters.
