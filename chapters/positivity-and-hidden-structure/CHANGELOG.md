@@ -1,5 +1,9 @@
 # Positivity and Hidden Structure: changes
 
+## v0.56.0
+
+Chapter balance-flow-integrable-up-to-four, on the social-balance flow of five or more people: the case n = 6 is completed. The alternating sum of the six pentads is a polynomial first integral that generates the flow, and with the nine dual conductances it forms a complete commuting set on an open dense subset of the connected nonnegative states. No released number moves.
+
 ## v0.55.0
 
 One new chapter.

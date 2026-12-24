@@ -8,9 +8,12 @@
 6  n = 4: brackets of sums and differences of opposite entries, and the fields of the quadratic integrals
 7  no symmetry, n = 5: the differentials of F_1,...,F_5 are independent
 8  the eigenvalue e(q) in the variational equation, n = 6 (rational cosines), and its exponents for n = 5..40
+9  n = 6: the alternating sum Q of the six pentads, the relation between the fields and the field of Q;
+   the value -23 of the discriminant at the matrix in the remark on factor models, and its equality for all k
 
-Parts 1, 4, 5, 6 and 8 use rational numbers. Parts 2, 3 and 7 use integers modulo the prime 2^61-1 at random points: a nonzero
+Parts 1, 4, 5, 6 and 8 use rational numbers. Parts 2, 3, 7 and 9 use integers modulo the prime 2^61-1 at random points: a nonzero
 value or rank there proves the same over the rationals, and a zero is a test of an identity that the text proves.
+At the matrix with discriminant -23 the entries are at most 2, so the pentads and their derivatives are far below the modulus and exact.
 Replay: python3 -B check_integrals.py
 """
 from fractions import Fraction as Fr
@@ -290,4 +293,41 @@ for n in range(5, 41):
     for c, e, square in residues:
         assert (1 - c)**2 + 8 * e == Fr(square, n * n)
 print('8 the eigenvalue at n = 6 and the three differences of exponents, n = 5..40')
+
+# 9
+pr = pairs(6)
+
+
+def signed(k):
+    keep = [i for i in range(6) if i != k]
+    return lambda X: tuple((-1)**(k + 1) * a % P for a in pentad([[X[i][j] for j in keep] for i in keep]))
+
+
+def six(X):
+    """The signed pentads, the derivatives theta_k, and the six expressions for the discriminant, modulo P."""
+    p = [along(signed(k), X, [0] * 15, pr, True)[0] for k in range(6)]
+    theta = [along(signed(k), X, W(X, k, pr), pr, True)[1] for k in range(6)]
+    disc = [(theta[k]**2 + 4 * p[k] * sum(X[k][j]**2 * p[j] for j in range(6) if j != k)) % P for k in range(6)]
+    return p, theta, disc
+
+
+for _ in range(4):
+    X = rnd(6, bound=10**6)
+    p, theta, disc = six(X)
+    Q = sum(p) % P
+    v, w = [V(X, k, pr) for k in range(6)], [W(X, k, pr) for k in range(6)]
+    assert Q and sum(theta) % P == 0 and len(set(disc)) == 1
+    assert all(sum(2 * p[k] * w[k][a] + theta[k] * v[k][a] for k in range(6)) % P == 0 for a in range(15))
+    gradient = [sum(along(signed(k), X, [int(a == b) for b in range(15)], pr, True)[1] for k in range(6)) % P for a in range(15)]
+    for a, (i, j) in enumerate(pr):
+        twice = sum((v[k][a] * w[k][b] - w[k][a] * v[k][b]) * gradient[b] for k in range(6) for b in range(15))
+        assert (twice + 2 * Q * sum(X[i][m] * X[m][j] for m in range(6))) % P == 0
+X = [[0] * 6 for _ in range(6)]
+for (i, j), x in zip(pr, (1, 0, 1, 0, 1, 2, 1, 2, 0, 1, 1, 2, 0, 2, 1)):
+    X[i][j] = X[j][i] = x
+p, theta, disc = six(X)
+centre = lambda a: a - P if a > P // 2 else a
+p, theta = [centre(a) for a in p], [centre(a) for a in theta]
+assert all(theta[k]**2 + 4 * p[k] * sum(X[k][j]**2 * p[j] for j in range(6) if j != k) == -23 for k in range(6))
+print('9 n = 6: Q is a first integral with the field -Q times the flow; signed pentads', p, 'and discriminant -23 at the matrix in the text')
 print('all checks passed')
