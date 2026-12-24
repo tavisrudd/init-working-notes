@@ -1,5 +1,13 @@
 # Positivity and Hidden Structure: changes
 
+## v0.40.0
+
+One new chapter.
+
+- Unitarity of the Minimal Submodule of Polynomials over Rational Cherednik Algebras of Real Reflection Groups.
+
+It has a footnote that names the sources we have not yet read. The earlier chapters are unchanged.
+
 ## v0.39.0
 
 One new chapter.
