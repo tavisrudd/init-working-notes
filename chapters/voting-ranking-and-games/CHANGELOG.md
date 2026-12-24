@@ -1,5 +1,13 @@
 # Voting, Ranking and Games: changes
 
+## v0.34.0
+
+One new chapter.
+
+- Condorcet Winners among Many Candidates and Many Voters: One Asymptotic Formula under Impartial Culture.
+
+It has a footnote that names the sources we have not yet read. The earlier chapters are unchanged.
+
 ## v0.33.0
 
 Two new chapters.

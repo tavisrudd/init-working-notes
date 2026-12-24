@@ -1,0 +1,10 @@
+# Positivity and Hidden Structure: changes
+
+## v0.34.0
+
+A new part with two chapters.
+
+- Hyperbolic Exponentials of Graph Distances: Every Base Works, or None Above One Plus Root Two.
+- Six Readings of Ten Oscillators: A Normal Sample Conditioned on Zero Third Moment.
+
+Each has a footnote that names the sources we have not yet read. The chapters of the other parts are unchanged.

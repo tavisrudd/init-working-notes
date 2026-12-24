@@ -1,0 +1,91 @@
+\section{Introduction}\label{sec:introduction}\ReaderFocus{thm:uniform-law}
+
+Each of $n$ voters ranks $m$ candidates. In the \emph{impartial culture} the $n$ rankings are independent and uniformly random. The \emph{lead} of one candidate over another is the number of voters who prefer the first minus the number who prefer the second. It has the parity of $n$. Fix an integer $b\ge1$, and let $C_b(m,n)$ be the probability that some
+candidate leads every other by at least $b$, for $n\ge b$ and $n\equiv b\pmod2$. There is at most one such candidate. For odd $n$ and $b=1$, and for even $n$ and $b=2$, this is a strict \emph{Condorcet winner}, a candidate who beats every other in the eyes of more than half of the voters.
+
+\begin{example}[Three candidates, by hand]\label{ex:three}
+Fix a candidate $x$ with rivals $y$ and $z$. One voter places above $x$ nobody with probability $\frac13$, only $y$ with probability $\frac16$, only $z$ with probability $\frac16$, and both with probability $\frac13$. If $j$ voters place $y$ above $x$, the lead of $x$ over $y$ is $n-2j$. So $x$ leads both rivals by at least $b$ if and only if each rival is above $x$ for
+at most $\frac{n-b}2$ voters.
+
+For $n=b$ this number is $0$, all voters must place $x$ first, and $C_b(3,b)=3\cdot3^{-b}$. For example $C_2(3,2)=\frac13$.
+
+For $n=3$, $b=1$ and for $n=4$, $b=2$ it is $1$. Then either no voter places anybody above $x$, or exactly one voter does, or one voter places only $y$ and another only $z$ above $x$. The sum of the three probabilities is
+\[
+ \frac1{3^n}+n\cdot\frac1{3^{n-1}}\cdot\frac23+n(n-1)\cdot\frac1{3^{n-2}}\cdot\frac1{36},
+\]
+which is $\frac{17}{54}$ for $n=3$ and $\frac4{27}$ for $n=4$. Multiply by the number of candidates: $C_1(3,3)=\frac{17}{18}$ and $C_2(3,4)=\frac49$. With a fourth voter a winner needs a lead of two votes instead of one, and the probability falls by more than half.
+\end{example}
+
+We ask how $C_b(m,n)$ behaves when both numbers are large. For $a>0$ put
+\begin{equation}\label{eq:ell-G}
+ \ell(a)=a\coth a-1,\qquad G(a)=\frac{\sinh^4a}{\sinh a\cosh a-a}.
+\end{equation}
+The function $\ell$ is an increasing bijection of $(0,\infty)$ onto itself.
+
+\begin{theorem}[One law]\label{thm:uniform-law}
+Let $b\ge1$ be fixed, and let $m\to\infty$ and $n\to\infty$ with $n\equiv b\pmod2$, in any manner if $b\in\{1,2\}$, and with $\frac1n\log m$ bounded if $b\ge3$. For large $n$ let $a=a_b(\log m,n)>0$ be the solution of
+\begin{equation}\label{eq:centre-m}
+ n\,\ell(a)+\log(2\sinh a)+(1-b)a+\tfrac12\log\tfrac{\pi n}3=\log m .
+\end{equation}
+Then in the impartial culture
+\[
+ C_b(m,n)\sim\frac{4\sqrt{6\pi n}}{9\,m}\;\frac{\sinh^4a}{\sinh a\cosh a-a}\;e^{-2(b-1)a}.
+\]
+If moreover $\log m=o(n^2)$, or $b=2$, one may take instead the solution $a$ of $n\ell(a)=\log m$.
+\end{theorem}\uses{sec:introduction}
+
+The proof is in Sections~\ref{sec:density} and~\ref{sec:law}. All logarithms are natural, and $f\sim g$ means $f/g\to1$. The number $a$ depends mainly on $n/\log m$. If this quotient tends to a limit in $(0,\infty)$, then so does $a$, and $m\,C_b$ grows like $\sqrt n$. If it tends to $\infty$, the number of voters no longer matters, and
+$C_b(m,n)\sim2\sqrt{2\pi\log m}/m$ for every $b$. If it tends to $0$, the parity decides: for odd $n$ the probability of a strict winner is $\frac{e^2}9\sqrt{6\pi n}\,m^{-1+2/(n+1)}$ up to a factor that tends to $1$, and for even $n$ it is $\frac19\sqrt{6\pi n}\,m^{-1}$ up to such a factor (Corollary~\ref{cor:regimes}).
+
+Three groups of consequences follow. The constants in the laws for a fixed number of voters are asymptotic to $\frac{e^2}9\sqrt{6\pi n}$ for odd $n$ and to $\frac19\sqrt{6\pi n}$ for even $n$ (Corollary~\ref{cor:constants}, Proposition~\ref{prop:even-constants}). For every lead $b$ and every sufficiently large $m$, with no explicit bound, the probability is not completely monotone in the number of voter
+pairs (Corollary~\ref{cor:margins-fail}); this comes from a complex singularity of the limit, while for each fixed $m$ and odd $n$ there is no singularity outside the half-line $[1,\infty)$ (Theorem~\ref{thm:spectrum}). If a candidate is only required not to be beaten by a fixed supermajority, the expected number of such candidates has one sharp threshold in $\frac1n\log m$ (Theorems~\ref{thm:super} and~\ref{thm:threshold}).
+
+\begin{table}[ht]
+\centering
+\caption{The right side of Theorem~\ref{thm:uniform-law}, with $a$ from \eqref{eq:centre-m}, divided by $C_b(m,n)$. Left: numerical integration in floating point, without an error bound. Right: simulation with $\log m=n$, with standard errors below $0.016$. No proof uses these numbers.}\label{tab:law}
+\small
+\begin{tabular}{@{}lrrr@{\qquad\qquad}lr@{}}
+\toprule
+ & $m=10$ & $m=100$ & $m=10^6$ & & $\log m=n$\\
+\midrule
+$n=3$, $b=1$ & $1.116$ & $1.049$ & $1.011$ & $n=11$, $b=1$ & $0.995$\\
+$n=5$, $b=1$ & $1.076$ & $1.037$ & $1.010$ & $n=161$, $b=1$ & $1.002$\\
+$n=4$, $b=2$ & $0.857$ & $0.832$ & $0.824$ & $n=10$, $b=2$ & $0.922$\\
+ & & & & $n=160$, $b=2$ & $0.991$\\
+ & & & & $n=41$, $b=3$ & $0.884$\\
+ & & & & $n=161$, $b=3$ & $0.972$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Both numbers must grow.} At a fixed number of voters the formula is off by a constant factor as $m\to\infty$, because the constant of that electorate is not yet its asymptotic value. For $n=4$ and $b=2$ this is visible in Table~\ref{tab:law}: $m\,C_2(m,4)$ tends to $K_4$, which is $1.172$ by numerical integration in floating point, without an error bound; the formula gives $\frac19\sqrt{24\pi}=0.965$, and the quotient is about $0.823$. For fixed even $n$ Proposition~\ref{prop:even-constants} gives the exact constant.
+
+\emph{The idea.} Give each candidate an independent uniform score for each voter. If the scores of one candidate are fixed, its rivals spoil its lead independently of each other, each with the same probability $R$. So $C_b(m,n)$ is $m$ times the mean of $(1-R)^{m-1}$, and only the values of $R$ near $\frac1m$ count. Write the scores as those of a balanced candidate, for whom the
+expected number of voters preferring a given rival is $\frac n2$, with all log-odds shifted by the same amount $2a$. In these coordinates $R$ is exactly a product over the voters times a sum over the vote count. The product gives $n\ell(a)$ and the sum gives the other terms on the left of \eqref{eq:centre-m}. Keeping the sum in the equation is what makes one formula hold in every regime.
+
+\subsection*{Related work}
+
+\emph{The neighbouring chapter.} Chapter~C10 of \cite{RuddNotes} proves the law for strict winners when $n$ is odd and $n/\log m$ has a limit in $(0,\infty)$, deduces that $C_1(m,\cdot)$ is not completely monotone for every sufficiently large $m$, and treats three and four candidates. It compares leading terms at the two ends of that range and proves nothing there. What is added here is the law in every regime,
+even electorates and larger leads, the constants, the statement on singularities at fixed $m$, and supermajorities. The coordinates and the argument with the complex singularity are those of that chapter; the proofs below are complete without it.
+
+\emph{Dominance.} Hwang, Tsai and Chen \cite{hwang-tsai-chen} study $m$ independent uniform points in $[0,1]^n$ and count those that no other point \emph{$k$-dominates}, that is, improves in at least $k$ of the $n$ coordinates. With the candidates as points and the scores as coordinates, $C_b(m,n)$ is the expected number of such points for $k=\frac{n-b}2+1$. Voting is not mentioned there.
+They have the integral formula for the mean, and for fixed $n$ and $k<n$ the bound $O(m^{1-n/k})$, which for odd $n$ and $b=1$ has the exponent of Sauermann's law below. For $k=n-1$ they prove estimates that are uniform in $n$ and a threshold. They expect similar thresholds for other values of $k$ \cite[Section~1]{hwang-tsai-chen}, and write that a uniform asymptotic approximation in all three parameters is less obvious and that the thresholds for other $k$ remain unclear
+\cite[Section~7]{hwang-tsai-chen}. Theorem~\ref{thm:uniform-law} treats $k=\frac n2+O(1)$, and Section~\ref{sec:super} treats $k=\alpha n$ at the exponential scale. Their Theorem~10 is a lower bound for all $m$, $n$ and $k$; it implies that for $k=\alpha n$, $\alpha>\frac12$, the mean number grows if $\frac1n\log m$ is small enough.
+They expect the mean number to vanish, whether $n$ is fixed or grows, for $k\ge\frac n2$ as printed. Their reason, that a random point dominates another more often than not, and their Theorem~8, by which the mean number for $k=n-1$ tends to $\infty$ if $n$ grows fast enough with $m$, point to $k\le\frac n2$. For $k=\alpha n$ with $\alpha\le\frac12$ the mean number does vanish at the exponential scale (Proposition~\ref{prop:majority} and the remark after it);
+for $\frac12<\alpha<1$ it vanishes only above a threshold (Theorem~\ref{thm:threshold}).
+Schibler and Suri \cite[Theorem~6]{schibler-suri} bound the mean number by $O((\log m)^{2k-n-1})$ for $k>\frac{n+1}2$, and by $O(1)$ for smaller $k$. For $k=\alpha n$ with $\alpha>\frac12$ and $\log m$ of order $n$ this is weaker than the trivial bound $m$.
+
+\emph{Supermajorities in voting.} Caizergues, Durand, Noy, de Panafieu and Ravelomanana \cite{caizergues-et-al} study, for a fixed number of candidates and $n\to\infty$, the probability that a given candidate is preferred to each rival by more than a prescribed share of the voters, where the share may depend on the rival. Lin, Qin, Wang and Xia \cite{lin-et-al} treat committees of fixed size for fixed $n$ and $m\to\infty$. For a single candidate they show that for every share $\beta\in(0,1]$ and every fixed $n>\frac1\beta$
+the probability that some candidate is preferred to every rival by at least $\beta n$ voters tends to $0$ \cite[Corollary~3.3]{lin-et-al}. This is the end of Theorem~\ref{thm:threshold} at which $\log m$ is much larger than $n$. Neither paper has a threshold in $\frac1n\log m$.
+
+\emph{Few voters.} For fixed odd $n=2k-1$ Sauermann \cite[Theorem~1]{sauermann} proved $C_1(m,n)\sim C_km^{-(k-1)/k}$, with $C_k$ an explicit integral. For three voters this is, according to \cite{sauermann}, due to May \cite{may}. Berchenko and Liu \cite[Theorem~1.3 with $s=1$]{berchenko-liu} give an upper bound with this power of $m$ for all odd $n$ and all $m\ge2$, with a constant that depends on $n$.
+
+\emph{Many voters.} For fixed $m$ and $n\to\infty$ the limit $C(m,\infty)$ is a one-dimensional normal integral, see Krishnamoorthy and Raghavachari \cite{krishnamoorthy-raghavachari}. According to them, May \cite{may} studied its decay in $m$. Pittel \cite[Theorem~1.1(a)]{pittel} proves $C(m,n)=C(m,\infty)+O(m^2n^{-1/2})$ if $n$ is much larger than $m^4$, and asks whether this condition can be relaxed.
+By Corollary~\ref{cor:regimes}(2) the condition $n/\log m\to\infty$ is enough for the leading term, without an error bound.
+
+\emph{Methods and monotonicity.} Kim and Shin \cite{kim-shin} have the integral formula for odd $n$, where they name earlier sources, and use a common shift in log-odds coordinates as in the theory of conditional Bernoulli distributions \cite[Section~2.3]{kim-shin}. We fix the origin of the shift by $\sum_it_i=\frac n2$, which makes $R$ explicit. They prove that $C_1(m,n)$ decreases in odd $n$ for every $m\ge3$.
+For three candidates the monotonicity is contained in O'Donnell's book \cite[Theorem~5.18]{odonnell}. We also use a theorem of Darroch \cite{darroch} on the mode of a sum of independent Bernoulli variables, in the form given by Tang and Tang \cite[(2.2)]{tang-tang}.
+
+\emph{Not located.} In a bounded search we located no earlier source for the law of Theorem~\ref{thm:uniform-law}, for a lead of $b$ votes, for the asymptotics of the constants, for the results on complete monotonicity and singularities, or for the growth exponent and the threshold for supermajorities.\footnote{We have not yet read some of the older sources and are still tracking them down. We know Baryshnikov \cite{baryshnikov}, Orlova \cite{orlova}
+and Baryshnikov and Orlova \cite{baryshnikov-orlova}, on the mean number of points that are maximal for general relations, only from summaries in zbMATH; May \cite{may}, Niemi and Weisberg \cite{niemi-weisberg} and Bell \cite{bell} only through Sauermann \cite{sauermann}, Krishnamoorthy and Raghavachari \cite{krishnamoorthy-raghavachari} and Berchenko and Liu \cite{berchenko-liu}; Darroch \cite{darroch} only through Tang and Tang \cite{tang-tang}; and Rinott and Rotar \cite{rinott-rotar}, on normal probabilities of the kind in Lemma~\ref{lem:electorate-limit}, only from the abstract.
+Any of them may contain an earlier form of a result given here, Baryshnikov's paper of 1985 most likely, for a fixed number of voters. If so, we will correct the credits.}
