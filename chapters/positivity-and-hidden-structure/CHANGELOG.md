@@ -1,5 +1,11 @@
 # Positivity and Hidden Structure: changes
 
+## v0.58.0
+
+One chapter has two new sections.
+
+- Planar Ferromagnetic Ising Models Without Field Are Planar Resistor Networks (chapter ising-models-are-resistor-networks): new Section 10 on spins that are unit vectors in N dimensions: with at least six terminals in a fixed cyclic order, their boundary matrices on plane graphs are those of planar Ising models only for N = 1 and in the limit N = ∞. New Section 11 on gluing two ferromagnets at observed spins: the resistor networks add if no cycle runs through both pieces, fail to add at almost all couplings otherwise, and at all couplings for two shared spins and in most cases for three. The conclusion is now Section 12; no released theorem changes its number or wording.
+
 ## v0.57.0
 
 Eight chapters have new sections. No released theorem changes its number or wording.
