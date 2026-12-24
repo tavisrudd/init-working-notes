@@ -1,5 +1,13 @@
 # Positivity and Hidden Structure: changes
 
+## v0.49.0
+
+One new chapter.
+
+- Among Many Points, the Determinantal k-Subsets Closest to Uniform in Chi-Square Are the Projective 2-Designs.
+
+It names the sources we have not yet read. The earlier chapters are unchanged.
+
 ## v0.48.0
 
 Three new chapters, and a pointer in an earlier one.
