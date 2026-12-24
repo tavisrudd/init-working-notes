@@ -1,0 +1,116 @@
+\section{One-pass streaming compilation and rational Golub--Welsch recovery}\label{sec:compiler}\ReaderFocus{thm:streaming-compile}
+
+Let $J = [\alpha, \alpha + W]$ with $W > 0$, let $M_{\max} = \max_{\theta \in J} |\theta|$, and let data lie in $[-B, B]$ with $B > 0$. For any nonzero positive Borel measure $\nu$ on $J$, define the mixture density factor $g_\nu(x) = \int_J e^{\theta x}\,\dd\nu(\theta)$ for $x \in \R$. (For a unit-variance Gaussian location mixture $p_\nu(x) = (2\pi)^{-1/2} e^{-x^2/2} \int_{-M}^M e^{\theta x - \theta^2/2}\,\dd\nu(\theta)$, absorbing $e^{-\theta^2/2}$ into $\nu$ reduces $\sum_{i=1}^N \ln p_\nu(x_i)$ to $\sum_{i=1}^N \ln g_{\tilde\nu}(x_i)$ plus the two exact additive scalars $N$ and $\sum_{i=1}^N x_i^2$.)
+
+Pass to the conformal coordinate $\zeta = \tanh(W x / 4) \in I_\rho = [-\rho, \rho]$ with $\rho = \tanh(W B / 4) \in (0, 1)$, which maps the strip $\{|\operatorname{Im} x| < \pi / W\}$ onto the unit disc $\D$. For $a \in (-1, 1)$ put $b_a(z) = (z - a)/(1 - a z)$, and let $\mathcal{B}_n$ be the set of degree-$n$ Blaschke products $b_{a_1}\cdots b_{a_n}$ with $a_1,\dots,a_n \in (-1, 1)$. Let $C = C(\rho) = 4 K(\rho^2) / (\pi K'(\rho^2)) = 2 K(r) / (\pi K'(r))$ ($r = \tanh(W B / 2)$) be the Green capacity of $I_\rho$ in $\D$, where $K(k) = \int_0^{\pi/2}(1 - k^2 \sin^2\theta)^{-1/2}\,\dd\theta$ and $K'(k) = K(\sqrt{1 - k^2})$ are the complete elliptic integrals of the first kind in the elliptic modulus convention.
+
+\begin{definition}[Hardy-space hypotheses and rational space]\label{def:model-setting}
+Let $\mathcal{F}$ be a class of real-valued functions on $(-1, 1)$ satisfying:
+\begin{itemize}
+\item[(U)] There exists $A > 0$ such that for every $f \in \mathcal{F}$, $f - f(0)$ extends to a function in the Hardy space $H^2(\D)$ of norm at most $A$. Put $A_* = \max(1, A/\sqrt{1-\rho^2})$.
+\item[(L)] There exists $\kappa > 0$ such that for every compactly supported signed Borel measure $\eta$ on $(-1, 1)$ with $|\int f\,\dd\eta| \le \varepsilon$ for all $f \in \mathcal{F}$, one has $|\int h\,\dd\eta| \le \kappa n \varepsilon$ for all $n \ge 1$ and all $h \in \mathcal{B}_n$.
+\end{itemize}
+For any $m \ge 1$, let $\beta_m \in \mathcal{B}_m$ be the Chebyshev--Blaschke product on $I_\rho$ with simple zeros $a_1,\dots,a_m \in I_\rho$ (symmetric about $0$, with $0$ a zero when $m$ is odd), satisfying $e^{-m/C} \le \sup_{I_\rho} |\beta_m| \le 2 e^{-m/C}$ \cite{BeckermannTownsend2016}. Set $Q(\zeta) = \prod_{l=1}^m (1 - a_l \zeta) > 0$ on $[-1, 1]$, and define the $2m$-dimensional rational space
+\begin{equation}\label{eq:rational-space}
+  \mathcal{R}_m := \left\{ \frac{P(\zeta)}{Q(\zeta)^2} : P \in \R[\zeta],\; \deg P \le 2m - 1 \right\}.
+\end{equation}
+\end{definition}\uses{sec:compiler}\ReaderCites{BeckermannTownsend2016}
+
+\begin{proposition}[Mixture log-likelihoods satisfy (U) and (L)]\label{prop:mixture-hypotheses}
+For any compact interval $J = [\alpha, \alpha + W]$ ($W > 0$) with $M_{\max} = \max_{\theta \in J} |\theta|$, the class $\mathcal{F} = \{\zeta \mapsto \ln g_\nu((4/W)\operatorname{artanh}(\zeta)) : \nu \text{ nonzero positive Borel measure on } J\}$ satisfies hypothesis (U) with $A = \sqrt{2}\,\pi M_{\max}/W$ and hypothesis (L) with $\kappa = 4/\pi$.
+\end{proposition}\uses{def:model-setting}
+
+\begin{proof}
+Write $\theta_0 := \alpha + W/2$, so $|\theta_0| + W/2 = M_{\max}$. For $z \in \D$, $x(z) := (4/W)\operatorname{artanh}(z)$ maps $\D$ conformally onto the open strip $S_W = \{u + \ii v : |v| < \pi/W\}$. Shifting $\theta = \theta_0 + t$ ($|t| \le W/2$) gives $g_\nu(x) = e^{\theta_0 x} \int_{-W/2}^{W/2} e^{t u} e^{\ii t v}\,\dd\tilde\nu(t)$, where $|t v| < \pi/2$, so every integrand lies in the open right half-plane with argument in $(-W|v|/2, W|v|/2)$. Hence $g_\nu$ is zero-free on $S_W$ and $f(z) := \ln g_\nu(x(z))$ is holomorphic on $\D$ with $f(0) \in \R$ and $|\operatorname{Im} f(z)| \le (|\theta_0| + W/2)|v| < \pi M_{\max}/W$. By Parseval's identity for $f(z) = \sum_{n=0}^\infty c_n z^n$ ($c_n \in \R$), $\|f - f(0)\|_{H^2} = \sqrt{2}\lim_{r\to 1^-}\|\operatorname{Im} f(r e^{\ii\cdot})\|_{L^2(\partial\D)} \le \sqrt{2}\,\pi M_{\max}/W$, proving (U).
+
+For (L), let $\eta$ be a compactly supported signed Borel measure on $(-1, 1)$ with $|\int f\,\dd\eta| \le \varepsilon$ for all $f \in \mathcal{F}$. Scaling $\nu \mapsto c\nu$ ($c > 0$) shifts $f$ by an arbitrary constant $\ln c$, which forces $\int 1\,\dd\eta = 0$. In the variable $u := W x/2 = 2\operatorname{artanh}(\zeta)$, any $h \in \mathcal{B}_n$ has the form $h(\zeta) = \prod_{l=1}^n \tanh((u - s_l)/2)$ with $s_l = 2\operatorname{artanh}(a_l) \in \R$. On the upper strip boundary $u = t + \ii\pi/2$, $\tanh((t - s_l)/2 + \ii\pi/4) = \tanh(t - s_l) + \ii\operatorname{sech}(t - s_l) = e^{\ii\varphi_l(t)}$ with $\varphi_l'(t) = -\operatorname{sech}(t - s_l) < 0$, so $h(t + \ii\pi/2) = e^{\ii\Phi(t)}$ with $\Phi'(t) = -\sum_{l=1}^n \operatorname{sech}(t - s_l) < 0$ and $\Phi(-\infty) - \Phi(+\infty) = n\pi$. Thus $v(t) := \operatorname{Im} h(t + \ii\pi/2) = \sin\Phi(t)$ vanishes at $\pm\infty$, decays exponentially with its derivative, and satisfies $\int_{-\infty}^\infty |v'(t)|\,\dd t = \int_{\Phi(+\infty)}^{\Phi(-\infty)} |\cos\theta|\,\dd\theta = 2n$.
+
+Consider the bounded holomorphic function on $|\operatorname{Im} u| < \pi/2$,
+\[
+  H(u) := \frac{1}{\pi}\int_{-\infty}^\infty \bigl(\ln(2\cosh(u - t)) - \ln(2\cosh(-t))\bigr)\, v'(t)\,\dd t.
+\]
+Since $\operatorname{Im} \ln(2\cosh(x - t + \ii y)) = \arctan(\tanh(x - t)\tan y) \to \frac{\pi}{2}\operatorname{sign}(x - t)$ as $y \to \pi/2^-$, dominated convergence gives $\lim_{y \to \pi/2^-} \operatorname{Im} H(x + \ii y) = \frac{1}{2}\int_{-\infty}^\infty \operatorname{sign}(x - t)\,v'(t)\,\dd t = v(x) = \operatorname{Im} h(x + \ii\pi/2)$, and symmetrically on $\operatorname{Im} u = -\pi/2$. Hence $\operatorname{Im}(h - H) \equiv 0$, so $h(u) = H(u) + c_h$ for a real constant $c_h$. For each $t \in \R$, the two-atom measure $\nu_t = e^{-t}\delta_{\alpha + W} + e^{t}\delta_\alpha$ gives $\ln(2\cosh(u - t)) = \ln g_{\nu_t}(x) - \frac{1}{2}\ln g_{\delta_{\alpha+W}}(x) - \frac{1}{2}\ln g_{\delta_\alpha}(x)$, so $|\int \ln(2\cosh(u - t))\,\dd\eta| \le 2\varepsilon$. Using $\int 1\,\dd\eta = 0$ and Fubini's theorem yields $|\int h\,\dd\eta| \le \frac{1}{\pi}\cdot 2\varepsilon \int_{-\infty}^\infty |v'(t)|\,\dd t = \frac{4}{\pi} n \varepsilon$, proving (L).
+\end{proof}\uses{def:model-setting}
+
+\begin{theorem}[One-pass, mergeable, and turnstile streaming compilation]\label{thm:streaming-compile}
+Let $\mathcal{F}$ satisfy (U), let $N \ge 1$ and $0 < \delta \le N/e$, and let $m$ be the least odd integer with
+\begin{equation}\label{eq:coreset-size}
+  m \ge \frac{C}{2}\bigl(\ln(N/\delta) + \ln(8 A_*)\bigr).
+\end{equation}
+Fix any degree-graded polynomial basis $\{p_0, \dots, p_{2m-1}\}$ of $\R_{2m-1}[\zeta]$ with $\deg p_k = k$ ($0 \le k \le 2m - 1$) and $p_0 \equiv 1$, and define the rational basis $\psi_k(\zeta) = p_k(\zeta)/Q(\zeta)^2$ of $\mathcal{R}_m$ ($k = 0,\dots,2m-1$).
+\begin{enumerate}
+\item \emph{Exact additive streaming sketch.} For any positive discrete measure $\mu = \sum_{x} c_x \delta_x$ supported on $I_\rho$ of total mass $N$, the moment vector $s(\mu) = (\int \psi_k\,\dd\mu)_{k=0}^{2m-1} \in \R^{2m}$ is maintained in one pass (with $O(m)$ work per item whenever $\{p_k\}$ satisfies a fixed-length recurrence, such as the scaled Chebyshev polynomials $p_k(\zeta) = T_k(\zeta/\rho)$), is exactly mergeable ($s(\mu_1 + \mu_2) = s(\mu_1) + s(\mu_2)$), and supports turnstile insertions and deletions ($s(\mu \pm \delta_x) = s(\mu) \pm \psi(x)$).
+\item \emph{Rational Golub--Welsch recovery.} From $s(\mu)$ alone, form the symmetric $m \times m$ Gram matrices
+  \[
+    (G_0)_{ij} := \int_{I_\rho} p_i(\zeta) p_j(\zeta) Q(\zeta)^{-2}\,\dd\mu(\zeta),
+    \qquad
+    (G_1)_{ij} := \int_{I_\rho} \zeta\, p_i(\zeta) p_j(\zeta) Q(\zeta)^{-2}\,\dd\mu(\zeta)
+  \]
+  for $0 \le i, j \le m - 1$, each entry being a fixed linear combination of $s_0(\mu),\dots,s_{2m-1}(\mu)$. Let $r = \operatorname{rank}(G_0) \le m$, and let $G_0 = L L^\top$ with $L \in \R^{m \times r}$ of full column rank. Set $\mathsf{J} := L^+ G_1 (L^+)^\top \in \R^{r \times r}$ (where $L^+ = (L^\top L)^{-1} L^\top$), and let $\mathsf{J} u_j = t_j u_j$ ($j = 1,\dots,r$) be an orthonormal eigendecomposition of the symmetric matrix $\mathsf{J}$. Put
+  \[
+    \lambda_j := (u_j^\top L^\top e_0)^2, \qquad w_j := \lambda_j Q(t_j)^2 \qquad (j = 1,\dots,r),
+  \]
+  where $e_0 = (1, 0, \dots, 0)^\top \in \R^m$. Then $t_1,\dots,t_r$ are distinct points in $\conv(\supp\mu) \subseteq I_\rho$, all weights $w_j$ are strictly positive, and the rule $R = \sum_{j=1}^r w_j \delta_{t_j}$ satisfies $\int \psi\,\dd R = \int \psi\,\dd\mu$ for all $\psi \in \mathcal{R}_m$. Moreover, if $r < m$ then $R = \mu$ identically.
+\item \emph{Uniform log-likelihood guarantee.} For every $f \in \mathcal{F}$,
+  \[
+    \left|\int_{I_\rho} f\,\dd\mu - \int_{I_\rho} f\,\dd R\right| \le \delta.
+  \]
+\end{enumerate}
+\end{theorem}\uses{def:model-setting,eq:rational-space}\ReaderCites{GolubWelsch1969,Gautschi1999}
+
+\begin{proof}
+(1) Linearity of integration gives $s(\mu_1 \pm \mu_2) = s(\mu_1) \pm s(\mu_2)$ identically, so one-pass updates, arbitrary binary-tree merges, and turnstile insertions/deletions with nonnegative final net measure $\mu$ all produce the exact same vector $s(\mu) \in \R^{2m}$.
+
+(2) Set $\tilde\mu := Q^{-2}\mu$, a positive measure on $I_\rho$ with $\supp(\tilde\mu) = \supp(\mu)$ since $Q > 0$ on $[-1, 1]$. For $0 \le i, j \le m - 1$, both $p_i p_j$ and $\zeta p_i p_j$ have degree at most $2m - 1$, so $(G_0)_{ij}$ and $(G_1)_{ij}$ are fixed linear combinations of $s_0(\mu),\dots,s_{2m-1}(\mu)$.
+
+For any $v \in \R^m$, writing $q_v(\zeta) = \sum_{i=0}^{m-1} v_i p_i(\zeta)$, we have $v^\top G_0 v = \int q_v(\zeta)^2\,\dd\tilde\mu(\zeta) \ge 0$, with equality if and only if $q_v$ vanishes on $\supp(\mu)$. Thus $r = \operatorname{rank}(G_0) = \min(m, |\supp\mu|)$, and the quotient space $\mathcal{H} := \R_{m-1}[\zeta] / \{q : q|_{\supp\mu} = 0\}$ is an $r$-dimensional inner-product space under $\langle q, \tilde q \rangle_{\tilde\mu} = \int q \tilde q\,\dd\tilde\mu$.
+
+Factor $G_0 = L L^\top$ with $L \in \R^{m \times r}$ of full column rank, and define the $r$ polynomials $\tilde p_0, \dots, \tilde p_{r-1}$ by $\tilde p(\zeta) = L^+ p(\zeta)$, where $p(\zeta) = (p_0(\zeta),\dots,p_{m-1}(\zeta))^\top$. Since $L^+ G_0 (L^+)^\top = I_r$, the functions $\tilde p_0, \dots, \tilde p_{r-1}$ form an orthonormal basis of $\mathcal{H}$, and $\mathsf{J} = L^+ G_1 (L^+)^\top$ is the matrix of the self-adjoint multiplication operator $M_\zeta \colon q \mapsto \Pi_{\mathcal{H}}(\zeta q)$ in this basis (where $\Pi_{\mathcal{H}}$ is the $\tilde\mu$-orthogonal projection onto $\mathcal{H}$).
+
+For any unit eigenvector $u_j \in \R^r$ of $\mathsf{J}$ with eigenvalue $t_j$, the polynomial $\phi_j(\zeta) = u_j^\top \tilde p(\zeta)$ satisfies $\langle \zeta \phi_j - t_j \phi_j, q \rangle_{\tilde\mu} = 0$ for all $q \in \R_{m-1}[\zeta]$. If $r = m$, then $\deg \phi_j \le m - 1$, and $t_1,\dots,t_m$ are the eigenvalues of the $m \times m$ Jacobi matrix of $\tilde\mu$ (up to orthogonal change of basis), which by the classical Golub--Welsch theorem \cite{GolubWelsch1969} are the distinct roots of the degree-$m$ $\tilde\mu$-orthogonal polynomial, all lying in $\conv(\supp\mu)$, with positive weights $\lambda_j = \langle 1, \phi_j \rangle_{\tilde\mu}^2 = (u_j^\top L^\top e_0)^2$ (since $p_0 \equiv 1$ implies $\int p(\zeta)\,\dd\tilde\mu = G_0 e_0 = L L^\top e_0$, hence $\int \tilde p(\zeta)\,\dd\tilde\mu = L^+ L L^\top e_0 = L^\top e_0$). The resulting $m$-point Gauss rule $\tilde R = \sum_{j=1}^m \lambda_j \delta_{t_j}$ integrates all polynomials of degree at most $2m - 1$ exactly against $\tilde\mu$. If $r < m$, then $\mathcal{H} = L^2(\tilde\mu)$ has dimension $r = |\supp\mu|$ and $M_\zeta$ is exact multiplication by $\zeta$ on $L^2(\tilde\mu)$, whose eigenvalues are the $r$ distinct points $t_1,\dots,t_r$ of $\supp\mu$ with eigenfunctions $\phi_j = \tilde\mu(\{t_j\})^{-1/2} \mathbf{1}_{\{t_j\}}$, so $\lambda_j = \langle 1, \phi_j \rangle_{\tilde\mu}^2 = \tilde\mu(\{t_j\})$ and $\tilde R = \tilde\mu$.
+
+In both cases, setting $w_j = \lambda_j Q(t_j)^2 > 0$ gives, for every $P \in \R_{2m-1}[\zeta]$,
+\[
+  \int_{I_\rho} \frac{P(\zeta)}{Q(\zeta)^2}\,\dd R(\zeta)
+  = \sum_{j=1}^r \lambda_j P(t_j)
+  = \int_{I_\rho} P(\zeta)\,\dd\tilde\mu(\zeta)
+  = \int_{I_\rho} \frac{P(\zeta)}{Q(\zeta)^2}\,\dd\mu(\zeta).
+\]
+When $r < m$, $w_j = \tilde\mu(\{t_j\}) Q(t_j)^2 = \mu(\{t_j\})$, so $R = \mu$.
+
+(3) Since $m$ is odd, $0$ is a zero of $\beta_m$, so $1 \in \mathcal{R}_m$ and hence $R(I_\rho) = \mu(I_\rho) = N$. For any $f \in \mathcal{F}$, decompose $f - f(0) = \psi + \beta_m^2 g$ orthogonally in $H^2(\D)$, where $\psi \in \mathcal{R}_m$ is the $H^2$-orthogonal complement of $\beta_m^2 H^2(\D)$ and $\|g\|_{H^2} \le \|f - f(0)\|_{H^2} \le A$. By the reproducing kernel bound in $H^2(\D)$, $|g(\zeta)| \le A/\sqrt{1-\zeta^2} \le A_*$ for all $\zeta \in I_\rho$. Since $\int \psi\,\dd(\mu - R) = 0$ and $\int f(0)\,\dd(\mu - R) = 0$, we obtain
+\[
+  \left|\int_{I_\rho} f\,\dd(\mu - R)\right|
+  = \left|\int_{I_\rho} \beta_m^2 g\,\dd(\mu - R)\right|
+  \le (N + N)\,(2 e^{-m/C})^2 A_*
+  = 8 N A_* e^{-2m/C} \le \delta
+\]
+by \eqref{eq:coreset-size}.
+\end{proof}\uses{def:model-setting,eq:rational-space,eq:coreset-size}\ReaderCites{GolubWelsch1969,Gautschi1999}
+
+\begin{proposition}[Independently checkable $H^2$ moment-matching certificate]\label{prop:moment-certificate}
+Under the hypotheses of Theorem~\ref{thm:streaming-compile}, let $a_1,\dots,a_{2m}$ list the zeros of $\beta_m^2$ with $a_1 = 0$, and let
+\begin{equation}\label{eq:tm-basis}
+  \phi_k(z) := \frac{\sqrt{1 - a_k^2}}{1 - a_k z} \prod_{l=1}^{k-1} b_{a_l}(z), \qquad k = 1, \dots, 2m,
+\end{equation}
+be the Takenaka--Malmquist $H^2(\D)$-orthonormal basis of $\mathcal{R}_m$ (with $\phi_1 \equiv 1$). Let $s_\phi(\mu) = (\int \phi_k\,\dd\mu)_{k=1}^{2m} \in \R^{2m}$, and let $R = \sum_{j=1}^r w_j \delta_{t_j}$ ($r \le m$) be any candidate rule with $w_j \ge 0$ and $t_j \in I_\rho$. Define the moment residual vector $r_\phi := (\int \phi_k\,\dd R - s_{\phi,k}(\mu))_{k=1}^{2m} \in \R^{2m}$. Then for every $f \in \mathcal{F}$,
+\begin{equation}\label{eq:cert-bound}
+  \left|\int_{I_\rho} (f - f(0))\,\dd(\mu - R)\right|
+  \le A\,\|r_\phi\|_2 + \bigl(N + R(I_\rho)\bigr)\cdot 4 A_* e^{-2m/C},
+\end{equation}
+and the total mass discrepancy satisfies $|R(I_\rho) - N| = |r_{\phi,1}|$. Checking positivity, node inclusion $t_j \in I_\rho$, and \eqref{eq:cert-bound} requires $O(m^2)$ arithmetic operations.
+\end{proposition}\uses{def:model-setting,thm:streaming-compile}
+
+\begin{proof}
+The functions $\phi_1,\dots,\phi_{2m}$ form an orthonormal basis of $\mathcal{R}_m = (\beta_m^2 H^2(\D))^\perp$ in $H^2(\D)$, with $\phi_1 \equiv 1$ since $a_1 = 0$. For any $f \in \mathcal{F}$, its orthogonal decomposition $f - f(0) = \sum_{k=1}^{2m} c_k \phi_k + \beta_m^2 g$ satisfies $\sum_{k=1}^{2m} c_k^2 \le \|f - f(0)\|_{H^2}^2 \le A^2$ and $\sup_{I_\rho} |\beta_m^2 g| \le 4 A_* e^{-2m/C}$. Integrating against $\mu - R$ and applying the Cauchy--Schwarz inequality gives
+\begin{align*}
+  \left|\int_{I_\rho} (f - f(0))\,\dd(\mu - R)\right|
+  &\le \left|\sum_{k=1}^{2m} c_k r_{\phi,k}\right| + \bigl(\mu(I_\rho) + R(I_\rho)\bigr)\cdot 4 A_* e^{-2m/C} \\
+  &\le A\,\|r_\phi\|_2 + \bigl(N + R(I_\rho)\bigr)\cdot 4 A_* e^{-2m/C}.
+\end{align*}
+Evaluating $\phi_1,\dots,\phi_{2m}$ at $t_1,\dots,t_r$ ($r \le m$) via the recurrence in \eqref{eq:tm-basis} takes $O(m^2)$ operations.
+\end{proof}\uses{def:model-setting,eq:tm-basis,eq:cert-bound}
+
+\begin{remark}[Numerical conditioning and certificate check]\label{rem:cert-numerics}\evidence{streaming_cert}
+Choosing the scaled Chebyshev basis $p_k(\zeta) = T_k(\zeta/\rho)$ makes the Gram matrix $G_0$ dramatically better conditioned than the monomial basis $p_k(\zeta) = \zeta^k$. In the verification run \texttt{streaming\_cert} ($W = 2$, $B = 2$, $C \approx 1.0915$, $N = 1000$ live points after $1200$ insertions and $200$ deletions across two merged shards, $m \in \{3, 5, 7, 9\}$), $\kappa_2(G_0)$ stays in $[2.30, 4.22]$ for the Chebyshev basis versus $[31.4, 8.58 \times 10^6]$ for monomials; turnstile and merge discrepancies are at most $2.27 \times 10^{-13}$, the Takenaka--Malmquist residual satisfies $\|r_\phi\|_2 \le 1.19 \times 10^{-12}$, and at $m = 9$ the certified uniform bound $1.89 \times 10^{-3}$ strictly bounds the worst empirical error $2.54 \times 10^{-5}$ over $100$ test mixing laws.
+\end{remark}\uses{thm:streaming-compile,prop:moment-certificate}

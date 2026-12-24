@@ -1,13 +1,12 @@
 # Probability, Geometry, and Computation: changes
 
-## v0.23.1
-- The abstract of the volume names the subjects of its parts instead of every chapter title. No chapter has changed.
+## v0.24.0
+- Added five chapters to Part B (B7 to B11):
+  - `multicopy-amplification-lovasz-bound` (B7)
+  - `walk-orders-all-dimensions` (B8)
+  - `b-function-poles-spread-and-castling-power` (B9)
+  - `phase-space-count-mixture-compression` (B10)
+  - `streaming-compilation-mixture-likelihoods` (B11)
 
 ## v0.22.0
-- Added Part B (Probability, Geometry, and Computation) with six chapters:
-  - `lattice-rounding-floor-and-batch-feedback` (B1)
-  - `design-cubes-poncelet-jacobi-rings` (B2)
-  - `randomised-one-pass-summation-and-products` (B3)
-  - `von-neumann-ratio-elliptic-l-values` (B4)
-  - `hyperbolicity-survival-heat-flows` (B5)
-  - `tempered-posterior-calibration-counterexamples` (B6)
+- Added Part B (Probability, Geometry, and Computation) with six chapters (B1 to B6).

@@ -1,0 +1,58 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{thm:phase-space-lower}
+
+Given independent observations $x_1,\dots,x_N\in\R^d$ from a density $p(x)=e^{-V(x)}$ and a compact convex parameter set $\Theta\subset\R^d$ with nonempty interior, how many weighted points are needed to approximate the empirical mixture log-likelihood
+\[
+ \sum_{i=1}^N \log\int_\Theta e^{\langle\theta,x_i\rangle}\,\dd\nu(\theta)
+\]
+to uniform absolute error $\delta>0$ over all nonzero finite positive Borel measures $\nu$ on $\Theta$ (or over normalised probability mixtures)?
+Writing $F(x;\delta)$ and $F^\pm(x;\delta)$ for the least sizes of nonnegative and signed free-node rules, and $S(x;\delta)$ and $S^\pm(x;\delta)$ for the corresponding subset rules restricted to $\{x_1,\dots,x_N\}$, we show that the asymptotic compression size is governed by the volume of the phase-space region
+\begin{equation}\label{eq:phase-region}
+ \mathcal P_{N,\delta}=\bigl\{(x,\xi)\in\R^d\times\R^d : V(x)\le\log N\text{ and }2\pi\|\xi\|_{\Theta-\Theta}\le\log(N/\delta)-V(x)\bigr\},
+\end{equation}
+where $\|\xi\|_{\Theta-\Theta}$ is the Minkowski gauge of the difference body $K=\Theta-\Theta$.
+Specifically, when $\delta=\delta_N\in(0,N/e]$ satisfies $\log(1/\delta)/\log N\to a_0\in[0,\infty)$ and $V$ is regular (Definition~\ref{def:regular}), Theorem~\ref{thm:phase-space-lower} proves that in every dimension $d\ge1$,
+\[
+ F^\pm(x;\delta)\ge\bigl(1-o(1)\bigr)\frac{\operatorname{Vol}_d(\Theta-\Theta)}{(4\pi^2)^d}\int_{\{V(x)\le\log N\}}\bigl(\log(N/\delta)-V(x)\bigr)^d\,\dd x
+\]
+in probability.
+When $\delta=N^{-a}$ falls with $N$ ($a>0$), the spatial integration domain is cut off at the empirical support $\{V(x)\le\log N\}$, where $Np(x)\ge1$, rather than at the larger set $\{V(x)\le\log(N/\delta)\}$ where no observations occur.
+
+Matching upper bounds are proved in Section~\ref{sec:upper}.
+In dimension $d=1$ ($\Theta=[\alpha,\alpha+W]$), Theorem~\ref{thm:1d-phase-space} establishes the exact asymptotic law $(1+o(1))\frac{W}{2\pi^2}\int_{\{V\le\log N\}}(\log(N/\delta)-V)\,\dd x$ for $F^\pm$ and $F$ at every $a_0\ge0$, and for $S^\pm$ and $S$ whenever $\log(1/\delta)=o(\log N)$.
+Corollary~\ref{cor:explicit-1d} evaluates this law explicitly for all stretched-exponential densities $p(x)\propto e^{-|x|^\alpha}$ ($\alpha>0$, including Laplace, Gaussian, and quartic) and for a symmetric two-Gaussian mixture.
+In dimension $d\ge2$ for coordinate boxes $\Theta=\prod_{k=1}^d[\alpha_k,\alpha_k+W_k]$, Theorem~\ref{thm:d-dim-upper} proves an upper bound for $S(x;\delta)$ within a factor $2^d$ of Theorem~\ref{thm:phase-space-lower} on random data, and matches the lower bound with exact constant $1$ for free-node rules on truncated product population measures.
+Section~\ref{sec:falling-delta} treats a fixed one-dimensional interval $[-B,B]$ with density bounded below at falling tolerance $\delta=N^{-a}$: Theorem~\ref{thm:subset-falling-delta} proves $S(x;\delta)\le\max(\frac{1+a}{2},a)C(WB)\log N+O(\log\log N)$, matching the free-node rate $\frac{C(WB)}{2}(1+a)\log N$ up to $O(\log\log N)$ throughout $a\in[0,1]$.
+
+Two mechanisms drive these results.
+For the multidimensional lower bound, Lemma~\ref{lem:mellin-identity} recovers the plane wave $e^{i\omega\langle\theta,x\rangle}$ as the Mellin transform of the regularised two-atom log-likelihood $\psi(\langle\theta,x\rangle,s)$.
+Integrating over $\partial(\Theta-\Theta)$ in polar coordinates of $\|\cdot\|_K$ yields Lemma~\ref{lem:fourier-eta}, which bounds $|\int f\,\dd\eta|$ for any bandlimited function with $\operatorname{supp}(\widehat f)\subset K_R$ by $C_0\delta(1+R)^{d+2}e^{\pi R}$ times a weighted $L^1$ norm, with no dependence on the support of the rule.
+Applying this bound to localized bandlimited wave packets (Lemma~\ref{lem:wave-packets}) on cubes inside $\Omega_{\log N}$ gives Theorem~\ref{thm:phase-space-lower}.
+For subset compression at falling tolerance, Lemma~\ref{lem:gauss-lagrange} combines a Green-function Markov--Bernstein inequality on $V_{\beta_m}$ with Gauss exactness on $V_{\beta_m^2}$ to prove polynomial bounds $w_j\ge k_3 N m^{-2}$ and $\sup_{I_\rho}|L_j|\le k_3^{-1/2}m$; moving each rational Gauss node to the nearest observation and reweighting via the perturbed Lagrange basis preserves positivity of all weights and yields Theorem~\ref{thm:subset-falling-delta}.
+
+Every theorem in this chapter is proved analytically in the text; a companion floating-point script in \texttt{verification/} checks the Mellin--Fourier identity, the cutoff-shift effect for Laplace densities, the empirical-support cutoff at falling $\delta$, and the Gauss-move-and-reweight construction, and no proof depends on those runs.
+
+\subsection*{Related work}
+
+As summarized by Laptev~\cite{Laptev1974} and Bach and Jordan~\cite{BachJordan2002}, Widom~\cite{Widom1963,Widom1964} established eigenvalue asymptotics for weighted convolution integral operators $p(x)^{1/2}k(x-y)p(y)^{1/2}$ in terms of the Fourier transform of $k$ and the weight $p$; Laptev~\cite{Laptev1974} extended those spectral asymptotics to power-weighted and homogeneous kernels, and Bach and Jordan~\cite{BachJordan2002} applied them to tabulate Gaussian-kernel eigenvalue decay for compact, normal, and power-law densities.
+Those works concern $L^2$ operator spectra rather than uniform log-likelihood compression or quadrature lower bounds.
+For one-dimensional rational approximation on an interval, the Chebyshev--Blaschke bound used in Proposition~\ref{prop:imported-1d} is classical via the Zolotarev problem (see Beckermann and Townsend~\cite{BeckermannTownsend2016}); Saff and Totik~\cite{SaffTotik1997} treat the potential-theoretic background for logarithmic potentials with external fields, and Borwein and Erd\'elyi~\cite{BorweinErdelyi1995} treat classical Markov--Bernstein inequalities for rational functions with prescribed poles.
+In nonparametric maximum likelihood estimation for one-dimensional exponential-family mixtures on $\R$ with empirical range $|X|_n=\max_i|x_i|$, Zhang~\cite{Zhang2026} obtained polynomial moment-Gauss compression bounds of order $|X|_n M_n\log(\cdot)$ (giving $O_P((\log N)^2)$ under bounded parameter support), without sharp constants, density-dependent phase-space integrals, or lower bounds.
+A bounded literature search did not locate an earlier source establishing the Weyl phase-space law with empirical-support cutoff $\{V\le\log N\}$ for mixture log-likelihood compression, the Mellin--Fourier ridge bridge yielding $\operatorname{Vol}_d(\Theta-\Theta)/(4\pi^2)^d$ in all dimensions $d\ge1$, or the subset-compression bound matching the free-node rate throughout $a\in[0,1]$.
+
+\input{setting}
+\input{mellin-fourier}
+\input{phase-space-upper}
+\input{falling-delta}
+
+\section{Conclusion and limits}\label{sec:limits}\ReaderFocus{thm:phase-space-lower}
+
+The phase-space count \eqref{eq:phase-region} separates two distinct roles of the sample size $N$ and tolerance $\delta$: the sample size $N$ fixes the spatial support $\{V(x)\le\log N\}$ where observations exist, while the ratio $N/\delta$ fixes the local frequency radius $2\pi\|\xi\|_{\Theta-\Theta}\le\log(N/\delta)-V(x)$ through the Mellin--Fourier exponential factor $e^{\pi R}$.
+In one dimension this picture is tight for free-node rules at every polynomial tolerance $\delta=N^{-a}$ ($a\ge0$) and for subset rules at fixed $\delta$; on a fixed interval with positive density, rational Gauss-move-and-reweight extends subset halving all the way to $a=1$.
+
+Four boundaries of the present results remain open:
+\begin{enumerate}
+\item \emph{Subset compression for $a>1$.} On a fixed one-dimensional interval $[-B,B]$ with positive density, Theorem~\ref{thm:subset-falling-delta} gives $S(x;N^{-a})\le C a\log N+O(\log\log N)$ for $a>1$, whereas free-node rules need only $\frac{C}{2}(1+a)\log N+O(1)$. Does $S^\pm(x;N^{-a})/F(x;N^{-a})\to 2$ as $a\to\infty$?
+\item \emph{The factor $2^d$ in dimension $d\ge2$.} For random data on a coordinate box $\Theta=\prod_{k=1}^d[\alpha_k,\alpha_k+W_k]$, Theorem~\ref{thm:d-dim-upper}(i) exceeds Theorem~\ref{thm:phase-space-lower} by $2^d$, while Theorem~\ref{thm:d-dim-upper}(ii) closes this factor to $1$ for product population measures. Can multivariate rational Gauss cubature close the factor $2^d$ for empirical measures in $d\ge2$?
+\item \emph{Non-box convex parameter sets in $d\ge2$.} Theorem~\ref{thm:phase-space-lower} holds with the exact volume $\operatorname{Vol}_d(\Theta-\Theta)/(4\pi^2)^d$ for every compact convex $\Theta\subset\R^d$, whereas Theorem~\ref{thm:d-dim-upper} requires a coordinate box. Is there an upper bound matching $\operatorname{Vol}_d(\Theta-\Theta)$ for general compact convex $\Theta$?
+\item \emph{Heavy-tailed densities.} For power-law densities $p(x)\propto(1+|x|)^{-\beta}$, the sublevel set $\Omega_\ell$ grows exponentially in $\ell$ and hypothesis (H1) of Definition~\ref{def:regular} fails; the compression rate in that regime is not covered here.
+\end{enumerate}

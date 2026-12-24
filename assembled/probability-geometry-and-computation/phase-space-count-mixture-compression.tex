@@ -1,0 +1,677 @@
+\part{Phase-Space Laws for Mixture Log-Likelihood Compression}\label{part:phase-space-count-mixture-compression}
+\begingroup
+\begin{abstract}
+We prove sharp phase-space compression laws for empirical log-likelihood sums $\sum_{i=1}^N f(x_i)$ of exponential-family mixtures over a compact convex parameter set $\Theta\subset\R^d$, when $x_1,\dots,x_N$ are independent draws from a regular density $p=e^{-V}$ on $\R^d$ and the uniform error tolerance is $\delta=N^{-a}$ ($a\ge 0$). In every dimension $d\ge 1$, every signed free-node quadrature rule satisfies $F^\pm(x;\delta)\ge(1-o(1))\frac{\operatorname{Vol}_d(\Theta-\Theta)}{(4\pi^2)^d}\int_{\{V(x)\le\log N\}}(\log(N/\delta)-V(x))^d\,\dd x$ in probability; when $a>0$, the spatial domain is cut off at the empirical support $\{V\le\log N\}$ rather than at $\{V\le\log(N/\delta)\}$. The lower bound is obtained through an exact Mellin--Fourier identity that recovers plane waves from two-atom mixture log-likelihoods in polar coordinates of the Minkowski gauge of $\Theta-\Theta$, paired with localized bandlimited wave packets. Matching upper bounds yield the exact asymptotic law in dimension $d=1$ for free-node rules at all $a\ge 0$ and for subset rules at fixed $\delta$, explicit laws for all stretched-exponential densities $e^{-|x|^\alpha}$ ($\alpha>0$) and a symmetric two-Gaussian mixture, an upper bound within $2^d$ for subset rules on coordinate boxes in $d\ge 1$, and exact constant $1$ for free-node rules on truncated product population measures. On a fixed one-dimensional interval with positive density, moving rational Gauss nodes to nearby observations and reweighting them via a polynomial-norm Lagrange basis gives $S(x;\delta)\le\max(\frac{1+a}{2},a)C\log N+O(\log\log N)$, matching the free-node rate $\frac{C}{2}(1+a)\log N$ up to $O(\log\log N)$ for all $a\in[0,1]$.
+\end{abstract}
+\section{Introduction}\label{sec:phase-space-count-mixture-compression--intro}\ReaderFocus{thm:phase-space-count-mixture-compression--phase-space-lower}
+
+Given independent observations $x_1,\dots,x_N\in\R^d$ from a density $p(x)=e^{-V(x)}$ and a compact convex parameter set $\Theta\subset\R^d$ with nonempty interior, how many weighted points are needed to approximate the empirical mixture log-likelihood
+\[
+ \sum_{i=1}^N \log\int_\Theta e^{\langle\theta,x_i\rangle}\,\dd\nu(\theta)
+\]
+to uniform absolute error $\delta>0$ over all nonzero finite positive Borel measures $\nu$ on $\Theta$ (or over normalised probability mixtures)?
+Writing $F(x;\delta)$ and $F^\pm(x;\delta)$ for the least sizes of nonnegative and signed free-node rules, and $S(x;\delta)$ and $S^\pm(x;\delta)$ for the corresponding subset rules restricted to $\{x_1,\dots,x_N\}$, we show that the asymptotic compression size is governed by the volume of the phase-space region
+\begin{equation}\label{eq:phase-space-count-mixture-compression--phase-region}
+ \mathcal P_{N,\delta}=\bigl\{(x,\xi)\in\R^d\times\R^d : V(x)\le\log N\text{ and }2\pi\|\xi\|_{\Theta-\Theta}\le\log(N/\delta)-V(x)\bigr\},
+\end{equation}
+where $\|\xi\|_{\Theta-\Theta}$ is the Minkowski gauge of the difference body $K=\Theta-\Theta$.
+Specifically, when $\delta=\delta_N\in(0,N/e]$ satisfies $\log(1/\delta)/\log N\to a_0\in[0,\infty)$ and $V$ is regular (Definition~\ref{def:phase-space-count-mixture-compression--regular}), Theorem~\ref{thm:phase-space-count-mixture-compression--phase-space-lower} proves that in every dimension $d\ge1$,
+\[
+ F^\pm(x;\delta)\ge\bigl(1-o(1)\bigr)\frac{\operatorname{Vol}_d(\Theta-\Theta)}{(4\pi^2)^d}\int_{\{V(x)\le\log N\}}\bigl(\log(N/\delta)-V(x)\bigr)^d\,\dd x
+\]
+in probability.
+When $\delta=N^{-a}$ falls with $N$ ($a>0$), the spatial integration domain is cut off at the empirical support $\{V(x)\le\log N\}$, where $Np(x)\ge1$, rather than at the larger set $\{V(x)\le\log(N/\delta)\}$ where no observations occur.
+
+Matching upper bounds are proved in Section~\ref{sec:phase-space-count-mixture-compression--upper}.
+In dimension $d=1$ ($\Theta=[\alpha,\alpha+W]$), Theorem~\ref{thm:phase-space-count-mixture-compression--1d-phase-space} establishes the exact asymptotic law $(1+o(1))\frac{W}{2\pi^2}\int_{\{V\le\log N\}}(\log(N/\delta)-V)\,\dd x$ for $F^\pm$ and $F$ at every $a_0\ge0$, and for $S^\pm$ and $S$ whenever $\log(1/\delta)=o(\log N)$.
+Corollary~\ref{cor:phase-space-count-mixture-compression--explicit-1d} evaluates this law explicitly for all stretched-exponential densities $p(x)\propto e^{-|x|^\alpha}$ ($\alpha>0$, including Laplace, Gaussian, and quartic) and for a symmetric two-Gaussian mixture.
+In dimension $d\ge2$ for coordinate boxes $\Theta=\prod_{k=1}^d[\alpha_k,\alpha_k+W_k]$, Theorem~\ref{thm:phase-space-count-mixture-compression--d-dim-upper} proves an upper bound for $S(x;\delta)$ within a factor $2^d$ of Theorem~\ref{thm:phase-space-count-mixture-compression--phase-space-lower} on random data, and matches the lower bound with exact constant $1$ for free-node rules on truncated product population measures.
+Section~\ref{sec:phase-space-count-mixture-compression--falling-delta} treats a fixed one-dimensional interval $[-B,B]$ with density bounded below at falling tolerance $\delta=N^{-a}$: Theorem~\ref{thm:phase-space-count-mixture-compression--subset-falling-delta} proves $S(x;\delta)\le\max(\frac{1+a}{2},a)C(WB)\log N+O(\log\log N)$, matching the free-node rate $\frac{C(WB)}{2}(1+a)\log N$ up to $O(\log\log N)$ throughout $a\in[0,1]$.
+
+Two mechanisms drive these results.
+For the multidimensional lower bound, Lemma~\ref{lem:phase-space-count-mixture-compression--mellin-identity} recovers the plane wave $e^{i\omega\langle\theta,x\rangle}$ as the Mellin transform of the regularised two-atom log-likelihood $\psi(\langle\theta,x\rangle,s)$.
+Integrating over $\partial(\Theta-\Theta)$ in polar coordinates of $\|\cdot\|_K$ yields Lemma~\ref{lem:phase-space-count-mixture-compression--fourier-eta}, which bounds $|\int f\,\dd\eta|$ for any bandlimited function with $\operatorname{supp}(\widehat f)\subset K_R$ by $C_0\delta(1+R)^{d+2}e^{\pi R}$ times a weighted $L^1$ norm, with no dependence on the support of the rule.
+Applying this bound to localized bandlimited wave packets (Lemma~\ref{lem:phase-space-count-mixture-compression--wave-packets}) on cubes inside $\Omega_{\log N}$ gives Theorem~\ref{thm:phase-space-count-mixture-compression--phase-space-lower}.
+For subset compression at falling tolerance, Lemma~\ref{lem:phase-space-count-mixture-compression--gauss-lagrange} combines a Green-function Markov--Bernstein inequality on $V_{\beta_m}$ with Gauss exactness on $V_{\beta_m^2}$ to prove polynomial bounds $w_j\ge k_3 N m^{-2}$ and $\sup_{I_\rho}|L_j|\le k_3^{-1/2}m$; moving each rational Gauss node to the nearest observation and reweighting via the perturbed Lagrange basis preserves positivity of all weights and yields Theorem~\ref{thm:phase-space-count-mixture-compression--subset-falling-delta}.
+
+Every theorem in this chapter is proved analytically in the text; a companion floating-point script in \texttt{verification/} checks the Mellin--Fourier identity, the cutoff-shift effect for Laplace densities, the empirical-support cutoff at falling $\delta$, and the Gauss-move-and-reweight construction, and no proof depends on those runs.
+
+\subsection*{Related work}
+
+As summarized by Laptev~\cite{phase-space-count-mixture-compression--Laptev1974} and Bach and Jordan~\cite{phase-space-count-mixture-compression--BachJordan2002}, Widom~\cite{phase-space-count-mixture-compression--Widom1963,phase-space-count-mixture-compression--Widom1964} established eigenvalue asymptotics for weighted convolution integral operators $p(x)^{1/2}k(x-y)p(y)^{1/2}$ in terms of the Fourier transform of $k$ and the weight $p$; Laptev~\cite{phase-space-count-mixture-compression--Laptev1974} extended those spectral asymptotics to power-weighted and homogeneous kernels, and Bach and Jordan~\cite{phase-space-count-mixture-compression--BachJordan2002} applied them to tabulate Gaussian-kernel eigenvalue decay for compact, normal, and power-law densities.
+Those works concern $L^2$ operator spectra rather than uniform log-likelihood compression or quadrature lower bounds.
+For one-dimensional rational approximation on an interval, the Chebyshev--Blaschke bound used in Proposition~\ref{prop:phase-space-count-mixture-compression--imported-1d} is classical via the Zolotarev problem (see Beckermann and Townsend~\cite{phase-space-count-mixture-compression--BeckermannTownsend2016}); Saff and Totik~\cite{phase-space-count-mixture-compression--SaffTotik1997} treat the potential-theoretic background for logarithmic potentials with external fields, and Borwein and Erd\'elyi~\cite{short-reversible-chains-disc-law--borwein-erdelyi-book} treat classical Markov--Bernstein inequalities for rational functions with prescribed poles.
+In nonparametric maximum likelihood estimation for one-dimensional exponential-family mixtures on $\R$ with empirical range $|X|_n=\max_i|x_i|$, Zhang~\cite{mixture-likelihood-capacity--zhang} obtained polynomial moment-Gauss compression bounds of order $|X|_n M_n\log(\cdot)$ (giving $O_P((\log N)^2)$ under bounded parameter support), without sharp constants, density-dependent phase-space integrals, or lower bounds.
+A bounded literature search did not locate an earlier source establishing the Weyl phase-space law with empirical-support cutoff $\{V\le\log N\}$ for mixture log-likelihood compression, the Mellin--Fourier ridge bridge yielding $\operatorname{Vol}_d(\Theta-\Theta)/(4\pi^2)^d$ in all dimensions $d\ge1$, or the subset-compression bound matching the free-node rate throughout $a\in[0,1]$.
+
+\section{Setting, regularity, and one-dimensional strip bounds}\label{sec:phase-space-count-mixture-compression--setting}\ReaderFocus{prop:phase-space-count-mixture-compression--imported-1d}
+
+Let $d\ge1$, and let $\Theta\subset\R^d$ be a compact convex set with nonempty interior.
+Put $K=\Theta-\Theta$, a compact, centrally symmetric convex body with $0\in\operatorname{int}(K)$, and let
+\[
+ \|\xi\|_K=\inf\{\lambda>0:\xi\in\lambda K\},\qquad K_R=\{\xi\in\R^d:\|\xi\|_K\le R\}
+\]
+be its Minkowski gauge and closed ball of radius $R>0$.
+For $d=1$ we write $\Theta=J=[\alpha,\alpha+W]$ with $W>0$, so $K=[-W,W]$, $\|\xi\|_K=|\xi|/W$, and $\operatorname{Vol}_1(K)=2W$.
+
+\begin{definition}[Mixture log-likelihood classes and compression sizes]\label{def:phase-space-count-mixture-compression--setting}
+Let $\mathcal F_{\mathrm{pos}}(\Theta)$ be the class of functions $x\mapsto\log g_\nu(x)=\log\int_\Theta e^{\langle\theta,x\rangle}\,\dd\nu(\theta)$ on $\R^d$, where $\nu$ ranges over all nonzero finite positive Borel measures on $\Theta$.
+Given a continuous strictly convex function $\Lambda:\Theta\to\R$, let $\mathcal F_{\mathrm{norm}}(\Theta,\Lambda)$ be the class of normalised mixture log-likelihoods $x\mapsto\log\int_\Theta e^{\langle\theta,x\rangle-\Lambda(\theta)}\,\dd\pi(\theta)$ over Borel probability measures $\pi$ on $\Theta$.
+
+For a finite sample $x=(x_1,\dots,x_N)\in(\R^d)^N$ with empirical counting measure $\mu=\sum_{i=1}^N\delta_{x_i}$ and tolerance $\delta>0$, a \emph{rule} of size $m$ is a finitely supported signed measure $R=\sum_{j=1}^m w_j\delta_{t_j}$ with $w_j\in\R$ and $t_j\in\R^d$ such that
+\[
+ \Bigl|\int_{\R^d} f\,\dd(\mu-R)\Bigr|\le\delta\qquad\text{for all }f\in\mathcal F.
+\]
+We write $F(x;\delta)$ (resp.\ $F^\pm(x;\delta)$) for the least size $m$ of a rule with $w_j\ge0$ (resp.\ $w_j\in\R$) and arbitrary nodes $t_j\in\R^d$, and $S(x;\delta)$ (resp.\ $S^\pm(x;\delta)$) for the least size with $w_j\ge0$ (resp.\ $w_j\in\R$) and all nodes $t_j\in\{x_1,\dots,x_N\}$.
+Clearly $F^\pm\le F\le S\le N$ and $F^\pm\le S^\pm\le S$.
+\end{definition}
+
+Let $p(x)=e^{-V(x)}$ be a probability density on $\R^d$ (with $V:\R^d\to(-\infty,\infty]$ measurable), and for $\ell\in\R$ define the sublevel set
+\[
+ \Omega_\ell=\{x\in\R^d:V(x)\le\ell\}.
+\]
+We write $|\Omega_\ell|=\operatorname{Vol}_d(\Omega_\ell)$ for its $d$-dimensional Lebesgue measure.
+
+\begin{definition}[Regular potentials]\label{def:phase-space-count-mixture-compression--regular}
+A potential $V:\R^d\to(-\infty,\infty]$ defining a probability density $p=e^{-V}$ on $\R^d$ is \emph{regular} if the following hold as $\ell\to\infty$:
+\begin{itemize}
+\item[(H1)] \emph{Polynomial growth and tail confinement.} There exist $K_1\ge1$ and $r(\ell)=o(\ell)$ with $r(\ell)\to\infty$ such that $e^\ell\int_{\R^d\setminus\Omega_{\ell+r(\ell)}}e^{-V(x)}\,\dd x\to0$, $|\Omega_\ell|\to\infty$, and $\Omega_{\ell+r(\ell)}\subset[-\ell^{K_1},\ell^{K_1}]^d$ for all large $\ell$.
+Moreover, for every fixed $a\ge1$, $\Omega_{\ell+r(\ell)}$ can be covered by $q_a(\ell)\le (1+o(1))|\Omega_{\ell+r(\ell)}|/a^d+o(|\Omega_\ell|)$ cubes of side $a$ from the grid $a\Z^d$.
+\item[(H2)] \emph{Slow local variation.} For every fixed $R>0$, the local oscillation
+\[
+ \omega_V(\ell;R)=\sup\bigl\{|V(x)-V(y)|:x\in\Omega_{\ell+r(\ell)},\ y\in\R^d,\ |x-y|_\infty\le R\bigr\}
+\]
+satisfies $\omega_V(\ell;R)=o(\ell)$ as $\ell\to\infty$.
+\item[(H3)] \emph{Thin boundary and bulk dominance.} There is $c_1>0$ such that $\int_{\Omega_\ell}(\ell-V(x))\,\dd x\ge c_1\ell|\Omega_\ell|$ for all large $\ell$, and
+\[
+ \lim_{\eta\downarrow0}\limsup_{\ell\to\infty}\frac{|\Omega_{\ell+r(\ell)}\setminus\Omega_{(1-\eta)\ell}|}{|\Omega_\ell|}=0.
+\]
+\end{itemize}
+\end{definition}
+
+\begin{example}[Models satisfying Definition~\ref{def:phase-space-count-mixture-compression--regular}]\label{ex:phase-space-count-mixture-compression--models}
+Every stretched-exponential potential $V(x)=\|x\|_p^\alpha+c_{d,p,\alpha}$ with $\alpha>0$ and $p\in[1,\infty]$ is regular: $\Omega_\ell$ is a scaled $\ell_p$-ball of radius $\sim\ell^{1/\alpha}$, $|\Omega_\ell|\asymp\ell^{d/\alpha}$, $\omega_V(\ell;R)=O(\ell^{(1-1/\alpha)_+})=o(\ell)$, and $r(\ell)=(d/\alpha+1)\log\ell$ suffices for (H1).
+This includes the Laplace ($\alpha=1$), Gaussian ($\alpha=2$), quartic ($\alpha=4$), and sub-exponential ($0<\alpha<1$) densities.
+Any finite mixture $p(x)=\sum_{k=1}^M\pi_k p_k(x)$ of translates of such densities (such as two separated normals) is also regular: for large $\ell$, $\Omega_\ell$ is a finite union of at most $M$ convex-like components whose boundary shells satisfy (H1)--(H3).
+\end{example}
+
+For $d=1$ and $\Theta=J=[\alpha,\alpha+W]$, we use the conformal map $\zeta=\tanh(Wx/4)$ taking the strip $\{|\operatorname{Im}x|<\pi/W\}$ onto the unit disc $\mathbb D$ and $[-B,B]$ onto $I_\rho=[-\rho,\rho]$ with $\rho=\tanh(WB/4)$.
+The Green capacity of $[-B,B]$ in the strip is
+\begin{equation}\label{eq:phase-space-count-mixture-compression--green-cap}
+ C(WB)=\frac{4K(\rho^2)}{\pi K'(\rho^2)}=\frac{2K(r)}{\pi K'(r)},\qquad r=\tanh\frac{WB}{2},
+\end{equation}
+where $K$ is the complete elliptic integral of the first kind and $K'(r)=K(\sqrt{1-r^2})$.
+We record the one-dimensional strip and rational Gauss bounds used in Sections~\ref{sec:phase-space-count-mixture-compression--upper} and~\ref{sec:phase-space-count-mixture-compression--falling-delta}.
+
+\begin{proposition}[One-dimensional strip bounds]\label{prop:phase-space-count-mixture-compression--imported-1d}
+Let $d=1$, $J=[\alpha,\alpha+W]$, $M=\max_{\theta\in J}|\theta|$, and $\mathcal F\in\{\mathcal F_{\mathrm{pos}}(J),\mathcal F_{\mathrm{norm}}(J,\Lambda)\}$.
+Let $B>0$, $\rho=\tanh(WB/4)$, $C=C(WB)$ as in \eqref{eq:phase-space-count-mixture-compression--green-cap}, and $A_*=\max(1,\sqrt2\,\pi(M/W)\cosh(WB/4))$.
+\begin{enumerate}
+\item For any $N$ data points in $[-B,B]$ and $0<\delta\le N/e$ with $L=\log(N/\delta)$, there exist a nonnegative rule on data points of size at most $\min(N,C(L+\log(4A_*))+2)$ and a nonnegative free-node rule with nodes in $[-B,B]$ of size at most $\min(N,\frac C2(L+\log(8A_*))+2)$, both of mass $N$.
+\item As $WB\to\infty$, $C(WB)=\frac{2}{\pi^2}(WB+\log4)+o(1)$.
+\item Let $m\ge1$ be an odd integer and let $\beta_m(z)=\prod_{k=1}^m\frac{z-a_k}{1-a_kz}$ be the $m$-th Chebyshev--Blaschke product on $I_\rho$, with zeros $a_1,\dots,a_m\in I_\rho$ and $Q(z)=\prod_{k=1}^m(1-a_kz)$.
+Then $e^{-m/C}\le\sup_{I_\rho}|\beta_m|\le 2e^{-m/C}$.
+For any positive measure $\mu$ on $I_\rho$ with at least $m$ points in its support, the $m$-point rational Gauss rule $R_1$ for $\mu$ on $V_{\beta_m^2}=\{P/Q^2:\deg P\le 2m-1\}$ has positive weights, mass $\mu(I_\rho)$, nodes in $I_\rho$, and satisfies $|\int f\,\dd(\mu-R_1)|\le k_0\mu(I_\rho)e^{-2m/C}\|f\|_{H^2}$ for every $f\in H^2(\mathbb D)$ real on $(-1,1)$, with $k_0=8/\sqrt{1-\rho^2}$.
+\end{enumerate}
+\end{proposition}
+\uses{def:phase-space-count-mixture-compression--setting,eq:phase-space-count-mixture-compression--green-cap}
+\ReaderCites{phase-space-count-mixture-compression--BeckermannTownsend2016}
+\begin{proof}
+\emph{(ii)} With $r=\tanh(WB/2)$, as $WB\to\infty$ we have $1-r^2=\operatorname{sech}^2(WB/2)=4e^{-WB}(1+O(e^{-WB}))$, so $K(r)=\frac12\log(16/(1-r^2))+o(1)=\frac12(WB+\log4)+o(1)$ and $K'(r)=K(\sqrt{1-r^2})=\frac\pi2+o(1)$.
+Substituting into \eqref{eq:phase-space-count-mixture-compression--green-cap} gives $C(WB)=\frac{2}{\pi^2}(WB+\log4)+o(1)$.
+
+\emph{(iii)} The bound $e^{-m/C}\le\sup_{I_\rho}|\beta_m|\le 2e^{-m/C}$ is the classical Zolotarev--Chebyshev--Blaschke estimate (see~\cite{phase-space-count-mixture-compression--BeckermannTownsend2016}, Section~3); because $I_\rho$ is symmetric around $0$ and $m$ is odd, $0$ is a zero of $\beta_m$, so $\deg Q=m-1$ and $1=Q^2/Q^2\in V_{\beta_m^2}$.
+Orthogonalising $1,z,\dots,z^m$ with respect to the positive measure $\dd\mu(z)/Q(z)^2$ on $I_\rho$ produces $m$ simple nodes in $I_\rho$ and positive weights defining a rule $R_1$ exact on $V_{\beta_m^2}$; in particular $R_1(I_\rho)=\mu(I_\rho)$.
+Since $V_{\beta_m^2}=H^2(\mathbb D)\ominus\beta_m^2 H^2(\mathbb D)$, every $f\in H^2(\mathbb D)$ decomposes orthogonally as $f=p+\beta_m^2 g$ with $p\in V_{\beta_m^2}$ and $\|g\|_{H^2}\le\|f\|_{H^2}$.
+By Cauchy's integral formula on $\mathbb D$, $|g(z)|\le\|g\|_{H^2}/\sqrt{1-\rho^2}$ on $I_\rho$, so $\sup_{I_\rho}|\beta_m^2 g|\le 4e^{-2m/C}\|f\|_{H^2}/\sqrt{1-\rho^2}$.
+Exactness of $R_1$ on $V_{\beta_m^2}$ and $R_1(I_\rho)=\mu(I_\rho)$ give $|\int f\,\dd(\mu-R_1)|=|\int\beta_m^2 g\,\dd(\mu-R_1)|\le 2\mu(I_\rho)\sup_{I_\rho}|\beta_m^2 g|\le k_0\mu(I_\rho)e^{-2m/C}\|f\|_{H^2}$.
+
+\emph{(i)} It suffices to treat $\mathcal F_{\mathrm{pos}}(J)$, since $\mathcal F_{\mathrm{norm}}(J,\Lambda)$ is contained in it up to additive constants and both rules have mass $N$.
+For $f(x)=\log g_\nu(x)-\log g_\nu(0)$ with $\nu$ supported on $J=[\alpha,\alpha+W]$, write $\bar\theta=\alpha+W/2$.
+Then $|\bar\theta|+W/2=M$ and $e^{\theta x}=e^{\bar\theta x}e^{(\theta-\bar\theta)x}$ with $|\theta-\bar\theta|\le W/2$; hence in the strip $\{|\operatorname{Im}x|<\pi/W\}$, $\operatorname{Re}e^{i(\theta-\bar\theta)\operatorname{Im}x}>0$ and $|\operatorname{Im}f(x)|\le|\bar\theta|\frac\pi W+\frac\pi2=\frac{\pi M}{W}$.
+In the disc coordinate $\zeta=\tanh(Wx/4)$, $f(0)=0$ gives $\|f\|_{H^2(\mathbb D)}^2=2\|\operatorname{Im}f\|_{L^2(\partial\mathbb D)}^2\le 2(\pi M/W)^2$, so $\|f\|_{H^2(\mathbb D)}/\sqrt{1-\rho^2}\le\sqrt2\,\pi(M/W)\cosh(WB/4)\le A_*$.
+For the subset rule, let $m$ be the least odd integer with $m\ge C(L+\log(4A_*))$; then $m\le C(L+\log(4A_*))+2$ and $1\in V_{\beta_m}$ with $\dim V_{\beta_m}=m$.
+Carath\'eodory's theorem gives a nonnegative rule $R$ supported on at most $\min(N,m)$ data points that is exact on $V_{\beta_m}$ (hence of mass $N$), and decomposing $f=p+\beta_m g$ in $H^2(\mathbb D)$ gives $|\int f\,\dd(\mu-R)|\le 2N\sup_{I_\rho}|\beta_m g|\le 4NA_*e^{-m/C}\le\delta$.
+For the free-node rule, let $m$ be the least odd integer with $m\ge\frac C2(L+\log(8A_*))$; if $|\operatorname{supp}(\mu)|<m$ take $R=\mu$, and otherwise apply part~(iii) to obtain error at most $8NA_*e^{-2m/C}\le\delta$.
+\end{proof}
+\uses{def:phase-space-count-mixture-compression--setting,eq:phase-space-count-mixture-compression--green-cap}
+\section{The Mellin--Fourier bridge and multidimensional lower bound}\label{sec:phase-space-count-mixture-compression--mellin}\ReaderFocus{thm:phase-space-count-mixture-compression--phase-space-lower}
+
+This section establishes a direct bridge between uniform two-atom mixture log-likelihood approximation and Fourier analysis in $\R^d$.
+Its main output is the sharp Weyl phase-space lower bound for $F^\pm(x;\delta)$ in every dimension $d\ge1$, for every compact convex parameter set $\Theta\subset\R^d$, and for every tolerance $\delta=N^{-a}$ ($a\ge0$).
+
+\begin{lemma}[Mellin--Fourier identity]\label{lem:phase-space-count-mixture-compression--mellin-identity}
+For $t\in\R$ and $s>0$ define
+\[
+ \psi(t,s)=\log(e^t+s)-\mathbf 1_{s<1}\,t-\mathbf 1_{s\ge1}\log s=
+ \begin{cases}
+  \log(1+se^{-t}), & 0<s<1,\\
+  \log(1+s^{-1}e^t), & s\ge1.
+ \end{cases}
+\]
+For every $t\in\R$ and every $\omega\in\R\setminus\{0\}$, the integral $\int_0^\infty\psi(t,s)\,s^{i\omega-1}\,\dd s$ converges absolutely and equals
+\begin{equation}\label{eq:phase-space-count-mixture-compression--mellin-id}
+ \int_0^\infty\psi(t,s)\,s^{i\omega-1}\,\dd s=-\frac{\pi}{\omega\sinh(\pi\omega)}\,e^{i\omega t}+\frac{1}{\omega^2}+\frac{it}{\omega}.
+\end{equation}
+\end{lemma}
+\uses{sec:phase-space-count-mixture-compression--setting}
+\begin{proof}
+Since $0<\psi(t,s)\le se^{-t}$ for $s\in(0,1)$ and $0<\psi(t,s)\le s^{-1}e^t$ for $s\ge1$, the integral $I(z)=\int_0^\infty\psi(t,s)\,s^{z-1}\,\dd s$ converges absolutely and defines a holomorphic function on the strip $-1<\operatorname{Re}z<1$.
+
+For $0<\operatorname{Re}z<1$, integration by parts and the substitution $s=e^tu$ yield
+\[
+ \int_0^\infty\log(1+s^{-1}e^t)\,s^{z-1}\,\dd s
+ =\frac{1}{z}\int_0^\infty\frac{e^t s^{z-1}}{s+e^t}\,\dd s
+ =\frac{e^{zt}}{z}\int_0^\infty\frac{u^{z-1}}{1+u}\,\dd u
+ =\frac{\pi}{z\sin(\pi z)}\,e^{zt},
+\]
+by Euler's reflection formula $\Gamma(z)\Gamma(1-z)=\pi/\sin(\pi z)$.
+Since $\psi(t,s)=\log(1+s^{-1}e^t)+\mathbf 1_{s<1}(\log s-t)$, we obtain for $0<\operatorname{Re}z<1$
+\[
+ I(z)=\frac{\pi}{z\sin(\pi z)}\,e^{zt}+\int_0^1(\log s-t)s^{z-1}\,\dd s
+ =\frac{\pi}{z\sin(\pi z)}\,e^{zt}-\frac{1}{z^2}-\frac{t}{z}.
+\]
+The right-hand side is meromorphic on $-1<\operatorname{Re}z<1$ with a removable singularity at $z=0$, because $\frac{\pi}{z\sin(\pi z)}e^{zt}=\frac{1}{z^2}+\frac{t}{z}+O(1)$ as $z\to0$.
+By analytic continuation the identity holds throughout $-1<\operatorname{Re}z<1$.
+Evaluating at $z=i\omega$ ($\omega\ne0$), where $z\sin(\pi z)=(i\omega)(i\sinh(\pi\omega))=-\omega\sinh(\pi\omega)$, gives \eqref{eq:phase-space-count-mixture-compression--mellin-id}.
+\end{proof}
+\uses{sec:phase-space-count-mixture-compression--setting}
+
+\begin{lemma}[Fourier--Radon bound for signed measures]\label{lem:phase-space-count-mixture-compression--fourier-eta}
+Let $\Theta\subset\R^d$ be compact and convex with nonempty interior, $K=\Theta-\Theta$, and $\mathcal F\in\{\mathcal F_{\mathrm{pos}}(\Theta),\mathcal F_{\mathrm{norm}}(\Theta,\Lambda)\}$.
+Let $\eta$ be a finitely supported signed measure on $\R^d$ with $|\int f\,\dd\eta|\le\delta$ for all $f\in\mathcal F$ with at most two atoms.
+Let $f\in L^1(\R^d)$ satisfy $(1+|x|^2)f\in L^1(\R^d)$ and $\operatorname{supp}(\widehat f)\subset K_R$ for some $R>0$, where $\widehat f(\xi)=\int_{\R^d}f(x)e^{-i\langle\xi,x\rangle}\,\dd x$.
+Then there is a constant $C_0=C_0(d,\Theta,\Lambda)>0$, independent of $\eta$, $\delta$, $f$, and $R$, such that
+\begin{equation}\label{eq:phase-space-count-mixture-compression--fourier-eta}
+ \Bigl|\int_{\R^d} f(x)\,\dd\eta(x)\Bigr|
+ \le C_0\,\delta\,(1+R)^{d+2}e^{\pi R}\bigl(\|f\|_{L^1(\R^d)}+\|x f\|_{L^1(\R^d)}+\||x|^2 f\|_{L^1(\R^d)}\bigr).
+\end{equation}
+\end{lemma}
+\uses{def:phase-space-count-mixture-compression--setting,lem:phase-space-count-mixture-compression--mellin-identity}
+\begin{proof}
+We first bound $\Psi_\theta(u)=\int_{\R^d}\psi(\langle\theta,x\rangle,e^u)\,\dd\eta(x)$ for $\theta\in K$ and $u\in\R$.
+Write $\theta=\beta-\alpha$ with $\alpha,\beta\in\Theta$.
+In the class $\mathcal F_{\mathrm{pos}}(\Theta)$, testing $\nu=c\delta_\alpha$ ($c\to\infty$) gives $\eta(\R^d)=0$, testing $\nu=\delta_\alpha,\delta_\beta$ gives $|\int\langle\alpha,x\rangle\,\dd\eta|\le\delta$ and $|\int\langle\theta,x\rangle\,\dd\eta|\le2\delta$, and testing $\nu=e^u\delta_\alpha+\delta_\beta$ gives $|\int\log(e^{\langle\theta,x\rangle}+e^u)\,\dd\eta|\le2\delta$.
+Hence $|\Psi_\theta(u)|\le4\delta$ for all $u\in\R$.
+In the class $\mathcal F_{\mathrm{norm}}(\Theta,\Lambda)$, since $\operatorname{int}(\Theta)\ne\emptyset$ and $\Lambda$ is strictly convex, there exist $d+2$ points $\theta_0,\dots,\theta_{d+1}\in\Theta$ such that the vectors $(\theta_j,\Lambda(\theta_j),1)\in\R^{d+2}$ span $\R^{d+2}$; testing point masses $\delta_{\theta_j}$ gives $|\eta(\R^d)|\le k_1\delta$ and $|\int x\,\dd\eta|\le k_1\delta$.
+Testing $\pi=p\delta_\alpha+(1-p)\delta_\beta$ with $e^u=p e^{\Lambda(\beta)-\Lambda(\alpha)}/(1-p)$ gives $|\log(1-p)|\le k_2+|u|$ and thus $|\Psi_\theta(u)|\le k_3\delta(1+|u|)$ for all $u\in\R$, uniformly over $\theta\in K$.
+In both cases, $|\eta(\R^d)|\le k_3\delta$, $|\int\langle\theta,x\rangle\,\dd\eta|\le k_3\delta$, and $|\Psi_\theta(u)|\le k_3\delta(1+|u|)$.
+
+Let $S^{d-1}$ be the unit sphere in $\R^d$ with surface measure $\sigma$.
+For $u\in S^{d-1}$ set $\theta(u)=u/\|u\|_K\in\partial K$.
+Since $K$ is centrally symmetric with $0\in\operatorname{int}(K)$, $\|u\|_K$ is bounded above and below by positive constants on $S^{d-1}$.
+Passing to polar coordinates $\xi=ru=\omega\theta(u)$ with $\omega=r\|u\|_K=\|\xi\|_K$ and using central symmetry, Fourier inversion gives
+\begin{equation}\label{eq:phase-space-count-mixture-compression--radon-inv}
+ f(x)=\frac{1}{(2\pi)^d}\int_{K_R}\widehat f(\xi)e^{i\langle\xi,x\rangle}\,\dd\xi
+ =\frac{1}{2(2\pi)^d}\int_{S^{d-1}}\frac{\dd\sigma(u)}{\|u\|_K^d}\int_{-R}^R |\omega|^{d-1}\widehat f(\omega\theta(u))e^{i\omega\langle\theta(u),x\rangle}\,\dd\omega.
+\end{equation}
+For each $u\in S^{d-1}$ define
+\[
+ H_u(\omega)=-\frac{\omega\sinh(\pi\omega)}{\pi}\,|\omega|^{d-1}\,\widehat f(\omega\theta(u)),\qquad \omega\in\R.
+\]
+Because $(1+|x|^2)f\in L^1(\R^d)$, $\widehat f\in C^2(\R^d)$ with $\operatorname{supp}(\widehat f)\subset K_R$, and $\omega\mapsto\omega|\omega|^{d-1}\sinh(\pi\omega)=\pi|\omega|^{d+1}(1+O(\omega^2))$ is $C^2$ at $0$ for every $d\ge1$.
+Thus $H_u\in C_c^2(\R)$ is supported in $[-R,R]$ with $H_u(0)=H_u'(0)=0$.
+Let $K_u(v)=\frac{1}{2\pi}\int_{-R}^R H_u(\omega)e^{i\omega v}\,\dd\omega$.
+Then $v^2 K_u(v)$ is bounded, so $(1+|v|)K_u(v)\in L^1(\R)$.
+Changing variables $s=e^v$ in Lemma~\ref{lem:phase-space-count-mixture-compression--mellin-identity} and applying Fubini's theorem gives, for every $t\in\R$,
+\[
+ \int_{-\infty}^\infty\psi(t,e^v)K_u(v)\,\dd v
+ =\frac{1}{2\pi}\int_{-R}^R |\omega|^{d-1}\widehat f(\omega\theta(u))e^{i\omega t}\,\dd\omega + c_0(u) + c_1(u)t,
+\]
+where $c_0(u)=\frac{1}{2\pi}\int_{-R}^R H_u(\omega)\omega^{-2}\,\dd\omega$ and $c_1(u)=\frac{i}{2\pi}\int_{-R}^R H_u(\omega)\omega^{-1}\,\dd\omega$ are finite.
+Setting $t=\langle\theta(u),x\rangle$, integrating against $\dd\eta(x)$, and then integrating over $S^{d-1}$ using \eqref{eq:phase-space-count-mixture-compression--radon-inv} yields
+\[
+ \Bigl|\int_{\R^d} f\,\dd\eta\Bigr|
+ \le \frac{1}{2(2\pi)^{d-1}}\int_{S^{d-1}}\frac{\dd\sigma(u)}{\|u\|_K^d}\Bigl(k_3\delta\int_{-\infty}^\infty(1+|v|)|K_u(v)|\,\dd v + k_3\delta(|c_0(u)|+|c_1(u)|)\Bigr).
+\]
+By Cauchy--Schwarz and Plancherel's theorem,
+\[
+ \int_{-\infty}^\infty(1+|v|)|K_u(v)|\,\dd v
+ \le C_1\bigl(\|K_u\|_{L^2}+\|v^2 K_u\|_{L^2}\bigr)
+ =\frac{C_1}{\sqrt{2\pi}}\bigl(\|H_u\|_{L^2}+\|H_u''\|_{L^2}\bigr).
+\]
+Since $|\partial_\omega^j\widehat f(\omega\theta(u))|\le \|\theta(u)\|_2^j\||x|^j f\|_{L^1}$ for $j\in\{0,1,2\}$ and $|(\omega|\omega|^{d-1}\sinh(\pi\omega))^{(j)}|\le C_2(1+R)^{d+1}e^{\pi R}$ on $[-R,R]$, we obtain $\|H_u\|_{L^2}+\|H_u''\|_{L^2}+|c_0(u)|+|c_1(u)|\le C_3(1+R)^{d+2}e^{\pi R}(\|f\|_{L^1}+\|xf\|_{L^1}+\||x|^2f\|_{L^1})$.
+Integrating over $S^{d-1}$ completes the proof.
+\end{proof}
+\uses{lem:phase-space-count-mixture-compression--mellin-identity,eq:phase-space-count-mixture-compression--radon-inv}
+
+\begin{lemma}[Localized bandlimited wave packets]\label{lem:phase-space-count-mixture-compression--wave-packets}
+Let $K=\Theta-\Theta\subset\R^d$ be as above.
+Fix $\epsilon\in(0,\frac18)$ and $a\ge1$.
+There exist constants $c_K,C_K>0$ depending only on $d$ and $K$ such that for every cube $c=y_c+[-a/2,a/2]^d\subset\R^d$ and every $\Omega>0$ with $\Omega a\ge C_K/\epsilon^2$, there exist $M_c$ linearly independent real functions $Q_{c,1},\dots,Q_{c,M_c}\in L^1(\R^d)\cap L^2(\R^d)$ satisfying:
+\begin{enumerate}
+\item $M_c\ge (1-C_K\epsilon)\frac{\operatorname{Vol}_d(K)}{(2\pi)^d}\Omega^d a^d$.
+\item Every linear combination $Q=\sum_{\ell=1}^{M_c}\alpha_\ell Q_{c,\ell}$ ($\alpha_\ell\in\R$) satisfies $(1+|x|^2)Q\in L^1(\R^d)$ and $\operatorname{supp}(\widehat Q)\subset K_{(1-\epsilon)\Omega}$.
+\item Writing $c_{\mathrm{in}}=y_c+[-(1-2\epsilon)a/2,(1-2\epsilon)a/2]^d$ and $k=\lfloor c_K\epsilon^2\Omega a\rfloor\ge d+3$, every linear combination $Q=\sum_\ell\alpha_\ell Q_{c,\ell}$ satisfies
+\[
+ \|Q\|_{L^2(\R^d)}^2\le 2^{d+1}\int_{c_{\mathrm{in}}} Q(x)^2\,\dd x,\qquad
+ \|\nabla Q\|_{L^\infty(\R^d)}\le C_K\,\Omega\sqrt{M_c}\,a^{-d/2}\|Q\|_{L^2(\R^d)},
+\]
+and for every $x\in\R^d\setminus c$ with $\Delta=\operatorname{dist}_\infty(x,c)\ge0$,
+\[
+ |Q(x)|\le C_K\sqrt{M_c}\,a^{-d/2}\|Q\|_{L^2(\R^d)}\,\Bigl(2+\frac{4\Delta}{\epsilon a}\Bigr)^{-(2k-1)},
+\]
+\[
+ |\nabla Q(x)|\le C_K\,\Omega\sqrt{M_c}\,a^{-d/2}\|Q\|_{L^2(\R^d)}\,\Bigl(2+\frac{4\Delta}{\epsilon a}\Bigr)^{-(2k-1)}.
+\]
+\end{enumerate}
+\end{lemma}
+\uses{sec:phase-space-count-mixture-compression--setting}
+\begin{proof}
+Put $a_{\mathrm{in}}=(1-2\epsilon)a$ and let $\Lambda_a=\frac{2\pi}{a_{\mathrm{in}}}\Z^d$.
+Since $K$ is centrally symmetric with $0\in\operatorname{int}(K)$, the finite set $\Xi=\Lambda_a\cap K_{(1-2\epsilon)\Omega}$ is symmetric ($\xi\in\Xi\iff-\xi\in\Xi$) and has cardinality
+\[
+ M_c=|\Xi|=\frac{\operatorname{Vol}_d(K_{(1-2\epsilon)\Omega})}{(2\pi/a_{\mathrm{in}})^d}+O_{d,K}\bigl((\Omega a)^{d-1}\bigr)
+ =(1-2\epsilon)^{2d}\frac{\operatorname{Vol}_d(K)}{(2\pi)^d}\Omega^d a^d+O_{d,K}\bigl((\Omega a)^{d-1}\bigr),
+\]
+which gives (i) for $\Omega a\ge C_K/\epsilon^2$.
+
+Construct the spatial window $w_c(x)=\prod_{j=1}^d\phi(x_j)$ as follows.
+Let $\gamma=4/(\epsilon a)$, let $c_K>0$ be small enough that $[-8c_K\epsilon\Omega,8c_K\epsilon\Omega]^d\subset K_{\epsilon\Omega}$, and choose $C_K$ large enough that $k=\lfloor c_K\epsilon^2\Omega a\rfloor\ge d+3$.
+Let $g_k(t)=Z_k^{-1}(\sin(\gamma t)/(\gamma t))^{2k}$ where $Z_k=\int_\R(\sin(\gamma t)/(\gamma t))^{2k}\,\dd t\ge\gamma^{-1}\int_{-1}^1(\sin u/u)^{2k}\,\dd u\ge c_0\gamma^{-1}k^{-1/2}$.
+Then $\operatorname{supp}(\widehat g_k)\subset[-2k\gamma,2k\gamma]\subset[-8c_K\epsilon\Omega,8c_K\epsilon\Omega]$, so $\operatorname{supp}(\widehat w_c)\subset K_{\epsilon\Omega}$ when we set $\phi=\mathbf 1_{[-(1-\epsilon)a/2,(1-\epsilon)a/2]}*g_k$.
+For $|s|\ge\epsilon a/2$ we have $\gamma|s|\ge2$, so $|\sin(\gamma s)/(\gamma s)|\le(\gamma|s|)^{-1}\le\frac12$ and $g_k(s)\le C_1\gamma\sqrt k\,(\gamma|s|)^{-2k}$.
+Hence for $|t|\le a_{\mathrm{in}}/2$, $1-\phi(t)=\int_{|u|>(1-\epsilon)a/2}g_k(t-u)\,\dd u\le\int_{|s|\ge\epsilon a/2}g_k(s)\,\dd s\le C_2\frac{\sqrt k}{2k-1}\,2^{-(2k-1)}$; and for $|t|\ge a/2+\Delta$ ($\Delta\ge0$),
+\[
+ 0\le\phi(t)\le\int_{s\ge\epsilon a/2+\Delta}g_k(s)\,\dd s\le C_2\frac{\sqrt k}{2k-1}\,\Bigl(2+\frac{4\Delta}{\epsilon a}\Bigr)^{-(2k-1)}\le C_2\,\Bigl(2+\frac{4\Delta}{\epsilon a}\Bigr)^{-(2k-1)}.
+\]
+Similarly, $\phi'(t)=g_k(t+(1-\epsilon)a/2)-g_k(t-(1-\epsilon)a/2)$ satisfies $|\phi'(t)|\le C_1\gamma\sqrt k\,(2+\frac{4\Delta}{\epsilon a})^{-2k}\le C_3\Omega\,(2+\frac{4\Delta}{\epsilon a})^{-(2k-1)}$ for $|t|\ge a/2+\Delta$ (since $\gamma\sqrt k=O(\Omega)$).
+
+For $\xi\in\Xi$, take the real orthonormal basis on $c_{\mathrm{in}}$ consisting of $1$ (for $\xi=0$) and $\sqrt2\cos\langle\xi,x-y_c\rangle$, $\sqrt2\sin\langle\xi,x-y_c\rangle$ (one per unordered pair $\{\xi,-\xi\}\subset\Xi\setminus\{0\}$), and multiply each by $w_c(x-y_c)$ to obtain $Q_{c,1},\dots,Q_{c,M_c}$.
+Property (ii) holds since $\operatorname{supp}(\widehat Q_{c,\ell})\subset\Xi+K_{\epsilon\Omega}\subset K_{(1-\epsilon)\Omega}$ and $k\ge d+3$ gives $|w_c(x)|=O((1+|x|_\infty)^{-(2d+5)})$, so $(1+|x|^2)Q\in L^1(\R^d)$.
+
+For $Q(x)=w_c(x-y_c)P(x)$ where $P(x)=\sum_\ell\alpha_\ell e_\ell(x)$ is the trigonometric polynomial with $\int_{c_{\mathrm{in}}}P^2\,\dd x=a_{\mathrm{in}}^d\|\alpha\|_2^2$:
+since $0\le w_c\le1$ everywhere and $w_c\ge1-C_4 d\,2^{-(2k-1)}\ge\frac34$ on $c_{\mathrm{in}}$ (for $C_K$ large),
+\[
+ \int_{c_{\mathrm{in}}}Q^2\,\dd x\ge\tfrac{9}{16}a_{\mathrm{in}}^d\|\alpha\|_2^2,
+\]
+while by periodicity of $P$ with period $a_{\mathrm{in}}$ and the decay of $w_c$ outside $c$,
+\begin{align*}
+ \|Q\|_{L^2(\R^d)}^2&=\int_{\R^d}w_c(x-y_c)^2 P(x)^2\,\dd x\le\bigl(1+O(2^{-2k})\bigr)\int_c P(x)^2\,\dd x\\
+ &\le 2^{d+1}\cdot\tfrac{9}{16}a_{\mathrm{in}}^d\|\alpha\|_2^2\le 2^{d+1}\int_{c_{\mathrm{in}}}Q^2\,\dd x,
+\end{align*}
+using $\int_c P^2\le 2^d\int_{c_{\mathrm{in}}}P^2$ (as $c$ is covered by $2^d$ translates of $c_{\mathrm{in}}$ for $\epsilon<\frac18$) and $2^d < 2^{d+1}\cdot\frac{9}{16}$.
+Finally, $\|P\|_{L^\infty}\le\sqrt{2M_c}\|\alpha\|_2$ and $\|\nabla P\|_{L^\infty}\le C_5\Omega\sqrt{M_c}\|\alpha\|_2$ (since $\Xi\subset K_{(1-2\epsilon)\Omega}$), which together with the decay of $w_c$ and $\nabla w_c$ outside $c$ give both exterior bounds in (iii), while Bernstein's inequality for $\operatorname{supp}(\widehat Q)\subset K_{(1-\epsilon)\Omega}$ gives the global gradient bound.
+\end{proof}
+\uses{sec:phase-space-count-mixture-compression--setting}
+
+\begin{theorem}[Multidimensional phase-space lower bound]\label{thm:phase-space-count-mixture-compression--phase-space-lower}
+Let $d\ge1$, let $\Theta\subset\R^d$ be compact and convex with nonempty interior, $K=\Theta-\Theta$, and $\mathcal F\in\{\mathcal F_{\mathrm{pos}}(\Theta),\mathcal F_{\mathrm{norm}}(\Theta,\Lambda)\}$.
+Let $V:\R^d\to(-\infty,\infty]$ be a regular potential (Definition~\ref{def:phase-space-count-mixture-compression--regular}) and let $x_1,\dots,x_N$ be independent draws from $p(x)=e^{-V(x)}$.
+Let $\delta=\delta_N\in(0,N/e]$ satisfy $L=\log N\to\infty$ and $a=\log(1/\delta)/L\to a_0\in[0,\infty)$.
+Then, in probability as $N\to\infty$,
+\begin{equation}\label{eq:phase-space-count-mixture-compression--phase-space-lower}
+ F^\pm(x;\delta)\ge\bigl(1-o(1)\bigr)\frac{\operatorname{Vol}_d(\Theta-\Theta)}{(4\pi^2)^d}\int_{\{V(x)\le\log N\}}\bigl(\log(N/\delta)-V(x)\bigr)^d\,\dd x.
+\end{equation}
+\end{theorem}
+\uses{def:phase-space-count-mixture-compression--setting,def:phase-space-count-mixture-compression--regular,lem:phase-space-count-mixture-compression--fourier-eta,lem:phase-space-count-mixture-compression--wave-packets}
+\begin{proof}
+Fix $\epsilon\in(0,\frac18)$ and choose a fixed cube side $a_1=\lceil 10/(c_K\epsilon^3)\rceil\ge1$ (independent of $N$), where $c_K$ is the constant of Lemma~\ref{lem:phase-space-count-mixture-compression--wave-packets}.
+Let $\mathcal C$ be the collection of cubes $c=y_c+[-\frac{a_1}{2},\frac{a_1}{2}]^d$ ($y_c\in a_1\Z^d$) contained in $\Omega_{(1-5\epsilon)L}$.
+By (H1) and (H2), $|\mathcal C|\le (2L^{K_1})^d$ and any cube of side $a_1$ intersecting $\Omega_{(1-6\epsilon)L}$ lies inside $\Omega_{(1-5\epsilon)L}$ for all sufficiently large $L$; hence $\Omega_{(1-6\epsilon)L}\subset\bigcup_{c\in\mathcal C}c\subset\Omega_{(1-5\epsilon)L}$.
+
+For each $c\in\mathcal C$, we have $V(y_c)\le(1-5\epsilon)L$, so
+\[
+ \Omega_c=\frac{(1+a-4\epsilon)L-V(y_c)}{2\pi}\ge\frac{(a+\epsilon)L}{2\pi}\ge\frac{\epsilon L}{2\pi}.
+\]
+For large $L$, $\Omega_c a_1\ge C_K/\epsilon^2$, so Lemma~\ref{lem:phase-space-count-mixture-compression--wave-packets} (with side $a_1$) provides $M_c$ functions $Q_{c,1},\dots,Q_{c,M_c}$ with $\operatorname{supp}(\widehat Q_{c,\ell})\subset K_{(1-\epsilon)\Omega_c}$ and
+\[
+ M_c\ge(1-C_K\epsilon)\frac{\operatorname{Vol}_d(K)}{(4\pi^2)^d}\bigl((1+a-4\epsilon)L-V(y_c)\bigr)^d a_1^d.
+\]
+Put $m+1=\sum_{c\in\mathcal C}M_c$.
+By (H2) and (H3), there is $\tau(\epsilon)\to0$ as $\epsilon\downarrow0$ (depending only on $d,K,V,a_0$) such that
+\begin{equation}\label{eq:phase-space-count-mixture-compression--m-count}
+ m+1\ge\bigl(1-\tau(\epsilon)\bigr)\frac{\operatorname{Vol}_d(K)}{(4\pi^2)^d}\int_{\Omega_L}\bigl((1+a)L-V(x)\bigr)^d\,\dd x
+\end{equation}
+for all large $L$.
+
+Consider the high-probability event $\mathcal E$: for every $c\in\mathcal C$, partitioning $c_{\mathrm{in}}$ into subcubes of side $h_0=L^{-(d+3)}$, every subcube contains at least $\frac12 N h_0^d e^{-V(y_c)-\omega_V(L;a_1)}$ data points.
+Since $V(y_c)\le(1-4\epsilon)L$ and $\omega_V(L;a_1)=o(L)$ by (H2), the expected count in every such subcube is at least $N^{3\epsilon}$ for large $L$, while the total number of subcubes across all $c\in\mathcal C$ is at most $|\mathcal C|(a_1/h_0)^d\le\operatorname{poly}(L)$.
+By the binomial Chernoff bound and a union bound, $\Pr(\mathcal E)\to1$ as $N\to\infty$.
+
+Suppose on $\mathcal E$ that $R$ is a signed rule of size at most $m$ with error at most $\delta$ on $\mathcal F$.
+Because there are $m+1$ functions $\{Q_{c,\ell}\}_{c\in\mathcal C,\,1\le\ell\le M_c}$, there is a nonzero linear combination $Q=\sum_{c\in\mathcal C}Q^{(c)}$ (with $Q^{(c)}\in\operatorname{span}\{Q_{c,\ell}\}$) that vanishes at all nodes of $R$.
+Then $\int Q^2\,\dd R=0$, so with $\eta=\mu-R$,
+\[
+ \int_{\R^d}Q(x)^2\,\dd\mu(x)=\int_{\R^d}Q(x)^2\,\dd\eta(x)=\sum_{c,c'\in\mathcal C}\int_{\R^d}Q^{(c)}(x)Q^{(c')}(x)\,\dd\eta(x).
+\]
+Set $Y_c=e^{-\frac12 V(y_c)}\|Q^{(c)}\|_{L^2(\R^d)}$ and let $Y_*=\max_{c\in\mathcal C}Y_c=Y_{c_*}>0$.
+
+\emph{Upper bound on $\int Q^2\,\dd\eta$.}
+For any $c,c'\in\mathcal C$, $f=Q^{(c)}Q^{(c')}$ satisfies $\operatorname{supp}(\widehat f)\subset K_{(1-\epsilon)(\Omega_c+\Omega_{c'})}$.
+By Cauchy--Schwarz and the decay of $Q^{(c)}$ outside $c\subset[-L^{K_1},L^{K_1}]^d$, $\|f\|_{L^1}+\|xf\|_{L^1}+\||x|^2f\|_{L^1}\le C_1 L^{2K_1}\|Q^{(c)}\|_{L^2}\|Q^{(c')}\|_{L^2}$.
+Applying Lemma~\ref{lem:phase-space-count-mixture-compression--fourier-eta} with $R=(1-\epsilon)(\Omega_c+\Omega_{c'})$,
+\[
+ \Bigl|\int Q^{(c)}Q^{(c')}\,\dd\eta\Bigr|
+ \le C_2\,\delta\,L^{d+2+2K_1}e^{\pi(1-\epsilon)(\Omega_c+\Omega_{c'})}\|Q^{(c)}\|_{L^2}\|Q^{(c')}\|_{L^2}.
+\]
+By definition of $\Omega_c$, $\pi(1-\epsilon)\Omega_c+\frac12 V(y_c)\le\frac12(1+a-4\epsilon)L-\frac{\epsilon^2}{2}L$ for large $L$ (since $\epsilon\Omega_c\ge\frac{\epsilon^2}{2\pi}L$).
+Summing over all $c,c'\in\mathcal C$ (at most $\operatorname{poly}(L)^2$ pairs) gives
+\begin{equation}\label{eq:phase-space-count-mixture-compression--eta-upper}
+ \int_{\R^d}Q^2\,\dd\eta
+ \le C_3\,\delta\,\operatorname{poly}(L)\,e^{(1+a-4\epsilon)L}Y_*^2
+ =C_3\,\operatorname{poly}(L)\,N^{1-4\epsilon}Y_*^2.
+\end{equation}
+
+\emph{Lower bound on $\int Q^2\,\dd\mu$.}
+Note first that $\inf_{\R^d}V>-\infty$: fix $\ell_0$ large enough that $\omega_V(\ell_0;1)<\infty$ by (H2); if $V(x_0)<-M_0$ with $-M_0\le\ell_0$, then $x_0\in\Omega_{\ell_0}$ and hence $V\le-M_0+\omega_V(\ell_0;1)$ on the unit cube around $x_0$, contradicting $\int_{\R^d}e^{-V}\,\dd x=1$ for $M_0>\omega_V(\ell_0;1)$.
+Hence $V(y_c)-V(y_{c_*})\le L$ for all large $L$.
+With $a_1=\lceil 10/(c_K\epsilon^3)\rceil$, the decay exponent $k=\lfloor c_K\epsilon^2\Omega_c a_1\rfloor$ in Lemma~\ref{lem:phase-space-count-mixture-compression--wave-packets}(iii) satisfies $(2k-1)\log 2\ge 2L$ for every $c\in\mathcal C$ and all large $L$.
+For every $x\in c_{*,{\mathrm{in}}}$ and every $c\ne c_*$, we have $x\notin c$, so Lemma~\ref{lem:phase-space-count-mixture-compression--wave-packets}(iii) gives both
+\[
+ |Q^{(c)}(x)|\le\operatorname{poly}(L)\,e^{-2L}\|Q^{(c)}\|_{L^2}\le\operatorname{poly}(L)\,e^{-2L}\cdot e^{\frac12 L}\|Q^{(c_*)}\|_{L^2}\le e^{-L}\|Q^{(c_*)}\|_{L^2}
+\]
+and $|\nabla Q^{(c)}(x)|\le\operatorname{poly}(L)\,e^{-2L}\|Q^{(c)}\|_{L^2}\le e^{-L}\|Q^{(c_*)}\|_{L^2}$.
+Hence $\sum_{c\ne c_*}(|Q^{(c)}(x)|+|\nabla Q^{(c)}(x)|)\le\operatorname{poly}(L)\,e^{-L}\|Q^{(c_*)}\|_{L^2}$ uniformly on $c_{*,{\mathrm{in}}}$, and therefore
+\[
+ \int_{c_{*,{\mathrm{in}}}}Q(x)^2\,\dd x\ge\tfrac12\int_{c_{*,{\mathrm{in}}}}(Q^{(c_*)}(x))^2\,\dd x-e^{-L}\|Q^{(c_*)}\|_{L^2}^2\ge 2^{-d-3}\|Q^{(c_*)}\|_{L^2}^2,
+\]
+and $\|\nabla Q\|_{L^\infty(c_{*,{\mathrm{in}}})}\le C_4 L^{d+1}\|Q^{(c_*)}\|_{L^2}$.
+Comparing the Riemann sum over the subcubes of side $h_0=L^{-(d+3)}$ in $c_{*,{\mathrm{in}}}$ with the integral, on $\mathcal E$ we obtain
+\[
+ \int_{c_{*,{\mathrm{in}}}}Q(x)^2\,\dd\mu(x)
+ \ge\tfrac14 N e^{-V(y_{c_*})-\omega_V(L;a_1)}\int_{c_{*,{\mathrm{in}}}}Q(x)^2\,\dd x
+ \ge c_4 N e^{-\omega_V(L;a_1)}Y_*^2.
+\]
+Since $\omega_V(L;a_1)=o(L)$, for large $N$ this strictly exceeds \eqref{eq:phase-space-count-mixture-compression--eta-upper}, a contradiction.
+Therefore $F^\pm(x;\delta)\ge m+1$ on $\mathcal E$.
+Letting $N\to\infty$ and then $\epsilon\downarrow0$ in \eqref{eq:phase-space-count-mixture-compression--m-count} proves \eqref{eq:phase-space-count-mixture-compression--phase-space-lower}.
+\end{proof}
+\uses{def:phase-space-count-mixture-compression--setting,def:phase-space-count-mixture-compression--regular,lem:phase-space-count-mixture-compression--fourier-eta,lem:phase-space-count-mixture-compression--wave-packets,eq:phase-space-count-mixture-compression--m-count,eq:phase-space-count-mixture-compression--eta-upper}
+\section{Phase-space upper bounds and exact laws}\label{sec:phase-space-count-mixture-compression--upper}\ReaderFocus{thm:phase-space-count-mixture-compression--1d-phase-space}
+
+We now prove matching upper bounds in dimension $d=1$ (exact for both free nodes at all $a\ge0$ and original observations at fixed $\delta$) and in dimension $d\ge2$ (exact order for all regular potentials, within $2^d$ for random data on boxes, and exact constant for product population densities).
+
+\begin{theorem}[Exact one-dimensional phase-space law]\label{thm:phase-space-count-mixture-compression--1d-phase-space}
+Let $d=1$, $J=[\alpha,\alpha+W]$ with $W>0$, and $\mathcal F\in\{\mathcal F_{\mathrm{pos}}(J),\mathcal F_{\mathrm{norm}}(J,\Lambda)\}$.
+Let $V:\R\to(-\infty,\infty]$ be a regular potential (Definition~\ref{def:phase-space-count-mixture-compression--regular}) and let $x_1,\dots,x_N$ be independent draws from $p(x)=e^{-V(x)}$.
+Let $\delta=\delta_N\in(0,N/e]$ satisfy $L=\log N\to\infty$ and $a=\log(1/\delta)/L\to a_0\in[0,\infty)$.
+\begin{enumerate}
+\item For all $a_0\in[0,\infty)$, in probability as $N\to\infty$,
+\begin{equation}\label{eq:phase-space-count-mixture-compression--1d-free-law}
+ F^\pm(x;\delta),\;F(x;\delta)=\bigl(1+o(1)\bigr)\frac{W}{2\pi^2}\int_{\{V(x)\le\log N\}}\bigl(\log(N/\delta)-V(x)\bigr)\,\dd x.
+\end{equation}
+\item If $a_0=0$ (in particular, if $\delta>0$ is fixed), then the same exact law holds for original observations: in probability as $N\to\infty$,
+\begin{equation}\label{eq:phase-space-count-mixture-compression--1d-subset-law}
+ S^\pm(x;\delta),\;S(x;\delta)=\bigl(1+o(1)\bigr)\frac{W}{2\pi^2}\int_{\{V(x)\le\log N\}}\bigl(\log N-V(x)\bigr)\,\dd x.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+\uses{def:phase-space-count-mixture-compression--setting,def:phase-space-count-mixture-compression--regular,prop:phase-space-count-mixture-compression--imported-1d,thm:phase-space-count-mixture-compression--phase-space-lower}
+\begin{proof}
+The lower bounds in both (i) and (ii) are the $d=1$ case of Theorem~\ref{thm:phase-space-count-mixture-compression--phase-space-lower} (since $\operatorname{Vol}_1(J-J)=2W$ and $2W/(4\pi^2)=W/(2\pi^2)$).
+It remains to prove the upper bounds for $F(x;\delta)$ in (i) and for $S(x;\delta)$ in (ii).
+Because all rules constructed below have total mass $N$, it suffices to treat $\mathcal F_{\mathrm{pos}}(J)$, which contains $\mathcal F_{\mathrm{norm}}(J,\Lambda)$ up to additive constants.
+
+By (H1), with probability tending to $1$, all $N$ observations lie in $\Omega_{L+r(L)}$.
+Fix $b\ge1$ and $\eta\in(0,\frac14)$.
+Cover $\Omega_{L+r(L)}$ by $q=q_b(L)$ intervals (cells) $c$ of length $b$ from the grid $b\Z$; by (H1), $q\le(1+o(1))|\Omega_{L+r(L)}|/b+o(|\Omega_L|)\le\operatorname{poly}(L)$.
+Let $N_c$ be the number of data points in cell $c$, and set $v_c=\inf_{x\in c}V(x)$ (for cells intersecting $\Omega_{L+r(L)}$).
+We compress each nonempty cell $c$ to error $\delta/q$ with mass $N_c$, and sum the rules.
+Translating $c$ to $[-b/2,b/2]$ replaces $\nu$ by $e^{\theta\tau}\nu$, preserving $\mathcal F_{\mathrm{pos}}(J)$ with $B=b/2$ and capacity $C_b=C(Wb/2)=\frac{W}{\pi^2}b+O(1)$ as $b\to\infty$ by Proposition~\ref{prop:phase-space-count-mixture-compression--imported-1d}(ii).
+
+Partition the cells into \emph{bulk cells} ($\sup_{x\in c}V(x)\le(1-\eta)L$) and \emph{edge cells} (the remaining cells intersecting $\Omega_{L+r(L)}$).
+For each cell $c$, $\E[N_c]\le Nb e^{-v_c}$.
+By Markov's/Chernoff's bound and a union bound over the $\operatorname{poly}(L)$ cells, with probability tending to $1$:
+\begin{itemize}
+\item $\log N_c\le L-v_c+O(\log L)$ for every bulk cell $c$, and $N_c\ge\frac12 b N^{\eta/2}$ for every bulk cell $c$ (using $\omega_V(L;b)=o(L)$ from (H2));
+\item $N_c\le N^{2\eta}$ for every edge cell $c$.
+\end{itemize}
+By (H2) and (H3), the number of edge cells is $q_{\mathrm{edge}}\le|\Omega_{L+r(L)}\setminus\Omega_{(1-2\eta)L}|/b+o(|\Omega_L|)=o_\eta(|\Omega_L|)$.
+
+\emph{Proof of (i).}
+Apply Proposition~\ref{prop:phase-space-count-mixture-compression--imported-1d}(i) (free nodes) to every nonempty cell $c$ with target error $\delta/q$.
+Each bulk cell uses at most $\frac{C_b}{2}((1+a)L-v_c+O(\log L))+O_b(1)$ nodes, and each edge cell uses at most $\frac{C_b}{2}((a+2\eta)L+O(\log L))+O_b(1)$ nodes.
+Summing over all cells, the edge cells contribute at most $O_b(q_{\mathrm{edge}}(1+a)L)=o_\eta((1+a)L|\Omega_L|)$, while the bulk cells contribute
+\[
+ \frac{C_b}{2b}\sum_{c\text{ bulk}} b\bigl((1+a)L-v_c\bigr)+O_b(q\log L)
+ \le\frac{C_b}{2b}\int_{\Omega_L}\bigl((1+a)L-V(x)\bigr)\,\dd x+O_b\bigl(q(\omega_V(L;b)+\log L)\bigr).
+\]
+By (H2) and (H3), $q(\omega_V(L;b)+\log L)=o(L|\Omega_L|)=o(\int_{\Omega_L}((1+a)L-V)\,\dd x)$.
+Letting $N\to\infty$, then $\eta\downarrow0$, then $b\to\infty$ (where $C_b/(2b)\to W/(2\pi^2)$) gives the upper bound in \eqref{eq:phase-space-count-mixture-compression--1d-free-law}.
+
+\emph{Proof of (ii).}
+Suppose $a_0=0$, so $\log(1/\delta)_+=o(L)$.
+For edge cells, Proposition~\ref{prop:phase-space-count-mixture-compression--imported-1d}(i) (original observations) uses at most $C_b((2\eta+o(1))L+O(\log L))+O_b(1)$ nodes per cell, summing to $o_\eta(L|\Omega_L|)$.
+For each bulk cell $c$, the density varies in $c$ by a factor at most $e^{M_c}$ where $M_c=\omega_V(L;b)=o(L)$, and $N_c\ge\frac12 b N^{\eta/2}$.
+Thus with probability tending to $1$, simultaneously for all bulk cells $c$, every subinterval of $c$ of length $h_c=N_c^{-1}e^{M_c+2\log L}$ contains a data point, and every subinterval of length $L^{-4}$ contains at least $\frac{1}{2b} N_c L^{-4}e^{-M_c}$ data points.
+Apply the Gauss-move-and-reweight construction of Theorem~\ref{thm:phase-space-count-mixture-compression--subset-falling-delta} (Section~\ref{sec:phase-space-count-mixture-compression--falling-delta}) inside each bulk cell $c$ with $N_c$ points, density lower bound $c_0=b^{-1}e^{-M_c}$, and target error $\delta/q$.
+Since $M_c=o(L)$ and $\log(q/\delta)_+=o(L)$, the cell uses at most
+\[
+ m_c\le\frac{C_b}{2}\bigl(L-v_c\bigr)+O_b\bigl(M_c+\log(1/\delta)_++\log L\bigr)
+\]
+original observations with nonnegative weights.
+Summing over all bulk cells and letting $N\to\infty$, $\eta\downarrow0$, $b\to\infty$ yields \eqref{eq:phase-space-count-mixture-compression--1d-subset-law}.
+\end{proof}
+\uses{def:phase-space-count-mixture-compression--setting,def:phase-space-count-mixture-compression--regular,prop:phase-space-count-mixture-compression--imported-1d,thm:phase-space-count-mixture-compression--phase-space-lower,thm:phase-space-count-mixture-compression--subset-falling-delta}
+
+\begin{corollary}[Stretched exponentials and finite mixtures]\label{cor:phase-space-count-mixture-compression--explicit-1d}
+Let $d=1$, $W>0$, and $\delta=\delta_N=N^{-a}$ with $a\ge0$ fixed.
+\begin{enumerate}
+\item For $p(x)\propto e^{-|x|^\alpha}$ ($\alpha>0$), in probability as $N\to\infty$,
+\[
+ F^\pm(x;\delta),\;F(x;\delta)=\bigl(1+o(1)\bigr)\frac{W}{\pi^2}\Bigl(\frac{\alpha}{\alpha+1}+a\Bigr)(\log N)^{1+1/\alpha}.
+\]
+In particular, at fixed $\delta$ ($a=0$), $S(x;\delta)$, $F(x;\delta)$, and $F^\pm(x;\delta)$ all equal $(1+o(1))\frac{W}{\pi^2}\frac{\alpha}{\alpha+1}(\log N)^{1+1/\alpha}$:
+\begin{itemize}
+\item Laplace ($\alpha=1$): $\frac{W}{2\pi^2}(\log N)^2$;
+\item Gaussian ($\alpha=2$): $\frac{2\sqrt2}{3\pi^2}W(\log N)^{3/2}$ (after scaling $V(x)=x^2/2$);
+\item Quartic ($\alpha=4$): $\frac{4W}{5\pi^2}(\log N)^{5/4}$.
+\end{itemize}
+\item For a finite mixture $p(x)=\frac12\phi(x-\mu)+\frac12\phi(x+\mu)$ of two separated Gaussians ($\mu\in\R$ fixed), $F(x;\delta)$ and $S(x;\delta)$ (at fixed $\delta$) obey \eqref{eq:phase-space-count-mixture-compression--1d-free-law}--\eqref{eq:phase-space-count-mixture-compression--1d-subset-law}; in particular, at fixed $\delta$ ($a=0$) both have leading term $\frac{2\sqrt2}{3\pi^2}W(\log N)^{3/2}$ once $\log N>\mu^2/2$.
+\end{enumerate}
+\end{corollary}
+\uses{ex:phase-space-count-mixture-compression--models,thm:phase-space-count-mixture-compression--1d-phase-space}
+\begin{proof}
+By Example~\ref{ex:phase-space-count-mixture-compression--models}, $V(x)=|x|^\alpha+c_\alpha$ is regular for every $\alpha>0$, with $\Omega_L=[-(L-c_\alpha)^{1/\alpha},(L-c_\alpha)^{1/\alpha}]$ and
+\[
+ \int_{\Omega_L}\bigl((1+a)L-|x|^\alpha-c_\alpha\bigr)\,\dd x
+ =2L^{1+1/\alpha}\Bigl(1+a-\frac{1}{\alpha+1}+o(1)\Bigr)=2\Bigl(\frac{\alpha}{\alpha+1}+a+o(1)\Bigr)L^{1+1/\alpha}.
+\]
+Multiplying by $W/(2\pi^2)$ gives (i).
+Part (ii) follows directly from Example~\ref{ex:phase-space-count-mixture-compression--models} and Theorem~\ref{thm:phase-space-count-mixture-compression--1d-phase-space}.
+\end{proof}
+\uses{ex:phase-space-count-mixture-compression--models,thm:phase-space-count-mixture-compression--1d-phase-space}
+
+\begin{remark}[Cutoff placement, separated modes, and bounded support]\label{rem:phase-space-count-mixture-compression--regimes}
+Theorem~\ref{thm:phase-space-count-mixture-compression--1d-phase-space} and Corollary~\ref{cor:phase-space-count-mixture-compression--explicit-1d} clarify three finite-sample regimes:
+\begin{enumerate}
+\item \emph{Exponential tails (Laplace $\alpha=1$):} For the continuous measure $Np(x)\,\dd x$ with $p(x)=\frac12 e^{-|x|}$, the tail mass outside $\{V\le L\}$ is $\int_{|x|>L-\log2}Np(x)\,\dd x=2>1$.
+A rational Gauss rule that places all poles inside $\{V\le L\}$ leaves this tail uncovered, where the Blaschke product has modulus near $1$.
+Shifting the pole-density cutoff to $(L+c-V(x))_+$ with $c=O(\log L)$ adds only $O(L\log L)=o(L^2)$ area and recovers the asymptotic law $\frac{W}{2\pi^2}(\log N)^2$.
+\item \emph{Separated modes:} For a mixture of two Gaussians at $\pm\mu$, when $L<V(0)$ the sublevel set $\Omega_L$ consists of two separated intervals of width $2\sqrt{2L}$, each carrying the boundary correction $\frac{\log 4}{\pi^2}L$ in Proposition~\ref{prop:phase-space-count-mixture-compression--imported-1d}(ii).
+Once $L>V(0)$ the two components merge and the leading term is $\frac{2\sqrt2}{3\pi^2}W(\log N)^{3/2}$.
+\item \emph{Bounded support:} A density on a fixed compact interval $[-B,B]$ violates $|\Omega_\ell|\to\infty$ in (H1).
+There the leading constant is the strip Green capacity $\frac{C(WB)}{2}$ (Section~\ref{sec:phase-space-count-mixture-compression--falling-delta}), whereas the phase-space area $\frac{WB}{\pi^2}$ is only its $WB\to\infty$ limit.
+\end{enumerate}
+\end{remark}
+
+\begin{theorem}[Multidimensional upper bounds]\label{thm:phase-space-count-mixture-compression--d-dim-upper}
+Let $d\ge1$, let $\Theta=\prod_{k=1}^d[\alpha_k,\alpha_k+W_k]$ be a coordinate box with $W_k>0$, so $\operatorname{Vol}_d(\Theta-\Theta)=2^d\prod_{k=1}^d W_k$, and let $\mathcal F\in\{\mathcal F_{\mathrm{pos}}(\Theta),\mathcal F_{\mathrm{norm}}(\Theta,\Lambda)\}$.
+Let $V:\R^d\to(-\infty,\infty]$ be a regular potential and let $\delta=\delta_N\in(0,N/e]$ satisfy $L=\log N\to\infty$ and $a=\log(1/\delta)/L\to a_0\in[0,\infty)$.
+\begin{enumerate}
+\item For independent $x_1,\dots,x_N\sim p=e^{-V}$, in probability as $N\to\infty$,
+\begin{equation}\label{eq:phase-space-count-mixture-compression--d-upper-random}
+ S(x;\delta)\le\bigl(1+o(1)\bigr)\frac{\operatorname{Vol}_d(\Theta-\Theta)}{(2\pi^2)^d}\int_{\{V(x)\le\log N\}}\bigl(\log(N/\delta)-V(x)\bigr)^d\,\dd x,
+\end{equation}
+matching Theorem~\ref{thm:phase-space-count-mixture-compression--phase-space-lower} up to the constant factor $2^d$.
+\item If $p(x)=\prod_{k=1}^d p_k(x_k)$ is a product density, then for the truncated population measure $\mu_{\mathrm{pop}}=\mathbf 1_{\Omega_L}Np(x)\,\dd x$, there exists a nonnegative free-node rule $R$ of mass $\mu_{\mathrm{pop}}(\R^d)$ and error at most $\delta$ on $\mathcal F_{\mathrm{pos}}(\Theta)$ of size
+\begin{equation}\label{eq:phase-space-count-mixture-compression--d-upper-pop}
+ m\le\bigl(1+o(1)\bigr)\frac{\operatorname{Vol}_d(\Theta-\Theta)}{(4\pi^2)^d}\int_{\{V(x)\le\log N\}}\bigl(\log(N/\delta)-V(x)\bigr)^d\,\dd x,
+\end{equation}
+matching Theorem~\ref{thm:phase-space-count-mixture-compression--phase-space-lower} with the exact constant $1$.
+\end{enumerate}
+\end{theorem}
+\uses{def:phase-space-count-mixture-compression--setting,def:phase-space-count-mixture-compression--regular,prop:phase-space-count-mixture-compression--imported-1d,thm:phase-space-count-mixture-compression--phase-space-lower,lem:phase-space-count-mixture-compression--gauss-lagrange}
+\begin{proof}
+Fix $b\ge1$ and $\eta\in(0,\frac14)$.
+Cover $\Omega_{L+r(L)}$ by $q=q_b(L)$ cubes $c=\prod_{k=1}^d[y_{c,k}-b/2,y_{c,k}+b/2]$ of side $b$ from $b\Z^d$.
+For each coordinate $k$, put $M_k=\max_{\theta_k\in[\alpha_k,\alpha_k+W_k]}|\theta_k|$, $\rho_k=\tanh(W_kb/4)$, and $C_{b,k}=C(W_kb/2)=\frac{W_k}{\pi^2}b+O(1)$.
+
+\emph{Proof of (i).}
+Fix a nonempty cube $c$ with $N_c$ data points, translated to $[-b/2,b/2]^d$, and let $f(x)=\log g_\nu(x)-\log g_\nu(0)$ for $\nu$ on $\Theta$.
+For any $k\in\{1,\dots,d\}$ and any fixed real values of the other coordinates $x_{-k}\in[-b/2,b/2]^{d-1}$, the one-dimensional section $h(z_k)=f(x_1,\dots,z_k,\dots,x_d)-f(x_1,\dots,0,\dots,x_d)$ vanishes at $z_k=0$ and is analytic in the strip $\{|\operatorname{Im}z_k|<\pi/W_k\}$ with $|\operatorname{Im}h|\le\pi M_k/W_k$, hence lies in $H^2(\mathbb D)$ (in the coordinate $\zeta_k=\tanh(W_kx_k/4)$) with norm at most $A_k=\sqrt2\,\pi M_k/W_k$.
+Let $n_{c,k}$ be the least odd integer with $n_{c,k}\ge C_{b,k}(\log(N_cq/\delta)+k_1\log L+k_2)$ (with $k_1,k_2$ depending on $d,\Theta,b$), let $\beta^{(k)}=\beta_{n_{c,k}}$ be the $1$D Chebyshev--Blaschke product in coordinate $k$, and let $P_k:H^2(\mathbb D)\to V_{\beta^{(k)}}$ be the $H^2(\mathbb D)$ orthogonal projection, which satisfies $\sup_{I_{\rho_k}}|(I-P_k)h|\le 2e^{-n_{c,k}/C_{b,k}}A_{*,k}$ where $A_{*,k}=A_k/\sqrt{1-\rho_k^2}$.
+Let $\Pi_k:C(I_{\rho_k})\to V_{\beta^{(k)}}$ be the rational Lagrange interpolation operator at the $n_{c,k}$ rational Gauss nodes of Lebesgue measure on $I_{\rho_k}$.
+Because $n_{c,k}$ is odd, $1\in V_{\beta^{(k)}}$ and Lemma~\ref{lem:phase-space-count-mixture-compression--gauss-lagrange}(iii) (applied to Lebesgue measure on $I_{\rho_k}$) gives $\|\Pi_k\|_{L^\infty(I_{\rho_k})\to L^\infty(I_{\rho_k})}\le k_3 n_{c,k}^2$.
+Since $\Pi_k$ fixes $V_{\beta^{(k)}}$ (and in particular constants),
+\begin{align*}
+ \sup_{I_{\rho_k}}|(I-\Pi_k)f(\cdot,x_{-k})|&=\sup_{I_{\rho_k}}|(I-\Pi_k)h|\\
+ &\le(1+k_3 n_{c,k}^2)\sup_{I_{\rho_k}}|(I-P_k)h|\le 2(1+k_3 n_{c,k}^2)e^{-n_{c,k}/C_{b,k}}A_{*,k}.
+\end{align*}
+Telescoping $I-\Pi_1\otimes\cdots\otimes\Pi_d=\sum_{k=1}^d(\Pi_1\otimes\cdots\otimes\Pi_{k-1})\otimes(I-\Pi_k)\otimes I^{\otimes(d-k)}$ in $L^\infty([-b/2,b/2]^d)$, the tensor-product interpolant $\Pi=\Pi_1\otimes\cdots\otimes\Pi_d$ into $V_c=\bigotimes_{k=1}^d V_{\beta^{(k)}}$ satisfies
+\[
+ \sup_{x\in[-b/2,b/2]^d}|f(x)-(\Pi f)(x)|\le k_4\sum_{k=1}^d\Bigl(\prod_{j\le k}n_{c,j}^2\Bigr)e^{-n_{c,k}/C_{b,k}}\le\frac{\delta}{2N_cq}
+\]
+for $k_1,k_2$ sufficiently large.
+Since $\dim V_c=\prod_{k=1}^d n_{c,k}$ and $1\in V_c$, Carath\'eodory's theorem gives a nonnegative rule on at most $\prod_{k=1}^d n_{c,k}$ data points in $c$ that is exact on $V_c$, hence has mass $N_c$ and error at most $2N_c\cdot\frac{\delta}{2N_cq}=\delta/q$.
+Summing $\prod_{k=1}^d n_{c,k}\le\bigl(\prod_{k=1}^d C_{b,k}\bigr)(\log(N_cq/\delta)+O(\log L))^d$ over all bulk and edge cubes and letting $N\to\infty$, $\eta\downarrow0$, $b\to\infty$ (where $\prod_{k=1}^d (C_{b,k}/b)\to\prod_{k=1}^d(W_k/\pi^2)=\operatorname{Vol}_d(\Theta-\Theta)/(2\pi^2)^d$) gives \eqref{eq:phase-space-count-mixture-compression--d-upper-random}.
+
+\emph{Proof of (ii).}
+Partition the cubes intersecting $\Omega_L$ into \emph{interior cubes} ($c\subset\Omega_L$, where $\mathbf 1_{\Omega_L}\equiv1$ on $c$) and \emph{boundary cubes} ($c$ intersecting $\partial\Omega_L$).
+By (H2) and (H3), there are $q_{\mathrm{edge}}=o_\eta(|\Omega_L|)$ boundary cubes; on each boundary cube $c$, applying the Carath\'eodory rule of part (i) (which applies to any finite positive measure on $c$) with target error $\delta/q$ uses at most $O_b(((1+a)L)^d)$ nodes, contributing $O_b(q_{\mathrm{edge}}((1+a)L)^d)=o_\eta((1+a)^d L^d|\Omega_L|)$ in total.
+On each interior cube $c\subset\Omega_L$, the restriction of $\mu_{\mathrm{pop}}$ to $c$ is a product measure $\mu_c=N_c\bigotimes_{k=1}^d\tilde\mu_{c,k}$, where $N_c=\mu_{\mathrm{pop}}(c)\le Nb^de^{-\inf_c V}$ and each $\tilde\mu_{c,k}$ is a probability measure on the $k$-th side of $c$.
+Choose odd $m_{c,k}=\lceil\frac{C_{b,k}}{2}(\log(N_cq/\delta)+k_1\log L+k_2)\rceil$ (or $+1$ if even) and let $\tilde R_{c,k}$ be the $m_{c,k}$-point $1$D rational Gauss rule for $\tilde\mu_{c,k}$ with $\beta_{m_{c,k}}$ (Proposition~\ref{prop:phase-space-count-mixture-compression--imported-1d}(iii)), which has total mass $1$ because $m_{c,k}$ is odd ($1\in V_{\beta_{m_{c,k}}^2}$).
+Then $R_c=N_c\bigotimes_{k=1}^d\tilde R_{c,k}$ has $\prod_{k=1}^d m_{c,k}$ nodes, nonnegative weights, mass $N_c$, and by telescoping $\mu_c-R_c=N_c\sum_{k=1}^d(\bigotimes_{j<k}\tilde R_{c,j})\otimes(\tilde\mu_{c,k}-\tilde R_{c,k})\otimes(\bigotimes_{j>k}\tilde\mu_{c,j})$ applied to the centred $1$D sections $h(z_k)=f(x_1,\dots,z_k,\dots,x_d)-f(x_1,\dots,0,\dots,x_d)$ (using $\int 1\,\dd(\tilde\mu_{c,k}-\tilde R_{c,k})=0$), its error on $c$ is at most
+\[
+ \sum_{k=1}^d N_c\cdot k_0 e^{-2m_{c,k}/C_{b,k}}A_k\le\frac{\delta}{q}.
+\]
+Summing $\prod_{k=1}^d m_{c,k}$ over all interior cubes plus the $o_\eta((1+a)^d L^d|\Omega_L|)$ boundary contribution, and letting $N\to\infty$, $\eta\downarrow0$, $b\to\infty$ (where $\prod_{k=1}^d(C_{b,k}/(2b))\to\prod_{k=1}^d(W_k/(2\pi^2))=\operatorname{Vol}_d(\Theta-\Theta)/(4\pi^2)^d$) proves \eqref{eq:phase-space-count-mixture-compression--d-upper-pop}.
+\end{proof}
+\uses{def:phase-space-count-mixture-compression--setting,def:phase-space-count-mixture-compression--regular,prop:phase-space-count-mixture-compression--imported-1d,thm:phase-space-count-mixture-compression--phase-space-lower,lem:phase-space-count-mixture-compression--gauss-lagrange}
+\section{Subset compression at falling tolerance}\label{sec:phase-space-count-mixture-compression--falling-delta}\ReaderFocus{thm:phase-space-count-mixture-compression--subset-falling-delta}
+
+This section treats subset compression of random observations on a fixed one-dimensional interval $[-B,B]$ at falling tolerance $\delta=N^{-a}$ ($a\ge0$) by a direct rational Gauss-move-and-reweight construction.
+We work in the disc coordinate $\zeta=\tanh(Wx/4)\in(-1,1)$ of Section~\ref{sec:phase-space-count-mixture-compression--setting}, with $\rho=\tanh(WB/4)$ and capacity $C=C(WB)$ from \eqref{eq:phase-space-count-mixture-compression--green-cap}.
+
+\begin{lemma}[Gauss weights and Lagrange basis in $V_{\beta_m}$]\label{lem:phase-space-count-mixture-compression--gauss-lagrange}
+Fix $\rho\in(0,1)$ and $c_0>0$.
+There exist constants $k_1,k_2,k_3>0$ depending only on $\rho$ and $c_0$ such that the following holds.
+Let $\mu$ be a positive measure of mass $N$ on $I_\rho$ such that every subinterval of $I_\rho$ of length at least $h_*\in(0,1)$ has $\mu$-mass at least $\frac{c_0}{2}N$ times its length.
+Let $m\ge1$ be an odd integer with $k_1 m^{-2}\ge h_*$, let $\beta_m$ be the $m$-th Chebyshev--Blaschke product on $I_\rho$ with denominator $Q(z)=\prod_{k=1}^m(1-a_kz)$, and let $R_1=\sum_{j=1}^m w_j\delta_{t_j}$ be the $m$-point rational Gauss rule for $\mu$ on $V_{\beta_m^2}$ (Proposition~\ref{prop:phase-space-count-mixture-compression--imported-1d}(iii)).
+Let $L_j\in V_{\beta_m}$ be the Lagrange basis function satisfying $L_j(t_i)=\delta_{ij}$ ($1\le i,j\le m$).
+Then:
+\begin{enumerate}
+\item Every $r\in V_{\beta_m}$ satisfies $\sup_{I_\rho}|r'|\le k_2 m^2\sup_{I_\rho}|r|$.
+\item Every Gauss weight satisfies $w_j\ge k_3 N m^{-2}$.
+\item Every Lagrange function satisfies $\sup_{I_\rho}|L_j|\le k_3^{-1/2}m$.
+\end{enumerate}
+\end{lemma}
+\uses{prop:phase-space-count-mixture-compression--imported-1d}
+\ReaderCites{short-reversible-chains-disc-law--borwein-erdelyi-book}
+\begin{proof}
+\emph{(i)} Let $r=P/Q\in V_{\beta_m}$ with $\deg P\le m-1$ and $M=\sup_{I_\rho}|r|>0$.
+Let $\phi(z)=(z/\rho)+\sqrt{(z/\rho)^2-1}$ map $\C\setminus I_\rho$ conformally onto $\{\zeta\in\C:|\zeta|>1\}$, and for $p\in\C\setminus I_\rho$ let $g_{\C\setminus I_\rho}(z,p)=\log\bigl|\frac{1-\overline{\phi(p)}\phi(z)}{\phi(z)-\phi(p)}\bigr|$ be the Green function of $\C\setminus I_\rho$ with pole at $p$.
+Consider the function
+\[
+ u(z)=\log|r(z)/M|-\sum_{k=1}^m g_{\C\setminus I_\rho}(z,1/a_k),\qquad z\in\C\setminus I_\rho
+\]
+(omitting the $a_k=0$ term, since $1-0\cdot z=1$ introduces no pole).
+Because $m$ is odd, $0$ is a zero of $\beta_m$, so $\deg Q=m-1\ge\deg P$ and $r(\infty)$ is finite.
+Since $r$ has at most simple poles at $1/a_k$ (counted with multiplicity), $u$ extends subharmonically to $\infty$ on $\widehat\C\setminus I_\rho$ and satisfies $\limsup_{z\to x}u(z)\le0$ for all $x\in I_\rho$.
+By the maximum principle on $\widehat\C\setminus I_\rho$, $u(z)\le0$ on $\C\setminus I_\rho$, so $|r(z)|\le M\prod_{k=1}^m\exp(g_{\C\setminus I_\rho}(z,1/a_k))$.
+Since every nonzero $a_k$ satisfies $|1/a_k|\ge1/\rho$, we have $|\phi(1/a_k)|\ge\lambda_0>1$ uniformly in $k$.
+For $\operatorname{dist}(z,I_\rho)\le\tau$, $|\phi(z)|-1\le c_4\sqrt\tau$, so $g_{\C\setminus I_\rho}(z,1/a_k)\le c_5\sqrt\tau$ uniformly in $k$.
+Put $c_0'=\min(1,(1/\rho-\rho)/2)$ and $\tau=c_0' m^{-2}$, so the $\tau$-neighbourhood of $I_\rho$ avoids all poles $1/a_k$ for every $m\ge1$ and $|r(z)|\le M e^{c_5\sqrt{c_0'}}$ there.
+Cauchy's estimate on the disc of radius $\tau=c_0' m^{-2}$ around any $x\in I_\rho$ gives $|r'(x)|\le (e^{c_5\sqrt{c_0'}}/c_0')m^2 M$, proving (i) with $k_2=e^{c_5\sqrt{c_0'}}/c_0'$.
+(For background on Markov--Bernstein inequalities for rational functions with prescribed poles, see~\cite{short-reversible-chains-disc-law--borwein-erdelyi-book}.)
+
+\emph{(ii) and (iii).}
+Let $M_j=\sup_{I_\rho}|L_j|\ge|L_j(t_j)|=1$, attained at some $x_*\in I_\rho$.
+By (i), $|L_j'|\le k_2 m^2 M_j$ on $I_\rho$, so $|L_j(x)|\ge\frac12 M_j$ on an interval of length at least $k_1 m^{-2}$ inside $I_\rho$, where $k_1=\min(\rho,1/(2k_2))$.
+Since $L_j\in V_{\beta_m}$, we have $L_j^2\in V_{\beta_m^2}$ with $L_j(t_i)^2=\delta_{ij}$.
+By exactness of the Gauss rule $R_1$ on $V_{\beta_m^2}$ and the density hypothesis ($h_*\le k_1 m^{-2}$),
+\[
+ w_j=\int_{I_\rho} L_j(x)^2\,\dd\mu(x)\ge\frac{c_0 N}{2}\cdot k_1 m^{-2}\cdot\frac{M_j^2}{4}=\frac{c_0 k_1}{8}\,N m^{-2}M_j^2.
+\]
+Put $k_3=c_0 k_1/8$.
+Since $M_j\ge1$, this gives $w_j\ge k_3 N m^{-2}$, proving (ii).
+Because $m$ is odd, $1\in V_{\beta_m^2}$, so $\sum_{i=1}^m w_i=\mu(I_\rho)=N$ and hence $w_j\le N$, which gives $M_j^2\le k_3^{-1}m^2$, proving (iii).
+\end{proof}
+\uses{prop:phase-space-count-mixture-compression--imported-1d}
+
+\begin{theorem}[Subset compression on an interval at falling tolerance]\label{thm:phase-space-count-mixture-compression--subset-falling-delta}
+Let $d=1$, $J=[\alpha,\alpha+W]$, $M=\max_{\theta\in J}|\theta|$, $B>0$, $\rho=\tanh(WB/4)$, $C=C(WB)$, and $\mathcal F\in\{\mathcal F_{\mathrm{pos}}(J),\mathcal F_{\mathrm{norm}}(J,\Lambda)\}$.
+Let $x_1,\dots,x_N$ be independent with a law on $[-B,B]$ whose density is at least $c_0>0$ everywhere on $[-B,B]$.
+Let $\delta=\delta_N=N^{-a}$ with $a\ge0$ fixed.
+Then there is $k=k(\rho,c_0/W,M/W,a)>0$ such that, with probability tending to $1$ as $N\to\infty$,
+\begin{equation}\label{eq:phase-space-count-mixture-compression--subset-falling-upper}
+ S(x;\delta)\le\max\!\Bigl(\frac{1+a}{2},\;a\Bigr)C\log N+k\log\log N.
+\end{equation}
+In particular, for every $a\in[0,1]$,
+\begin{equation}\label{eq:phase-space-count-mixture-compression--subset-falling-exact}
+ S(x;\delta)\le\frac{C}{2}(1+a)\log N+k\log\log N,
+\end{equation}
+matching the free-node upper bound of Proposition~\ref{prop:phase-space-count-mixture-compression--imported-1d}(i) up to $O(\log\log N)$.
+\end{theorem}
+\uses{def:phase-space-count-mixture-compression--setting,prop:phase-space-count-mixture-compression--imported-1d,lem:phase-space-count-mixture-compression--gauss-lagrange}
+\begin{proof}
+Work in the disc coordinate $\zeta_i=\tanh(Wx_i/4)\in I_\rho$, where the density of $\zeta_i$ is bounded below by $c_0'=4c_0/W>0$.
+Because the density is bounded below by $c_0'$ on $I_\rho$, a union bound over a uniform grid of subintervals and the binomial Chernoff bound show that with probability tending to $1$ both events hold:
+(E1) every subinterval of $I_\rho$ of length $h=N^{-1}(\log N)^2$ contains a data point;
+(E2) every subinterval of $I_\rho$ of length at least $h_*=(\log N)^{-4}$ contains at least $\frac{c_0'}{2}N$ times its length data points.
+
+For the upper bound \eqref{eq:phase-space-count-mixture-compression--subset-falling-upper}, let $m$ be the least odd integer with
+\[
+ m\ge\max\!\Bigl(\frac{1+a}{2},\;a\Bigr)C\log N + \kappa_0\log\log N,
+\]
+where $\kappa_0$ will be chosen large depending only on $\rho,c_0,M/W,a$.
+Since $m=O(\log N)$, for large $N$ we have $k_1 m^{-2}\ge h_*$, so Lemma~\ref{lem:phase-space-count-mixture-compression--gauss-lagrange} applies to the empirical measure $\mu$ on (E2).
+Let $R_1=\sum_{j=1}^m w_j\delta_{t_j}$ be the $m$-point rational Gauss rule for $\mu$ on $V_{\beta_m^2}$ and $L_j\in V_{\beta_m}$ its Lagrange basis at $t_1,\dots,t_m$.
+By (E1), for each $j$ there is a data point $\tilde t_j\in\{\zeta_1,\dots,\zeta_N\}$ with $|\tilde t_j-t_j|\le h$.
+Put $R_2=\sum_{j=1}^m w_j\delta_{\tilde t_j}$.
+
+Consider the $m\times m$ matrix $A_{ij}=L_j(\tilde t_i)$.
+Since $L_j(t_i)=\delta_{ij}$, Lemma~\ref{lem:phase-space-count-mixture-compression--gauss-lagrange}(i),(iii) gives
+\[
+ |A_{ij}-\delta_{ij}|=|L_j(\tilde t_i)-L_j(t_i)|\le h\sup_{I_\rho}|L_j'|\le k_2 k_3^{-1/2}m^3 h.
+\]
+Hence the column-sum norm satisfies $\|A-I\|_1=\max_j\sum_{i=1}^m|A_{ij}-\delta_{ij}|\le k_2 k_3^{-1/2}m^4 h=O((\log N)^6/N)\le\frac12$ for large $N$.
+Thus $A$ is invertible with $\|A^{-1}\|_1\le2$, and the functions $\widetilde L_j=\sum_{r=1}^m (A^{-1})_{rj}L_r\in V_{\beta_m}$ satisfy $\widetilde L_j(\tilde t_i)=\delta_{ij}$ and $\sup_{I_\rho}|\widetilde L_j|\le\|A^{-1}\|_1\max_r\sup_{I_\rho}|L_r|\le 2k_3^{-1/2}m$.
+
+Define the weight adjustments $c_j=\int_{I_\rho}\widetilde L_j\,\dd(\mu-R_2)$ and the rule
+\[
+ R=\sum_{j=1}^m (w_j+c_j)\delta_{\tilde t_j}.
+\]
+Because $\widetilde L_j\in V_{\beta_m}\subset V_{\beta_m^2}$ and $R_1$ is exact on $V_{\beta_m^2}$, we have $\int\widetilde L_j\,\dd(\mu-R_1)=0$, and therefore
+\[
+ |c_j|=\Bigl|\int\widetilde L_j\,\dd(R_1-R_2)\Bigr|\le Nh\sup_{I_\rho}|\widetilde L_j'|\le 2k_2 k_3^{-1/2}m^3(\log N)^2.
+\]
+Comparing with $w_j\ge k_3 N m^{-2}$ from Lemma~\ref{lem:phase-space-count-mixture-compression--gauss-lagrange}(ii), we have $w_j+c_j>0$ for all $j$ and all sufficiently large $N$ (for every $a\ge0$).
+Moreover, because $m$ is odd, $0$ is a zero of $\beta_m$, so $1\in V_{\beta_m}$ and $\sum_{j=1}^m\widetilde L_j=1$; hence $\sum_{j=1}^m c_j=\int 1\,\dd(\mu-R_2)=0$, and $R$ has mass exactly $N$.
+
+Finally, let $f\in H^2(\mathbb D)$ be real on $(-1,1)$ with $f(0)=0$ and $\|f\|_{H^2}\le A_*$.
+Write $f=p_0+\beta_m g$ with $p_0\in V_{\beta_m}$ and $\|g\|_{H^2}\le\|f\|_{H^2}$ (orthogonal decomposition in $H^2(\mathbb D)$), and let $Pf=\sum_{j=1}^m f(\tilde t_j)\widetilde L_j\in V_{\beta_m}$.
+Since $Pp_0=p_0$, we have $f-Pf=\beta_m g-P(\beta_m g)$.
+On $I_\rho$, $|\beta_m g|\le 2e^{-m/C}\|f\|_{H^2}/\sqrt{1-\rho^2}$, so
+\[
+ \sup_{I_\rho}|P(\beta_m g)|\le\sum_{j=1}^m|\beta_m(\tilde t_j)g(\tilde t_j)|\sup_{I_\rho}|\widetilde L_j|\le k_4 m^2 e^{-m/C}\|f\|_{H^2}.
+\]
+By Lemma~\ref{lem:phase-space-count-mixture-compression--gauss-lagrange}(i) applied to $P(\beta_m g)\in V_{\beta_m}$ and Cauchy's estimate on $\beta_m g$ (applying the argument of Lemma~\ref{lem:phase-space-count-mixture-compression--gauss-lagrange}(i) to $\beta_m$ after subtracting $g_{\C\setminus I_\rho}(z,\infty)=\log|\phi(z)|$ in $u(z)$ to account for the simple pole of $\beta_m$ at $\infty$ when $m$ is odd, which contributes $O(1/m)$ on the $\tau$-neighbourhood, together with $|g'|\le k_5\|f\|_{H^2}$ on $I_\rho$), we obtain $\sup_{I_\rho}|(f-Pf)'|\le k_6 m^4 e^{-m/C}\|f\|_{H^2}$.
+Because $R$ is exact on $V_{\beta_m}$ (by construction of $c_j$) and $R_1$ is exact on $V_{\beta_m}\subset V_{\beta_m^2}$,
+\[
+ \int f\,\dd(\mu-R)=\int(f-Pf)\,\dd(\mu-R_2)=\int f\,\dd(\mu-R_1)+\int(f-Pf)\,\dd(R_1-R_2).
+\]
+By Proposition~\ref{prop:phase-space-count-mixture-compression--imported-1d}(iii) for the first term and the bound on $|(f-Pf)'|$ for the second,
+\[
+ \Bigl|\int f\,\dd(\mu-R)\Bigr|
+ \le k_0 N e^{-2m/C}\|f\|_{H^2} + Nh\cdot k_6 m^4 e^{-m/C}\|f\|_{H^2}.
+\]
+With $m\ge\max(\frac{1+a}{2},a)C\log N+\kappa_0\log\log N$ and $\kappa_0$ large, $Ne^{-2m/C}\le N^{-a}(\log N)^{-2\kappa_0/C}\ll\delta$ and $Nh\,m^4 e^{-m/C}\le(\log N)^6 N^{-a}(\log N)^{-\kappa_0/C}\ll\delta$, so the total error is at most $\delta$ for all $f\in\mathcal F$.
+Specialising to $a\in[0,1]$ yields \eqref{eq:phase-space-count-mixture-compression--subset-falling-exact}.
+\end{proof}
+\uses{def:phase-space-count-mixture-compression--setting,prop:phase-space-count-mixture-compression--imported-1d,lem:phase-space-count-mixture-compression--gauss-lagrange,eq:phase-space-count-mixture-compression--subset-falling-upper,eq:phase-space-count-mixture-compression--subset-falling-exact}
+
+\section{Conclusion and limits}\label{sec:phase-space-count-mixture-compression--limits}\ReaderFocus{thm:phase-space-count-mixture-compression--phase-space-lower}
+
+The phase-space count \eqref{eq:phase-space-count-mixture-compression--phase-region} separates two distinct roles of the sample size $N$ and tolerance $\delta$: the sample size $N$ fixes the spatial support $\{V(x)\le\log N\}$ where observations exist, while the ratio $N/\delta$ fixes the local frequency radius $2\pi\|\xi\|_{\Theta-\Theta}\le\log(N/\delta)-V(x)$ through the Mellin--Fourier exponential factor $e^{\pi R}$.
+In one dimension this picture is tight for free-node rules at every polynomial tolerance $\delta=N^{-a}$ ($a\ge0$) and for subset rules at fixed $\delta$; on a fixed interval with positive density, rational Gauss-move-and-reweight extends subset halving all the way to $a=1$.
+
+Four boundaries of the present results remain open:
+\begin{enumerate}
+\item \emph{Subset compression for $a>1$.} On a fixed one-dimensional interval $[-B,B]$ with positive density, Theorem~\ref{thm:phase-space-count-mixture-compression--subset-falling-delta} gives $S(x;N^{-a})\le C a\log N+O(\log\log N)$ for $a>1$, whereas free-node rules need only $\frac{C}{2}(1+a)\log N+O(1)$. Does $S^\pm(x;N^{-a})/F(x;N^{-a})\to 2$ as $a\to\infty$?
+\item \emph{The factor $2^d$ in dimension $d\ge2$.} For random data on a coordinate box $\Theta=\prod_{k=1}^d[\alpha_k,\alpha_k+W_k]$, Theorem~\ref{thm:phase-space-count-mixture-compression--d-dim-upper}(i) exceeds Theorem~\ref{thm:phase-space-count-mixture-compression--phase-space-lower} by $2^d$, while Theorem~\ref{thm:phase-space-count-mixture-compression--d-dim-upper}(ii) closes this factor to $1$ for product population measures. Can multivariate rational Gauss cubature close the factor $2^d$ for empirical measures in $d\ge2$?
+\item \emph{Non-box convex parameter sets in $d\ge2$.} Theorem~\ref{thm:phase-space-count-mixture-compression--phase-space-lower} holds with the exact volume $\operatorname{Vol}_d(\Theta-\Theta)/(4\pi^2)^d$ for every compact convex $\Theta\subset\R^d$, whereas Theorem~\ref{thm:phase-space-count-mixture-compression--d-dim-upper} requires a coordinate box. Is there an upper bound matching $\operatorname{Vol}_d(\Theta-\Theta)$ for general compact convex $\Theta$?
+\item \emph{Heavy-tailed densities.} For power-law densities $p(x)\propto(1+|x|)^{-\beta}$, the sublevel set $\Omega_\ell$ grows exponentially in $\ell$ and hypothesis (H1) of Definition~\ref{def:phase-space-count-mixture-compression--regular} fails; the compression rate in that regime is not covered here.
+\end{enumerate}
+\endgroup

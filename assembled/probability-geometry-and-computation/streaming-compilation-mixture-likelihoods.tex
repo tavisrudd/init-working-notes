@@ -1,0 +1,618 @@
+\part{Streaming Compilation and One-Pass Bit Complexity of Mixture Log-Likelihoods}\label{part:streaming-compilation-mixture-likelihoods}
+\begingroup
+\newcommand{\PP}{\mathbb P}
+\newcommand{\D}{\mathbb D}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\conv}{\operatorname{conv}}
+\begin{abstract}
+We prove streaming compilation, one-pass bit-complexity bounds, and double-compression theorems for mixture log-likelihoods $\sum_{i=1}^N \ln \int_J e^{\theta x_i}\,\dd\nu(\theta)$ over bounded data $x_i \in [-B, B]$ and parameter interval $J = [\alpha, \alpha + W]$. Working in the conformal coordinate $\zeta = \tanh(W x / 4) \in [-\rho, \rho]$ with Green capacity $C = C(\rho)$, we construct a $2m$-moment additive rational sketch ($m = \frac{C}{2}\ln(N/\delta) + O(1)$) supporting one-pass streaming, arbitrary merges, and turnstile insertions and deletions, together with exact $m$-point positive quadrature recovery by a generalized eigenvalue problem and an $O(m^2)$ Takenaka--Malmquist $H^2$-norm error certificate. Using Van der Corput elliptic nodes, a Borchardt multilinear Jacobian density bound, the Brunn--Minkowski inequality, and a $T$-fold sharp Young $L^\infty$ anti-concentration inequality, we establish upper and lower bounds on deterministic and randomised one-pass memory and prove a strict three-way asymptotic separation between offline, randomised one-pass, and deterministic one-pass bit complexities in every polynomial accuracy regime $\delta = N^{-\gamma}$ ($\gamma \ge 0$). For axis-aligned vector summation in $[0,1]^M$ we adapt Wang's multidimensional rectangle-labeling potential to continuous inputs with inhomogeneous coordinate tolerances $\tilde\delta_1,\dots,\tilde\delta_M$ to obtain the sharp deterministic constant, and we show that pairing the data rule with Carath\'eodory, Chebyshev principal-representation, or data-oblivious Gauss compression of $\nu$ removes the dependence on both sample size and mixing support.
+\end{abstract}
+\section{Introduction}\label{sec:streaming-compilation-mixture-likelihoods--intro}\ReaderFocus{thm:streaming-compilation-mixture-likelihoods--streaming-compile}
+
+Let $x_1,\dots,x_N \in [-B, B]$ be a stream of $N$ observations and let $J = [\alpha, \alpha + W]$ be a compact parameter interval ($B, W > 0$). For any nonzero positive Borel measure $\nu$ on $J$, define the mixture density factor $g_\nu(x) = \int_J e^{\theta x}\,\dd\nu(\theta)$. Two questions govern streaming inference in such exponential-family mixture models: how can the data be compiled in one pass into a compact summary that evaluates the log-likelihood $\sum_{i=1}^N \ln g_\nu(x_i)$ uniformly to within additive error $\delta$ for every mixing law $\nu$, and how many bits of finite-state memory does one-pass streaming require compared with offline storage?
+
+In the conformal coordinate $\zeta = \tanh(Wx/4) \in I_\rho = [-\rho, \rho]$ ($\rho = \tanh(WB/4)$), with Green capacity $C = C(\rho)$ of $I_\rho$ in the unit disc, the log-likelihood functions lie in a Hardy-space class $\mathcal{F}$ governed by two hypotheses, (U) and (L). Theorem~\ref{thm:streaming-compilation-mixture-likelihoods--streaming-compile} constructs an exact $2m$-dimensional additive rational-moment sketch in the Chebyshev--Blaschke rational space $\mathcal{R}_m$ ($m = \frac{C}{2}(\ln(N/\delta) + \ln(8A_*)) + O(1)$) that supports one-pass streaming, arbitrary merges, and turnstile insertions and deletions, and recovers an $m$-point positive quadrature rule $R$ via a generalized eigenvalue problem. Proposition~\ref{prop:streaming-compilation-mixture-likelihoods--moment-certificate} equips any candidate rule with an independently checkable $O(m^2)$ $H^2$-norm error certificate in the Takenaka--Malmquist basis.
+
+Section~\ref{sec:streaming-compilation-mixture-likelihoods--memory} determines the finite-state memory (in nats) required by one-pass programs for $\mathcal{F}$, setting $a = \ln N$, $b = \ln(1/\delta)$, and $L = a + b = \ln(N/\delta)$. Theorem~\ref{thm:streaming-compilation-mixture-likelihoods--memory-upper} proves deterministic (and turnstile) and randomised one-pass upper bounds by fixed-grid and two-regime stochastic rounding in the Takenaka--Malmquist basis. For lower bounds, Lemma~\ref{lem:streaming-compilation-mixture-likelihoods--vdc-elliptic} constructs explicit Van der Corput elliptic nodes on $I_\rho$ that simultaneously achieve optimal prefix decay and pairwise Blaschke energy, and Lemma~\ref{lem:streaming-compilation-mixture-likelihoods--shift-density} combines them with Borchardt's identity to bound the Lebesgue density of randomly shifted block sums. Theorem~\ref{thm:streaming-compilation-mixture-likelihoods--det-memory-lower} applies the Brunn--Minkowski inequality to obtain a deterministic lower bound, while Lemma~\ref{lem:streaming-compilation-mixture-likelihoods--sharp-young} derives a $T$-fold sharp Young $L^\infty$ anti-concentration inequality that Theorem~\ref{thm:streaming-compilation-mixture-likelihoods--rand-memory-lower} pairs with Yao's minimax principle to obtain a randomised lower bound for every error probability $\eta \in [0, 1/2)$. Corollary~\ref{cor:streaming-compilation-mixture-likelihoods--three-way-separation} deduces a strict three-way asymptotic separation between offline storage $\mathcal{N}_{\mathrm{offline}}$, randomised one-pass width $W_{\mathrm{rand}}$, and deterministic one-pass width $W_{\mathrm{det}}$ at $\delta = N^{-\gamma}$ for every $\gamma \ge 0$. Theorem~\ref{thm:streaming-compilation-mixture-likelihoods--wang-vector} adapts Wang's multidimensional rectangle-labeling potential to continuous $[0, 1]^M$ inputs with inhomogeneous coordinate tolerances, closing the deterministic constant for axis-aligned vector summation. Finally, Theorem~\ref{thm:streaming-compilation-mixture-likelihoods--double-compression} compresses the mixing measure $\nu$ alongside the data rule, eliminating the dependence on both $N$ and $|\supp(\nu)|$.
+
+\subsection*{Related work}
+
+Classical polynomial Gauss quadrature recovery via the symmetric tridiagonal Jacobi eigendecomposition is due to Golub and Welsch~\cite{streaming-compilation-mixture-likelihoods--GolubWelsch1969}, and rational Gauss quadrature via modified moments was developed by Gautschi~\cite{streaming-compilation-mixture-likelihoods--Gautschi1999}. In exponential-family mixtures, Zhang~\cite{mixture-likelihood-capacity--zhang} uses Gauss quadrature on moments to accelerate computation of the nonparametric maximum likelihood estimator. The extremal Chebyshev--Blaschke bound on $I_\rho$ comes from Zolotarev's problem as analyzed by Beckermann and Townsend~\cite{mixture-likelihood-capacity--beckermann-townsend}, and the determinant--permanent formula used in Lemma~\ref{lem:streaming-compilation-mixture-likelihoods--shift-density} is Borchardt's identity~\cite{mixture-likelihood-capacity--ishikawa-kawamuko-okada}. The sharp Young convolution inequality with exact Gaussian constants is due to Beckner~\cite{streaming-compilation-mixture-likelihoods--Beckner1975} and Brascamp and Lieb~\cite{streaming-compilation-mixture-likelihoods--BrascampLieb1976}. Interval- and multidimensional rectangle-labeling potentials for deterministic streaming approximate counting on discrete inputs were introduced by Wang~\cite{randomised-one-pass-summation-and-products--Wang2024}, and the principal representation theorem for Chebyshev systems used in Theorem~\ref{thm:streaming-compilation-mixture-likelihoods--double-compression}(2) is due to Krein and Nudelman as presented by Karlin and Studden~\cite{streaming-compilation-mixture-likelihoods--KarlinStudden1966}. A bounded literature search did not locate an earlier source establishing turnstile rational Golub--Welsch compilation with $H^2$ moment-matching certificates for mixture log-likelihoods, the three-way bit-complexity separation of Corollary~\ref{cor:streaming-compilation-mixture-likelihoods--three-way-separation}, the $T$-fold sharp Young route to multidimensional randomised streaming lower bounds, or the continuous inhomogeneous $[0,1]^M$ vector-summation lower bound of Theorem~\ref{thm:streaming-compilation-mixture-likelihoods--wang-vector}.
+
+\section{One-pass streaming compilation and rational Golub--Welsch recovery}\label{sec:streaming-compilation-mixture-likelihoods--compiler}\ReaderFocus{thm:streaming-compilation-mixture-likelihoods--streaming-compile}
+
+Let $J = [\alpha, \alpha + W]$ with $W > 0$, let $M_{\max} = \max_{\theta \in J} |\theta|$, and let data lie in $[-B, B]$ with $B > 0$. For any nonzero positive Borel measure $\nu$ on $J$, define the mixture density factor $g_\nu(x) = \int_J e^{\theta x}\,\dd\nu(\theta)$ for $x \in \R$. (For a unit-variance Gaussian location mixture $p_\nu(x) = (2\pi)^{-1/2} e^{-x^2/2} \int_{-M}^M e^{\theta x - \theta^2/2}\,\dd\nu(\theta)$, absorbing $e^{-\theta^2/2}$ into $\nu$ reduces $\sum_{i=1}^N \ln p_\nu(x_i)$ to $\sum_{i=1}^N \ln g_{\tilde\nu}(x_i)$ plus the two exact additive scalars $N$ and $\sum_{i=1}^N x_i^2$.)
+
+Pass to the conformal coordinate $\zeta = \tanh(W x / 4) \in I_\rho = [-\rho, \rho]$ with $\rho = \tanh(W B / 4) \in (0, 1)$, which maps the strip $\{|\operatorname{Im} x| < \pi / W\}$ onto the unit disc $\D$. For $a \in (-1, 1)$ put $b_a(z) = (z - a)/(1 - a z)$, and let $\mathcal{B}_n$ be the set of degree-$n$ Blaschke products $b_{a_1}\cdots b_{a_n}$ with $a_1,\dots,a_n \in (-1, 1)$. Let $C = C(\rho) = 4 K(\rho^2) / (\pi K'(\rho^2)) = 2 K(r) / (\pi K'(r))$ ($r = \tanh(W B / 2)$) be the Green capacity of $I_\rho$ in $\D$, where $K(k) = \int_0^{\pi/2}(1 - k^2 \sin^2\theta)^{-1/2}\,\dd\theta$ and $K'(k) = K(\sqrt{1 - k^2})$ are the complete elliptic integrals of the first kind in the elliptic modulus convention.
+
+\begin{definition}[Hardy-space hypotheses and rational space]\label{def:streaming-compilation-mixture-likelihoods--model-setting}
+Let $\mathcal{F}$ be a class of real-valued functions on $(-1, 1)$ satisfying:
+\begin{itemize}
+\item[(U)] There exists $A > 0$ such that for every $f \in \mathcal{F}$, $f - f(0)$ extends to a function in the Hardy space $H^2(\D)$ of norm at most $A$. Put $A_* = \max(1, A/\sqrt{1-\rho^2})$.
+\item[(L)] There exists $\kappa > 0$ such that for every compactly supported signed Borel measure $\eta$ on $(-1, 1)$ with $|\int f\,\dd\eta| \le \varepsilon$ for all $f \in \mathcal{F}$, one has $|\int h\,\dd\eta| \le \kappa n \varepsilon$ for all $n \ge 1$ and all $h \in \mathcal{B}_n$.
+\end{itemize}
+For any $m \ge 1$, let $\beta_m \in \mathcal{B}_m$ be the Chebyshev--Blaschke product on $I_\rho$ with simple zeros $a_1,\dots,a_m \in I_\rho$ (symmetric about $0$, with $0$ a zero when $m$ is odd), satisfying $e^{-m/C} \le \sup_{I_\rho} |\beta_m| \le 2 e^{-m/C}$ \cite{mixture-likelihood-capacity--beckermann-townsend}. Set $Q(\zeta) = \prod_{l=1}^m (1 - a_l \zeta) > 0$ on $[-1, 1]$, and define the $2m$-dimensional rational space
+\begin{equation}\label{eq:streaming-compilation-mixture-likelihoods--rational-space}
+  \mathcal{R}_m := \left\{ \frac{P(\zeta)}{Q(\zeta)^2} : P \in \R[\zeta],\; \deg P \le 2m - 1 \right\}.
+\end{equation}
+\end{definition}\uses{sec:streaming-compilation-mixture-likelihoods--compiler}\ReaderCites{mixture-likelihood-capacity--beckermann-townsend}
+
+\begin{proposition}[Mixture log-likelihoods satisfy (U) and (L)]\label{prop:streaming-compilation-mixture-likelihoods--mixture-hypotheses}
+For any compact interval $J = [\alpha, \alpha + W]$ ($W > 0$) with $M_{\max} = \max_{\theta \in J} |\theta|$, the class $\mathcal{F} = \{\zeta \mapsto \ln g_\nu((4/W)\operatorname{artanh}(\zeta)) : \nu \text{ nonzero positive Borel measure on } J\}$ satisfies hypothesis (U) with $A = \sqrt{2}\,\pi M_{\max}/W$ and hypothesis (L) with $\kappa = 4/\pi$.
+\end{proposition}\uses{def:streaming-compilation-mixture-likelihoods--model-setting}
+
+\begin{proof}
+Write $\theta_0 := \alpha + W/2$, so $|\theta_0| + W/2 = M_{\max}$. For $z \in \D$, $x(z) := (4/W)\operatorname{artanh}(z)$ maps $\D$ conformally onto the open strip $S_W = \{u + \ii v : |v| < \pi/W\}$. Shifting $\theta = \theta_0 + t$ ($|t| \le W/2$) gives $g_\nu(x) = e^{\theta_0 x} \int_{-W/2}^{W/2} e^{t u} e^{\ii t v}\,\dd\tilde\nu(t)$, where $|t v| < \pi/2$, so every integrand lies in the open right half-plane with argument in $(-W|v|/2, W|v|/2)$. Hence $g_\nu$ is zero-free on $S_W$ and $f(z) := \ln g_\nu(x(z))$ is holomorphic on $\D$ with $f(0) \in \R$ and $|\operatorname{Im} f(z)| \le (|\theta_0| + W/2)|v| < \pi M_{\max}/W$. By Parseval's identity for $f(z) = \sum_{n=0}^\infty c_n z^n$ ($c_n \in \R$), $\|f - f(0)\|_{H^2} = \sqrt{2}\lim_{r\to 1^-}\|\operatorname{Im} f(r e^{\ii\cdot})\|_{L^2(\partial\D)} \le \sqrt{2}\,\pi M_{\max}/W$, proving (U).
+
+For (L), let $\eta$ be a compactly supported signed Borel measure on $(-1, 1)$ with $|\int f\,\dd\eta| \le \varepsilon$ for all $f \in \mathcal{F}$. Scaling $\nu \mapsto c\nu$ ($c > 0$) shifts $f$ by an arbitrary constant $\ln c$, which forces $\int 1\,\dd\eta = 0$. In the variable $u := W x/2 = 2\operatorname{artanh}(\zeta)$, any $h \in \mathcal{B}_n$ has the form $h(\zeta) = \prod_{l=1}^n \tanh((u - s_l)/2)$ with $s_l = 2\operatorname{artanh}(a_l) \in \R$. On the upper strip boundary $u = t + \ii\pi/2$, $\tanh((t - s_l)/2 + \ii\pi/4) = \tanh(t - s_l) + \ii\operatorname{sech}(t - s_l) = e^{\ii\varphi_l(t)}$ with $\varphi_l'(t) = -\operatorname{sech}(t - s_l) < 0$, so $h(t + \ii\pi/2) = e^{\ii\Phi(t)}$ with $\Phi'(t) = -\sum_{l=1}^n \operatorname{sech}(t - s_l) < 0$ and $\Phi(-\infty) - \Phi(+\infty) = n\pi$. Thus $v(t) := \operatorname{Im} h(t + \ii\pi/2) = \sin\Phi(t)$ vanishes at $\pm\infty$, decays exponentially with its derivative, and satisfies $\int_{-\infty}^\infty |v'(t)|\,\dd t = \int_{\Phi(+\infty)}^{\Phi(-\infty)} |\cos\theta|\,\dd\theta = 2n$.
+
+Consider the bounded holomorphic function on $|\operatorname{Im} u| < \pi/2$,
+\[
+  H(u) := \frac{1}{\pi}\int_{-\infty}^\infty \bigl(\ln(2\cosh(u - t)) - \ln(2\cosh(-t))\bigr)\, v'(t)\,\dd t.
+\]
+Since $\operatorname{Im} \ln(2\cosh(x - t + \ii y)) = \arctan(\tanh(x - t)\tan y) \to \frac{\pi}{2}\operatorname{sign}(x - t)$ as $y \to \pi/2^-$, dominated convergence gives $\lim_{y \to \pi/2^-} \operatorname{Im} H(x + \ii y) = \frac{1}{2}\int_{-\infty}^\infty \operatorname{sign}(x - t)\,v'(t)\,\dd t = v(x) = \operatorname{Im} h(x + \ii\pi/2)$, and symmetrically on $\operatorname{Im} u = -\pi/2$. Hence $\operatorname{Im}(h - H) \equiv 0$, so $h(u) = H(u) + c_h$ for a real constant $c_h$. For each $t \in \R$, the two-atom measure $\nu_t = e^{-t}\delta_{\alpha + W} + e^{t}\delta_\alpha$ gives $\ln(2\cosh(u - t)) = \ln g_{\nu_t}(x) - \frac{1}{2}\ln g_{\delta_{\alpha+W}}(x) - \frac{1}{2}\ln g_{\delta_\alpha}(x)$, so $|\int \ln(2\cosh(u - t))\,\dd\eta| \le 2\varepsilon$. Using $\int 1\,\dd\eta = 0$ and Fubini's theorem yields $|\int h\,\dd\eta| \le \frac{1}{\pi}\cdot 2\varepsilon \int_{-\infty}^\infty |v'(t)|\,\dd t = \frac{4}{\pi} n \varepsilon$, proving (L).
+\end{proof}\uses{def:streaming-compilation-mixture-likelihoods--model-setting}
+
+\begin{theorem}[One-pass, mergeable, and turnstile streaming compilation]\label{thm:streaming-compilation-mixture-likelihoods--streaming-compile}
+Let $\mathcal{F}$ satisfy (U), let $N \ge 1$ and $0 < \delta \le N/e$, and let $m$ be the least odd integer with
+\begin{equation}\label{eq:streaming-compilation-mixture-likelihoods--coreset-size}
+  m \ge \frac{C}{2}\bigl(\ln(N/\delta) + \ln(8 A_*)\bigr).
+\end{equation}
+Fix any degree-graded polynomial basis $\{p_0, \dots, p_{2m-1}\}$ of $\R_{2m-1}[\zeta]$ with $\deg p_k = k$ ($0 \le k \le 2m - 1$) and $p_0 \equiv 1$, and define the rational basis $\psi_k(\zeta) = p_k(\zeta)/Q(\zeta)^2$ of $\mathcal{R}_m$ ($k = 0,\dots,2m-1$).
+\begin{enumerate}
+\item \emph{Exact additive streaming sketch.} For any positive discrete measure $\mu = \sum_{x} c_x \delta_x$ supported on $I_\rho$ of total mass $N$, the moment vector $s(\mu) = (\int \psi_k\,\dd\mu)_{k=0}^{2m-1} \in \R^{2m}$ is maintained in one pass (with $O(m)$ work per item whenever $\{p_k\}$ satisfies a fixed-length recurrence, such as the scaled Chebyshev polynomials $p_k(\zeta) = T_k(\zeta/\rho)$), is exactly mergeable ($s(\mu_1 + \mu_2) = s(\mu_1) + s(\mu_2)$), and supports turnstile insertions and deletions ($s(\mu \pm \delta_x) = s(\mu) \pm \psi(x)$).
+\item \emph{Rational Golub--Welsch recovery.} From $s(\mu)$ alone, form the symmetric $m \times m$ Gram matrices
+  \[
+    (G_0)_{ij} := \int_{I_\rho} p_i(\zeta) p_j(\zeta) Q(\zeta)^{-2}\,\dd\mu(\zeta),
+    \qquad
+    (G_1)_{ij} := \int_{I_\rho} \zeta\, p_i(\zeta) p_j(\zeta) Q(\zeta)^{-2}\,\dd\mu(\zeta)
+  \]
+  for $0 \le i, j \le m - 1$, each entry being a fixed linear combination of $s_0(\mu),\dots,s_{2m-1}(\mu)$. Let $r = \operatorname{rank}(G_0) \le m$, and let $G_0 = L L^\top$ with $L \in \R^{m \times r}$ of full column rank. Set $\mathsf{J} := L^+ G_1 (L^+)^\top \in \R^{r \times r}$ (where $L^+ = (L^\top L)^{-1} L^\top$), and let $\mathsf{J} u_j = t_j u_j$ ($j = 1,\dots,r$) be an orthonormal eigendecomposition of the symmetric matrix $\mathsf{J}$. Put
+  \[
+    \lambda_j := (u_j^\top L^\top e_0)^2, \qquad w_j := \lambda_j Q(t_j)^2 \qquad (j = 1,\dots,r),
+  \]
+  where $e_0 = (1, 0, \dots, 0)^\top \in \R^m$. Then $t_1,\dots,t_r$ are distinct points in $\conv(\supp\mu) \subseteq I_\rho$, all weights $w_j$ are strictly positive, and the rule $R = \sum_{j=1}^r w_j \delta_{t_j}$ satisfies $\int \psi\,\dd R = \int \psi\,\dd\mu$ for all $\psi \in \mathcal{R}_m$. Moreover, if $r < m$ then $R = \mu$ identically.
+\item \emph{Uniform log-likelihood guarantee.} For every $f \in \mathcal{F}$,
+  \[
+    \left|\int_{I_\rho} f\,\dd\mu - \int_{I_\rho} f\,\dd R\right| \le \delta.
+  \]
+\end{enumerate}
+\end{theorem}\uses{def:streaming-compilation-mixture-likelihoods--model-setting,eq:streaming-compilation-mixture-likelihoods--rational-space}\ReaderCites{streaming-compilation-mixture-likelihoods--GolubWelsch1969,streaming-compilation-mixture-likelihoods--Gautschi1999}
+
+\begin{proof}
+(1) Linearity of integration gives $s(\mu_1 \pm \mu_2) = s(\mu_1) \pm s(\mu_2)$ identically, so one-pass updates, arbitrary binary-tree merges, and turnstile insertions/deletions with nonnegative final net measure $\mu$ all produce the exact same vector $s(\mu) \in \R^{2m}$.
+
+(2) Set $\tilde\mu := Q^{-2}\mu$, a positive measure on $I_\rho$ with $\supp(\tilde\mu) = \supp(\mu)$ since $Q > 0$ on $[-1, 1]$. For $0 \le i, j \le m - 1$, both $p_i p_j$ and $\zeta p_i p_j$ have degree at most $2m - 1$, so $(G_0)_{ij}$ and $(G_1)_{ij}$ are fixed linear combinations of $s_0(\mu),\dots,s_{2m-1}(\mu)$.
+
+For any $v \in \R^m$, writing $q_v(\zeta) = \sum_{i=0}^{m-1} v_i p_i(\zeta)$, we have $v^\top G_0 v = \int q_v(\zeta)^2\,\dd\tilde\mu(\zeta) \ge 0$, with equality if and only if $q_v$ vanishes on $\supp(\mu)$. Thus $r = \operatorname{rank}(G_0) = \min(m, |\supp\mu|)$, and the quotient space $\mathcal{H} := \R_{m-1}[\zeta] / \{q : q|_{\supp\mu} = 0\}$ is an $r$-dimensional inner-product space under $\langle q, \tilde q \rangle_{\tilde\mu} = \int q \tilde q\,\dd\tilde\mu$.
+
+Factor $G_0 = L L^\top$ with $L \in \R^{m \times r}$ of full column rank, and define the $r$ polynomials $\tilde p_0, \dots, \tilde p_{r-1}$ by $\tilde p(\zeta) = L^+ p(\zeta)$, where $p(\zeta) = (p_0(\zeta),\dots,p_{m-1}(\zeta))^\top$. Since $L^+ G_0 (L^+)^\top = I_r$, the functions $\tilde p_0, \dots, \tilde p_{r-1}$ form an orthonormal basis of $\mathcal{H}$, and $\mathsf{J} = L^+ G_1 (L^+)^\top$ is the matrix of the self-adjoint multiplication operator $M_\zeta \colon q \mapsto \Pi_{\mathcal{H}}(\zeta q)$ in this basis (where $\Pi_{\mathcal{H}}$ is the $\tilde\mu$-orthogonal projection onto $\mathcal{H}$).
+
+For any unit eigenvector $u_j \in \R^r$ of $\mathsf{J}$ with eigenvalue $t_j$, the polynomial $\phi_j(\zeta) = u_j^\top \tilde p(\zeta)$ satisfies $\langle \zeta \phi_j - t_j \phi_j, q \rangle_{\tilde\mu} = 0$ for all $q \in \R_{m-1}[\zeta]$. If $r = m$, then $\deg \phi_j \le m - 1$, and $t_1,\dots,t_m$ are the eigenvalues of the $m \times m$ Jacobi matrix of $\tilde\mu$ (up to orthogonal change of basis), which by the classical Golub--Welsch theorem \cite{streaming-compilation-mixture-likelihoods--GolubWelsch1969} are the distinct roots of the degree-$m$ $\tilde\mu$-orthogonal polynomial, all lying in $\conv(\supp\mu)$, with positive weights $\lambda_j = \langle 1, \phi_j \rangle_{\tilde\mu}^2 = (u_j^\top L^\top e_0)^2$ (since $p_0 \equiv 1$ implies $\int p(\zeta)\,\dd\tilde\mu = G_0 e_0 = L L^\top e_0$, hence $\int \tilde p(\zeta)\,\dd\tilde\mu = L^+ L L^\top e_0 = L^\top e_0$). The resulting $m$-point Gauss rule $\tilde R = \sum_{j=1}^m \lambda_j \delta_{t_j}$ integrates all polynomials of degree at most $2m - 1$ exactly against $\tilde\mu$. If $r < m$, then $\mathcal{H} = L^2(\tilde\mu)$ has dimension $r = |\supp\mu|$ and $M_\zeta$ is exact multiplication by $\zeta$ on $L^2(\tilde\mu)$, whose eigenvalues are the $r$ distinct points $t_1,\dots,t_r$ of $\supp\mu$ with eigenfunctions $\phi_j = \tilde\mu(\{t_j\})^{-1/2} \mathbf{1}_{\{t_j\}}$, so $\lambda_j = \langle 1, \phi_j \rangle_{\tilde\mu}^2 = \tilde\mu(\{t_j\})$ and $\tilde R = \tilde\mu$.
+
+In both cases, setting $w_j = \lambda_j Q(t_j)^2 > 0$ gives, for every $P \in \R_{2m-1}[\zeta]$,
+\[
+  \int_{I_\rho} \frac{P(\zeta)}{Q(\zeta)^2}\,\dd R(\zeta)
+  = \sum_{j=1}^r \lambda_j P(t_j)
+  = \int_{I_\rho} P(\zeta)\,\dd\tilde\mu(\zeta)
+  = \int_{I_\rho} \frac{P(\zeta)}{Q(\zeta)^2}\,\dd\mu(\zeta).
+\]
+When $r < m$, $w_j = \tilde\mu(\{t_j\}) Q(t_j)^2 = \mu(\{t_j\})$, so $R = \mu$.
+
+(3) Since $m$ is odd, $0$ is a zero of $\beta_m$, so $1 \in \mathcal{R}_m$ and hence $R(I_\rho) = \mu(I_\rho) = N$. For any $f \in \mathcal{F}$, decompose $f - f(0) = \psi + \beta_m^2 g$ orthogonally in $H^2(\D)$, where $\psi \in \mathcal{R}_m$ is the $H^2$-orthogonal complement of $\beta_m^2 H^2(\D)$ and $\|g\|_{H^2} \le \|f - f(0)\|_{H^2} \le A$. By the reproducing kernel bound in $H^2(\D)$, $|g(\zeta)| \le A/\sqrt{1-\zeta^2} \le A_*$ for all $\zeta \in I_\rho$. Since $\int \psi\,\dd(\mu - R) = 0$ and $\int f(0)\,\dd(\mu - R) = 0$, we obtain
+\[
+  \left|\int_{I_\rho} f\,\dd(\mu - R)\right|
+  = \left|\int_{I_\rho} \beta_m^2 g\,\dd(\mu - R)\right|
+  \le (N + N)\,(2 e^{-m/C})^2 A_*
+  = 8 N A_* e^{-2m/C} \le \delta
+\]
+by \eqref{eq:streaming-compilation-mixture-likelihoods--coreset-size}.
+\end{proof}\uses{def:streaming-compilation-mixture-likelihoods--model-setting,eq:streaming-compilation-mixture-likelihoods--rational-space,eq:streaming-compilation-mixture-likelihoods--coreset-size}\ReaderCites{streaming-compilation-mixture-likelihoods--GolubWelsch1969,streaming-compilation-mixture-likelihoods--Gautschi1999}
+
+\begin{proposition}[Independently checkable $H^2$ moment-matching certificate]\label{prop:streaming-compilation-mixture-likelihoods--moment-certificate}
+Under the hypotheses of Theorem~\ref{thm:streaming-compilation-mixture-likelihoods--streaming-compile}, let $a_1,\dots,a_{2m}$ list the zeros of $\beta_m^2$ with $a_1 = 0$, and let
+\begin{equation}\label{eq:streaming-compilation-mixture-likelihoods--tm-basis}
+  \phi_k(z) := \frac{\sqrt{1 - a_k^2}}{1 - a_k z} \prod_{l=1}^{k-1} b_{a_l}(z), \qquad k = 1, \dots, 2m,
+\end{equation}
+be the Takenaka--Malmquist $H^2(\D)$-orthonormal basis of $\mathcal{R}_m$ (with $\phi_1 \equiv 1$). Let $s_\phi(\mu) = (\int \phi_k\,\dd\mu)_{k=1}^{2m} \in \R^{2m}$, and let $R = \sum_{j=1}^r w_j \delta_{t_j}$ ($r \le m$) be any candidate rule with $w_j \ge 0$ and $t_j \in I_\rho$. Define the moment residual vector $r_\phi := (\int \phi_k\,\dd R - s_{\phi,k}(\mu))_{k=1}^{2m} \in \R^{2m}$. Then for every $f \in \mathcal{F}$,
+\begin{equation}\label{eq:streaming-compilation-mixture-likelihoods--cert-bound}
+  \left|\int_{I_\rho} (f - f(0))\,\dd(\mu - R)\right|
+  \le A\,\|r_\phi\|_2 + \bigl(N + R(I_\rho)\bigr)\cdot 4 A_* e^{-2m/C},
+\end{equation}
+and the total mass discrepancy satisfies $|R(I_\rho) - N| = |r_{\phi,1}|$. Checking positivity, node inclusion $t_j \in I_\rho$, and \eqref{eq:streaming-compilation-mixture-likelihoods--cert-bound} requires $O(m^2)$ arithmetic operations.
+\end{proposition}\uses{def:streaming-compilation-mixture-likelihoods--model-setting,thm:streaming-compilation-mixture-likelihoods--streaming-compile}
+
+\begin{proof}
+The functions $\phi_1,\dots,\phi_{2m}$ form an orthonormal basis of $\mathcal{R}_m = (\beta_m^2 H^2(\D))^\perp$ in $H^2(\D)$, with $\phi_1 \equiv 1$ since $a_1 = 0$. For any $f \in \mathcal{F}$, its orthogonal decomposition $f - f(0) = \sum_{k=1}^{2m} c_k \phi_k + \beta_m^2 g$ satisfies $\sum_{k=1}^{2m} c_k^2 \le \|f - f(0)\|_{H^2}^2 \le A^2$ and $\sup_{I_\rho} |\beta_m^2 g| \le 4 A_* e^{-2m/C}$. Integrating against $\mu - R$ and applying the Cauchy--Schwarz inequality gives
+\begin{align*}
+  \left|\int_{I_\rho} (f - f(0))\,\dd(\mu - R)\right|
+  &\le \left|\sum_{k=1}^{2m} c_k r_{\phi,k}\right| + \bigl(\mu(I_\rho) + R(I_\rho)\bigr)\cdot 4 A_* e^{-2m/C} \\
+  &\le A\,\|r_\phi\|_2 + \bigl(N + R(I_\rho)\bigr)\cdot 4 A_* e^{-2m/C}.
+\end{align*}
+Evaluating $\phi_1,\dots,\phi_{2m}$ at $t_1,\dots,t_r$ ($r \le m$) via the recurrence in \eqref{eq:streaming-compilation-mixture-likelihoods--tm-basis} takes $O(m^2)$ operations.
+\end{proof}\uses{def:streaming-compilation-mixture-likelihoods--model-setting,eq:streaming-compilation-mixture-likelihoods--tm-basis,eq:streaming-compilation-mixture-likelihoods--cert-bound}
+
+\begin{remark}[Numerical conditioning and certificate check]\label{rem:streaming-compilation-mixture-likelihoods--cert-numerics}\evidence{streaming_cert}
+Choosing the scaled Chebyshev basis $p_k(\zeta) = T_k(\zeta/\rho)$ makes the Gram matrix $G_0$ dramatically better conditioned than the monomial basis $p_k(\zeta) = \zeta^k$. In the verification run \texttt{streaming\_cert} ($W = 2$, $B = 2$, $C \approx 1.0915$, $N = 1000$ live points after $1200$ insertions and $200$ deletions across two merged shards, $m \in \{3, 5, 7, 9\}$), $\kappa_2(G_0)$ stays in $[2.30, 4.22]$ for the Chebyshev basis versus $[31.4, 8.58 \times 10^6]$ for monomials; turnstile and merge discrepancies are at most $2.27 \times 10^{-13}$, the Takenaka--Malmquist residual satisfies $\|r_\phi\|_2 \le 1.19 \times 10^{-12}$, and at $m = 9$ the certified uniform bound $1.89 \times 10^{-3}$ strictly bounds the worst empirical error $2.54 \times 10^{-5}$ over $100$ test mixing laws.
+\end{remark}\uses{thm:streaming-compilation-mixture-likelihoods--streaming-compile,prop:streaming-compilation-mixture-likelihoods--moment-certificate}
+\section{One-pass accumulator memory: upper and lower bounds}\label{sec:streaming-compilation-mixture-likelihoods--memory}\ReaderFocus{thm:streaming-compilation-mixture-likelihoods--memory-upper}
+
+We now determine the finite-state memory (in nats, $\ln W$) required by a one-pass streaming program that maintains a summary of $x_1,\dots,x_N \in I_\rho$ sufficient to evaluate $\sum_{t=1}^N f(x_t)$ to additive error $\delta$ for every $f \in \mathcal{F}$. Throughout this section, put
+\[
+  a := \ln N, \qquad b := \ln(1/\delta), \qquad L := \ln(N/\delta) = a + b \ge 1,
+\]
+and assume $N \ge 2$ and $0 < \delta \le N/e$.
+
+\begin{definition}[One-pass streaming programs for $\mathcal{F}$]\label{def:streaming-compilation-mixture-likelihoods--onepass-mixture}
+Let $N \ge 1$, $W \ge 1$, and $\delta > 0$.
+\begin{enumerate}
+\item A \emph{deterministic one-pass program of width $W$} (with free clock) for $\mathcal{F}$ on $I_\rho^N$ consists of finite state sets $Q_0, Q_1, \dots, Q_N$ with $|Q_0| = 1$ and $|Q_t| \le W$ for all $t$, measurable transition maps $f_t \colon Q_{t-1} \times I_\rho \to Q_t$, and a decoding map $g \colon Q_N \times \mathcal{F} \to \R$ such that for every $x = (x_1,\dots,x_N) \in I_\rho^N$ and every $f \in \mathcal{F}$, $|g(q_N(x), f) - \sum_{t=1}^N f(x_t)| \le \delta$, where $q_t(x) = f_t(q_{t-1}(x), x_t)$. Let $W_{\mathrm{det}}(N,\delta)$ be the minimum such width $W$.
+\item A \emph{randomised one-pass program of width $W$ and error probability $\eta \in [0, 1/2)$} over a finite alphabet $\mathcal{X} \subseteq I_\rho$ (with public or private coins and end-only correctness) is a probability distribution over deterministic one-pass programs $A_r$ of width at most $W$ on $\mathcal{X}^N$ such that for every $x \in \mathcal{X}^N$,
+  \[
+    \PP_r\!\left[\,\sup_{f \in \mathcal{F}} \left|g_r(q_{N,r}(x), f) - \sum_{t=1}^N f(x_t)\right| > \delta\,\right] \le \eta.
+  \]
+  Let $W_{\mathrm{rand}}(N,\delta;\eta)$ be the infimum of $W$ such that for every finite alphabet $\mathcal{X} \subseteq I_\rho$, there exists a randomised one-pass program of width at most $W$ and error probability at most $\eta$ on $\mathcal{X}^N$.
+\end{enumerate}
+\end{definition}\uses{def:streaming-compilation-mixture-likelihoods--model-setting}
+
+\subsection{Upper bounds: deterministic (and turnstile) versus randomised}\label{sec:streaming-compilation-mixture-likelihoods--memory-upper}
+
+\begin{theorem}[One-pass memory upper bounds]\label{thm:streaming-compilation-mixture-likelihoods--memory-upper}
+Let $\mathcal{F}$ satisfy (U). There exists a constant $k = k(\rho, A)$ such that for all $N \ge 2$ and $0 < \delta \le N/e$:
+\begin{enumerate}
+\item \emph{Deterministic (and mergeable/turnstile) one-pass.}
+  \begin{equation}\label{eq:streaming-compilation-mixture-likelihoods--det-upper}
+    \begin{aligned}
+      \ln W_{\mathrm{det}}(N,\delta)
+      &\le \frac{C}{2}(a + b)(3a + b) + k\bigl(L^{3/2} + a\sqrt{L}\bigr) \\
+      &= C\!\left(\frac{3}{2} a^2 + 2ab + \frac{1}{2} b^2\right) + k\bigl(L^{3/2} + a\sqrt{L}\bigr).
+    \end{aligned}
+  \end{equation}
+  (In particular, for $0 < \delta \le 1$ we have $a \le L$, so the error term is $O(L^{3/2})$.) Moreover, the achieving program uses fixed-grid rounding per coordinate, so it is simultaneously one-pass, mergeable, and supports turnstile insertions and deletions with at most $N$ live items.
+\item \emph{Randomised one-pass.} For every $\eta \in (0, 1/2)$,
+  \begin{equation}\label{eq:streaming-compilation-mixture-likelihoods--rand-upper}
+    \ln W_{\mathrm{rand}}(N,\delta;\eta)
+    \le \begin{cases}
+      C\!\left(\frac{7}{8} a^2 + \frac{3}{2} ab + \frac{1}{2} b^2\right) + k L^{3/2} + k L \ln(1/\eta), & 0 < \delta \le \sqrt{N}, \\[4pt]
+      C(a + b)^2 + k L^{3/2} + k L \ln(1/\eta), & \sqrt{N} < \delta \le N/e.
+    \end{cases}
+  \end{equation}
+\end{enumerate}
+\end{theorem}\uses{def:streaming-compilation-mixture-likelihoods--model-setting,def:streaming-compilation-mixture-likelihoods--onepass-mixture}
+
+\begin{proof}
+Let $p$ be the least odd integer with $p \ge \sqrt{L}$, and let $(a_i)_{i \ge 1}$ repeat the $p$ zeros of $\beta_p$ periodically with $a_1 = 0$. Define the Takenaka--Malmquist $H^2(\D)$-orthonormal sequence $\phi_i(z) = \frac{\sqrt{1 - a_i^2}}{1 - a_i z} \prod_{l=1}^{i-1} b_{a_l}(z)$ ($i \ge 1$). By Definition~\ref{def:streaming-compilation-mixture-likelihoods--model-setting}, on $I_\rho$ each $\phi_i$ satisfies
+\[
+  M_i := \sup_{I_\rho} |\phi_i|
+  \le \frac{1}{\sqrt{1 - \rho^2}}\bigl(2 e^{-p/C}\bigr)^{\lfloor (i-1)/p \rfloor}
+  \le k_1 e^{-i/C + k_2 \sqrt{L}} \qquad (1 \le i \le n).
+\]
+Choose $n = \lceil C L + k_3 \sqrt{L} \rceil$ so that the $H^2$-remainder $b_n g$ ($b_n = \prod_{l=1}^n b_{a_l}$) satisfies $N \sup_{I_\rho} |b_n g| \le \delta / 2$ for every $f \in \mathcal{F}$. Write $f - f(0) = \sum_{i=1}^n c_i \phi_i + b_n g$ with $\sum_{i=1}^n c_i^2 \le A^2$. If $\hat s_i$ approximates $s_i = \sum_{t=1}^N \phi_i(x_t)$ to additive error $\delta_i := \delta / (2 A \sqrt{n})$ for each $i = 1,\dots,n$ (with $\hat s_1 = N$ exact since $\phi_1 \equiv 1$), then by Cauchy--Schwarz
+\[
+  \left|\sum_{i=1}^n c_i(\hat s_i - s_i)\right|
+  \le \|c\|_2 \|\hat s - s\|_2
+  \le A \cdot \sqrt{n} \cdot \frac{\delta}{2 A \sqrt{n}} = \frac{\delta}{2},
+\]
+giving total log-likelihood error at most $\delta$ uniformly over all $f \in \mathcal{F}$. Note that $\ln(N M_i / \delta_i) \le a + b - i/C + k_4 \sqrt{L}$ (since $\ln n = O(\ln L) = O(\sqrt{L})$). Whenever $N M_i \le \delta_i$, we output $\hat s_i = 0$ using $1$ state.
+
+(1) For each $i \le n$ with $N M_i > \delta_i$, round each incoming $\phi_i(x_t) \in [-M_i, M_i]$ deterministically to the nearest multiple of $\gamma_i := 2\delta_i / N$ and maintain the exact integer sum of rounded values. Every individual rounding error is at most $\delta_i / N$, so the sum of $N$ live items has error at most $\delta_i$ (and exact linearity makes the state mergeable and turnstile-compatible). The integer sum lies in $[-(N M_i + \delta_i)/\gamma_i, (N M_i + \delta_i)/\gamma_i]$, requiring at most
+\[
+  W_i^{\mathrm{det}} \le 2 + \left\lceil \frac{2(N M_i + \delta_i)}{\gamma_i} \right\rceil
+  \le 4 + \frac{2 N^2 M_i}{\delta_i}
+\]
+states. Thus $\ln W_i^{\mathrm{det}} \le \max(0, 2a + b - i/C) + k_5 \sqrt{L}$ for $i \le n$. For $i \le C(a+b)$ we have $2a + b - i/C \ge a \ge 0$, while the at most $k_3 \sqrt{L} + 1$ active coordinates beyond $C(a+b)$ each contribute at most $a + k_5\sqrt{L}$. Summing over $i = 1,\dots,n$ yields
+\[
+  \ln \prod_{i=1}^n W_i^{\mathrm{det}}
+  \le \int_0^{C(a+b)} \left(2a + b - \frac{x}{C}\right)\dd x + k\bigl(L^{3/2} + a\sqrt{L}\bigr)
+  = \frac{C}{2}(a+b)(3a+b) + k\bigl(L^{3/2} + a\sqrt{L}\bigr).
+\]
+
+(2) Set $\eta_0 := \eta / n$, so $\ln(2/\eta_0) = \ln(2n/\eta) \le k_6(\sqrt{L} + \ln(1/\eta))$. For each $i \le n$ with $N M_i > \delta_i$, let $R_i := N M_i / \delta_i > 1$:
+\begin{itemize}
+\item \emph{Regime 1 ($R_i \ge \sqrt{N / (4\ln(2/\eta_0))}$).} Use unbiased fixed-grid stochastic rounding with grid spacing $\gamma_i := \delta_i / \sqrt{2 N \ln(2/\eta_0)}$: each $\phi_i(x_t)$ is rounded randomly to one of its two adjacent multiples of $\gamma_i$ with unbiased expectation. By the maximal (Doob exponential supermartingale) Hoeffding inequality, the running error satisfies $\max_{1 \le s \le N} |\sum_{t=1}^s (Y_t - \phi_i(x_t))| \le \delta_i$ with probability at least $1 - 2 \exp(-2\delta_i^2 / (4 N \gamma_i^2)) = 1 - \eta_0$. On this event, clamping the integer counter at every step to $[-\lceil (N M_i + \delta_i)/\gamma_i \rceil, \lceil (N M_i + \delta_i)/\gamma_i \rceil]$ is never triggered and uses at most $W_i \le 3 + \frac{2(N M_i + \delta_i)}{\gamma_i} = O(N^{1/2} R_i \sqrt{\ln(2/\eta_0)})$ states, so
+  \[
+    \ln W_i \le \frac{3}{2} a + b - \frac{i}{C} + k_7\bigl(\sqrt{L} + \ln(1/\eta)\bigr).
+  \]
+\item \emph{Regime 2 ($1 < R_i < \sqrt{N / (4\ln(2/\eta_0))}$).} Set $\gamma_i := \delta_i^2 / (4 N M_i \ln(2/\eta_0)) > M_i$. For each $t$, independently set $Y_t = \operatorname{sign}(\phi_i(x_t))\,\gamma_i$ with probability $|\phi_i(x_t)|/\gamma_i$ and $Y_t = 0$ otherwise. Then $\E[Y_t] = \phi_i(x_t)$, $|Y_t - \phi_i(x_t)| \le \gamma_i$, and $\operatorname{Var}(Y_t) \le \gamma_i M_i$. By the maximal (Doob exponential supermartingale) Bernstein inequality (using $\delta_i < N M_i$),
+  \begin{align*}
+    \PP\!\left(\max_{1 \le s \le N}\left|\sum_{t=1}^s (Y_t - \phi_i(x_t))\right| > \delta_i\right)
+    &\le 2 \exp\!\left(-\frac{\delta_i^2 / 2}{N \gamma_i M_i + \gamma_i \delta_i / 3}\right) \\
+    &\le 2 \exp\!\left(-\frac{3 \delta_i^2}{8 N \gamma_i M_i}\right)
+    \le \eta_0.
+  \end{align*}
+  On this event, clamping the integer counter $\sum_{t=1}^s Y_t / \gamma_i$ at every step to $[-B_i, B_i]$ with $B_i := \lceil 2 N M_i / \gamma_i \rceil$ is never triggered and uses at most $W_i \le 3 + \frac{4 N M_i}{\gamma_i} = 3 + 16 R_i^2 \ln(2/\eta_0)$ states, so
+  \[
+    \ln W_i \le 2\!\left(a + b - \frac{i}{C}\right) + k_7\bigl(\sqrt{L} + \ln(1/\eta)\bigr).
+  \]
+\end{itemize}
+By a union bound over $i = 1,\dots,n$, all coordinates succeed simultaneously with probability at least $1 - n\eta_0 = 1 - \eta$. The crossover $R_i = \sqrt{N}$ occurs at $u_0 := \frac{1}{2}a + b$. When $0 < \delta \le \sqrt{N}$ ($u_0 \ge 0$), integrating $\min(\frac{3}{2}a + b - u, 2(a + b - u))$ over $u \in [0, a + b]$ gives
+\begin{align*}
+  \int_0^{\frac{1}{2}a + b} \left(\frac{3}{2}a + b - u\right)\dd u
+  + \int_{\frac{1}{2}a + b}^{a+b} 2(a + b - u)\,\dd u
+  &= \frac{1}{2}\!\left(\frac{1}{2}a + b\right)\!\left(\frac{5}{2}a + b\right) + \frac{1}{4} a^2 \\
+  &= \frac{7}{8} a^2 + \frac{3}{2} ab + \frac{1}{2} b^2.
+\end{align*}
+When $\sqrt{N} < \delta \le N/e$ ($u_0 < 0$), Regime~2 applies for all $u \in [0, a+b]$, giving $\int_0^{a+b} 2(a+b-u)\,\dd u = (a+b)^2$. Multiplying by $C$ and adding the $O(L^{3/2} + L\ln(1/\eta))$ error proves \eqref{eq:streaming-compilation-mixture-likelihoods--rand-upper}.
+\end{proof}\uses{def:streaming-compilation-mixture-likelihoods--model-setting,def:streaming-compilation-mixture-likelihoods--onepass-mixture,eq:streaming-compilation-mixture-likelihoods--det-upper,eq:streaming-compilation-mixture-likelihoods--rand-upper}
+
+\subsection{Van der Corput elliptic nodes and random-shift Jacobian bound}\label{sec:streaming-compilation-mixture-likelihoods--vdc-shift}
+
+To prove matching one-pass lower bounds, we construct an explicit ordered set of $M$ nodes in $I_\rho$ whose partial Blaschke products $h_i$ simultaneously achieve the optimal decay $e^{-i/C}$ and whose full pairwise Blaschke product achieves the optimal discrete Green energy $e^{-M^2/(2C)}$.
+
+\begin{lemma}[Van der Corput elliptic nodes]\label{lem:streaming-compilation-mixture-likelihoods--vdc-elliptic}
+Fix $\rho \in (0, 1)$. There exist constants $c_0, k_1, k_2 > 0$ depending only on $\rho$ such that for every integer $M \ge 2$, there exist distinct points $a_1, \dots, a_M \in I_\rho$ with partial Blaschke products $h_i(z) := \prod_{l=1}^i b_{a_l}(z)$ ($1 \le i \le M$) satisfying:
+\begin{enumerate}
+\item $\min_{1 \le l < j \le M} |a_l - a_j| \ge c_0 / M^2$;
+\item $\sup_{z \in I_\rho} |h_i(z)| \le \exp(-i/C + k_1 \ln^2(M+1))$ for every $1 \le i \le M$;
+\item $\prod_{1 \le l < j \le M} |b_{a_l}(a_j)| \ge \exp(-M^2/(2C) - k_2 M \ln^2(M+1))$.
+\end{enumerate}
+\end{lemma}\uses{def:streaming-compilation-mixture-likelihoods--model-setting}\ReaderCites{mixture-likelihood-capacity--beckermann-townsend}
+
+\begin{proof}
+Let $\lambda = \rho^2$ and $K = K(\lambda)$ in the elliptic modulus convention, and let $x(u) = \sqrt{\lambda}\,\mathrm{sn}(u; \lambda)$ map $[-K, K]$ bijectively onto $I_\rho = [-\rho, \rho]$. Since $x'(u) = \sqrt{\lambda}\,\mathrm{cn}(u; \lambda)\,\mathrm{dn}(u; \lambda) > 0$ on $(-K, K)$ with $x'(\pm K) = 0$ and $x''(\pm K) = \mp \sqrt{\lambda}(1 - \lambda^2) \ne 0$, there exists $c_1 = c_1(\rho) > 0$ such that $|x(u) - x(v)| \ge c_1 |u - v|^2$ for all $u, v \in [-K, K]$.
+
+Let $y_0, y_1, \dots, y_{M-1} \in [0, 1)$ be the first $M$ terms of the base-$2$ Van der Corput sequence ($y_l = \sum_{r \ge 0} d_r(l) 2^{-r-1}$ for $l = \sum_{r \ge 0} d_r(l) 2^r$). Put $u_l := -K + 2K\bigl((y_{l-1} + \frac{1}{4M}) \bmod 1\bigr) \in [-K, K)$ and $a_l := x(u_l) \in I_\rho$ for $l = 1,\dots,M$. Two distinct terms $y_l, y_j$ ($0 \le l, j < M$) differ by at least $2^{-\lceil \log_2 M \rceil} \ge 1/(2M)$, so $|u_l - u_j| \ge K / M$ and hence $|a_l - a_j| \ge c_1 K^2 / M^2 =: c_0 / M^2$, proving (1).
+
+For any $u, v \in [-K, K]$, let $G(u, v) := -\ln |b_{x(v)}(x(u))| \ge 0$. Because $x(u) = \sqrt{\lambda}\,\mathrm{sn}(u; \lambda)$ maps $(-K, K) \times (0, K'/2)$ conformally onto the upper half of $\D$, the equilibrium measure of $I_\rho$ in $\D$ is the pushforward of the uniform measure $\dd\omega(v) = \dd v / (2K)$ on $[-K, K]$, and its Green potential is identically constant on $I_\rho$:
+\[
+  \int_{-K}^K G(u, v)\,\frac{\dd v}{2K} = \frac{1}{C} \qquad \text{for all } u \in [-K, K].
+\]
+(Indeed, the normalized zero-counting measure of $\beta_n$ is uniform on $n$ equally spaced points in $[-K, K]$ and converges weakly to $\dd v/(2K)$, while $-\frac{1}{n}\ln|\beta_n| \to 1/C$ uniformly on $I_\rho$ away from its zeros.)
+
+Fix any $u \in [-K, K]$ and define the truncated kernel $G_M(u, v) := \min(G(u, v), \ln(k_0 M^2))$ where $k_0 = k_0(\rho)$ is chosen so that $G(u, v) \le \ln(k_0 M^2)$ whenever $|u - v| \ge K/(2M)$. On $[-K, K]$, $v \mapsto G_M(u, v)$ is unimodal (increasing for $v < u$, decreasing for $v > u$), bounded by $\ln(k_0 M^2)$, and hence has total variation at most $2 \ln(k_0 M^2)$. Furthermore, $G(u, v) - G_M(u, v) \ge 0$ is supported on an interval of length $O(1/M)$ around $u$ with a logarithmic singularity, so $\int_{-K}^K (G(u, v) - G_M(u, v))\,\frac{\dd v}{2K} = O(\frac{\ln M}{M})$.
+
+Every prefix $\{u_1,\dots,u_i\}$ ($1 \le i \le M$) of the shifted Van der Corput sequence has star-discrepancy $D_i^* \le \frac{\log_2(i+1) + 3}{i}$ on $[-K, K]$. By the Koksma--Hlawka inequality (1D integration by parts), for every $u \in [-K, K]$ and $1 \le i \le M$:
+\begin{align*}
+  -\ln |h_i(x(u))|
+  = \sum_{l=1}^i G(u, u_l)
+  &\ge \sum_{l=1}^i G_M(u, u_l) \\
+  &\ge i \int_{-K}^K G_M(u, v)\,\frac{\dd v}{2K} - i D_i^* \cdot 2\ln(k_0 M^2) \\
+  &\ge \frac{i}{C} - k_1 \ln^2(M+1),
+\end{align*}
+which proves (2). Finally, for any fixed $j \in \{1,\dots,M\}$, every $l \ne j$ satisfies $|u_l - u_j| \ge K/M$, so $G(u_j, u_l) = G_M(u_j, u_l)$. Applying Koksma--Hlawka to $i = M$ gives
+\begin{align*}
+  \sum_{l \ne j} G(u_j, u_l)
+  &\le \sum_{l=1}^M G_M(u_j, u_l) \\
+  &\le M \int_{-K}^K G_M(u_j, v)\,\frac{\dd v}{2K} + M D_M^* \cdot 2\ln(k_0 M^2)
+  \le \frac{M}{C} + 2 k_2 \ln^2(M+1).
+\end{align*}
+Summing over $j = 1,\dots,M$ and dividing by $2$ yields $\sum_{1 \le l < j \le M} G(u_l, u_j) \le \frac{M^2}{2C} + k_2 M \ln^2(M+1)$, proving (3).
+\end{proof}\uses{def:streaming-compilation-mixture-likelihoods--model-setting}\ReaderCites{mixture-likelihood-capacity--beckermann-townsend}
+
+\begin{lemma}[Random-shift multilinear Jacobian density bound]\label{lem:streaming-compilation-mixture-likelihoods--shift-density}
+Fix $\rho \in (0, 1)$ and $M \ge 2$, and pass to the coordinate $v = (1 + \zeta)/(1 - \zeta) \in I := [\frac{1-\rho}{1+\rho}, \frac{1+\rho}{1-\rho}] \subset (0, \infty)$, under which $b_a(\zeta) = (v - \alpha)/(v + \alpha)$ with $\alpha = (1+a)/(1-a)$. Let $\alpha_1,\dots,\alpha_M \in I$ be the images of the Van der Corput elliptic nodes of Lemma~\ref{lem:streaming-compilation-mixture-likelihoods--vdc-elliptic}, with minimum spacing $g = \min_{l \ne j} |\alpha_l - \alpha_j| \ge c_0'/M^2$. Put $\tau := g/(4M)$ and let $J_j \subset I$ be a closed interval of length $\tau$ having $\alpha_j$ as one endpoint, written $J_j = [\alpha_j^-, \alpha_j^- + \tau]$. Define $\Psi \colon \mathcal{J} := \prod_{j=1}^M J_j \to \R^M$ by
+\[
+  \Psi_i(s_1,\dots,s_M) := \sum_{j=1}^M h_i(s_j), \qquad h_i(v) := \prod_{l=1}^i \frac{v - \alpha_l}{v + \alpha_l} \quad (1 \le i \le M).
+\]
+Then there exist constants $k_3, k_4 > 0$ depending only on $\rho$ such that, setting $\Delta := \exp(-M^2/(2C) - k_3 M \ln^2(M+1))$:
+\begin{enumerate}
+\item For every $s \in \mathcal{J}$, $\det[h_i'(s_j)]_{1 \le i,j \le M}$ has constant sign and satisfies $|\det D\Psi(s)| \ge \Delta$.
+\item $\Psi$ is injective on $\mathcal{J}$, so $\vol(\Psi(X)) \ge \Delta \vol(X)$ for every measurable $X \subseteq \mathcal{J}$.
+\item For any integer $t \ge 1$ and any fixed offsets $u^{(1)},\dots,u^{(t)} \in [0, \tau/2]^M$, the shifted-sum map $F_t \colon [0, \tau]^M \to \R^M$,
+  \[
+    F_t(c) := \sum_{\ell=1}^t \Psi\!\left(\alpha^- + \frac{c}{2} + u^{(\ell)}\right),
+  \]
+  is injective on $[0, \tau]^M$ and satisfies $|\det D F_t(c)| \ge (t/2)^M \Delta$ everywhere. Consequently, if $c \sim \mathrm{Unif}([0, \tau]^M)$, then $S_t := F_t(c)$ has a Lebesgue density on $\R^M$ bounded everywhere by $(2 / (t\tau))^M \Delta^{-1}$.
+\item For every $1 \le i \le M$, the $i$-th coordinate diameter $d_i := \operatorname{diam}(\Psi_i(\mathcal{J}))$ satisfies
+  \[
+    d_i \le \tau \exp(-i/C + k_4 \ln^2(M+1)).
+  \]
+\end{enumerate}
+\end{lemma}\uses{lem:streaming-compilation-mixture-likelihoods--vdc-elliptic}\ReaderCites{mixture-likelihood-capacity--ishikawa-kawamuko-okada}
+
+\begin{proof}
+(1)--(2) Partial fractions give $h_i(v) = 1 + \sum_{l=1}^i r_{il}/(v + \alpha_l)$ with $|r_{ii}| = 2\alpha_i \prod_{l<i} b_{il}^{-1}$, where $b_{ij} = |\alpha_i - \alpha_j|/(\alpha_i + \alpha_j)$. Thus $h_i'(v) = -\sum_{l=1}^i r_{il}(v + \alpha_l)^{-2}$ is a lower-triangular combination of $(v + \alpha_l)^{-2}$, and Borchardt's identity \cite[(3)]{mixture-likelihood-capacity--ishikawa-kawamuko-okada} yields
+\[
+  \bigl|\det[h_i'(s_j)]\bigr|
+  = \prod_{i=1}^M |r_{ii}| \cdot \frac{\prod_{i<j} |s_i - s_j|\,|\alpha_i - \alpha_j|}{\prod_{i,j}(s_i + \alpha_j)} \cdot \operatorname{perm}\!\left[\frac{1}{s_i + \alpha_j}\right].
+\]
+On $\mathcal{J}$, the signs of $s_i - s_j$ are constant, $|s_i - s_j| \ge (1 - \frac{1}{2M})|\alpha_i - \alpha_j|$, $s_i + \alpha_j \le (1 + \frac{k'}{M})(\alpha_i + \alpha_j)$, and the permanent is at least $M!\,k''^{-M}$. Replacing $s$ by $\alpha$ costs at most $e^{k''' M}$, so Lemma~\ref{lem:streaming-compilation-mixture-likelihoods--vdc-elliptic}(3) gives $|\det[h_i'(s_j)]| \ge e^{-k''' M} \prod_{i<j} b_{ij} \ge \Delta$. Injectivity of $\Psi$ follows because $\Psi(s) - \Psi(s') = \bigl[\int_0^1 h_i'(s_j' + \theta(s_j - s_j'))\,\dd\theta\bigr](s - s')$, whose determinant is an average of $\det[h_i'(\sigma_j)]$ with $\sigma_j \in J_j$ (all of the same nonzero sign).
+
+(3) Differentiating $F_t(c)$ gives $D F_t(c) = \frac{1}{2} \sum_{\ell=1}^t [h_i'(\sigma_j^{(\ell)})]_{i,j}$ with $\sigma_j^{(\ell)} = \alpha_j^- + c_j/2 + u_j^{(\ell)} \in J_j$. By multilinearity of the determinant in its $M$ columns,
+\[
+  \det D F_t(c) = \frac{1}{2^M} \sum_{\ell_1=1}^t \cdots \sum_{\ell_M=1}^t \det\!\left[h_i'\!\left(\sigma_j^{(\ell_j)}\right)\right]_{1 \le i,j \le M}.
+\]
+Every one of the $t^M$ terms in the sum has the same sign and magnitude at least $\Delta$ by (1), so $|\det D F_t(c)| \ge (t/2)^M \Delta$. The same multilinear argument applied to $F_t(c) - F_t(c') = \frac{1}{2}\sum_{\ell=1}^t \int_0^1 D\Psi(\dots)\,\dd\theta \cdot (c - c')$ proves injectivity of $F_t$. By the change-of-variables formula, the density of $F_t(c)$ for $c \sim \mathrm{Unif}([0, \tau]^M)$ is bounded everywhere by $\tau^{-M} (t/2)^{-M} \Delta^{-1}$.
+
+(4) Let $\sigma := \sup_{I_\rho} |h_i| \ge e^{-i/C}$, and let $\omega$ be the harmonic measure of $I_\rho$ in $\D \setminus I_\rho$ (equal to $1$ on $I_\rho$ and $0$ on $\partial\D$). By the maximum principle, $\ln |h_i(z)| \le \omega(z)\ln\sigma$, so $\ln(|h_i(z)|/\sigma) \le (1 - \omega(z)) i / C$. Comparing $1 - \omega$ with the Green function $G_{\mathrm{ext}}(z) = \ln|z/\rho + \sqrt{(z/\rho)^2 - 1}|$ of $\C \setminus I_\rho$ gives $1 - \omega(z) \le k_1' G_{\mathrm{ext}}(z) \le k_2' \operatorname{dist}(z, I_\rho)^{1/2}$. Hence $|h_i(z)| \le e \sigma$ at distance $k_3' (i+1)^{-2}$ from $I_\rho$, and Cauchy's integral estimate yields $\sup_{I_\rho} |h_i'| \le k_0 (i+1)^2 \sup_{I_\rho} |h_i|$. Since $s_j$ varies over an interval of length $\tau$, $d_i \le M \tau \sup_I |h_i'| \le \tau \exp(-i/C + k_4 \ln^2(M+1))$ by Lemma~\ref{lem:streaming-compilation-mixture-likelihoods--vdc-elliptic}(2).
+\end{proof}\uses{lem:streaming-compilation-mixture-likelihoods--vdc-elliptic}\ReaderCites{mixture-likelihood-capacity--ishikawa-kawamuko-okada}
+
+\subsection{Deterministic one-pass lower bound via Brunn--Minkowski}\label{sec:streaming-compilation-mixture-likelihoods--det-lower}
+
+\begin{theorem}[Deterministic one-pass lower bound]\label{thm:streaming-compilation-mixture-likelihoods--det-memory-lower}
+Let $\mathcal{F}$ satisfy (L). There exists a constant $k = k(\rho, \kappa)$ such that for all $N \ge 2$ and $0 < \delta \le N/e$ with $N \ge 4 C L$:
+\begin{equation}\label{eq:streaming-compilation-mixture-likelihoods--det-lower}
+  \ln W_{\mathrm{det}}(N,\delta)
+  \ge C\!\left(a^2 + 2ab + \frac{1}{2} b^2\right) - k L \ln^2(L+1).
+\end{equation}
+\end{theorem}\uses{def:streaming-compilation-mixture-likelihoods--model-setting,def:streaming-compilation-mixture-likelihoods--onepass-mixture,lem:streaming-compilation-mixture-likelihoods--vdc-elliptic,lem:streaming-compilation-mixture-likelihoods--shift-density}
+
+\begin{proof}
+Since $a^2 + 2ab + \frac{1}{2}b^2 = L^2 - \frac{1}{2}b^2$, if $b \le -\sqrt{2}\,L$ then \eqref{eq:streaming-compilation-mixture-likelihoods--det-lower} holds trivially as $\ln W \ge 0$. Assume henceforth that $b > -\sqrt{2}\,L$, so $a = L - b < (1 + \sqrt{2})L$. Let $M := \lfloor C L \rfloor = C L - \theta$ ($\theta \in [0, 1)$, so $\theta(2a + b) = O(L)$). If $M < 2$, $L$ is bounded and \eqref{eq:streaming-compilation-mixture-likelihoods--det-lower} holds for a suitable $k$; assume $M \ge 2$. Group the first $TM$ steps of the stream into $T := \lfloor N / M \rfloor \ge 2$ blocks of length $M$, padding the remaining $N - TM$ steps with a fixed point in $I_\rho$. Feed block $t$ as $x^{(t)} = (s_1^{(t)},\dots,s_M^{(t)}) \in \mathcal{J}$, where $\mathcal{J}$ and $\Psi \colon \mathcal{J} \to \R^M$ are as in Lemma~\ref{lem:streaming-compilation-mixture-likelihoods--shift-density}.
+
+Let $A$ be any deterministic one-pass program of width $W$ for $\mathcal{F}$. For each block index $t \in \{0,\dots,T\}$ and state $q \in Q_{tM}$, let $A_t(q) \subseteq \R^M$ be the set of partial sums $\sum_{\ell=1}^t \Psi(x^{(\ell)})$ of prefixes reaching $q$. Appending $T - t$ copies of a fixed block $x_0 \in \mathcal{J}$ shows that any two vectors $y, y' \in A_t(q)$ arise from two $N$-point datasets with the same output, so by hypothesis (L) applied to $h_i \in \mathcal{B}_i$, $|y_i - y_i'| \le 2\kappa i \delta$ for all $1 \le i \le M$. Thus $A_t(q)$ lies inside an axis-aligned box of side lengths $2\kappa i \delta$, giving
+\[
+  \vol(A_t(q)) \le V_{\max} := \prod_{i=1}^M (2\kappa i \delta) = (2\kappa \delta)^M M!.
+\]
+Put $R_t(q) := \vol(A_t(q))^{1/M}$, so $R_0(q_0) = 0$ and $R_T(q) \le V_{\max}^{1/M}$ for all $q \in Q_{TM}$.
+
+Draw a random shift $c \sim \mathrm{Unif}([0, \tau]^M)$ and independent offsets $u^{(1)},\dots,u^{(T)} \sim \mathrm{Unif}([0, \tau/2]^M)$, and set $x^{(t)} := \alpha^- + c/2 + u^{(t)} \in \mathcal{J}$ and $S_t := \sum_{\ell=1}^t \Psi(x^{(\ell)})$. For a fixed $(c, q)$ with $q \in Q_{tM}$ and $S_t \in A_t(q)$, the next-block transitions partition $\mathcal{J}_c := \alpha^- + c/2 + [0, \tau/2]^M$ into subsets $X_{q \to q'}$ ($q' \in Q_{(t+1)M}$) of probability $p_{q'} = \vol(X_{q \to q'}) / (\tau/2)^M$. Since $A_{t+1}(q') \supseteq A_t(q) + \Psi(X_{q \to q'})$, the Brunn--Minkowski inequality and Lemma~\ref{lem:streaming-compilation-mixture-likelihoods--shift-density}(2) give
+\[
+  R_{t+1}(q') - R_t(q) \ge \vol(\Psi(X_{q \to q'}))^{1/M} \ge \Delta^{1/M} \frac{\tau}{2}\, p_{q'}^{1/M}.
+\]
+Every $q'$ with $p_{q'} > 0$ has $A_{t+1}(q') \cap (S_t + \Psi(\mathcal{J})) \ne \emptyset$. Let $w_t(z) := \#\{q' \in Q_{(t+1)M} : A_{t+1}(q') \cap (z + \Psi(\mathcal{J})) \ne \emptyset\}$. Since $\sum_{q'} p_{q'}^{1 + 1/M} \ge w_t(S_t)^{-1/M}$ by Jensen's inequality (as $p \mapsto p^{1 + 1/M}$ is convex), taking expectations over $u^{(t+1)}$ and then over $(c, u^{(1)},\dots,u^{(t)})$ yields
+\begin{equation}\label{eq:streaming-compilation-mixture-likelihoods--bm-step}
+  \E[R_{t+1}(q_{t+1}) - R_t(q_t)]
+  \ge \Delta^{1/M} \frac{\tau}{2}\,\E\!\left[w_t(S_t)^{-1/M}\right]
+  \ge \Delta^{1/M} \frac{\tau}{2}\,\bigl(\E[w_t(S_t)]\bigr)^{-1/M}.
+\end{equation}
+For each $q' \in Q_{(t+1)M}$, the set $A_{t+1}(q') - \Psi(\mathcal{J})$ lies inside an axis-aligned box of side lengths $2\kappa i \delta + d_i$, so
+\[
+  \int_{\R^M} w_t(z)\,\dd z
+  = \sum_{q' \in Q_{(t+1)M}} \vol\bigl(A_{t+1}(q') - \Psi(\mathcal{J})\bigr)
+  \le W \prod_{i=1}^M (2\kappa i \delta + d_i).
+\]
+By Lemma~\ref{lem:streaming-compilation-mixture-likelihoods--shift-density}(3), conditioned on $(u^{(1)},\dots,u^{(t)})$ the density of $S_t$ is at most $(2/(t\tau))^M \Delta^{-1}$, hence
+\[
+  \E[w_t(S_t)] \le W \left(\frac{2}{t\tau}\right)^M \frac{1}{\Delta} \prod_{i=1}^M (2\kappa i \delta + d_i)
+  =: W t^{-M} E_{\mathrm{win}}.
+\]
+Let us bound $\ln E_{\mathrm{win}}$. By Lemma~\ref{lem:streaming-compilation-mixture-likelihoods--shift-density}(4), $d_i/\tau \le \exp(-i/C + k_4 \ln^2(M+1))$, while $2\kappa i \delta / \tau \le \exp(-b + k_5 \ln(M+1))$ (as $\ln(1/\tau) = O(\ln M)$). Thus
+\[
+  \ln\!\left(\frac{\prod_{i=1}^M (2\kappa i \delta + d_i)}{\tau^M}\right)
+  \le \sum_{i=1}^M \max\!\left(-b,\; -\frac{i}{C}\right) + k_6 M \ln^2(M+1).
+\]
+Splitting at $i = \lfloor C b \rfloor$ when $b \ge 0$ gives $\sum_{i=1}^M \max(-b, -i/C) = -\frac{C b^2}{2} - C b (L - b) + O(L) = -\frac{M^2}{2C} + \frac{C a^2}{2} + O(L)$, while for $b < 0$ every term equals $-b$, giving $-M b = -C L b = -\frac{M^2}{2C} + \frac{C L^2}{2} - C L b = -\frac{M^2}{2C} + \frac{C a^2}{2} - \frac{C b^2}{2}$. Subtracting $\ln \Delta = -M^2/(2C) - k_3 M \ln^2(M+1)$ cancels $-M^2/(2C)$ identically and yields in both cases
+\begin{equation}\label{eq:streaming-compilation-mixture-likelihoods--ewin-bound}
+  \ln E_{\mathrm{win}} \le \frac{C a^2}{2} + k_7 M \ln^2(M+1).
+\end{equation}
+Plugging $\E[w_t(S_t)] \le W t^{-M} E_{\mathrm{win}}$ into \eqref{eq:streaming-compilation-mixture-likelihoods--bm-step} and summing over $t = 1,\dots,T-1$ gives
+\[
+  V_{\max}^{1/M} \ge \E[R_T(q_T)]
+  \ge \Delta^{1/M} \frac{\tau}{2} W^{-1/M} E_{\mathrm{win}}^{-1/M} \sum_{t=1}^{T-1} t
+  = \Delta^{1/M} \frac{\tau}{2} W^{-1/M} E_{\mathrm{win}}^{-1/M} \frac{T(T-1)}{2}.
+\]
+Raising both sides to the power $M$ and taking logarithms gives
+\[
+  \ln W \ge M \ln\!\left(\frac{T(T-1)\tau}{4}\right) + \ln \Delta - \ln V_{\max} - \ln E_{\mathrm{win}}.
+\]
+Substituting $M = \lfloor C(a+b) \rfloor$, $\ln T = a - O(\ln M)$, $\ln \tau = -O(\ln M)$, $\ln V_{\max} = -M b + O(M \ln M)$, $\ln \Delta = -\frac{C}{2}(a+b)^2 - O(M\ln^2 M)$, and \eqref{eq:streaming-compilation-mixture-likelihoods--ewin-bound} yields
+\begin{align*}
+  \ln W
+  &\ge C(a+b)(2a + b) - \frac{C}{2}(a+b)^2 - \frac{C a^2}{2} - k L \ln^2(L+1) \\
+  &= C\!\left(a^2 + 2ab + \frac{1}{2} b^2\right) - k L \ln^2(L+1). \qedhere
+\end{align*}
+\end{proof}\uses{def:streaming-compilation-mixture-likelihoods--model-setting,def:streaming-compilation-mixture-likelihoods--onepass-mixture,lem:streaming-compilation-mixture-likelihoods--vdc-elliptic,lem:streaming-compilation-mixture-likelihoods--shift-density,eq:streaming-compilation-mixture-likelihoods--bm-step,eq:streaming-compilation-mixture-likelihoods--ewin-bound}
+
+\subsection{Randomised one-pass lower bound via Sharp Young anti-concentration}\label{sec:streaming-compilation-mixture-likelihoods--rand-lower}
+
+\begin{lemma}[$T$-fold Sharp Young $L^\infty$ anti-concentration]\label{lem:streaming-compilation-mixture-likelihoods--sharp-young}
+Let $M \ge 1$ and $T \ge 2$, and let $Y_1,\dots,Y_T$ be independent $\R^M$-valued random vectors with Lebesgue densities $p_1,\dots,p_T$ satisfying $\|p_t\|_\infty \le K_t < \infty$ for each $t$. Then the sum $S = \sum_{t=1}^T Y_t$ has a Lebesgue density $p_S$ satisfying
+\begin{equation}\label{eq:streaming-compilation-mixture-likelihoods--sharp-young}
+  \|p_S\|_\infty \le e^{M/2} \left(\sum_{t=1}^T K_t^{-2/M}\right)^{-M/2}.
+\end{equation}
+Consequently, for every measurable set $B \subset \R^M$,
+\[
+  \PP(S \in B) \le e^{M/2} \vol(B) \left(\sum_{t=1}^T K_t^{-2/M}\right)^{-M/2}.
+\]
+\end{lemma}\ReaderCites{streaming-compilation-mixture-likelihoods--Beckner1975,streaming-compilation-mixture-likelihoods--BrascampLieb1976}
+
+\begin{proof}
+By the sharp Young convolution inequality of Beckner \cite{streaming-compilation-mixture-likelihoods--Beckner1975} and Brascamp--Lieb \cite{streaming-compilation-mixture-likelihoods--BrascampLieb1976}, for any $f \in L^{r_1}(\R^M)$, $g \in L^{r_2}(\R^M)$ with $r_1, r_2, q \ge 1$ and $1/r_1 + 1/r_2 = 1 + 1/q$,
+\[
+  \|f * g\|_q \le (C_{r_1} C_{r_2} C_{q'})^M \|f\|_{r_1} \|g\|_{r_2},
+  \qquad C_r := \left(\frac{r^{1/r}}{(r')^{1/r'}}\right)^{1/2},
+\]
+where $1/r + 1/r' = 1$ (and $C_1 = C_\infty = 1$). Notice that $C_q C_{q'} = 1$ identically. Let $\theta_1,\dots,\theta_T \in (0, 1)$ satisfy $\sum_{t=1}^T \theta_t = 1$, and put $r_t := (1 - \theta_t)^{-1} \in (1, \infty)$ so $1/r_t' = \theta_t$ and $\sum_{t=1}^T (1 - 1/r_t) = 1$. Iterating the two-function inequality along $p_1 * p_2$, $(p_1 * p_2) * p_3$, \dots, with intermediate exponents $q_k$ defined by $1/q_k' = \sum_{t=1}^k \theta_t$ (so $q_T = \infty$ and $q_T' = 1$), all intermediate factors $C_{q_k'} C_{q_k}$ telescope to $1$, yielding
+\[
+  \|p_1 * \cdots * p_T\|_\infty \le \left(\prod_{t=1}^T C_{r_t}\right)^M \prod_{t=1}^T \|p_t\|_{r_t}.
+\]
+Since $\|p_t\|_1 = 1$, we have $\|p_t\|_{r_t} \le \|p_t\|_1^{1/r_t} \|p_t\|_\infty^{1 - 1/r_t} \le K_t^{\theta_t}$. Moreover, $C_{r_t} = \bigl((1-\theta_t)^{-(1-\theta_t)} \theta_t^{\theta_t}\bigr)^{1/2} \le e^{\theta_t/2} \theta_t^{\theta_t/2}$, because $-(1-\theta)\ln(1-\theta) \le \theta$ for all $\theta \in (0, 1)$. Thus
+\[
+  \|p_S\|_\infty \le e^{M/2} \prod_{t=1}^T \bigl(\theta_t^{M/2} K_t\bigr)^{\theta_t}.
+\]
+Choosing $\theta_t := K_t^{-2/M} / \sum_{s=1}^T K_s^{-2/M}$ makes $\theta_t^{M/2} K_t = (\sum_{s=1}^T K_s^{-2/M})^{-M/2}$ independent of $t$, giving \eqref{eq:streaming-compilation-mixture-likelihoods--sharp-young}. Integrating $p_S$ over $B$ gives the final claim.
+\end{proof}\uses{eq:streaming-compilation-mixture-likelihoods--sharp-young}\ReaderCites{streaming-compilation-mixture-likelihoods--Beckner1975,streaming-compilation-mixture-likelihoods--BrascampLieb1976}
+
+\begin{theorem}[Randomised one-pass lower bound]\label{thm:streaming-compilation-mixture-likelihoods--rand-memory-lower}
+Let $\mathcal{F}$ satisfy (L), and let $\eta \in [0, 1/2)$. There exists a constant $k = k(\rho, \kappa, \eta)$ such that for all $N \ge 2$ and $0 < \delta \le N/e$ with $N \ge k L$:
+\begin{equation}\label{eq:streaming-compilation-mixture-likelihoods--rand-lower}
+  \ln W_{\mathrm{rand}}(N,\delta;\eta)
+  \ge C\!\left(\frac{9}{16} a^2 + \frac{3}{2} ab + \frac{1}{2} b^2\right) - k L \ln^2(L+1).
+\end{equation}
+\end{theorem}\uses{def:streaming-compilation-mixture-likelihoods--model-setting,def:streaming-compilation-mixture-likelihoods--onepass-mixture,lem:streaming-compilation-mixture-likelihoods--vdc-elliptic,lem:streaming-compilation-mixture-likelihoods--shift-density,lem:streaming-compilation-mixture-likelihoods--sharp-young}
+
+\begin{proof}
+If $b \le -\frac{3}{4}a$, then $\frac{9}{16}a^2 + \frac{3}{2}ab + \frac{1}{2}b^2 \le -\frac{9}{32}a^2 < 0$ (as the quadratic in $b$ is negative at $b = -\frac{3}{4}a$ and $b = -a$ and convex), so \eqref{eq:streaming-compilation-mixture-likelihoods--rand-lower} holds trivially since $\ln W \ge 0$. Assume henceforth that $b > -\frac{3}{4}a$, and set $u := \frac{3}{4}a + b \in (0, a + b)$ and $M := \lfloor C u \rfloor$. If $M < 2$, then $u$ is bounded and \eqref{eq:streaming-compilation-mixture-likelihoods--rand-lower} holds for a suitable $k$; assume $M \ge 2$. Choosing $k(\rho,\kappa,\eta)$ sufficiently large in $N \ge k L$ ensures $T := \lfloor N / M \rfloor \ge \max(4, 16/\alpha)$ (where $\alpha := (1 - 2\eta)/2 > 0$). Take $\mathcal{J}$, $\Psi$, $\Delta$, $d_i$ from Lemma~\ref{lem:streaming-compilation-mixture-likelihoods--shift-density}.
+
+Discretize each $J_j$ to a finite grid of step $\tau/G$, forming a finite alphabet $\mathcal{X}_G \subseteq I_\rho$ with $G$ large enough that rounding any block $x \in \mathcal{J}$ coordinatewise to $\tilde x = \operatorname{round}_G(x) \in \mathcal{X}_G^M$ satisfies $|\Psi_i(x) - \Psi_i(\tilde x)| \le \kappa \delta / (100 T)$ for all $i = 1,\dots,M$. Fix any randomised one-pass program of width $W$ on $\mathcal{X}_G^N$, and extend each deterministic realization $A_r$ to $\mathcal{J}^T$ by evaluating $A_r$ on the rounded stream $\tilde x = (\tilde x^{(1)},\dots,\tilde x^{(T)}) \in \mathcal{X}_G^{TM}$ (with fixed padding on the remaining $N - TM$ steps). For each block $t \in \{1,\dots,T\}$, let $E_t(r, x)$ be the event that $A_r$ succeeds at tolerance $\delta$ on the $x_0$-padded rounded stream $(\tilde x^{(1)},\dots,\tilde x^{(t)}, \tilde x_0,\dots,\tilde x_0) \in \mathcal{X}_G^{TM}$. By Definition~\ref{def:streaming-compilation-mixture-likelihoods--onepass-mixture}(2) applied to both $\tilde x$ and its $\tilde x_0$-padded prefix (with no continuity assumption on $\mathcal{F}$), $\PP_r[E_T(r, x) \cap E_t(r, x)] \ge 1 - 2\eta = 2\alpha$ for every $x$ and every $t$.
+
+Draw $c \sim \mathrm{Unif}([0, \tau]^M)$ and independent $u^{(1)},\dots,u^{(T)} \sim \mathrm{Unif}([0, \tau/2]^M)$, setting $x^{(t)} = \alpha^- + c/2 + u^{(t)}$, $S_t := \sum_{\ell=1}^t \Psi(x^{(\ell)})$, and $\tilde S_t := \sum_{\ell=1}^t \Psi(\tilde x^{(\ell)})$, so $|S_{t,i} - \tilde S_{t,i}| \le \kappa\delta/100$ everywhere. Averaging over $t \in \{1,\dots,T\}$ and $x$ yields a single deterministic program $A$ of width $W$ such that $\PP[E_T \cap \{K \ge \alpha T\}] \ge \alpha$, where $K := \sum_{t=1}^T \mathbf{1}_{E_t}$.
+
+For each $t$ and state $q' \in Q_{tM}$, pick one canonical $\Psi$-vector $v_t(q') \in \R^M$ such that whenever $E_t$ holds at $q' = q_{tM}(\tilde x)$, hypothesis (L) applied to the rounded streams gives $|\tilde S_{t,i} - v_{t,i}(q')| \le 2\kappa i \delta$, and hence by the triangle inequality $|S_{t,i} - v_{t,i}(q')| \le 3\kappa i \delta$ for all $i = 1,\dots,M$. Define the window count over \emph{all} states in $Q_{tM}$:
+\[
+  w_t(z) := \#\bigl\{q' \in Q_{tM} : \bigl(v_t(q') + B_{3\delta}\bigr) \cap (z + \Psi(\mathcal{J})) \ne \emptyset\bigr\},
+\]
+where $B_{3\delta} := \prod_{i=1}^M [-3\kappa i \delta, 3\kappa i \delta]$. By the exact same volume calculation as in Theorem~\ref{thm:streaming-compilation-mixture-likelihoods--det-memory-lower},
+\[
+  \E[w_t(S_{t-1})] \le W (t-1)^{-M} E_{\mathrm{win}}(M),
+\]
+where $\ln E_{\mathrm{win}}(M) \le \frac{C}{2}\max(0, u - b)^2 + k_7 M \ln^2(M+1)$ when $b \ge 0$, and $\ln E_{\mathrm{win}}(M) \le \frac{C}{2} u^2 - C u b + k_7 M \ln^2(M+1)$ when $b < 0$.
+
+Let $\mathbf{q} = (q_0, q_1, \dots, q_T)$ be the state trajectory at block boundaries, and let $P_t := \vol(X_t) / (\tau/2)^M$ be the fraction of $\mathcal{J}_c$ transitioning $q_{t-1} \to q_t$. Whenever $E_t$ holds, $q_t$ is counted in $w_t(S_{t-1})$, so for any $\varepsilon > 0$, $\PP[E_t \cap \{P_t < \varepsilon / w_t(S_{t-1})\}] \le \varepsilon$. Setting $\varepsilon := \alpha^2 / 16$ and $C_1 := 16 / \alpha^2$, Markov's inequality on $w_t(S_{t-1})$ and a counting argument over $t \in \{2,\dots,T\}$ show that with probability at least $1 - \alpha/2$, at least $\frac{\alpha}{4} T$ indices $t \in [\max(2, \frac{\alpha}{8} T), T]$ satisfy $t - 1 \ge t/2 \ge \frac{\alpha}{16} T$ and $P_t \ge \frac{\varepsilon}{C_1} \frac{(\alpha T / 16)^M}{W E_{\mathrm{win}}(M)}$. Define the $(c, \mathbf{q})$-measurable event
+\[
+  \mathcal{G} := \left\{ \sum_{t=1}^T P_t^{2/M} \ge R \right\},
+  \qquad
+  R := \frac{\alpha}{4} T \cdot \left(\frac{\varepsilon}{C_1} \frac{(\alpha T / 16)^M}{W E_{\mathrm{win}}(M)}\right)^{2/M}.
+\]
+Then $\PP(E_T \cap \mathcal{G}) \ge \alpha - \alpha/2 = \alpha / 2$.
+
+Conditioned on $(c, \mathbf{q})$, the block inputs $x^{(1)},\dots,x^{(T)}$ are independent and uniform on $X_1,\dots,X_T \subseteq \mathcal{J}_c$, so the vectors $Y_t = \Psi(x^{(t)})$ are independent with densities bounded by $K_t := \bigl(\Delta (\tau/2)^M P_t\bigr)^{-1}$ by Lemma~\ref{lem:streaming-compilation-mixture-likelihoods--shift-density}(2). On the event $E_T$, $S_T = \sum_{t=1}^T Y_t$ lies in the fixed box $v_T(q_T) + B_{3\delta}$ of volume $V_{\max}' := (6\kappa\delta)^M M!$. Applying Lemma~\ref{lem:streaming-compilation-mixture-likelihoods--sharp-young} conditionally on $(c, \mathbf{q}) \in \mathcal{G}$ yields
+\[
+  \frac{\alpha}{2} \le \PP(E_T \cap \mathcal{G})
+  \le e^{M/2} V_{\max}' \cdot \left(\Delta^{2/M} \frac{\tau^2}{4} R\right)^{-M/2}
+  = e^{M/2} \frac{V_{\max}'}{\Delta (\tau/2)^M R^{M/2}}.
+\]
+Note that $R^{M/2} \ge c_\alpha' T^{3M/2} / (W E_{\mathrm{win}}(M))$ with $c_\alpha' = (\frac{\alpha}{4})^{M/2} \frac{\varepsilon}{C_1} (\frac{\alpha}{16})^M$. Taking logarithms and rearranging gives
+\[
+  \ln W \ge \frac{3}{2} M \ln T + \ln \Delta + M \ln \tau - \ln V_{\max}' - \ln E_{\mathrm{win}}(M) - k_\eta M.
+\]
+Writing $u = \frac{3}{4}a + b$, we have $\ln T = a - O(\ln M)$, $-\ln V_{\max}' = M b - O(M \ln M)$, and $\ln \Delta = -\frac{C}{2} u^2 - O(M \ln^2 M)$. When $b \ge 0$, $\ln E_{\mathrm{win}}(M) \le \frac{C}{2}(u - b)^2 + O(M \ln^2 M)$, giving
+\begin{align*}
+  \ln W
+  &\ge C\!\left(\frac{3}{2}au + bu - \frac{u^2}{2} - \frac{(u-b)^2}{2}\right) - k L \ln^2(L+1) \\
+  &= C\!\left(\frac{9}{16}a^2 + \frac{3}{2}ab + \frac{1}{2}b^2\right) - k L \ln^2(L+1).
+\end{align*}
+When $-\frac{3}{4}a < b < 0$, $\ln E_{\mathrm{win}}(M) \le \frac{C}{2}u^2 - C u b + O(M \ln^2 M)$, giving
+\begin{align*}
+  \ln W
+  &\ge C\!\left(\frac{3}{2}au + 2bu - u^2\right) - k L \ln^2(L+1)
+  = C\!\left(\frac{3}{4}a + b\right)^2 - k L \ln^2(L+1) \\
+  &\ge C\!\left(\frac{9}{16}a^2 + \frac{3}{2}ab + \frac{1}{2}b^2\right) - k L \ln^2(L+1).
+\end{align*}
+Hence \eqref{eq:streaming-compilation-mixture-likelihoods--rand-lower} holds for all $0 < \delta \le N/e$.
+\end{proof}\uses{def:streaming-compilation-mixture-likelihoods--model-setting,def:streaming-compilation-mixture-likelihoods--onepass-mixture,lem:streaming-compilation-mixture-likelihoods--vdc-elliptic,lem:streaming-compilation-mixture-likelihoods--shift-density,lem:streaming-compilation-mixture-likelihoods--sharp-young,eq:streaming-compilation-mixture-likelihoods--rand-lower}
+
+For comparison with offline compression, let $\mathcal{N}_{\mathrm{offline}}(N, \delta)$ denote the minimum number of values of an arbitrary (not necessarily streaming) map $T \colon I_\rho^N \to \{1,\dots,\mathcal{N}\}$ from which $\sum_{t=1}^N f(x_t)$ can be recovered to within $\delta$ for every $f \in \mathcal{F}$.
+
+\begin{corollary}[Strict three-way separation]\label{cor:streaming-compilation-mixture-likelihoods--three-way-separation}
+Let $\mathcal{F}$ satisfy (U) and (L), fix $\gamma \ge 0$ and $\eta \in (0, 1/2)$, and let $\delta = N^{-\gamma}$ as $N \to \infty$ (so $b = \gamma a$, $a = \ln N$). Then the offline, randomised one-pass, and deterministic one-pass bit complexities (in nats, divided by $C (\ln N)^2$) satisfy
+\begin{align*}
+  \lim_{N \to \infty} \frac{\ln \mathcal{N}_{\mathrm{offline}}(N, N^{-\gamma})}{C(\ln N)^2}
+  &= \frac{1}{2}(1 + \gamma)^2, \\
+  \frac{9}{16} + \frac{3}{2}\gamma + \frac{1}{2}\gamma^2
+  \le \liminf_{N \to \infty} \frac{\ln W_{\mathrm{rand}}(N, N^{-\gamma}; \eta)}{C(\ln N)^2}
+  &\le \limsup_{N \to \infty} \frac{\ln W_{\mathrm{rand}}(N, N^{-\gamma}; \eta)}{C(\ln N)^2} \\
+  &\le \frac{7}{8} + \frac{3}{2}\gamma + \frac{1}{2}\gamma^2, \\
+  1 + 2\gamma + \frac{1}{2}\gamma^2
+  \le \liminf_{N \to \infty} \frac{\ln W_{\mathrm{det}}(N, N^{-\gamma})}{C(\ln N)^2}
+  &\le \limsup_{N \to \infty} \frac{\ln W_{\mathrm{det}}(N, N^{-\gamma})}{C(\ln N)^2} \\
+  &\le \frac{3}{2} + 2\gamma + \frac{1}{2}\gamma^2.
+\end{align*}
+In particular, for every $\gamma \ge 0$ (including fixed $\delta$, $\gamma = 0$), the three regimes are strictly separated:
+\[
+  \text{offline} \;<\; \text{randomised one-pass} \;<\; \text{deterministic one-pass}.
+\]
+\end{corollary}\uses{thm:streaming-compilation-mixture-likelihoods--memory-upper,thm:streaming-compilation-mixture-likelihoods--det-memory-lower,thm:streaming-compilation-mixture-likelihoods--rand-memory-lower,lem:streaming-compilation-mixture-likelihoods--shift-density}
+
+\begin{proof}
+We establish the offline limit first. For the upper bound, in the Takenaka--Malmquist expansion of the proof of Theorem~\ref{thm:streaming-compilation-mixture-likelihoods--memory-upper}, rounding each final sum $s_i = \sum_{t=1}^N \phi_i(x_t) \in [-N M_i, N M_i]$ ($1 \le i \le n$) directly to the nearest multiple of $2\delta_i$ (outputting $0$ when $N M_i \le \delta_i$) uses at most $W_i^{\mathrm{off}} \le 2 + \lceil N M_i / \delta_i \rceil$ values per coordinate, so $\ln W_i^{\mathrm{off}} \le \max(0, a + b - i/C) + k_5\sqrt{L}$. Summing over $i = 1,\dots,n$ gives
+\[
+  \ln \mathcal{N}_{\mathrm{offline}}(N, \delta)
+  \le \int_0^{C(a+b)} \left(a + b - \frac{x}{C}\right)\dd x + k L^{3/2}
+  = \frac{C}{2}(a + b)^2 + k L^{3/2}.
+\]
+For the lower bound, set $M = \lfloor C L \rfloor$ and $T = \lfloor N / M \rfloor$ (valid for $N$ large enough that $N \ge 4CL$ and $M \ge 2$). Mapping each $s \in \mathcal{J}$ to the $N$-point dataset consisting of $T$ copies of each coordinate $s_1,\dots,s_M$ (padded with $N - TM$ copies of a fixed point in $I_\rho$) sends $\mathcal{J}$ to $T \Psi(\mathcal{J})$, which has volume at least $T^M \Delta \tau^M$ by Lemma~\ref{lem:streaming-compilation-mixture-likelihoods--shift-density}(2). By hypothesis (L), any two datasets with the same offline summary differ in each $h_i$-sum by at most $2\kappa i \delta$, so each summary fiber in $T \Psi(\mathcal{J})$ has volume at most $V_{\max} = (2\kappa \delta)^M M!$. Thus $\mathcal{N}_{\mathrm{offline}}(N, \delta) \ge T^M \Delta \tau^M / V_{\max}$, and taking logarithms yields
+\[
+  \ln \mathcal{N}_{\mathrm{offline}}(N, \delta)
+  \ge M \ln T + \ln \Delta + M \ln \tau - \ln V_{\max}
+  = \frac{C}{2}(a + b)^2 - O\bigl(L \ln^2(L + 1)\bigr).
+\]
+Dividing by $C(\ln N)^2 = C a^2$ with $b = \gamma a$ gives $\lim_{N \to \infty} \frac{\ln \mathcal{N}_{\mathrm{offline}}(N, N^{-\gamma})}{C(\ln N)^2} = \frac{1}{2}(1 + \gamma)^2$.
+
+The randomised and deterministic one-pass bounds follow immediately from Theorems~\ref{thm:streaming-compilation-mixture-likelihoods--memory-upper}, \ref{thm:streaming-compilation-mixture-likelihoods--det-memory-lower}, and \ref{thm:streaming-compilation-mixture-likelihoods--rand-memory-lower}, and for every $\gamma \ge 0$,
+\begin{align*}
+  \left(\frac{9}{16} + \frac{3}{2}\gamma + \frac{1}{2}\gamma^2\right) - \frac{1}{2}(1 + \gamma)^2 &= \frac{1}{16} + \frac{1}{2}\gamma > 0, \\
+  \left(1 + 2\gamma + \frac{1}{2}\gamma^2\right) - \left(\frac{7}{8} + \frac{3}{2}\gamma + \frac{1}{2}\gamma^2\right) &= \frac{1}{8} + \frac{1}{2}\gamma > 0. \qedhere
+\end{align*}
+\end{proof}\uses{thm:streaming-compilation-mixture-likelihoods--memory-upper,thm:streaming-compilation-mixture-likelihoods--det-memory-lower,thm:streaming-compilation-mixture-likelihoods--rand-memory-lower,lem:streaming-compilation-mixture-likelihoods--shift-density}
+
+\subsection{Exact multidimensional Wang potential for vector summation in $[0, 1]^M$}\label{sec:streaming-compilation-mixture-likelihoods--wang-vector}
+
+The remaining $\frac{C}{2} a^2$ gap between Theorems~\ref{thm:streaming-compilation-mixture-likelihoods--memory-upper}(1) and \ref{thm:streaming-compilation-mixture-likelihoods--det-memory-lower} comes entirely from the window penalty $\ln E_{\mathrm{win}}$ in coordinates where the rescaled error tolerance $\tilde\delta_i = \delta_i / d_i$ exceeds $1$. For axis-aligned vector summation in $[0, 1]^M$---and hence for any streaming accumulator that maintains independent or $[0,1]^M$-embedded coordinates---we eliminate this penalty completely by adapting Wang's multidimensional rectangle-labeling potential \cite[Sections~4--5]{randomised-one-pass-summation-and-products--Wang2024} from discrete approximate counting to continuous $[0, 1]^M$ inputs with inhomogeneous coordinate tolerances $\tilde\delta_1,\dots,\tilde\delta_M$.
+
+\begin{theorem}[Multidimensional Wang potential lower bound]\label{thm:streaming-compilation-mixture-likelihoods--wang-vector}
+Let $M \ge 1$, $T \ge 2(M + 2)$, and let $\tilde\delta_1,\dots,\tilde\delta_M > 0$ satisfy $\max_{1 \le i \le M} \tilde\delta_i \le \frac{T}{34 M(M + 2)}$. Let $A$ be any deterministic one-pass program (with free clock) of width $W$ that reads $v^{(1)},\dots,v^{(T)} \in [0, 1]^M$ and outputs a vector $\hat S \in \R^M$ satisfying $|\hat S_i - \sum_{t=1}^T v_i^{(t)}| \le \tilde\delta_i$ for every $i = 1,\dots,M$. Then
+\begin{equation}\label{eq:streaming-compilation-mixture-likelihoods--wang-vector}
+  W > \left(\frac{T^2}{17 M(M + 2)}\right)^M \frac{1}{\prod_{i=1}^M \tilde\delta_i}.
+\end{equation}
+In particular, at $T = N$, any deterministic one-pass program maintaining coordinates with per-step ranges $d_i = \Theta(e^{-i/C})$ and tolerances $\delta_i = \Theta(\delta)$ (so $\tilde\delta_i = \delta_i / d_i = \Theta(\delta e^{i/C})$) satisfies the hypothesis of \eqref{eq:streaming-compilation-mixture-likelihoods--wang-vector} on the first $M' = \lfloor C(a+b) - C\ln(c_1 L^2) \rfloor$ coordinates (for a suitable constant $c_1 > 0$, whenever $M' \ge 1$ and $N \ge 2(M'+2)$) and therefore requires $\ln W \ge \frac{C}{2}(a+b)(3a+b) - O\bigl((a + L)\ln L\bigr)$ (which is $-O(L\ln L)$ for $0 < \delta \le 1$), matching Theorem~\ref{thm:streaming-compilation-mixture-likelihoods--memory-upper}(1) to leading order (exact ratio $(3a+b)/(a+b) \to 3$ at fixed $\delta$).
+\end{theorem}\ReaderCites{randomised-one-pass-summation-and-products--Wang2024}
+
+\begin{proof}
+For each $t \in \{0,\dots,T\}$ and reachable state $q \in Q_t$, let $A_t(q) \subseteq [0, t]^M$ be the set of partial sums reaching $q$, put $a_{t,i}(q) := \inf_{u \in A_t(q)} u_i$, $b_{t,i}(q) := \sup_{u \in A_t(q)} u_i$, and let $B_t(q) := \prod_{i=1}^M [a_{t,i}(q), b_{t,i}(q)]$. At $t = T$, every reachable state satisfies $b_{T,i}(q) - a_{T,i}(q) \le 2\tilde\delta_i$ for all $i = 1,\dots,M$.
+
+For each $t \in \{0,\dots,T\}$ and $y \in [0, t]^M$, notice that $y = \sum_{\ell=1}^t (y/t)$ is a valid partial sum, so at least one reachable state $q \in Q_t$ has $y \in B_t(q)$. Define
+\[
+  \varphi_t(y) := \max\left\{\sum_{i=1}^M \frac{b_{t,i}(q) - y_i}{\tilde\delta_i} : q \in Q_t \text{ reachable},\; y \in B_t(q)\right\},
+  \qquad
+  \Phi_t := \int_{[0, t]^M} \varphi_t(y)\,\dd y.
+\]
+Then $\Phi_0 = 0$, and at $t = T$, $\varphi_T(y) \le \sum_{i=1}^M \frac{2\tilde\delta_i}{\tilde\delta_i} = 2M$, so $\Phi_T \le 2 M T^M$.
+
+Fix $t \in \{0,\dots,T-1\}$ and $y \in [0, t]^M$, and let $q \in Q_t$ achieve $\varphi_t(y)$ with $y \in B_t(q)$. Set $x_i := \min(1, y_i - a_{t,i}(q)) \in [0, 1]$ for $i = 1,\dots,M$, and let $q' := f_{t+1}(q, x) \in Q_{t+1}$. Since $A_{t+1}(q') \supseteq A_t(q) + \{x\}$, we have $a_{t+1,i}(q') \le a_{t,i}(q) + x_i \le y_i \le b_{t,i}(q) + x_i \le b_{t+1,i}(q')$ for every $i$, so $y \in B_{t+1}(q')$ and
+\[
+  \varphi_{t+1}(y) - \varphi_t(y)
+  \ge \sum_{i=1}^M \frac{\min(1, y_i - a_{t,i}(q))}{\tilde\delta_i}
+  \ge \max_{1 \le i \le M} \frac{\min(1, y_i - a_{t,i}(q))}{\tilde\delta_i}.
+\]
+Set $c := 17 M(M + 2)$ and $W_0 := (T^2 / c)^M / \prod_{i=1}^M \tilde\delta_i$, and suppose for contradiction that $W \le W_0$. For each $t \in \{1,\dots,T-1\}$, set $r_t := \frac{c t}{2 T^2}$. By the hypothesis $\tilde\delta_i \le \frac{T}{2c}$, we have $r_t \tilde\delta_i < \frac{c T}{2 T^2} \cdot \frac{T}{2c} = \frac{1}{4} < 1$ for every $i = 1,\dots,M$. Consequently, for each $q \in Q_t$, the set
+\[
+  S(q, r_t) := \left\{y \in [0, t]^M : y \ge a_t(q) \text{ and } \max_{1 \le i \le M} \frac{\min(1, y_i - a_{t,i}(q))}{\tilde\delta_i} \le r_t\right\}
+\]
+equals $\{y \in [0, t]^M : 0 \le y_i - a_{t,i}(q) \le r_t \tilde\delta_i \;\forall i\}$, which has volume at most
+\[
+  \vol(S(q, r_t)) \le \prod_{i=1}^M (r_t \tilde\delta_i) = r_t^M \prod_{i=1}^M \tilde\delta_i = \frac{t^M}{2^M W_0}.
+\]
+Summing over at most $W \le W_0$ reachable states in $Q_t$, the union $\bigcup_{q \in Q_t} S(q, r_t)$ has volume at most $t^M / 2^M \le \frac{1}{2} t^M$. On the complement in $[0, t]^M$ (of volume at least $\frac{1}{2} t^M$), we have $\varphi_{t+1}(y) - \varphi_t(y) > r_t$. Since $\varphi_{t+1} \ge 0$ on $[0, t+1]^M \setminus [0, t]^M$,
+\[
+  \Phi_{t+1} - \Phi_t \ge \int_{[0, t]^M} \bigl(\varphi_{t+1}(y) - \varphi_t(y)\bigr)\,\dd y \ge \frac{1}{2} t^M r_t = \frac{c}{4 T^2} t^{M+1}.
+\]
+Summing over $t = 1,\dots,T-1$ and using $T \ge 2(M + 2)$ (so $(1 - 1/T)^{M+2} \ge 1 - (M+2)/T \ge 1/2$) gives
+\[
+  \Phi_T \ge \frac{c}{4 T^2} \int_0^{T-1} u^{M+1}\,\dd u
+  = \frac{c (T-1)^{M+2}}{4 (M+2) T^2}
+  \ge \frac{c}{8(M+2)} T^M
+  = \frac{17}{8} M T^M > 2 M T^M \ge \Phi_T,
+\]
+a contradiction. Thus $W > W_0$, proving \eqref{eq:streaming-compilation-mixture-likelihoods--wang-vector}.
+\end{proof}\uses{eq:streaming-compilation-mixture-likelihoods--wang-vector}\ReaderCites{randomised-one-pass-summation-and-products--Wang2024}
+\section{Double compression of data and mixing law}\label{sec:streaming-compilation-mixture-likelihoods--double}\ReaderFocus{thm:streaming-compilation-mixture-likelihoods--double-compression}
+
+The streaming rule $R = \sum_{j=1}^r w_j \delta_{t_j}$ of Theorem~\ref{thm:streaming-compilation-mixture-likelihoods--streaming-compile} reduces the dependence on the sample size $N$ to $r \le m = \frac{C}{2} L + O(1)$ nodes. Evaluating $\sum_{j=1}^r w_j \ln g_\nu(x_j^*)$ (with $x_j^* = (4/W)\operatorname{artanh}(t_j)$) directly for a $K$-component mixing law $\nu$ still costs $O(m K)$ operations. Compressing $\nu$ as well eliminates the dependence on $K$ (or on a continuous mixing density).
+
+\begin{theorem}[Double compression of mixture log-likelihoods]\label{thm:streaming-compilation-mixture-likelihoods--double-compression}
+Let $J = [\alpha, \alpha + W]$, $M_{\max} = \max_J |\theta|$, data $x_1,\dots,x_N \in [-B, B]$, $0 < \delta \le N/e$, and let $R = \sum_{j=1}^r w_j \delta_{x_j^*}$ ($r \le m$, $x_j^* = (4/W)\operatorname{artanh}(t_j) \in [-B, B]$) be the streaming quadrature rule of Theorem~\ref{thm:streaming-compilation-mixture-likelihoods--streaming-compile} at tolerance $\delta$ (or $\delta/2$ in part~(3)).
+\begin{enumerate}
+\item \emph{Data-adaptive Carath\'eodory compression (zero extra error).} For every nonzero positive Borel measure $\nu$ on $J$, there exists a discrete positive measure $\hat\nu = \sum_{\ell=1}^k \alpha_\ell \delta_{\theta_\ell}$ with $k \le r \le m$ atoms $\theta_\ell \in \supp(\nu)$ (or $k \le r + 1$ atoms if $\hat\nu(J) = \nu(J)$ is also preserved) such that $g_{\hat\nu}(x_j^*) = g_\nu(x_j^*)$ for all $j = 1,\dots,r$. Hence
+  \[
+    \left|\sum_{i=1}^N \ln g_\nu(x_i) - \sum_{j=1}^r w_j \ln g_{\hat\nu}(x_j^*)\right| \le \delta,
+  \]
+  and evaluating the compressed log-likelihood takes $O(m^2) = O(C^2 L^2)$ operations, independent of both $N$ and $|\supp(\nu)|$.
+\item \emph{Data-adaptive Chebyshev principal representation (half as many atoms, zero extra error).} Allowing atoms anywhere in $J$, there exists a discrete positive measure $\tilde\nu = \sum_{\ell=1}^k \alpha_\ell \delta_{\theta_\ell}$ with at most $k \le \lceil (r + 1)/2 \rceil \le \lceil (m + 1)/2 \rceil$ atoms in $J$ (or $\lceil (r + 2)/2 \rceil$ if $\tilde\nu(J) = \nu(J)$ is also preserved) such that $g_{\tilde\nu}(x_j^*) = g_\nu(x_j^*)$ for all $j = 1,\dots,r$.
+\item \emph{Data-oblivious double compression.} Let $R$ be built at tolerance $\delta/2$, and let $k' \ge 1$ satisfy $2\frac{(W B / 2)^{2k'}}{(2k')!} e^{W B} \le \frac{\delta}{4 N}$ (in particular, $k' = \lceil \frac{e+2}{4} W B + \frac{1}{2}\ln(8N/\delta) + 1 \rceil$ suffices). Let $\nu_{k'}$ be the $k'$-point Gauss quadrature rule of $\nu$ on $J$ (matching $\int_J \theta^q\,\dd\nu$ for $0 \le q \le 2k' - 1$). Then $\nu_{k'}$ is independent of the data, and for all $x_1,\dots,x_N \in [-B, B]$,
+  \[
+    \left|\sum_{i=1}^N \ln g_\nu(x_i) - \sum_{j=1}^r w_j \ln g_{\nu_{k'}}(x_j^*)\right| \le \delta,
+  \]
+  with evaluation cost $O(m k') = O\bigl(C L (W B + L)\bigr)$ independent of both $N$ and $|\supp(\nu)|$.
+\end{enumerate}
+\end{theorem}\uses{thm:streaming-compilation-mixture-likelihoods--streaming-compile}\ReaderCites{streaming-compilation-mixture-likelihoods--KarlinStudden1966}
+
+\begin{proof}
+(1) The vector $(g_\nu(x_1^*), \dots, g_\nu(x_r^*)) \in \R^r$ lies in the closed convex cone generated by $\{(e^{\theta x_1^*},\dots,e^{\theta x_r^*}) : \theta \in \supp(\nu)\}$. By Carath\'eodory's theorem for cones in $\R^r$, it is a nonnegative linear combination of at most $r$ generators, giving $\hat\nu$ with $k \le r$ atoms in $\supp(\nu)$ and $g_{\hat\nu}(x_j^*) = g_\nu(x_j^*)$ identically for every $j = 1,\dots,r$. Adding the coordinate $1 = e^{0\cdot\theta}$ yields $k \le r + 1$ with $\hat\nu(J) = \nu(J)$.
+
+(2) Since $x_1^* < x_2^* < \dots < x_r^*$ are strictly distinct real numbers, the functions $\{e^{\theta x_1^*}, \dots, e^{\theta x_r^*}\}$ form a Chebyshev (T-) system on the compact interval $J$: every generalized Vandermonde determinant $\det[e^{\theta_i x_j^*}]_{1 \le i,j \le r}$ with $\theta_1 < \dots < \theta_r$ is strictly positive. By the Krein--Nudelman principal representation theorem for T-systems \cite[Theorem~II.3.1]{streaming-compilation-mixture-likelihoods--KarlinStudden1966}, every point in the moment cone has a representation as a positive measure on $J$ supported on at most $\lceil (r + 1)/2 \rceil$ points (and including $1 = e^{0\cdot\theta}$ if $0 \notin \{x_1^*,\dots,x_r^*\}$ raises the count to at most $\lceil (r + 2)/2 \rceil$).
+
+(3) Shift $\theta$ to the midpoint $\theta_0 = \alpha + W/2$ of $J$, writing $\theta = \theta_0 + u$ with $|u| \le W/2$. For any $x \in [-B, B]$, the Taylor remainder of $e^{u x} = \sum_{q=0}^{2k'-1} \frac{(u x)^q}{q!} + E_{2k'}(u x)$ satisfies $|E_{2k'}(u x)| \le \frac{(W B/2)^{2k'}}{(2k')!} e^{W B/2}$. Since $\nu_{k'}$ is a positive measure on $J$ with $\nu_{k'}(J) = \nu(J)$ and exact polynomial moments up to degree $2k' - 1$, we have for every $x \in [-B, B]$:
+\[
+  |g_\nu(x) - g_{\nu_{k'}}(x)|
+  = e^{\theta_0 x} \left|\int_{-W/2}^{W/2} E_{2k'}(u x)\,\dd(\nu - \nu_{k'})(u)\right|
+  \le 2 \nu(J) e^{\theta_0 x} \frac{(W B/2)^{2k'}}{(2k')!} e^{W B/2}.
+\]
+On the other hand, $g_\nu(x) = e^{\theta_0 x} \int_{-W/2}^{W/2} e^{u x}\,\dd\nu(u) \ge \nu(J) e^{\theta_0 x} e^{-W B/2}$. Dividing by $g_\nu(x)$ gives relative error
+\[
+  \frac{|g_\nu(x) - g_{\nu_{k'}}(x)|}{g_\nu(x)}
+  \le 2 \frac{(W B/2)^{2k'}}{(2k')!} e^{W B} \le \frac{\delta}{4N} \le \frac{1}{4},
+\]
+whence $|\ln g_\nu(x) - \ln g_{\nu_{k'}}(x)| \le \frac{\delta}{2N}$ uniformly on $[-B, B]$ (using $|\ln(1+z)| \le 2|z|$ for $|z| \le 1/2$). Since $R(I_\rho) = N$, summing against $R$ adds at most $N \cdot \frac{\delta}{2N} = \frac{\delta}{2}$ to the $\frac{\delta}{2}$ data-compression error.
+\end{proof}\uses{thm:streaming-compilation-mixture-likelihoods--streaming-compile}\ReaderCites{streaming-compilation-mixture-likelihoods--KarlinStudden1966}
+
+\section{Conclusion and limits}\label{sec:streaming-compilation-mixture-likelihoods--limits}\ReaderFocus{cor:streaming-compilation-mixture-likelihoods--three-way-separation}
+
+Conformal transfer to $I_\rho = [-\rho, \rho]$ ties the algebraic compression of exponential-family mixture log-likelihoods to the potential theory of the unit disc: the same Green capacity $C = C(\rho)$ governs the size $m \sim \frac{C}{2}L$ of the rational Golub--Welsch streaming rule (Theorem~\ref{thm:streaming-compilation-mixture-likelihoods--streaming-compile}), the quadratic bit-complexity scaling $C L^2$ of offline and one-pass summaries (Corollary~\ref{cor:streaming-compilation-mixture-likelihoods--three-way-separation}), and the $O(C^2 L^2)$ double-compression evaluation cost (Theorem~\ref{thm:streaming-compilation-mixture-likelihoods--double-compression}). In one pass, finite-state accumulation imposes a strictly larger quadratic coefficient than offline storage, and randomisation strictly reduces that coefficient relative to deterministic streaming at every polynomial tolerance $\delta = N^{-\gamma}$ ($\gamma \ge 0$).
+
+Four limits bound the scope of these results. First, all guarantees require bounded data $x_i \in [-B, B]$ and a compact parameter interval $J = [\alpha, \alpha + W]$, since $C(\rho)$ diverges logarithmically as $WB \to \infty$. Second, for arbitrary non-coordinatewise deterministic one-pass programs for $\mathcal{F}$, a $\frac{1}{2} C a^2$ gap remains between Theorem~\ref{thm:streaming-compilation-mixture-likelihoods--det-memory-lower} and Theorem~\ref{thm:streaming-compilation-mixture-likelihoods--memory-upper}(1). Theorem~\ref{thm:streaming-compilation-mixture-likelihoods--wang-vector} closes this gap completely for vector summation in $[0, 1]^M$, but lifting its orthant-shift potential through the curved moment map $\Psi$ fails on skewed convex preimages $A^{-1} B_\delta$ such as thin diagonal slabs, where moving in the positive orthant exits the preimage immediately. Third, a $\frac{5}{16} C a^2$ gap remains in the randomised $a^2$ coefficient between Theorem~\ref{thm:streaming-compilation-mixture-likelihoods--rand-memory-lower} and Theorem~\ref{thm:streaming-compilation-mixture-likelihoods--memory-upper}(2), arising from the large-tolerance coordinates where the rescaled tolerance lies in $(1, \sqrt{N}]$. Fourth, the randomised upper and lower bounds apply to insertion-only streams of length $N$; turnstile streams with $T \gg N$ updates can incur additional memory beyond the live-set size $N$.
+
+Two concrete open questions remain: whether an affine-invariant potential on $\R^M$ closes the $\frac{1}{2} C a^2$ deterministic gap for general curved moment maps $\Psi$, and where in $[\frac{9}{16}, \frac{7}{8}]$ the exact leading coefficient of $\ln W_{\mathrm{rand}}(N, \delta; \eta) / (C (\ln N)^2)$ lies at fixed $\delta$.
+\endgroup
