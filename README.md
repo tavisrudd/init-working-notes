@@ -12,6 +12,8 @@ Tavis Rudd · Working notes · December 2026
 This volume collects theorems with complete proofs, one topic to a chapter. Each chapter states its hypotheses in full and can be read on its own. If it uses a result of another chapter, it says so.
 <!-- end -->
 
+Finished preprints are listed separately on the [papers page](https://tavisrudd.github.io/math-papers-summary/papers/).
+
 ## Contents
 
 <!-- generated: chapters -->
