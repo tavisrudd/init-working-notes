@@ -1,5 +1,13 @@
 # Positivity and Hidden Structure: changes
 
+## v0.55.0
+
+One new chapter.
+
+- Planar Ferromagnetic Ising Models Without Field Along the Balance Flow: At Most One Visit, or Consensus.
+
+It names the sources we have not yet read.
+
 ## v0.54.0
 
 One new chapter.
