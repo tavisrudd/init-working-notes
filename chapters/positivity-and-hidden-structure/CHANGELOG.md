@@ -1,5 +1,15 @@
 # Positivity and Hidden Structure: changes
 
+## v0.46.0
+
+Two new chapters, and a paragraph added to two earlier ones.
+
+- Planar Ferromagnetic Ising Models Without Field Are Planar Resistor Networks: Inverting the Boundary Correlation Matrix.
+- Unitarity Decided by One Neighbour: From Parabolic Subgroups to a Real Reflection Group, for Minimal Submodules over Rational Cherednik Algebras.
+- The chapters on unitarity of the minimal submodule and on exponents and positive definite powers each have a new paragraph at the end of a section, which points to the second new chapter.
+
+Each new chapter names the sources we have not yet read. No earlier statement has changed.
+
 ## v0.45.0
 
 Two new chapters.

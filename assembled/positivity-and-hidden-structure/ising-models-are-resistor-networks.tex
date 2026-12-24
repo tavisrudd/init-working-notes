@@ -1,0 +1,565 @@
+\part{Planar Ferromagnetic Ising Models Without Field Are Planar Resistor Networks: Inverting the Boundary Correlation Matrix}\label{part:ising-models-are-resistor-networks}
+\begingroup
+\newcommand{\off}{\operatorname{off}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\T}{^{\mathsf T}}
+\begin{abstract}
+Let $M$ be the matrix of correlations $\langle\sigma_i\sigma_j\rangle$ between $n$ distinct terminals on the outer face of a finite plane graph, for a ferromagnetic Ising model without external field and with finite couplings. We prove that $-M^{-1}$ agrees off the diagonal with the conductances between the terminals in a planar resistor network, and that every response matrix of a planar resistor network with $n$ terminals arises in this way from exactly one $M$. The proof shows that the two families are bounded by the same equations and have a point in common. The network can be drawn on the same graph as the Ising model. On a reduced graph this gives a homeomorphism from all couplings onto all conductances, which carries star-triangle moves to star-triangle moves. If infinite couplings and conductances are admitted, so that terminals may be glued and $M$ may be singular, the map extends to a homeomorphism from the closure of the set of planar Ising correlation matrices onto Lam's compactification of the space of planar response matrices, and it preserves the cells. This answers affirmatively a question of Galashin and Pylyavskyy, who ask for a natural homeomorphism of this kind. The map is explicit and keeps graphs, moves, rotations and reflections, but we show with triangles that it preserves neither duality nor critical models. As consequences, the matrices $M$ are exactly the correlation matrices of Gaussian free fields with masses on planar networks, a theorem of Lis on the total positivity of $M$ follows again, and $M$ satisfies further determinant inequalities. If all vertices of the graph are terminals, the conductance of an edge with coupling $J$ is $\frac12\sinh2J$, which is known for trees, times one explicit factor for each bounded face at the edge.
+\end{abstract}
+\section{Introduction}\label{sec:ising-models-are-resistor-networks--introduction}\ReaderFocus{thm:ising-models-are-resistor-networks--precision}
+
+Put magnets with two states, spins, at the vertices of a graph drawn in a disc, and let neighbouring spins prefer to agree. This is the ferromagnetic Ising model. Record how strongly the spins on the boundary circle are correlated. Now take another object on a graph in a disc, a network of resistors, and record which currents flow through the boundary points when voltages are applied there. We prove that the two records are the same data. Invert the matrix of boundary correlations and change the sign. Off the diagonal the result is a planar resistor network on the same graph, and every planar resistor network arises in this way from exactly one matrix of correlations.
+
+\subsection{Two spins and four spins, by hand}\label{sec:ising-models-are-resistor-networks--example}
+
+Take two spins $\sigma_1,\sigma_2\in\{1,-1\}$ with coupling $J>0$: a configuration has probability proportional to $e^{J\sigma_1\sigma_2}$. The mean of $\sigma_1\sigma_2$ is $t=\tanh J$, and
+\[
+ M=\begin{pmatrix}1&t\\t&1\end{pmatrix},\qquad
+ M^{-1}=\frac1{1-t^2}\begin{pmatrix}1&-t\\-t&1\end{pmatrix},\qquad
+ \frac t{1-t^2}=\sinh J\cosh J=\tfrac12\sinh2J .
+\]
+So the matrix $M$ corresponds to one wire of conductance $\frac12\sinh2J$ between the two points.
+
+Next take four spins on a $4$-cycle with $\tanh J=\frac13$ on every edge. The correlation of two spins is the sum over the two arcs between them of the products of $\tanh J$, divided by $1+(\frac13)^4$. So it is $\frac{15}{41}$ for neighbours and $\frac9{41}$ for opposite spins, and
+\begin{equation}\label{eq:ising-models-are-resistor-networks--four-cycle}
+ M=\frac1{41}\begin{pmatrix}41&15&9&15\\15&41&15&9\\9&15&41&15\\15&9&15&41\end{pmatrix},\qquad
+ M^{-1}=\frac1{320}\begin{pmatrix}410&-123&0&-123\\-123&410&-123&0\\0&-123&410&-123\\-123&0&-123&410\end{pmatrix}.
+\end{equation}
+All spins are correlated, but the inverse has zeros exactly at the two pairs that are not joined by an edge. The entries $\frac{123}{320}$ are conductances on the same $4$-cycle (Figure~\ref{fig:ising-models-are-resistor-networks--four-cycle}). They are larger than $\frac12\sinh2J=\frac38$, by the factor $\frac{41}{40}$ that comes from the face inside the cycle.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.1]
+\foreach \shift/\lab/\name in {0/{\tanh J=\frac13}/{Ising model}, 5.4/{\frac{123}{320}}/{resistor network}}{
+\begin{scope}[xshift=\shift cm]
+\draw[densely dotted] (0,0) circle (1.42);
+\foreach \v/\ang in {1/135,2/45,3/-45,4/-135}{\coordinate (c\v) at (\ang:1.42);}
+\draw[thick] (c1)--(c2)--(c3)--(c4)--cycle;
+\foreach \v in {1,2,3,4}{\node[circle,draw,fill=white,inner sep=1.6pt,font=\small] at (c\v) {$\v$};}
+\node[font=\small] at (0,0.7) {$\lab$};
+\node[font=\small] at (0,-1.85) {\name};
+\end{scope}}
+\draw[->,thick] (2.1,0)--(3.3,0) node[midway,above,font=\small] {$-M^{-1}$};
+\end{tikzpicture}
+\caption{The example \eqref{eq:ising-models-are-resistor-networks--four-cycle}. Left: the four spins, with $\tanh J=\frac13$ on every edge. Right: the entries of $-M^{-1}$ off the diagonal, which are the conductances of a resistor network on the same graph. Opposite points are joined in neither picture.}\label{fig:ising-models-are-resistor-networks--four-cycle}
+\end{figure}
+
+\subsection{The main theorem}\label{sec:ising-models-are-resistor-networks--results}
+
+Let $n\ge2$. A \emph{plane graph in the disc} is a finite graph drawn in a closed disc without crossings. It contains distinct vertices $1,\dots,n$, the \emph{terminals}, which lie on the boundary circle in this cyclic order, and the rest of the drawing lies in the open disc. The graph need not be connected.
+
+A \emph{resistor network} is a plane graph in the disc with a \emph{conductance} $\gamma_e>0$ on each edge. Fix potentials $f_1,\dots,f_n$ at the terminals and let the potential at each other vertex be such that no current is lost there. The currents that enter at the terminals depend linearly on $f$. The matrix $L$ of this map is the \emph{response matrix}. It is symmetric with zero row sums, and its entries off the diagonal are $\le0$. For $i\ne j$ the number $-L_{ij}$ is the conductance of a wire from $i$ to $j$ in the network without inner vertices that has the same response.
+
+An \emph{Ising network} is a plane graph in the disc with a coupling $J_e>0$ on each edge. The spins $\sigma_v\in\{1,-1\}$ at its vertices have the joint probability proportional to $\exp(\sum_{uv}J_{uv}\sigma_u\sigma_v)$. So the model is ferromagnetic, without external field and with free boundary conditions. Its \emph{boundary correlation matrix} is $M=(m_{ij})$, $m_{ij}=\langle\sigma_i\sigma_j\rangle$, for the terminals $i,j$. It is symmetric with $m_{ii}=1$, and it is positive definite, because every configuration of the terminal spins has positive probability.
+
+For a square matrix $B$ let $\off(B)$ be $B$ with its diagonal replaced by $0$. For an invertible symmetric matrix $M$ put
+\begin{equation}\label{eq:ising-models-are-resistor-networks--phi}
+ \Phi(M)=-\off(M^{-1}) .
+\end{equation}
+
+\begin{theorem}[The inverse of a planar Ising matrix]\label{thm:ising-models-are-resistor-networks--precision}
+Let $n\ge2$. A real symmetric $n\times n$ matrix $M$ is the boundary correlation matrix of a ferromagnetic Ising model without field, with finite couplings, on a finite plane graph with $n$ distinct terminals on the outer face, if and only if it is positive definite with unit diagonal and
+\[
+ \Phi(M)=-\off(L)
+\]
+for the response matrix $L$ of a planar resistor network with $n$ terminals in the same cyclic order. The map $M\mapsto\Phi(M)$ is a homeomorphism between the set of these correlation matrices and the set of all matrices $-\off(L)$.
+\end{theorem}\uses{sec:ising-models-are-resistor-networks--results,eq:ising-models-are-resistor-networks--phi}
+
+In particular each planar response matrix $L$ belongs to exactly one boundary correlation matrix $M$. The diagonals carry no information: on one side the entries $1$ of $M$ are prescribed, on the other side the zero row sums of $L$, so in general $M^{-1}\ne L$. ``Exactly one'' refers to matrices. Different graphs with different couplings can have the same $M$, just as different networks can have the same $L$.
+
+The idea of the proof is that both sets are cut out by the same walls. Galashin and Pylyavskyy \cite{total-positivity-only-ising--GalashinPylyavskyy} embed the correlation matrices in a Grassmannian and describe their closure by the inequalities that all Pl\"ucker coordinates are nonnegative. Curtis, Ingerman and Morrow \cite{balance-flow-planar-networks--CIM} describe the response matrices by the inequalities that all circular minors have one sign. Among the Pl\"ucker coordinates, $2n$ belong to intervals of $n$ consecutive columns. They vanish exactly where $n$ particular circular minors of $M^{-1}$ vanish. Each of the two sets, without its boundary, is a connected component of the complement of these common walls. Hence the sets are equal if they have one point in common. Near infinite temperature there is such a point, for which all minors are Cauchy determinants. Section~\ref{sec:ising-models-are-resistor-networks--walls} contains the proof.
+
+\subsection{What follows}\label{sec:ising-models-are-resistor-networks--consequences}
+
+Section~\ref{sec:ising-models-are-resistor-networks--field} restates the theorem with random fields. The boundary correlation matrices of planar Ising networks are exactly the matrices of correlation coefficients of Gaussian free fields, with masses, on planar networks (Theorem~\ref{thm:ising-models-are-resistor-networks--gff}). A theorem of Lis, that $\off(M)$ itself comes from a planar resistor network, becomes a corollary. There are also inequalities for $M$ (Corollary~\ref{cor:ising-models-are-resistor-networks--inequalities}).
+
+Section~\ref{sec:ising-models-are-resistor-networks--graph} shows that the resistor network can be drawn on the same graph as the Ising model, for every choice of couplings. On a reduced graph this gives a homeomorphism from all couplings onto all conductances (Theorem~\ref{thm:ising-models-are-resistor-networks--same-graph}). It is not local: the conductance of an edge depends also on the other couplings. Section~\ref{sec:ising-models-are-resistor-networks--explicit} gives the conductances if all vertices are terminals (Theorem~\ref{thm:ising-models-are-resistor-networks--outerplanar}).
+
+\subsection{A question of Galashin and Pylyavskyy}\label{sec:ising-models-are-resistor-networks--question}
+
+If couplings or conductances tend to infinity, terminals are glued together. Both families have compactifications that contain these limits: the closure $\mathcal X$ of the set of boundary correlation matrices, and the space $E_n$ of Lam \cite{ising-models-are-resistor-networks--Lam}. Both are divided into cells, which are indexed by the same set, the perfect matchings of $2n$ points. In \cite[Question~9.2]{total-positivity-only-ising--GalashinPylyavskyy} Galashin and Pylyavskyy ask:
+\begin{quote}
+``Does there exist a natural stratification-preserving homeomorphism between the compactification $E_n$ of the space of response matrices of planar electrical networks (as studied in [Lam18]) and the space $\overline{\mathcal X}_n$ of boundary correlation matrices of planar Ising networks?''
+\end{quote}
+Theorem~\ref{thm:ising-models-are-resistor-networks--compact} answers this affirmatively. The map $\Phi$ extends to a homeomorphism $\overline\Phi:\mathcal X\to E_n$ that sends the cell of each matching onto the cell of the same matching.
+
+The word ``natural'' is not defined in \cite{total-positivity-only-ising--GalashinPylyavskyy}. The map is natural in the following senses. It is given by one formula and involves no choices. It commutes with rotations and reflections of the terminals. It keeps the graph, it carries star-triangle moves to star-triangle moves, and it glues the same terminals.
+
+It is not natural in two other senses. First, it does not intertwine the two dualities. Planar Ising models have the duality of Kramers and Wannier, planar resistor networks have the duality that replaces the graph by its dual and each conductance by its reciprocal, and Galashin and Pylyavskyy list this parallel among the analogies between the two spaces. Example~\ref{ex:ising-models-are-resistor-networks--duality} shows with a triangle that $\overline\Phi$ does not carry one duality to the other, not even up to a constant factor. Second, it does not map critical models to critical networks. Galashin \cite[Section~1.8]{ising-models-are-resistor-networks--GalashinCritical} calls it natural to require this in addition, and writes there that the problem of constructing a stratification-preserving homeomorphism remains open. Proposition~\ref{prop:ising-models-are-resistor-networks--critical-triangle} shows that $\Phi$ sends no critical triangle to a critical triangle. Guetz \cite[Corollary~26]{ising-models-are-resistor-networks--Guetz} gives, for each matching, a homeomorphism between the critical parts of the two cells, and remarks that this does not answer Question~9.2. We know of no homeomorphism of the full spaces that preserves the cells and also has one of these two properties, and of no proof that there is none.
+
+\subsection{Related work}\label{sec:ising-models-are-resistor-networks--related}
+
+\emph{The two spaces.} The description of planar Ising matrices by inequalities, their cells and the reconstruction of the couplings on a reduced graph are due to Galashin and Pylyavskyy \cite{total-positivity-only-ising--GalashinPylyavskyy}. They write that the precise relationship between the two models ``remains completely mysterious to us''. For response matrices, reduced networks and their reconstruction we use Curtis, Ingerman and Morrow \cite{balance-flow-planar-networks--CIM}. Lam \cite[Theorem~2.13]{ising-models-are-resistor-networks--Lam} credits these results also to Colin de Verdi\`ere, Gitler and Vertigan \cite{balance-flow-planar-networks--CGV}. The compactification and its cells are due to Lam \cite{ising-models-are-resistor-networks--Lam}. That the two models have the same reduced graphs, moves and index set of cells was known. Bychkov, Kazakov and Talalaev \cite[Section~4.5]{ising-models-are-resistor-networks--BKT} obtain both models on standard graphs from the same Postnikov models with different weights, and the star-triangle, series and parallel moves of both from the same moves of those models. Kashaev \cite{ising-models-are-resistor-networks--Kashaev} and Kenyon and Pemantle \cite{ising-models-are-resistor-networks--KenyonPemantle} treat the two star-triangle moves side by side, as two different transformations of weights. George \cite{ising-models-are-resistor-networks--George} and Elmaazouz and George \cite{ising-models-are-resistor-networks--ElMaazouzGeorge} study another route from Ising parameters to minors.
+
+\emph{Total positivity and free fields.} Lis \cite{crossing-connections-percolation--Lis,crossing-connections-percolation--LisAshkinTeller} proved that the circular minors of $\off(M)$ are nonnegative. He also pointed out the analogy between his results and those of Fomin on random walks, whose matrices are correlation matrices of the discrete Gaussian free field \cite[Introduction]{crossing-connections-percolation--Lis}.
+
+\emph{Inverse correlation matrices.} On a tree the entries $-\sinh J_e\cosh J_e$ of the inverse are in Nguyen and Berg \cite[p.~5]{ising-models-are-resistor-networks--NguyenBerg}; see also Ricci-Tersenghi \cite{ising-models-are-resistor-networks--RicciTersenghi}. Loh and Wainwright \cite{ising-models-are-resistor-networks--LohWainwright} study when inverse covariance matrices of discrete models have the graph of the model. Wermuth and Marchetti \cite[Theorem~3]{ising-models-are-resistor-networks--WermuthMarchetti} treat Ising models without field on graphs that are glued from edges and chordless cycles along vertices and edges. There the zeros of the inverse are at the pairs that are not edges, which is in substance the first statement of Theorem~\ref{thm:ising-models-are-resistor-networks--outerplanar}. Lauritzen, Uhler and Zwiernik ask whether the correlation matrix of a ferromagnetic Ising model without field is an inverse M-matrix, that is, whether $\Phi(M)$ has no negative entry. They state that this does not hold in general for Ising models that are multivariate totally positive of order two (MTP$_2$), prove it for all spins of a cycle without field \cite[Section~5, Proposition~5.3]{crossing-connections-percolation--LUZ}, and note after the proof that the inverse has zeros at all pairs that are not edges of the cycle. By Theorem~\ref{thm:ising-models-are-resistor-networks--precision}, $\Phi(M)$ has no negative entry for terminals on the outer face of any finite plane graph.
+
+\emph{What we add.} To our knowledge, after a bounded search, the following have not appeared before: the map $M\mapsto-\off(M^{-1})$ between the two families (Theorem~\ref{thm:ising-models-are-resistor-networks--precision}); a correspondence between couplings and conductances on one graph that is compatible with the boundary matrices (Theorem~\ref{thm:ising-models-are-resistor-networks--same-graph}); a homeomorphism of the two compactifications that preserves the cells (Theorem~\ref{thm:ising-models-are-resistor-networks--compact}); and the equality of the two families of correlation matrices in Theorem~\ref{thm:ising-models-are-resistor-networks--gff}. In Theorem~\ref{thm:ising-models-are-resistor-networks--outerplanar} we claim only the factors that belong to the faces, and in Corollary~\ref{cor:ising-models-are-resistor-networks--inequalities} only the cases that are not covered by Lis and by Galashin and Pylyavskyy, as described there.\footnote{The search located no earlier source. It consisted of web and arXiv queries, and of the titles and available abstracts of works that one index lists as citing the main papers above. It did not cover MathSciNet.}
+\section{Setting and imported theorems}\label{sec:ising-models-are-resistor-networks--setting}\ReaderFocus{thm:ising-models-are-resistor-networks--gp}
+
+We keep the definitions of Section~\ref{sec:ising-models-are-resistor-networks--results}. A \emph{circular pair} of size $k\ge1$ is a pair of sequences $P=(p_1,\dots,p_k)$, $Q=(q_1,\dots,q_k)$ of $2k$ distinct terminals such that $p_1,\dots,p_k,q_k,\dots,q_1$ are in cyclic order. For a matrix $A$ let $A[P;Q]$ be the submatrix with rows $P$ and columns $Q$. The numbers $\det A[P;Q]$ over all circular pairs are the \emph{circular minors} of $A$. Circular minors of size one are the entries off the diagonal.
+
+Let $\mathcal S$ be the space of real symmetric $n\times n$ matrices with zero diagonal. Let $\Omega\subset\mathcal S$ be the closed set of matrices whose circular minors are all $\ge0$, and $\Omega^\circ$ the open set where they are all $>0$. Let $\mathcal C$ be the set of real symmetric positive definite $n\times n$ matrices with unit diagonal.
+
+\begin{theorem}[Curtis, Ingerman and Morrow {\cite[Theorems~3 and~4.2]{balance-flow-planar-networks--CIM}}]\label{thm:ising-models-are-resistor-networks--cim}
+\textup{(a)} A real symmetric matrix $L$ with zero row sums is the response matrix of a planar resistor network if and only if $-\off(L)\in\Omega$. \textup{(b)} Let $L$ be the response matrix of a network on $G$. For a circular pair, $\det(-L[P;Q])>0$ if and only if $G$ contains disjoint paths from $p_a$ to $q_a$, $1\le a\le k$, that meet no other terminal.
+\end{theorem}\uses{sec:ising-models-are-resistor-networks--setting}\ReaderCites{balance-flow-planar-networks--CIM}
+
+So $\Omega$ is the set of all matrices $-\off(L)$. We say that a network with response matrix $L$ \emph{carries} the matrix $-\off(L)$.
+
+Let $\mathcal X$ be the closure of the set of boundary correlation matrices of planar Ising networks in the space of matrices. Its points are the correlation matrices of networks in which some couplings may be infinite \cite[Sections~2.1 and~6]{total-positivity-only-ising--GalashinPylyavskyy}. An infinite coupling contracts its edge, so terminals may be glued. If two terminals $i,j$ are glued, then $m_{ij}=1$ and $M$ is singular. If no terminals are glued, contraction leaves a plane graph in the disc with finite couplings. Therefore
+\begin{equation}\label{eq:ising-models-are-resistor-networks--nonsingular}
+ \mathcal X\cap\mathcal C\ \text{ is the set of boundary correlation matrices of planar Ising networks,}
+\end{equation}
+with finite couplings and distinct terminals, and it is also the set of nonsingular matrices in $\mathcal X$.
+
+For a symmetric matrix $M$ with unit diagonal let $y_{ij}=(-1)^{i+j}m_{ij}$ for $i>j$, $y_{ij}=-(-1)^{i+j}m_{ij}$ for $i<j$, and $y_{ii}=0$. Let $y_1,\dots,y_n$ be the columns of $(y_{ij})$ and $e_1,\dots,e_n$ the standard basis. The \emph{doubled matrix} $\widetilde M$ is the $n\times2n$ matrix with the columns
+\begin{equation}\label{eq:ising-models-are-resistor-networks--double}
+ c_{2j-1}=e_j+y_j,\qquad c_{2j}=e_j-y_j\qquad(1\le j\le n) .
+\end{equation}
+
+A plane graph in the disc has a \emph{medial graph}. Its strands cross each edge of the graph in one point, and the strands with ends join $2n$ points of the circle in pairs. Number these points $1,\dots,2n$ so that $2i-1$ and $2i$ lie on the two sides of terminal $i$. The resulting perfect matching $\tau$ of $\{1,\dots,2n\}$ is the \emph{medial pairing} of the graph. The graph is \emph{reduced} if no two strands cross twice, no strand crosses itself and no strand is closed. The same definitions are used for graphs with glued terminals.
+
+\begin{theorem}[Galashin and Pylyavskyy {\cite[Theorem~2.3, Corollary~5.6, Theorem~5.17 and Proposition~6.4]{total-positivity-only-ising--GalashinPylyavskyy}}]\label{thm:ising-models-are-resistor-networks--gp}
+\textup{(a)} For every real symmetric $M$ with unit diagonal, complementary maximal minors of $\widetilde M$ are equal. \textup{(b)} Such a matrix $M$ is in $\mathcal X$ if and only if all maximal minors of $\widetilde M$ are $\ge0$, and $\mathcal X$ is compact. \textup{(c)} $\mathcal X$ is the disjoint union of the sets $\mathcal X_\tau$ of matrices of networks with medial pairing $\tau$, possibly with glued terminals, over all perfect matchings $\tau$ of $\{1,\dots,2n\}$. Under $M\mapsto\widetilde M$ they correspond to the positroid cells of the Grassmannian indexed by $\tau$. Each $\mathcal X_\tau$ is homeomorphic to a Euclidean space, and for a reduced graph with medial pairing $\tau$ the map from the couplings $(0,\infty)^E$ to $\mathcal X_\tau$ is a homeomorphism. \textup{(d)} The cell of the matching $\tau(i)=i+n$ is dense in $\mathcal X$. It is the set $\mathcal X^\circ$ where all maximal minors of $\widetilde M$ are positive.
+\end{theorem}\uses{eq:ising-models-are-resistor-networks--double,sec:ising-models-are-resistor-networks--setting}\ReaderCites{total-positivity-only-ising--GalashinPylyavskyy}
+
+A \emph{cyclic interval} is a set of cyclically consecutive elements of $\{1,\dots,2n\}$. We take it to be nonempty and proper. For the positroid cell of a matching $\tau$ the ranks of cyclic intervals of columns are
+\begin{equation}\label{eq:ising-models-are-resistor-networks--inside}
+ \rank\widetilde M_I=|I|-\operatorname{in}_\tau(I)\qquad(M\in\mathcal X_\tau),
+\end{equation}
+where $\widetilde M_I$ consists of the columns with index in $I$ and $\operatorname{in}_\tau(I)$ is the number of pairs of $\tau$ inside $I$. The decorated permutation of the cell is the involution $\tau$ \cite[Proposition~5.7]{total-positivity-only-ising--GalashinPylyavskyy}, and \eqref{eq:ising-models-are-resistor-networks--inside} is the usual description of a positroid cell by the ranks of cyclic intervals. The numbers $\operatorname{in}_\tau(I)$ determine $\tau$: the pair $\{a,b\}$ belongs to $\tau$ if and only if for the interval $I$ from $a$ to $b$ the number $\operatorname{in}_\tau(I)$ exceeds $\operatorname{in}_\tau(I\setminus\{a\})+\operatorname{in}_\tau(I\setminus\{b\})-\operatorname{in}_\tau(I\setminus\{a,b\})$.
+
+For a cyclic interval $I$ let $F$, $H$ and $N$ be the sets of terminals $j$ for which both, exactly one, or none of $2j-1,2j$ lie in $I$. We call $(F,N,H)$ the \emph{cut} of $I$. Then $F$ and $N$ are arcs of consecutive terminals, $H$ has at most two elements, at most one in each of the two gaps between $F$ and $N$, and $|I|=2|F|+|H|$. The sets $F$, $N$ and $H$ may be empty. If $F$ or $N$ is empty, a matrix $A[N;F]$ has rank $0$. If $|I|=n$, then $|F|=|N|$, and for $F=N=\varnothing$ we put $\det A[N;F]=1$.
+\section{The same walls}\label{sec:ising-models-are-resistor-networks--walls}\ReaderPartOf{thm:ising-models-are-resistor-networks--precision}\ReaderFocus{thm:ising-models-are-resistor-networks--precision}
+
+The proof has four steps. Lemma~\ref{lem:ising-models-are-resistor-networks--gauge} says that $\Phi$ loses nothing. Lemma~\ref{lem:ising-models-are-resistor-networks--ranks} identifies the walls. Lemmas~\ref{lem:ising-models-are-resistor-networks--cuts} and~\ref{lem:ising-models-are-resistor-networks--open-part} show that $\Omega^\circ$ is a component of the complement of the walls. Lemma~\ref{lem:ising-models-are-resistor-networks--common} gives a common point. A first reading may take these lemmas for granted and go to the end of the section.
+
+\begin{lemma}[Unit variances]\label{lem:ising-models-are-resistor-networks--gauge}
+$\Phi$ is a homeomorphism from $\mathcal C$ onto $\mathcal S$.
+\end{lemma}\uses{sec:ising-models-are-resistor-networks--setting,eq:ising-models-are-resistor-networks--phi}
+\begin{proof}
+Let $A\in\mathcal S$. We need exactly one $d\in\R^n$ such that $\diag(d)-A$ is positive definite and its inverse has unit diagonal. On the open convex set $D_A$ of all $d$ with $\diag(d)-A$ positive definite let
+\[
+ f(d)=\sum_id_i-\log\det(\diag(d)-A) .
+\]
+This function is strictly convex, and its partial derivatives are $1-((\diag(d)-A)^{-1})_{ii}$. On $D_A$ all $d_i$ are positive, and by Hadamard's inequality $f(d)\ge\sum_i(d_i-\log d_i)$, so $f(d)\to\infty$ as $|d|\to\infty$. At a finite boundary point of $D_A$ the determinant tends to $0$ and $f\to\infty$. So $f$ has exactly one critical point in $D_A$. It depends continuously on $A$ by the implicit function theorem, since the Hessian of $f$ is positive definite. The map $\Phi$ is continuous, and so is its inverse.
+\end{proof}\uses{eq:ising-models-are-resistor-networks--phi}
+
+This is the standard argument for Gaussian models with prescribed variances and prescribed interactions.
+
+\begin{lemma}[Ranks]\label{lem:ising-models-are-resistor-networks--ranks}
+Let $M\in\mathcal C$ and $A=\Phi(M)$. For every cyclic interval $I$ with cut $(F,N,H)$
+\begin{equation}\label{eq:ising-models-are-resistor-networks--ranks}
+ \rank\widetilde M_I=|F|+|H|+\rank A[N;F] .
+\end{equation}
+In particular, for $|I|=n$ the columns of $\widetilde M$ in $I$ are independent if and only if $\det A[N;F]\ne0$.
+\end{lemma}\uses{eq:ising-models-are-resistor-networks--double,sec:ising-models-are-resistor-networks--setting,eq:ising-models-are-resistor-networks--phi}
+\begin{proof}
+First let $I=\{a,a+1,\dots,b\}$ with $1\le a\le b\le2n$. Then there are $p,q$ with $F=\{p,\dots,q\}$ and $H\subset\{p-1,q+1\}$. If $F$ is empty then $q=p-1$. In this case, for $I=\{2h\}$ take $p=h+1$, for $I=\{2h-1\}$ take $p=h$, and for $I=\{2h,2h+1\}$ take $p=h+1$.
+
+The columns in $I$ span the same space as $e_j,y_j$ for $j\in F$ together with one column $c_h$ of \eqref{eq:ising-models-are-resistor-networks--double} for each $h\in H$. Dividing by the span of $e_j$, $j\in F$, we get $\rank\widetilde M_I=|F|+\rank R$. Here $R$ has the rows $r\notin F$, that is, $r\in N\cup H$, and the columns $y_j$ $(j\in F)$ and $c_h$ $(h\in H)$. If $h_1=p-1$ is in $H$, its column is $e_{h_1}-y_{h_1}$. If $h_2=q+1$ is in $H$, its column is $e_{h_2}+y_{h_2}$. Multiply row $r$ by $-(-1)^r$ if $r<p$ and by $(-1)^r$ if $r>q$. Multiply the columns $j\in F$ and $h_2$ by $(-1)^j$ and $(-1)^{h_2}$, and column $h_1$ by $-(-1)^{h_1}$. By the definition of $y_{ij}$ every entry becomes the entry of $M$ in the same row and column, including the entries $1$ at $(h,h)$. So $\rank R=\rank M[N\cup H;F\cup H]$.
+
+By the nullity theorem for $K=M^{-1}$, $\rank M[U;V]=\rank K[V^c;U^c]+|U|+|V|-n$ for sets $U,V$ of indices with complements $U^c,V^c$. For $U=N\cup H$ and $V=F\cup H$ we have $V^c=N$, $U^c=F$ and $|U|+|V|-n=|H|$. So $\rank R=\rank K[N;F]+|H|$, and $K[N;F]=-A[N;F]$ as $N$ and $F$ are disjoint. This proves \eqref{eq:ising-models-are-resistor-networks--ranks}.
+
+If $I$ is not of the form $\{a,\dots,b\}$, its complement $I^c$ is, and the cut of $I^c$ is $(N,F,H)$. By Theorem~\ref{thm:ising-models-are-resistor-networks--gp}(a), sets of columns and their complements satisfy $\rank\widetilde M_I=|I|-n+\rank\widetilde M_{I^c}$. Here $|I|-n=2|F|+|H|-n=|F|-|N|$, and $\rank A[F;N]=\rank A[N;F]$ since $A$ is symmetric. So \eqref{eq:ising-models-are-resistor-networks--ranks} for $I^c$ gives \eqref{eq:ising-models-are-resistor-networks--ranks} for $I$.
+
+If $|I|=n$, then $|F|=|N|$ and $|F|+|H|=n-|F|$, so the rank is $n$ if and only if $A[N;F]$ has full rank $|F|$.
+\end{proof}\uses{thm:ising-models-are-resistor-networks--gp,eq:ising-models-are-resistor-networks--double}
+
+The next lemma is the only step about graphs. It says that the walls $\det A[N;F]=0$ for the cuts with $|F|=|N|$ are the only ones that matter.
+
+\begin{lemma}[Balanced cuts suffice]\label{lem:ising-models-are-resistor-networks--cuts}
+Let $A\in\Omega$. If $\det A[N;F]\ne0$ for the cuts of all cyclic intervals $I$ with $|I|=n$, then $A\in\Omega^\circ$.
+\end{lemma}\uses{sec:ising-models-are-resistor-networks--setting}
+\begin{proof}
+Let $M=\Phi^{-1}(A)$, which exists by Lemma~\ref{lem:ising-models-are-resistor-networks--gauge}. By Lemma~\ref{lem:ising-models-are-resistor-networks--ranks} the columns of $\widetilde M$ in every cyclic interval of length $n$ are independent, hence also those in every shorter one. If $|F|\le|N|$, then $|I|=2|F|+|H|\le n$, and Lemma~\ref{lem:ising-models-are-resistor-networks--ranks} gives $\rank A[N;F]=|I|-|F|-|H|=|F|$. By symmetry
+\begin{equation}\label{eq:ising-models-are-resistor-networks--full}
+ \rank A[N;F]=\min(|F|,|N|)\qquad\text{for every cut.}
+\end{equation}
+
+By Theorem~\ref{thm:ising-models-are-resistor-networks--cim}(a) there is a network on a plane graph $G$ that carries $A$. Suppose that $\det A[P;Q]=0$ for a circular pair of size $k$. Let $Z$ be the set of terminals outside $P\cup Q$. If there were $k$ disjoint paths from $P$ to $Q$ in $G-Z$, they would join $p_a$ to $q_a$ by planarity, and Theorem~\ref{thm:ising-models-are-resistor-networks--cim}(b) would give a positive minor. So there are no such paths. By Menger's theorem there is a set $C$ of at most $k-1$ vertices of $G-Z$ that separates $P$ from $Q$ in $G-Z$. The set $C$ may contain elements of $P$ and $Q$.
+
+\emph{A closed curve.} Add to $G$, outside the disc, a vertex $u$ joined to all of $P$ and a vertex $v$ joined to all of $Q$, without crossings. In this plane graph the vertices $C\cup Z$ separate $u$ from $v$. So there is a simple closed curve that meets the graph only in vertices of $C\cup Z$, each at most once, and that separates $u$ from $v$. Its intersection with the open disc consists of finitely many disjoint open arcs $\alpha_1,\dots,\alpha_m$, $m\ge0$, with ends on the circle. The curve does not lie in the open disc, since then it would not separate $u$ from $v$. An end of an arc is a terminal in $C\cup Z$ or a point of the circle that is not a terminal. Let $c_j$ be the number of vertices of $G$ on $\alpha_j$. These are not terminals, so
+\begin{equation}\label{eq:ising-models-are-resistor-networks--budget}
+ \sum_jc_j\le|C|-|C\cap P|-|C\cap Q| .
+\end{equation}
+
+\emph{One side of each arc is small.} Let $F_j$ and $N_j$ be the sets of terminals on the two sides of $\alpha_j$. The remaining terminals are ends of $\alpha_j$. If both sides contain terminals, then $(F_j,N_j)$ belongs to the cut of a cyclic interval, namely of the points $1,\dots,2n$ on one side of $\alpha_j$. A path in $G$ from $F_j$ to $N_j$ that meets no other terminal must use one of the $c_j$ vertices on $\alpha_j$. So there are at most $c_j$ disjoint paths of this kind, and $\rank A[N_j;F_j]\le c_j$ by Theorem~\ref{thm:ising-models-are-resistor-networks--cim}(b), as all minors of $A[N_j;F_j]$ are circular minors up to sign. By \eqref{eq:ising-models-are-resistor-networks--full} one of the sets $F_j,N_j$, call it $S_j$, has at most $c_j$ elements. If one side contains no terminal, let $S_j$ be empty.
+
+\emph{A contradiction.} By \eqref{eq:ising-models-are-resistor-networks--budget} the union of the $S_j$ has at most $k-1-|C\cap P|-|C\cap Q|$ elements. This is less than $|P\setminus C|$ and less than $|Q\setminus C|$. So there are $a\in P\setminus C$ and $b\in Q\setminus C$ that lie in no $S_j$. They are not on the curve. For each $j$ both lie on the other side of $\alpha_j$, the one that does not belong to $S_j$. So no $\alpha_j$ separates $a$ from $b$ in the disc. Since the arcs are disjoint, $a$ and $b$ can be joined inside the disc by an arc that avoids all $\alpha_j$. Together with the edges $ua$ and $bv$ it joins $u$ to $v$ and avoids the closed curve, a contradiction.
+\end{proof}\uses{thm:ising-models-are-resistor-networks--cim,lem:ising-models-are-resistor-networks--gauge,lem:ising-models-are-resistor-networks--ranks,eq:ising-models-are-resistor-networks--full,eq:ising-models-are-resistor-networks--budget}
+
+\begin{lemma}[The open part]\label{lem:ising-models-are-resistor-networks--open-part}
+$\Omega^\circ$ is open in $\mathcal S$ and connected, and its closure is $\Omega$.
+\end{lemma}\uses{sec:ising-models-are-resistor-networks--setting}
+\begin{proof}
+$\Omega^\circ$ is open and $\Omega$ is closed by definition. Let $A,A'\in\Omega$ be carried by networks on the plane graphs $G$ and $G'$. Draw $G$, $G'$ and, for every circular pair, a system of disjoint arcs in the disc that joins $p_a$ to $q_a$ for all $a$, everything in general position, and make every crossing a vertex. Call the resulting plane graph $\Gamma$. By Theorem~\ref{thm:ising-models-are-resistor-networks--cim}(b) every network on $\Gamma$ carries a matrix in $\Omega^\circ$.
+
+The graph $\Gamma$ contains a subdivision of $G$. Give its edges conductances that make it equivalent to the network for $A$, and then add $\varepsilon>0$ to the conductance of every edge of $\Gamma$, where the edges outside the subdivision had conductance $0$. Let $A_\varepsilon\in\Omega^\circ$ be the matrix of this network. For a potential $f$ on the terminals, the energy $\sum_{i<j}a_{ij}(f_i-f_j)^2$ is the least energy in the network over all extensions of $f$ to the other vertices. A minimiser for $A$ has values between the minimum and the maximum of $f$, and we extend it with such values to the remaining vertices of $\Gamma$. This shows that the energy for $A_\varepsilon$ is at least the one for $A$ and exceeds it by at most a constant times $\varepsilon\max_i|f_i|^2$. So $A_\varepsilon\to A$ as $\varepsilon\to0$, and $\Omega^\circ$ is dense in $\Omega$.
+
+In the same way let $A'_\varepsilon\to A'$ with networks on the same graph $\Gamma$. The segment between the two sets of conductances on $\Gamma$ gives a path in $\Omega^\circ$ from $A_\varepsilon$ to $A'_\varepsilon$. If $A,A'\in\Omega^\circ$, then for small $\varepsilon$ its ends lie in balls about $A$ and $A'$ that are contained in $\Omega^\circ$. So $\Omega^\circ$ is connected.
+\end{proof}\uses{thm:ising-models-are-resistor-networks--cim}
+
+\begin{lemma}[A common point]\label{lem:ising-models-are-resistor-networks--common}
+Let $0\le\theta_1<\dots<\theta_n<\pi$, let $x_{ij}=1/\sin|\theta_i-\theta_j|$ for $i\ne j$ and $x_{ii}=0$, and $X=(x_{ij})$. For all sufficiently small $\varepsilon>0$ the matrix $M=I+\varepsilon X$ is in $\mathcal X^\circ\cap\mathcal C$ and $\Phi(M)\in\Omega^\circ$.
+\end{lemma}\uses{sec:ising-models-are-resistor-networks--setting,eq:ising-models-are-resistor-networks--phi}
+\begin{proof}
+For real $a_1,\dots,a_k$ and $b_1,\dots,b_k$ with $\sin(a_r-b_s)\ne0$, Cauchy's determinant reads
+\begin{equation}\label{eq:ising-models-are-resistor-networks--cauchy}
+ \det\Bigl[\frac1{\sin(a_r-b_s)}\Bigr]_{r,s=1}^k=\frac{\prod_{r<s}\sin(a_r-a_s)\sin(b_s-b_r)}{\prod_{r,s}\sin(a_r-b_s)} .
+\end{equation}
+
+\emph{All maximal minors of $\widetilde M$ are positive.} Let $I$ be any set of $n$ elements of $\{1,\dots,2n\}$, not only an interval. Define $F,H,N$ as before: both, exactly one, or none of $2j-1,2j$ lie in $I$. Then $|F|=|N|=k$. The minor $\Delta_I$ is the coefficient of $e_1\wedge\dots\wedge e_n$ in the product of the columns in the order of their indices. For $j\in F$ we have $c_{2j-1}\wedge c_{2j}=2\,y_j\wedge e_j$. For $h\in H$ the column is $e_h\pm y_h$. Every $y_j$ carries a factor $\varepsilon$. So the term of lowest order in $\Delta_I$ is $2^k$ times the product, in the order of the indices, of $y_j\wedge e_j$ for $j\in F$ and $e_h$ for $h\in H$. All $e_i$ with $i\in F\cup H$ occur in it, so only the components of the $y_j$ in $N$ count.
+
+Let $s=\#\{(r,j)\in N\times F:r<j\}$, and write $\Sigma_F$ and $\Sigma_N$ for the sums of the elements of $F$ and $N$. Move the vectors $y_j$ to the front in their order. The vector $y_j$ passes the $e_i$ with $i\in F\cup H$ and $i<j$, whose number is $j-1$ minus the number of $r\in N$ with $r<j$. This takes $\Sigma_F-k-s$ transpositions. In front we now have $\det(y_{rj})_{r\in N,j\in F}$ times the product $e_N$ of the $e_r$, $r\in N$, in their order. To sort $e_N\wedge e_{F\cup H}$, the $a$-th smallest element $r$ of $N$ passes $r-a$ elements. This takes $\Sigma_N-k(k+1)/2$ transpositions.
+
+By the definition of $y_{ij}$, $y_{rj}=\varepsilon(-1)^{r+j}/\sin(\theta_r-\theta_j)$ for all $r\ne j$. In \eqref{eq:ising-models-are-resistor-networks--cauchy} with the increasing angles $a_r$ from $N$ and $b_s$ from $F$, each factor $\sin(a_r-a_s)$, $r<s$, is negative, each $\sin(b_s-b_r)$, $r<s$, is positive, and exactly $s$ factors of the denominator are negative. So $\det(y_{rj})$ has the sign $(-1)^e$ with $e=\Sigma_N+\Sigma_F+k(k-1)/2+s$. The three exponents add up to
+\[
+ (\Sigma_F-k-s)+\Bigl(\Sigma_N-\frac{k(k+1)}2\Bigr)+\Bigl(\Sigma_N+\Sigma_F+\frac{k(k-1)}2+s\Bigr)=2\Sigma_N+2\Sigma_F-2k ,
+\]
+which is even. So the term of lowest order in $\Delta_I$ is a positive multiple of $\varepsilon^k$, and $\Delta_I>0$ for small $\varepsilon$. By Theorem~\ref{thm:ising-models-are-resistor-networks--gp}(b) and~(d) $M\in\mathcal X^\circ$. For small $\varepsilon$ it is positive definite.
+
+\emph{The circular minors of $\Phi(M)$ are positive.} We have $\Phi(M)=\varepsilon X+O(\varepsilon^2)$, so it is enough to show that $X\in\Omega^\circ$. The function $|\sin|$ has period $\pi$. So a rotation of the points $\theta_i$ modulo $\pi$ does not change $X$, and we may assume that $p_1<\dots<p_k<q_k<\dots<q_1$. By \eqref{eq:ising-models-are-resistor-networks--cauchy}
+\[
+ \det X[P;Q]=\frac{\prod_{r<s}\sin(\theta_{p_s}-\theta_{p_r})\sin(\theta_{q_r}-\theta_{q_s})}{\prod_{r,s}\sin(\theta_{q_s}-\theta_{p_r})}>0 ,
+\]
+where the signs in \eqref{eq:ising-models-are-resistor-networks--cauchy} cancel: there are $k^2$ in the denominator, $k$ from the rows, and an even number in the numerator.
+\end{proof}\uses{thm:ising-models-are-resistor-networks--gp,eq:ising-models-are-resistor-networks--cauchy,eq:ising-models-are-resistor-networks--double}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ising-models-are-resistor-networks--precision}]
+Let $\mathcal T$ be the set of $M\in\mathcal C$ for which the columns of $\widetilde M$ in every cyclic interval of length $n$ are independent. It is open in $\mathcal C$. We show that $\mathcal X^\circ$ and $\Phi^{-1}(\Omega^\circ)$ are connected components of $\mathcal T$.
+
+\emph{The set $\mathcal X^\circ$.} It is given by finitely many strict inequalities, so it is open in the affine space of symmetric matrices with unit diagonal, and all its elements are positive semidefinite. If $Mv=0$ for some $M\in\mathcal X^\circ$ and $v\ne0$, then $v$ has at least two nonzero entries, as $M$ has unit diagonal. For small $\delta>0$ the matrix $M-\delta\off(vv\T)$ is still in $\mathcal X^\circ$, but its quadratic form at $v$ is $-\delta\sum_{i\ne j}v_i^2v_j^2<0$, a contradiction. So $\mathcal X^\circ\subset\mathcal C$. It is contained in $\mathcal T$, open in $\mathcal C$, and connected by Theorem~\ref{thm:ising-models-are-resistor-networks--gp}(c). Let $M\in\mathcal T$ be a limit of points of $\mathcal X^\circ$. Then $M\in\mathcal X$, so $M\in\mathcal X_\tau$ for some $\tau$. By \eqref{eq:ising-models-are-resistor-networks--inside} no pair of $\tau$ lies inside a cyclic interval of length $n$. So $\tau(i)=i+n$ and $M\in\mathcal X^\circ$. Hence $\mathcal X^\circ$ is closed in $\mathcal T$.
+
+\emph{The set $\Phi^{-1}(\Omega^\circ)$.} By Lemma~\ref{lem:ising-models-are-resistor-networks--ranks} a matrix $M\in\mathcal C$ is in $\mathcal T$ if and only if $\det\Phi(M)[N;F]\ne0$ for the cuts of all cyclic intervals of length $n$. These determinants are circular minors up to sign, so $\Phi^{-1}(\Omega^\circ)\subset\mathcal T$. The set is open and connected by Lemmas~\ref{lem:ising-models-are-resistor-networks--gauge} and~\ref{lem:ising-models-are-resistor-networks--open-part}. If $M\in\mathcal T$ is a limit of its points, then $\Phi(M)\in\Omega$, and $\Phi(M)\in\Omega^\circ$ by Lemma~\ref{lem:ising-models-are-resistor-networks--cuts}. Hence the set is closed in $\mathcal T$.
+
+By Lemma~\ref{lem:ising-models-are-resistor-networks--common} the two components have a common point. So they are equal, and
+\begin{equation}\label{eq:ising-models-are-resistor-networks--open-cells}
+ \Phi(\mathcal X^\circ)=\Omega^\circ .
+\end{equation}
+The set $\mathcal X^\circ$ is dense in $\mathcal X\cap\mathcal C$ by Theorem~\ref{thm:ising-models-are-resistor-networks--gp}(d), since $\mathcal C$ is open in the space of symmetric matrices with unit diagonal. The set $\Omega^\circ$ is dense in $\Omega$ by Lemma~\ref{lem:ising-models-are-resistor-networks--open-part}. As $\Phi:\mathcal C\to\mathcal S$ is a homeomorphism, we may take closures in $\mathcal C$ and in $\mathcal S$ and get
+\begin{equation}\label{eq:ising-models-are-resistor-networks--closed-cells}
+ \Phi(\mathcal X\cap\mathcal C)=\Omega .
+\end{equation}
+By \eqref{eq:ising-models-are-resistor-networks--nonsingular} and Theorem~\ref{thm:ising-models-are-resistor-networks--cim}(a) this is the theorem.
+\end{proof}\proves{thm:ising-models-are-resistor-networks--precision}\uses{thm:ising-models-are-resistor-networks--gp,thm:ising-models-are-resistor-networks--cim,eq:ising-models-are-resistor-networks--inside,eq:ising-models-are-resistor-networks--nonsingular,lem:ising-models-are-resistor-networks--gauge,lem:ising-models-are-resistor-networks--ranks,lem:ising-models-are-resistor-networks--cuts,lem:ising-models-are-resistor-networks--open-part,lem:ising-models-are-resistor-networks--common}
+\section{Free fields, wires and inequalities}\label{sec:ising-models-are-resistor-networks--field}\ReaderFocus{thm:ising-models-are-resistor-networks--gff}
+
+A \emph{massive network} is a resistor network with a mass $\mu_v\ge0$ at each vertex, where every component has a vertex with $\mu_v>0$. Its \emph{Gaussian free field} is the centred Gaussian vector $(\varphi_v)$ whose density is proportional to
+\[
+ \exp\Bigl(-\frac12\sum_{uv}\gamma_{uv}(\varphi_u-\varphi_v)^2-\frac12\sum_v\mu_v\varphi_v^2\Bigr) .
+\]
+
+\begin{theorem}[Ising spins and free fields]\label{thm:ising-models-are-resistor-networks--gff}
+Let $n\ge2$ and let $M$ be a real symmetric $n\times n$ matrix. Then $M$ is the boundary correlation matrix of a ferromagnetic Ising model without field, with finite couplings, on a finite plane graph with $n$ distinct terminals on the outer face, if and only if $M$ is the matrix of correlation coefficients of $\varphi_1,\dots,\varphi_n$ for the Gaussian free field of a massive network on a finite plane graph with the terminals $1,\dots,n$ in the same cyclic order on the outer face. The masses can be taken at the terminals only.
+\end{theorem}\uses{thm:ising-models-are-resistor-networks--precision,sec:ising-models-are-resistor-networks--field}
+\begin{proof}
+Let $B$ be the matrix of the quadratic form of a massive planar network. We may drop the components without terminals. The covariance matrix at the terminals is the inverse of the Schur complement $B_\partial$ of $B$ on the terminals. Let $h$ be the vector that is $1$ at the terminals and satisfies $(Bh)_v=0$ at the other vertices. By the maximum principle $h>0$. Put $D_h=\diag(h)$. The matrix $D_hBD_h$ has the entries $-\gamma_{uv}h_uh_v\le0$ off the diagonal, and its row sums are zero at the vertices that are not terminals. So up to a diagonal matrix on the terminals it is the Laplace matrix of a network without masses on the same graph. Its Schur complement on the terminals is $B_\partial$, since $h=1$ there. Hence $-\off(B_\partial)\in\Omega$ by Theorem~\ref{thm:ising-models-are-resistor-networks--cim}(a). Passing to correlation coefficients replaces $B_\partial$ by $SB_\partial S$ with a positive diagonal matrix $S$. This multiplies circular minors by positive numbers. So $M\in\mathcal C$ and $\Phi(M)\in\Omega$, and Theorem~\ref{thm:ising-models-are-resistor-networks--precision} applies.
+
+Conversely let $M$ be the boundary correlation matrix of a planar Ising network, $K=M^{-1}$, $g=M\one$ and $D=\diag(g)$. Since $m_{ij}\ge0$ and $m_{ii}=1$, $g>0$. The matrix $DKD$ has the row sums $g_i\sum_jK_{ij}g_j=g_i$, and $-\off(DKD)=D\,\Phi(M)D\in\Omega$. So $DKD=L+D$ with the response matrix $L$ of a planar network. This is the form at the terminals of that network with masses $g_i$ at the terminals and no other masses. Its covariance matrix $D^{-1}MD^{-1}$ has the correlation coefficients $M$.
+\end{proof}\uses{thm:ising-models-are-resistor-networks--precision,thm:ising-models-are-resistor-networks--cim}
+
+\begin{corollary}[Wires at the terminals]\label{cor:ising-models-are-resistor-networks--spikes}
+Let $M$ be the boundary correlation matrix of a planar Ising network with finite couplings and distinct terminals, and let $g=M\one$. Take a planar resistor network with response matrix $L$ such that $-L_{ij}=g_i\Phi(M)_{ij}g_j$ for $i\ne j$. Join a new terminal $i'$ to each terminal $i$ by a wire of conductance $g_i$, and let $1',\dots,n'$ be the terminals instead of $1,\dots,n$. The response matrix of the new network is $\diag(g)-M$.
+\end{corollary}\uses{thm:ising-models-are-resistor-networks--gff,eq:ising-models-are-resistor-networks--phi}
+\begin{proof}
+Such a network exists by the preceding proof, and $L+D=DM^{-1}D$ with $D=\diag(g)$. Eliminating the old terminals gives the response matrix $D-D(L+D)^{-1}D=D-D(DM^{-1}D)^{-1}D=D-M$.
+\end{proof}\uses{thm:ising-models-are-resistor-networks--gff}
+
+\begin{remark}[The theorem of Lis]\label{rem:ising-models-are-resistor-networks--lis}
+Lis proved that $\off(M)\in\Omega$ for boundary correlation matrices $M$ of planar Ising networks \cite[Corollary~2.2]{crossing-connections-percolation--Lis}, \cite[Corollary~12]{crossing-connections-percolation--LisAshkinTeller}. The proof of Theorem~\ref{thm:ising-models-are-resistor-networks--precision} does not use this, and Corollary~\ref{cor:ising-models-are-resistor-networks--spikes} proves it again: $\off(M)$ is carried by the network with the wires. The matrices in $\mathcal X$ that are singular are limits. The map $M\mapsto\off(M)$ is not onto $\Omega$, since correlations are at most $1$.
+\end{remark}\uses{cor:ising-models-are-resistor-networks--spikes}\ReaderCites{crossing-connections-percolation--Lis,crossing-connections-percolation--LisAshkinTeller}
+
+\begin{corollary}[Minors with a block of further terminals]\label{cor:ising-models-are-resistor-networks--inequalities}
+Let $M$ be the boundary correlation matrix of a planar Ising network with finite couplings and distinct terminals. Let $(P,Q)$ be a circular pair and $R$ a set of terminals outside $P\cup Q$. With the rows in the order $P,R$ and the columns in the order $Q,R$,
+\[
+ \det M[P\cup R;Q\cup R]\ge0 .
+\]
+\end{corollary}\uses{thm:ising-models-are-resistor-networks--precision,sec:ising-models-are-resistor-networks--setting}
+\begin{proof}
+We may omit terminals, so let $R$ be the whole complement of $P\cup Q$. Let $S$ be the Schur complement of $M$ at $R$. Elimination of $R$ gives $\det M[P\cup R;Q\cup R]=\det M[R;R]\,\det S[P;Q]$. With $K=M^{-1}$ we have $S^{-1}=K[P\cup Q;P\cup Q]$. Let $k$ be the size of the pair. Jacobi's identity for complementary minors of the $2k\times2k$ matrix $S^{-1}$, whose rows and columns are in the order $p_1,\dots,p_k,q_1,\dots,q_k$, gives
+\[
+ \det S[P;Q]=(-1)^k\,\frac{\det K[P;Q]}{\det K[P\cup Q;P\cup Q]} ,
+\]
+as $K$ is symmetric. So the minor is a positive multiple of $\det(-K[P;Q])=\det\Phi(M)[P;Q]\ge0$.
+\end{proof}\uses{thm:ising-models-are-resistor-networks--precision}
+
+For $R=\varnothing$ this is the inequality of Lis. If $R$ has at most one terminal in each of the two gaps between $P$ and $Q$ and no others, the minor is, up to sign and a power of $2$, a Pl\"ucker coordinate of $\widetilde M$ after the other terminals are omitted, and the inequality is contained in Theorem~\ref{thm:ising-models-are-resistor-networks--gp}. For $k=1$ and $R=\{r\}$ it is Griffiths' inequality $m_{pq}\ge m_{pr}m_{rq}$. For $k=1$ and general $R$ it says that the partial correlation of $\sigma_p$ and $\sigma_q$, after linear regression on the spins in $R$, is nonnegative.
+
+\begin{corollary}[High temperature]\label{cor:ising-models-are-resistor-networks--cone}
+$\Omega$ is the closure of the set $\{\lambda\off(M):M\in\mathcal X,\ \lambda>0\}$. So the matrices $-\off(L)$ of planar response matrices are exactly the limits of rescaled boundary correlations of planar ferromagnetic Ising models without field.
+\end{corollary}\uses{thm:ising-models-are-resistor-networks--precision,sec:ising-models-are-resistor-networks--setting}
+\begin{proof}
+Let $A\in\Omega^\circ$. By \eqref{eq:ising-models-are-resistor-networks--closed-cells} $\Phi^{-1}(\varepsilon A)\in\mathcal X$ for $\varepsilon>0$, and $\Phi^{-1}(\varepsilon A)=I+\varepsilon A+O(\varepsilon^2)$, since $\Phi$ is smooth with $\Phi(I+\varepsilon A)=\varepsilon A+O(\varepsilon^2)$ and its inverse is smooth by the proof of Lemma~\ref{lem:ising-models-are-resistor-networks--gauge}. So $A$ is a limit of matrices $\varepsilon^{-1}\off(M)$, and $\Omega^\circ$ is dense in $\Omega$. Conversely $\off(M)\in\Omega$ for $M\in\mathcal X$ by Remark~\ref{rem:ising-models-are-resistor-networks--lis}, and $\Omega$ is a closed cone.
+\end{proof}\uses{eq:ising-models-are-resistor-networks--closed-cells,lem:ising-models-are-resistor-networks--gauge,lem:ising-models-are-resistor-networks--open-part,rem:ising-models-are-resistor-networks--lis}
+\section{The same graph}\label{sec:ising-models-are-resistor-networks--graph}\ReaderFocus{thm:ising-models-are-resistor-networks--same-graph}
+
+Theorem~\ref{thm:ising-models-are-resistor-networks--precision} compares matrices. We now compare the graphs. The ranks of the blocks $A[N;F]$ determine the cell on both sides. On the electrical side we need only an inequality.
+
+\begin{lemma}[Electrical ranks]\label{lem:ising-models-are-resistor-networks--strands}
+Let $G$ be a plane graph in the disc with medial pairing $\tau$, and let a network on $G$ carry the matrix $A$. For every cyclic interval $I$ with cut $(F,N,H)$
+\[
+ |F|-\rank A[N;F]\le\operatorname{in}_\tau(I) .
+\]
+\end{lemma}\uses{thm:ising-models-are-resistor-networks--cim,sec:ising-models-are-resistor-networks--setting}
+\begin{proof}
+The number of strands with exactly one end in $I$ is $|I|-2\operatorname{in}_\tau(I)$, and it is the same for $I^c$. Since $|I|=2|F|+|H|$, the claim is equivalent to
+\begin{equation}\label{eq:ising-models-are-resistor-networks--strand-count}
+ \#\{\text{strands with exactly one end in }I\}\le2\rank A[N;F]+|H| ,
+\end{equation}
+which does not change if $I$ is replaced by $I^c$, that is, if $F$ and $N$ are exchanged. If $F$ is empty the claim is $0\le\operatorname{in}_\tau(I)$, and if $N$ is empty it is the claim for $I^c$. So let $F$ and $N$ be nonempty.
+
+By Theorem~\ref{thm:ising-models-are-resistor-networks--cim}(b) and Menger's theorem $\rho=\rank A[N;F]$ is the least size of a set $C$ of vertices of $G-H$ that separates $F$ from $N$ in $G-H$. Add to $G$ a vertex outside the disc joined to all of $F$, another one joined to all of $N$, and edges along the circle between neighbours in $F$ and between neighbours in $N$. The set $C\cup H$ separates the two new vertices. Hence some simple closed curve meets this plane graph only in vertices of $C\cup H$, each at most once, meets each face in at most one arc, and separates the two new vertices. Outside the disc, the only region that is not enclosed by added edges is a strip between the two gaps between $F$ and $N$. The curve has to pass through this strip, and it does so once. The rest of the curve can be drawn in the disc, from one gap to the other. If a gap contains an element $h$ of $H$, we let the curve start at $h$: if it does not pass through $h$, it leaves the gap on one side of $h$, and we move its end to $h$ inside the same face; if it passes through $h$, we drop the part before $h$. The result is an arc $\alpha$ in the disc that crosses no edge of $G$, passes through at most $\rho$ further vertices, and separates the points of $I$ on the circle from the others.
+
+Draw the medial graph close to $G$. An arc that passes through a vertex crosses the strands twice near this vertex, once in each of the two corners that it uses. An arc that starts at a terminal crosses them once there. So $\alpha$ crosses the strands at most $2\rho+|H|$ times. Every strand with exactly one end in $I$ crosses $\alpha$, which proves \eqref{eq:ising-models-are-resistor-networks--strand-count}.
+\end{proof}\uses{thm:ising-models-are-resistor-networks--cim,eq:ising-models-are-resistor-networks--strand-count}
+
+\begin{theorem}[The same graph]\label{thm:ising-models-are-resistor-networks--same-graph}
+Let $G$ be a finite plane graph in the disc with $n\ge2$ distinct terminals on the circle and edge set $E$.
+\begin{enumerate}
+\item For all couplings $J_e\in(0,\infty)$ of a ferromagnetic Ising model without field on $G$, with boundary correlation matrix $M$, the matrix $\Phi(M)$ is carried by a network on $G$ itself with conductances in $(0,\infty)$. Conversely, for all conductances in $(0,\infty)$ on $G$, with matrix $A=-\off(L)$, the matrix $\Phi^{-1}(A)$ is the boundary correlation matrix of an Ising model on $G$ with couplings in $(0,\infty)$.
+\item If $G$ is reduced, this defines a homeomorphism from the couplings $(0,\infty)^E$ onto the conductances $(0,\infty)^E$.
+\end{enumerate}
+\end{theorem}\uses{thm:ising-models-are-resistor-networks--precision,sec:ising-models-are-resistor-networks--setting}
+\begin{proof}
+Let $\mathcal P$ be the finite set of medial pairings of reduced plane graphs in the disc with $n$ distinct terminals. For a reduced graph with medial pairing $\tau$, the set of matrices $A$ of its networks depends only on $\tau$. We call it $E_\tau$. The sets $E_\tau$, $\tau\in\mathcal P$, partition $\Omega$, and for each reduced graph the map from the conductances to $E_\tau$ is a homeomorphism \cite{balance-flow-planar-networks--CIM}, \cite[Theorem~2.13 and Proposition~4.10]{ising-models-are-resistor-networks--Lam}. By Theorem~\ref{thm:ising-models-are-resistor-networks--gp}(c) the sets $\mathcal X_\tau$, $\tau\in\mathcal P$, partition $\mathcal X\cap\mathcal C$ in the same way, and for each reduced graph the map from the couplings to $\mathcal X_\tau$ is a homeomorphism.
+
+Let $M\in\mathcal X_{\tau'}$. By Lemma~\ref{lem:ising-models-are-resistor-networks--ranks} and \eqref{eq:ising-models-are-resistor-networks--inside}, $|F|-\rank\Phi(M)[N;F]=\operatorname{in}_{\tau'}(I)$ for all $I$. The ranks of $A[N;F]$ are constant for $A\in E_\tau$ by Theorem~\ref{thm:ising-models-are-resistor-networks--cim}(b), and the numbers $\operatorname{in}_{\tau'}(I)$ determine $\tau'$. So for each $\tau\in\mathcal P$ there is exactly one $\beta(\tau)\in\mathcal P$ with $\Phi^{-1}(E_\tau)\subset\mathcal X_{\beta(\tau)}$. By Theorem~\ref{thm:ising-models-are-resistor-networks--precision} $\Phi$ maps $\mathcal X\cap\mathcal C$ onto $\Omega$ and no $\mathcal X_\tau$ is empty, so $\beta$ is onto. Hence $\beta$ is a permutation of the finite set $\mathcal P$. By Lemma~\ref{lem:ising-models-are-resistor-networks--strands} $\operatorname{in}_{\beta(\tau)}(I)\le\operatorname{in}_\tau(I)$ for all $I$. Going round a cycle of $\beta$ we get equality everywhere, so $\beta(\tau)=\tau$. Hence $\Phi(\mathcal X_\tau)=E_\tau$ for all $\tau\in\mathcal P$. This proves (2), and (1) for reduced graphs.
+
+Every plane graph in the disc can be changed into a reduced one by the following steps: remove loops, pendant edges at vertices that are not terminals, and components without terminals; replace two edges in series or in parallel by one; and apply star-triangle moves. In both models each step maps the positive finite parameters onto the positive finite parameters and does not change the boundary matrix. So $G$ and the reduced graph have the same boundary matrices in both models, and (1) follows.
+\end{proof}\uses{thm:ising-models-are-resistor-networks--precision,thm:ising-models-are-resistor-networks--gp,thm:ising-models-are-resistor-networks--cim,lem:ising-models-are-resistor-networks--ranks,lem:ising-models-are-resistor-networks--strands,eq:ising-models-are-resistor-networks--inside}\ReaderCites{balance-flow-planar-networks--CIM,ising-models-are-resistor-networks--Lam,total-positivity-only-ising--GalashinPylyavskyy}
+
+The inequality of Lemma~\ref{lem:ising-models-are-resistor-networks--strands} is therefore an equality for reduced graphs.
+
+\begin{corollary}[Star-triangle moves]\label{cor:ising-models-are-resistor-networks--moves}
+Let two reduced plane graphs in the disc differ by a star-triangle move. The homeomorphisms of Theorem~\ref{thm:ising-models-are-resistor-networks--same-graph}(2) for the two graphs carry the change of couplings under the star-triangle move of the Ising model to the change of conductances under the star-triangle move of resistor networks.
+\end{corollary}\uses{thm:ising-models-are-resistor-networks--same-graph}
+\begin{proof}
+The two moves leave the matrices $M$ and $\Phi(M)$ unchanged, and on a reduced graph the parameters are determined by them.
+\end{proof}\uses{thm:ising-models-are-resistor-networks--same-graph}
+
+This is not a local change of variables. If the move is made inside a larger graph, the conductances of its three edges depend also on couplings outside the star or triangle. Theorem~\ref{thm:ising-models-are-resistor-networks--outerplanar} shows this dependence in the simplest cases.
+\section{The two compactifications}\label{sec:ising-models-are-resistor-networks--compact}\ReaderFocus{thm:ising-models-are-resistor-networks--compact}
+
+\subsection{Lam's space}\label{sec:ising-models-are-resistor-networks--lam}
+
+A \emph{cactus network} is a planar resistor network in which some terminals are glued, according to a noncrossing partition of $\{1,\dots,n\}$. Gluing pinches the disc to a union of discs that meet in single points, in a tree-like pattern. For a noncrossing partition $\sigma$ let the \emph{grove sum} $L_\sigma$ be the sum, over all spanning forests of the network in which every tree contains a terminal and that induce the partition $\sigma$ on the terminals, of the products of the conductances of the edges. The point of the network is the vector $(L_\sigma)$ in projective space. The space $E_n$ is the set of these points for all cactus networks. Lam proved that $E_n$ is compact, that its points determine the cactus network up to electrical equivalence, that is, the glued classes and the response matrix on the classes, and that $E_n$ is the disjoint union of cells $E_\tau$ over all perfect matchings $\tau$ of $\{1,\dots,2n\}$, where $E_\tau$ consists of the points of cactus networks with medial pairing $\tau$ \cite[Section~4, in particular Theorem~4.9 and Proposition~4.10]{ising-models-are-resistor-networks--Lam}. The networks without glued terminals form the part $\bigcup_{\tau\in\mathcal P}E_\tau$ of Section~\ref{sec:ising-models-are-resistor-networks--graph}, and a point of this part is determined by its matrix $-\off(L)\in\Omega$.
+
+The space $\mathcal X$ is compact and is the disjoint union of the cells $\mathcal X_\tau$ over the same set of matchings, by Theorem~\ref{thm:ising-models-are-resistor-networks--gp}. Its points belong to Ising networks in which terminals are glued along a noncrossing partition.
+
+\begin{lemma}[Gluing]\label{lem:ising-models-are-resistor-networks--gluing}
+Let the vertex set of a ferromagnetic Ising model without field, on any finite graph with finite couplings, be $V=V_1\cup V_2$ with $S=V_1\cap V_2$ of size $1$ or $2$ and no edge between $V_1\setminus S$ and $V_2\setminus S$. Let $M$ be the correlation matrix of all spins. Then, with each inverse on the right extended by zero,
+\begin{equation}\label{eq:ising-models-are-resistor-networks--glue}
+ M^{-1}=M[V_1;V_1]^{-1}+M[V_2;V_2]^{-1}-M[S;S]^{-1} .
+\end{equation}
+The same holds for a subset of the spins that contains $S$, with $V_1,V_2$ replaced by its parts.
+\end{lemma}\uses{sec:ising-models-are-resistor-networks--results}
+\begin{proof}
+Given the spins on $S$, those on the two sides are independent. The conditional mean of a spin $\sigma_i$ given the spins on $S$ is an odd function on $\{1,-1\}^S$. The odd functions form a space of dimension $2^{|S|-1}=|S|$, so this mean is linear in the spins of $S$. Hence $M[V_1;V_2]=M[V_1;S]\,M[S;S]^{-1}M[S;V_2]$. This is the relation of a Gaussian vector with covariance matrix $M$ whose parts $V_1\setminus S$ and $V_2\setminus S$ are independent given the part $S$. Its density is the product of the densities of the parts $V_1$ and $V_2$ divided by that of $S$. Comparing the quadratic forms gives \eqref{eq:ising-models-are-resistor-networks--glue}.
+\end{proof}
+
+This formula is the usual one for Gaussian vectors with a separating set.
+
+\subsection{The homeomorphism}\label{sec:ising-models-are-resistor-networks--homeomorphism}
+
+\begin{theorem}[The two compactifications]\label{thm:ising-models-are-resistor-networks--compact}
+Let $n\ge2$. Let $\mathcal X$ be the closure of the set of boundary correlation matrices of ferromagnetic Ising models without field on finite plane graphs with $n$ distinct terminals on the outer face in a fixed cyclic order, and let $E_n$ be Lam's compactification of the space of response matrices of planar resistor networks with these terminals. The map $\Phi$ extends to a homeomorphism $\overline\Phi:\mathcal X\to E_n$ with
+\[
+ \overline\Phi(\mathcal X_\tau)=E_\tau\qquad\text{for every perfect matching $\tau$ of }\{1,\dots,2n\} .
+\]
+If terminals are glued in the Ising network, the same terminals are glued in the resistor network, and $\overline\Phi$ is given by $\Phi$ on the correlation matrix of the glued terminals. The map commutes with rotations and reflections of the terminals.
+\end{theorem}\uses{thm:ising-models-are-resistor-networks--same-graph,thm:ising-models-are-resistor-networks--precision,sec:ising-models-are-resistor-networks--lam}
+\begin{proof}
+\emph{Definition.} Let $M\in\mathcal X$. Its network has finite couplings after the terminals are glued along a noncrossing partition with classes $I_1,\dots,I_m$. These are the classes of the relation $m_{ij}=1$. Let $\mathcal E$ be the $n\times m$ incidence matrix of terminals and classes. Then $M=\mathcal EM'\mathcal E\T$, where the correlation matrix $M'$ of the classes is positive definite with unit diagonal. The network is a union of networks in discs $l$ that meet in single points in a tree-like pattern. Let $M'_l$ be the submatrix of $M'$ for the classes on the disc $l$. By Lemma~\ref{lem:ising-models-are-resistor-networks--gluing} with $|S|=1$, applied repeatedly, $M'^{-1}$ is the sum of the matrices $M_l'^{-1}$, extended by zero, up to a diagonal matrix. So $-\off(M'^{-1})$ is the sum of the matrices $\Phi(M'_l)$, extended by zero. By Theorem~\ref{thm:ising-models-are-resistor-networks--same-graph}, applied in each disc, it is the matrix of a network on the same glued graph. Let $\overline\Phi(M)\in E_n$ be the point of this cactus network. For matrices without glued terminals this is $\Phi$. A cactus network is given by its glued classes and one resistor network in each disc, and the same is true for Ising networks. So Theorem~\ref{thm:ising-models-are-resistor-networks--same-graph} in each disc shows that $\overline\Phi$ is a bijection from $\mathcal X$ to $E_n$ that maps $\mathcal X_\tau$ onto $E_\tau$ for all $\tau$.
+
+\emph{A continuous matrix on $E_n$.} For $x\in E_n$ with grove sums $L_\sigma$ let
+\begin{equation}\label{eq:ising-models-are-resistor-networks--forest}
+ g(x)_{ij}=\frac{\sum_{\sigma:\,i\sim_\sigma j}L_\sigma\prod_{B\in\sigma,\,i\notin B}|B|}{\sum_\sigma L_\sigma\prod_{B\in\sigma}|B|} ,
+\end{equation}
+where $i\sim_\sigma j$ means that $i$ and $j$ are in the same block $B$ of $\sigma$. All $L_\sigma$ are $\ge0$ and not all vanish, so $g$ is continuous on $E_n$. For a network without glued terminals and with response matrix $L$, the matrix-tree theorem for forests with a root at a terminal in each tree gives $g(x)=(L+I)^{-1}$. For a network with glued classes $I_1,\dots,I_m$ and response matrix $L'$ on the classes, a tree that contains the classes $I_a$, $a\in T$, has $\sum_{a\in T}|I_a|$ choices of a root among the terminals. So in general
+\[
+ g(x)=\mathcal Eg'\mathcal E\T,\qquad g'=\bigl(L'+\diag(|I_1|,\dots,|I_m|)\bigr)^{-1} .
+\]
+
+\emph{Bounds.} Let $M'$ be a positive definite $m\times m$ matrix with unit diagonal such that $a_{ij}=\Phi(M')_{ij}\ge0$ for all $i\ne j$. Then $M'^{-1}$ is a positive definite matrix with nonpositive entries off the diagonal, so $m'_{ij}\ge0$. Write $M'^{-1}=L'+\diag(\mu')$, where $L'$ has zero row sums. From $(M'^{-1}M')_{ii}=1$ we get $\mu'_i=1-\sum_ja_{ij}(1-m'_{ij})\le1$. The inverse of the $2\times2$ block of $M'$ on $\{i,j\}$ is a Schur complement of $M'^{-1}$, and eliminating an index does not increase the entries off the diagonal. So $-a_{ij}\ge-m'_{ij}/(1-m_{ij}'^2)$, hence $a_{ij}(1-m'_{ij})\le m'_{ij}/(1+m'_{ij})\le\frac12$ and
+\begin{equation}\label{eq:ising-models-are-resistor-networks--mass-bound}
+ 1-\tfrac{m-1}2\le\mu'_i\le1 .
+\end{equation}
+
+\emph{The inverse map is continuous.} For a point of $\mathcal X$ with classes $I_a$, matrix $M=\mathcal EM'\mathcal E\T$ and $M'^{-1}=L'+\diag(\mu')$, define $\nu\in\R^n$ by $\nu_i=\mu'_a/|I_a|-1$ for $i\in I_a$. Then $\mathcal E\T\diag(\nu)\mathcal E=\diag(\mu'_a-|I_a|)$ and $M'^{-1}=g'^{-1}+\diag(\mu'_a-|I_a|)$. So $M'=g'-g'\,\mathcal E\T\diag(\nu)\mathcal E\,M'$, and therefore, with $x=\overline\Phi(M)$,
+\begin{equation}\label{eq:ising-models-are-resistor-networks--resolvent}
+ M=g(x)-g(x)\diag(\nu)M .
+\end{equation}
+
+Let $x_k\to x$ in $E_n$ and $M_k=\overline\Phi{}^{-1}(x_k)$. Since $\mathcal X$ is compact, it is enough to show that every convergent subsequence of $(M_k)$ has the limit $\overline\Phi{}^{-1}(x)$. The vectors $\nu^{(k)}$ that belong to $M_k$ are bounded, by \eqref{eq:ising-models-are-resistor-networks--mass-bound}. Pass to a subsequence with $M_k\to M$ and $\nu^{(k)}\to\nu$. Since $g$ is continuous, \eqref{eq:ising-models-are-resistor-networks--resolvent} holds in the limit, where $g(x)=\mathcal Eg'\mathcal E\T$ with the classes $I_1,\dots,I_m$ and the matrix $L'$ of the point $x$. So the columns of $M$ are constant on the classes of $x$, and as $M$ is symmetric, $M=\mathcal EM'\mathcal E\T$ for some $M'$. Since $\mathcal E$ is injective, $M'=g'-g'\diag(\kappa)M'$ with $\kappa_a=\sum_{i\in I_a}\nu_i$. Multiplying by $g'^{-1}$ we get
+\[
+ \bigl(L'+\diag(|I_a|+\kappa_a)\bigr)M'=I .
+\]
+So $M'$ is invertible. It is positive semidefinite as a limit, hence positive definite, it has unit diagonal, and $-\off(M'^{-1})=-\off(L')$. By Lemma~\ref{lem:ising-models-are-resistor-networks--gauge} there is only one such matrix, and it belongs to $\overline\Phi{}^{-1}(x)$. So $M=\overline\Phi{}^{-1}(x)$.
+
+Thus $\overline\Phi{}^{-1}$ is a continuous bijection from a compact space onto a Hausdorff space, hence a homeomorphism. Nothing in the definition depends on the choice of the first terminal or on the orientation of the circle.
+\end{proof}\uses{thm:ising-models-are-resistor-networks--same-graph,thm:ising-models-are-resistor-networks--gp,lem:ising-models-are-resistor-networks--gauge,lem:ising-models-are-resistor-networks--gluing,eq:ising-models-are-resistor-networks--forest,eq:ising-models-are-resistor-networks--mass-bound,eq:ising-models-are-resistor-networks--resolvent}\ReaderCites{ising-models-are-resistor-networks--Lam,total-positivity-only-ising--GalashinPylyavskyy}
+
+This answers the question quoted in Section~\ref{sec:ising-models-are-resistor-networks--question}, in the senses of ``natural'' that are listed there. 
+\begin{remark}[Closed cells]\label{rem:ising-models-are-resistor-networks--closed-cells}
+Let $OG_{\ge0}(n,2n)$ be the image of $\mathcal X$ under the homeomorphism that sends $M$ to the row span of $\widetilde M$ (Theorem~\ref{thm:ising-models-are-resistor-networks--gp} and \cite[Theorem~2.3]{total-positivity-only-ising--GalashinPylyavskyy}). Its cells are the images of the sets $\mathcal X_\tau$. Conjecture~9.1 of \cite{total-positivity-only-ising--GalashinPylyavskyy} says that this cell decomposition ``gives a regular CW complex structure on $OG_{\ge0}(n,2n)$. In other words, the closure of each cell'' is ``homeomorphic to a closed $\operatorname{xing}(\tau)$-dimensional ball'', where $\operatorname{xing}(\tau)$ is the number of pairs of crossing chords of $\tau$. The homeomorphism $\overline\Phi$ maps $\mathcal X_\tau$ onto $E_\tau$, so it maps the closure of $\mathcal X_\tau$ in $\mathcal X$ onto the closure of $E_\tau$ in $E_n$. Hence, for each perfect matching $\tau$ of $\{1,\dots,2n\}$, the closed cell of $\tau$ in $OG_{\ge0}(n,2n)$ is a closed ball if and only if the closure of $E_\tau$ in Lam's space $E_n$ is a closed ball of the same dimension. In particular Conjecture~9.1 holds for $n$ if and only if the closure of $E_\tau$ in $E_n$ is a closed ball of dimension $\operatorname{xing}(\tau)$ for every $\tau$. Galashin and Pylyavskyy write that $E_n$ ``is believed to be a regular CW complex'' \cite[Section~9]{total-positivity-only-ising--GalashinPylyavskyy}. We prove neither statement.
+\end{remark}\uses{thm:ising-models-are-resistor-networks--compact,thm:ising-models-are-resistor-networks--gp}\ReaderCites{total-positivity-only-ising--GalashinPylyavskyy}
+
+The rest of this section proves the two negative statements made in Section~\ref{sec:ising-models-are-resistor-networks--question}. Both concern $n=3$ and the triangle.
+
+\subsection{Duality is not preserved}\label{sec:ising-models-are-resistor-networks--duality}
+
+Both models have a duality. The dual graph has one terminal between any two neighbouring terminals of the graph and one edge $e^*$ across each edge $e$. In the Ising model the dual coupling is given by $\sinh2J_{e^*}=1/\sinh2J_e$, equivalently $\tanh J_{e^*}=e^{-2J_e}$. In a resistor network the dual conductance is $\gamma_{e^*}=1/\gamma_e$. For $n=2$ the map $2\Phi$ respects both, since it sends $J$ to the conductance $\sinh2J$. For $n=3$ no multiple of $\Phi$ does.
+
+\begin{example}[Duality on the triangle]\label{ex:ising-models-are-resistor-networks--duality}
+Let $G$ be the triangle with the three terminals as vertices, with couplings $J_1,J_2,J_3$. Put $s_i=e^{-2J_i}$ and $u_i=s_i/(1-s_i^2)$, so $\sinh2J_i=1/(2u_i)$, and
+\[
+ T=\prod_i\tanh J_i,\qquad \kappa=\frac{1+T}{1-T} .
+\]
+
+\emph{First dualise the Ising model, then apply $\Phi$.} The dual Ising model lives on a star with an inner vertex, and $\tanh J_{i^*}=s_i$. Its boundary correlations are $m^*_{ij}=s_is_j$ for $i\ne j$. So $M^*=\diag(1-s_i^2)+ss\T$, and by the formula for a perturbation of rank one
+\[
+ \Phi(M^*)_{ij}=\frac{u_iu_j}{1+\sum_ks_k^2/(1-s_k^2)} .
+\]
+
+\emph{First apply $\Phi$, then dualise the network.} By Theorem~\ref{thm:ising-models-are-resistor-networks--outerplanar} the network of $\Phi(M)$ on the triangle has the conductances $\frac12\kappa\sinh2J_i=\kappa/(4u_i)$. Its dual is the star with the conductances $4u_i/\kappa$, whose response matrix has the entries
+\[
+ -L^*_{ij}=\frac{(4u_i/\kappa)(4u_j/\kappa)}{\sum_k4u_k/\kappa}=\frac{4u_iu_j}{\kappa\sum_ku_k}\qquad(i\ne j) .
+\]
+
+The two results differ by the factor
+\begin{equation}\label{eq:ising-models-are-resistor-networks--duality-factor}
+ \frac{\Phi(M^*)_{ij}}{-L^*_{ij}}=\frac{\kappa\sum_ku_k}{4\bigl(1+\sum_ks_k^2/(1-s_k^2)\bigr)} ,
+\end{equation}
+which does not depend on $i,j$ but depends on the couplings. For $e^{2J_1}=e^{2J_2}=e^{2J_3}=2$ we have $u_i=\frac23$, $s_i^2/(1-s_i^2)=\frac13$, $T=\frac1{27}$, $\kappa=\frac{14}{13}$, and the factor is $\frac7{26}$. For $e^{2J_i}=2,3,5$ we have $u=(\frac23,\frac38,\frac5{24})$, $\sum_ks_k^2/(1-s_k^2)=\frac12$, $T=\frac19$, $\kappa=\frac54$, and the factor is $\frac{25}{96}$. So $\Phi$ does not carry one duality to the other. If $\Phi$ is replaced by $c\,\Phi$ with a constant $c>0$, the factor is multiplied by $c^2$, and it is still not constant.
+\end{example}\uses{thm:ising-models-are-resistor-networks--outerplanar,eq:ising-models-are-resistor-networks--phi}
+
+\subsection{Critical models are not preserved}\label{sec:ising-models-are-resistor-networks--critical}
+
+Critical models live on graphs that come from rhombus tilings. Tile a polygonal region by rhombi with unit sides and colour the vertices of the tiling black and white, so that the two ends of each side have different colours. The black vertices are the vertices of the graph, and each rhombus gives the edge between its two black corners. Let $2\vartheta_e\in(0,\pi)$ be the angle of the rhombus at its white corners. The critical Ising model has the couplings with $e^{2J_e}=\cot(\vartheta_e/2)$ \cite[Section~2.1]{ising-models-are-resistor-networks--GalashinIsing}, which means
+\begin{equation}\label{eq:ising-models-are-resistor-networks--critical-ising}
+ \sinh2J_e=\cot\vartheta_e .
+\end{equation}
+The critical resistor network has on $e$ the ratio of the white diagonal to the black one as conductance \cite[Section~1.6]{ising-models-are-resistor-networks--GalashinCritical}, which is also $\cot\vartheta_e$. For the triangle with three terminals, three rhombi meet in one white vertex, so
+\begin{equation}\label{eq:ising-models-are-resistor-networks--angle-sum}
+ \vartheta_1+\vartheta_2+\vartheta_3=\pi .
+\end{equation}
+
+\begin{proposition}[Critical triangles]\label{prop:ising-models-are-resistor-networks--critical-triangle}
+Let $G$ be the triangle whose vertices are the $n=3$ terminals. Give it critical couplings \eqref{eq:ising-models-are-resistor-networks--critical-ising} with angles $\vartheta_e\in(0,\frac\pi2)$ that satisfy \eqref{eq:ising-models-are-resistor-networks--angle-sum}, and let $M$ be the correlation matrix. Then the conductances of $\Phi(M)$ on $G$ are not critical for any choice of angles with \eqref{eq:ising-models-are-resistor-networks--angle-sum}. There is also no constant $c>0$ such that $c\,\Phi$ sends all critical triangles to critical triangles.
+\end{proposition}\uses{eq:ising-models-are-resistor-networks--critical-ising,eq:ising-models-are-resistor-networks--angle-sum,eq:ising-models-are-resistor-networks--phi}
+\begin{proof}
+If \eqref{eq:ising-models-are-resistor-networks--angle-sum} holds then $\cot\vartheta_1\cot\vartheta_2+\cot\vartheta_2\cot\vartheta_3+\cot\vartheta_3\cot\vartheta_1=1$. So the conductances $\gamma_e$ of a critical triangle satisfy $\gamma_1\gamma_2+\gamma_2\gamma_3+\gamma_3\gamma_1=1$, and the numbers $\sinh2J_e$ of a critical Ising triangle satisfy the same equation. By Theorem~\ref{thm:ising-models-are-resistor-networks--outerplanar} the conductances of $\Phi(M)$ are $a_e=\frac12\kappa\sinh2J_e$ with $\kappa=(1+T)/(1-T)$ and $T=\prod_e\tanh J_e$. Hence
+\begin{equation}\label{eq:ising-models-are-resistor-networks--critical-defect}
+ a_1a_2+a_2a_3+a_3a_1=\frac14\Bigl(\frac{1+T}{1-T}\Bigr)^2 .
+\end{equation}
+This is $1$ only if $T=\frac13$. From $e^{2J_e}=\cot(\vartheta_e/2)$ we get $\tanh J_e=\tan(\frac\pi4-\frac{\vartheta_e}2)<1$. The largest of the three angles is at least $\frac\pi3$, so $T<\tan\frac\pi{12}=2-\sqrt3<\frac13$. This proves the first statement.
+
+For $c\,\Phi$ the right side of \eqref{eq:ising-models-are-resistor-networks--critical-defect} is multiplied by $c^2$. It would have to be $1$ for all critical triangles, but $T$ is not constant: it is $(2-\sqrt3)^3$ if all angles are $\frac\pi3$, and it tends to $0$ if one angle tends to $\frac\pi2$.
+\end{proof}\uses{thm:ising-models-are-resistor-networks--outerplanar,eq:ising-models-are-resistor-networks--critical-defect}
+
+The other tiling of the same hexagon gives a star with an inner vertex. It is related to the triangle by a star-triangle move, in both models, and has the same boundary matrices. For equal angles, $\sinh2J_e=\frac1{\sqrt3}$, all correlations are $\frac13$, and $\Phi(M)$ has the conductances $\frac3{10}$. The critical network of the regular hexagon has the conductances $\frac1{\sqrt3}$.
+\section{Explicit networks}\label{sec:ising-models-are-resistor-networks--explicit}\ReaderFocus{thm:ising-models-are-resistor-networks--outerplanar}
+
+\subsection{All vertices on the circle}\label{sec:ising-models-are-resistor-networks--outerplanar}
+
+Let $G$ be a finite simple graph drawn in the disc with all its vertices on the circle, and let all of them be terminals. Such graphs are called \emph{outerplanar}. Now $\Phi(M)$ can be computed. For a bounded face $F$ of $G$ and an edge $e=ij$ of $F$ let $G^F_e$ be the part of $G$ that consists of $e$ and everything on the side of $e$ away from $F$. Let $\widehat J^F_e$ be the \emph{effective coupling} of $i$ and $j$ in this part: $\tanh\widehat J^F_e$ is the correlation of $\sigma_i$ and $\sigma_j$ in the Ising model on $G^F_e$. So $\widehat J^F_e=J_e$ if $e$ lies on no other bounded face. Put
+\[
+ T_F=\prod_{e\in F}\tanh\widehat J_e^F .
+\]
+
+In the next theorem the formula for a tree is due to Nguyen and Berg \cite[p.~5]{ising-models-are-resistor-networks--NguyenBerg}, and the vanishing of $\Phi(M)_{ij}$ at pairs that are not edges is in substance contained in a theorem of Wermuth and Marchetti \cite[Theorem~3]{ising-models-are-resistor-networks--WermuthMarchetti}. What we add are the factors for the faces.
+
+\begin{theorem}[Outerplanar graphs]\label{thm:ising-models-are-resistor-networks--outerplanar}
+Let $G$ be a finite simple plane graph in the disc whose vertices all lie on the circle and are all terminals, with couplings $J_e\in(0,\infty)$ of a ferromagnetic Ising model without field, and let $M$ be its correlation matrix. Then $\Phi(M)_{ij}=0$ if $ij$ is not an edge, and for every edge $e=ij$ the conductance $a_e=\Phi(M)_{ij}$ is
+\begin{equation}\label{eq:ising-models-are-resistor-networks--outerplanar}
+ a_e=\frac{\sinh 2J_e}2\prod_{F\ni e}\frac{1+T_F}{1-T_F} ,
+\end{equation}
+where the product is over the at most two bounded faces $F$ with $e$ on their boundary. In particular $a_e=\frac12\sinh2J_e$ on a tree, and on a cycle
+\[
+ a_e=\frac{\sinh2J_e}2\cdot\frac{1+T}{1-T},\qquad T=\prod_{f}\tanh J_f .
+\]
+\end{theorem}\uses{sec:ising-models-are-resistor-networks--outerplanar,eq:ising-models-are-resistor-networks--phi}
+\begin{proof}
+\emph{One edge.} The computation in Section~\ref{sec:ising-models-are-resistor-networks--example} gives $a=\frac12\sinh2J$.
+
+\emph{A cycle.} Let the vertices be $1,\dots,n$ in cyclic order. Put $\tanh J_i=e^{-\ell_i}$ for the edge from $i$ to $i+1$, so $\sinh2J_i=1/\sinh\ell_i$. Place the vertices on a circle of length $\Lambda=\sum_i\ell_i$ with these gaps. The sum over even subgraphs gives
+\[
+ m_{ij}=\frac{e^{-s}+e^{-(\Lambda-s)}}{1+e^{-\Lambda}}=\frac{\cosh(\Lambda/2-s)}{\cosh(\Lambda/2)} ,
+\]
+where $s$ is the length of one of the arcs from $i$ to $j$. Fix $j$. As a function of the position of $i$ this is a solution $w$ of $w''=w$ away from $j$, and its derivative jumps by $-2\tanh(\Lambda/2)$ at $j$. On the arc from $i$ to $i+1$ a solution has at $i$ the derivative $(w_{i+1}-w_i\cosh\ell_i)/\sinh\ell_i$. So
+\[
+ \frac{w_{i+1}}{\sinh\ell_i}+\frac{w_{i-1}}{\sinh\ell_{i-1}}-w_i(\coth\ell_i+\coth\ell_{i-1})=-2\tanh(\Lambda/2)\,\delta_{ij} .
+\]
+This exhibits $M^{-1}$. It has the entries $-\coth(\Lambda/2)/(2\sinh\ell_i)$ at the edges and $0$ at the other pairs. As $e^{-\Lambda}=T$, $\coth(\Lambda/2)=(1+T)/(1-T)$.
+
+\emph{Induction.} We may assume that $G$ is connected, since $M$ is a block matrix otherwise. If $G$ has a cut vertex, Lemma~\ref{lem:ising-models-are-resistor-networks--gluing} with $|S|=1$ shows that the entries of $\Phi(M)$ are those of the two parts, extended by zero. The faces, the effective couplings and the numbers $T_F$ are those of the parts. So let $G$ have no cut vertex and be neither one edge nor a cycle. Then the outer boundary of $G$ is a cycle through all vertices, and $G$ has an edge $e=ij$ inside this cycle, with bounded faces $F_1,F_2$ on its two sides. Let $V_1,V_2$ be the vertices on the two sides, so that $V_1\cap V_2=S=\{i,j\}$. Let $j_1,j_2$ be the effective couplings between $i$ and $j$ through the two sides without the edge $e$, and put $R=J_e+j_1+j_2$. Here we use that, for the correlations on $V_1$, the part of the model beyond $S$ acts as an additional coupling of $\sigma_i$ and $\sigma_j$, and that parallel couplings add.
+
+By Lemma~\ref{lem:ising-models-are-resistor-networks--gluing}, $M^{-1}=M[V_1;V_1]^{-1}+M[V_2;V_2]^{-1}-M[S;S]^{-1}$. The matrix $M[V_1;V_1]$ is the correlation matrix of the model on the side of $F_1$ in which $e$ has the coupling $J_e+j_2$, and similarly for $V_2$. For the faces $F$ on the side of $F_1$ the numbers $T_F$ in this model are the same as in $G$. So for the pairs other than $ij$ the claim for $G$ is the claim for the two sides. In particular $\Phi(M)$ vanishes at the pairs with one element in $V_1\setminus S$ and the other in $V_2\setminus S$.
+
+For $e$ itself we have $T_{F_1}=\tanh(J_e+j_2)\tanh j_1$, since the product of the hyperbolic tangents of couplings in series is the hyperbolic tangent of the coupling of the two ends. So
+\[
+ \frac{1+T_{F_1}}{1-T_{F_1}}=\frac{\cosh R}{\cosh(J_e+j_2-j_1)},\qquad \frac{1+T_{F_2}}{1-T_{F_2}}=\frac{\cosh R}{\cosh(J_e+j_1-j_2)} .
+\]
+The matrix $M[S;S]$ belongs to one edge with coupling $R$. By Lemma~\ref{lem:ising-models-are-resistor-networks--gluing} and the induction hypothesis
+\[
+ 2a_e=\sinh2(J_e+j_2)\frac{\cosh R}{\cosh(J_e+j_2-j_1)}+\sinh2(J_e+j_1)\frac{\cosh R}{\cosh(J_e+j_1-j_2)}-\sinh2R .
+\]
+Put $x=J_e+j_2-j_1$ and $y=J_e+j_1-j_2$. Then $x+y=2J_e$, $2(J_e+j_2)=R+x$ and $2(J_e+j_1)=R+y$. As $\sinh(R+x)/\cosh x=\sinh R+\cosh R\tanh x$, the right side is
+\[
+ \cosh R\,\bigl(2\sinh R+\cosh R(\tanh x+\tanh y)\bigr)-2\sinh R\cosh R=\cosh^2R\,\frac{\sinh(x+y)}{\cosh x\cosh y} .
+\]
+This is $\sinh2J_e$ times the product of the two factors above, which is \eqref{eq:ising-models-are-resistor-networks--outerplanar}. The induction ends with single edges and cycles.
+\end{proof}\uses{lem:ising-models-are-resistor-networks--gluing}\ReaderCites{ising-models-are-resistor-networks--NguyenBerg,ising-models-are-resistor-networks--WermuthMarchetti}
+
+So the conductance of an edge depends on its own coupling through $\frac12\sinh2J_e$, and on all other couplings only through one number for each of its bounded faces.
+
+\subsection{Three and four points for other cluster weights}\label{sec:ising-models-are-resistor-networks--random-cluster}
+
+The Ising model is the case $q=2$ of the random-cluster model. For a finite graph with \emph{odds} $t_e>0$ on the edges and $q>0$, this model chooses a random set $W$ of edges with probability proportional to $q^{k(W)}\prod_{e\in W}t_e$, where $k(W)$ is the number of components of the graph with edge set $W$, isolated vertices included. For $q=2$ the probability that $i$ and $j$ are connected in $W$ is the correlation $\langle\sigma_i\sigma_j\rangle$ for the couplings with $t_e=e^{2J_e}-1$.
+
+The negative entry behind part (2) of the next proposition is known: Chapter~D9 of these notes \cite[Proposition ``The four-cycle singles out $q=2$'']{exact-randomisation-tests-and-designs--RuddNotes} shows for the $4$-cycle with equal parameters and every $q>0$ that the entry of $C^{-1}$ at opposite vertices has the sign of $2-q$. Part (2) combines this with Theorem~\ref{thm:ising-models-are-resistor-networks--precision}. We include the calculation.
+
+\begin{proposition}[Three and four points]\label{prop:ising-models-are-resistor-networks--four-points}
+Let $C$ be the matrix of the connection probabilities, in the random-cluster model with weight $q$ and finite positive odds on a finite plane graph, between $n$ distinct vertices on the outer face, with $C_{ii}=1$.
+\begin{enumerate}
+\item If $n=3$ and $q\ge1$, then $C$ is the boundary correlation matrix of a planar ferromagnetic Ising model without field.
+\item If $0<q<2$, the graph is the $4$-cycle with its four vertices, and all odds are equal to some $t>0$, then $C$ is not such a matrix.
+\end{enumerate}
+\end{proposition}\uses{thm:ising-models-are-resistor-networks--precision,sec:ising-models-are-resistor-networks--random-cluster}
+\begin{proof}
+$C$ is the mean of the matrices of the equivalence relations ``connected''. These are positive semidefinite, and with positive probability all $n$ vertices are separate, which gives the identity matrix. So $C\in\mathcal C$.
+
+(1) By Cramer's rule $\Phi(C)_{12}$ is a positive multiple of $C_{12}-C_{13}C_{23}$. The probability that $1$, $2$ and $3$ are connected is at least $C_{13}C_{23}$ by positive association, which holds for increasing events on a finite graph if $q\ge1$ and all edge parameters $t_e/(1+t_e)$ are in $(0,1)$ \cite[Theorem~3.8]{ising-models-are-resistor-networks--Grimmett}, and it is at most $C_{12}$. So $\Phi(C)$ has no negative entry. For $n=3$ all circular pairs have size one, so $\Phi(C)\in\Omega$, and Theorem~\ref{thm:ising-models-are-resistor-networks--precision} applies.
+
+(2) Let $1,2,3,4$ be the vertices in cyclic order. By Cramer's rule $\Phi(C)_{24}=\det C[1,2,3;1,4,3]/\det C$. The sum over all sets $W$ gives $C_{ij}=\alpha/z$ for neighbours and $C_{ij}=\beta/z$ for opposite vertices with
+\[
+ \alpha=q^2t+3qt^2+4t^3+t^4,\qquad \beta=2qt^2+4t^3+t^4,\qquad z=q^3+4q^2t+6qt^2+4t^3+t^4 .
+\]
+Therefore
+\[
+ z^3\det C[1,2,3;1,4,3]=\det\begin{pmatrix}z&\alpha&\beta\\\alpha&\beta&\alpha\\\beta&\alpha&z\end{pmatrix}=(z-\beta)\bigl(\beta(z+\beta)-2\alpha^2\bigr) .
+\]
+Here $z-\beta=q(q+2t)^2$. With $c=4t^3+t^4$ we have $\beta(z+\beta)=(2qt^2+c)(q^3+4q^2t+8qt^2+2c)$ and $\alpha^2=(q^2t+3qt^2+c)^2$, and expansion gives $\beta(z+\beta)-2\alpha^2=q^3c-4q^3t^3-2q^2t^4=q^2t^4(q-2)$. So
+\begin{equation}\label{eq:ising-models-are-resistor-networks--four-minor}
+ \det C[1,2,3;1,4,3]=\frac{q^3t^4(q-2)(q+2t)^2}{z^3}<0\qquad(0<q<2) .
+\end{equation}
+Hence $\Phi(C)$ has a negative entry and is not in $\Omega$. By Theorem~\ref{thm:ising-models-are-resistor-networks--precision} $C$ is not the correlation matrix of a planar Ising model for this cyclic order of the terminals. For any other cyclic order the same entry is negative, and circular minors of size one are the entries off the diagonal in every order.
+\end{proof}\uses{thm:ising-models-are-resistor-networks--precision,eq:ising-models-are-resistor-networks--four-minor}\ReaderCites{ising-models-are-resistor-networks--Grimmett}
+\section{Conclusion and limits}\label{sec:ising-models-are-resistor-networks--conclusion}\ReaderFocus{thm:ising-models-are-resistor-networks--precision}
+
+Planar Ising models and planar resistor networks were known to have the same graphs, the same moves and the same cells. The reason given here is that their boundary data are the same after one matrix inversion. The vanishing of a Pl\"ucker coordinate for an interval of columns and the vanishing of a circular minor of the inverse matrix are one condition. So inequalities can be carried in both directions. The circular minors of a resistor network give inequalities for the inverse of the correlation matrix, and each planar network is the Gaussian side of exactly one matrix of Ising correlations.
+
+The limits are these.
+\begin{itemize}
+\item All graphs are finite, and all Ising models are ferromagnetic, without external field and with free boundary conditions. The terminals lie on one face. Theorems~\ref{thm:ising-models-are-resistor-networks--precision} and~\ref{thm:ising-models-are-resistor-networks--gff} are about distinct terminals and finite couplings, that is, nonsingular matrices $M$. Theorem~\ref{thm:ising-models-are-resistor-networks--compact} includes the singular ones.
+\item Theorems~\ref{thm:ising-models-are-resistor-networks--precision}, \ref{thm:ising-models-are-resistor-networks--same-graph} and~\ref{thm:ising-models-are-resistor-networks--compact} rest on the theorems of Galashin and Pylyavskyy and of Curtis, Ingerman and Morrow quoted in Section~\ref{sec:ising-models-are-resistor-networks--setting}, and the last two also on results of Lam.
+\item Theorem~\ref{thm:ising-models-are-resistor-networks--gff} is an equality of matrices of two-point correlations. It says nothing about other joint moments, and it does not put the spins and the field on one probability space.
+\item The correspondence of couplings and conductances in Theorem~\ref{thm:ising-models-are-resistor-networks--same-graph} is not local. An explicit formula is given only if all vertices are terminals.
+\item The homeomorphism of Theorem~\ref{thm:ising-models-are-resistor-networks--compact} preserves the cells and the graphs. It preserves neither duality nor critical models.
+\end{itemize}
+\endgroup
