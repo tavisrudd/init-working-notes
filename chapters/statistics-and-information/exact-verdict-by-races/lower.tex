@@ -1,0 +1,61 @@
+\section{A lower bound for every data set}\label{sec:lower}\ReaderFocus{thm:odds-lower-bound}
+
+Let $p_i\in(0,1)$ be the success probability of the race at observation $i$, where success means $H_1$, and $q_i=1-p_i$. Write $\ell_i=\log(p_i/q_i)=\log(a_i/b_i)$, $\Lambda=\sum_i\ell_i=\log(A/B)$ and $\sigma(t)=1/(1+e^{-t})$. The posterior probability of $H_1$ is $f=\sigma(\Lambda)$.
+
+\begin{definition}\label{def:exact-race-sampler}
+Let a partition of $\{1,\dots,N\}$ into classes be given; it says which observations are known to coincide. An \emph{exact race sampler} runs races one at a time. It chooses the next observation and the time to stop from the outcomes so far, the partition and independent randomness. For every $p\in(0,1)^N$ that is constant on the classes it stops almost surely and outputs
+$H_1$ with probability $\sigma(\Lambda)$ and $H_2$ otherwise. $T_i$ is the number of races at $i$ and $T=\sum_iT_i$.
+\end{definition}
+
+The sampler may depend on the observations themselves, as long as it is exact whatever the unknown $p_i$ are. If all classes have one element, nothing is known in advance. The walk is an exact race sampler for every order of the sites, and so is a walk whose order is chosen from races that are not used again. The function $\tanh(\Lambda/2)/\Lambda$ is given the value $\frac12$ at $\Lambda=0$.
+
+\begin{theorem}\label{thm:odds-lower-bound}
+For every exact race sampler and every admissible $p$,
+\[
+ \E_p[T]\ \ge\ 2N^2\,\frac{\tanh(\Lambda/2)}{\Lambda}.
+\]
+\end{theorem}\uses{def:exact-race-sampler,sec:lower}
+\begin{proof}
+Let $\E_p[T]<\infty$. For $\delta\in\R$ let $p'$ have the log odds $\ell_i-\delta$. It is constant on the classes, and $\Lambda'=\Lambda-N\delta$. By Wald's identity, the relative entropy of the outcomes up to the stopping time under $p$ with respect to $p'$ is at most $\sum_i\E_p[T_i]\,d(p_i\|p_i')$, where $d(\cdot\|\cdot)$ is the relative entropy of two coins. The output is a
+function of the outcomes and of independent randomness, so this is at least $d(\sigma(\Lambda)\|\sigma(\Lambda'))$. With $\psi(t)=\log(1+e^t)$, $d(\sigma(t)\|\sigma(t'))=\psi(t')-\psi(t)-(t'-t)\psi'(t)\le\frac18(t-t')^2$, because $0<\psi''\le\frac14$. So
+\begin{equation}\label{eq:transport}
+ \tfrac18\delta^2\,\E_p[T]\ \ge\ \sum_i\E_p[T_i]\,d(p_i\|p_i')\ \ge\ d\big(\sigma(\Lambda)\,\big\|\,\sigma(\Lambda-N\delta)\big).
+\end{equation}
+For $\Lambda\ne0$ take $\delta=2\Lambda/N$. Then the right side is $d(\sigma(\Lambda)\|\sigma(-\Lambda))=(2\sigma(\Lambda)-1)\Lambda=\Lambda\tanh(\Lambda/2)$. For $\Lambda=0$ divide by $\delta^2$ and let $\delta\to0$, with $d(\frac12\|\sigma(-N\delta))\sim\frac18N^2\delta^2$.
+\end{proof}\uses{def:exact-race-sampler}
+
+The bound is $N^2$ if the evidence is balanced, and about $2N^2/|\Lambda|$ if it is strong. It also holds for races with known tilts, since a tilt shifts $\ell_i$ and $\ell_i'$ by the same amount. For prior weights $w_1,w_2$ let $\Lambda$ be the logarithm of the posterior odds. The same proof applies, and for $H_1=H_2$, where $\Lambda=\log(w_1/w_2)$ and $\tanh(\Lambda/2)=w_1-w_2$, it shows that
+the walk of Proposition~\ref{prop:prior-weights}(b) is asymptotically optimal.
+
+\begin{remark}[Equal coins]\label{rem:equal-coins}
+Let all $p_i$ be equal to $p$, with log odds $\ell\ne0$, so that $\Lambda=N\ell$. Take $\delta=2\ell$ in the proof, that is $p'=1-p$, and keep the exact relative entropy $d(p\|1-p)=\ell\tanh(\ell/2)$ instead of its bound $\frac12\ell^2$. This gives
+\[
+ \E_p[T]\ \ge\ \frac{\Lambda\tanh(\Lambda/2)}{\ell\tanh(\ell/2)}=N\,\frac{\tanh(\Lambda/2)}{\tanh(\Lambda/(2N))} .
+\]
+The right side is at least the bound of the theorem, since $\tanh x\le x$ for $x\ge0$. The walk attains it. It is then a gambler's ruin with steps of mean $2p-1=\tanh(\ell/2)$, which stops at $N$ or $-N$ with mean $N(2f-1)=N\tanh(\Lambda/2)$, and Wald's identity gives $\E[T]$. For $\ell=0$ both sides are $N^2$. This is a statement about one coin, and we credit it to Long: it is the case of one output toss and $q=1-p$, or $q\to p$ if $p=\frac12$, of his lower bound \cite[Theorem 3 and Section 6]{Long2026Rates}.
+\end{remark}\uses{thm:odds-lower-bound}\ReaderCites{Long2026Rates}
+
+\begin{theorem}\label{thm:one-success-each}
+For every exact race sampler and every admissible $p$, $T\ge N$ almost surely. For a class $G$ with $g$ elements and common success probability $p_G$,
+\[
+ \E_p\Big[\sum_{i\in G}T_i\Big]\ \ge\ g\,\max\Big\{\frac{f}{p_G},\,\frac{1-f}{1-p_G}\Big\}.
+\]
+\end{theorem}\uses{def:exact-race-sampler}
+\begin{proof}
+Let a finite sequence of outcomes that ends with output $H_1$ contain $s<g$ successes and $r$ failures in $G$. Given the partition, let $\beta$ be the probability, over the independent randomness, that the sampler makes the corresponding choices. Then the sequence occurs with probability $\beta\,p_G^s(1-p_G)^r$ times a positive factor that depends on the other
+coins. Now let $p_G\to0$ with the other coins fixed. The probability of output $H_1$ is $\sigma(\Lambda)=O(p_G^g)$, so $\beta=0$. Hence output $H_1$ requires at least $g$ successes in $G$, and in the same way output $H_2$ requires at least $g$ failures. This gives $\sum_{i\in G}T_i\ge g$ and $T\ge N$. By Wald's identity
+$p_G\,\E[\sum_{i\in G}T_i]$ is the expected number of successes in $G$, which is at least $gf$, and similarly for failures.
+\end{proof}\uses{def:exact-race-sampler}
+
+The second theorem uses that the sampler is exact for all $p$ in the open cube. If the $p_i$ were known to lie in a compact part of it, a sampler could sometimes stop without a race.
+
+\begin{corollary}\label{cor:predictive-lower}
+Let the observations be identically distributed under each hypothesis, with mutually absolutely continuous laws and $J=D(H_1\|H_2)+D(H_2\|H_1)<\infty$. The mean number of races of an exact race sampler under the predictive law is at least
+\[
+ \max\Big\{N,\ \frac{2N^2}{2+2/e+NJ/2}\Big\}.
+\]
+\end{corollary}\uses{thm:odds-lower-bound,thm:one-success-each}
+\begin{proof}
+For $x>0$, $\tanh(x/2)\ge x/(2+x)$, since this is equivalent to $e^x\ge1+x$. So for given data the mean is at least $2N^2/(2+|\Lambda|)$, and by Jensen's inequality the mean under the predictive law is at least $2N^2/(2+\E|\Lambda|)$. Write $\Lambda^-=\max(-\Lambda,0)$. Under $H_1$, $\E_1|\Lambda|=\E_1\Lambda+2\E_1\Lambda^-$, with
+$\E_1\Lambda=N\,D(H_1\|H_2)$ and $\E_1\Lambda^-=\E_2[e^\Lambda\Lambda^-]\le1/e$. The same holds under $H_2$ for $-\Lambda$. Take the average.
+\end{proof}\uses{thm:odds-lower-bound,thm:one-success-each}

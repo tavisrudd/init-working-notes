@@ -1,5 +1,13 @@
 # Statistics and Information: changes
 
+## v0.14.0
+
+New chapter: Adding Real Numbers in One Pass Without Random Choices Takes Twice the Memory of the Answer. For N real numbers from [0,1] and an error of at most delta ≤ 1 the memory is 2 log N + log(1/delta) bits up to a constant, so only the term log N is doubled; the upper bound is known in substance from work of Alur et al. on products of probabilities, and machines that make random choices are not treated.
+
+New chapter: An Exact Verdict by Races Costs N² While the Evidence Is Undecided and Order N Once It Decides. It counts votes of single observations, not simulated data. For observations with equal coins its lower bound is due to C. D. Long.
+
+New chapter: More Reversible Chains Can Replace Longer Ones, at a Rate Given by a Slice of a Disc. In a black-box model with a known gap it gives the leading exponent of the best worst-case error from many short reversible chains, and a floor for every number of chains, which can be much higher without reversibility; the lower bounds are statements about exponents and are empty at ordinary sizes. The earlier chapters are unchanged.
+
 ## v0.13.0
 
 One new chapter: How Few Points Keep a Mixture Likelihood: A Logarithm Times a Capacity. For normal mixtures with variance one and means in a bounded interval it gives the leading term of the least number of weighted points, or of reweighted observations, that keep every log likelihood; the upper bounds are known in substance, and the cost of finding the points is not treated. The earlier chapters are unchanged.

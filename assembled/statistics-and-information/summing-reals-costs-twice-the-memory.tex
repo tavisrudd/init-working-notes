@@ -1,0 +1,282 @@
+\part{Adding Real Numbers in One Pass Without Random Choices Takes Twice the Memory of the Answer}\label{part:summing-reals-costs-twice-the-memory}
+\begingroup
+\begin{abstract}
+Real numbers $x_1,\dots,x_N\in[0,1]$ arrive one at a time, and at the end their sum is wanted to within $\delta\le1$. We prove that a deterministic machine, even one that knows the time, needs at least $N(N-1)/(16\delta(1+2\delta))$ states, and that $N^2/(2\delta)+1$ states suffice. The upper bound is known in substance: Alur et al. use the same counter for products of probabilities, on a logarithmic scale. So the memory is $2\log N+\log(1/\delta)$ bits up to a constant, while the answer can be written in $\log N+\log(1/\delta)$ bits up to a constant. Only the term $\log N$ is doubled, so for a fixed error and long streams the memory is about twice the answer. The same bounds hold when numbers may also be deleted, with at most $N$ present at a time, and when partial results are merged in any order. For bits instead of real numbers the lower bound is false, since $N+1$ states count exactly. The reason for the difference is that a machine has to round real numbers at every step, and in the worst case the losses add up.
+\end{abstract}
+\section{Introduction}\label{sec:summing-reals-costs-twice-the-memory--intro}\ReaderFocus{thm:summing-reals-costs-twice-the-memory--width}
+
+To add $N$ real numbers from $[0,1]$ in one pass, to within a fixed error and without random choices, a machine needs about twice as many bits of
+memory as the answer has.
+
+\begin{example}[One hundred numbers]\label{ex:summing-reals-costs-twice-the-memory--hundred}
+A hundred numbers from $[0,1]$ arrive one at a time, and at the end we want their sum with an error of at most $\frac12$. The sum lies in
+$[0,100]$. Cut this interval into $100$ pieces of length $1$ and name the piece: one of $100$ messages, $7$ bits, is enough to write the answer down.
+
+Is a memory with about $100$ states enough to find it? Keeping the running sum rounded to a whole number fails. If every number is $0.4$, the memory
+goes from $0$ to $0.4$, is rounded back to $0$, and still says $0$ at the end, when the sum is $40$. Each rounding is harmless, but a
+hundred of them add up.
+
+So round each number more finely. Keep its first two decimals, $0.374\mapsto37$, with $1\mapsto99$, and add these whole
+numbers. Each number loses at most $\frac1{100}$, so the sum of the hundred numbers lies between $m/100$ and $(m+100)/100$, where $m$ is the final
+count. The answer $(m+50)/100$ is off by at most $\frac12$. For a hundred copies of $0.374$ we get $m=3700$ and answer $37.5$, and
+the sum is $37.4$. The count runs from $0$ to $9900$, which takes $9901$ states, or $14$ bits.
+
+Theorem~\ref{thm:summing-reals-costs-twice-the-memory--width} says that every method needs at least $619$ states here, however it uses them. For a million numbers and error $1$, the
+answer takes $19$ bits, this method $39$ bits, and every method at least $35$ bits.
+\end{example}\uses{sec:summing-reals-costs-twice-the-memory--intro}
+
+We now say what a method is. It may use a different rule at each time, so it knows the time without paying for it.
+
+\begin{definition}[Machine and width]\label{def:summing-reals-costs-twice-the-memory--machine}
+Let $N\ge1$. A \emph{machine} for $N$ numbers consists of finite sets $Q_0,Q_1,\dots,Q_N$ of states, where $Q_0$ has one element, of
+arbitrary maps $f_t:Q_{t-1}\times[0,1]\to Q_t$ for $1\le t\le N$, and of an output map $\omega:Q_N\to\R$. On the stream
+$x_1,\dots,x_N\in[0,1]$ it starts in the state of $Q_0$, moves at time $t$ from $s\in Q_{t-1}$ to $f_t(s,x_t)$, and answers $\omega$ of its last
+state. Its \emph{width} is the largest of the numbers $|Q_t|$. For $\delta>0$ let $W(N,\delta)$ be the least width of a machine whose answer differs from
+$x_1+\dots+x_N$ by at most $\delta$ for every stream.
+\end{definition}\uses{sec:summing-reals-costs-twice-the-memory--intro}
+
+All logarithms are to base $2$. The least number of bits of memory is $\log W(N,\delta)$, rounded up.
+
+\begin{theorem}[Width of one-pass summation]\label{thm:summing-reals-costs-twice-the-memory--width}
+Let $N\ge2$ be an integer and $0<\delta\le1$. Then
+\[
+ \frac{N(N-1)}{16\,\delta\,(1+2\delta)}\;\le\;W(N,\delta)\;\le\;\frac{N^2}{2\delta}+1 .
+\]
+\end{theorem}\uses{def:summing-reals-costs-twice-the-memory--machine}
+
+The upper bound is the method of the example (Section~\ref{sec:summing-reals-costs-twice-the-memory--counter}), which is known in another form, as we say below. The lower bound is proved in Section~\ref{sec:summing-reals-costs-twice-the-memory--lower}. Neither proof
+uses $\delta\le1$, which only makes the two sides comparable.
+
+\begin{corollary}[Bits]\label{cor:summing-reals-costs-twice-the-memory--bits}
+Let $N\ge2$ and $0<\delta\le1$. Then
+\[
+ 2\log N+\log\tfrac1\delta-7\;\le\;\log W(N,\delta)\;\le\;2\log N+\log\tfrac1\delta .
+\]
+The least number $M$ of real numbers such that each point of $[0,N]$ is within $\delta$ of one of them satisfies
+\[
+ \log N+\log\tfrac1\delta-1\;\le\;\log M\;\le\;\log N+\log\tfrac1\delta .
+\]
+\end{corollary}\uses{def:summing-reals-costs-twice-the-memory--machine,thm:summing-reals-costs-twice-the-memory--width}
+\begin{proof}
+Since $N\ge2$ and $\delta\le1$, we have $N(N-1)\ge N^2/2$ and $16(1+2\delta)\le48$. The lower bound of the theorem is therefore at least $N^2/(96\delta)$, and
+$\log96<7$. Also $1\le N^2/(4\delta)$, so the upper bound is at most $\frac34N^2/\delta$. An interval of length $2\delta$ around each of the $M$ numbers covers
+$[0,N]$, so $M\ge N/(2\delta)$. The centres of $\lceil N/(2\delta)\rceil$ equal pieces of $[0,N]$ suffice, so
+$M\le N/(2\delta)+1\le N/\delta$.
+\end{proof}\uses{thm:summing-reals-costs-twice-the-memory--width}
+
+For fixed $\delta$ and long streams the memory is thus $2\log N$ bits and the answer $\log N$ bits, each up to a constant. Only the term $\log N$ is doubled, not $\log\frac1\delta$. For $\delta=1/N$ the memory is $3\log N$ bits and the answer $2\log N$, again up to constants.
+
+The idea of the lower bound is this. A small machine has to send different numbers to the same state, and so forgets which of them it saw. Every such loss
+widens the range of sums that the state may stand for. The losses never cancel, and at the end their total must fit into a window of length $2\delta$.
+With $N$ losses, each has to be of size about $\delta/N$ on average. The difficulty is that a machine may be coarse at some states and fine at others. A random stream with a
+random slope prevents it from arranging that the stream meets only the fine ones.
+
+\paragraph{Related work.}
+Wang \cite{summing-reals-costs-twice-the-memory--WangCounting} treats the same problem for bits, $x_i\in\{0,1\}$, in the same model, there called read-once branching programs. Wang labels each state with an interval
+from the least to the greatest count that leads to it and follows the growth of these intervals. The spread $D_t(s)$ of Section~\ref{sec:summing-reals-costs-twice-the-memory--lower} is this
+device for real numbers. Wang attributes the interval labels to earlier work of Ajtai et al.\ \cite{summing-reals-costs-twice-the-memory--AjtaiWhiteBox} on relative error. For bits the answer is different, as
+Section~\ref{sec:summing-reals-costs-twice-the-memory--integers} explains.
+
+Alur et al.\ \cite[Section~3.1]{summing-reals-costs-twice-the-memory--AlurStreams} approximate a product of $N$ probabilities $q_i\ge2^{-b}$ to a relative error $\varepsilon$. With $x_i=\frac1b\log\frac1{q_i}$ this is the
+problem treated here, with $\delta=\frac1b\log\frac1{1-\varepsilon}$, and their algorithm is the counter of Section~\ref{sec:summing-reals-costs-twice-the-memory--counter} on a logarithmic scale, apart from the length of the
+cells and the choice of the answer in the last interval. Lohrey, Rische, Seelbach and
+Xochitemol \cite{summing-reals-costs-twice-the-memory--LohreyProducts} state its cost as $2\log N+\log b+\log\frac1\varepsilon$ bits, prove a lower bound of $\log N+\log b+\log\frac1\varepsilon-O(1)$ bits in a range of the parameters, and name the
+remaining factor $2$ as an open problem. Their inputs are fractions of $b$-bit integers. Theorem~\ref{thm:summing-reals-costs-twice-the-memory--width} is about all real inputs, and we do not treat that restriction.
+
+Dar and Feder \cite{summing-reals-costs-twice-the-memory--DarFeder}
+study deterministic machines with $k$ states that predict a sequence of real numbers as well as its mean does, and find a
+least regret of order $k^{-2/3}$; there the measure of quality is a squared prediction loss, not the error of the final sum. Yang, Grover and Kar \cite{summing-reals-costs-twice-the-memory--YangGroverKar} show that
+when a linear function of Gaussian sources is computed along a tree network, the mean square losses at the links add up to the loss at the root. This is the nearest earlier form that we found of the idea that losses accumulate;
+it concerns expected loss and long blocks of data, and it does not give Theorem~\ref{thm:summing-reals-costs-twice-the-memory--width}.
+
+The method of the example
+is ordinary fixed-point arithmetic, and in the logarithmic form just described it is due to Alur et al. In a bounded search we located no earlier source for a lower bound of order $N^2/\delta$ on the number of states.
+
+\section{A counter that is good enough}\label{sec:summing-reals-costs-twice-the-memory--counter}\ReaderFocus{lem:summing-reals-costs-twice-the-memory--counter}
+
+Fix $N\ge1$ and $\delta>0$, and put
+\begin{equation}\label{eq:summing-reals-costs-twice-the-memory--cells}
+ K=\Bigl\lceil\frac N{2\delta}\Bigr\rceil,\qquad \kappa(x)=\min\bigl(\lfloor Kx\rfloor,\,K-1\bigr)\quad(0\le x\le1).
+\end{equation}
+The points $0,1/K,\dots,1$ cut $[0,1]$ into $K$ cells, and $\kappa(x)\in\{0,\dots,K-1\}$ is the number of a cell that contains $x$:
+\begin{equation}\label{eq:summing-reals-costs-twice-the-memory--cell-bounds}
+ \frac{\kappa(x)}K\le x\le\frac{\kappa(x)+1}K .
+\end{equation}
+
+\begin{lemma}[Counter]\label{lem:summing-reals-costs-twice-the-memory--counter}
+Let $0\le n\le N$, let $x_1,\dots,x_n\in[0,1]$, and let $m=\kappa(x_1)+\dots+\kappa(x_n)$. Then $m$ is an integer with $0\le m\le N(K-1)$, and
+\[
+ \Bigl|\frac{m+N/2}K-(x_1+\dots+x_n)\Bigr|\le\delta .
+\]
+\end{lemma}\uses{eq:summing-reals-costs-twice-the-memory--cells}
+\begin{proof}
+The range of $m$ is clear. By \eqref{eq:summing-reals-costs-twice-the-memory--cell-bounds} the sum of the $x_i$ lies between $m/K$ and $(m+n)/K$, hence between $m/K$ and $(m+N)/K$. The midpoint of
+this last interval is $(m+N/2)/K$ and half its length is $N/(2K)\le\delta$.
+\end{proof}\uses{eq:summing-reals-costs-twice-the-memory--cells,eq:summing-reals-costs-twice-the-memory--cell-bounds}
+
+\begin{proof}[Proof of the upper bound in Theorem~\ref{thm:summing-reals-costs-twice-the-memory--width}]
+Let the state be the count $m$, starting from $0$, let a number $x$ change $m$ into $m+\kappa(x)$, and let the answer be $(m+N/2)/K$. By
+Lemma~\ref{lem:summing-reals-costs-twice-the-memory--counter} the error is at most $\delta$, and the number of states is at most
+$N(K-1)+1$. Since $K-1<N/(2\delta)$, this is less than $N^2/(2\delta)+1$.
+\end{proof}\proves{thm:summing-reals-costs-twice-the-memory--width}\uses{def:summing-reals-costs-twice-the-memory--machine,lem:summing-reals-costs-twice-the-memory--counter,eq:summing-reals-costs-twice-the-memory--cells}
+
+The answer adds $N/2$ and not $n/2$, so it is correct without knowing how many numbers have arrived. It does not use the time either.
+Section~\ref{sec:summing-reals-costs-twice-the-memory--deletion} relies on this.
+\section{Every machine loses precision}\label{sec:summing-reals-costs-twice-the-memory--lower}\ReaderFocus{lem:summing-reals-costs-twice-the-memory--spread}
+
+Fix a machine of width $W$ for $N\ge2$ numbers whose answers are correct to within $\delta>0$. We may delete the states that no stream reaches.
+For a state $s\in Q_t$ let $A_t(s)$ be the set of all sums $x_1+\dots+x_t$ of streams that lead to $s$ at time $t$, a non-empty bounded set of real numbers. For $t=0$ it is $\{0\}$. For
+a non-empty bounded set $A\subset\R$ write $\operatorname{diam}A=\sup A-\inf A$. The \emph{spread} of $s$ is
+\[
+ D_t(s)=\operatorname{diam}A_t(s).
+\]
+
+\begin{lemma}[Spread]\label{lem:summing-reals-costs-twice-the-memory--spread}
+\begin{enumerate}
+\item $D_t(s)\le2\delta$ for $0\le t\le N$ and $s\in Q_t$.
+\item Let $0\le t<N$, $s\in Q_t$, $s'\in Q_{t+1}$, and let $X\subset[0,1]$ be a non-empty set of numbers $x$ with $f_{t+1}(s,x)=s'$. Then
+\[
+ D_{t+1}(s')\ge D_t(s)+\operatorname{diam}X .
+\]
+\end{enumerate}
+\end{lemma}\uses{sec:summing-reals-costs-twice-the-memory--lower,def:summing-reals-costs-twice-the-memory--machine}
+\begin{proof}
+(1) Let $a,b\in A_t(s)$. Take streams of length $t$ with sums $a$ and $b$ that lead to $s$, and append $N-t$ zeros to both. The sums do not change, and both streams end in the same
+state, with one answer $y$. Hence $|a-b|\le|a-y|+|y-b|\le2\delta$.
+
+(2) If $a\in A_t(s)$ and $x\in X$, then $a+x\in A_{t+1}(s')$. The set of these sums has supremum $\sup A_t(s)+\sup X$ and infimum
+$\inf A_t(s)+\inf X$.
+\end{proof}\uses{sec:summing-reals-costs-twice-the-memory--lower,def:summing-reals-costs-twice-the-memory--machine}
+
+It remains to find a stream on which the terms $\operatorname{diam}X$ add up to a large number. We take a random one. Let $G\ge1$ be an
+integer, and let $c$ and $y_1,\dots,y_N$ be independent, with
+\begin{equation}\label{eq:summing-reals-costs-twice-the-memory--stream}
+ c\ \text{uniform on}\ \Bigl\{0,\frac1G,\dots,\frac{G-1}G\Bigr\},\qquad y_i\ \text{uniform on}\ \Bigl\{0,\frac1{2G},\dots,\frac{G-1}{2G}\Bigr\},\qquad x_i=\frac c2+y_i .
+\end{equation}
+Then $0\le x_i<1$. All $x_i$ share the shift $c/2$, so the sum after $t$ steps is spread over a length of order $t$, and the machine cannot know in advance where it will be. Let
+$s_t$ be the state at time $t$ and $S_t=x_1+\dots+x_t$. Everything here takes finitely many values, so no question of
+measurability arises, whatever the maps $f_t$ are.
+
+For $1\le t<N$ and $z\in\R$ let $n_t(z)$ be the number of states $s'\in Q_{t+1}$ for which the interval $[\inf A_{t+1}(s'),\sup A_{t+1}(s')]$ meets $[z,z+1]$.
+
+\begin{lemma}[One step]\label{lem:summing-reals-costs-twice-the-memory--step}
+For $1\le t<N$ we have $n_t(S_t)\ge1$ and
+\[
+ \E\bigl[D_{t+1}(s_{t+1})-D_t(s_t)\bigr]\ge\frac12\,\E\frac1{n_t(S_t)}-\frac1{2G} .
+\]
+\end{lemma}\uses{sec:summing-reals-costs-twice-the-memory--lower,eq:summing-reals-costs-twice-the-memory--stream}
+\begin{proof}
+Fix $c$ and $y_1,\dots,y_t$, and with them $s_t$ and $S_t$. The next number $x=c/2+y_{t+1}$ is uniform on $G$ points with spacing $1/(2G)$. Let $w$ be the number of states
+$s'\in Q_{t+1}$ to which $s_t$ is sent by at least one of these points, and let $p_{s'}$ be the proportion of points sent to $s'$. A set of $k\ge1$ of the points has diameter at least
+$(k-1)/(2G)$. So by Lemma~\ref{lem:summing-reals-costs-twice-the-memory--spread}, if the next state is $s'$, the spread grows by at least $p_{s'}/2-1/(2G)$. The next state is $s'$ with probability
+$p_{s'}$, and the expected growth is at least
+\[
+ \sum_{s'}p_{s'}\Bigl(\frac{p_{s'}}2-\frac1{2G}\Bigr)=\frac12\sum_{s'}p_{s'}^2-\frac1{2G}\ge\frac1{2w}-\frac1{2G},
+\]
+by the Cauchy--Schwarz inequality for the $w$ numbers $p_{s'}$ with sum $1$. Each of the $w$ states is reached with the sum $S_t+x$ for some $x\in[0,1]$, a point of both intervals in the definition of $n_t(S_t)$. Hence
+$1\le w\le n_t(S_t)$. Now average over $c$ and $y_1,\dots,y_t$.
+\end{proof}\uses{lem:summing-reals-costs-twice-the-memory--spread,eq:summing-reals-costs-twice-the-memory--stream}
+
+\begin{lemma}[Few states near the sum]\label{lem:summing-reals-costs-twice-the-memory--window}
+For $1\le t<N$,
+\[
+ \E\,n_t(S_t)\le W\Bigl(\frac{2(1+2\delta)}t+\frac1G\Bigr).
+\]
+\end{lemma}\uses{sec:summing-reals-costs-twice-the-memory--lower,eq:summing-reals-costs-twice-the-memory--stream}
+\begin{proof}
+Let $s'\in Q_{t+1}$ and let $[a,b]$ be the interval from $\inf A_{t+1}(s')$ to $\sup A_{t+1}(s')$. It meets $[S_t,S_t+1]$ exactly if $S_t$ lies in $[a-1,b]$, an interval of length
+at most $1+2\delta$ by Lemma~\ref{lem:summing-reals-costs-twice-the-memory--spread}. Fix $y_1,\dots,y_t$. Then $S_t=y_1+\dots+y_t+tc/2$ is uniform on $G$ points with spacing $t/(2G)$. An interval of length $\ell$
+contains at most $2G\ell/t+1$ of them, so this happens with probability at most $2(1+2\delta)/t+1/G$. Average over $y_1,\dots,y_t$ and add over the at most $W$ states $s'$.
+\end{proof}\uses{lem:summing-reals-costs-twice-the-memory--spread,eq:summing-reals-costs-twice-the-memory--stream}
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{thm:summing-reals-costs-twice-the-memory--width}]
+By Jensen's inequality $\E(1/n_t(S_t))\ge1/\E\,n_t(S_t)$. The spread is $0$ at time $0$, does not decrease in the first step, and is at most $2\delta$ at time $N$, by
+Lemma~\ref{lem:summing-reals-costs-twice-the-memory--spread}. Adding the inequalities of Lemma~\ref{lem:summing-reals-costs-twice-the-memory--step} for $1\le t<N$ and using Lemma~\ref{lem:summing-reals-costs-twice-the-memory--window} gives
+\begin{equation}\label{eq:summing-reals-costs-twice-the-memory--sum-of-losses}
+ 2\delta\ \ge\ \E\,D_N(s_N)\ \ge\ \sum_{t=1}^{N-1}\Bigl(\frac1{2W}\Bigl(\frac{2(1+2\delta)}t+\frac1G\Bigr)^{-1}-\frac1{2G}\Bigr).
+\end{equation}
+This holds for every $G$, with the same machine. As $G\to\infty$ the right side tends to
+\[
+ \sum_{t=1}^{N-1}\frac t{4W(1+2\delta)}=\frac{N(N-1)}{8W(1+2\delta)} .
+\]
+So $W\ge N(N-1)/(16\,\delta(1+2\delta))$.
+\end{proof}\proves{thm:summing-reals-costs-twice-the-memory--width}\uses{lem:summing-reals-costs-twice-the-memory--spread,lem:summing-reals-costs-twice-the-memory--step,lem:summing-reals-costs-twice-the-memory--window}
+\section{Deleting and merging obey the same bounds}\label{sec:summing-reals-costs-twice-the-memory--deletion}\ReaderFocus{cor:summing-reals-costs-twice-the-memory--deletion}
+
+The count $m$ of Section~\ref{sec:summing-reals-costs-twice-the-memory--counter} is a sum of whole numbers, one for each $x$. Such a sum can also be decreased, and two of them can be added. So
+two harder tasks have the same bounds.
+
+In the first task numbers are inserted and later perhaps deleted. A \emph{store} for at most $N$ live numbers is a finite set $Q$ of states with a starting state, two maps $Q\times[0,1]\to Q$, one for
+the insertion of $x$ and one for the deletion of $x$, and an output map $Q\to\R$. It is $\delta$-correct if, after every finite sequence of insertions and deletions in
+which each deletion removes a number that is present and at most $N$ numbers are ever present together, the output is within $\delta$ of the sum of the numbers present.
+
+In the second task the numbers are spread over several places. A \emph{mergeable summary} for at most $N$ numbers is a finite set $Q$ with a map $[0,1]\to Q$, which gives the state of a single number, a merging map
+$Q\times Q\to Q$, and an output map $Q\to\R$. It is $\delta$-correct if, for every list of $1\le n\le N$ numbers and every way of merging their states two at a time until one state is left,
+the output is within $\delta$ of the sum of the list.
+
+\begin{corollary}[Deletion and merging]\label{cor:summing-reals-costs-twice-the-memory--deletion}
+Let $N\ge2$ and $0<\delta\le1$. The least number of states of a $\delta$-correct store for at most $N$ live numbers, and the least number of states of a $\delta$-correct mergeable summary for at most $N$ numbers,
+both lie between $N(N-1)/(16\delta(1+2\delta))$ and $N^2/(2\delta)+1$.
+\end{corollary}\uses{sec:summing-reals-costs-twice-the-memory--deletion}
+\begin{proof}
+\emph{Upper bounds.} In both cases take $Q=\{0,1,\dots,N(K-1)\}$ and the output $(m+N/2)/K$, with $K$ and $\kappa$ from \eqref{eq:summing-reals-costs-twice-the-memory--cells}. In a store, start from $0$, add $\kappa(x)$ when $x$ is inserted and subtract
+$\kappa(x)$ when $x$ is deleted. In a summary, give the number $x$ the state $\kappa(x)$ and merge by addition. Where these rules would leave $Q$, define the maps arbitrarily. At every time $m$ is the sum of
+$\kappa(x)$ over the numbers present, or over the numbers merged so far. So $m$ stays in $Q$ and the output is correct by Lemma~\ref{lem:summing-reals-costs-twice-the-memory--counter}.
+
+\emph{Lower bounds.} A store that receives $N$ insertions and no deletion is a machine in the sense of Definition~\ref{def:summing-reals-costs-twice-the-memory--machine}, with $Q_t=Q$ for $t\ge1$. A summary gives a machine when the numbers are merged in one at a time: the
+first number leads to its state, and each later $x$ merges its state into the present one. In both cases the width is at most $|Q|$, and Theorem~\ref{thm:summing-reals-costs-twice-the-memory--width} applies.
+\end{proof}\uses{lem:summing-reals-costs-twice-the-memory--counter,eq:summing-reals-costs-twice-the-memory--cells,def:summing-reals-costs-twice-the-memory--machine,thm:summing-reals-costs-twice-the-memory--width}
+
+The length of the sequence of insertions and deletions plays no role. Only the number of values present at one time does.
+\section{Why whole numbers are different}\label{sec:summing-reals-costs-twice-the-memory--integers}\ReaderFocus{ex:summing-reals-costs-twice-the-memory--small}
+
+If each $x_i$ is $0$ or $1$, the machine can count. The count is one of $N+1$ numbers, so $N+1$ states give the sum without any error, in $\log(N+1)$ bits, no more than it takes to write the sum down. The bound of Theorem~\ref{thm:summing-reals-costs-twice-the-memory--width} is false for bits: for
+$N=8$ and $\delta=\frac14$ it would ask for at least $10$ states, and $9$ are enough. In the proof, the step that fails is the use of the stream \eqref{eq:summing-reals-costs-twice-the-memory--stream}. With only two possible inputs, a
+state can send them to two different states. Then each set $X$ in Lemma~\ref{lem:summing-reals-costs-twice-the-memory--spread} is a single point, and a machine that counts never builds up any spread. For bits, nothing has to be
+rounded.
+
+What bits do have is a lower bound of their own. Wang \cite[Theorem~1.4]{summing-reals-costs-twice-the-memory--WangCounting} proves that even an error of $N/3$ needs a number of states of order $N$, and
+\cite[Theorem~1.6]{summing-reals-costs-twice-the-memory--WangCounting} that an error $\Delta$ between $10$ and $N/40$ saves only an amount of order $\sqrt{N\Delta}$ out of $N+1$ states.
+
+For real numbers the exact sum is not one of finitely many values, and rounding is forced at every step. Between the two cases lie inputs that are multiples of $1/g$ for a whole
+number $g$. Exact counting then takes $Ng+1$ states. This beats the counter of Section~\ref{sec:summing-reals-costs-twice-the-memory--counter} as long as $g<K-1$, that is, roughly, as long as the step $1/g$ is larger than $2\delta/N$. For finer
+inputs it does not help. Let $N\ge2$ and $\delta\le1$. If $g=2G$ with $G\ge N/\delta$, the inputs \eqref{eq:summing-reals-costs-twice-the-memory--stream} are allowed, and in \eqref{eq:summing-reals-costs-twice-the-memory--sum-of-losses} we have $1/G\le1/t$ and $N/(2G)\le\delta/2$. This gives
+$W_g(N,\delta)\ge N(N-1)/(10\,\delta(3+4\delta))$, again of order $N^2/\delta$, where $W_g(N,\delta)$ is the least width for these inputs. So the second $\log N$ is the price of inputs
+with more than about $\log(N/\delta)$ binary digits.
+
+\begin{example}[Small cases]\label{ex:summing-reals-costs-twice-the-memory--small}\evidence{least-width}
+The least width $W_g(N,\delta)$ for inputs restricted to the multiples of $1/g$ in $[0,1]$ can be found by an exhaustive search over all machines. Real inputs include these, so
+$W_g(N,\delta)\le W(N,\delta)$. The table compares it with the lower bound of Theorem~\ref{thm:summing-reals-costs-twice-the-memory--width} and with the number $N(K-1)+1$ of states of the counter.
+\begin{center}
+\begin{tabular}{ccc@{\qquad}rrr}
+\toprule
+$N$ & $\delta$ & $g$ & lower bound & $W_g(N,\delta)$ & counter\\
+\midrule
+2 & $1/2$ & 4 & $0.125$ & 3 & 3\\
+2 & $1/8$ & 8 & $0.8$ & 8 & 15\\
+3 & $1/4$ & 6 & $1$ & 7 & 16\\
+4 & $1/4$ & 4 & $2$ & 9 & 29\\
+4 & $1/8$ & 4 & $4.8$ & 12 & 61\\
+5 & $1/8$ & 4 & $8$ & 15 & 96\\
+7 & $1/4$ & 2 & $7$ & 11 & 92\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first row shows that $W(2,\frac12)=3$. In the other rows $W(N,\delta)$ lies between the last two columns. No proof uses the table.
+\end{example}\uses{def:summing-reals-costs-twice-the-memory--machine,thm:summing-reals-costs-twice-the-memory--width,sec:summing-reals-costs-twice-the-memory--counter}
+
+\section{Conclusion and limits}\label{sec:summing-reals-costs-twice-the-memory--limits}\ReaderFocus{thm:summing-reals-costs-twice-the-memory--width}
+
+The answer needs one factor $N$ because the sum ranges over an interval of length $N$. The memory needs a second factor $N$ because
+the machine must round $N$ times, and in the worst case the errors all point the same way.
+
+The following is not claimed.
+\begin{enumerate}
+\item The sharp constant. For small $\delta$ the two bounds of Theorem~\ref{thm:summing-reals-costs-twice-the-memory--width} differ by a factor close to $8$, and for $\delta=1$ by a factor close to $24$, when
+$N$ is large.
+\item Machines that make random choices. For them $\frac32\log N+\log\frac1\delta+O(1)$ bits suffice to be right with probability $\frac23$ on each stream, by rounding each number
+at random, and we do not treat the question of what is needed.
+\item Several passes over the numbers.
+\item An error relative to the sum, where the permitted error grows with the sum.
+\end{enumerate}
+\endgroup

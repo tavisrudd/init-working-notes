@@ -1,0 +1,68 @@
+\section{Introduction}\label{sec:introduction}\ReaderFocus{thm:main}
+
+Two hypotheses $H_1$ and $H_2$ give likelihoods $a_i$ and $b_i$ to the $i$-th of $N$ observations. We cannot compute $a_i$ or $b_i$, but
+we can toss a coin that shows $H_1$ with probability $p_i=a_i/(a_i+b_i)$ and $H_2$ otherwise. We call such a toss a \emph{race} at observation $i$. It is the vote of one
+observation, drawn from the posterior law that this observation alone would give under equal prior weights. How many votes are needed to draw $H_1$ or $H_2$ \emph{exactly} from the posterior law given all
+observations? With equal prior weights this means: $H_1$ with probability $A/(A+B)$, where $A=\prod a_i$ and $B=\prod b_i$.
+
+\paragraph{When a race can be run.}
+Suppose that for a known constant $c$ there are coins with success probabilities $a_i/c$ and $b_i/c$. Pick one of the two coins at random, toss it, and repeat until a toss
+succeeds. The coin that succeeded is the outcome of a race, and this takes $2c/(a_i+b_i)$ tosses on average. This is the Bernoulli race of Dughmi, Hartline, Kleinberg and Niazadeh \cite{DughmiEtAl2021}. Such coins exist, for example, if
+$a_i=\E\,g(x_i\mid z)$ for a latent variable $z$ that can be drawn and a computable density $g\le c$: draw $z$ and toss a coin with probability $g(x_i\mid z)/c$. A program that only simulates data is a different
+matter. For continuous data no method that is exact for all pairs of laws can be made from it alone (Proposition~\ref{prop:continuous-impossible}). For data with finitely many values races can be made from it. For binary data another method needs fewer simulated observations on average (Proposition~\ref{prop:draws}). All
+costs below count races.
+
+\paragraph{A walk around the data.}
+Write the observations around a circle. Stand at one of them, run a race there, and step to the next observation if the race says $H_1$, to the previous one if it says $H_2$. Stop after a full turn in either direction, and output $H_1$ if the turn was
+forward. This output is an exact draw from the posterior, whatever the order on the circle.
+
+The \emph{predictive law} of the data is the equal mixture of their laws under $H_1$ and $H_2$. Let $\Lambda=\log(A/B)$, and for observations that are identically distributed with densities $p^1,p^2$ with respect to $\mu$ let
+\begin{equation}\label{eq:delta-intro}
+ \Delta=\int\frac{(p^1-p^2)^2}{p^1+p^2}\,\dd\mu .
+\end{equation}
+
+\begin{theorem}[Main theorem]\label{thm:main}
+Let $N\ge2$, with equal prior weights and observations that are independent under each hypothesis. An exact race sampler is defined in Definition~\ref{def:exact-race-sampler}.
+\begin{enumerate}
+\item[(i)] The walk around the circle outputs an exact draw from the posterior, and its running time is independent of its output. The mean number of races under the predictive law is $N^2$, for every pair of hypotheses.
+\item[(ii)] For every data set with all $a_i,b_i>0$, every exact race sampler uses at least $\max\{N,\,2N^2\tanh(\Lambda/2)/\Lambda\}$ races on average.
+\item[(iii)] If the observations take finitely many values, some order on the circle, computed from the data without any race, makes the mean number of races at most $N+e^{2S}\,2N^2\tanh(\Lambda/2)/\Lambda$ for every data set. Here $S$ is the sum of $|\log(p^1(v)/p^2(v))|$ over the
+values $v$ that occur, for identically distributed observations with $p^1(v),p^2(v)>0$.
+\item[(iv)] For identically distributed observations and $H_1\ne H_2$, one extra race at each observation, used to choose the order, gives an exact race sampler whose mean number of races under the predictive law is at most $(2+288/\Delta^2)N$.
+\item[(v)] There is one exact race sampler, which uses no knowledge of $H_1$ and $H_2$, and an absolute constant $C$, with the following property. If $|p^1-p^2|\le\frac12\min\{1,2\Gamma\sqrt\Delta\}(p^1+p^2)$ with $\Gamma\ge1$, and $\Delta>0$, its mean number of races under the predictive law is at most
+$C\,\Gamma^2\min(N^2,N/\Delta)$. For every exact race sampler this mean is at least $\frac12\min(N^2,N/\Delta)$.
+\end{enumerate}
+\end{theorem}\uses{def:exact-race-sampler,eq:delta-intro}
+
+\begin{proof}
+Part (i) is Theorem~\ref{thm:circle-walk} and Corollary~\ref{cor:n-squared}, part (ii) is Theorems~\ref{thm:odds-lower-bound} and~\ref{thm:one-success-each}, part (iii) is Theorem~\ref{thm:order-from-data}, part (iv) is Theorem~\ref{thm:arranged-linear}, and part (v) is
+Theorem~\ref{thm:adaptive-pilot}.
+\end{proof}\uses{thm:circle-walk,cor:n-squared,thm:odds-lower-bound,thm:one-success-each,thm:order-from-data,thm:arranged-linear,thm:adaptive-pilot}
+
+Letting the data vote one at a time, an exact verdict between two hypotheses takes about $N^2$ votes while the evidence is undecided, and of order $N/\Delta$ once it decides, which is order $N$ for two fixed hypotheses. No method that uses only such votes does better in order, under the
+conditions of part (v). The number $1/\Delta$ is, up to a constant, the number of observations at which the evidence begins to decide.
+
+\paragraph{Why $N^2$, and why less.}
+Given the data, the mean cost of the walk is a sum over rooted spanning trees of the circle, divided by $A+B$ (Theorem~\ref{thm:tree-formula}). Each tree contributes a probability density of the data. Under the predictive law the denominator cancels, so the mean only counts trees:
+$N$ roots times $N$ missing edges. The trees belong to arcs $I$ of the circle, and the density is that of data drawn from $H_1$ on $I$ and from $H_2$ outside. If the order may depend on the data, such a term counts only if the arc $I$ really occurs in the chosen order. In an order that mixes the observations
+evenly, an arc whose content looks different from the rest is exponentially unlikely. This removes most of the $N^2$ terms.
+
+\paragraph{Why not still less.}
+Lower all log odds of the coins by the same amount, so that $\Lambda$ becomes $-\Lambda$. The output law must change completely, but each race changes only a little. Counting relative entropy gives (ii).
+
+\subsection*{Related work}
+
+\emph{The walk.} That the walk is exact, and that its running time is independent of the direction, is a case of a theorem of Jia, Jiang and Qian \cite[Theorems 1 and 2]{JiaJiangQian2016} on Markov chains: among cycles through the same states, each is completed first with probability proportional to the product of its transition
+probabilities, independently of the time. The mean cost for given data follows, by Wald's identity, from the velocity of a walk in a periodic environment, in the form given by Holmes, Holroyd and Ram\'irez \cite[Proposition 2]{HolmesHolroydRamirez2023}; an older source for this velocity, which we know only through
+later papers, is Derrida \cite{Derrida1983}. Holmes, Holroyd and Ram\'irez also ask which order of the sites gives the least and the largest velocity, and conjecture that a certain greedy order gives the least. We use these facts for exact sampling, and give proofs. We add that the mean under the predictive law is $N^2$ in every fixed order, and the count of trees that explains it.
+
+\emph{Exact accept steps.} Stumpf-F\'etizon and Gon\c calves \cite{StumpfFetizonGoncalves2026} merge coins of two halves of the data recursively. Their Proposition 4 gives the cost $N^2$ for equal hypotheses. Their Proposition 5 gives the mean cost for given data over random orders, which for $N$ a power of two and single observations as blocks is also the mean cost of our walk over random orders. Averaged over the predictive law, that formula gives $N^2$ at once. Moreover their Theorem 1 gives boundedness in probability of the cost divided by $N^2$ for parameters at distance
+of order $N^{-1/2}$. Two-coin and race algorithms for such steps are studied in \cite{GoncalvesLatuszynskiRoberts2017,VatsEtAl2022}, and Morina, {\L}atuszy\'nski, Nayar and Wendland \cite{MorinaEtAl2022} sample all rational functions of coins by perfect simulation of Markov chains.
+
+\emph{Lower bounds.} The method of (ii) is known. Kaufmann, Capp\'e and Garivier \cite[Lemma 1]{KaufmannCappeGarivier2016} bound the expected numbers of draws from several sources below by the relative entropy of the outputs, for every adaptive rule; our inequality \eqref{eq:transport} is their lemma for coins. For $\Lambda=0$ the argument is the sequential
+Cram\'er--Rao inequality, which Mendo \cite[Theorem 3]{Mendo2019} used for factories with one coin. Zhang, Cooper and De Sa \cite[Theorem 3]{ZhangCooperDeSa2020} proved a lower bound for the batch size of exact Metropolis steps that evaluate a random part of the log-likelihood terms. Their algorithms can evaluate terms, ours can only toss coins.
+
+For one coin, C.\,D.~Long has a sharp result \cite{Long2026Rates}. Let $I\subset(0,1)$ be a compact interval with more than one point, and let independent tosses of a $p$-coin be converted into independent tosses of an $f(p)$-coin, exactly for every $p\in I$, with $f:I\to(0,1)$ continuous. By his Theorem 1 the long-run mean number of output tosses for each input toss is at most the smaller of $H(p)/H(f(p))$ and
+$\inf_{q\in I,\,q\ne p}D(p\|q)/D(f(p)\|f(q))$, where $H$ is the entropy of a coin and $D$ the relative entropy of two coins, and for twice continuously differentiable $f$ one deterministic method attains this for every $p\in I$. By his Theorem 3, for analytic $f$ a block of $m$ output tosses needs on average at least $m$ times the reciprocal, for every $m$. The part with $D$ also holds for methods that use free fair bits \cite[Section 6]{Long2026Rates}. For $m=1$ it contains (ii) for equal coins, in the sharp form of Remark~\ref{rem:equal-coins}. We credit the case of one coin to him. His preprint does not treat several different coins, which our claim concerns; the method is the same.
+
+\emph{Not located.} In a bounded search we located no earlier source for the mean $N^2$ under the predictive law in every fixed order, for the bound in (ii) for different coins at general $\Lambda$, or for (iii), (iv) and (v). The search did not cover all preprint servers, so this is a provisional statement. Two further preprints by Long also treat one coin: the best exponential tail of the number of tosses, for deterministic methods and $p$ in a compact interval \cite{Long2026Tails}, and the question which moments of the number of tosses can be finite \cite{Long2026Moments}. They do not contain the results of this chapter.

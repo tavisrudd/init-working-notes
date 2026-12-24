@@ -1,0 +1,41 @@
+\section{An order that is good for every data set}\label{sec:orders}\ReaderFocus{thm:order-from-data}
+
+By \eqref{eq:arc-formula} the cost of the walk depends on the order through the log ratios of arcs,
+\begin{equation}\label{eq:cost-by-arcs}
+ \E[T]=N+2\sum_{\substack{I\ \mathrm{arc}\\1\le|I|\le N-1}}\frac{e^{\ell(I)}}{1+e^{\Lambda}},\qquad \ell(I)=\sum_{i\in I}\ell_i .
+\end{equation}
+
+\begin{example}\label{ex:two-blocks}
+Let $N$ be even, with $\ell_i=c>0$ on one half of the circle and $\ell_i=-c$ on the other. Then $\Lambda=0$, one arc contributes $e^{cN/2}$, and the walk is exponentially slow. With alternating signs $\ell(I)\le c$ for all arcs, and the cost is at most $N+N^2e^c$.
+\end{example}
+
+An order is good if every arc carries its share of the total evidence. If the observations take few values, this can be arranged without knowing the evidence.
+
+\begin{lemma}\label{lem:balanced-order}
+Let $N$ items have finitely many kinds, $n_v\ge1$ of kind $v$. They can be ordered such that for all $t\le N$ and all $v$ the number of items of kind $v$ among the first $t$ differs from $tn_v/N$ by less than $1$.
+\end{lemma}\uses{sec:orders}
+\begin{proof}
+Give the $j$-th item of kind $v$, $1\le j\le n_v$, the slots $t\in\{1,\dots,N\}$ with $\lfloor(j-1)N/n_v\rfloor+1\le t\le\lceil jN/n_v\rceil$. It is enough to place all items in different slots that are given to them. Indeed, then the $j$-th items with $jN/n_v\le t$ are among the first $t$, at least $\lfloor tn_v/N\rfloor$ of kind $v$, and all items of kind $v$ among
+the first $t$ have $(j-1)N/n_v<t$, so there are at most $\lceil tn_v/N\rceil$.
+
+The slots of an item form an interval. By Hall's theorem it suffices that for $0\le s<t\le N$ at most $t-s$ items have all their slots in $\{s+1,\dots,t\}$; for a general set of items consider the components of the union of their intervals. Such an item satisfies $(j-1)N/n_v\ge s$ and $jN/n_v\le t$, so that $sn_v/N+1\le j\le tn_v/N$. There are at most $(t-s)n_v/N$ such $j$ of kind $v$, and $\sum_vn_v=N$.
+\end{proof}
+This is a case of Tijdeman's theorem on the chairman assignment problem \cite{Tijdeman1980}, which, according to later papers, has the better constant $1-\frac1{2k-2}$ for $k\ge2$ kinds. We did not see the original. The proof gives an algorithm: fill the slots one by one with the available item whose last slot comes first.
+
+\begin{theorem}\label{thm:order-from-data}
+Let the observations be identically distributed under each hypothesis, with values in a finite set on which $p^1,p^2>0$. Put $\lambda_v=\log(p^1(v)/p^2(v))$, and let $S$ be the sum of $|\lambda_v|$ over the values $v$ that occur in the data. In an order as in Lemma~\ref{lem:balanced-order}, with the values as kinds, the walk satisfies for every data set
+\[
+ 2N^2\,\frac{\tanh(\Lambda/2)}{\Lambda}\ \le\ \E[T]\ \le\ N+e^{2S}\,2N^2\,\frac{\tanh(\Lambda/2)}{\Lambda}.
+\]
+The order is computed from the values alone. It needs no race and no knowledge of the $\lambda_v$.
+\end{theorem}\uses{lem:balanced-order,eq:cost-by-arcs,thm:odds-lower-bound}
+\begin{proof}
+The lower bound is Theorem~\ref{thm:odds-lower-bound}. For the upper bound, an arc is the difference of two initial segments of the order, or the complement of such a difference. So an arc of length $j$ contains $jn_v/N+\varepsilon_v$ observations with value $v$, with $|\varepsilon_v|<2$, and $\ell(I)=\sum_v\lambda_v(jn_v/N+\varepsilon_v)\le j\Lambda/N+2S$. There are $N$ arcs of each length, and
+\eqref{eq:cost-by-arcs} gives
+\[
+ \E[T]\le N+2Ne^{2S}\sum_{j=1}^{N-1}\frac{e^{j\Lambda/N}}{1+e^\Lambda}\le N+2N^2e^{2S}\int_0^1\frac{e^{t\Lambda}}{1+e^\Lambda}\,\dd t ,
+\]
+since the summand is monotone in $j$. The integral is $\tanh(\Lambda/2)/\Lambda$.
+\end{proof}\uses{lem:balanced-order,eq:cost-by-arcs,thm:odds-lower-bound}
+
+Together with $T\ge N$, the walk in this order costs at most $1+e^{2S}$ times the least possible mean, for every data set. If $S\to0$ while the lower bound grows faster than $N$, the ratio tends to $1$. So the constant $2$ in the lower bound is sharp.

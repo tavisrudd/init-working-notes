@@ -1,0 +1,51 @@
+\section{Simulators and Metropolis steps}\label{sec:limits-races}\ReaderFocus{prop:continuous-impossible}
+
+The lower bounds count races. They do not bound the number of simulated observations if the hypotheses are given as programs that simulate data.
+
+\subsection*{Finitely many values}
+
+Let the observations take values in a finite set $\mathcal X$, identically distributed under each hypothesis, with $p^1,p^2>0$ on $\mathcal X$ and equal prior weights. A \emph{draw} is one simulated observation from $H_1$ or $H_2$.
+
+\begin{proposition}\label{prop:draws}
+Both samplers below output an exact draw from the posterior.
+\begin{enumerate}
+\item[(a)] Run the walk, and run each race at $x$ by choosing one of the two simulators at random and drawing from it, until a draw is equal to $x$; the last simulator is the outcome. The mean number of draws under the predictive law is $N^2|\mathcal X|$.
+\item[(b)] Choose a simulator at random and draw $N$ observations from it. If each value occurs as often as in the data, output this hypothesis, otherwise start again. The mean number of draws under the predictive law is $N\binom{N+|\mathcal X|-1}{|\mathcal X|-1}$.
+\end{enumerate}
+\end{proposition}\uses{thm:tree-formula,cor:n-squared}
+\begin{proof}
+(a) An attempt succeeds with probability $\frac12(p^1(x)+p^2(x))$, so a race takes $2/(a_i+b_i)$ draws on average, whatever its outcome. The mean number of races at site $s$, given the data, is the part of \eqref{eq:tree-formula} that comes from trees with root $s$: the long-run share of time that the chain in the proof of Theorem~\ref{thm:tree-formula} spends at $s$ is proportional to the sum over trees directed to
+$s$, by the Markov chain tree theorem. In this part the root contributes the factor $a_s+b_s$, which the cost of a race at $s$ replaces by $2$. Multiply by $\frac12(A+B)$ and sum over all data. For each of the $N$ roots and $N$ missing edges the observation at the root is summed with weight 1, which gives $|\mathcal X|$, and the other observations give 1.
+
+(b) Given $H_1$, the probability of the counts of the data is a multinomial coefficient times $A$, and given $H_2$ the same coefficient times $B$. So the output is exact. The probability of acceptance is the predictive probability of the counts, and the mean number of draws is $N$ divided by it. The mean over the predictive law is $N$ times the number of possible counts.
+\end{proof}\uses{thm:tree-formula}
+
+For binary data (b) needs $N(N+1)$ draws on average, and (a) needs $2N^2$. For typical binary data the counts have a predictive probability of order $N^{-1/2}$, and (b) needs of order $N^{3/2}$ draws. So for simulators the walk is not the best method in general, and the lower bounds for races are no lower bounds for draws. For three or more values the mean in (b) grows faster than $N^2$. We do not know the least number of draws.
+
+\subsection*{Continuous data}
+
+\begin{proposition}\label{prop:continuous-impossible}
+Let $N\ge1$, and let data $x_1,\dots,x_N$ be real numbers. There is no procedure that only uses draws from the two simulators and independent randomness, and that, for every pair of laws with positive continuous densities on the line, stops almost surely and outputs $H_1$ with its exact posterior probability given the data.
+\end{proposition}\uses{sec:introduction}
+\begin{proof}
+Suppose there is one, and fix a pair of laws $H_1,H_2$. For $0<\varepsilon<1$ add to the density of $H_1$ a continuous bump of mass $\varepsilon$ around $x_1$, so narrow that it vanishes at all $x_i\ne x_1$ and so high that the value at $x_1$ is multiplied by $10$. Divide by $1+\varepsilon$ and call the new law $H_1^\varepsilon$. Its total variation distance to $H_1$ is at most $\varepsilon$. Let $T$ be the number of draws. For
+each $t$, the law of the draws up to time $t$ changes by at most $t\varepsilon$ in total variation, and so do the probabilities of $\{T\le t,\ \text{output }H_1\}$ and of $\{T>t\}$. Hence the probabilities of output $H_1$ in the two cases differ by at most $2t\varepsilon+2\Pr(T>t)$. Let $\varepsilon\to0$ and then $t\to\infty$: the difference tends to $0$. But the posterior odds of $H_1$ are multiplied by
+$10^g(1+\varepsilon)^{-N}$, where $g\ge1$ is the number of $x_i$ equal to $x_1$. So the posterior probability tends to a different value, a contradiction.
+\end{proof}
+
+So for continuous data a race needs more than a simulator, for instance the bounded coins described in the introduction.
+
+\subsection*{Metropolis and Barker steps}
+
+A Markov chain for a posterior law moves from one parameter value to another with an acceptance probability that depends on the likelihood ratio $e^\Lambda$ of all data. Barker's rule accepts with probability $\sigma(\Lambda)$, and the walk runs it exactly by races. The rule of Metropolis accepts with probability $\min(1,e^\Lambda)$.
+
+\begin{proposition}\label{prop:no-metropolis}
+No procedure that runs races, uses independent randomness and stops almost surely for every $p\in(0,1)^N$ accepts with probability $\min(1,e^\Lambda)$ for every $p\in(0,1)^N$.
+\end{proposition}\uses{sec:lower}
+\begin{proof}
+On the open set $\{\Lambda>0\}$ rejection has probability $0$. A finite sequence of outcomes that ends with rejection has as its probability a constant times a monomial in the $p_i$ and $1-p_i$, which is positive on $(0,1)^N$ unless the constant is $0$. So all these constants vanish, and rejection has probability $0$ for every $p$. But $\min(1,e^\Lambda)<1$ for $\Lambda<0$.
+\end{proof}
+This is an instance of known conditions. Paes Leme and Schneider \cite[Theorems 3.2 and 5.2]{PaesLemeSchneider2022} show that a function of several coins on a compact part of the cube can be simulated if and only if it is continuous, and it and its complement satisfy polynomial lower bounds.
+
+For parameter values at the usual distance of order $N^{-1/2}$, $\Lambda$ stays bounded in probability, and by Theorem~\ref{thm:odds-lower-bound} every exact Barker step by races then needs at least a constant times $N^2$ races on average, given the data, for data of probability close to $1$ if the constant is small. This does not extend to other coins. The two-coin algorithm uses coins with probabilities $a_i/c_i$ and $b_i/c_i$ for known $c_i$. They carry more information than races, and Theorem~\ref{thm:odds-lower-bound} does not
+apply to them.

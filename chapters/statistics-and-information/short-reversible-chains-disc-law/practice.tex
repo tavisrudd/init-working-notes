@@ -1,0 +1,44 @@
+\section{Finite sizes, use and limits}\label{sec:practice}
+
+\subsection{One chain, compared with burn-in}
+The disc law is about exponents. What it gives at ordinary sizes has to be computed. All numbers in this section are floating-point values without error bounds, from the programs in \texttt{verification/}, and no proof uses them.
+
+The chain is a lazy random walk on $24$ points in a potential with two wells. Its gap is $0.0094$, it starts at a point $x_0$ in one well with $1/\mu(x_0)=14.5$, and $\varphi$ is the indicator of the other half, with $\mu(\varphi)=0.3955$. The signed weights are found by a linear programme from the true gap, $M=14.5$, $N$ and $T$, and from nothing else. They are compared
+with burn-in: discard the times before $B$, average the rest with equal weights. Here $B$ is the best value for this chain, which a user would not know. The table gives root-mean-square errors, computed from the transition matrix.
+\begin{center}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$s$ & $T$ & $N$ & noise $\|c\|_1$ & signed & burn-in & ratio\\
+\midrule
+$1.5$ & $158$ & $10^3$ & $3.6$ & $0.0332$ & $0.0986$ & $3.0$\\
+$1.5$ & $158$ & $10^4$ & $6.4$ & $0.0178$ & $0.0976$ & $5.5$\\
+$2.5$ & $264$ & $10^3$ & $1.9$ & $0.0216$ & $0.0388$ & $1.8$\\
+$2.5$ & $264$ & $10^4$ & $2.9$ & $0.0090$ & $0.0360$ & $4.0$\\
+$2.5$ & $264$ & $10^6$ & $8.2$ & $0.0021$ & $0.0357$ & $16.7$\\
+$3.5$ & $369$ & $10^3$ & $1.4$ & $0.0178$ & $0.0202$ & $1.1$\\
+$3.5$ & $369$ & $10^4$ & $1.8$ & $0.0065$ & $0.0141$ & $2.2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+With burn-in a hundred times as many chains bring almost nothing at $T=264$, because the bias remains. In a simulation with $N=10^4$, $T=264$ and $100$ repetitions the errors were $0.0085$ and $0.0360$.
+
+The guarantee of Proposition~\ref{prop:linear-estimator}, constants included, can also be compared. For $g=0.05$ and $M=10$, a guaranteed error of $2/\sqrt N$ needs $T=42,56,85$ with signs and $T=70,90,135$ with nonnegative weights, for $N=10^3,10^4,10^6$. That is $37$ to $40$ percent fewer steps. For $1/\sqrt N$ it is $28$ to $31$ percent.
+
+\subsection{What a user should not conclude}
+\begin{itemize}
+ \item \emph{The gap has to be trusted.} The weights are computed from $g$, and nothing in the method checks it against the data. In the example with $N=10^4$, $T=264$, weights designed for $2$, $1.25$, $0.8$ and $0.5$ times the true gap have error $0.028$, $0.013$, $0.011$ and $0.023$, against $0.0090$ for the true gap and $0.036$ for burn-in.
+ This is one chain with one slow mode, and no guarantee for others. If the true gap is smaller than $g$, for example because of a mode that no chain has visited, the theorems promise nothing. A usable lower bound for the gap is rarely at hand, and this is the main obstacle to the use of the method.
+ \item \emph{Another method did better here.} From the same simulated paths the stationary law of the empirical $24\times24$ transition matrix gives the error $0.0045$, half that of the signed average. If the states are few and visible, or can be lumped into few states that are nearly Markov, estimate transition probabilities, as in the Markov state models of molecular dynamics \cite{prinz}. This does not contradict
+ the lower bound, which is a worst case over an unbounded number of states.
+ \item \emph{The lower bound for all estimators is empty at such sizes.} For $N=10^4$, $T=264$ and $g=0.0094$ Theorem~\ref{thm:all-estimators} gives $5\cdot10^{-7}$, because $N'\approx10^{20}$. The factor in Theorem~\ref{thm:near-optimal} is likewise large. The two theorems say how exponents behave for very large $N$. They do not show that $0.0090$ is near the best possible in the example.
+ \item \emph{More chains do not replace all steps.} For fixed $T$ every method that sees only the paths has a floor in the worst case, however many chains are run, also for reversible chains (Corollary~\ref{cor:reversible-floor}). It is far down for reversible chains, but signed weights that come near it have very large noise. If the chains are not reversible, the weights of this chapter have no guarantee.
+ \item \emph{The gain disappears for long chains.} Once $Tg$ exceeds about $\frac12\log N$, a burn-in alone brings the bias below the noise, and signs gain little.
+ \item \emph{The kernel is usually known.} In most Markov chain Monte Carlo computations the kernel is a program that can be run from any point, and ratios of densities can be evaluated. The theorems bound methods that look only at the output of $N$ independent runs. They say nothing against couplings, restarts, tempering or other changes of the algorithm.
+\end{itemize}
+The method is of interest when very many short chains run in parallel, a lower bound for the gap is trusted, the chain is reversible, and the states cannot be enumerated.
+
+\subsection{Limits of the theorems}
+The lower bounds need $M\ge4(1+s)$, a start that may be far from $\mu$ when $s$ is large. For a fixed bound $M$ and growing $s$ we make no claim. The leading order in Theorem~\ref{thm:attained} is for $g\to0$ and noise that grows, and for fixed $C>1$ the constant is not determined here. In Theorem~\ref{thm:irreversible} the lower exponent
+is twice the one that the plain average attains. The noise--depth inequality itself has no error term. For $17$ choices of $T\le60$, $g$ and $C\le1000$ the least supremum was enclosed by rational primal and dual solutions of the linear programme; $\log(1/\varepsilon)$ lies below the bound in every case, by $0.88$ to $2.41$.
+
+The point of the chapter is a comparison of two kinds of cost. With equal weights time removes bias, parallel runs remove variance, and neither can do the work of the other. For reversible chains with a known gap they can be exchanged within limits, because real spectrum leaves room for a polynomial with moderate coefficients to be smaller than a power. The room ends at the Chebyshev polynomial, and this is the floor for reversible chains. In the complex disc the power is already the best polynomial.

@@ -1,0 +1,108 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{thm:width}
+
+To add $N$ real numbers from $[0,1]$ in one pass, to within a fixed error and without random choices, a machine needs about twice as many bits of
+memory as the answer has.
+
+\begin{example}[One hundred numbers]\label{ex:hundred}
+A hundred numbers from $[0,1]$ arrive one at a time, and at the end we want their sum with an error of at most $\frac12$. The sum lies in
+$[0,100]$. Cut this interval into $100$ pieces of length $1$ and name the piece: one of $100$ messages, $7$ bits, is enough to write the answer down.
+
+Is a memory with about $100$ states enough to find it? Keeping the running sum rounded to a whole number fails. If every number is $0.4$, the memory
+goes from $0$ to $0.4$, is rounded back to $0$, and still says $0$ at the end, when the sum is $40$. Each rounding is harmless, but a
+hundred of them add up.
+
+So round each number more finely. Keep its first two decimals, $0.374\mapsto37$, with $1\mapsto99$, and add these whole
+numbers. Each number loses at most $\frac1{100}$, so the sum of the hundred numbers lies between $m/100$ and $(m+100)/100$, where $m$ is the final
+count. The answer $(m+50)/100$ is off by at most $\frac12$. For a hundred copies of $0.374$ we get $m=3700$ and answer $37.5$, and
+the sum is $37.4$. The count runs from $0$ to $9900$, which takes $9901$ states, or $14$ bits.
+
+Theorem~\ref{thm:width} says that every method needs at least $619$ states here, however it uses them. For a million numbers and error $1$, the
+answer takes $19$ bits, this method $39$ bits, and every method at least $35$ bits.
+\end{example}\uses{sec:intro}
+
+We now say what a method is. It may use a different rule at each time, so it knows the time without paying for it.
+
+\begin{definition}[Machine and width]\label{def:machine}
+Let $N\ge1$. A \emph{machine} for $N$ numbers consists of finite sets $Q_0,Q_1,\dots,Q_N$ of states, where $Q_0$ has one element, of
+arbitrary maps $f_t:Q_{t-1}\times[0,1]\to Q_t$ for $1\le t\le N$, and of an output map $\omega:Q_N\to\R$. On the stream
+$x_1,\dots,x_N\in[0,1]$ it starts in the state of $Q_0$, moves at time $t$ from $s\in Q_{t-1}$ to $f_t(s,x_t)$, and answers $\omega$ of its last
+state. Its \emph{width} is the largest of the numbers $|Q_t|$. For $\delta>0$ let $W(N,\delta)$ be the least width of a machine whose answer differs from
+$x_1+\dots+x_N$ by at most $\delta$ for every stream.
+\end{definition}\uses{sec:intro}
+
+All logarithms are to base $2$. The least number of bits of memory is $\log W(N,\delta)$, rounded up.
+
+\begin{theorem}[Width of one-pass summation]\label{thm:width}
+Let $N\ge2$ be an integer and $0<\delta\le1$. Then
+\[
+ \frac{N(N-1)}{16\,\delta\,(1+2\delta)}\;\le\;W(N,\delta)\;\le\;\frac{N^2}{2\delta}+1 .
+\]
+\end{theorem}\uses{def:machine}
+
+The upper bound is the method of the example (Section~\ref{sec:counter}), which is known in another form, as we say below. The lower bound is proved in Section~\ref{sec:lower}. Neither proof
+uses $\delta\le1$, which only makes the two sides comparable.
+
+\begin{corollary}[Bits]\label{cor:bits}
+Let $N\ge2$ and $0<\delta\le1$. Then
+\[
+ 2\log N+\log\tfrac1\delta-7\;\le\;\log W(N,\delta)\;\le\;2\log N+\log\tfrac1\delta .
+\]
+The least number $M$ of real numbers such that each point of $[0,N]$ is within $\delta$ of one of them satisfies
+\[
+ \log N+\log\tfrac1\delta-1\;\le\;\log M\;\le\;\log N+\log\tfrac1\delta .
+\]
+\end{corollary}\uses{def:machine, thm:width}
+\begin{proof}
+Since $N\ge2$ and $\delta\le1$, we have $N(N-1)\ge N^2/2$ and $16(1+2\delta)\le48$. The lower bound of the theorem is therefore at least $N^2/(96\delta)$, and
+$\log96<7$. Also $1\le N^2/(4\delta)$, so the upper bound is at most $\frac34N^2/\delta$. An interval of length $2\delta$ around each of the $M$ numbers covers
+$[0,N]$, so $M\ge N/(2\delta)$. The centres of $\lceil N/(2\delta)\rceil$ equal pieces of $[0,N]$ suffice, so
+$M\le N/(2\delta)+1\le N/\delta$.
+\end{proof}\uses{thm:width}
+
+For fixed $\delta$ and long streams the memory is thus $2\log N$ bits and the answer $\log N$ bits, each up to a constant. Only the term $\log N$ is doubled, not $\log\frac1\delta$. For $\delta=1/N$ the memory is $3\log N$ bits and the answer $2\log N$, again up to constants.
+
+The idea of the lower bound is this. A small machine has to send different numbers to the same state, and so forgets which of them it saw. Every such loss
+widens the range of sums that the state may stand for. The losses never cancel, and at the end their total must fit into a window of length $2\delta$.
+With $N$ losses, each has to be of size about $\delta/N$ on average. The difficulty is that a machine may be coarse at some states and fine at others. A random stream with a
+random slope prevents it from arranging that the stream meets only the fine ones.
+
+\paragraph{Related work.}
+Wang \cite{WangCounting} treats the same problem for bits, $x_i\in\{0,1\}$, in the same model, there called read-once branching programs. Wang labels each state with an interval
+from the least to the greatest count that leads to it and follows the growth of these intervals. The spread $D_t(s)$ of Section~\ref{sec:lower} is this
+device for real numbers. Wang attributes the interval labels to earlier work of Ajtai et al.\ \cite{AjtaiWhiteBox} on relative error. For bits the answer is different, as
+Section~\ref{sec:integers} explains.
+
+Alur et al.\ \cite[Section~3.1]{AlurStreams} approximate a product of $N$ probabilities $q_i\ge2^{-b}$ to a relative error $\varepsilon$. With $x_i=\frac1b\log\frac1{q_i}$ this is the
+problem treated here, with $\delta=\frac1b\log\frac1{1-\varepsilon}$, and their algorithm is the counter of Section~\ref{sec:counter} on a logarithmic scale, apart from the length of the
+cells and the choice of the answer in the last interval. Lohrey, Rische, Seelbach and
+Xochitemol \cite{LohreyProducts} state its cost as $2\log N+\log b+\log\frac1\varepsilon$ bits, prove a lower bound of $\log N+\log b+\log\frac1\varepsilon-O(1)$ bits in a range of the parameters, and name the
+remaining factor $2$ as an open problem. Their inputs are fractions of $b$-bit integers. Theorem~\ref{thm:width} is about all real inputs, and we do not treat that restriction.
+
+Dar and Feder \cite{DarFeder}
+study deterministic machines with $k$ states that predict a sequence of real numbers as well as its mean does, and find a
+least regret of order $k^{-2/3}$; there the measure of quality is a squared prediction loss, not the error of the final sum. Yang, Grover and Kar \cite{YangGroverKar} show that
+when a linear function of Gaussian sources is computed along a tree network, the mean square losses at the links add up to the loss at the root. This is the nearest earlier form that we found of the idea that losses accumulate;
+it concerns expected loss and long blocks of data, and it does not give Theorem~\ref{thm:width}.
+
+The method of the example
+is ordinary fixed-point arithmetic, and in the logarithmic form just described it is due to Alur et al. In a bounded search we located no earlier source for a lower bound of order $N^2/\delta$ on the number of states.
+
+\input{counter}
+\input{lower-bound}
+\input{deletion-merging}
+\input{integers}
+
+\section{Conclusion and limits}\label{sec:limits}\ReaderFocus{thm:width}
+
+The answer needs one factor $N$ because the sum ranges over an interval of length $N$. The memory needs a second factor $N$ because
+the machine must round $N$ times, and in the worst case the errors all point the same way.
+
+The following is not claimed.
+\begin{enumerate}
+\item The sharp constant. For small $\delta$ the two bounds of Theorem~\ref{thm:width} differ by a factor close to $8$, and for $\delta=1$ by a factor close to $24$, when
+$N$ is large.
+\item Machines that make random choices. For them $\frac32\log N+\log\frac1\delta+O(1)$ bits suffice to be right with probability $\frac23$ on each stream, by rounding each number
+at random, and we do not treat the question of what is needed.
+\item Several passes over the numbers.
+\item An error relative to the sum, where the permitted error grows with the sum.
+\end{enumerate}

@@ -1,0 +1,57 @@
+\section{Loop-erased walks and several hypotheses}\label{sec:loop-erased}\ReaderFocus{thm:tree-formula}
+
+A walk that remembers its path and erases every loop as soon as it closes keeps only an arc of the circle. The walk of Section~\ref{sec:circle} stops when this arc closes up to the full circle. In this form it makes sense for $m\ge2$ hypotheses.
+
+Let $V$ be a set of $N\ge2$ sites. Site $i$ has numbers $a_i^1,\dots,a_i^m\ge0$ with $S_i=\sum_ka_i^k>0$, and a race at $i$ says $k$ with probability $p_i^k=a_i^k/S_i$. Put $A_k=\prod_{i\in V}a_i^k$ and assume $\sum_kA_k>0$. Each hypothesis $k$ has a permutation $\sigma_k$ of $V$ that is a single cycle through all sites.
+
+\begin{definition}\label{def:loop-erased-sampler}
+The \emph{loop-erased sampler} starts at a site $o$. At site $i$ it runs a new race, and if the outcome is $k$ it moves to $\sigma_k(i)$ along an edge of colour $k$. It keeps the loop-erasure of its path with the colours of its edges. When a step closes a cycle through all $N$ sites whose edges all have the same colour $k$, it stops
+with output $k$. Every other cycle is erased when it closes, and the walk goes on. $T$ is the number of races.
+\end{definition}
+
+For $m=2$ and $\sigma_1(i)=i+1$, $\sigma_2(i)=i-1$ this is the walk of Definition~\ref{def:circle-walk}. For $N\ge3$ the only cycles of the circle are single edges run back and forth and the full circle in its two directions. For $N=2$ the two colours tell the two directions apart.
+
+A \emph{coloured rooted tree} $\tau$ consists of a root $s\in V$, a colour $c_i$ for every site $i$, the root included, such that the edges from $i$ to $\sigma_{c_i}(i)$, $i\ne s$, lead every site to $s$. Its weight is $\prod_{i\in V}a_i^{c_i}$. Let $\mathcal T$ be the set of these trees.
+
+\begin{theorem}\label{thm:tree-formula}
+The loop-erased sampler stops almost surely with output $k$ with probability $A_k/\sum_lA_l$. The time $T$ is independent of the output, and
+\begin{equation}\label{eq:tree-formula}
+ \E[T]=\frac{\sum_{\tau\in\mathcal T}\prod_ia_i^{c_i(\tau)}}{\sum_kA_k}.
+\end{equation}
+\end{theorem}\uses{def:loop-erased-sampler,sec:loop-erased}
+
+\begin{proof}
+A return to $o$ erases everything else, so the erased path starts at $o$ at all times, and a cycle through all sites can only be closed by a step into $o$. When the sampler stops it is at $o$. Let it start again there, for ever. Then its position is a Markov chain on $V$ with matrix $P=\big(\sum_{k:\sigma_k(i)=j}p_i^k\big)_{ij}$, and the
+runs are independent copies of $(T,\text{output})$. Some $k$ has $A_k>0$. From every site, $\sigma_k$ leads to $o$ and then once around, so the sampler stops within $2N$ steps with probability bounded below, and $\E[T]<\infty$. The chain has only one recurrent class, since it reaches $o$ from everywhere.
+
+Let $0<z<1$, and let $n_k(z)$ be the expected sum of $z^t$ over all times $t$ at which a run ends with output $k$. Summing over the runs gives
+\[
+ n_k(z)=\frac{\E[z^T;\text{output }k]}{1-\E[z^T]} .
+\]
+We compute $n_k(z)$ in another way. Let $v_0=o$ and $v_{j+1}=\sigma_k(v_j)$. A trajectory whose erased path is $v_0,\dots,v_{N-1}$ with all edges of colour $k$ splits uniquely, at the last visits to $v_0,v_1,\dots$, into a closed path at $v_0$, the edge to $v_1$, a closed path at $v_1$ that avoids $v_0$, the edge to $v_2$, and so on. A run ends with output $k$ when
+one more step of colour $k$ leads to $o$. The closed paths at $v$ inside $U\subset V$, with weight $z$ for each step, have total weight $\det(I-zP_{U\setminus\{v\}})/\det(I-zP_U)$ by Cramer's rule, where $P_U$ is the restriction of $P$ to $U$. The product of these factors telescopes, and
+\[
+ n_k(z)=\frac{z^N\prod_ip_i^k}{\det(I-zP)} .
+\]
+Comparing the two expressions, $\E[z^T;\text{output }k]$ is $\prod_ip_i^k$ times a factor that does not depend on $k$. This holds for all $z\in(0,1)$. So the output is independent of $T$ and has probabilities proportional to $\prod_ip_i^k$, that is, to $A_k$. Summing over $k$,
+$1-\E[z^T]=\E[z^T]\det(I-zP)\big/\big(z^N\sum_k\prod_ip_i^k\big)$.
+Divide by $1-z$ and let $z\to1$. The left side tends to $\E[T]$. As $\det(I-P)=0$, expanding $I-zP=z(I-P)+(1-z)I$ gives $\det(I-zP)/(1-z)\to\sum_s\det\big((I-P)_{V\setminus\{s\}}\big)$. By the matrix-tree theorem this is the sum over trees directed to a root $s$ of the products of the transition probabilities. Hence
+$\E[T]$ is this sum divided by $\sum_k\prod_ip_i^k$. Multiply both by $\prod_iS_i$. The factor $S_s$ of the root is the sum over its colours, which gives \eqref{eq:tree-formula}.
+\end{proof}\uses{def:loop-erased-sampler}
+
+\begin{proof}[Proof of Theorem~\ref{thm:circle-walk}]
+Take $m=2$ and the circle. A tree is given by its root $s$ and the one edge of the circle that it does not use. The sites behind $s$ have colour 1 and those ahead have colour 2, up to the missing edge, and the colour of $s$ is free. So its weight is $a(I)b(I^c)$ with an arc $I$. An arc with $1\le|I|\le N-1$ occurs twice: the root is its front site, with colour 1, or the next site, with colour 2. The weights $A$ and $B$
+occur once for each root, $N$ times each. So the sum in \eqref{eq:tree-formula} is $N(A+B)+2\sum_Ia(I)b(I^c)$.
+\end{proof}\uses{thm:tree-formula,def:circle-walk}\proves{thm:circle-walk}
+
+In the setting of Corollary~\ref{cor:n-squared} with $m$ hypotheses of equal prior weights, the same cancellation shows that the mean of $T$ under the predictive law is the number of trees in $\mathcal T$ divided by $m$, for all hypotheses. For $m\ge3$ this number grows quickly with $N$, and merging is better.
+
+\begin{proposition}\label{prop:merging}
+Let $N=2^\ell$, and let $m\ge2$ hypotheses have equal prior weights, with observations that are independent under each of them. For one observation run a race. For a block of data that consists of two halves, draw from both halves until the two draws agree, and output the common value. The output for all the data is an exact draw from the posterior, and the mean number of
+races under the predictive law is $(2m)^\ell=N^{1+\log_2m}$, for all hypotheses.
+\end{proposition}\uses{sec:loop-erased}
+\begin{proof}
+For a block $J$ let $A_k(J)=\prod_{i\in J}a_i^k$, $S_J=\sum_kA_k(J)$, and let $C_J$ be the mean number of races for given data. If the halves $L,R$ output $k$ with probabilities $A_k(L)/S_L$ and $A_k(R)/S_R$, they agree on $k$ with probability $A_k(J)/(S_LS_R)$. So $J$ outputs $k$ with probability $A_k(J)/S_J$, and $C_J=(C_L+C_R)S_LS_R/S_J$. Let $c_J$ be the integral of $C_JS_J$ over the
+data in $J$. As $S_L$ and $S_R$ have integral $m$, $c_J=m(c_L+c_R)$, and $c_J=m$ for one observation. So $c_V=m(2m)^\ell$. The predictive density is $S_V/m$.
+\end{proof}
+For $m=2$ this is the algorithm of Stumpf-F\'etizon and Gon\c calves \cite{StumpfFetizonGoncalves2026}, and the mean is again $N^2$. For random orders this follows from their Proposition 5.

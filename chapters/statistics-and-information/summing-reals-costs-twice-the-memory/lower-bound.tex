@@ -1,0 +1,79 @@
+\section{Every machine loses precision}\label{sec:lower}\ReaderFocus{lem:spread}
+
+Fix a machine of width $W$ for $N\ge2$ numbers whose answers are correct to within $\delta>0$. We may delete the states that no stream reaches.
+For a state $s\in Q_t$ let $A_t(s)$ be the set of all sums $x_1+\dots+x_t$ of streams that lead to $s$ at time $t$, a non-empty bounded set of real numbers. For $t=0$ it is $\{0\}$. For
+a non-empty bounded set $A\subset\R$ write $\operatorname{diam}A=\sup A-\inf A$. The \emph{spread} of $s$ is
+\[
+ D_t(s)=\operatorname{diam}A_t(s).
+\]
+
+\begin{lemma}[Spread]\label{lem:spread}
+\begin{enumerate}
+\item $D_t(s)\le2\delta$ for $0\le t\le N$ and $s\in Q_t$.
+\item Let $0\le t<N$, $s\in Q_t$, $s'\in Q_{t+1}$, and let $X\subset[0,1]$ be a non-empty set of numbers $x$ with $f_{t+1}(s,x)=s'$. Then
+\[
+ D_{t+1}(s')\ge D_t(s)+\operatorname{diam}X .
+\]
+\end{enumerate}
+\end{lemma}\uses{sec:lower, def:machine}
+\begin{proof}
+(1) Let $a,b\in A_t(s)$. Take streams of length $t$ with sums $a$ and $b$ that lead to $s$, and append $N-t$ zeros to both. The sums do not change, and both streams end in the same
+state, with one answer $y$. Hence $|a-b|\le|a-y|+|y-b|\le2\delta$.
+
+(2) If $a\in A_t(s)$ and $x\in X$, then $a+x\in A_{t+1}(s')$. The set of these sums has supremum $\sup A_t(s)+\sup X$ and infimum
+$\inf A_t(s)+\inf X$.
+\end{proof}\uses{sec:lower, def:machine}
+
+It remains to find a stream on which the terms $\operatorname{diam}X$ add up to a large number. We take a random one. Let $G\ge1$ be an
+integer, and let $c$ and $y_1,\dots,y_N$ be independent, with
+\begin{equation}\label{eq:stream}
+ c\ \text{uniform on}\ \Bigl\{0,\frac1G,\dots,\frac{G-1}G\Bigr\},\qquad y_i\ \text{uniform on}\ \Bigl\{0,\frac1{2G},\dots,\frac{G-1}{2G}\Bigr\},\qquad x_i=\frac c2+y_i .
+\end{equation}
+Then $0\le x_i<1$. All $x_i$ share the shift $c/2$, so the sum after $t$ steps is spread over a length of order $t$, and the machine cannot know in advance where it will be. Let
+$s_t$ be the state at time $t$ and $S_t=x_1+\dots+x_t$. Everything here takes finitely many values, so no question of
+measurability arises, whatever the maps $f_t$ are.
+
+For $1\le t<N$ and $z\in\R$ let $n_t(z)$ be the number of states $s'\in Q_{t+1}$ for which the interval $[\inf A_{t+1}(s'),\sup A_{t+1}(s')]$ meets $[z,z+1]$.
+
+\begin{lemma}[One step]\label{lem:step}
+For $1\le t<N$ we have $n_t(S_t)\ge1$ and
+\[
+ \E\bigl[D_{t+1}(s_{t+1})-D_t(s_t)\bigr]\ge\frac12\,\E\frac1{n_t(S_t)}-\frac1{2G} .
+\]
+\end{lemma}\uses{sec:lower, eq:stream}
+\begin{proof}
+Fix $c$ and $y_1,\dots,y_t$, and with them $s_t$ and $S_t$. The next number $x=c/2+y_{t+1}$ is uniform on $G$ points with spacing $1/(2G)$. Let $w$ be the number of states
+$s'\in Q_{t+1}$ to which $s_t$ is sent by at least one of these points, and let $p_{s'}$ be the proportion of points sent to $s'$. A set of $k\ge1$ of the points has diameter at least
+$(k-1)/(2G)$. So by Lemma~\ref{lem:spread}, if the next state is $s'$, the spread grows by at least $p_{s'}/2-1/(2G)$. The next state is $s'$ with probability
+$p_{s'}$, and the expected growth is at least
+\[
+ \sum_{s'}p_{s'}\Bigl(\frac{p_{s'}}2-\frac1{2G}\Bigr)=\frac12\sum_{s'}p_{s'}^2-\frac1{2G}\ge\frac1{2w}-\frac1{2G},
+\]
+by the Cauchy--Schwarz inequality for the $w$ numbers $p_{s'}$ with sum $1$. Each of the $w$ states is reached with the sum $S_t+x$ for some $x\in[0,1]$, a point of both intervals in the definition of $n_t(S_t)$. Hence
+$1\le w\le n_t(S_t)$. Now average over $c$ and $y_1,\dots,y_t$.
+\end{proof}\uses{lem:spread, eq:stream}
+
+\begin{lemma}[Few states near the sum]\label{lem:window}
+For $1\le t<N$,
+\[
+ \E\,n_t(S_t)\le W\Bigl(\frac{2(1+2\delta)}t+\frac1G\Bigr).
+\]
+\end{lemma}\uses{sec:lower, eq:stream}
+\begin{proof}
+Let $s'\in Q_{t+1}$ and let $[a,b]$ be the interval from $\inf A_{t+1}(s')$ to $\sup A_{t+1}(s')$. It meets $[S_t,S_t+1]$ exactly if $S_t$ lies in $[a-1,b]$, an interval of length
+at most $1+2\delta$ by Lemma~\ref{lem:spread}. Fix $y_1,\dots,y_t$. Then $S_t=y_1+\dots+y_t+tc/2$ is uniform on $G$ points with spacing $t/(2G)$. An interval of length $\ell$
+contains at most $2G\ell/t+1$ of them, so this happens with probability at most $2(1+2\delta)/t+1/G$. Average over $y_1,\dots,y_t$ and add over the at most $W$ states $s'$.
+\end{proof}\uses{lem:spread, eq:stream}
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{thm:width}]
+By Jensen's inequality $\E(1/n_t(S_t))\ge1/\E\,n_t(S_t)$. The spread is $0$ at time $0$, does not decrease in the first step, and is at most $2\delta$ at time $N$, by
+Lemma~\ref{lem:spread}. Adding the inequalities of Lemma~\ref{lem:step} for $1\le t<N$ and using Lemma~\ref{lem:window} gives
+\begin{equation}\label{eq:sum-of-losses}
+ 2\delta\ \ge\ \E\,D_N(s_N)\ \ge\ \sum_{t=1}^{N-1}\Bigl(\frac1{2W}\Bigl(\frac{2(1+2\delta)}t+\frac1G\Bigr)^{-1}-\frac1{2G}\Bigr).
+\end{equation}
+This holds for every $G$, with the same machine. As $G\to\infty$ the right side tends to
+\[
+ \sum_{t=1}^{N-1}\frac t{4W(1+2\delta)}=\frac{N(N-1)}{8W(1+2\delta)} .
+\]
+So $W\ge N(N-1)/(16\,\delta(1+2\delta))$.
+\end{proof}\proves{thm:width}\uses{lem:spread, lem:step, lem:window}

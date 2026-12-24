@@ -1,0 +1,534 @@
+\part{An Exact Verdict by Races Costs N² While the Evidence Is Undecided and Order N Once It Decides}\label{part:exact-verdict-by-races}
+\begingroup
+\begin{abstract}
+Two hypotheses give likelihoods $a_i$ and $b_i$ to $N$ observations. A \emph{race} at observation $i$ is a coin that shows the first hypothesis with probability $a_i/(a_i+b_i)$. It can be run, for instance, if there are coins with probabilities $a_i/c$ and $b_i/c$ for a known bound $c$, although the likelihoods cannot be computed. We ask how many races are needed for an exact draw from the posterior on the two hypotheses with equal prior weights. All costs are numbers of races, not of simulated observations. A walk around the data, placed on a circle, that steps forward or back by the race at the current observation and stops after a full turn gives an exact draw, and its running time is independent of its output; both facts are cases of a theorem of Jia, Jiang and Qian on Markov chains. We prove that its mean number of races under the prior predictive law is $N^2$ in every fixed order and for every pair of hypotheses, because it counts the rooted spanning trees of the circle; for random orders this follows from a formula of Stumpf-F\'etizon and Gon\c calves. For every data set with log likelihood ratio $\Lambda$, every exact method that uses only races needs at least $2N^2\tanh(\Lambda/2)/\Lambda$ of them on average, and at least $N$. The method of this bound is known, and for equal coins a sharper form is due to Long. If the data take finitely many values, an order computed from the data alone attains this up to a factor and an additional $N$. For any two different hypotheses and identically distributed observations, one extra race for each observation, used only to choose the order, gives an exact method whose mean cost under the predictive law has order $N$. For hypotheses with bounded and not too uneven likelihood ratios the least mean cost is of exact order $\min(N^2,N/\Delta)$, with $\Delta=\int(p^1-p^2)^2/(p^1+p^2)$, and one method that does not know $\Delta$ attains it. In a fixed order the cost for typical data is asymptotic to $2N\log N/D$, with $D$ the relative entropy of the false law with respect to the true one, if $0<D<\infty$. Two limits: for binary data given by simulators, simulating whole data sets needs fewer simulated observations on average than the walk with races made from the simulators, and for continuous data no method that uses draws from the simulators alone is exact for all pairs of laws.
+\end{abstract}
+\section{Introduction}\label{sec:exact-verdict-by-races--introduction}\ReaderFocus{thm:exact-verdict-by-races--main}
+
+Two hypotheses $H_1$ and $H_2$ give likelihoods $a_i$ and $b_i$ to the $i$-th of $N$ observations. We cannot compute $a_i$ or $b_i$, but
+we can toss a coin that shows $H_1$ with probability $p_i=a_i/(a_i+b_i)$ and $H_2$ otherwise. We call such a toss a \emph{race} at observation $i$. It is the vote of one
+observation, drawn from the posterior law that this observation alone would give under equal prior weights. How many votes are needed to draw $H_1$ or $H_2$ \emph{exactly} from the posterior law given all
+observations? With equal prior weights this means: $H_1$ with probability $A/(A+B)$, where $A=\prod a_i$ and $B=\prod b_i$.
+
+\paragraph{When a race can be run.}
+Suppose that for a known constant $c$ there are coins with success probabilities $a_i/c$ and $b_i/c$. Pick one of the two coins at random, toss it, and repeat until a toss
+succeeds. The coin that succeeded is the outcome of a race, and this takes $2c/(a_i+b_i)$ tosses on average. This is the Bernoulli race of Dughmi, Hartline, Kleinberg and Niazadeh \cite{exact-verdict-by-races--DughmiEtAl2021}. Such coins exist, for example, if
+$a_i=\E\,g(x_i\mid z)$ for a latent variable $z$ that can be drawn and a computable density $g\le c$: draw $z$ and toss a coin with probability $g(x_i\mid z)/c$. A program that only simulates data is a different
+matter. For continuous data no method that is exact for all pairs of laws can be made from it alone (Proposition~\ref{prop:exact-verdict-by-races--continuous-impossible}). For data with finitely many values races can be made from it. For binary data another method needs fewer simulated observations on average (Proposition~\ref{prop:exact-verdict-by-races--draws}). All
+costs below count races.
+
+\paragraph{A walk around the data.}
+Write the observations around a circle. Stand at one of them, run a race there, and step to the next observation if the race says $H_1$, to the previous one if it says $H_2$. Stop after a full turn in either direction, and output $H_1$ if the turn was
+forward. This output is an exact draw from the posterior, whatever the order on the circle.
+
+The \emph{predictive law} of the data is the equal mixture of their laws under $H_1$ and $H_2$. Let $\Lambda=\log(A/B)$, and for observations that are identically distributed with densities $p^1,p^2$ with respect to $\mu$ let
+\begin{equation}\label{eq:exact-verdict-by-races--delta-intro}
+ \Delta=\int\frac{(p^1-p^2)^2}{p^1+p^2}\,\dd\mu .
+\end{equation}
+
+\begin{theorem}[Main theorem]\label{thm:exact-verdict-by-races--main}
+Let $N\ge2$, with equal prior weights and observations that are independent under each hypothesis. An exact race sampler is defined in Definition~\ref{def:exact-verdict-by-races--exact-race-sampler}.
+\begin{enumerate}
+\item[(i)] The walk around the circle outputs an exact draw from the posterior, and its running time is independent of its output. The mean number of races under the predictive law is $N^2$, for every pair of hypotheses.
+\item[(ii)] For every data set with all $a_i,b_i>0$, every exact race sampler uses at least $\max\{N,\,2N^2\tanh(\Lambda/2)/\Lambda\}$ races on average.
+\item[(iii)] If the observations take finitely many values, some order on the circle, computed from the data without any race, makes the mean number of races at most $N+e^{2S}\,2N^2\tanh(\Lambda/2)/\Lambda$ for every data set. Here $S$ is the sum of $|\log(p^1(v)/p^2(v))|$ over the
+values $v$ that occur, for identically distributed observations with $p^1(v),p^2(v)>0$.
+\item[(iv)] For identically distributed observations and $H_1\ne H_2$, one extra race at each observation, used to choose the order, gives an exact race sampler whose mean number of races under the predictive law is at most $(2+288/\Delta^2)N$.
+\item[(v)] There is one exact race sampler, which uses no knowledge of $H_1$ and $H_2$, and an absolute constant $C$, with the following property. If $|p^1-p^2|\le\frac12\min\{1,2\Gamma\sqrt\Delta\}(p^1+p^2)$ with $\Gamma\ge1$, and $\Delta>0$, its mean number of races under the predictive law is at most
+$C\,\Gamma^2\min(N^2,N/\Delta)$. For every exact race sampler this mean is at least $\frac12\min(N^2,N/\Delta)$.
+\end{enumerate}
+\end{theorem}\uses{def:exact-verdict-by-races--exact-race-sampler,eq:exact-verdict-by-races--delta-intro}
+
+\begin{proof}
+Part (i) is Theorem~\ref{thm:exact-verdict-by-races--circle-walk} and Corollary~\ref{cor:exact-verdict-by-races--n-squared}, part (ii) is Theorems~\ref{thm:exact-verdict-by-races--odds-lower-bound} and~\ref{thm:exact-verdict-by-races--one-success-each}, part (iii) is Theorem~\ref{thm:exact-verdict-by-races--order-from-data}, part (iv) is Theorem~\ref{thm:exact-verdict-by-races--arranged-linear}, and part (v) is
+Theorem~\ref{thm:exact-verdict-by-races--adaptive-pilot}.
+\end{proof}\uses{thm:exact-verdict-by-races--circle-walk,cor:exact-verdict-by-races--n-squared,thm:exact-verdict-by-races--odds-lower-bound,thm:exact-verdict-by-races--one-success-each,thm:exact-verdict-by-races--order-from-data,thm:exact-verdict-by-races--arranged-linear,thm:exact-verdict-by-races--adaptive-pilot}
+
+Letting the data vote one at a time, an exact verdict between two hypotheses takes about $N^2$ votes while the evidence is undecided, and of order $N/\Delta$ once it decides, which is order $N$ for two fixed hypotheses. No method that uses only such votes does better in order, under the
+conditions of part (v). The number $1/\Delta$ is, up to a constant, the number of observations at which the evidence begins to decide.
+
+\paragraph{Why $N^2$, and why less.}
+Given the data, the mean cost of the walk is a sum over rooted spanning trees of the circle, divided by $A+B$ (Theorem~\ref{thm:exact-verdict-by-races--tree-formula}). Each tree contributes a probability density of the data. Under the predictive law the denominator cancels, so the mean only counts trees:
+$N$ roots times $N$ missing edges. The trees belong to arcs $I$ of the circle, and the density is that of data drawn from $H_1$ on $I$ and from $H_2$ outside. If the order may depend on the data, such a term counts only if the arc $I$ really occurs in the chosen order. In an order that mixes the observations
+evenly, an arc whose content looks different from the rest is exponentially unlikely. This removes most of the $N^2$ terms.
+
+\paragraph{Why not still less.}
+Lower all log odds of the coins by the same amount, so that $\Lambda$ becomes $-\Lambda$. The output law must change completely, but each race changes only a little. Counting relative entropy gives (ii).
+
+\subsection*{Related work}
+
+\emph{The walk.} That the walk is exact, and that its running time is independent of the direction, is a case of a theorem of Jia, Jiang and Qian \cite[Theorems 1 and 2]{exact-verdict-by-races--JiaJiangQian2016} on Markov chains: among cycles through the same states, each is completed first with probability proportional to the product of its transition
+probabilities, independently of the time. The mean cost for given data follows, by Wald's identity, from the velocity of a walk in a periodic environment, in the form given by Holmes, Holroyd and Ram\'irez \cite[Proposition 2]{exact-verdict-by-races--HolmesHolroydRamirez2023}; an older source for this velocity, which we know only through
+later papers, is Derrida \cite{exact-verdict-by-races--Derrida1983}. Holmes, Holroyd and Ram\'irez also ask which order of the sites gives the least and the largest velocity, and conjecture that a certain greedy order gives the least. We use these facts for exact sampling, and give proofs. We add that the mean under the predictive law is $N^2$ in every fixed order, and the count of trees that explains it.
+
+\emph{Exact accept steps.} Stumpf-F\'etizon and Gon\c calves \cite{exact-verdict-by-races--StumpfFetizonGoncalves2026} merge coins of two halves of the data recursively. Their Proposition 4 gives the cost $N^2$ for equal hypotheses. Their Proposition 5 gives the mean cost for given data over random orders, which for $N$ a power of two and single observations as blocks is also the mean cost of our walk over random orders. Averaged over the predictive law, that formula gives $N^2$ at once. Moreover their Theorem 1 gives boundedness in probability of the cost divided by $N^2$ for parameters at distance
+of order $N^{-1/2}$. Two-coin and race algorithms for such steps are studied in \cite{exact-verdict-by-races--GoncalvesLatuszynskiRoberts2017,exact-verdict-by-races--VatsEtAl2022}, and Morina, {\L}atuszy\'nski, Nayar and Wendland \cite{exact-verdict-by-races--MorinaEtAl2022} sample all rational functions of coins by perfect simulation of Markov chains.
+
+\emph{Lower bounds.} The method of (ii) is known. Kaufmann, Capp\'e and Garivier \cite[Lemma 1]{exact-verdict-by-races--KaufmannCappeGarivier2016} bound the expected numbers of draws from several sources below by the relative entropy of the outputs, for every adaptive rule; our inequality \eqref{eq:exact-verdict-by-races--transport} is their lemma for coins. For $\Lambda=0$ the argument is the sequential
+Cram\'er--Rao inequality, which Mendo \cite[Theorem 3]{exact-verdict-by-races--Mendo2019} used for factories with one coin. Zhang, Cooper and De Sa \cite[Theorem 3]{exact-verdict-by-races--ZhangCooperDeSa2020} proved a lower bound for the batch size of exact Metropolis steps that evaluate a random part of the log-likelihood terms. Their algorithms can evaluate terms, ours can only toss coins.
+
+For one coin, C.\,D.~Long has a sharp result \cite{exact-verdict-by-races--Long2026Rates}. Let $I\subset(0,1)$ be a compact interval with more than one point, and let independent tosses of a $p$-coin be converted into independent tosses of an $f(p)$-coin, exactly for every $p\in I$, with $f:I\to(0,1)$ continuous. By his Theorem 1 the long-run mean number of output tosses for each input toss is at most the smaller of $H(p)/H(f(p))$ and
+$\inf_{q\in I,\,q\ne p}D(p\|q)/D(f(p)\|f(q))$, where $H$ is the entropy of a coin and $D$ the relative entropy of two coins, and for twice continuously differentiable $f$ one deterministic method attains this for every $p\in I$. By his Theorem 3, for analytic $f$ a block of $m$ output tosses needs on average at least $m$ times the reciprocal, for every $m$. The part with $D$ also holds for methods that use free fair bits \cite[Section 6]{exact-verdict-by-races--Long2026Rates}. For $m=1$ it contains (ii) for equal coins, in the sharp form of Remark~\ref{rem:exact-verdict-by-races--equal-coins}. We credit the case of one coin to him. His preprint does not treat several different coins, which our claim concerns; the method is the same.
+
+\emph{Not located.} In a bounded search we located no earlier source for the mean $N^2$ under the predictive law in every fixed order, for the bound in (ii) for different coins at general $\Lambda$, or for (iii), (iv) and (v). The search did not cover all preprint servers, so this is a provisional statement. Two further preprints by Long also treat one coin: the best exponential tail of the number of tosses, for deterministic methods and $p$ in a compact interval \cite{exact-verdict-by-races--Long2026Tails}, and the question which moments of the number of tosses can be finite \cite{exact-verdict-by-races--Long2026Moments}. They do not contain the results of this chapter.
+\section{The walk on a circle}\label{sec:exact-verdict-by-races--circle}\ReaderFocus{thm:exact-verdict-by-races--circle-walk}
+
+Let $N\ge2$. The observations are the sites $1,\dots,N$, taken modulo $N$. Site $i$ has likelihoods $a_i,b_i\ge0$ with $a_i+b_i>0$, and a race at $i$ says $H_1$ with probability $p_i=a_i/(a_i+b_i)$ and $H_2$ with probability $1-p_i$, independently of all other races.
+Put $A=\prod_ia_i$ and $B=\prod_ib_i$, and assume $A+B>0$. An \emph{arc} is a set of consecutive sites. For an arc $I$ let $a(I)=\prod_{i\in I}a_i$, and let $I^c$ be the set of the other sites, so that $b(I^c)=\prod_{i\notin I}b_i$.
+
+\begin{definition}\label{def:exact-verdict-by-races--circle-walk}
+The \emph{walk} starts at site $o=N$. At site $i$ it runs a new race and moves to $i+1$ if the race says $H_1$ and to $i-1$ if it says $H_2$. It stops when it has made $N$ more steps in one direction than in the other, and outputs $H_1$ if the surplus is forward and $H_2$ otherwise. $T$ is the number of
+races.
+\end{definition}
+
+\begin{theorem}\label{thm:exact-verdict-by-races--circle-walk}
+The walk stops almost surely. It outputs $H_1$ with probability $A/(A+B)$, the time $T$ is independent of the output, and
+\begin{equation}\label{eq:exact-verdict-by-races--arc-formula}
+ \E[T]=N+\frac{2}{A+B}\sum_{\substack{I\ \mathrm{arc}\\1\le|I|\le N-1}}a(I)\,b(I^c).
+\end{equation}
+\end{theorem}\uses{def:exact-verdict-by-races--circle-walk,sec:exact-verdict-by-races--circle}
+
+The first claim has a short proof. If all $a_i,b_i>0$, let $h(s)$ be the probability that the walk, unrolled on the integers and started from $s$ with $-N\le s\le N$, reaches $N$ before $-N$. Then
+$h(s+1)-h(s)=\frac{b_s}{a_s}\,(h(s)-h(s-1))$ for $|s|<N$. So an increment $N$ steps later is larger by the factor $B/A$, and
+$h(0)$, the share of the first $N$ of the $2N$ increments, is $1/(1+B/A)=A/(A+B)$. The theorem is proved in full in Section~\ref{sec:exact-verdict-by-races--loop-erased}, together with its version for several hypotheses.
+
+\begin{example}\label{ex:exact-verdict-by-races--two-sites}
+For $N=2$ the walk runs a race at one observation and then one at the other, stops if they agree, and otherwise starts again. The two races agree with probability $p_1p_2+(1-p_1)(1-p_2)$, and $\E[T]$ is $2$ divided by this number.
+\end{example}
+
+\begin{corollary}\label{cor:exact-verdict-by-races--deadline}
+Let a deadline on the number of races be fixed in advance. Let the walk be stopped at the deadline and started afresh with new races until it stops in time. If it can stop in time with positive probability, the output is still $H_1$ with probability $A/(A+B)$.
+\end{corollary}\uses{thm:exact-verdict-by-races--circle-walk}
+\begin{proof}
+Each run that stops in time has the output law of the walk given that $T$ is at most the deadline, which is the unconditional one by independence.
+\end{proof}\uses{thm:exact-verdict-by-races--circle-walk}
+
+For most samplers a deadline favours the answer that comes quickly. Here it does no harm.
+
+\begin{corollary}\label{cor:exact-verdict-by-races--n-squared}
+Let $a_i=p_i^1(x_i)$ and $b_i=p_i^2(x_i)$ be densities with respect to measures $\mu_i$, with observations $x_i$ that are independent under each hypothesis. Under the predictive law, with density $\frac12(A+B)$, the mean of $T$ is $N^2$.
+\end{corollary}\uses{thm:exact-verdict-by-races--circle-walk}
+\begin{proof}
+Multiply \eqref{eq:exact-verdict-by-races--arc-formula} by $\frac12(A+B)$, which is positive almost surely under the predictive law, and integrate. The factor $A+B$ cancels. For each of the $N(N-1)$ arcs $a(I)b(I^c)$ is a probability density, that of data from $H_1$ on $I$ and from $H_2$ on $I^c$. So the mean is $N+N(N-1)$.
+\end{proof}\uses{thm:exact-verdict-by-races--circle-walk}
+
+The order on the circle is arbitrary but fixed. For the mean over random orders, and $N$ a power of two, the result also follows from Proposition 5 of \cite{exact-verdict-by-races--StumpfFetizonGoncalves2026}. The laws may differ from site to site, and the hypotheses may be close or far apart. For distinct hypotheses the mean is carried by rare data, as Section~\ref{sec:exact-verdict-by-races--typical} shows.
+
+\begin{proposition}\label{prop:exact-verdict-by-races--prior-weights}
+Let the prior weights be $w_1,w_2>0$, $w_1+w_2=1$, and suppose that races with known tilts can be run, that is, coins with probability $ua_i/(ua_i+vb_i)$ for given $u,v>0$. In the setting of Corollary~\ref{cor:exact-verdict-by-races--n-squared} with predictive density $w_1A+w_2B$:
+\begin{enumerate}
+\item[(a)] If $a_1,b_1$ are replaced by $w_1a_1,w_2b_1$ in the walk, the output is an exact draw from the posterior, and the mean number of races is $N^2$.
+\item[(b)] If $a_i,b_i$ are replaced by $w_1^{1/N}a_i,w_2^{1/N}b_i$ for every $i$, the output is an exact draw from the posterior, and the mean number of races is
+$N+2N\sum_{j=1}^{N-1}w_1^{j/N}w_2^{1-j/N}\le N^2$, with equality only for $w_1=w_2$. For $w_1\ne w_2$ and $N\to\infty$ it is asymptotic to $2N^2(w_1-w_2)/\log(w_1/w_2)$.
+\end{enumerate}
+\end{proposition}\uses{thm:exact-verdict-by-races--circle-walk,cor:exact-verdict-by-races--n-squared}
+\begin{proof}
+Theorem~\ref{thm:exact-verdict-by-races--circle-walk} applies to the changed numbers, whose products are $w_1A$ and $w_2B$. (a) An arc contributes $w_1$ if it contains site 1 and $w_2$ otherwise. The complement of an arc is an arc, so the sum over all $N(N-1)$ arcs is $\frac12N(N-1)(w_1+w_2)$. The first term of \eqref{eq:exact-verdict-by-races--arc-formula} contributes $N(w_1+w_2)$. The total is $N+N(N-1)=N^2$.
+(b) An arc of length $j$ contributes $w_1^{j/N}w_2^{1-j/N}$. The terms $j$ and $N-j$ add up to at most $w_1+w_2$ by convexity of $t\mapsto w_1^tw_2^{1-t}$, strictly if $w_1\neq w_2$. The last claim is the convergence of Riemann sums to $\int_0^1w_1^tw_2^{1-t}\,\dd t=(w_1-w_2)/\log(w_1/w_2)$.
+\end{proof}\uses{thm:exact-verdict-by-races--circle-walk,eq:exact-verdict-by-races--arc-formula}
+\section{Loop-erased walks and several hypotheses}\label{sec:exact-verdict-by-races--loop-erased}\ReaderFocus{thm:exact-verdict-by-races--tree-formula}
+
+A walk that remembers its path and erases every loop as soon as it closes keeps only an arc of the circle. The walk of Section~\ref{sec:exact-verdict-by-races--circle} stops when this arc closes up to the full circle. In this form it makes sense for $m\ge2$ hypotheses.
+
+Let $V$ be a set of $N\ge2$ sites. Site $i$ has numbers $a_i^1,\dots,a_i^m\ge0$ with $S_i=\sum_ka_i^k>0$, and a race at $i$ says $k$ with probability $p_i^k=a_i^k/S_i$. Put $A_k=\prod_{i\in V}a_i^k$ and assume $\sum_kA_k>0$. Each hypothesis $k$ has a permutation $\sigma_k$ of $V$ that is a single cycle through all sites.
+
+\begin{definition}\label{def:exact-verdict-by-races--loop-erased-sampler}
+The \emph{loop-erased sampler} starts at a site $o$. At site $i$ it runs a new race, and if the outcome is $k$ it moves to $\sigma_k(i)$ along an edge of colour $k$. It keeps the loop-erasure of its path with the colours of its edges. When a step closes a cycle through all $N$ sites whose edges all have the same colour $k$, it stops
+with output $k$. Every other cycle is erased when it closes, and the walk goes on. $T$ is the number of races.
+\end{definition}
+
+For $m=2$ and $\sigma_1(i)=i+1$, $\sigma_2(i)=i-1$ this is the walk of Definition~\ref{def:exact-verdict-by-races--circle-walk}. For $N\ge3$ the only cycles of the circle are single edges run back and forth and the full circle in its two directions. For $N=2$ the two colours tell the two directions apart.
+
+A \emph{coloured rooted tree} $\tau$ consists of a root $s\in V$, a colour $c_i$ for every site $i$, the root included, such that the edges from $i$ to $\sigma_{c_i}(i)$, $i\ne s$, lead every site to $s$. Its weight is $\prod_{i\in V}a_i^{c_i}$. Let $\mathcal T$ be the set of these trees.
+
+\begin{theorem}\label{thm:exact-verdict-by-races--tree-formula}
+The loop-erased sampler stops almost surely with output $k$ with probability $A_k/\sum_lA_l$. The time $T$ is independent of the output, and
+\begin{equation}\label{eq:exact-verdict-by-races--tree-formula}
+ \E[T]=\frac{\sum_{\tau\in\mathcal T}\prod_ia_i^{c_i(\tau)}}{\sum_kA_k}.
+\end{equation}
+\end{theorem}\uses{def:exact-verdict-by-races--loop-erased-sampler,sec:exact-verdict-by-races--loop-erased}
+
+\begin{proof}
+A return to $o$ erases everything else, so the erased path starts at $o$ at all times, and a cycle through all sites can only be closed by a step into $o$. When the sampler stops it is at $o$. Let it start again there, for ever. Then its position is a Markov chain on $V$ with matrix $P=\big(\sum_{k:\sigma_k(i)=j}p_i^k\big)_{ij}$, and the
+runs are independent copies of $(T,\text{output})$. Some $k$ has $A_k>0$. From every site, $\sigma_k$ leads to $o$ and then once around, so the sampler stops within $2N$ steps with probability bounded below, and $\E[T]<\infty$. The chain has only one recurrent class, since it reaches $o$ from everywhere.
+
+Let $0<z<1$, and let $n_k(z)$ be the expected sum of $z^t$ over all times $t$ at which a run ends with output $k$. Summing over the runs gives
+\[
+ n_k(z)=\frac{\E[z^T;\text{output }k]}{1-\E[z^T]} .
+\]
+We compute $n_k(z)$ in another way. Let $v_0=o$ and $v_{j+1}=\sigma_k(v_j)$. A trajectory whose erased path is $v_0,\dots,v_{N-1}$ with all edges of colour $k$ splits uniquely, at the last visits to $v_0,v_1,\dots$, into a closed path at $v_0$, the edge to $v_1$, a closed path at $v_1$ that avoids $v_0$, the edge to $v_2$, and so on. A run ends with output $k$ when
+one more step of colour $k$ leads to $o$. The closed paths at $v$ inside $U\subset V$, with weight $z$ for each step, have total weight $\det(I-zP_{U\setminus\{v\}})/\det(I-zP_U)$ by Cramer's rule, where $P_U$ is the restriction of $P$ to $U$. The product of these factors telescopes, and
+\[
+ n_k(z)=\frac{z^N\prod_ip_i^k}{\det(I-zP)} .
+\]
+Comparing the two expressions, $\E[z^T;\text{output }k]$ is $\prod_ip_i^k$ times a factor that does not depend on $k$. This holds for all $z\in(0,1)$. So the output is independent of $T$ and has probabilities proportional to $\prod_ip_i^k$, that is, to $A_k$. Summing over $k$,
+$1-\E[z^T]=\E[z^T]\det(I-zP)\big/\big(z^N\sum_k\prod_ip_i^k\big)$.
+Divide by $1-z$ and let $z\to1$. The left side tends to $\E[T]$. As $\det(I-P)=0$, expanding $I-zP=z(I-P)+(1-z)I$ gives $\det(I-zP)/(1-z)\to\sum_s\det\big((I-P)_{V\setminus\{s\}}\big)$. By the matrix-tree theorem this is the sum over trees directed to a root $s$ of the products of the transition probabilities. Hence
+$\E[T]$ is this sum divided by $\sum_k\prod_ip_i^k$. Multiply both by $\prod_iS_i$. The factor $S_s$ of the root is the sum over its colours, which gives \eqref{eq:exact-verdict-by-races--tree-formula}.
+\end{proof}\uses{def:exact-verdict-by-races--loop-erased-sampler}
+
+\begin{proof}[Proof of Theorem~\ref{thm:exact-verdict-by-races--circle-walk}]
+Take $m=2$ and the circle. A tree is given by its root $s$ and the one edge of the circle that it does not use. The sites behind $s$ have colour 1 and those ahead have colour 2, up to the missing edge, and the colour of $s$ is free. So its weight is $a(I)b(I^c)$ with an arc $I$. An arc with $1\le|I|\le N-1$ occurs twice: the root is its front site, with colour 1, or the next site, with colour 2. The weights $A$ and $B$
+occur once for each root, $N$ times each. So the sum in \eqref{eq:exact-verdict-by-races--tree-formula} is $N(A+B)+2\sum_Ia(I)b(I^c)$.
+\end{proof}\uses{thm:exact-verdict-by-races--tree-formula,def:exact-verdict-by-races--circle-walk}\proves{thm:exact-verdict-by-races--circle-walk}
+
+In the setting of Corollary~\ref{cor:exact-verdict-by-races--n-squared} with $m$ hypotheses of equal prior weights, the same cancellation shows that the mean of $T$ under the predictive law is the number of trees in $\mathcal T$ divided by $m$, for all hypotheses. For $m\ge3$ this number grows quickly with $N$, and merging is better.
+
+\begin{proposition}\label{prop:exact-verdict-by-races--merging}
+Let $N=2^\ell$, and let $m\ge2$ hypotheses have equal prior weights, with observations that are independent under each of them. For one observation run a race. For a block of data that consists of two halves, draw from both halves until the two draws agree, and output the common value. The output for all the data is an exact draw from the posterior, and the mean number of
+races under the predictive law is $(2m)^\ell=N^{1+\log_2m}$, for all hypotheses.
+\end{proposition}\uses{sec:exact-verdict-by-races--loop-erased}
+\begin{proof}
+For a block $J$ let $A_k(J)=\prod_{i\in J}a_i^k$, $S_J=\sum_kA_k(J)$, and let $C_J$ be the mean number of races for given data. If the halves $L,R$ output $k$ with probabilities $A_k(L)/S_L$ and $A_k(R)/S_R$, they agree on $k$ with probability $A_k(J)/(S_LS_R)$. So $J$ outputs $k$ with probability $A_k(J)/S_J$, and $C_J=(C_L+C_R)S_LS_R/S_J$. Let $c_J$ be the integral of $C_JS_J$ over the
+data in $J$. As $S_L$ and $S_R$ have integral $m$, $c_J=m(c_L+c_R)$, and $c_J=m$ for one observation. So $c_V=m(2m)^\ell$. The predictive density is $S_V/m$.
+\end{proof}
+For $m=2$ this is the algorithm of Stumpf-F\'etizon and Gon\c calves \cite{exact-verdict-by-races--StumpfFetizonGoncalves2026}, and the mean is again $N^2$. For random orders this follows from their Proposition 5.
+\section{A lower bound for every data set}\label{sec:exact-verdict-by-races--lower}\ReaderFocus{thm:exact-verdict-by-races--odds-lower-bound}
+
+Let $p_i\in(0,1)$ be the success probability of the race at observation $i$, where success means $H_1$, and $q_i=1-p_i$. Write $\ell_i=\log(p_i/q_i)=\log(a_i/b_i)$, $\Lambda=\sum_i\ell_i=\log(A/B)$ and $\sigma(t)=1/(1+e^{-t})$. The posterior probability of $H_1$ is $f=\sigma(\Lambda)$.
+
+\begin{definition}\label{def:exact-verdict-by-races--exact-race-sampler}
+Let a partition of $\{1,\dots,N\}$ into classes be given; it says which observations are known to coincide. An \emph{exact race sampler} runs races one at a time. It chooses the next observation and the time to stop from the outcomes so far, the partition and independent randomness. For every $p\in(0,1)^N$ that is constant on the classes it stops almost surely and outputs
+$H_1$ with probability $\sigma(\Lambda)$ and $H_2$ otherwise. $T_i$ is the number of races at $i$ and $T=\sum_iT_i$.
+\end{definition}
+
+The sampler may depend on the observations themselves, as long as it is exact whatever the unknown $p_i$ are. If all classes have one element, nothing is known in advance. The walk is an exact race sampler for every order of the sites, and so is a walk whose order is chosen from races that are not used again. The function $\tanh(\Lambda/2)/\Lambda$ is given the value $\frac12$ at $\Lambda=0$.
+
+\begin{theorem}\label{thm:exact-verdict-by-races--odds-lower-bound}
+For every exact race sampler and every admissible $p$,
+\[
+ \E_p[T]\ \ge\ 2N^2\,\frac{\tanh(\Lambda/2)}{\Lambda}.
+\]
+\end{theorem}\uses{def:exact-verdict-by-races--exact-race-sampler,sec:exact-verdict-by-races--lower}
+\begin{proof}
+Let $\E_p[T]<\infty$. For $\delta\in\R$ let $p'$ have the log odds $\ell_i-\delta$. It is constant on the classes, and $\Lambda'=\Lambda-N\delta$. By Wald's identity, the relative entropy of the outcomes up to the stopping time under $p$ with respect to $p'$ is at most $\sum_i\E_p[T_i]\,d(p_i\|p_i')$, where $d(\cdot\|\cdot)$ is the relative entropy of two coins. The output is a
+function of the outcomes and of independent randomness, so this is at least $d(\sigma(\Lambda)\|\sigma(\Lambda'))$. With $\psi(t)=\log(1+e^t)$, $d(\sigma(t)\|\sigma(t'))=\psi(t')-\psi(t)-(t'-t)\psi'(t)\le\frac18(t-t')^2$, because $0<\psi''\le\frac14$. So
+\begin{equation}\label{eq:exact-verdict-by-races--transport}
+ \tfrac18\delta^2\,\E_p[T]\ \ge\ \sum_i\E_p[T_i]\,d(p_i\|p_i')\ \ge\ d\big(\sigma(\Lambda)\,\big\|\,\sigma(\Lambda-N\delta)\big).
+\end{equation}
+For $\Lambda\ne0$ take $\delta=2\Lambda/N$. Then the right side is $d(\sigma(\Lambda)\|\sigma(-\Lambda))=(2\sigma(\Lambda)-1)\Lambda=\Lambda\tanh(\Lambda/2)$. For $\Lambda=0$ divide by $\delta^2$ and let $\delta\to0$, with $d(\frac12\|\sigma(-N\delta))\sim\frac18N^2\delta^2$.
+\end{proof}\uses{def:exact-verdict-by-races--exact-race-sampler}
+
+The bound is $N^2$ if the evidence is balanced, and about $2N^2/|\Lambda|$ if it is strong. It also holds for races with known tilts, since a tilt shifts $\ell_i$ and $\ell_i'$ by the same amount. For prior weights $w_1,w_2$ let $\Lambda$ be the logarithm of the posterior odds. The same proof applies, and for $H_1=H_2$, where $\Lambda=\log(w_1/w_2)$ and $\tanh(\Lambda/2)=w_1-w_2$, it shows that
+the walk of Proposition~\ref{prop:exact-verdict-by-races--prior-weights}(b) is asymptotically optimal.
+
+\begin{remark}[Equal coins]\label{rem:exact-verdict-by-races--equal-coins}
+Let all $p_i$ be equal to $p$, with log odds $\ell\ne0$, so that $\Lambda=N\ell$. Take $\delta=2\ell$ in the proof, that is $p'=1-p$, and keep the exact relative entropy $d(p\|1-p)=\ell\tanh(\ell/2)$ instead of its bound $\frac12\ell^2$. This gives
+\[
+ \E_p[T]\ \ge\ \frac{\Lambda\tanh(\Lambda/2)}{\ell\tanh(\ell/2)}=N\,\frac{\tanh(\Lambda/2)}{\tanh(\Lambda/(2N))} .
+\]
+The right side is at least the bound of the theorem, since $\tanh x\le x$ for $x\ge0$. The walk attains it. It is then a gambler's ruin with steps of mean $2p-1=\tanh(\ell/2)$, which stops at $N$ or $-N$ with mean $N(2f-1)=N\tanh(\Lambda/2)$, and Wald's identity gives $\E[T]$. For $\ell=0$ both sides are $N^2$. This is a statement about one coin, and we credit it to Long: it is the case of one output toss and $q=1-p$, or $q\to p$ if $p=\frac12$, of his lower bound \cite[Theorem 3 and Section 6]{exact-verdict-by-races--Long2026Rates}.
+\end{remark}\uses{thm:exact-verdict-by-races--odds-lower-bound}\ReaderCites{exact-verdict-by-races--Long2026Rates}
+
+\begin{theorem}\label{thm:exact-verdict-by-races--one-success-each}
+For every exact race sampler and every admissible $p$, $T\ge N$ almost surely. For a class $G$ with $g$ elements and common success probability $p_G$,
+\[
+ \E_p\Big[\sum_{i\in G}T_i\Big]\ \ge\ g\,\max\Big\{\frac{f}{p_G},\,\frac{1-f}{1-p_G}\Big\}.
+\]
+\end{theorem}\uses{def:exact-verdict-by-races--exact-race-sampler}
+\begin{proof}
+Let a finite sequence of outcomes that ends with output $H_1$ contain $s<g$ successes and $r$ failures in $G$. Given the partition, let $\beta$ be the probability, over the independent randomness, that the sampler makes the corresponding choices. Then the sequence occurs with probability $\beta\,p_G^s(1-p_G)^r$ times a positive factor that depends on the other
+coins. Now let $p_G\to0$ with the other coins fixed. The probability of output $H_1$ is $\sigma(\Lambda)=O(p_G^g)$, so $\beta=0$. Hence output $H_1$ requires at least $g$ successes in $G$, and in the same way output $H_2$ requires at least $g$ failures. This gives $\sum_{i\in G}T_i\ge g$ and $T\ge N$. By Wald's identity
+$p_G\,\E[\sum_{i\in G}T_i]$ is the expected number of successes in $G$, which is at least $gf$, and similarly for failures.
+\end{proof}\uses{def:exact-verdict-by-races--exact-race-sampler}
+
+The second theorem uses that the sampler is exact for all $p$ in the open cube. If the $p_i$ were known to lie in a compact part of it, a sampler could sometimes stop without a race.
+
+\begin{corollary}\label{cor:exact-verdict-by-races--predictive-lower}
+Let the observations be identically distributed under each hypothesis, with mutually absolutely continuous laws and $J=D(H_1\|H_2)+D(H_2\|H_1)<\infty$. The mean number of races of an exact race sampler under the predictive law is at least
+\[
+ \max\Big\{N,\ \frac{2N^2}{2+2/e+NJ/2}\Big\}.
+\]
+\end{corollary}\uses{thm:exact-verdict-by-races--odds-lower-bound,thm:exact-verdict-by-races--one-success-each}
+\begin{proof}
+For $x>0$, $\tanh(x/2)\ge x/(2+x)$, since this is equivalent to $e^x\ge1+x$. So for given data the mean is at least $2N^2/(2+|\Lambda|)$, and by Jensen's inequality the mean under the predictive law is at least $2N^2/(2+\E|\Lambda|)$. Write $\Lambda^-=\max(-\Lambda,0)$. Under $H_1$, $\E_1|\Lambda|=\E_1\Lambda+2\E_1\Lambda^-$, with
+$\E_1\Lambda=N\,D(H_1\|H_2)$ and $\E_1\Lambda^-=\E_2[e^\Lambda\Lambda^-]\le1/e$. The same holds under $H_2$ for $-\Lambda$. Take the average.
+\end{proof}\uses{thm:exact-verdict-by-races--odds-lower-bound,thm:exact-verdict-by-races--one-success-each}
+\section{An order that is good for every data set}\label{sec:exact-verdict-by-races--orders}\ReaderFocus{thm:exact-verdict-by-races--order-from-data}
+
+By \eqref{eq:exact-verdict-by-races--arc-formula} the cost of the walk depends on the order through the log ratios of arcs,
+\begin{equation}\label{eq:exact-verdict-by-races--cost-by-arcs}
+ \E[T]=N+2\sum_{\substack{I\ \mathrm{arc}\\1\le|I|\le N-1}}\frac{e^{\ell(I)}}{1+e^{\Lambda}},\qquad \ell(I)=\sum_{i\in I}\ell_i .
+\end{equation}
+
+\begin{example}\label{ex:exact-verdict-by-races--two-blocks}
+Let $N$ be even, with $\ell_i=c>0$ on one half of the circle and $\ell_i=-c$ on the other. Then $\Lambda=0$, one arc contributes $e^{cN/2}$, and the walk is exponentially slow. With alternating signs $\ell(I)\le c$ for all arcs, and the cost is at most $N+N^2e^c$.
+\end{example}
+
+An order is good if every arc carries its share of the total evidence. If the observations take few values, this can be arranged without knowing the evidence.
+
+\begin{lemma}\label{lem:exact-verdict-by-races--balanced-order}
+Let $N$ items have finitely many kinds, $n_v\ge1$ of kind $v$. They can be ordered such that for all $t\le N$ and all $v$ the number of items of kind $v$ among the first $t$ differs from $tn_v/N$ by less than $1$.
+\end{lemma}\uses{sec:exact-verdict-by-races--orders}
+\begin{proof}
+Give the $j$-th item of kind $v$, $1\le j\le n_v$, the slots $t\in\{1,\dots,N\}$ with $\lfloor(j-1)N/n_v\rfloor+1\le t\le\lceil jN/n_v\rceil$. It is enough to place all items in different slots that are given to them. Indeed, then the $j$-th items with $jN/n_v\le t$ are among the first $t$, at least $\lfloor tn_v/N\rfloor$ of kind $v$, and all items of kind $v$ among
+the first $t$ have $(j-1)N/n_v<t$, so there are at most $\lceil tn_v/N\rceil$.
+
+The slots of an item form an interval. By Hall's theorem it suffices that for $0\le s<t\le N$ at most $t-s$ items have all their slots in $\{s+1,\dots,t\}$; for a general set of items consider the components of the union of their intervals. Such an item satisfies $(j-1)N/n_v\ge s$ and $jN/n_v\le t$, so that $sn_v/N+1\le j\le tn_v/N$. There are at most $(t-s)n_v/N$ such $j$ of kind $v$, and $\sum_vn_v=N$.
+\end{proof}
+This is a case of Tijdeman's theorem on the chairman assignment problem \cite{exact-verdict-by-races--Tijdeman1980}, which, according to later papers, has the better constant $1-\frac1{2k-2}$ for $k\ge2$ kinds. We did not see the original. The proof gives an algorithm: fill the slots one by one with the available item whose last slot comes first.
+
+\begin{theorem}\label{thm:exact-verdict-by-races--order-from-data}
+Let the observations be identically distributed under each hypothesis, with values in a finite set on which $p^1,p^2>0$. Put $\lambda_v=\log(p^1(v)/p^2(v))$, and let $S$ be the sum of $|\lambda_v|$ over the values $v$ that occur in the data. In an order as in Lemma~\ref{lem:exact-verdict-by-races--balanced-order}, with the values as kinds, the walk satisfies for every data set
+\[
+ 2N^2\,\frac{\tanh(\Lambda/2)}{\Lambda}\ \le\ \E[T]\ \le\ N+e^{2S}\,2N^2\,\frac{\tanh(\Lambda/2)}{\Lambda}.
+\]
+The order is computed from the values alone. It needs no race and no knowledge of the $\lambda_v$.
+\end{theorem}\uses{lem:exact-verdict-by-races--balanced-order,eq:exact-verdict-by-races--cost-by-arcs,thm:exact-verdict-by-races--odds-lower-bound}
+\begin{proof}
+The lower bound is Theorem~\ref{thm:exact-verdict-by-races--odds-lower-bound}. For the upper bound, an arc is the difference of two initial segments of the order, or the complement of such a difference. So an arc of length $j$ contains $jn_v/N+\varepsilon_v$ observations with value $v$, with $|\varepsilon_v|<2$, and $\ell(I)=\sum_v\lambda_v(jn_v/N+\varepsilon_v)\le j\Lambda/N+2S$. There are $N$ arcs of each length, and
+\eqref{eq:exact-verdict-by-races--cost-by-arcs} gives
+\[
+ \E[T]\le N+2Ne^{2S}\sum_{j=1}^{N-1}\frac{e^{j\Lambda/N}}{1+e^\Lambda}\le N+2N^2e^{2S}\int_0^1\frac{e^{t\Lambda}}{1+e^\Lambda}\,\dd t ,
+\]
+since the summand is monotone in $j$. The integral is $\tanh(\Lambda/2)/\Lambda$.
+\end{proof}\uses{lem:exact-verdict-by-races--balanced-order,eq:exact-verdict-by-races--cost-by-arcs,thm:exact-verdict-by-races--odds-lower-bound}
+
+Together with $T\ge N$, the walk in this order costs at most $1+e^{2S}$ times the least possible mean, for every data set. If $S\to0$ while the lower bound grows faster than $N$, the ratio tends to $1$. So the constant $2$ in the lower bound is sharp.
+\section{Linear cost for all hypotheses}\label{sec:exact-verdict-by-races--pilot}\ReaderFocus{thm:exact-verdict-by-races--arranged-linear}
+
+For continuous data no two observations coincide, and the order has to be learned from races. A few races at each observation, the \emph{pilot}, are enough. They are used for the order and then forgotten. Given the data and the order the walk is exact, so the whole procedure is an exact race sampler.
+
+In this section the observations are identically distributed, with densities $p^1$ and $p^2$ with respect to $\mu$ under $H_1$ and $H_2$, and the prior weights are equal. Put
+\begin{equation}\label{eq:exact-verdict-by-races--delta}
+ y(x)=\frac{p^1(x)-p^2(x)}{p^1(x)+p^2(x)}\in[-1,1],\qquad \Delta=\int(p^1+p^2)\,y^2\,\dd\mu .
+\end{equation}
+This is the $\Delta$ of \eqref{eq:exact-verdict-by-races--delta-intro}, sometimes called the triangular discrimination. It is at most $2$, and positive if $H_1\ne H_2$. A race at $x$ says $H_1$ with probability $\frac12(1+y(x))$.
+
+\begin{definition}\label{def:exact-verdict-by-races--arranged-walk}
+Let $m\ge1$ be odd. The \emph{arranged walk} with $m$ pilot races runs $m$ races at each observation. Let $Z_i=1$ if most of the races at observation $i$ say $H_1$, and $Z_i=0$ otherwise. Let $Y_i=Z_i$ with probability $\frac12$ and an independent fair bit otherwise, and $K=\sum_iY_i$. For $t=0,\dots,N-1$, position $t$ on the circle gets an observation with $Y=1$ if
+$\lfloor(t+1)K/N\rfloor>\lfloor tK/N\rfloor$, and one with $Y=0$ otherwise. Observations with the same $Y$ are placed in increasing index, so that the order depends on $Y$ alone. Then the walk is run in this order with new races.
+\end{definition}
+
+\begin{lemma}\label{lem:exact-verdict-by-races--arc-sum}
+Let $\delta_m=H_1(Z=1)-H_2(Z=1)$ and $H_1\ne H_2$. For an arc $I$ of the order that belongs to $\eta\in\{0,1\}^N$ let $P_I$ be the law of data and pilot races when the observations in $I$ come from $H_1$ and the others from $H_2$. Then $\delta_m>0$ and
+\[
+ G_m:=\sum_{\eta\in\{0,1\}^N}\ \sum_{\substack{I\ \mathrm{arc}\\1\le|I|\le N-1}}P_I(Y=\eta)\ \le\ \min\Big\{9N^2,\ \frac{72N}{\delta_m^2}\Big\}.
+\]
+\end{lemma}\uses{def:exact-verdict-by-races--arranged-walk,eq:exact-verdict-by-races--delta}
+\begin{proof}
+Given $x$, the probability of $Z=1$ is $\frac12+g(y(x))$ with an odd increasing function $g$. As $\int(p^1-p^2)\,\dd\mu=0$, $\delta_m=\int(p^1+p^2)\,y\,g(y)\,\dd\mu>0$. Let $\alpha,\beta$ be the probabilities of $Y=1$ under $H_1$ and $H_2$, and $\bar\alpha=1-\alpha$, $\bar\beta=1-\beta$. Then $\delta:=\alpha-\beta=\frac12\delta_m$, and all four numbers lie in
+$[\frac14,\frac34]$, so $R:=\alpha\bar\beta/(\bar\alpha\beta)\in(1,9]$. Let $K=\sum\eta_i$, and let the arc $I$ have $j$ observations, $u$ of them with $\eta=1$. Then
+\[
+ P_I(Y=\eta)=\alpha^u\,\bar\alpha^{\,j-u}\,\beta^{K-u}\,\bar\beta^{\,N-j-K+u}.
+\]
+The pattern of ones in Definition~\ref{def:exact-verdict-by-races--arranged-walk}, continued with period $N$, has $\lfloor(s+j)K/N\rfloor-\lfloor sK/N\rfloor$ ones in the positions $s,\dots,s+j-1$. So $|u-jK/N|<1$, and replacing $u$ by $jK/N$ changes the display by a factor of at most $R$. With $t=j/N$ it becomes $(\alpha^t\beta^{1-t})^K(\bar\alpha^t\bar\beta^{1-t})^{N-K}$. There are $N$ arcs of each length. Summing over $\eta$ gives
+\[
+ G_m\le9N\sum_{j=1}^{N-1}\phi(j/N)^N,\qquad\phi(t)=\alpha^t\beta^{1-t}+\bar\alpha^t\bar\beta^{1-t}.
+\]
+$\phi$ is convex with $\phi(0)=\phi(1)=1$. So $\phi\le1$, which gives the first bound, and $\phi(t)\le1-2\theta\min(t,1-t)$ with $\theta=1-\phi(\frac12)$. By Le Cam's inequality $\phi(\frac12)^2\le1-\delta^2$, so $\theta\ge\frac12\delta^2$. The sum is at most $2\sum_{j\ge1}e^{-2\theta j}\le1/\theta\le2/\delta^2=8/\delta_m^2$.
+\end{proof}\uses{def:exact-verdict-by-races--arranged-walk}
+
+\begin{theorem}\label{thm:exact-verdict-by-races--arranged-linear}
+Let $H_1\neq H_2$. The arranged walk with $m$ pilot races is an exact race sampler. Its mean number of races under the predictive law, pilot included, is at most
+\[
+ N\Big(m+1+\frac{72}{\delta_m^2}\Big).
+\]
+For $m=1$, $\delta_1=\frac12\Delta$, and the mean is at most $(2+288/\Delta^2)N$.
+\end{theorem}\uses{def:exact-verdict-by-races--arranged-walk,lem:exact-verdict-by-races--arc-sum}
+\begin{proof}
+Exactness was explained at the beginning of the section. Multiply \eqref{eq:exact-verdict-by-races--arc-formula}, for the order that belongs to $\eta$, by $\frac12(A+B)$ and by the probability of $Y=\eta$ given the data. Integrate over the data and sum over $\eta$. The arcs give $G_m$, so the walk uses $N+G_m$ races on average, and the pilot uses $mN$. For $m=1$, $g(y)=\frac12y$ and
+$\delta_1=\frac12\int(p^1+p^2)y^2\,\dd\mu$.
+\end{proof}\uses{lem:exact-verdict-by-races--arc-sum,thm:exact-verdict-by-races--circle-walk,eq:exact-verdict-by-races--arc-formula}
+
+So for two fixed hypotheses the least mean number of races has order $N$, by Theorem~\ref{thm:exact-verdict-by-races--one-success-each}. The same holds for typical data: under $H_1$ the mean is at most twice the mean under the predictive law, so the arranged walk uses $O(N)$ races in probability. The constant in the theorem is not meant for use. By exact enumeration, for binary observations with $p^1=(0.99,0.01)$ and
+$p^2=(0.01,0.99)$ and one pilot race, the arranged walk has mean $19.08$, $27.69$ and $35.72$ for $N=4,5,6$. In this example it is worse than the walk in the given order for $N\le5$ and better for $6\le N\le12$.
+
+\subsection*{Close hypotheses}
+
+If $\Delta$ is small, one pilot race at each observation says little, and the bound $N/\Delta^2$ is not the right order. The right order is reached with about $1/\Delta$ pilot races at each observation, if the log ratios are not too uneven.
+
+\begin{lemma}\label{lem:exact-verdict-by-races--majority}
+Let $|y|\le\Gamma\sqrt\Delta$ with $\Gamma\ge1$ and $\Delta>0$, and let $m\ge1/\Delta$ be odd. Then $72/\delta_m^2\le2304\,\Gamma^2/\Delta$.
+\end{lemma}\uses{lem:exact-verdict-by-races--arc-sum,eq:exact-verdict-by-races--delta}
+\begin{proof}
+We show $g(y)\ge\frac{\sqrt2}8\min(1,\sqrt m\,y)$ for $0\le y\le1$. For $m=1$, $g(y)=\frac12y$. For $m=2k+1\ge3$, $g'(y)=\frac m2\binom{2k}k4^{-k}(1-y^2)^k\ge\frac m{4\sqrt k}(1-y^2)^k$. If $y\le1/\sqrt m$, then $(1-y^2)^k\ge(1-\frac1m)^{(m-1)/2}\ge e^{-1/2}\ge\frac12$, so $g(y)\ge\frac{m}{8\sqrt k}\,y\ge\frac{\sqrt2}8\sqrt m\,y$. As $g$ increases, the claim holds for all $y$. Now
+$\sqrt m\,|y|\ge|y|/\sqrt\Delta$, and $\min(1,|y|/\sqrt\Delta)\ge|y|/(\Gamma\sqrt\Delta)$. So
+\[
+ \delta_m=\int(p^1+p^2)\,|y|\,g(|y|)\,\dd\mu\ \ge\ \frac{\sqrt2}8\int(p^1+p^2)\frac{y^2}{\Gamma\sqrt\Delta}\,\dd\mu=\frac{\sqrt2}{8}\,\frac{\sqrt\Delta}\Gamma .\qedhere
+\]
+\end{proof}\uses{lem:exact-verdict-by-races--arc-sum}
+
+The number $1/\Delta$ need not be known. Two races at the same observation agree with probability $\frac12(1+y^2)$, so the surplus of agreements over disagreements measures $\Delta$.
+
+\begin{definition}\label{def:exact-verdict-by-races--adaptive-pilot}
+The \emph{walk with adaptive pilot}, $N\ge2$: let $k_*$ be the least integer with $2^{k_*}\ge N$. For $k=0,1,\dots,k_*-1$ run $2^k$ pairs of new races at each observation, and let $W_k$ be the number of pairs that agree minus the number of pairs that disagree, over all observations. At the first $k$ with $W_k\ge N$, run the arranged walk with $m_k=2^{k+4}+1$ new pilot races at each observation, and stop. If
+there is no such $k$, run the walk in the given order.
+\end{definition}
+
+\begin{lemma}\label{lem:exact-verdict-by-races--pilot-tests}
+Let $\Delta>0$ and $|y|\le\frac12$. Let the observations be independent, each with a density between $\frac13p^h$ and $3p^h$ for an $h\in\{1,2\}$ that may depend on the observation. Put $s=N\Delta$ and $t_k=2^k\Delta$.
+\begin{enumerate}
+\item[(a)] If $t_k\le\frac19$, then $\Pr(W_k\ge N)\le\min\{5t_k,\,e^{-s/(11t_k)}\}+e^{-s/(8t_k)}$.
+\item[(b)] If $t_k\ge48$, then $\Pr(W_k<N)\le e^{-s/96}+e^{-st_k/4608}$.
+\end{enumerate}
+\end{lemma}\uses{def:exact-verdict-by-races--adaptive-pilot,eq:exact-verdict-by-races--delta}
+\begin{proof}
+As $p^{1}=\frac12(p^1+p^2)(1+y)$ and $p^2=\frac12(p^1+p^2)(1-y)$, the integral of $y^2$ under $p^1$ and under $p^2$ lies in $[\frac14\Delta,\frac34\Delta]$. So $V=\sum_iy(x_i)^2$ is a sum of independent variables in $[0,1]$ with mean $\nu\in[\frac1{12}s,\frac94s]$. Given the data, $W_k$ is a sum of $N2^k$ independent signs with mean $2^kV$ in total, and Hoeffding's inequality
+bounds the probability of a deviation of at least $r$ in one direction by $\exp(-r^2/(2N2^k))$.
+
+(a) Put $u=N/2^{k+1}=s/(2t_k)\ge\frac92s\ge2\nu$. By Markov's inequality $\Pr(V\ge u)\le\nu/u\le\frac92t_k$. By Chernoff's inequality $\Pr(V\ge u)\le\exp(-u(\log\frac u\nu-1+\frac\nu u))\le e^{-0.19u}\le e^{-s/(11t_k)}$, since $\log r-1+1/r$ increases for $r\ge1$ and exceeds $0.19$ at $r=2$. If $V<u$, the mean of $W_k$ is less than $\frac12N$, and $W_k\ge N$ has probability at most $\exp(-N/(8\cdot2^k))$.
+
+(b) By Chernoff's inequality $\Pr(V\le\frac12\nu)\le e^{-\nu/8}\le e^{-s/96}$. If $V\ge\frac1{24}s$, the mean of $W_k$ is at least $\frac1{24}Nt_k\ge2N$, so $W_k<N$ is a deviation of at least $\frac1{48}Nt_k$, with probability at most $\exp(-Nt_k^2/(4608\cdot2^k))=e^{-st_k/4608}$.
+\end{proof}\uses{def:exact-verdict-by-races--adaptive-pilot}
+
+\begin{theorem}\label{thm:exact-verdict-by-races--adaptive-pilot}
+There is an absolute constant $C$ such that for all $N\ge2$, $\Gamma\ge1$ and all $H_1\ne H_2$ with $|y|\le\min\{\frac12,\Gamma\sqrt\Delta\}$, the walk with adaptive pilot, which is an exact race sampler and uses no knowledge of $\Delta$ and $\Gamma$, has a mean number of races under the predictive law of at most $C\,\Gamma^2\min(N^2,N/\Delta)$. For every exact race sampler this mean is at least $\frac12\min(N^2,N/\Delta)$.
+\end{theorem}\uses{def:exact-verdict-by-races--adaptive-pilot,eq:exact-verdict-by-races--delta,def:exact-verdict-by-races--exact-race-sampler}
+\begin{proof}
+\emph{Lower bound.} $J=\int(p^1+p^2)\,y\log\frac{1+y}{1-y}\,\dd\mu\le2(\log3)\Delta$, because $\log\frac{1+y}{1-y}\le(2\log3)y$ on $[0,\frac12]$ by convexity. Corollary~\ref{cor:exact-verdict-by-races--predictive-lower} gives at least $2N^2/(2.74+1.1N\Delta)\ge2N^2/(3.84\max(1,N\Delta))\ge\frac12\min(N^2,N/\Delta)$.
+
+\emph{Upper bound.} The order is chosen from races that are not used again, so the sampler is exact. Below, $c$ stands for absolute constants that may differ from line to line, and $s=N\Delta$, $t_k=2^k\Delta$ as in Lemma~\ref{lem:exact-verdict-by-races--pilot-tests}. Note that $\min(N^2,N/\Delta)=N^2\min(1,1/s)$ and $\Delta\le\frac12$. Let $\kappa$ be the $k$ at which the pilot stops, and $\kappa=k_*$ if it does not. Then $2^{\kappa}<2N$, and $2^k<N$, $t_k<s$ for $k<k_*$.
+
+\emph{Cost of the pilot.} It is at most $4N2^\kappa+17N2^\kappa$, hence at most $42N^2$. Moreover
+\[
+ \E2^\kappa\le\frac{96}\Delta+\sum_{k\le k_*:\,t_k\ge96}2^k\Pr(\kappa\ge k),\qquad \Pr(\kappa\ge k)\le\Pr(W_{k-1}<N)\le e^{-s/96}+e^{-st_k/9216},
+\]
+by Lemma~\ref{lem:exact-verdict-by-races--pilot-tests}(b) for data from $H_1$ or from $H_2$. The first terms sum to at most $4Ne^{-s/96}\le c/\Delta$. As $s>\frac12t_k$, the second ones sum to at most $\Delta^{-1}\sum_kt_ke^{-t_k^2/18432}\le c/\Delta$, since the $t_k$ grow by factors of 2. So the pilot costs at most $c\min(N^2,N/\Delta)$.
+
+\emph{Cost of the walk.} As in the proof of Theorem~\ref{thm:exact-verdict-by-races--arranged-linear}, it is $N+\sum_{k<k_*}F_k+F_*$ with
+\[
+ F_k=\sum_\eta\sum_IP_I(\kappa=k,\,Y^{(k)}=\eta),\qquad F_*=\sum_IP_I(\kappa=k_*).
+\]
+Here $Y^{(k)}$ are the bits of the arranged walk with $m_k$ pilot races, the arcs $I$ in $F_k$ belong to the order given by $\eta$, those in $F_*$ to the given order, and $1\le|I|\le N-1$. Under $P_I$ and given $Y^{(k)}=\eta$, the observations are independent. A bit $Y_i$ has each of its values with probability in $[\frac14,\frac34]$, given the observation and also on average, so conditioning on it changes the
+density of the observation by a factor in $[\frac13,3]$. Given the data, the $W_j$ are independent of $Y^{(k)}$. So Lemma~\ref{lem:exact-verdict-by-races--pilot-tests} bounds $\pi_k:=\sup_{I,\eta}P_I(\kappa=k\mid Y^{(k)}=\eta)$, and $F_k\le\pi_kG_{m_k}$. By Lemma~\ref{lem:exact-verdict-by-races--arc-sum} $G_{m_k}\le9N^2$, and by Lemma~\ref{lem:exact-verdict-by-races--majority} $G_{m_k}\le2304\,\Gamma^2N/\Delta$ if $t_k\ge\frac1{16}$.
+
+(1) Levels with $t_k\le\frac19$. We need $\sum_k\pi_k\le c\min(1,1/s)$. Going down from the largest such $k$, $1/t_k$ is at least $9,18,36,\dots$ If $s\ge1$, the exponential bounds in Lemma~\ref{lem:exact-verdict-by-races--pilot-tests}(a) sum to at most $ce^{-s/2}\le c/s$. If $s<1$, the terms $5t_k$ sum to at most $\frac{10}9$. The terms $e^{-s/(8t_k)}=e^{-N/(8\cdot2^k)}$ sum to at most $c$,
+because $N/2^k$ is at least $1,2,4,\dots$
+
+(2) Levels with $\frac19<t_k<96$. There are at most ten, and each has $F_k\le\min(9N^2,2304\,\Gamma^2N/\Delta)$.
+
+(3) Levels with $t_k\ge96$ and $k<k_*$. They exist only if $s>96$, and there are at most $\log_2s$. Now $\pi_k\le e^{-s/96}+e^{-st_k/9216}$ with $s>t_k$, so $\sum_k\pi_k\le e^{-s/96}\log_2s+\sum_ke^{-t_k^2/9216}\le c$, and $\sum_kF_k\le c\,\Gamma^2N/\Delta=c\,\Gamma^2\min(N^2,N/\Delta)$.
+
+(4) $F_*\le N^2\sup_IP_I(\kappa=k_*)$. If $s\le192$, $N^2\le192\min(N^2,N/\Delta)$. If $s>192$, the level $k_*-1$ has $t\ge\frac12s\ge96$, so the probability is at most $e^{-s/96}+e^{-s^2/9216}\le c/s$.
+
+Finally $N\le\min(N^2,N/\Delta)$.
+\end{proof}\uses{cor:exact-verdict-by-races--predictive-lower,lem:exact-verdict-by-races--pilot-tests,lem:exact-verdict-by-races--arc-sum,lem:exact-verdict-by-races--majority,thm:exact-verdict-by-races--arranged-linear}
+
+If $N\Delta$ is bounded, the walk in the given order, with mean $N^2$, already has the least order. If $N\Delta$ is large, it does not.
+
+\begin{remark}\label{rem:exact-verdict-by-races--adaptive-cost}
+The adaptive pilot settles the order of the least cost. It is not a practical recommendation for moderate $N$. For binary observations with $p^1=(\frac{1+y}2,\frac{1-y}2)$ and $p^2=(\frac{1-y}2,\frac{1+y}2)$, $\Delta=2y^2$, we computed its mean under the predictive law for $N=4,8,16,32,64$ and $y=0.05,0.15,0.3,0.5$. In all these cases it was larger than $N^2$, by factors between
+$2.1$ and $7.7$, so the plain walk in the given order was cheaper. These are floating-point values of finite sums, and no proof uses them.
+\end{remark}
+\section{Typical data in the given order}\label{sec:exact-verdict-by-races--typical}\ReaderFocus{thm:exact-verdict-by-races--typical-cost}
+
+What does the walk in the given order cost for typical data? Its mean $N^2$ under the predictive law is misleading: the cost is of order $N\log N$ with high probability, and the constant is a relative entropy, that of the false law with respect to the true one.
+
+Let $\rho_i=b_i/a_i$, and for an arc $J$ let $\rho(J)$ be the product of the $\rho_i$ in $J$. Put $\lambda=B/A$. By \eqref{eq:exact-verdict-by-races--arc-formula} the mean number of races given the data is
+\begin{equation}\label{eq:exact-verdict-by-races--quenched-cost}
+ C_N=N+\frac2{1+\lambda}W_N,\qquad W_N=\sum_{\substack{J\ \mathrm{arc}\\1\le|J|\le N-1}}\rho(J).
+\end{equation}
+In this section the observations are independent with a common law $Q$, the true law. For the true law $H_1$ write $\E_1$, and $D(H_2\|H_1)=\int\log\frac{\dd H_2}{\dd H_1}\,\dd H_2$.
+
+\begin{theorem}\label{thm:exact-verdict-by-races--typical-cost}
+Let the data come from $H_1$, let $H_2$ be absolutely continuous with respect to $H_1$, and let $0<D(H_2\|H_1)<\infty$. Then
+\[
+ \frac{C_N}{N\log N}\ \longrightarrow\ \frac2{D(H_2\|H_1)}\qquad\text{in probability}.
+\]
+If $D(H_2\|H_1)=\infty$, the limit is $0$. If $H_2$ is not absolutely continuous with respect to $H_1$, and $r<1$ is the mass of its absolutely continuous part, then $C_N/N\to(1+r)/(1-r)$ in probability.
+\end{theorem}\uses{eq:exact-verdict-by-races--quenched-cost}
+\begin{proof}
+By the law of large numbers and Jensen's inequality $\lambda\to0$ almost surely. (If $\rho=0$ has positive probability, $\lambda=0$ for large $N$.) It remains to study $W_N=\sum_{i=1}^N\sum_{j=1}^{N-1}R_{i,j}$ with $R_{i,j}=\rho_{i+1}\cdots\rho_{i+j}$, indices modulo $N$. The factors of $R_{i,j}$ are independent.
+
+Let $H_2\ll H_1$, and put $D=D(H_2\|H_1)$. For an event $F$ that depends on $x_{i+1},\dots,x_{i+j}$, $\E_1[R_{i,j};F]=H_2(F)$. Under $H_2$ let $\tau_h$ be the first $j$ such that the sum of $j$ independent copies of $\log\rho$ exceeds $h$. The steps have mean $D\in(0,\infty]$, and their negative part is integrable, since $\rho\log(1/\rho)\le1/e$. So $\E_2\tau_h/h\to1/D$, and $\tau_h/h\to1/D$ in
+probability, as $h\to\infty$, by the renewal theorem for first passage times, with $1/\infty=0$.
+
+\emph{Upper bound.} Let $K=\log\log N$ for $N\ge16$, and $h=\log(KN)$. For fixed $i$, $R_{i,j}$ is a nonnegative martingale in $j$ with mean 1. By Ville's inequality it exceeds $KN$ for some $j\le N-1$ with probability at most $1/(KN)$. So with probability at least $1-1/K$ no $R_{i,j}$ exceeds $KN$, and $W_N$ is equal to the sum $W_N'$ of the terms with $\max_{l\le j}R_{i,l}\le KN$. Moreover
+\[
+ \E W_N'\le N\sum_{j\ge1}H_2(\tau_h>j)\le N\,\E_2\tau_h=(1/D+o(1))\,N\log N .
+\]
+For $D=\infty$ Markov's inequality completes the proof.
+
+\emph{Lower bound.} Let $D<\infty$, $M=\lceil\frac2D\log N\rceil$, $L=N/M^3$, and let $W_N''$ be the sum over $i$ of $Y_i=\sum_{j=1}^MR_{i,j}\mathbf 1\{\max_{l\le j}R_{i,l}\le L\}$. For large $N$, $W_N\ge W_N'\ge W_N''$. As before $\E Y_i=\E_2\min(\tau_{\log L}-1,M)$, and $\tau_{\log L}/\log N\to1/D$ in probability, so $\liminf\E Y_i/\log N\ge1/D$. With the upper bound,
+$\E W_N''/(N\log N)\to1/D$. By the Cauchy--Schwarz inequality
+\[
+ \E Y_i^2\le M\sum_{j\le M}\E[R_{i,j}^2;R_{i,j}\le L]\le M^2L ,
+\]
+as $\E R_{i,j}=1$. $Y_i$ and $Y_{i'}$ are independent if their distance on the circle is at least $M$. So the variance of $W_N''$ is at most $2MN\cdot M^2L=2N^2$, and $W_N''/(N\log N)\to1/D$ in probability. Finally $W_N'-W_N''\ge0$ has mean $o(N\log N)$, so $W_N'$ has the same limit, and so has $W_N$.
+
+\emph{The last case.} Now $\E R_{i,j}=r^j$. For fixed $M$ the sum of the terms with $j\le M$, divided by $N$, tends to $\sum_{j=1}^Mr^j$ in probability by the law of large numbers for stationary sequences in which terms at distance $M$ are independent. The other terms have mean at most $Nr^{M+1}/(1-r)$. Let $M\to\infty$: $W_N/N\to r/(1-r)$.
+\end{proof}\uses{eq:exact-verdict-by-races--quenched-cost}
+
+The walk is a random walk in a random environment, periodic with period $N$. The equation $\E_1\rho=1$ says that its critical exponent is $1$. For such walks on the integers Enriquez, Sabot, Tournier and Zindy \cite{exact-verdict-by-races--EnriquezSabotTournierZindy2010} prove that the time to reach $n$, divided by $n\log n$, tends to $2/\E[\rho\log\rho]$ in probability, which is the same constant.
+By Theorem~\ref{thm:exact-verdict-by-races--arranged-linear} the factor $\log N$ belongs to the given order and not to the problem.
+
+If the model is wrong, the exponent changes.
+
+\begin{proposition}\label{prop:exact-verdict-by-races--misspecified}
+Let $\rho\in(0,\infty)$ almost surely under $Q$, and let $\kappa>0$ satisfy $\E_Q\rho^\kappa=1$ and $0<\E_Q[\rho^\kappa\log\rho]<\infty$. Then $\log C_N/\log N\to\max(1,1/\kappa)$ in probability.
+\end{proposition}\uses{eq:exact-verdict-by-races--quenched-cost}
+\begin{proof}
+$\phi(t)=\E_Q\rho^t$ is finite and strictly convex on $[0,\kappa]$ with $\phi(0)=\phi(\kappa)=1$. So $\phi<1$ in between, $\E_Q\log\rho<0$ and $\lambda\to0$. If $\kappa>1$, then $\phi(1)<1$, and $W_N$ has mean at most $N\phi(1)/(1-\phi(1))$, while $C_N\ge N$. Let $\kappa\le1$ and $0<t<\kappa$. Then $W_N^t\le\sum_{i,j}R_{i,j}^t$ has mean at most
+$N\phi(t)/(1-\phi(t))$, so $W_N=O(N^{1/t})$ in probability. Let $t\to\kappa$.
+
+For the lower bound let $\kappa\le1$, and let $\tilde Q$ have density $\rho^\kappa$ with respect to $Q$. Under $\tilde Q$, $\log\rho$ has mean $d=\E_Q[\rho^\kappa\log\rho]$. Let $0<\varepsilon<1$ and $n=\lceil(1-\varepsilon)\log N/(\kappa d)\rceil$, and let $F$ be the event that $\log\rho_1+\dots+\log\rho_n$ differs from $nd$ by at most $\frac12\varepsilon nd$. Then $\tilde Q(F)\to1$, and
+$Q(F)\ge\tilde Q(F)\,e^{-\kappa(1+\varepsilon/2)nd}\ge c\,N^{-(1-\varepsilon)(1+\varepsilon/2)}$ for large $N$, with $c>0$. The exponent is larger than $-1$, and there are $\lfloor N/n\rfloor$ disjoint arcs of length $n$. So with probability tending to 1 one of them has $\rho(J)\ge e^{(1-\varepsilon/2)nd}\ge N^{(1-\varepsilon/2)(1-\varepsilon)/\kappa}$. Let $\varepsilon\to0$.
+\end{proof}\uses{eq:exact-verdict-by-races--quenched-cost}
+
+If $\E_Q\log\rho>0$, exchange the hypotheses. A $\kappa$ as in the proposition need not exist, for instance if $\E_Q\rho^t$ jumps from a value below 1 to infinity. That case is not treated.
+\section{Simulators and Metropolis steps}\label{sec:exact-verdict-by-races--limits-races}\ReaderFocus{prop:exact-verdict-by-races--continuous-impossible}
+
+The lower bounds count races. They do not bound the number of simulated observations if the hypotheses are given as programs that simulate data.
+
+\subsection*{Finitely many values}
+
+Let the observations take values in a finite set $\mathcal X$, identically distributed under each hypothesis, with $p^1,p^2>0$ on $\mathcal X$ and equal prior weights. A \emph{draw} is one simulated observation from $H_1$ or $H_2$.
+
+\begin{proposition}\label{prop:exact-verdict-by-races--draws}
+Both samplers below output an exact draw from the posterior.
+\begin{enumerate}
+\item[(a)] Run the walk, and run each race at $x$ by choosing one of the two simulators at random and drawing from it, until a draw is equal to $x$; the last simulator is the outcome. The mean number of draws under the predictive law is $N^2|\mathcal X|$.
+\item[(b)] Choose a simulator at random and draw $N$ observations from it. If each value occurs as often as in the data, output this hypothesis, otherwise start again. The mean number of draws under the predictive law is $N\binom{N+|\mathcal X|-1}{|\mathcal X|-1}$.
+\end{enumerate}
+\end{proposition}\uses{thm:exact-verdict-by-races--tree-formula,cor:exact-verdict-by-races--n-squared}
+\begin{proof}
+(a) An attempt succeeds with probability $\frac12(p^1(x)+p^2(x))$, so a race takes $2/(a_i+b_i)$ draws on average, whatever its outcome. The mean number of races at site $s$, given the data, is the part of \eqref{eq:exact-verdict-by-races--tree-formula} that comes from trees with root $s$: the long-run share of time that the chain in the proof of Theorem~\ref{thm:exact-verdict-by-races--tree-formula} spends at $s$ is proportional to the sum over trees directed to
+$s$, by the Markov chain tree theorem. In this part the root contributes the factor $a_s+b_s$, which the cost of a race at $s$ replaces by $2$. Multiply by $\frac12(A+B)$ and sum over all data. For each of the $N$ roots and $N$ missing edges the observation at the root is summed with weight 1, which gives $|\mathcal X|$, and the other observations give 1.
+
+(b) Given $H_1$, the probability of the counts of the data is a multinomial coefficient times $A$, and given $H_2$ the same coefficient times $B$. So the output is exact. The probability of acceptance is the predictive probability of the counts, and the mean number of draws is $N$ divided by it. The mean over the predictive law is $N$ times the number of possible counts.
+\end{proof}\uses{thm:exact-verdict-by-races--tree-formula}
+
+For binary data (b) needs $N(N+1)$ draws on average, and (a) needs $2N^2$. For typical binary data the counts have a predictive probability of order $N^{-1/2}$, and (b) needs of order $N^{3/2}$ draws. So for simulators the walk is not the best method in general, and the lower bounds for races are no lower bounds for draws. For three or more values the mean in (b) grows faster than $N^2$. We do not know the least number of draws.
+
+\subsection*{Continuous data}
+
+\begin{proposition}\label{prop:exact-verdict-by-races--continuous-impossible}
+Let $N\ge1$, and let data $x_1,\dots,x_N$ be real numbers. There is no procedure that only uses draws from the two simulators and independent randomness, and that, for every pair of laws with positive continuous densities on the line, stops almost surely and outputs $H_1$ with its exact posterior probability given the data.
+\end{proposition}\uses{sec:exact-verdict-by-races--introduction}
+\begin{proof}
+Suppose there is one, and fix a pair of laws $H_1,H_2$. For $0<\varepsilon<1$ add to the density of $H_1$ a continuous bump of mass $\varepsilon$ around $x_1$, so narrow that it vanishes at all $x_i\ne x_1$ and so high that the value at $x_1$ is multiplied by $10$. Divide by $1+\varepsilon$ and call the new law $H_1^\varepsilon$. Its total variation distance to $H_1$ is at most $\varepsilon$. Let $T$ be the number of draws. For
+each $t$, the law of the draws up to time $t$ changes by at most $t\varepsilon$ in total variation, and so do the probabilities of $\{T\le t,\ \text{output }H_1\}$ and of $\{T>t\}$. Hence the probabilities of output $H_1$ in the two cases differ by at most $2t\varepsilon+2\Pr(T>t)$. Let $\varepsilon\to0$ and then $t\to\infty$: the difference tends to $0$. But the posterior odds of $H_1$ are multiplied by
+$10^g(1+\varepsilon)^{-N}$, where $g\ge1$ is the number of $x_i$ equal to $x_1$. So the posterior probability tends to a different value, a contradiction.
+\end{proof}
+
+So for continuous data a race needs more than a simulator, for instance the bounded coins described in the introduction.
+
+\subsection*{Metropolis and Barker steps}
+
+A Markov chain for a posterior law moves from one parameter value to another with an acceptance probability that depends on the likelihood ratio $e^\Lambda$ of all data. Barker's rule accepts with probability $\sigma(\Lambda)$, and the walk runs it exactly by races. The rule of Metropolis accepts with probability $\min(1,e^\Lambda)$.
+
+\begin{proposition}\label{prop:exact-verdict-by-races--no-metropolis}
+No procedure that runs races, uses independent randomness and stops almost surely for every $p\in(0,1)^N$ accepts with probability $\min(1,e^\Lambda)$ for every $p\in(0,1)^N$.
+\end{proposition}\uses{sec:exact-verdict-by-races--lower}
+\begin{proof}
+On the open set $\{\Lambda>0\}$ rejection has probability $0$. A finite sequence of outcomes that ends with rejection has as its probability a constant times a monomial in the $p_i$ and $1-p_i$, which is positive on $(0,1)^N$ unless the constant is $0$. So all these constants vanish, and rejection has probability $0$ for every $p$. But $\min(1,e^\Lambda)<1$ for $\Lambda<0$.
+\end{proof}
+This is an instance of known conditions. Paes Leme and Schneider \cite[Theorems 3.2 and 5.2]{exact-verdict-by-races--PaesLemeSchneider2022} show that a function of several coins on a compact part of the cube can be simulated if and only if it is continuous, and it and its complement satisfy polynomial lower bounds.
+
+For parameter values at the usual distance of order $N^{-1/2}$, $\Lambda$ stays bounded in probability, and by Theorem~\ref{thm:exact-verdict-by-races--odds-lower-bound} every exact Barker step by races then needs at least a constant times $N^2$ races on average, given the data, for data of probability close to $1$ if the constant is small. This does not extend to other coins. The two-coin algorithm uses coins with probabilities $a_i/c_i$ and $b_i/c_i$ for known $c_i$. They carry more information than races, and Theorem~\ref{thm:exact-verdict-by-races--odds-lower-bound} does not
+apply to them.
+\section{Conclusion and limits}\label{sec:exact-verdict-by-races--conclusion}\ReaderFocus{thm:exact-verdict-by-races--main}
+
+The cost of an exact posterior draw by races is governed by arcs of the data in which the evidence looks different from the rest. In a fixed order each arc is equally likely to do so under the predictive law, and the mean is $N^2$. In an even order such arcs are rare, and the cost falls to the order of the bound that a shift of the evidence from $\Lambda$ to $-\Lambda$ imposes on every method that uses only races.
+
+The limits are these.
+\begin{itemize}
+\item All costs are numbers of races. The cost of a race depends on the coins, and can be large if the bound $c$ on the likelihoods is loose. For simulators the count of draws is a different question.
+\item Theorem~\ref{thm:exact-verdict-by-races--order-from-data} bounds the cost for every data set, but its constant $e^{2S}$ is large if many different values occur. Theorems~\ref{thm:exact-verdict-by-races--arranged-linear} and~\ref{thm:exact-verdict-by-races--adaptive-pilot} bound means under the predictive law, not the cost for every data set, and their constants are large. In the cases of Remark~\ref{rem:exact-verdict-by-races--adaptive-cost} the plain walk was cheaper than the adaptive method.
+\item Theorem~\ref{thm:exact-verdict-by-races--adaptive-pilot} assumes that the log ratios are bounded and not too uneven, with a constant $\Gamma$. For fixed hypotheses Theorem~\ref{thm:exact-verdict-by-races--arranged-linear} needs no such condition.
+\item The lower bounds hold for samplers that are exact for all values of the unknown coins. If more is known about the coins, for example if the likelihoods can be evaluated, they do not apply.
+\end{itemize}
+
+A question that remains is the least number of simulated observations for an exact draw between two laws on a finite set. For two values it is at most $N(N+1)$ on average under the predictive law.
+\endgroup

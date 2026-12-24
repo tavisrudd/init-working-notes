@@ -1,0 +1,588 @@
+\part{More Reversible Chains Can Replace Longer Ones, at a Rate Given by a Slice of a Disc}\label{part:short-reversible-chains-disc-law}
+\begingroup
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cK}{\mathcal K}
+\begin{abstract}
+A Markov kernel is a black box. One sees $N$ independent paths of length $T$ and the values of a bounded function at the visited points. One has no transition probabilities, no density queries and no restarts, and the number of states is unbounded. The gap is known in the form of a lower bound $g$, and so is a bound $M$ for the density of the starting law. We ask how well the stationary mean of the function can be estimated in the worst case. For reversible chains with a known gap more chains can replace longer ones, down to a floor. We prove that the best error is $\exp(-(1+o(1))\mathcal A)$, where $\mathcal A$ is the area between a diameter and the parallel chord at distance $\sqrt{Tg}$ in a disc of area $\log N$, if $N\to\infty$, $g\to0$, $Tg/\log N$ tends to a positive limit, $M\ge4(1+T\log\frac1{1-g})$ and $\log(M/g)=o(\log N)$. Averages of the function over the chains and times with fixed weights of both signs attain it. They reach the error $N^{-1/2+o(1)}$ from $T=\log N/(\pi g)$ on, and the best fixed nonnegative weights from $T=\log N/(2g)$ on. At every size with $g\le\frac12$, $T\ge2$, $M\ge4(1+T\log\frac1{1-g})$ and eigenvalues other than $1$ in $[0,1-g]$, signed averages are within an explicit factor, polynomial in $T$, $1/g$ and $M$, of all estimators in the model. Under the same conditions reversible chains, however many, leave a worst-case error of at least $\frac1{16}/\cosh(2T\operatorname{arsinh}\sqrt{g/(1-g)})$ with probability $\frac14$, with exponent about $2T\sqrt g$ for small $g$. Without reversibility, for kernels that contract mean-zero functions by $1-g$, this floor can be much higher: if $M\ge1/g$, even infinitely many chains leave a worst-case error of at least $\frac g2(1-g)^{2T+2}$ with probability $\frac12$. The key step is a lower bound without error term, sharp to leading order, for the constrained Chebyshev problem of Barr\'e, Taylor and d'Aspremont: polynomials with $p(1)=1$ and a bounded sum of absolute values of the coefficients that are small on $[0,1-g]$. The laws concern exponents: at $N=10^4$ the lower bound for all estimators is numerically empty. In an example signed weights beat burn-in, but they need a trusted gap, and the empirical transition matrix did better there.
+\end{abstract}
+\section{Introduction}\label{sec:short-reversible-chains-disc-law--intro}\ReaderFocus{thm:short-reversible-chains-disc-law--main}
+
+A Markov chain started away from its stationary law $\mu$ is biased at first. One runs $N$ independent chains for $T$ steps each, on parallel machines, and wants the stationary mean $\mu(\varphi)$ of a bounded function. If $T$ is short, the usual average over the chains is wrong
+by an amount that does not go away when $N$ grows. Can more chains make up for shorter ones?
+
+For reversible chains they can. Different times are combined with weights of both signs, chosen so that the biases cancel. The price is noise, and more chains pay for the noise. This chapter finds the best possible exchange between $N$ and $T$ in a black-box model, for a known gap.
+At fixed $T$ the exchange has a floor that no number of chains can pass, with or without reversibility. Reversible chains have it at exponent about $2T\sqrt g$, for small $g$, and without reversibility the floor can be as high as $(1-g)^{2T}$ up to factors in $g$, at exponent about $2Tg$.
+
+\paragraph{The model.} The kernel $P$ is a black box. One sees the paths of the $N$ chains, that is, the labels of the visited states, and the values of $\varphi$ at the visited points. One does not see transition probabilities, one cannot ask for a density or for $\varphi$ at other points, and one cannot restart a chain from a visited state.
+Two numbers are known: a lower bound $g$ for the spectral gap, and a bound $M$ for the density of the starting law with respect to $\mu$. The number of states is unknown and without any bound (finite in the reversible case, countable in the other), and all statements on what cannot be done are worst cases over such state spaces. Definition~\ref{def:short-reversible-chains-disc-law--model} says this in full.
+Every statement below about ``all estimators'' means all estimators in this model. Someone who can evaluate the transition probabilities, or who sees every state many times, may do better (Section~\ref{sec:short-reversible-chains-disc-law--practice}).
+
+\paragraph{The rate is a slice of a disc.} For $s,m>0$ take a disc of area $m$, a diameter, and the parallel chord at distance $\sqrt s$ from it. Let $\cA(s,m)$ be the area between the two (Figure~\ref{fig:short-reversible-chains-disc-law--disc}). It is half the disc if $\sqrt s$ is at least the radius $\sqrt{m/\pi}$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.05]
+ \begin{scope}
+  \clip (0,0) circle (2);
+  \fill[black!22] (0,-2.1) rectangle (1.15,2.1);
+ \end{scope}
+ \draw[thick] (0,0) circle (2);
+ \draw[thick] (0,-2) -- (0,2);
+ \draw[thick] (1.15,-1.636) -- (1.15,1.636);
+ \draw[<->] (0,0) -- (1.15,0) node[midway,above] {$\sqrt{Tg}$};
+ \draw (1.05,1.1) -- (2.6,1.5) node[right,align=left] {shaded area $\cA(Tg,\log N)$:\\ the error is $e^{-\cA}$};
+ \draw (-1,-0.9) -- (-2.5,-1.4) node[left] {area of the disc: $\log N$};
+\end{tikzpicture}
+\caption{The disc law, to leading order in the exponent. More steps move the chord to the right, more chains enlarge the disc. If the chord leaves the disc, the shaded area is half the disc and the error is $N^{-1/2}$.}\label{fig:short-reversible-chains-disc-law--disc}
+\end{figure}
+
+\begin{theorem}\label{thm:short-reversible-chains-disc-law--main}
+Consider the model of Definition~\ref{def:short-reversible-chains-disc-law--model}: paths and the values of $\varphi$ along them are observed, nothing else is, and the number of states is unbounded.
+\begin{enumerate}
+ \item[(a)] \emph{(Disc law.)} Let $R$ be the least worst-case root-mean-square error, over all estimators, for reversible kernels whose eigenvalues other than the simple eigenvalue $1$ lie in $[0,1-g]$, or alternatively in $[-1,1-g]$. If $N\to\infty$, $g\to0$, $Tg/\log N\to\sigma\in(0,\infty)$,
+ $M\ge4(1+T\log\frac1{1-g})$ and $\log(M/g)=o(\log N)$, then
+ \[
+  R=\exp\bigl(-(1+o(1))\,\cA(Tg,\log N)\bigr),
+ \]
+ and averages with fixed weights of both signs attain this. In particular $R=N^{-1/2+o(1)}$ if and only if $\sigma\ge1/\pi$, while averages with suitable fixed nonnegative weights reach this error if and only if $\sigma\ge\frac12$.
+ \item[(b)] \emph{(Every size.)} For $T\ge2$, $0<g\le\frac12$, $N\ge1$ and $M\ge4(1+s)$, with $s=T\log\frac1{1-g}$, and eigenvalues in $[0,1-g]\cup\{1\}$, some average with fixed weights of both signs has worst-case error at most $2^9\sqrt2\,e\,(1+\sqrt M)\,\sqrt{T^3(1+s)}\,g^{-1}R$.
+ \item[(c)] \emph{(Without reversibility.)} For kernels with $\|P-\Pi\|\le1-g$ on $L^2(\mu)$, where $\Pi f=\mu(f)$, and countable state spaces, there are for all $0<g<1$, $T\ge1$ and $M\ge1/g$ two members of the class with the same law of $(X_0,\dots,X_T)$ whose targets differ by at least $g(1-g)^{2T+2}$. So for every estimator the error on one of the two is at least
+ half of this with probability at least $\frac12$, even if $N$ is infinite.
+\end{enumerate}
+\end{theorem}\uses{def:short-reversible-chains-disc-law--model,eq:short-reversible-chains-disc-law--area}
+\begin{proof}
+Theorem~\ref{thm:short-reversible-chains-disc-law--half-disc}, Theorem~\ref{thm:short-reversible-chains-disc-law--near-optimal} and Theorem~\ref{thm:short-reversible-chains-disc-law--irreversible}. In (b), $16\sqrt{2^{11}e^2}=2^9\sqrt2\,e$. In (c), $p=g(2-g)\ge g$.
+\end{proof}\uses{thm:short-reversible-chains-disc-law--half-disc,thm:short-reversible-chains-disc-law--near-optimal,thm:short-reversible-chains-disc-law--irreversible}
+
+\paragraph{Reading (a).} The usual rule is to discard a burn-in and to average the rest with equal weights. To reach the error $N^{-1/2}$, up to $N^{o(1)}$, the chains must then have length at least $\log N/(2g)$. With signs $\log N/(\pi g)$ suffices, a fraction $2/\pi$ of it. Below this length the error is a smaller power of $1/N$. At $T=\log N/(2\pi g)$, half the critical length, it is
+$N^{-0.41}$, and nonnegative weights give no better than $N^{-0.16}$. In this regime the floor for reversible chains is far below the error. For very short chains the number of chains that is needed for an error $\delta$ is about $\exp(\frac{\pi}{4}\log^2(1/\delta)/(Tg))$ (Corollary~\ref{cor:short-reversible-chains-disc-law--exchange}).
+These are statements about exponents as $N\to\infty$. At $N=10^4$ the lower bound for all estimators is empty (Section~\ref{sec:short-reversible-chains-disc-law--practice}).
+
+\paragraph{Reading (c).} More chains cannot replace all steps for any kind of chain. For reversible chains with $g\le\frac12$, $T\ge2$ and $M\ge4(1+s)$ for every $N$ the worst-case error is at least $\frac1{16}/\cosh(2T\operatorname{arsinh}\sqrt{g/(1-g)})$ with probability at least $\frac14$ (Corollary~\ref{cor:short-reversible-chains-disc-law--reversible-floor}). For small $g$ this is $e^{-2T\sqrt g}$ to leading order in the exponent, much less than the floor $(1-g)^{2T}\approx e^{-2Tg}$ in (c), up to factors in $g$.
+Reversibility does not remove the floor. It lowers it.
+
+\paragraph{Why a disc.} A combination $\sum_jc_j\varphi(X_j)$ acts on the bias as the polynomial $p(z)=\sum c_jz^j$ in $P$. It has to satisfy $p(1)=1$, to be small on the rest of the spectrum, and to have small coefficients, because $\sum|c_j|$ multiplies the noise. How small $p$ can be is a question on harmonic functions in the plane with a free boundary.
+It has an algebraic solution, and the two numbers $L=\log\sum|c_j|$ and $\Lambda=-\log\sup|p|$ turn out to be the areas of the two pieces into which the chord cuts half a disc of area $2(L+\Lambda)$ (Theorem~\ref{thm:short-reversible-chains-disc-law--noise-depth}). We obtain the areas by calculation and know no geometric reason for them.
+
+\paragraph{Why whole paths do not help.} An estimator may use much more than averages at single times. In the hardest cases it gains nothing in the exponent. There the chain starts in one state $A$, and $\varphi$ is the indicator of $A$. Successive returns to $A$ are independent, so the path says nothing beyond the numbers $P^j(A,A)$, $j\le T$, and these are the moments of a spectral measure whose mass at $1$ is wanted.
+By duality there are two such measures with nearly the same moments. All other states are visited once and carry no information (Theorem~\ref{thm:short-reversible-chains-disc-law--all-estimators}).
+
+\subsection*{Earlier work}
+
+\paragraph{Deletion and replication.} Glynn and Heidelberger \cite{short-reversible-chains-disc-law--glynn-heidelberger-1991} study how the number of replications, their length and the deleted initial period may grow together. For exponentially decreasing bias and a total simulation time $t$ their Theorem 3 allows a number of replications of any smaller order than $t$ divided by the deletion period, if that period grows faster than $\log t$.
+They use equal weights after deletion. Many short chains in practice are the subject of Margossian et al.\ \cite{short-reversible-chains-disc-law--nested-rhat}, who say that the squared bias ``cannot be reduced by increasing the number of chains''. This is true for the plain average they consider. Part (a) says what changes for signed weights if the chains are reversible and a bound for the gap is known. Part (c) shows how much less is possible without reversibility.
+
+\paragraph{Signed estimators.} Jacob, O'Leary and Atchad\'e \cite{short-reversible-chains-disc-law--jacob-oleary-atchade}, following Glynn and Rhee, remove the bias altogether with signed corrections from coupled chains. They need no bound for the gap, but a coupling, which needs the kernel, and a random running time governed by the meeting time. In the model here the length is fixed and there is no coupling.
+Saldi \cite{short-reversible-chains-disc-law--saldi} determines Chebyshev, Legendre and Bernstein filters for averages of reversible chains, for the deterministic error. We found no term for Monte Carlo noise there.
+
+\paragraph{The method of the lower bound.} The scheme of linear programme, duality and two hypotheses is that of Polyanskiy, Suresh and Wu \cite{short-reversible-chains-disc-law--psw} and of Polyanskiy and Wu \cite{short-reversible-chains-disc-law--pw}. Theorem 1 of \cite{short-reversible-chains-disc-law--psw} already has a sharp exponent of the sample size as a function of a parameter, with an elbow where the error leaves the rate $n^{-1/2}$, obtained from the three-lines theorem, for independent observations.
+What is added here is the solution of the extremal problem for chains, the return-time argument for whole paths, and the hiding of the other states.
+
+\paragraph{The extremal problem.} The least supremum of Definition~\ref{def:short-reversible-chains-disc-law--optimum} is the constrained Chebyshev problem of Barr\'e, Taylor and d'Aspremont \cite[Section 3]{short-reversible-chains-disc-law--btd}, posed for Anderson acceleration, where bounded weights keep the nonlinear part of an iteration under control. They prove that it is convex in $C$, solve it for $C$ near $1$ (their Lemma 3.5) and
+for $C$ just below the noise of the Chebyshev polynomial (Proposition 3.8), and give explicit upper bounds in between. We found no lower bound of the kind of Theorem~\ref{thm:short-reversible-chains-disc-law--noise-depth} there, and no asymptotic law. Near in method are Theorems 2.1 and 2.2 of Batenkov, Demanet and Mhaskar \cite{short-reversible-chains-disc-law--bdm}: matching upper and lower exponents, from weighted potential theory, for recovering an entire function outside a window from noisy values. The window there decays faster than exponentially, and there are no chains.
+Borwein, Erd\'elyi and K\'os \cite{short-reversible-chains-disc-law--bek} prove in their Theorem 3.1 that polynomials of degree $n$ with coefficients bounded by $1$ in modulus, whose first nonzero coefficient has modulus at least $\delta$, have least supremum between $\exp(-c_1\sqrt{n(1-\log\delta)})$ and $\exp(-c_2\sqrt{n(1-\log\delta)})$ on $[0,1]$, for $1\ge\delta\ge e^{(6-n)/2}$. This is the square-root law of Theorem~\ref{thm:short-reversible-chains-disc-law--attained}, without a gap and with unspecified constants.
+
+In a bounded search we located no earlier source for the disc law, for the lower bound for the constrained Chebyshev problem in Theorem~\ref{thm:short-reversible-chains-disc-law--noise-depth} and its sharpness in Theorem~\ref{thm:short-reversible-chains-disc-law--attained}, or for Theorems~\ref{thm:short-reversible-chains-disc-law--all-estimators} and \ref{thm:short-reversible-chains-disc-law--irreversible}.
+\section{The model, and averages with signs}\label{sec:short-reversible-chains-disc-law--model}
+
+\begin{definition}[Black-box chains]\label{def:short-reversible-chains-disc-law--model}
+A \emph{problem} is a tuple $(E,\mu,P,q,\varphi)$ of a countable set $E$, a probability $\mu$ with $\mu(x)>0$ for all $x\in E$, a Markov kernel $P$ with $\mu P=\mu$, a probability $q$ on $E$, and a function $\varphi:E\to[0,1]$. The \emph{target} is $\mu(\varphi)=\sum_x\mu(x)\varphi(x)$.
+Let $\Pi f=\mu(f)$. For $0<g<1$ and $M\ge1$ consider the classes
+\begin{itemize}
+ \item $\cK(g,M)$: $E$ finite, $P$ reversible for $\mu$ with simple eigenvalue $1$ and all other eigenvalues in $[0,1-g]$, and $q\le M\mu$;
+ \item $\cK^\pm(g,M)$: the same with $[-1,1-g]$ in place of $[0,1-g]$;
+ \item $\cK^\circ(g,M)$: $E$ countable, $\|P-\Pi\|\le1-g$ on $L^2(\mu)$, not necessarily reversible, and $q\le M\mu$.
+\end{itemize}
+\emph{Known} to the statistician: $T,N,g,M$ and the class. \emph{Observed}: $N$ independent chains $X^{(i)}_0,\dots,X^{(i)}_T$ with $X^{(i)}_0\sim q$ and kernel $P$, as sequences of labels of states, and the values of $\varphi$ at the visited points.
+\emph{Not known}: $E$ and its size, $\mu$, $P$, $q$. \emph{Not available}: transition probabilities, values of $\mu$ up to a constant, values of $\varphi$ at points of one's own choice, restarts from visited states or other changes of the course of a chain.
+The labels are elements of a fixed infinite set and mean nothing in advance. An \emph{estimator} is a measurable function of the data, which may depend on what is known and on independent randomness.
+\end{definition}\uses{sec:short-reversible-chains-disc-law--model}
+
+We say \emph{all estimators} for all estimators in this sense. The root-mean-square error is that of the estimate for the target. The \emph{least worst-case error} is the infimum over estimators of the supremum over the class. Put
+\[
+ s=T\log\frac1{1-g},
+\]
+the \emph{scaled depth}, about $Tg$ for small $g$.
+
+\begin{remark}\label{rem:short-reversible-chains-disc-law--model}
+The restriction matters. If $P$ may be evaluated at points of one's choice, the target can be computed. In the simplest pair of chains used for Theorem~\ref{thm:short-reversible-chains-disc-law--all-estimators}, the one for $N'<e^{2s}$, the single number $P(A,A)$ tells the two apart. The size of $E$ matters too. For one fixed finite $E$ and fixed $T$, as $N\to\infty$, the stationary law of the empirical transition matrix has error of
+order $N^{-1/2}$, as long as the visited states determine $\mu$. In the lower bound the number of states is larger than $(NT)^2$.
+\end{remark}
+
+\begin{definition}\label{def:short-reversible-chains-disc-law--optimum}
+Let $T\ge1$. A \emph{filter} is a real polynomial $p(z)=\sum_{j=0}^Tc_jz^j$ with $p(1)=1$. Its \emph{noise} is $\|c\|_1=\sum_j|c_j|\ge1$. For $C\ge1$ let
+\[
+ \varepsilon(C)=\varepsilon_{T,g}(C)=\min\Bigl\{\sup_{0\le x\le1-g}|p(x)|:\ \deg p\le T,\ p(1)=1,\ \|c\|_1\le C\Bigr\},
+\]
+and let $\varepsilon^\pm(C)$ be the same with the supremum over $[-1,1-g]$.
+\end{definition}\uses{sec:short-reversible-chains-disc-law--model}\ReaderCites{short-reversible-chains-disc-law--btd}
+
+The minimum $\varepsilon(C)$ is the value of the constrained Chebyshev problem of Barr\'e, Taylor and d'Aspremont \cite[Section 3]{short-reversible-chains-disc-law--btd}, who prove that it is convex in $C$.
+
+A filter with nonnegative coefficients has $C=1$ and $p(1-g)\ge(1-g)^T$. So $\varepsilon(1)=(1-g)^T=e^{-s}$, attained by $z^T$, that is, by using the last time only.
+
+\begin{proposition}[Signed averages]\label{prop:short-reversible-chains-disc-law--linear-estimator}
+Let $p=\sum c_jz^j$ be a filter with noise at most $C$ and with supremum at most $\varepsilon$ on $[0,1-g]$ (on $[-1,1-g]$). On $\cK(g,M)$ (on $\cK^\pm(g,M)$) the estimate
+$\hat\theta=\frac1N\sum_i\sum_jc_j\varphi(X^{(i)}_j)$ satisfies
+\[
+ |\E\hat\theta-\mu(\varphi)|\le\tfrac12\varepsilon\sqrt{M-1},\qquad \operatorname{Var}\hat\theta\le\frac{C^2}{4N}.
+\]
+\end{proposition}
+\begin{proof}
+With $h=q/\mu$ and the inner product of $L^2(\mu)$, $\E\varphi(X_j)=\langle h,P^j\varphi\rangle$, so the bias is $\langle h-1,p(P)(\varphi-\mu(\varphi))\rangle$. Here $\|h-1\|^2=\mu(h^2)-1\le M-1$ and $\|\varphi-\mu(\varphi)\|\le\frac12$, and $p(P)$ has norm at most $\varepsilon$ on functions of mean zero.
+The standard deviation of $\sum_jc_j\varphi(X_j)$ is at most $\sum_j|c_j|\cdot\frac12$.
+\end{proof}\uses{def:short-reversible-chains-disc-law--model,def:short-reversible-chains-disc-law--optimum}
+
+The weights $c_j$ depend on $g$, and on $M$ and $N$ through the choice of $C$, and on nothing else. They can be found by a linear programme. What remains is the size of $\varepsilon(C)$.
+\section{The noise--depth inequality}\label{sec:short-reversible-chains-disc-law--disc}
+
+How small can a filter be on the spectrum if its noise is bounded by $C$? With $z=e^{-\gamma v}$, $\gamma=\log\frac1{1-g}$, a filter becomes the Laplace transform of a measure on $[0,s]$ with total variation at most $C$, the spectrum becomes the half-line $v\ge1$, and the point $z=1$ becomes $v=0$. We bound such transforms by comparison with one harmonic function that can be written down.
+
+For $t\ge 0$ put
+\begin{equation}\label{eq:short-reversible-chains-disc-law--curve}
+ \ell(t)=(1+t^2)\arctan t-t,\qquad \lambda(t)=(1+t^2)\Bigl(\frac{\pi}{2}-\arctan t\Bigr)+t .
+\end{equation}
+
+\begin{lemma}\label{lem:short-reversible-chains-disc-law--disc-area}
+The function $\ell$ is an increasing bijection of $[0,\infty)$, $\ell+\lambda=\frac\pi2(1+t^2)$, and $\lambda$, as a function of $\ell$, is increasing and concave with
+$d\lambda/d\ell=(\frac\pi2-\arctan t)/\arctan t$ and $\lambda=\frac\pi2$ at $\ell=0$. For $s>0$ and $m>0$ define
+\begin{equation}\label{eq:short-reversible-chains-disc-law--area}
+ \cA(s,m)=2\int_0^{\min(\sqrt s,\sqrt{m/\pi})}\sqrt{m/\pi-x^2}\,\dd x ,
+\end{equation}
+the area of the part of a disc of area $m$ between a diameter and the parallel chord at distance $\sqrt s$ from it (a half disc if $\sqrt s$ is at least the radius).
+Then $L=s\ell(t)$, $\Lambda=s\lambda(t)$ satisfy $\Lambda=\cA(s,2(L+\Lambda))$, and $L$ is the area of the segment cut off by the chord.
+\end{lemma}
+\begin{proof}
+Differentiation gives $\ell'=2t\arctan t$ and $\lambda'=2t(\frac\pi2-\arctan t)$, and the first claims follow. Let $m=2(L+\Lambda)$. Then $r^2:=m/\pi=s(1+t^2)$, so
+$\sqrt{r^2-s}=t\sqrt s$ and $\arcsin(\sqrt s/r)=\frac\pi2-\arctan t$. Hence
+$2\int_0^{\sqrt s}\sqrt{r^2-x^2}\,\dd x=\sqrt s\sqrt{r^2-s}+r^2\arcsin(\sqrt s/r)=s\lambda(t)$. The segment has area $m/2-\Lambda=L$.
+\end{proof}
+\uses{eq:short-reversible-chains-disc-law--curve}
+
+\begin{theorem}[Noise--depth inequality]\label{thm:short-reversible-chains-disc-law--noise-depth}
+Let $s>0$, $L\ge0$, $\Lambda>0$. Let $\varrho$ be a complex measure on $[0,s]$ of total variation at most $e^L$, and let $F(v)=\int_{[0,s]}e^{-v\tau}\,\dd\varrho(\tau)$. If $F(0)=1$ and
+$|F(v)|\le e^{-\Lambda}$ for all real $v\ge1$, then
+\[
+ \Lambda\le s\lambda(t),\qquad\text{where } s\ell(t)=L .
+\]
+Equivalently $\Lambda\le\cA(s,2(L+\Lambda))$. In particular $s\ge\frac{\pi}{8}\,\Lambda^2/(\Lambda+L)$ and, if $L=0$, $s\ge \frac2\pi\Lambda$.
+\end{theorem}
+\uses{eq:short-reversible-chains-disc-law--curve,eq:short-reversible-chains-disc-law--area}
+\begin{proof}
+By continuity of $\lambda$ in $\ell$ and monotonicity in $L$ we may assume $L>0$, so $t>0$. Put
+\[
+ b=\frac1{1+2t^2}\in(0,1),\qquad a=\frac{\sqrt{1-b^2}}{b},\qquad D=\C\setminus\bigl([1,\infty)\cup i[a,\infty)\cup -i[a,\infty)\bigr).
+\]
+\emph{A harmonic function on $D$.} Let $D_+$ be the part of $D$ in the upper half-plane. The function $w=v/\sqrt{v^2+a^2}$, with $w\sim v/a$ at $0$, maps $D_+$ conformally onto the
+upper half-plane. The real axis goes to $(-1,1)$, the point $1$ to $b$, the two sides of the slit to $(1,\infty)$ (right side) and $(-\infty,-1)$ (left side), and $ia$ to $\infty$. Let
+\[
+ f=-s\sqrt{\frac{1+b}2}\;\sqrt{\frac{1-w}{b-w}} ,
+\]
+where the root is positive for $w<b$. Since $(1-w)/(b-w)$ maps the upper half-plane into itself, the root is analytic there. On the boundary $f$ is real, except that it is imaginary on
+$v\in(1,\infty)$. It is bounded near $ia$ and $f=O(|v-1|^{-1/2})$ near $1$. Let $u=\operatorname{Re}\int f\,\dd v$ on $D_+$. Then $u$ is continuous up to the boundary, it is constant on
+$[1,\infty)$ (there $f\,\dd v$ is imaginary) and on the slit (there $\dd v$ is imaginary and $f$ real, and the two sides meet at $ia$). As $f$ is real on $(-\infty,1)$, $\partial_y u=0$ there, so
+$u(\bar v)=u(v)$ extends $u$ to a harmonic function on $D$. Normalise $u(0)=0$, and write $u=-\Lambda_0$ on $[1,\infty)$ and $u=L_0$ on the slits.
+
+\emph{Behaviour at infinity.} We have $1\mp w=O(|v|^{-2})$ as $v\to\infty$ in the right (left) quadrant. So $f=O(1/|v|)$ in the right quadrant. In the left quadrant $w\to-1$ and $f=-s+O(|v|^{-2})$. Hence
+$u(v)=s(\operatorname{Re}v)^-+O(\log|v|)$ for large $v$.
+
+\emph{The constants.} In the right quadrant $1-w=\frac{a^2}{2v^2}(1+o(1))$, and $f$ lies in the third quadrant, so $vf\to-i\kappa$ with
+$\kappa=s\sqrt{\frac{1+b}2}\,\frac{a}{\sqrt{2(1-b)}}=\frac{s(1+b)}{2b}$. Integrating $f\,\dd v$ over a quarter of a large circle gives
+$L_0+\Lambda_0=\frac\pi2\kappa=\frac{\pi s}{4}(1+\frac1b)=\frac{\pi s}2(1+t^2)$. Next, with $\dd v=a(1-w^2)^{-3/2}\,\dd w$,
+\[
+ \Lambda_0=-\int_0^1f\,\dd v=s\sqrt{\tfrac{1+b}2}\;a\int_0^b\frac{\dd w}{(1-w)(1+w)^{3/2}(b-w)^{1/2}} .
+\]
+The substitution $x^2=(b-w)/(1+w)$ turns the integral into $\frac{2}{1+b}\int_0^{\sqrt b}\frac{1+x^2}{1-b+2x^2}\,\dd x$, and
+$\int_0^{\sqrt b}\frac{1+x^2}{1-b+2x^2}\dd x=\frac{\sqrt b}2+\frac{1+b}{2\sqrt{2(1-b)}}\arctan\sqrt{\frac{2b}{1-b}}$. Since $\sqrt{2b/(1-b)}=1/t$, this gives
+\[
+ \Lambda_0=\frac sb\Bigl(\sqrt{\tfrac{b(1-b)}2}+\tfrac{1+b}2\arctan\tfrac1t\Bigr)=s\bigl(t+(1+t^2)\arctan\tfrac1t\bigr)=s\lambda(t).
+\]
+So $L_0=s\ell(t)=L$.
+
+\emph{Comparison.} The function $F$ is entire, and $|F(v)|\le e^{L+s(\operatorname{Re}v)^-}$. Suppose $\Lambda>\Lambda_0$. Let $h=\log|F|-u$, subharmonic on $D$. Then $h\le0$ at the slits
+$\pm i[a,\infty)$, $h\le\Lambda_0-\Lambda<0$ on $[1,\infty)$, and $h\le O(\log|v|)$ at infinity. The function $k(v)=\operatorname{Re}(1-v)^{1/4}$ is positive and harmonic on $\C\setminus[1,\infty)$
+and at least $\cos(\pi/4)|1-v|^{1/4}$. The maximum principle applied to $h-\delta k$, then $\delta\to0$, gives $h\le0$ on $D$. As $h<0$ near $(1,\infty)$ and $D$ is connected, $h<0$ on $D$. But
+$h(0)=\log|F(0)|-u(0)=0$, a contradiction.
+
+\emph{Consequences.} Let $m=2(L+\Lambda)$. If $m\le\pi s$, then $\cA(s,m)=m/2\ge\Lambda$. If $m>\pi s$, take $L'$ with $L'+\Lambda'=m/2$, $\Lambda'=\cA(s,m)$ on the
+curve of Lemma~\ref{lem:short-reversible-chains-disc-law--disc-area}. If $\Lambda>\Lambda'$, then $L<L'$, and so $\Lambda\le\Lambda'$ by monotonicity, a contradiction. Finally
+$\cA(s,m)\le2\sqrt{s\,m/\pi}$, so $\Lambda^2\le\frac8\pi s(L+\Lambda)$, and $\lambda(0)=\pi/2$ gives the case $L=0$.
+\end{proof}
+\uses{lem:short-reversible-chains-disc-law--disc-area,eq:short-reversible-chains-disc-law--curve,eq:short-reversible-chains-disc-law--area}
+
+\begin{corollary}\label{cor:short-reversible-chains-disc-law--polynomials}
+For all $T\ge1$, $0<g<1$ and $C\ge1$,
+\[
+ \log\frac1{\varepsilon_{T,g}(C)}\le s\lambda(t),\qquad s\ell(t)=\log C,\quad s=T\log\frac1{1-g} .
+\]
+The same bound holds for the smallest supremum over any set that contains $[0,1-g]$.
+\end{corollary}
+\begin{proof}
+With $\gamma=\log\frac1{1-g}$, $F(v)=p(e^{-\gamma v})$ is the transform of $\sum c_j\delta_{j\gamma}$, a measure on $[0,s]$, and $e^{-\gamma v}$ runs through $(0,1-g]$ for $v\ge1$.
+\end{proof}
+\uses{thm:short-reversible-chains-disc-law--noise-depth,def:short-reversible-chains-disc-law--optimum}
+
+Lemma~\ref{lem:short-reversible-chains-disc-law--disc-area} also gives the marginal rate: at fixed depth one more unit of $\log C$ buys $(\frac\pi2-\arctan t)/\arctan t$ units of $\Lambda$. This is infinite at $C=1$ and falls to $0$ as the noise grows. For every $C$ there is also the bound of Chebyshev, $\Lambda\le2T\operatorname{arsinh}\sqrt{g/(1-g)}$, of order $T\sqrt g$ for small $g$. It is
+the smaller of the two only when $\log C$ is at least of order $T$, for small $g$, which is far more noise than is used here.
+\section{The inequality is sharp}\label{sec:short-reversible-chains-disc-law--sharp}
+
+\begin{theorem}[Sharp limit]\label{thm:short-reversible-chains-disc-law--attained}
+Consider sequences $g\to0$, $T\to\infty$, $L=\log C>0$, and put $s=T\log\frac1{1-g}$. Assume $(s+L)/T\to0$, $L/s\to r\in(0,\infty]$, $sL\to\infty$ and $\log(L+1/s)=o(\sqrt{sL})$. Then
+\[
+ \log\frac1{\varepsilon_{T,g}(C)}=(1+o(1))\,s\lambda(t),\qquad s\ell(t)=L .
+\]
+In particular it is $(1+o(1))\sqrt{\frac8\pi\,sL}$ if $r=\infty$. The hypotheses hold if $s$ is fixed and $L\to\infty$ with $L=o(T)$. Moreover there are $C=e^{o(s)}$ with $\log\frac1\varepsilon=(\frac\pi2+o(1))s$, for every sequence with $g\to0$ and $s\to\infty$.
+\end{theorem}
+\uses{def:short-reversible-chains-disc-law--optimum,eq:short-reversible-chains-disc-law--curve}
+
+The proof is in Section~\ref{sec:short-reversible-chains-disc-law--quantiles}. The harmonic function of Theorem~\ref{thm:short-reversible-chains-disc-law--noise-depth} is the potential of a positive measure, and a polynomial with one zero in each piece of unit mass comes close to it. The function $\ell$ is of order $t^3$ near $0$, so little noise goes a long way: $C=1$ gives $\Lambda=s$, and suitable noise $e^{o(s)}$ gives $\Lambda=(\frac\pi2+o(1))s$.
+For fixed $C>1$ we claim only $s\le\Lambda\le s\lambda(t)$. For $1\le C\le(2+e^{-s})/(2-e^{-s})$, a range that shrinks to $C=1$ as $s$ grows, the exact value is $\varepsilon(C)=\frac{C+1}2e^{-s}-\frac{C-1}2$ \cite[Lemma 3.5]{short-reversible-chains-disc-law--btd}.
+
+\begin{proposition}[Other spectra]\label{prop:short-reversible-chains-disc-law--spectra}
+Theorem~\ref{thm:short-reversible-chains-disc-law--attained} remains true if $[0,1-g]$ is replaced by $[-1+g,1-g]$ or by $[-1,1-g]$. In particular it holds for $\varepsilon^\pm$.
+\end{proposition}
+\begin{proof}
+A larger set gives a larger optimum, so only upper bounds on the least suprema are needed. Composition of a filter with a polynomial that has nonnegative coefficients of sum $1$ does not increase the noise.
+Use $p(z^2)$ in the first case; $\lfloor T/2\rfloor\log\frac1{(1-g)^2}=s(1+O(1/T))$. In the second case let $k\ge1$ and
+$r_k(z)=z^{2k}\frac{1+z}2$. On $[-1,0]$ it lies in $[0,\frac1{4k}]$, since $x^{2k}(1-x)\le\frac1{2k+1}$ for $0\le x\le1$, and on $[0,1-g]$ in $[0,(1-g)^{2k}]$. For $k$ fixed and $g\to0$ the image of $[-1,1-g]$ is in
+$[0,(1-g)^{2k}]$. So a filter of degree $\lfloor T/(2k+1)\rfloor$ for this gap has $s'=\frac{2k}{2k+1}s(1+o(1))$. Let $k\to\infty$ slowly.
+\end{proof}
+\uses{thm:short-reversible-chains-disc-law--attained,def:short-reversible-chains-disc-law--optimum}
+\section{Whole paths}\label{sec:short-reversible-chains-disc-law--paths}
+
+Can an estimator that uses the whole paths beat signed averages? In this section it is shown that it cannot, up to a factor that is polynomial in $T$, $1/g$ and $M$. By duality there are two measures on the spectrum whose moments up to order $T$ nearly agree and whose masses at $1$ differ. Each is the sequence of return probabilities of a chain to its starting state,
+and the times of return carry all information in the path.
+
+\begin{lemma}[Duality]\label{lem:short-reversible-chains-disc-law--duality}
+Let $C\ge1$ and $K=[0,1-g]$. There is a signed measure $\tau$ on $K$ with finite support, $\|\tau\|\le1$, and
+\[
+ \Bigl|\int z^j\,\dd\tau-\varepsilon(C)\Bigr|\le\varepsilon(C)/C\qquad(0\le j\le T).
+\]
+Conversely, for a signed measure $\tau$ on $K$ with $\|\tau\|\le1$ and moments $m_j$, $\varepsilon(C)\ge\min_jm_j-\frac{C-1}2(\max_jm_j-\min_jm_j)$.
+\end{lemma}\uses{def:short-reversible-chains-disc-law--optimum}\ReaderCites{short-reversible-chains-disc-law--psw,short-reversible-chains-disc-law--pw}
+\begin{proof}
+Let $S=\{c:\sum c_j=1,\|c\|_1\le C\}$, a compact convex set. For real numbers $m_j$, $\min_{c\in S}\sum c_jm_j=\min m-\frac{C-1}2(\max m-\min m)=\rho-C\eta$ with $\rho=\frac12(\max m+\min m)$ and
+$\eta=\frac12(\max m-\min m)$, since the positive part of $c$ has mass at most $\frac{C+1}2$ and the negative part at most $\frac{C-1}2$. The supremum of $|p|$ over $K$ is the maximum of $\int p\,\dd\tau$ over the
+weak-star compact convex set $\|\tau\|\le1$. By the minimax theorem $\varepsilon(C)=\max_\tau(\rho-C\eta)$. This gives the converse part, and a maximiser may be taken with finite support by
+Carath\'eodory's theorem for the $T+1$ moments. For it $\rho\ge\varepsilon(C)$ and $\eta\le\rho/C$. Multiply $\tau$ by $\varepsilon(C)/\rho\le1$.
+\end{proof}\uses{def:short-reversible-chains-disc-law--optimum}
+
+\begin{lemma}[Chains with given return probabilities]\label{lem:short-reversible-chains-disc-law--jacobi}
+Let $\nu$ be a probability on $[0,1]$ with finite support and $\nu(\{1\})=w>0$. There are a finite reversible chain with simple eigenvalue $1$ and spectrum $\operatorname{supp}\nu$, and a state $A$, with
+$P^j(A,A)=\int z^j\,\dd\nu$ for all $j\ge0$ and $\mu(A)=w$.
+\end{lemma}\uses{sec:short-reversible-chains-disc-law--model}
+\begin{proof}
+Let $J$ be the Jacobi matrix of $\nu$, that is, multiplication by $z$ on $L^2(\nu)$ in the basis of orthonormal polynomials $Q_0=1,Q_1,\dots$. Its off-diagonal entries next to the diagonal are positive, its diagonal entries
+$\int zQ_k^2\dd\nu$ are nonnegative, and its spectrum is $\operatorname{supp}\nu$. The eigenvector $h$ for the largest eigenvalue $1$ is positive by the Perron--Frobenius theorem; normalise $\|h\|=1$. Then
+$P_{ik}=J_{ik}h_k/h_i$ is stochastic and reversible for $\mu_i=h_i^2$. For the first state $A$, $P^j(A,A)=(J^j)_{AA}=\int z^j\dd\nu$. All eigenvalues lie in $[0,1]$, so $P^j(A,A)\to\mu(A)$ and $\int z^j\dd\nu\to w$ as $j\to\infty$.
+\end{proof}
+
+\begin{lemma}\label{lem:short-reversible-chains-disc-law--return-times}
+Let $\nu$ be as in Lemma~\ref{lem:short-reversible-chains-disc-law--jacobi} with support in $[0,1-g]\cup\{1\}$, $g\le\frac12$, $w\le\frac38$ and $\nu(\{1-g\})\ge\frac12$. Let $\rho_k$ be the probability that the first return time to $A$ is $k$. Then
+$\rho_1\ge\frac14$ and $\rho_k\ge\frac{g^2w}{32}(1-2gw)^{k-2}$ for $k\ge2$.
+\end{lemma}\uses{lem:short-reversible-chains-disc-law--jacobi}
+\begin{proof}
+$\rho_1=\int z\,\dd\nu\ge\frac12(1-g)\ge\frac14$. Let $m(\zeta)=\int\frac{\dd\nu(z)}{\zeta-z}$. The renewal equation says $\sum_k\rho_k\zeta^{-k}=1-\frac1{\zeta m(\zeta)}$. Since $m$ maps the upper half-plane into the lower one, $1/m$ maps it into itself, and
+$\frac1{m(\zeta)}=\zeta-\rho_1-\int\frac{\dd\kappa(x)}{\zeta-x}$ with a positive measure $\kappa$ with finite support, and $\rho_k=\int x^{k-2}\dd\kappa(x)$ for $k\ge2$. The support of $\kappa$ is the set of zeros of $m$, which
+interlace with $\operatorname{supp}\nu\subset[0,1]$ and so are nonnegative. Exactly one, $x_*$, lies in $(1-g,1)$, and $\kappa(\{x_*\})=1/|m'(x_*)|$. From $m(x_*)=0$,
+\[
+ \frac{w}{1-x_*}=\int_{[0,1-g]}\frac{\dd\nu(z)}{x_*-z}\ge\frac{1/2}{x_*-(1-g)}\ge\frac1{2g},
+\]
+so $1-x_*\le2gw\le\frac34g$ and $x_*-z\ge\frac g4$ for $z\le1-g$. Hence the integral is at most $\frac4g$, $1-x_*\ge\frac{gw}4$, and
+$|m'(x_*)|=\frac w{(1-x_*)^2}+\int_{[0,1-g]}\frac{\dd\nu(z)}{(x_*-z)^2}\le\frac{16}{g^2w}+\frac{16}{g^2}\le\frac{32}{g^2w}$. So $\rho_k\ge\kappa(\{x_*\})x_*^{k-2}\ge\frac{g^2w}{32}(1-2gw)^{k-2}$.
+\end{proof}\uses{lem:short-reversible-chains-disc-law--jacobi}
+
+\begin{theorem}[Lower bound for all estimators]\label{thm:short-reversible-chains-disc-law--all-estimators}
+In the model of Definition~\ref{def:short-reversible-chains-disc-law--model} let $T\ge2$, $0<g\le\frac12$, $N\ge1$ and $M\ge4(1+s)$. Put
+\[
+ N'=2^{11}e^2\,\frac{T^3(1+s)}{g^2}\,N .
+\]
+For every estimator there is a problem in $\cK(g,M)$ for which the error is at least $\frac1{16}\exp(-\cA(s,\log N'))$ with probability at least $\frac14$. More precisely it is then at least $\varepsilon'/16$, where $\varepsilon'=\varepsilon(C')$ with $C'/\varepsilon(C')=\sqrt{N'}$ if $N'\ge e^{2s}$, and $\varepsilon'=1/\sqrt{N'}$ otherwise.
+\end{theorem}\uses{def:short-reversible-chains-disc-law--model,def:short-reversible-chains-disc-law--optimum,eq:short-reversible-chains-disc-law--area}
+\begin{proof}
+\emph{Two spectral measures.} Let $w=\frac1{4(1+s)}$ and $\varepsilon(1)=e^{-s}$. First suppose $N'\ge e^{2s}$. The function $\varepsilon(C)$ is nonincreasing, convex and continuous on $[1,\infty)$, so $C/\varepsilon(C)$ is continuous and increases from $e^s$ to $\infty$, and $C'$ exists. Write $C=C'$, $\varepsilon=\varepsilon'$,
+$\eta=\varepsilon/C=1/\sqrt{N'}$, and let $\tau=\tau_+-\tau_-$ be as in Lemma~\ref{lem:short-reversible-chains-disc-law--duality}. Put
+\[
+ \nu_0=w\delta_1+\tfrac18\tau_++r_0\delta_{1-g},\qquad \nu_1=(w+\tfrac\varepsilon8)\delta_1+\tfrac18\tau_-+r_1\delta_{1-g},
+\]
+with $r_0,r_1$ chosen to give total mass $1$. As $\varepsilon\le1$ and $\|\tau\|\le1$, $r_0,r_1\ge\frac12$, and the masses at $1$ are at most $\frac38$. The case $j=0$ of the lemma gives $|r_1-r_0|\le\frac\eta8$. So
+\begin{equation}\label{eq:short-reversible-chains-disc-law--close-moments}
+ \Bigl|\int z^j\dd\nu_1-\int z^j\dd\nu_0\Bigr|\le\frac\eta4\quad(0\le j\le T),\qquad \nu_1(\{1\})-\nu_0(\{1\})=\frac\varepsilon8 .
+\end{equation}
+If $N'<e^{2s}$, put $\varepsilon=\varepsilon'=\eta=1/\sqrt{N'}$ and $\nu_0=w\delta_1+(1-w)\delta_{1-g}$, $\nu_1=(w+\frac\varepsilon8)\delta_1+(1-w-\frac\varepsilon8)\delta_{1-g}$. Then \eqref{eq:short-reversible-chains-disc-law--close-moments} holds too.
+
+\emph{Return times.} Take the chains of Lemma~\ref{lem:short-reversible-chains-disc-law--jacobi}, started at $A$, with return probabilities $\rho^0_k,\rho^1_k$ and generating functions $R_i$. With $H_i(x)=\sum_j x^j\int z^j\dd\nu_i=1/(1-R_i(x))$ we have
+$R_1-R_0=(H_1-H_0)(1-R_0)(1-R_1)$, and the coefficients of $1-R_i$ have absolute sum at most $2$. So $|\rho^1_k-\rho^0_k|\le\eta$ for $k\le T$. By Lemma~\ref{lem:short-reversible-chains-disc-law--return-times}
+$\rho^1_k\ge\rho_*:=\frac{g^2w}{32e^2}$ for $1\le k\le T+1$. Indeed, let $w_1=\nu_1(\{1\})$. Then $2gw_1\le\frac38$, so $(1-2gw_1)^T\ge e^{-4gTw_1}\ge e^{-4sw_1}$, and $4sw_1\le1+\frac{s\varepsilon}2\le2$: in the first case
+$\varepsilon\le\varepsilon(1)=e^{-s}$; in the second $\varepsilon\le(T^3(1+s))^{-1/2}$ and $s\le(2\log 2)gT\le T$.
+
+\emph{Information.} Let $I_j=1$ if $X_j=A$ and $0$ otherwise. The sequence $I_0,\dots,I_T$ is a function of the successive return times, cut off at $T$, and there are at most $T$ of them. By the chain rule and data processing, the relative entropy
+of its laws under the two chains is at most $T$ times that of one return time cut off at $T$ (values $1,\dots,T$ and ``$>T$''). This is at most the $\chi^2$ divergence, so per chain the relative entropy is at most
+\[
+ T\Bigl(\sum_{k\le T}\frac{\eta^2}{\rho_*}+\frac{(T\eta)^2}{\rho_*}\Bigr)\le\frac{2T^3\eta^2}{\rho_*}=256e^2\,\frac{T^3(1+s)}{g^2}\,\eta^2 .
+\]
+So $N$ chains have relative entropy at most $\frac18$, and by Pinsker's inequality total variation at most $\frac14$.
+
+\emph{Hiding the other states.} Replace each state $i\ne A$ by $B$ copies, and let $\tilde P((i,x),(k,y))=P(i,k)/B$, and similarly for $A$, which is not copied. This chain is reversible, its indicator sequence for $A$ has the same law,
+and its spectrum is that of $P$ and $0$: $\tilde P=UPU^*$ for the isometry $U$ that lifts functions. Label all copies by a uniformly random injection into a set of fixed size, the same for both chains.
+The probability that two visits outside $A$ in all chains hit the same copy is at most $(N(T+1))^2/B$. Off this event, and given the indicator sequences, the visited labels are a uniformly random sequence of
+distinct labels under both laws. So the total variation of the complete data is at most $\frac14+2(N(T+1))^2/B\le\frac13$ for large $B$.
+
+\emph{Conclusion.} Let $q=\delta_A$ and $\varphi=1_A$. Then $q\le\mu(A)^{-1}\mu\le M\mu$, so both families lie in $\cK(g,M)$, and $\mu(\varphi)$ differs by $\frac\varepsilon8$. For every estimator the error is at least
+$\frac\varepsilon{16}$ with probability at least $\frac12(1-\frac13)>\frac14$ under one of the laws, and so for some labelling. In the first case $\log(C/\varepsilon)=\frac12\log N'$, and Theorem~\ref{thm:short-reversible-chains-disc-law--noise-depth} in the form
+$\Lambda\le\cA(s,2(L+\Lambda))$ gives $\varepsilon\ge\exp(-\cA(s,\log N'))$. In the second $\log N'<2s<\pi s$, so $\cA(s,\log N')=\frac12\log N'$ and $\varepsilon=1/\sqrt{N'}$.
+\end{proof}\uses{lem:short-reversible-chains-disc-law--duality,lem:short-reversible-chains-disc-law--jacobi,lem:short-reversible-chains-disc-law--return-times,cor:short-reversible-chains-disc-law--polynomials,thm:short-reversible-chains-disc-law--noise-depth,eq:short-reversible-chains-disc-law--close-moments}
+
+The lower bound and the error of the best signed average are governed by the same function $\varepsilon(C)$, at $N'$ and at $N$. Hence they can be compared at every size, without passing to a limit.
+
+\begin{theorem}[Signed averages are nearly optimal at every size]\label{thm:short-reversible-chains-disc-law--near-optimal}
+Let $T\ge2$, $0<g\le\frac12$, $N\ge1$, $M\ge4(1+s)$, and let $N'$ be as in Theorem~\ref{thm:short-reversible-chains-disc-law--all-estimators}. Define $\varepsilon_*=\varepsilon(C)$, where $C/\varepsilon(C)=\sqrt N$, if $N\ge e^{2s}$, and $\varepsilon_*=1/\sqrt N$ otherwise. There is a filter that depends only on $T,g,N$ and whose signed average has
+root-mean-square error at most $\frac12(1+\sqrt M)\,\varepsilon_*$ on $\cK(g,M)$. The least worst-case root-mean-square error $R$ over all estimators satisfies $R\ge\frac1{32}\sqrt{N/N'}\,\varepsilon_*$. So this signed average is within the factor
+\[
+ 16\,(1+\sqrt M)\sqrt{N'/N}=2^9\sqrt2\,e\,(1+\sqrt M)\,\frac{\sqrt{T^3(1+s)}}{g}
+\]
+of the best use of the paths.
+\end{theorem}\uses{def:short-reversible-chains-disc-law--model,def:short-reversible-chains-disc-law--optimum,thm:short-reversible-chains-disc-law--all-estimators}
+\begin{proof}
+\emph{Upper bound.} If $N\ge e^{2s}$, take a filter that attains $\varepsilon(C)$. If $N<e^{2s}$, take $z^T$, with noise $1$ and $\varepsilon(1)=e^{-s}<\varepsilon_*$. In both cases the filter has supremum at most $\varepsilon_*$ and noise at most $\varepsilon_*\sqrt N$. By
+Proposition~\ref{prop:short-reversible-chains-disc-law--linear-estimator} its error is at most $\frac12\sqrt{M-1}\,\varepsilon_*+\frac12\varepsilon_*$.
+
+\emph{Lower bound.} An error of at least $\varepsilon'/16$ with probability $\frac14$ gives a root-mean-square error of at least $\varepsilon'/32$. We show $\varepsilon'\ge\sqrt{N/N'}\,\varepsilon_*$. Note $N'\ge N$. If $N\ge e^{2s}$, then $C'\ge C$, since $C/\varepsilon(C)$ increases, and
+$\varepsilon'=C'/\sqrt{N'}\ge C/\sqrt{N'}=\sqrt{N/N'}\,\varepsilon_*$. If $N<e^{2s}\le N'$, then $\varepsilon'=C'/\sqrt{N'}\ge1/\sqrt{N'}=\sqrt{N/N'}\,\varepsilon_*$. If $N'<e^{2s}$, then $\varepsilon'=1/\sqrt{N'}$, and the same holds with equality.
+\end{proof}\uses{thm:short-reversible-chains-disc-law--all-estimators,prop:short-reversible-chains-disc-law--linear-estimator}
+\section{The exchange rate}\label{sec:short-reversible-chains-disc-law--laws}
+
+\begin{theorem}[Disc law]\label{thm:short-reversible-chains-disc-law--half-disc}
+In the model of Definition~\ref{def:short-reversible-chains-disc-law--model} let $R(N,T)$ be the least worst-case root-mean-square error over all estimators, on $\cK(g,M)$ or on $\cK^\pm(g,M)$. Consider sequences with $N\to\infty$, $g\to0$, $Tg/\log N\to\sigma\in(0,\infty)$,
+$M\ge4(1+s)$ and $\log(M/g)=o(\log N)$. Then
+\[
+ R(N,T)=\exp\bigl(-(1+o(1))\,\cA(Tg,\log N)\bigr),
+\]
+and signed averages with weights that depend only on $T,g,N$ attain this. So $R=N^{-1/2+o(1)}$ if and only if $\sigma\ge1/\pi$. Averages $\frac1N\sum_i\sum_jc_j\varphi(X_j^{(i)})$ with suitable fixed weights $c_j\ge0$ of sum $1$ have worst-case error $N^{-1/2+o(1)}$ if and only if $\sigma\ge\frac12$.
+\end{theorem}\uses{def:short-reversible-chains-disc-law--model,eq:short-reversible-chains-disc-law--area}
+\begin{proof}
+Here $s=(1+o(1))Tg$ and $\log T=O(\log\log N+\log\frac1g)=o(\log N)$. So $\log N'=(1+o(1))\log N$ in Theorem~\ref{thm:short-reversible-chains-disc-law--all-estimators}, which gives the lower bound for $\cK(g,M)$ and so for the larger class; $\cA$ is continuous and homogeneous of degree one.
+
+For the upper bound let first $\sigma<1/\pi$. Choose $t$ with $s(\ell(t)+\lambda(t))=\frac12\log N$, so $1+t^2\to1/(\pi\sigma)$, and $\log C=s\ell(t)$. Theorem~\ref{thm:short-reversible-chains-disc-law--attained} and Proposition~\ref{prop:short-reversible-chains-disc-law--spectra} apply, because
+$(s+\log C)/T=O(\log N/T)=O(g)$. By Proposition~\ref{prop:short-reversible-chains-disc-law--linear-estimator} the error is at most $\sqrt M\varepsilon^\pm(C)+CN^{-1/2}=\exp(-(1+o(1))s\lambda(t))$, and $s\lambda(t)=\cA(s,\log N)$ by
+Lemma~\ref{lem:short-reversible-chains-disc-law--disc-area}. If $\sigma\ge1/\pi$, use times up to $T'\le T$ with $T'g/\log N\to\sigma'<1/\pi$ and let $\sigma'\to1/\pi$; then $\cA\to\frac12\log N$. For $\sigma<1/\pi$ the area is less than half the disc.
+
+For fixed nonnegative weights take the chain of Lemma~\ref{lem:short-reversible-chains-disc-law--jacobi} with $\nu=\frac14\delta_1+\frac34\delta_{1-g}$, $q=\delta_A$ and $\varphi=1_A$. The bias is $\frac34\sum_jc_j(1-g)^j\ge\frac34e^{-s}$, and $e^{-s}\le N^{-1/2+o(1)}$ needs $\sigma\ge\frac12$. It suffices: use $z^T$, or on $[-1,1-g]$ the filter $r_k(z)^{\lfloor T/(2k+1)\rfloor}$ with $r_k$ as in the proof of Proposition~\ref{prop:short-reversible-chains-disc-law--spectra}, $k\to\infty$ slowly. Both have nonnegative coefficients of sum $1$, so $C=1$. Their suprema are $e^{-s}$ and, for $g$ small enough given $k$, at most
+$(1-g)^{2k\lfloor T/(2k+1)\rfloor}=e^{-(1+o(1))s}$, and $\sqrt M=N^{o(1)}$ in Proposition~\ref{prop:short-reversible-chains-disc-law--linear-estimator}.
+\end{proof}\uses{thm:short-reversible-chains-disc-law--all-estimators,prop:short-reversible-chains-disc-law--linear-estimator,thm:short-reversible-chains-disc-law--attained,prop:short-reversible-chains-disc-law--spectra,lem:short-reversible-chains-disc-law--disc-area,lem:short-reversible-chains-disc-law--jacobi}
+
+The last sentence covers every rule that discards a burn-in of fixed length and averages the rest. It does not cover a burn-in whose length is chosen from the data. The condition $\log(M/g)=o(\log N)$ says that $N$ is larger than every fixed power of $M/g$.
+
+\begin{corollary}[Fewer steps, more chains]\label{cor:short-reversible-chains-disc-law--exchange}
+In the setting of Theorem~\ref{thm:short-reversible-chains-disc-law--half-disc} let $N_\delta(T)$ be the least number of chains with $R\le\delta$. If $\delta\to0$, $g\to0$, $Tg/\log\frac1\delta\to x\in(0,\infty)$, $M\ge4(1+s)$ and $\log(M/g)=o(\log\frac1\delta)$, then
+\[
+ \log N_\delta(T)=(m(x)+o(1))\log\tfrac1\delta,
+\]
+where $m(x)$ is the area of the disc in which a diameter and the parallel chord at distance $\sqrt x$ enclose area $1$; $m(x)=2$ for $x\ge\frac2\pi$. Moreover $m(x)\ge\frac{\pi}{4x}$, and $x\,m(x)\to\frac\pi4$ as $x\to0$.
+\end{corollary}\uses{def:short-reversible-chains-disc-law--model,thm:short-reversible-chains-disc-law--half-disc}
+\begin{proof}
+$\cA(x,m)$ is continuous and strictly increasing in $m$, so this is the inverse form of Theorem~\ref{thm:short-reversible-chains-disc-law--half-disc}. From $\cA(x,m)\le2\sqrt{xm/\pi}$, with equality in the limit $x/m\to0$, the last claims follow. For
+$x\ge2/\pi$ the area $1$ is half of a disc of area $2$ and radius $\sqrt{2/\pi}$.
+\end{proof}\uses{thm:short-reversible-chains-disc-law--half-disc,eq:short-reversible-chains-disc-law--area}
+
+\begin{remark}[Normalising constants]\label{rem:short-reversible-chains-disc-law--evidence}
+Suppose that $\mu=\gamma_0/Z$ with an unnormalised density $\gamma_0$, and that $\gamma_0$ and the density $q$ are observed at the visited points, and only there. Then $Z\,\E[q(X_j)/\gamma_0(X_j)]=\langle h,P^jh\rangle$ with $h=q/\mu\le M$. So a filter applied to $q(X_j)/\gamma_0(X_j)$ estimates $1/Z$ with relative bias
+$|\langle h-1,p(P)(h-1)\rangle|\le\varepsilon(M-1)$ and relative standard deviation at most $CM/\sqrt N$, and the upper bound of the disc law holds for the relative error. We make no claim here on lower bounds for this problem. They would need the same restriction: if $\gamma_0$ may be evaluated at points of one's choice, $Z$ is a sum that can be computed.
+\end{remark}
+\section{Without reversibility}\label{sec:short-reversible-chains-disc-law--irreversible}
+
+At fixed $T$ no number of chains gives arbitrary accuracy, for any kind of chain. This section compares the floors. If $P$ is not reversible, its spectrum can lie anywhere in a disc in the complex plane. Then signs do not help a filter at all, and the floor for all estimators can be much higher than for reversible chains.
+
+\begin{proposition}[Filters]\label{prop:short-reversible-chains-disc-law--complex-spectrum}
+Let $0<g<1$. If $p$ is a complex polynomial of degree at most $T$ with $p(1)=1$, then $\sup_{|z|\le1-g}|p(z)|\ge(1-g)^T$, with equality for $z^T$. If $\|P-\Pi\|\le1-g$ on $L^2(\mu)$, then $\|p(P)f\|\le\sup_{|z|\le1-g}|p(z)|\,\|f\|$ for $\mu(f)=0$, and the supremum over all such kernels of the least constant in
+this inequality is $\sup_{|z|\le1-g}|p(z)|$. So in the worst case over these kernels no filter of any noise has a smaller norm on mean-zero functions than $z^T$.
+\end{proposition}\uses{def:short-reversible-chains-disc-law--optimum,def:short-reversible-chains-disc-law--model}
+\begin{proof}
+The function $p(z)/z^T$ is analytic on $1-g\le|z|\le\infty$, so $1=|p(1)|\le\sup_{|z|=1-g}|p(z)/z^T|=(1-g)^{-T}\sup_{|z|=1-g}|p|$. The space of functions with $\mu(f)=0$ is invariant under $P$, since $\mu P=\mu$, and $P$ has norm at most $1-g$ on it. Von Neumann's inequality gives the second claim.
+For the third let $P$ on $\Z/n\Z$ move from $x$ to $x+1$ with probability $1-g$ and otherwise jump to a uniform point. It is normal, and its eigenvalues on mean-zero functions are $(1-g)e^{2\pi\ii k/n}$, $0<k<n$. So $\|p(P)\|$ there is the maximum of $|p|$ at these points, which tends to the maximum over the circle as $n\to\infty$.
+\end{proof}
+
+\begin{theorem}[A floor for all numbers of chains, without reversibility]\label{thm:short-reversible-chains-disc-law--irreversible}
+Let $0<g<1$, $T\ge1$ and $p=1-(1-g)^2=g(2-g)$. There are two problems in $\cK^\circ(g,1/p)$, with the same start $q=\delta_A$ and the same function $\varphi=1_A$, for which $(X_0,\dots,X_T)$ has the same law and the targets differ by at least $p(1-g)^{2T+2}$.
+So for every number of chains, infinite included, and every estimator, the error is at least $\frac p2(1-g)^{2T+2}$ with probability at least $\frac12$ for one of the two.
+\end{theorem}\uses{def:short-reversible-chains-disc-law--model}
+\begin{proof}
+The states are ages $0,1,2,\dots$ and $A=0$. From age $k$ the chain goes to $0$ with probability $h_k$ and to $k+1$ with probability $1-h_k$. In the first problem $h_k=p$ for all $k$. In the second $h_k=p$ for $k<T$ and $h_T=1$, so that the ages are $0,\dots,T$.
+
+\emph{Same paths.} In a path $X_0=0,\dots,X_T$ a step is taken from $X_j$ for $j\le T-1$ only, and $X_j\le j\le T-1$. So only $h_0,\dots,h_{T-1}$ are used, and these agree.
+
+\emph{Targets.} The chain returns to $0$ after a time whose mean is the sum over $k\ge0$ of the probability to reach age $k$ first, that is $1/p$ in the first problem and $\sum_{k=0}^T(1-p)^k=(1-r)/p$, $r=(1-p)^{T+1}$, in the second. So $\mu(0)$ is $p$ and $p/(1-r)$. The difference is at least
+$pr=p(1-g)^{2T+2}$. Both values are at least $p$, so $q\le\mu/p$.
+
+\emph{Contraction.} Let $\mu_k$ be the stationary probability of age $k$, so $\mu_{k+1}=\mu_k(1-h_k)$. Let $\mu(f)=0$, $f\in L^2(\mu)$. For the stationary chain $\|Pf\|^2=\|f\|^2-\E\operatorname{Var}(f(X_1)\mid X_0)$. Given $X_0=k$, $f(X_1)$ takes the two values $f(k+1)$ and $f(0)$, so
+\[
+ \E\operatorname{Var}(f(X_1)\mid X_0)=\sum_k\mu_kh_k(1-h_k)(f(k+1)-f(0))^2=\sum_kh_k\mu_{k+1}(f(k+1)-f(0))^2 ,
+\]
+where the terms with $h_k=1$ vanish. Since $h_k\ge p$, this is at least $p\sum_{k\ge0}\mu_k(f(k)-f(0))^2\ge p\|f\|^2$, because $f$ has mean $0$. So $\|Pf\|^2\le(1-p)\|f\|^2=(1-g)^2\|f\|^2$.
+
+\emph{Conclusion.} The data have the same law $\mathbb P$ in both problems. The events that the estimate is within less than half the difference of the first and of the second target are disjoint, so one of them has probability at most $\frac12$.
+\end{proof}
+
+\begin{corollary}[The floor for reversible chains]\label{cor:short-reversible-chains-disc-law--reversible-floor}
+In the model of Definition~\ref{def:short-reversible-chains-disc-law--model} let $T\ge2$, $0<g\le\frac12$ and $M\ge4(1+s)$. For every number $N$ of chains and every estimator there is a problem in $\cK(g,M)$ for which, with probability at least $\frac14$, the error is at least
+\[
+ \frac1{16\cosh\bigl(2T\operatorname{arsinh}\sqrt{g/(1-g)}\bigr)} .
+\]
+\end{corollary}\uses{def:short-reversible-chains-disc-law--model}
+\begin{proof}
+Let $\varepsilon_\infty=1/\cosh(2T\operatorname{arsinh}\sqrt{g/(1-g)})$. By Chebyshev, every polynomial of degree at most $T$ with $p(1)=1$ has supremum at least $\varepsilon_\infty$ on $[0,1-g]$, since the affine map that takes $[0,1-g]$ to $[-1,1]$ takes $1$ to $\frac{1+g}{1-g}$, and $\operatorname{arcosh}\frac{1+g}{1-g}=2\operatorname{arsinh}\sqrt{g/(1-g)}$.
+So $\varepsilon(C)\ge\varepsilon_\infty$ for every $C$. In Theorem~\ref{thm:short-reversible-chains-disc-law--all-estimators} the error is at least $\varepsilon'/16$. If $N'\ge e^{2s}$, then $\varepsilon'=\varepsilon(C')\ge\varepsilon_\infty$. Otherwise $\varepsilon'=1/\sqrt{N'}>e^{-s}=\varepsilon(1)\ge\varepsilon_\infty$.
+\end{proof}\uses{thm:short-reversible-chains-disc-law--all-estimators,def:short-reversible-chains-disc-law--optimum}
+
+For small $g$ the exponent of this floor is about $2T\sqrt g$, against $2Tg$ in Theorem~\ref{thm:short-reversible-chains-disc-law--irreversible}. With $N\to\infty$ the signed average with the Chebyshev filter of degree $T$ has error at most $\frac12\sqrt{M-1}\,\varepsilon_\infty$ on $\cK(g,M)$, so the floor is of the right size up to a factor $8\sqrt M$.
+
+On $\cK^\circ(g,M)$ the plain average over the chains at time $T$ has bias at most $\frac12\sqrt{M-1}\,(1-g)^T$, by the computation in Proposition~\ref{prop:short-reversible-chains-disc-law--linear-estimator}. So with infinitely many chains the best exponent in the worst case over $\cK^\circ(g,M)$ lies between $s$ and about $2s$, if $M\ge1/p$ and $\log(M/g)=o(s)$.
+\section{Proof of sharpness}\label{sec:short-reversible-chains-disc-law--quantiles}
+
+This section proves Theorem~\ref{thm:short-reversible-chains-disc-law--attained}. The extremal function is first written down on the disc, for polynomials of a fixed degree. Its measure is then replaced by point masses.
+
+Here $n\ge1$ is a degree, $0<g\le\frac12$, $c=g/(2-g)$, so $1-g=(1-c)/(1+c)$, and $0<a\le1$. Put
+\[
+ \beta_0=\frac1{\sqrt{1+a^2}},\qquad \beta_1=\frac{c}{\sqrt{c^2+a^2}},\qquad \theta_0=2\arctan a .
+\]
+As $c<1$, $\beta_1<\beta_0$. Let $\Gamma=\{e^{i\theta}:\theta_0\le|\theta|\le\pi\}$ and $K=[0,1-g]$.
+
+\begin{lemma}[An extremal function on the disc]\label{lem:short-reversible-chains-disc-law--disc-function}
+There are numbers $L_a,\Lambda_a>0$ and a positive measure $\nu$ of mass $n$ on $K\cup\Gamma$, symmetric under conjugation, such that $u(z)=\int\log|z-x|\,\dd\nu(x)+\mathrm{const}$ is continuous,
+$u(1)=0$, $u=-\Lambda_a$ on $K$, $u=L_a$ on $\Gamma$ and $u\le L_a$ on $|z|\le1$. On $\Gamma$, $\nu\le\frac n{2\pi}\dd\theta$. On $K$, in the coordinate $w\in(-\beta_0,-\beta_1)$ given by
+$x=\frac{1+\omega}{1-\omega}$, $w=\omega/\sqrt{\omega^2+a^2}$,
+\[
+ \nu\le\frac{2n}{\pi}\,\frac{\dd w}{\sqrt{(w+\beta_0)(-\beta_1-w)}} .
+\]
+\end{lemma}
+\begin{proof}
+The map $\omega=(z-1)/(z+1)$ preserves the upper half-plane $H$ and takes $e^{i\theta}$ to $i\tan(\theta/2)$. So it takes $H\setminus\Gamma$ to $H\setminus i[a,\infty)$, and
+$w=\omega/\sqrt{\omega^2+a^2}$ takes this onto $H$, as in Theorem~\ref{thm:short-reversible-chains-disc-law--noise-depth}. The points $z=0,\,1-g,\,1,\,\infty$ go to $w=-\beta_0,-\beta_1,0,\beta_0$, the tip $e^{i\theta_0}$ to $\infty$,
+and the outer (inner) side of $\Gamma\cap H$ to $w>1$ ($w<-1$). Let
+\[
+ f(w)=k\sqrt{\frac{w+\beta_0}{w+\beta_1}},\qquad k=n\sqrt{\frac{\beta_0+\beta_1}{2\beta_0}},
+\]
+positive for $w>-\beta_1$, so that $f=n$ at $z=\infty$. The quotient under the root maps $H$ into the lower half-plane, since $\beta_1<\beta_0$. So $\operatorname{Re}f>0>\operatorname{Im}f$ on $H$. Let
+$u=\operatorname{Re}\int f\,\dd z/z$, $u(1)=0$. With $z=re^{i\theta}$, $r\partial_ru=\operatorname{Re}f$ and $\partial_\theta u=-\operatorname{Im}f$. As $f$ is imaginary on $K$ and real on the other
+boundary parts, $u$ is constant on $K$ and on $\Gamma\cap H$, and it extends symmetrically to a continuous function on $\C$, harmonic off $K\cup\Gamma$ (at $0$, $f=O(|z|^{1/2})$, and near $1-g$, $f=O(|z-1+g|^{-1/2})$).
+Since $\partial_\theta u\ge0$ for $0<\theta<\pi$, $u\le L_a$ on the unit circle, and so on the disc. Since $\operatorname{Re}f\ge0$ on $(1-g,1)$, $\Lambda_a>0$, and $L_a>u(1)=0$.
+
+The jump of the normal derivative gives a measure $\nu$. On $\Gamma$ its density in $\theta$ is $\frac1{2\pi}(f_{\rm out}-f_{\rm in})$. As $(w+\beta_0)/(w+\beta_1)$ decreases on each interval where it is finite,
+$f_{\rm in}\in(0,k)$ and $f_{\rm out}\in(k,f(\beta_0))=(k,n)$, so the density is in $[0,\frac n{2\pi}]$. On $K$ the density is $\frac1\pi|f|\frac{\dd x}x$. Here
+$\frac{\dd x}{x}=\frac{2\,\dd\omega}{1-\omega^2}=\frac{2a\beta_0^2\,\dd w}{\sqrt{1-w^2}\,(\beta_0^2-w^2)}$, and with $k\le n$, $\sqrt{1-w^2}\ge\sqrt{1-\beta_0^2}=a\beta_0$ and $\beta_0-w\ge\beta_0$ we get the stated bound.
+The difference of $u$ and the potential of $\nu$ is harmonic on $\C$ and $O(\log|z|)$, so it is constant, and $\nu$ has mass $n$ because $f(\infty)=n$.
+\end{proof}
+\uses{sec:short-reversible-chains-disc-law--quantiles}
+
+\begin{proposition}\label{prop:short-reversible-chains-disc-law--discretise}
+There is an absolute constant $c_0$ such that for all $n\ge2$, $0<g\le\frac12$, $0<a\le1$ there is a real polynomial $p$ of degree at most $n$ with $p(1)=1$,
+\[
+ \sup_K|p|\le e^{-\Lambda_a+E},\qquad \|c\|_1\le e^{L_a+E},\qquad E=c_0\log\frac n{ga}.
+\]
+\end{proposition}
+\begin{proof}
+Cut $K$, starting at $0$, into consecutive cells of $\nu$-mass $1$ and a rest of mass less than $1$. Do the same for the upper half of $\Gamma$, and reflect. Choose a point in each cell of mass $1$. This gives at most
+$n$ points $x_j$, symmetric under conjugation. Let $\tilde p(z)=\prod(z-x_j)$ and $\Delta(z)=\log|\tilde p(z)|-\int\log|z-x|\,\dd\nu(x)$.
+
+\emph{Total variation.} Let $0<\delta\le\frac12$ and $|z|\le1$. On each of the three arcs, $x\mapsto|z-x|$ is monotone on each of at most three pieces and at most $2$. So $h_\delta(x)=\max(\log|z-x|,\log\delta)$ has variation
+at most $3\log(2/\delta)$ and $|h_\delta|\le\log(2/\delta)$. In a cell of mass one the value at the chosen point differs from the mean over the cell by at most the variation in that cell. Summing over the arcs,
+\[
+ \Bigl|\sum_jh_\delta(x_j)-\int h_\delta\,\dd\nu\Bigr|\le12\log(2/\delta).
+\]
+Hence $\Delta(z)\le12\log(2/\delta)+\int(\log\frac{\delta}{|z-x|})^+\dd\nu(x)$. At $z=1$ all points of $K\cup\Gamma$ have distance at least $\min(g,a)$, because $|1-e^{i\theta_0}|=2a\beta_0\ge a$. So
+$\Delta(1)\ge-12\log(2/\delta)$ if $\delta\le\min(g,a,\frac12)$.
+
+\emph{Local mass.} For $|z|\le1$ and $|x|=1$, $|z-x|\ge\frac12\bigl|\frac z{|z|}-x\bigr|\ge|\arg z-\arg x|/\pi$, so the part of the integral over $\Gamma$ is at most $\frac n{2\pi}\cdot2\pi\delta=n\delta$.
+For $x\in K$, $|z-x|\ge|x'-x|$ with $x'$ the point of $K$ nearest to $\operatorname{Re}z$. On $K$, $|\omega|\le1$, $\dd x/\dd\omega=2/(1-\omega)^2\ge\frac12$ and $\dd\omega/\dd w=a(1-w^2)^{-3/2}\ge a$, so
+$|x-x'|\ge\frac a2|w-w'|$. With $(\log X)^+\le4X^{1/4}$ and Lemma~\ref{lem:short-reversible-chains-disc-law--disc-function} the part over $K$ is at most
+\[
+ 4\Bigl(\frac{2\delta}a\Bigr)^{1/4}\frac{2n}\pi\int\frac{|w-w'|^{-1/4}\,\dd w}{\sqrt{(w+\beta_0)(-\beta_1-w)}}\le c_1n\Bigl(\frac{\delta}{a(\beta_0-\beta_1)}\Bigr)^{1/4},
+\]
+by scaling. Here $\beta_0^2-\beta_1^2=\frac{a^2(1-c^2)}{(1+a^2)(c^2+a^2)}\ge\frac{a^2}{4}$, as $c\le\frac13$, so $\beta_0-\beta_1\ge a^2/8$. So $\delta=c_2(ga/n)^{8}$ with small $c_2$ makes the local terms at most $1$.
+
+\emph{Conclusion.} With $E_1=12\log(2/\delta)+2$ and $p=\tilde p/\tilde p(1)$ we get $\log|p(z)|\le u(z)-u(1)+2E_1$ on $|z|\le1$. So $|p|\le e^{-\Lambda_a+2E_1}$ on $K$ and $|p|\le e^{L_a+2E_1}$ on
+the disc. By Cauchy's estimate each coefficient is at most the latter, and there are $n+1$ of them.
+\end{proof}
+\uses{lem:short-reversible-chains-disc-law--disc-function}
+
+\begin{lemma}\label{lem:short-reversible-chains-disc-law--halfplane-limit}
+Let $s=n\log\frac1{1-g}$ and let $t>0$ be defined by $a=2ct\sqrt{1+t^2}$. If $a^2+c^2\le\frac14$, then
+\[
+ \Lambda_a=\bigl(1+O(a^2+c^2)\bigr)s\lambda(t),\qquad L_a+\Lambda_a=\bigl(1+O(a^2+c^2)\bigr)s(\ell(t)+\lambda(t)),
+\]
+with absolute constants.
+\end{lemma}
+\begin{proof}
+Put $b=\beta_1$ and $a_1=a/c$. Then $b=(1+a_1^2)^{-1/2}=1/(1+2t^2)$, the parameter of Theorem~\ref{thm:short-reversible-chains-disc-law--noise-depth}. We have $1-\beta_0\le a^2/2$ and $1-b=\frac{1-b^2}{1+b}\ge\frac{a_1^2}{2(1+a_1^2)}$, so
+$\frac{1-\beta_0}{1-b}\le c^2(1+a_1^2)=a^2+c^2$. Also $s=2n\operatorname{artanh}c=2nc(1+O(c^2))$.
+
+On $(1-g,1)$ write $\omega=-cv$, $0<v<1$. Then $|w|=v/\sqrt{v^2+a_1^2}\le b$, $\frac{\dd z}z=\frac{2\dd\omega}{1-\omega^2}$ and
+$\Lambda_a=k\int_0^1\sqrt{\frac{\beta_0-|w|}{b-|w|}}\frac{2c\,\dd v}{1-c^2v^2}$. As $1\ge\frac{\beta_0-|w|}{1-|w|}\ge1-\frac{1-\beta_0}{1-b}$, this is, up to the factor $1+O(a^2+c^2)$,
+$s\sqrt{\frac{1+b}2}\int_0^1\sqrt{\frac{1-|w|}{b-|w|}}\,\dd v=s\lambda(t)$, the integral computed there.
+
+For the sum, integrate over $z\in(-1,0)$, that is $\omega=-y$, $1<y<\infty$, with $|w|=y/\sqrt{y^2+a^2}\in(\beta_0,1)$:
+$L_a+\Lambda_a=k\int_1^\infty\sqrt{\frac{|w|-\beta_0}{|w|-b}}\,\frac{2\,\dd y}{y^2-1}$. Here $|w|^2-\beta_0^2=\frac{a^2(y^2-1)}{(y^2+a^2)(1+a^2)}$, $|w|+\beta_0=2+O(a^2)$ and
+$1\ge\frac{|w|-b}{1-b}\ge1-(a^2+c^2)$. So up to the same kind of factor the integral is
+\[
+ n\sqrt{\frac{1+b}2}\,\frac{a}{\sqrt{2(1-b)}}\int_1^\infty\frac{2\,\dd y}{y\sqrt{y^2-1}}=\frac{\pi na}2\sqrt{\frac{1+b}{1-b}}=\frac{\pi s}{4}\Bigl(1+\frac1b\Bigr)(1+O(c^2)),
+\]
+since $a=c\sqrt{1-b^2}/b$. This is $\frac{\pi s}2(1+t^2)$.
+\end{proof}
+\uses{lem:short-reversible-chains-disc-law--disc-function,thm:short-reversible-chains-disc-law--noise-depth,eq:short-reversible-chains-disc-law--curve}
+
+\begin{proof}[Proof of Theorem~\ref{thm:short-reversible-chains-disc-law--attained}]
+The upper bound is Corollary~\ref{cor:short-reversible-chains-disc-law--polynomials}. For the lower bound note $s=O(L)$, $L\to\infty$ and $s\lambda(t)\ge c_3\sqrt{sL}$, with $\lambda(t)=O(\sqrt{\ell(t)})$ because $r>0$. Let
+$n=\lceil K(s+L)\rceil$ with $K\to\infty$ so slowly that $n/T\to0$ and $\log K=O(\log L)$. Let $d=\lfloor T/n\rfloor$ and use $p(z^d)$ with $p$ from Proposition~\ref{prop:short-reversible-chains-disc-law--discretise} for the gap $g'=1-(1-g)^d$. Then
+$s'=n\log\frac1{1-g'}=nd\log\frac{1}{1-g}=(1+O(n/T))s$, $s'/n\to0$ and so $g'\to0$. Fix $\eta\in(0,\frac12)$ and choose $t'$ with $s'\ell(t')=(1-\eta)L$. The corresponding
+$a=2c't'\sqrt{1+t'^2}$ is $O(\frac{s'}n(1+\ell(t')))=O(1/K)\to0$, and $t'$ is bounded below. So Lemma~\ref{lem:short-reversible-chains-disc-law--halfplane-limit} applies with an error factor $1+o(1)$, and, as $s\lambda=O(L)$, $L_a\le(1-\frac\eta2)L$ eventually. The error
+$E=O(\log\frac n{g'a})=O(\log(L+1/s)+\log K)$ is $o(\sqrt{sL})$, hence $o(L)$, for $K$ growing slowly enough. So the noise is at most $C$, and $\log\frac1\varepsilon\ge(1-o(1))s\lambda(t')$. By concavity (Lemma~\ref{lem:short-reversible-chains-disc-law--disc-area})
+$\lambda(t')\ge(1-\eta-o(1))\lambda(t)$. Let $\eta\to0$. If $r=\infty$, then $t\to\infty$, $\ell\sim\frac\pi2t^2$ and $\lambda\sim2t$. For the last claim, given $\eta>0$ apply the first part with $L=\eta s$, which satisfies the hypotheses because $s/T\to0$
+and $s\to\infty$; it gives at least $(\frac\pi2-o(1))s$ for each $\eta$. Let $\eta\to0$ slowly.
+\end{proof}
+
+\uses{cor:short-reversible-chains-disc-law--polynomials,prop:short-reversible-chains-disc-law--discretise,lem:short-reversible-chains-disc-law--halfplane-limit,lem:short-reversible-chains-disc-law--disc-area}\proves{thm:short-reversible-chains-disc-law--attained}
+\section{Finite sizes, use and limits}\label{sec:short-reversible-chains-disc-law--practice}
+
+\subsection{One chain, compared with burn-in}
+The disc law is about exponents. What it gives at ordinary sizes has to be computed. All numbers in this section are floating-point values without error bounds, from the programs in \texttt{verification/}, and no proof uses them.
+
+The chain is a lazy random walk on $24$ points in a potential with two wells. Its gap is $0.0094$, it starts at a point $x_0$ in one well with $1/\mu(x_0)=14.5$, and $\varphi$ is the indicator of the other half, with $\mu(\varphi)=0.3955$. The signed weights are found by a linear programme from the true gap, $M=14.5$, $N$ and $T$, and from nothing else. They are compared
+with burn-in: discard the times before $B$, average the rest with equal weights. Here $B$ is the best value for this chain, which a user would not know. The table gives root-mean-square errors, computed from the transition matrix.
+\begin{center}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$s$ & $T$ & $N$ & noise $\|c\|_1$ & signed & burn-in & ratio\\
+\midrule
+$1.5$ & $158$ & $10^3$ & $3.6$ & $0.0332$ & $0.0986$ & $3.0$\\
+$1.5$ & $158$ & $10^4$ & $6.4$ & $0.0178$ & $0.0976$ & $5.5$\\
+$2.5$ & $264$ & $10^3$ & $1.9$ & $0.0216$ & $0.0388$ & $1.8$\\
+$2.5$ & $264$ & $10^4$ & $2.9$ & $0.0090$ & $0.0360$ & $4.0$\\
+$2.5$ & $264$ & $10^6$ & $8.2$ & $0.0021$ & $0.0357$ & $16.7$\\
+$3.5$ & $369$ & $10^3$ & $1.4$ & $0.0178$ & $0.0202$ & $1.1$\\
+$3.5$ & $369$ & $10^4$ & $1.8$ & $0.0065$ & $0.0141$ & $2.2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+With burn-in a hundred times as many chains bring almost nothing at $T=264$, because the bias remains. In a simulation with $N=10^4$, $T=264$ and $100$ repetitions the errors were $0.0085$ and $0.0360$.
+
+The guarantee of Proposition~\ref{prop:short-reversible-chains-disc-law--linear-estimator}, constants included, can also be compared. For $g=0.05$ and $M=10$, a guaranteed error of $2/\sqrt N$ needs $T=42,56,85$ with signs and $T=70,90,135$ with nonnegative weights, for $N=10^3,10^4,10^6$. That is $37$ to $40$ percent fewer steps. For $1/\sqrt N$ it is $28$ to $31$ percent.
+
+\subsection{What a user should not conclude}
+\begin{itemize}
+ \item \emph{The gap has to be trusted.} The weights are computed from $g$, and nothing in the method checks it against the data. In the example with $N=10^4$, $T=264$, weights designed for $2$, $1.25$, $0.8$ and $0.5$ times the true gap have error $0.028$, $0.013$, $0.011$ and $0.023$, against $0.0090$ for the true gap and $0.036$ for burn-in.
+ This is one chain with one slow mode, and no guarantee for others. If the true gap is smaller than $g$, for example because of a mode that no chain has visited, the theorems promise nothing. A usable lower bound for the gap is rarely at hand, and this is the main obstacle to the use of the method.
+ \item \emph{Another method did better here.} From the same simulated paths the stationary law of the empirical $24\times24$ transition matrix gives the error $0.0045$, half that of the signed average. If the states are few and visible, or can be lumped into few states that are nearly Markov, estimate transition probabilities, as in the Markov state models of molecular dynamics \cite{short-reversible-chains-disc-law--prinz}. This does not contradict
+ the lower bound, which is a worst case over an unbounded number of states.
+ \item \emph{The lower bound for all estimators is empty at such sizes.} For $N=10^4$, $T=264$ and $g=0.0094$ Theorem~\ref{thm:short-reversible-chains-disc-law--all-estimators} gives $5\cdot10^{-7}$, because $N'\approx10^{20}$. The factor in Theorem~\ref{thm:short-reversible-chains-disc-law--near-optimal} is likewise large. The two theorems say how exponents behave for very large $N$. They do not show that $0.0090$ is near the best possible in the example.
+ \item \emph{More chains do not replace all steps.} For fixed $T$ every method that sees only the paths has a floor in the worst case, however many chains are run, also for reversible chains (Corollary~\ref{cor:short-reversible-chains-disc-law--reversible-floor}). It is far down for reversible chains, but signed weights that come near it have very large noise. If the chains are not reversible, the weights of this chapter have no guarantee.
+ \item \emph{The gain disappears for long chains.} Once $Tg$ exceeds about $\frac12\log N$, a burn-in alone brings the bias below the noise, and signs gain little.
+ \item \emph{The kernel is usually known.} In most Markov chain Monte Carlo computations the kernel is a program that can be run from any point, and ratios of densities can be evaluated. The theorems bound methods that look only at the output of $N$ independent runs. They say nothing against couplings, restarts, tempering or other changes of the algorithm.
+\end{itemize}
+The method is of interest when very many short chains run in parallel, a lower bound for the gap is trusted, the chain is reversible, and the states cannot be enumerated.
+
+\subsection{Limits of the theorems}
+The lower bounds need $M\ge4(1+s)$, a start that may be far from $\mu$ when $s$ is large. For a fixed bound $M$ and growing $s$ we make no claim. The leading order in Theorem~\ref{thm:short-reversible-chains-disc-law--attained} is for $g\to0$ and noise that grows, and for fixed $C>1$ the constant is not determined here. In Theorem~\ref{thm:short-reversible-chains-disc-law--irreversible} the lower exponent
+is twice the one that the plain average attains. The noise--depth inequality itself has no error term. For $17$ choices of $T\le60$, $g$ and $C\le1000$ the least supremum was enclosed by rational primal and dual solutions of the linear programme; $\log(1/\varepsilon)$ lies below the bound in every case, by $0.88$ to $2.41$.
+
+The point of the chapter is a comparison of two kinds of cost. With equal weights time removes bias, parallel runs remove variance, and neither can do the work of the other. For reversible chains with a known gap they can be exchanged within limits, because real spectrum leaves room for a polynomial with moderate coefficients to be smaller than a power. The room ends at the Chebyshev polynomial, and this is the floor for reversible chains. In the complex disc the power is already the best polynomial.
+\endgroup
