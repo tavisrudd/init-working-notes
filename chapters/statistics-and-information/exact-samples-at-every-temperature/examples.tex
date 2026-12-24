@@ -1,0 +1,86 @@
+\section{Two atlases}\label{sec:examples}
+
+We make two atlases by hand, one for a loss on which small annealing pilots fail and one for a small singular model of statistics.
+
+\subsection{The circle where all pilots failed}\label{sec:circle}
+The following example on the circle, $x\in\R/2\pi\Z$, is from \AnnealingChapter{}:
+\begin{equation}\label{eq:circle-loss}
+ K(x)=32\sin^8(x/2)\cos^2(x/2)e^{3\cos x},\qquad \rho=e^{-\frac72\cos x}\,\dd x .
+\end{equation}
+The loss has a flat zero at $0$ and a quadratic one at $\pi$. The flat well has the smaller exponent, $\frac18$ against $\frac12$, but $\rho$ makes it improbable at high temperature. In the computations there, $50$ of $50$ pilots of $288$ annealing runs each, with $531$ levels, gave a wrong level constant at $n=10^{10}$, because only about $0.3$ percent of the runs reach the flat well, which has $75$ percent of the mass. The value $32$ is the constant that gives $\max K=1$: in $w=\sin^2(x/2)$, $K=32w^4(1-w)e^{3-6w}$ and $\partial_w\log K=(6w^2-11w+4)/(w(1-w))$ vanishes in $(0,1)$ only at $w=\frac12$.
+
+\begin{proposition}[Atlas of the circle]\label{prop:circle-atlas}\evidence{atlas}
+The following charts, each taken for $x\in[0,\pi]$ and for its mirror image $-x$, form a two-sided certified atlas of \eqref{eq:circle-loss}.
+\begin{enumerate}
+ \item[(i)] $\sin(x/2)=u/4$, with $w=u^2/16$: $K=\frac{1}{2048}(1-w)e^{3-6w}u^8$.
+ \item[(ii)] $\cos(x/2)=u/4$, with $w=u^2/16$: $K=2(1-w)^4e^{-3+6w}u^2$.
+ \item[(iii)] $\sin^2(x/2)=(j+u)/16$ for $j=1,\dots,14$, with $q=0$ and $\kappa$ the smaller of the values of $K$ at the two ends.
+\end{enumerate}
+The constants in (i) are the values of the factors at $u=0$ and $u=1$, and the same holds in (ii). The acceptance probability of the atlas sampler satisfies $p(n)>0.55$ for all $n\ge0$.
+\end{proposition}\uses{def:certified-atlas, def:atlas-sampler, eq:circle-loss}
+
+\begin{proof}
+The three kinds of charts cover $[0,\pi]$ without overlap up to end points: $\sin^2(x/2)$ runs through $[0,\frac1{16}]$, $[\frac{15}{16},1]$ and $[\frac1{16},\frac{15}{16}]$. The densities of $\rho$ in $u$ are $\frac12e^{-\frac72(1-2w)}(1-w)^{-1/2}$ in (i), $\frac12e^{\frac72(1-2w)}(1-w)^{-1/2}$ in (ii) and $\frac1{16}e^{-\frac72(1-2w)}(w(1-w))^{-1/2}$ in (iii) with $w=(j+u)/16$. For $0\le w\le\frac1{16}$ the logarithmic derivatives in $w$ of the unit factors are $-6-\frac1{1-w}<0$ in (i) and $6-\frac4{1-w}>0$ in (ii), and those of the densities are $7+\frac1{2(1-w)}>0$ and $-7+\frac1{2(1-w)}<0$. This gives the bounds. In (iii) $K$ increases for $w<\frac12$ and decreases for $w>\frac12$, and each factor of the density is bounded by its value at an end point.
+
+In (i) and (ii) $d=1$, so the cube accepts every proposal, and by Proposition~\ref{prop:amplitude} the two charts accept with probability at least $0.5917$ and $0.6289$. For the bound on $p(n)$ let $n_{(0)}=0<n_{(1)}<\dots$ be the grid $\frac14(\frac65)^l$ up to $n_1=11739.1\dots$. As $Z$ and $E$ are nonincreasing, $p\ge Z(n_{(l+1)})/E(n_{(l)})$ on $[n_{(l)},n_{(l+1)}]$, and ball arithmetic gives at least $0.76$ on $[0,n_1]$. For $n\ge n_1$ let $E'$ be the sum of $E_i$ over the charts (iii). By Lemma~\ref{lem:scaling}, $n^{1/2}J(nc)$ is nondecreasing for the chart (ii), and $n^{1/2}e^{-n\kappa}$ is decreasing for $n\ge1/(2\kappa)$, which holds here for all $\kappa$ of (iii). So $E'(n)/E(n)$ is at most the quotient of $E'(n_1)$ and the mass of (ii) at $n_1$, and $p(n)\ge0.5917/(1+E'(n_1)/E_{(ii)}(n_1))>0.59$. The numerical statements are proved in ball arithmetic by the program named above.
+\end{proof}\uses{prop:amplitude, lem:scaling, thm:atlas-sampler}
+
+\subsection{Reduced rank regression}\label{sec:reduced-rank}
+Let $Y=FC^{\mathsf T}+\varepsilon$ be a regression with $n$ observations, two inputs and two outputs, orthogonal design $F^{\mathsf T}F=n\,\mathrm{Id}$ and independent standard Gaussian errors. The coefficient matrix $C=BA$ goes through two hidden units, with $B,A\in\R^{2\times2}$. \emph{The atlas below is made for the true matrix $0$, and we assume that $0$ is the true matrix.} The least squares estimate is $\widehat C$, and $S=\sqrt n\,\widehat C$ has independent standard Gaussian entries. Up to a factor that does not depend on $(A,B)$ the likelihood is $e^{-\Lambda}$ with
+\begin{equation}\label{eq:rrr-loss}
+ \Lambda=nK-\sqrt n\,\langle S,BA\rangle,\qquad K=\tfrac12\|BA\|^2,
+\end{equation}
+where $\|\cdot\|$ is the Frobenius norm. Let $\rho$ be the uniform probability measure on $\{\|A\|_{\mathrm{op}}\le1\}\times\{\|B\|\le1\}$. The zero set $BA=0$ is singular.
+
+\begin{proposition}[Atlas of reduced rank regression]\label{prop:reduced-rank}\evidence{atlas}
+Write $A=U\operatorname{diag}(s,st)V^{\mathsf T}$ with $0\le t\le1$ and $U,V\in\mathrm O(2)$, and let $\varrho_1,\varrho_2$ be the lengths of the columns of $BU$.
+\begin{enumerate}
+ \item[(a)] Under $\rho$ the matrices $U,V$ and the directions of the columns are independent and uniform, and independent of $(s,t,\varrho_1,\varrho_2)$, which has density $48s^3(1-t^2)\varrho_1\varrho_2$ on $0\le s,t\le1$, $\varrho_1^2+\varrho_2^2\le1$. Moreover $K=\frac12s^2(\varrho_1^2+t^2\varrho_2^2)$.
+ \item[(b)] Three charts on $(0,1]^4$ give a two-sided certified atlas for the law of $(s,t,\varrho_1,\varrho_2)$, with $A^+=48$ and $\sigma^2=\varrho_1^2+\varrho_2^2$:
+ \begin{center}
+ \begin{tabular}{@{}llllll@{}}
+ \toprule
+ region & coordinates & $x^{a-1}$ & $x^q$ & $K/x^q$ & amplitude\\
+ \midrule
+ $\varrho_1\le t\varrho_2$ & $s,t,\sigma,z=\frac{\varrho_1}{t\varrho_2}$ & $s^3t^2\sigma^3z$ & $s^2t^2\sigma^2$ & $\frac{1+z^2}{2(1+t^2z^2)}\in[\frac12,1]$ & $\frac{48(1-t^2)}{(1+t^2z^2)^2}$\\[4pt]
+ $t\varrho_2\le\varrho_1\le\varrho_2$ & $s,z=\frac{\varrho_1}{\varrho_2},\sigma,y=\frac tz$ & $s^3z^2\sigma^3$ & $s^2z^2\sigma^2$ & $\frac{1+y^2}{2(1+z^2)}\in[\frac14,1]$ & $\frac{48(1-z^2y^2)}{(1+z^2)^2}$\\[4pt]
+ $\varrho_2\le\varrho_1$ & $s,\sigma,t,z=\frac{\varrho_2}{\varrho_1}$ & $s^3\sigma^3z$ & $s^2\sigma^2$ & $\frac{1+t^2z^2}{2(1+z^2)}\in[\frac14,\frac12]$ & $\frac{48(1-t^2)}{(1+z^2)^2}$\\
+ \bottomrule
+ \end{tabular}
+ \end{center}
+ So $Z(n)n^{3/2}$ has a positive finite limit, that is, $\lambda=\frac32$ and $m=1$, and one may take $p_*=7\cdot10^{-4}$ for all $n\ge0$.
+ \item[(c)] The bound \eqref{eq:noise-bound} holds for \eqref{eq:rrr-loss} with $h=\sqrt2\,\|S\|$. So, given the data, exact independent samples from the posterior need in expectation at most $\frac1{p_*}\bigl(\frac{1+\eta}{1-\eta}\bigr)^2e^{\|S\|^2/\eta}$ proposals, for every $n$ and every $0<\eta<1$. If the true matrix is $0$, $\|S\|^2$ has the chi-square law with four degrees of freedom for every $n$, and this bound is bounded in probability, uniformly in $n$. Its mean over the data is infinite for every $\eta<1$.
+\end{enumerate}
+\end{proposition}\uses{def:certified-atlas, eq:rrr-loss, thm:empirical, eq:noise-bound}\ReaderCites{aoyagi-watanabe}
+
+\begin{proof}
+(a) Lebesgue measure on $2\times2$ matrices is invariant under $\mathrm O(2)\times\mathrm O(2)$, and the singular values $s_1\ge s_2$ have a density proportional to $s_1^2-s_2^2$. With $s_1=s$, $s_2=st$ this is $s^3(1-t^2)\,\dd s\,\dd t$ up to a constant. For fixed $A$ the map $B\mapsto BU$ preserves the uniform law on the ball, and polar coordinates in both columns give $\varrho_1\varrho_2\,\dd\varrho_1\,\dd\varrho_2$. The constant is $48$, as $\int s^3(1-t^2)=\frac16$ and $\int\varrho_1\varrho_2=\frac18$. Finally $\|BA\|=\|BU\operatorname{diag}(s,st)\|$.
+
+(b) The three regions cover the domain, with overlaps of measure zero. In the first, $\varrho_2=\sigma(1+t^2z^2)^{-1/2}$ and $\varrho_1=tz\varrho_2$, so $\varrho_1\varrho_2\,\dd\varrho_1\,\dd\varrho_2=t^2z\varrho_2^3\,\dd z\,\dd\varrho_2=t^2z\sigma^3(1+t^2z^2)^{-2}\,\dd z\,\dd\sigma$. The other two are the same computation with $\varrho_1=z\varrho_2$, $t=zy$, and with $\varrho_2=z\varrho_1$. The formulas for $K$ follow by substitution, and the ranges are clear. The program named above checks the identities exactly, and that the three charts have total mass one.
+
+The rates of the coordinates in $x^q$ are $2,\frac32,2$ in the first two charts, and $2,2$ in the third. The amplitudes are positive on the faces $t=0$ and $z=0$. So by Proposition~\ref{prop:limit-law} and \eqref{eq:mass-by-T} each of the first two charts contributes a positive multiple of $n^{-3/2}$ and the third one $O(n^{-2}\log n)$. There are no charts with $\kappa>0$, so $p_*=r_0$ in \eqref{eq:atlas-constants}. Use the box $t\le\frac12$ in the first and third chart and $z\le\frac12$ in the second. The amplitude divided by $48$ is at least $\frac34\cdot\frac{16}{25}=0.48$ on the first two boxes and at least $\frac3{16}$ on the third. The factors $\prod b_j^{a_j}$ are $\frac18,\frac18,\frac12$, the factors $(c/C)^\lambda$ are $2^{-3/2},\frac18,\frac14$, and $\mathsf c(1,2)=\frac12e^{-2\gamma_1}>0.1$, $\mathsf c(2,0)=e^{-\gamma}>0.56$. The products are at least $0.002$, $0.00075$ and $0.013$.
+
+(c) $|\Lambda-nK|\le\|S\|\sqrt n\|BA\|=\|S\|\sqrt{2nK}$. Apply Theorem~\ref{thm:empirical}(a) with $\lambda_+=2$. The mean of $e^{\|S\|^2/\eta}$ is finite only if $1/\eta<\frac12$. The angles are added to the atlas as coordinates with $q=0$, which leaves $p_*$ unchanged. They may be drawn after the steps for $K$ have accepted and before the acceptance step with $\Lambda$.
+\end{proof}\uses{thm:empirical, prop:limit-law, eq:atlas-constants, eq:mass-by-T}
+
+Aoyagi and Watanabe \cite{aoyagi-watanabe} computed the learning coefficients of reduced rank regression in general. The value $\frac32$ is derived here directly from the charts. If the true matrix is $C_0\ne0$, then $\|S\|$ grows like $\sqrt n\,\|C_0\|$. The output remains exact, and the bound in (c) becomes exponential in $n$.
+
+\subsection{Computed values}\label{sec:computed}
+All numbers here are floating-point results of simulations with fixed seeds, and no proof uses them. For the circle the reference values of $Z(n)$ are enclosures in ball arithmetic, for the regression without data they come from a quadrature without error bound.
+\begin{center}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+circle & $n$ & $0$ & $1$ & $10^2$ & $10^4$ & $10^6$ & $10^8$ & $10^{10}$\\
+& accepted & $0.818$ & $0.808$ & $0.969$ & $0.989$ & $0.944$ & $0.806$ & $0.659$\\
+\midrule
+regression & $n$ & $0$ & $1$ & $10^2$ & $10^4$ & $10^6$ & $10^8$ & $10^{12}$\\
+& accepted & $0.154$ & $0.153$ & $0.210$ & $0.277$ & $0.296$ & $0.300$ & $0.300$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\paragraph{The circle.} At $n=10^{10}$, $14400$ proposals give $1.002$ times $Z(n)=3.78650\cdot10^{-3}$. This is the number of annealing runs in the $50$ pilots of \AnnealingChapter{}, which together gave $1.12$ times the true value there. The relative variance of the estimate from one annealing run was computed there as about $221$, and between $221$ and $257$ for three choices of the ladder and the run times. So the pilots fail because $32$ runs in a group are too few. With groups of $1024$ runs $4$ of $4$ pilots passed, for a random walk in place of the diffusion. The relative variance for one proposal here is $(1-p(n))/p(n)$, about $0.52$. A run there passes $531$ levels, and a proposal takes one step.
+These numbers do not compare two methods with the same information. The atlas contains the knowledge of both wells, and the pilots have to find them. The comparison shows what this knowledge is worth.
+
+\paragraph{The regression with data.} For five matrices $S$, chosen by hand with $\|S\|^2$ between $0.36$ and $5.33$, the acceptance rates at $n=10^3,10^6,10^{12}$ are between $0.0076$ and $0.110$, with little change from $10^6$ to $10^{12}$. The $95$ percent point of the law of $\|S\|^2$ is $9.49$. There the acceptance is lower than in these examples.
+
+\paragraph{Changes on cooling.} In $10^5$ simulated paths up to $n=2^{40}$ the sample changes on average $0.4412$ times per doubling of $n$ for the regression without data, for $n\ge2^{24}$. The limit in Theorem~\ref{thm:poisson-path}(c) is $\log2\cdot\frac2\pi=0.4413$. For the circle the mean over the six doublings from $n=2^8$ to $n=2^{14}$, where the quadratic well still has nearly all of the mass, is $0.2194$, and $\log2\cdot\frac1\pi=0.2206$. For larger $n$ the flat well takes over, and the count falls towards $\log2/\mathrm B(\frac18,\frac12)=0.0745$.

@@ -1,0 +1,124 @@
+\section{A certified atlas}\label{sec:atlas}\ReaderFocus{thm:atlas-sampler}
+
+Let $(X,\rho)$, $K$, $Z(n)$ and $\mu_n$ be as in Section~\ref{sec:setting}. The samplers of the last section are now put together. What they need is a finite list of cubes that covers $X$, with proved inequalities.
+
+\begin{definition}[Certified atlas]\label{def:certified-atlas}
+A \emph{certified atlas} for $(X,\rho,K)$ is a finite list of charts $i=1,\dots,I$. Chart $i$ consists of a dimension $d_i\ge1$, exponents $a_i\in(0,\infty)^{d_i}$ and $q_i\in[0,\infty)^{d_i}$, numbers $\kappa_i\ge0$, $A_i^+>0$ and $c_i$, with $c_i>0$ if $q_i\ne0$ and $c_i=0<\kappa_i$ if $q_i=0$, and measurable maps $g_i\colon(0,1]^{d_i}\to X$ and $A_i\colon(0,1]^{d_i}\to[0,A_i^+]$. All numbers are known, the maps $g_i$ and the functions $K\circ g_i$ and $A_i$ can be evaluated at a given point, and there are proofs of the following, for all bounded measurable functions $f$ on $X$:
+\begin{align}
+ &\text{coverage:}&& \int_Xf\,\dd\rho=\sum_i\int_{(0,1]^{d_i}}f(g_i(x))\,A_i(x)\,x^{a_i-1}\,\dd x,\label{eq:coverage}\\
+ &\text{lower bounds:}&& K(g_i(x))\ge\kappa_i+c_ix^{q_i}\quad\text{for all }i,x.\label{eq:lower-bound}
+\end{align}
+Chart $i$ is a \emph{zero chart} if $\kappa_i=0$. The atlas is \emph{two-sided} if it has at least one zero chart and if for every zero chart there are known $b_i\in(0,1]^{d_i}$, $\alpha_i>0$ and $C_i\ge c_i$ with $A_i\ge\alpha_i$ and $K\circ g_i\le C_ix^{q_i}$ on the box $\prod_j(0,b_{ij}]$.
+\end{definition}\uses{sec:atlas}
+
+A normal crossing form of $K$ is not required, only monomial bounds from both sides.
+Overlapping charts enter through $A_i$. If the $g_i$ are injective off null sets and $g_i^*\rho$ has density $\beta_i(x)x^{a_i-1}$, then \eqref{eq:coverage} holds with $A_i=\beta_i\cdot(w_i\circ g_i)$ for all measurable weights $w_i\ge0$ on $X$ that vanish off the image of $g_i$ and have sum $1$ almost everywhere. For $w_i=1/\nu$, where $\nu(p)$ is the number of images that contain $p$, one has $A_i\ge\beta_i/I$. For this choice one evaluation of $A_i$ takes up to $I$ tests whether a point is in the image of a chart.
+
+For a chart with $q_i\ne0$ let $J_i$, $\lambda_i$, $m_i$, $r_i$ be the objects of Section~\ref{sec:cube} for the exponents $a_i,q_i$, and $\widehat J_i(N)=\widehat J_i(N,t_0)$ with $t_0$ from Theorem~\ref{thm:tangent}(b), so that $\widehat J_i(N)=\min_{t_0}\widehat J_i(N,t_0)$. For $q_i=0$ let $J_i=\widehat J_i=\prod_ja_{ij}^{-1}$, and the proposal draws $x_j=U_j^{1/a_{ij}}$. Put
+\begin{equation}\label{eq:total-envelope}
+ E_i(n)=A_i^+e^{-n\kappa_i}\widehat J_i(nc_i),\qquad E(n)=\sum_iE_i(n).
+\end{equation}
+
+\begin{definition}[Atlas sampler]\label{def:atlas-sampler}
+One \emph{proposal} of the atlas sampler at $n\ge0$: choose chart $i$ with probability $E_i(n)/E(n)$, make one proposal of its cube with $N=nc_i$ (Definition~\ref{def:tangent-sampler}), and accept the point $x$ with probability $\frac{A_i(x)}{A_i^+}e^{-n(K(g_i(x))-\kappa_i-c_ix^{q_i})}$. If all steps accept, return $g_i(x)$. \emph{Exact} means exact for arithmetic with real numbers, with independent uniform, exponential and Gamma variables and with exact values of the function $B$ of \eqref{eq:base-mass}.
+\end{definition}\uses{def:certified-atlas, def:tangent-sampler, eq:total-envelope}
+
+For a two-sided atlas let $\lambda_+$ be the largest $\lambda_i$ over the zero charts, fix a zero chart $g$, and put
+\begin{equation}\label{eq:atlas-constants}
+\begin{gathered}
+ r_0=\min_{i:\kappa_i=0}\frac{\alpha_i}{A_i^+}\prod_jb_{ij}^{a_{ij}}\Bigl(\frac{c_i}{C_i}\Bigr)^{\lambda_i}\mathsf c(m_i,r_i),\qquad p_*=\frac{r_0}{1+R},\\
+ R=\sum_{i:\kappa_i>0}\frac{e\,A_i^+\widehat J_i(0)}{A_g^+J_g(0)}\,\sup_{n\ge0}(1+nc_g)^{\lambda_g}e^{-n\kappa_i}.
+\end{gathered}
+\end{equation}
+These numbers are explicit in the data of the atlas, and $p_*>0$.
+
+\begin{theorem}[Independent samples at every temperature]\label{thm:atlas-sampler}
+Let a certified atlas be given and $n\ge0$. Arithmetic with real numbers, the random variables and the values of $B$ are exact, as in Definition~\ref{def:atlas-sampler}.
+\begin{enumerate}
+ \item[(a)] Repeating the atlas sampler until acceptance returns a point with law exactly $\mu_n$, and separate repetitions are independent. A proposal is accepted with probability $p(n)=Z(n)/E(n)$, and $E(n)$ is computable from the atlas.
+ \item[(b)] If the atlas is two-sided, then $p(n)\ge p_*$ for all $n\ge0$. More generally, for $0\le n''\le n'$ with $n'>0$,
+ \begin{equation}\label{eq:comparison}
+  Z(n')\ge\Bigl(\frac{n''}{n'}\Bigr)^{\lambda_+}p_*\,E(n'').
+ \end{equation}
+\end{enumerate}
+So the expected number of proposals per sample is at most $1/p_*$, uniformly in $n$. A proposal takes in expectation a bounded number of uniform, exponential and Gamma variables, with a bound that depends only on the dimensions, and at most one evaluation of one $g_i$, one $K\circ g_i$ and one $A_i$, where the last may contain up to $I$ membership tests. The cost of finding the atlas and of proving its inequalities is not included.
+\end{theorem}\uses{def:certified-atlas, def:atlas-sampler, eq:gibbs-measure, eq:atlas-constants, eq:total-envelope}
+
+\begin{proof}
+(a) By Theorem~\ref{thm:tangent}(a), a proposal chooses chart $i$, passes the steps of the cube and is then near $x$ with density
+\[
+ \frac{E_i(n)}{E(n)}\cdot\frac{J_i(nc_i)}{\widehat J_i(nc_i)}\cdot\frac{x^{a_i-1}e^{-nc_ix^{q_i}}}{J_i(nc_i)}=\frac1{E(n)}A_i^+e^{-n\kappa_i}x^{a_i-1}e^{-nc_ix^{q_i}} .
+\]
+Multiplied by the last acceptance probability this is $E(n)^{-1}A_i(x)x^{a_i-1}e^{-nK(g_i(x))}$. By \eqref{eq:coverage} with $f=\varphi e^{-nK}$, the mean of $\varphi$ over accepted proposals is $E(n)^{-1}\int\varphi e^{-nK}\,\dd\rho$. With $\varphi=1$ this gives $p(n)$.
+
+(b) It suffices to prove \eqref{eq:comparison} for $n''>0$, and $p(0)\ge p_*$. Let $i$ be a zero chart. By \eqref{eq:amplitude-bound}, Lemma~\ref{lem:scaling} and \eqref{eq:uniform-constant} its part of $Z(n')$ is at least
+\[
+ \alpha_i\prod_jb_{ij}^{a_{ij}}\Bigl(\frac{c_i}{C_i}\Bigr)^{\lambda_i}J_i(n'c_i)\ge\alpha_i\prod_jb_{ij}^{a_{ij}}\Bigl(\frac{c_i}{C_i}\Bigr)^{\lambda_i}\Bigl(\frac{n''}{n'}\Bigr)^{\lambda_i}\mathsf c(m_i,r_i)\widehat J_i(n''c_i)\ge r_0\Bigl(\frac{n''}{n'}\Bigr)^{\lambda_+}E_i(n'').
+\]
+The same with $n'=n''=0$ and without the power of $n''/n'$ covers $n=0$. So $Z(n')$ is at least $r_0(n''/n')^{\lambda_+}$ times the sum of $E_i(n'')$ over the zero charts. For a chart with $\kappa_i>0$, $\widehat J_i(N)\le\widehat J_i(0)$, since $\widehat J_i(N,t_0)$ is nonincreasing in $N$ for fixed $t_0$. By the last claim of Lemma~\ref{lem:scaling}, $E_g(n)\ge A_g^+J_g(nc_g)\ge e^{-1}A_g^+(1+nc_g)^{-\lambda_g}J_g(0)$. So the sum of $E_i(n'')$ over the charts with $\kappa_i>0$ is at most $R\,E_g(n'')$, and $E(n'')\le(1+R)\sum_{\kappa_i=0}E_i(n'')$.
+
+The number of random variables is bounded in expectation by Lemma~\ref{lem:base}.
+\end{proof}\uses{thm:tangent, prop:amplitude, lem:scaling, lem:base, eq:coverage, eq:lower-bound, eq:atlas-constants, eq:total-envelope}
+
+\begin{theorem}[Evidence by counting]\label{thm:evidence}
+Let a certified atlas be given, $n\ge0$ and $p(n)=Z(n)/E(n)$, with exact arithmetic and random variables as in Definition~\ref{def:atlas-sampler}.
+\begin{enumerate}
+ \item[(a)] Let $\mathsf A$ be the number of accepted ones among $M$ independent proposals and $\widehat Z=E(n)\mathsf A/M$. Then $\E\widehat Z=Z(n)$ and $\operatorname{Var}(\widehat Z/Z(n))=(1-p(n))/(p(n)M)$. If $p(n)\ge p_*$, $0<\epsilon\le1$, $0<\delta<1$ and $M\ge3\epsilon^{-2}p_*^{-1}\log(2/\delta)$, then $|\widehat Z/Z(n)-1|\le\epsilon$ with probability at least $1-\delta$.
+ \item[(b)] (Huber's theorem, applied.) Let $k_0\ge2$, make proposals until $k_0$ are accepted, attach to each proposal an independent exponential variable of mean $1$, and let $S$ be the sum of these variables. Then $\widetilde Z=(k_0-1)E(n)/S$ is unbiased, and $\widetilde Z/Z(n)$ has the law of $(k_0-1)/G$, where $G$ has the Gamma law of shape $k_0$. This law does not depend on $K$, $n$ or the atlas. The expected number of proposals is $k_0/p(n)$.
+\end{enumerate}
+
+\end{theorem}\uses{def:certified-atlas, def:atlas-sampler, eq:total-envelope}\ReaderCites{huber-bernoulli}
+
+\begin{proof}
+(a) $\mathsf A$ is binomial with parameters $M$ and $p(n)$. The last claim is the Chernoff bound $\PP(|\mathsf A-Mp|\ge\epsilon Mp)\le2e^{-\epsilon^2Mp/3}$.
+(b) This is \cite[Theorem 1]{huber-bernoulli} for the event that a proposal is accepted. The sum of a geometric number, with success probability $p$, of independent exponential variables of mean $1$ is exponential with mean $1/p$. So $p(n)S$ has the law of $G$, and $\widetilde Z/Z(n)=(k_0-1)/(p(n)S)$. Also $\E G^{-1}=1/(k_0-1)$.
+\end{proof}\uses{thm:atlas-sampler}
+
+Huber calls the estimator in (b) the Gamma Bernoulli approximation scheme and names normalising constants and Bayes factors, estimated by acceptance and rejection, among its applications. What the atlas adds is that $p(n)$ is bounded below. The law of the relative error in (b) needs only coverage and the lower bounds for $K$. The upper bounds of a two-sided atlas enter only the running time. A sampler that misses a region cannot satisfy \eqref{eq:coverage}. So the certificate of coverage takes the place of the hope that all regions were found.
+
+If the numerical value of $t_0$ is not the exact one, let $\widehat J_i(N)$ be the mass for the value that is used. The output and Theorem~\ref{thm:evidence} remain exact, and Theorem~\ref{thm:tangent}(c) says how much $p(n)$ can fall.
+
+\begin{theorem}[Every analytic loss has a two-sided atlas]\label{thm:existence}
+Let $X$ be a compact connected real analytic manifold without boundary, $K\colon X\to[0,\infty)$ real analytic and not constant with $\min K=0$, and $\rho$ a measure with a smooth positive density. Then there are charts and numbers as in Definition~\ref{def:certified-atlas} that satisfy \eqref{eq:coverage}, \eqref{eq:lower-bound} and the two-sided bounds. So for a suitable $p_*>0$ the conclusions of Theorems~\ref{thm:atlas-sampler} and~\ref{thm:evidence} hold for all $n\ge0$.
+\end{theorem}\uses{def:certified-atlas}\ReaderCites{bierstone-milman}
+
+\begin{proof}
+Let $K(p)=0$. By resolution of singularities \cite[Theorem 1.10]{bierstone-milman}, applied to the ideal generated by $K$, which is not identically zero near $p$, there are a neighbourhood $U$ of $p$ and a proper surjective analytic map $g\colon\widetilde U\to U$, an isomorphism off $\{K=0\}$, such that near every point of $g^{-1}(p)$ there are coordinates in which $K\circ g$ and the Jacobian determinant of $g$ are nowhere zero analytic functions times monomials. As $g$ is proper, finitely many coordinate boxes, shrunk so that all functions extend to the closed boxes, have images that cover a neighbourhood of $p$. At least one coordinate has a positive exponent in $K\circ g$. Cut the boxes into orthants and rescale them to unit cubes. In each of them $K\circ g$ lies between $c\,x^q$ and $C\,x^q$ with $0<c\le C$ and $q\ne0$, and $g^*\rho$ has a density between two positive multiples of $x^{a-1}$ with integers $a_j\ge1$. The restriction of $g$ to a cube is injective off a null set, and the null set has a null image, as $g$ is Lipschitz on the closed cube.
+
+The set $\{K=0\}$ is compact, so finitely many points $p$ give images that cover a neighbourhood of it. On the compact rest $K\ge\kappa$ for some $\kappa>0$. Cover it by finitely many analytic coordinate cubes on which $K\ge\kappa/2$, with $q=0$, $a_j=1$ and densities between positive bounds. Take the weights $1/\nu$ described after Definition~\ref{def:certified-atlas}. Then $A_i$ is bounded below by a positive constant on every cube, and one may take $b_i=(1,\dots,1)$.
+\end{proof}\uses{def:certified-atlas}
+
+\begin{remark}[What is not effective]\label{rem:not-effective}
+The proof of Theorem~\ref{thm:existence} gives no numbers. Resolution provides the exponents and maps, but the size of the boxes, the bounds $c,C,\alpha,A^+$ of the unit factors, the finite subcover, the lower bound $\kappa$ off the zero set and the test for membership in an image come from compactness. For a polynomial $K$ with rational coefficients there are algorithms for resolution, and the bounds are then statements about polynomials on cubes, which ball arithmetic can prove. We make no claim about the cost of this step. It does not depend on $n$, and it is not included in the count of proposals. For a loss of $D$ variables the constants of the atlas can be large, and $\mathsf c(m,r)$ is of order $1/(k-1)!$ at worst.
+\end{remark}\uses{thm:existence}
+
+
+\subsection{The path at all temperatures}\label{sec:path}
+The atlas sampler at a sequence of doubling temperatures finds all the points of the Poisson process $\Pi$ of Section~\ref{sec:race} that ever attain the minimum.
+
+\begin{theorem}[Exact simulation of the whole path]\label{thm:all-temperatures}
+Let a two-sided certified atlas be given, with exact arithmetic and random variables as in Definition~\ref{def:atlas-sampler}, with $p_*$, $\lambda_+$ from \eqref{eq:atlas-constants}, and let $n_0=0$ and $n_l=2^{l-1}$ for $l\ge1$. The following algorithm returns $(X_n,V_n)$ for all $n\in[0,n_{L+1}]$, with the joint law of \eqref{eq:race} for a Poisson process with intensity $\rho\otimes\dd y$.
+
+For $l=0,\dots,L$: run the atlas sampler at $n_l$ with proposals at the points $u_1<u_2<\dots$ of a Poisson process of rate $E(n_l)$. An accepted proposal $x$ at $u$ gives the candidate $(x,y)$ with $y=ue^{-n_lK(x)}$. Discard it if $ye^{n_{l'}K(x)}\le v_{l'}$ for some $l'<l$, and otherwise add it to the list $\mathcal L$, which is empty at first. Stop at the first $u$ that is at least $v_l=\min_{(x,y)\in\mathcal L}ye^{n_{l+1}K(x)}$, where $v_l$ is updated with $\mathcal L$. Then for $n\in[n_l,n_{l+1}]$ the minimum in \eqref{eq:race} is taken over $\mathcal L$.
+
+The expected number of proposals at step $l\ge1$ is at most $2^{\lambda_+}/p_*$, and at step $0$ it is at most $e\max_i(1+c_i)^{\lambda_i}/p_*$, the maximum over the zero charts. So $O(1+\log n)$ expected proposals give exact samples of $\mu_{n'}$ for all $n'\in[0,n]$ at once.
+\end{theorem}\uses{sec:race, def:atlas-sampler, eq:race, eq:atlas-constants}
+
+\begin{proof}
+\emph{Correctness.} At step $l$ the accepted proposals form a Poisson process with intensity $\mu_{n_l}\otimes Z(n_l)\,\dd u$ by thinning, so the candidates $(x,y)$ form a Poisson process $\Pi_l$ with intensity $\rho\otimes\dd y$, independent of the earlier steps. Let $S_l=\{(x,y):ye^{n_lK(x)}\le v_l\}$ with the final $v_l$, and $T_l=S_0\cup\dots\cup S_l$. We claim that $\mathcal L$ after step $l$ is $\Pi\cap T_l$ for a Poisson process $\Pi$ with intensity $\rho\otimes\dd y$, built up step by step. Suppose this holds before step $l$, that is, outside $T_{l-1}$ the process $\Pi$ is, given $\mathcal L$, a Poisson process independent of $\mathcal L$. Outside $T_{l-1}$ use $\Pi_l$. The set explored grows with $u$, and $v_l$ is a stopping time for this exploration. By the strong Markov property of Poisson processes the part of $\Pi_l$ that is outside $T_{l-1}\cup S_l$ is again a Poisson process independent of what has been seen. This proves the claim for $l$.
+Every point with $ye^{n_{l+1}K(x)}\le v_l$ is in $S_l$, so $v_l=V_{n_{l+1}}$. For $n\in[n_l,n_{l+1}]$ the minimising point satisfies $ye^{n_lK(x)}\le ye^{nK(x)}=V_n\le V_{n_{l+1}}=v_l$, so it is in $S_l$ and therefore in $\mathcal L$.
+
+\emph{Cost.} The number of proposals at step $l$ is the number of points of a Poisson process of rate $E(n_l)$ before the stopping time $v_l$. Its expectation is $E(n_l)\E V_{n_{l+1}}=E(n_l)/Z(n_{l+1})$. For $l\ge1$ this is at most $2^{\lambda_+}/p_*$ by \eqref{eq:comparison}. For $l=0$, Lemma~\ref{lem:scaling} gives $J_i(c_i)\ge e^{-1}(1+c_i)^{-\lambda_i}J_i(0)$ for the zero charts. The proof of \eqref{eq:comparison}, with this in place of the scaling step, gives $Z(1)\ge e^{-1}\min_i(1+c_i)^{-\lambda_i}p_*E(0)$.
+\end{proof}\uses{thm:atlas-sampler, eq:race, eq:comparison, lem:scaling}
+
+\begin{corollary}[Evidence at all temperatures]\label{cor:all-evidence}
+Let $k_0\ge2$ and let $V^{(1)}_n,\dots,V^{(k_0)}_n$ come from independent runs of Theorem~\ref{thm:all-temperatures}. Then for each $n\in[0,n_{L+1}]$ the number $(k_0-1)/\sum_iV_n^{(i)}$ is an unbiased estimate of $Z(n)$, and its ratio to $Z(n)$ has the law of $(k_0-1)/G$ with $G$ of the Gamma law of shape $k_0$.
+\end{corollary}\uses{thm:all-temperatures, eq:race}
+
+\begin{proof}
+$Z(n)V_n$ is exponential with mean $1$ by Theorem~\ref{thm:poisson-path}(a).
+\end{proof}\uses{thm:poisson-path}
+
+The bound is one for the number of proposals. We do not know the least number of proposals or of evaluations of $K$ with which such a path can be made.
+
+Estimates of $Z$ for all temperatures from one Poisson process, given exact samplers, are due to Huber and Schott \cite{huber-schott}, who call them omnithermal. A run of their method uses a Poisson number of samples with mean $\log(Z(0)/Z(n))$, which is of order $\log n$ here, and the atlas supplies these at bounded cost each. Corollary~\ref{cor:all-evidence} has in addition a law of the relative error that is known exactly for each $n$.

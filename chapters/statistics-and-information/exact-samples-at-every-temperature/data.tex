@@ -1,0 +1,56 @@
+\section{Losses with noise}\label{sec:data}\ReaderFocus{thm:empirical}
+
+In statistics $nK$ is replaced by a random function $\Lambda$ of the parameter $x$, the negative logarithm of the likelihood, up to a constant, of the data. We fix the data first, and look at their law afterwards.
+
+\begin{theorem}[Empirical losses]\label{thm:empirical}
+Let a two-sided certified atlas for $(X,\rho,K)$ be given, with $p_*$, $\lambda_+$ from \eqref{eq:atlas-constants} and exact arithmetic and random variables as in Definition~\ref{def:atlas-sampler}.
+\begin{enumerate}
+ \item[(a)] Let $n>0$, $h\ge0$, and let $\Lambda\colon X\to\R$ be measurable with
+ \begin{equation}\label{eq:noise-bound}
+  |\Lambda(x)-nK(x)|\le h\sqrt{nK(x)}\qquad\text{for all }x\in X .
+ \end{equation}
+ Let $0<\eta<1$. Draw $x$ with the atlas sampler at $(1-\eta)n$ and accept it with probability
+ $\exp\bigl(-\Lambda(x)+(1-\eta)nK(x)-\frac{h^2}{4\eta}\bigr)$. The output has law proportional to $e^{-\Lambda}\rho$. A proposal is accepted with probability $e^{-h^2/(4\eta)}E((1-\eta)n)^{-1}\int e^{-\Lambda}\,\dd\rho$, which is at least
+ \begin{equation}\label{eq:noise-acceptance}
+  p_*\Bigl(\frac{1-\eta}{1+\eta}\Bigr)^{\lambda_+}e^{-h^2/(2\eta)} .
+ \end{equation}
+ So with $E(n)$ replaced by $e^{h^2/(4\eta)}E((1-\eta)n)$, Theorem~\ref{thm:evidence} holds for $\int e^{-\Lambda}\,\dd\rho$.
+ \item[(b)] The bound \eqref{eq:noise-acceptance} does not stay away from $0$ as $n$ grows if the data have a mean loss that differs from $K$ by more than a constant. Precisely, let $\Lambda_n$ be random functions such that $\Lambda_n(x)/n$ converges in probability to $K_1(x)$ for every $x\in X$, and suppose that $K_1-K$ is not constant. Let $h_n$ be random numbers and $C_n$ random constants such that \eqref{eq:noise-bound} holds for $\Lambda=\Lambda_n+C_n$ and $h=h_n$. Then there is $c>0$ with $\PP(h_n\ge c\sqrt n)\to1$.
+\end{enumerate}
+\end{theorem}\uses{sec:data, sec:atlas, def:atlas-sampler, eq:atlas-constants, thm:evidence}
+
+\begin{proof}
+(a) From $hz\le\eta z^2+h^2/(4\eta)$ with $z=\sqrt{nK}$, $(1-\eta)nK-\frac{h^2}{4\eta}\le\Lambda\le(1+\eta)nK+\frac{h^2}{4\eta}$. The first inequality shows that the last acceptance probability is at most $1$, and the rest of the first claims is rejection sampling. The second gives $\int e^{-\Lambda}\,\dd\rho\ge e^{-h^2/(4\eta)}Z((1+\eta)n)$, and \eqref{eq:comparison} with $n'=(1+\eta)n$ and $n''=(1-\eta)n$ gives the bound.
+
+(b) Let $x_0,x_1$ be points at which $K_1-K$ takes different values, with difference $d\ne0$, and $\Delta_n(x)=(\Lambda_n(x)+C_n)/n-K(x)$. Then $\Delta_n(x_0)-\Delta_n(x_1)$ converges to $d$ or $-d$ in probability, so $\max(|\Delta_n(x_0)|,|\Delta_n(x_1)|)\ge|d|/3$ with probability tending to $1$. By \eqref{eq:noise-bound} this maximum is at most $h_n(M_0/n)^{1/2}$ with $M_0=\max(K(x_0),K(x_1))$. If $M_0=0$ the bound cannot hold on this event. Otherwise take $c=|d|/(3\sqrt{M_0})$.
+\end{proof}\uses{thm:atlas-sampler, eq:comparison, eq:noise-bound}
+
+\paragraph{What has to be known.} Let the observations be independent with law $p_0$, let $p_x$, $x\in X$, be the model, and let $K(x)$ be the Kullback--Leibler divergence of $p_x$ from $p_0$. If $p_0=p_x$ for some $x$, that is, if the truth lies in the zero set of $K$, then the noise is of the order allowed by \eqref{eq:noise-bound} in many models. This is Watanabe's standard form: with $\Lambda=\sum_i\log(p_0/p_x)$ of the $n$ observations, $\Lambda=nK-\sqrt{nK}\,\xi_n$, and $\xi_n$ converges in law in the uniform topology on a resolution of the parameter space, under conditions stated in \cite[Section 4.2]{watanabe-recent}. So $h_n=\sup|\xi_n|$ is then bounded in probability.
+The sampler needs a proved bound $h$ for the data at hand, which this limit theorem does not supply. It also needs the atlas of $K$, and with it the true law $p_0$, or at least the singular set in which it lies. 
+
+Suppose now that the observations have another law $p_1$, and that the divergence $K_1(x)$ of $p_x$ from $p_1$ is finite for every $x$. The output is still exact if a finite $h$ is known. Up to a constant $\Lambda$ is $\sum_i\log(p_1/p_x)$, and by the law of large numbers $\frac1n$ times this sum converges to $K_1(x)$. So (b) applies unless $K_1-K$ is constant. If $p_1=p_{x_1}$ belongs to the model, then $\inf K_1=K_1(x_1)=0$, and $\inf K=0$ since the atlas has a zero chart. So $K_1-K$ is constant only if $K_1=K$, and then $K(x_1)=0$. \emph{For data from a law in the model, the bound \eqref{eq:noise-acceptance} therefore stays away from $0$ only if this law belongs to a point of the zero set of $K$.}
+For a truth outside the model this can fail. Let $p_x$ be the Gaussian law on $\R^3$ with mean $(\cos x,\sin x,0)$ and covariance $\mathrm{Id}$, for $x$ on the circle, and let $p_1$ have mean $(1,0,1)$. The atlas for the truth $p_0$ with mean $(1,0,0)$ is made for $K(x)=1-\cos x$, and $K_1=K+\frac12$. With $\Lambda=\sum_i\log(p_0/p_x)$, $\Lambda-nK=\sqrt n\,\langle\epsilon,(1-\cos x,-\sin x,0)\rangle$ with a standard Gaussian vector $\epsilon$, so \eqref{eq:noise-bound} holds with $h=\sqrt2\,|\epsilon|$ for every $n$.
+
+So the bound for the cost serves one hypothesis about the truth, chosen in advance. An atlas for a family of losses, uniform over the unknown truth, is not given here.
+
+For finite sets of outcomes $h$ is explicit.
+
+\begin{proposition}[Finitely many outcomes]\label{prop:finite-outcomes}
+Let $\mathcal Y$ be a finite set, $p_0$ a probability law on it with $p_0(y)>0$ for all $y$, and $p_x$, $x\in X$, probability laws with $|\log(p_0(y)/p_x(y))|\le B$ for all $x,y$, where $B>0$. Let $K(x)=\sum_yp_0(y)\log\frac{p_0(y)}{p_x(y)}$. For observations $y_1,\dots,y_n$ with relative frequencies $\widehat p$ let
+\[
+ \Lambda(x)=\sum_{i=1}^n\log\frac{p_0(y_i)}{p_x(y_i)},\qquad
+ \mathcal X^2=n\sum_y\frac{(\widehat p(y)-p_0(y))^2}{p_0(y)},\qquad
+ C_B=\frac{B^2}{e^{-B}+B-1}.
+\]
+Then \eqref{eq:noise-bound} holds for all observations with $h=\sqrt{C_B}\,\mathcal X$. If the observations are independent with law $p_0$, then $\E\mathcal X^2=|\mathcal Y|-1$ for every $n$.
+\end{proposition}\uses{sec:data, eq:noise-bound}
+
+\begin{proof}
+Let $l=\log(p_0/p_x)$, a function on $\mathcal Y$ with $|l|\le B$. By Cauchy's inequality
+\[
+ |\Lambda-nK|=n\Bigl|\sum_y(\widehat p-p_0)l\Bigr|\le\sqrt n\,\mathcal X\Bigl(\sum_yp_0l^2\Bigr)^{1/2}.
+\]
+As $\sum_yp_0e^{-l}=\sum_yp_x=1$, $K=\sum_yp_0(e^{-l}+l-1)$. The function $(e^{-l}+l-1)/l^2=\int_0^1(1-w)e^{-wl}\,\dd w$ is decreasing in $l$, so it is at least $1/C_B$ for $l\le B$. Hence $\sum_yp_0l^2\le C_BK$. The last claim is the variance of $\widehat p(y)$, $p_0(y)(1-p_0(y))/n$, summed.
+\end{proof}
+
+The statistic $\mathcal X^2$ is Pearson's. So for a model with finitely many outcomes whose probabilities are bounded below, and data from the law $p_0$ for which the atlas was made, the number $h$ is computed from the data, and by Markov's inequality it is at most $(C_B(|\mathcal Y|-1)/\epsilon)^{1/2}$ with probability at least $1-\epsilon$, for every $n$.

@@ -1,0 +1,724 @@
+\part{One Random Experiment Gives Exact Samples at Every Temperature, and Its Changes on Cooling Measure the Singularity}\label{part:exact-samples-at-every-temperature}
+\begingroup
+\newcommand{\PP}{\mathbb P}
+\newcommand{\AnnealingChapter}{\ifcsname r@part:reweighted-annealing-analytic-losses\endcsname Chapter~\ref{part:reweighted-annealing-analytic-losses}\else the chapter \emph{With Nondegenerate Zeros, Annealed Importance Sampling Takes Log-Squared Total Time, with a Constant No Run Reveals} of these notes\fi}
+\newcommand{\TemperingChapter}{\ifcsname r@part:tempering-analytic-losses\endcsname Chapter~\ref{part:tempering-analytic-losses}\else the chapter \emph{With Balanced Weights, Simulated Tempering of Analytic Losses Relaxes in Log-Squared Time} of these notes\fi}
+\begin{abstract}
+Let $K\ge0$ be a loss and $\mu_n$ the probability measure proportional to $e^{-nK}\rho$, with a finite reference measure $\rho$. A Poisson process with intensity $\rho\otimes\dd y$, whose point $(x,y)$ with least $ye^{nK(x)}$ is chosen for each $n$, gives an exact sample $X_n$ of $\mu_n$ for every $n\ge0$ at once. We compute the expected number of times that $X_n$ changes as $n$ grows. For a real analytic loss, not constant and with minimum $0$, on a compact connected manifold without boundary, and $\rho$ with a smooth positive density, it is asymptotic to $\log n/\mathrm B(\lambda,\frac12)$, where $\lambda$ is the learning coefficient of $K$. So the expected number of changes on cooling measures the singularity of the zero set. We find the least possible expected number of changes for processes with these laws. The count above is at most twice the least one, and asymptotically less than $\sqrt2$ times. To simulate the process we assume a \emph{certified atlas}: finitely many cubes with explicit maps that cover the space, with proved bounds for $K$ by monomials from both sides. Such atlases exist for analytic losses on compact manifolds by resolution of singularities, but finding one can be hard, and we claim nothing about its cost. Given an atlas, independent exact samples of $\mu_n$ take a bounded expected number of proposals, uniformly in $n\ge0$, and the whole path up to $n$ takes $O(1+\log n)$. The share of accepted proposals estimates $\int e^{-nK}\,\dd\rho$ without bias and with bounded relative variance per proposal, and by a theorem of Huber the law of the relative error can be made known exactly. With data, the samples remain exact if a finite bound for the noise is known. For data from a law in the model, our bound for the cost stays bounded as $n$ grows only if this law lies in the zero set of the $K$ for which the atlas was made. For an example on the circle in which all computed pilots of annealed importance sampling with $288$ runs fail, we give an atlas and prove an acceptance probability above $0.55$ at every temperature. A second example is a reduced rank regression whose true matrix is zero. Exact arithmetic and exact random variables are assumed. Rejection from piecewise monomial densities, with evidence integrals as an application, is due to Borinsky, Sattelberger, Sturmfels and Telen.
+\end{abstract}
+\section{Introduction}\label{sec:exact-samples-at-every-temperature--intro}\ReaderFocus{thm:exact-samples-at-every-temperature--main}
+
+Let $K\ge0$ be a loss on a space $X$ with a finite reference measure $\rho$, and let $\mu_n$ be the probability measure proportional to $e^{-nK}\rho$. As the inverse temperature $n$ grows, $\mu_n$ settles on the zero set of $K$. Here is an experiment that produces a sample of $\mu_n$ for every $n\ge0$ at once. Scatter points $(x,y)$ in $X\times(0,\infty)$ at random, as a Poisson process with intensity $\rho\otimes\dd y$, and let $X_n$ be the $x$ for which $y\,e^{nK(x)}$ is least. Then $X_n$ has the law $\mu_n$ exactly, for each $n$. As $n$ grows, $X_n$ stays where it is for a while and then changes to a point with smaller loss.
+
+How often does it change? If $K$ is real analytic on a compact connected manifold without boundary, not constant and with minimum $0$, and $\rho$ has a smooth positive density, the expected number of changes up to $n$ is asymptotic to
+\[
+ \frac{\log n}{\mathrm B(\lambda,\frac12)},
+\]
+where $\mathrm B$ is the Beta function and $\lambda$ is the learning coefficient of $K$, the exponent in $\int e^{-nK}\,\dd\rho\sim c\,n^{-\lambda}(\log n)^{m-1}$. This number measures how singular the zero set is. So the expected number of changes on cooling measures the singularity. No other process with the laws $\mu_n$ changes less than half as often in expectation, and for large $n$ the factor is less than $\sqrt2$.
+
+The experiment is a definition and not yet an algorithm. It becomes one if we know $K$ well enough.
+
+\paragraph{The price.} All statements about cost for a given $n$ or for the path rest on a \emph{certified atlas}: finitely many cubes with explicit maps that cover $X$, on each of which $K$ lies between two multiples of a monomial, or is bounded below by a positive number, with a proof of these facts. Resolution of singularities shows that an atlas exists for every analytic loss on a compact manifold, but it gives no numbers. Finding an atlas can be hard, and we claim nothing about its cost. What we show is what an atlas buys.
+
+\begin{theorem}[Exact samples at every temperature]\label{thm:exact-samples-at-every-temperature--main}
+Let $(X,\rho)$ be a measure space with $0<\rho(X)<\infty$ and $K\colon X\to[0,\infty)$ measurable. Let $X_n$ and $V_n=\min y\,e^{nK(x)}$ be defined by a Poisson process as above.
+\begin{enumerate}
+ \item[(a)] For every $n\ge0$ the law of $X_n$ is $\mu_n$, and $V_n$ is exponential with mean $1/Z(n)$, $Z(n)=\int e^{-nK}\,\dd\rho$. The expected number of changes of $X_n$ for $n\in(s,t]$, $0<s<t$, is $\int_s^t\frac12\E_{\mu_n}|K(X)-K(X')|\,\dd n$ with independent $X,X'$. It is at most twice the least possible for a process with law $\mu_n$ at each $n\in[s,t]$. If $X$ is a compact connected real analytic manifold without boundary, $K$ is real analytic and not constant with $\min K=0$, and $\rho$ has a smooth positive density, then the expected number for $n\in(1,t]$, divided by $\log t$, tends to $1/\mathrm B(\lambda,\frac12)$.
+ \item[(b)] Suppose that a two-sided certified atlas for $(X,\rho,K)$ is given (Definition~\ref{def:exact-samples-at-every-temperature--certified-atlas}). Then there is an explicit $p_*>0$ such that for every $n\ge0$ independent exact samples of $\mu_n$ take in expectation at most $1/p_*$ proposals each. The path $X_{n'}$, $0\le n'\le n$, takes $O(1+\log n)$ expected proposals. Here $p_*$ and the implied constant depend on the atlas and not on $n$, and exact arithmetic and exact random variables are assumed. The cost of finding the atlas is not included.
+ \item[(c)] Suppose that $nK$ is replaced by a function $\Lambda$ that depends on data, with $|\Lambda-nK|\le h\sqrt{nK}$ for a known $h$. Then exact samples of the law proportional to $e^{-\Lambda}\rho$ take in expectation at most $\frac1{p_*}\bigl(\frac{1+\eta}{1-\eta}\bigr)^{\lambda_+}e^{h^2/(2\eta)}$ proposals, for every $0<\eta<1$, where $\lambda_+$ depends only on the atlas. If $\Lambda$ is, up to a constant, the negative log-likelihood of $n$ independent observations with a law in the model, then this bound stays bounded as $n\to\infty$ only if that law belongs to a point of the zero set of $K$ (Section~\ref{sec:exact-samples-at-every-temperature--data}).
+\end{enumerate}
+\end{theorem}\uses{sec:exact-samples-at-every-temperature--intro,def:exact-samples-at-every-temperature--certified-atlas}
+
+\begin{proof}
+Part (a) is Theorem~\ref{thm:exact-samples-at-every-temperature--poisson-path}, Theorem~\ref{thm:exact-samples-at-every-temperature--least-changes} and Lemma~\ref{lem:exact-samples-at-every-temperature--learning-coefficient}. Part (b) is Theorem~\ref{thm:exact-samples-at-every-temperature--atlas-sampler} and Theorem~\ref{thm:exact-samples-at-every-temperature--all-temperatures}. Part (c) is Theorem~\ref{thm:exact-samples-at-every-temperature--empirical}.
+\end{proof}\uses{thm:exact-samples-at-every-temperature--poisson-path,thm:exact-samples-at-every-temperature--least-changes,lem:exact-samples-at-every-temperature--learning-coefficient,thm:exact-samples-at-every-temperature--atlas-sampler,thm:exact-samples-at-every-temperature--all-temperatures,thm:exact-samples-at-every-temperature--empirical}
+
+\paragraph{Data.} The condition in (c) limits the use in statistics. The person who samples has to know the atlas of the $K$ that belongs to the true law, so in practice this is a tool for one singular hypothesis, chosen in advance. If the truth is another law in the model, the samples remain exact as long as a finite bound $h$ is known, but $h$ is then at least of order $\sqrt n$, and our bound for the cost grows exponentially in $n$.
+
+\paragraph{Why it works.} In logarithmic coordinates $v_j=-q_j\log x_j$ the density proportional to $\prod x_j^{a_j-1}\exp(-N\prod x_j^{q_j})$ on a cube becomes a product of exponential densities with rates $a_j/q_j$, times a function of the sum $\sum v_j$. Up to a slowly varying factor the law of the sum is that of $\log(N/G)$ given $G<N$, with a Gamma variable $G$, for every $N>0$. A tangent to a concave function gives an envelope whose mass is an incomplete Gamma function. The acceptance probability is bounded below by a constant that depends only on the number of coordinates and the multiplicity of the least rate, not on the temperature and not on the exponents (Theorem~\ref{thm:exact-samples-at-every-temperature--tangent}). Between cubes nothing has to mix, because the envelope masses are known.
+
+\paragraph{Evidence by counting.} The acceptance probability is $Z(n)/E(n)$ with a computed number $E(n)$. So the share of accepted proposals, times $E(n)$, estimates $Z(n)$ without bias, with relative variance at most $1/(p_*M)$ for $M$ proposals. If one stops at a fixed number of acceptances, a theorem of Huber gives the law of the relative error exactly (Theorem~\ref{thm:exact-samples-at-every-temperature--evidence}).
+
+\paragraph{The circle where all pilots failed.} For a loss on the circle with two wells, all $50$ computed pilots of $288$ annealing runs each fail at $n=10^{10}$ (\AnnealingChapter{}). Most groups of runs miss a well with three quarters of the mass, and nothing in their output shows it. The cause is the number of runs: pilots with larger groups pass. Two cubes and $14$ intervals are an atlas for this loss, and we prove that the acceptance probability is more than $0.55$ at every $n\ge0$ (Proposition~\ref{prop:exact-samples-at-every-temperature--circle-atlas}). This does not make annealing obsolete. Annealing comes with bounds for every analytic loss that are uniform in $n$, and it needs only $K$ and its gradient, and so does simulated tempering, apart from its level weights (\TemperingChapter{}). The atlas contains the knowledge of both wells. The second example is a reduced rank regression with a true matrix that is zero (Proposition~\ref{prop:exact-samples-at-every-temperature--reduced-rank}).
+
+\subsection*{Earlier work}
+
+\paragraph{Rejection from piecewise monomial densities.} The closest work is that of Borinsky, Sattelberger, Sturmfels and Telen \cite{evidence-at-negative-sample-size--BorinskyEtAl}. They sample exactly from densities $f/g$ on toric varieties, with $f,g$ polynomials with positive coefficients, by rejection from a piecewise monomial approximation, the tropical density, and they apply this to marginal likelihood integrals. Their acceptance rate is at least $M_1/M_2$, where $M_1$ and $M_2$ bound the quotient of the density and its approximation \cite[Proposition 4.3]{evidence-at-negative-sample-size--BorinskyEtAl}. This bound does not depend on the dimension, while ours in Theorem~\ref{thm:exact-samples-at-every-temperature--tangent} contains the factor $1/(k-1)!$ for $k$ coordinates. They note that $M_1,M_2$ ``scale exponentially in $U$'', the sample size, and in an example with $84$ observations a typical run rejects all of $10^5$ proposals.
+The method goes back to Borinsky's quadrature of Feynman integrals \cite{exact-samples-at-every-temperature--borinsky-quadrature}, and Borinsky and Fraaije \cite{exact-samples-at-every-temperature--borinsky-fraaije} use it for loop momenta.
+For one cube with fixed exponents, a bound that is uniform in $n$ is a short consequence of this idea, if the coefficient $N$ is kept: $e^{-Nx^q}$ is at most a constant times the piecewise monomial function $\max(1,Nx^q)^{-2\lambda}$, and the two integrals against $x^{a-1}$ are of the same order for all $N$. What we add on a cube is a bound that is also uniform in the exponents, with a limit $1$ as $N\to\infty$. The statements about an atlas and about the path at all temperatures are the main point.
+
+\paragraph{Singular models.} The asymptotics of $Z(n)$ are due to Watanabe in statistics \cite{exact-samples-at-every-temperature--watanabe-book}, and we use the form given by Lin \cite{exact-samples-at-every-temperature--lin}. Bhattacharya, Pati and Plummer \cite{exact-samples-at-every-temperature--bpp} write $Z(n)$ in normal crossing form through a sum of independent exponential variables, as in Lemma~\ref{lem:exact-samples-at-every-temperature--logarithmic}, and bound it from both sides, with constants that are not specified. They use this for variational approximation. Wei and Lau \cite{exact-samples-at-every-temperature--wei-lau} use generalised Gamma laws in resolved coordinates as a variational family. The error of a variational approximation is not removed by more computation, that of an estimate from exact samples is.
+
+\paragraph{All temperatures at once.} Propp and Wilson \cite[Sections 3.1 and 4.2]{exact-samples-at-every-temperature--propp-wilson} make exact samples for all temperatures simultaneously from one run of coupling from the past, for heat bath chains that are monotone in the state and in the temperature, such as the Ising and random cluster models. They call this omnithermal. The race needs no order on $X$, but its simulation needs an atlas. Huber and Schott \cite{exact-samples-at-every-temperature--huber-schott} estimate $Z$ at all temperatures from one Poisson process, given exact samplers. The race itself for one law, its use as a coupling and its relation to convex hulls are credited in Section~\ref{sec:exact-samples-at-every-temperature--race}. For countable $X$ the least expected number of changes is a case of a theorem of Abedi, Li and Schultz \cite{exact-samples-at-every-temperature--abedi-li-schultz}, as explained in Section~\ref{sec:exact-samples-at-every-temperature--least-changes}. For estimates from accepted proposals see Huber \cite{exact-samples-at-every-temperature--huber-bernoulli}.
+
+In a bounded search we did not find the constant of Theorem~\ref{thm:exact-samples-at-every-temperature--tangent}(b), the bounds for a certified atlas in the form of Theorem~\ref{thm:exact-samples-at-every-temperature--atlas-sampler}, the logarithmic cost of the whole path, or the number $1/\mathrm B(\lambda,\frac12)$ of changes per unit of $\log n$. The last could well be contained in the literature on convex hulls of random points.
+\section{Setting}\label{sec:exact-samples-at-every-temperature--setting}
+
+Let $(X,\rho)$ be a measure space with $0<\rho(X)<\infty$, and let $K\colon X\to[0,\infty)$ be measurable. We call $K$ the \emph{loss} and $n\ge0$ the \emph{inverse temperature}. Let
+\begin{equation}\label{eq:exact-samples-at-every-temperature--gibbs-measure}
+ Z(n)=\int_Xe^{-nK}\,\dd\rho>0,\qquad \mu_n=Z(n)^{-1}e^{-nK}\rho,\qquad \mu_n(f)=\int_Xf\,\dd\mu_n .
+\end{equation}
+In statistics $\rho$ is a prior and $Z(n)$ is the \emph{evidence}. For $n>0$ all moments of $K$ under $\mu_n$ are finite, since $z^je^{-nz}$ is bounded for $z\ge0$, and $\mu_n(K)$ is nonincreasing in $n$, since its derivative is minus the variance of $K$ under $\mu_n$.
+
+The \emph{Gamma law of shape $\lambda$} has density $g^{\lambda-1}e^{-g}/\Gamma(\lambda)$ on $(0,\infty)$, and $\mathrm B(u,v)=\Gamma(u)\Gamma(v)/\Gamma(u+v)$ is the Beta function.
+For analytic losses the exponent of $Z$ is a measure of the singularity of the zero set.
+
+\begin{lemma}[Learning coefficient]\label{lem:exact-samples-at-every-temperature--learning-coefficient}
+Let $X$ be a compact connected real analytic manifold without boundary, $K\ge0$ real analytic and not constant with $\min K=0$, and $\rho$ a measure with a smooth positive density. Then there are a rational number $\lambda>0$, an integer $m\ge1$ and $c>0$ with
+\[
+ Z(n)\sim c\,n^{-\lambda}(\log n)^{m-1}\qquad(n\to\infty).
+\]
+\end{lemma}\uses{sec:exact-samples-at-every-temperature--setting,eq:exact-samples-at-every-temperature--gibbs-measure}\ReaderCites{exact-samples-at-every-temperature--lin}
+
+\begin{proof}
+Lin \cite[Theorem 2.10]{exact-samples-at-every-temperature--lin} gives, for a compact semianalytic set $\Omega\subset\R^D$, a real analytic $f$ that vanishes somewhere on $\Omega$ and a smooth positive $\phi$, an asymptotic expansion of $\int_\Omega e^{-n|f|}\phi$ in terms $n^{-\alpha}(\log n)^{i-1}$, $1\le i\le D$, with rational $\alpha>0$. Cover $X$ by the interiors of finitely many closed coordinate cubes $Q_k$ and let $\chi_k\ge0$ be a smooth partition of unity with $\chi_k$ supported in the interior of $Q_k$. If $\varrho_k$ is the density of $\rho$ in the coordinates of $Q_k$, then
+\[
+ Z(n)=\sum_k\Bigl(\int_{Q_k}e^{-nK}(\chi_k\varrho_k+1)-\int_{Q_k}e^{-nK}\Bigr).
+\]
+Each integral has such an expansion, or is exponentially small if $K>0$ on $Q_k$. So $Z$ has one. Near a zero $p$ of $K$ one has $K\le C|x-p|^2$, hence $Z(n)\ge c'n^{-D/2}$. So some coefficient is not zero, and the leading one is positive because $Z>0$.
+\end{proof}\uses{eq:exact-samples-at-every-temperature--gibbs-measure}
+
+The number $\lambda$ is the learning coefficient, or real log canonical threshold, of Watanabe's singular learning theory \cite{exact-samples-at-every-temperature--watanabe-book}, and $m$ is its multiplicity. If $K$ has only nondegenerate zeros on a manifold of dimension $D$, then $\lambda=D/2$ and $m=1$. A smaller $\lambda$ means a more degenerate zero set.
+\section{One experiment for all temperatures}\label{sec:exact-samples-at-every-temperature--race}\ReaderFocus{thm:exact-samples-at-every-temperature--poisson-path}
+
+The setting of Section~\ref{sec:exact-samples-at-every-temperature--setting} is in force. Let $\Pi$ be a Poisson process on $X\times(0,\infty)$ with intensity $\rho\otimes\dd y$. For $n\ge0$ let
+\begin{equation}\label{eq:exact-samples-at-every-temperature--race}
+ V_n=\min_{(x,y)\in\Pi}y\,e^{nK(x)},\qquad (X_n,Y_n)=\text{the point of $\Pi$ at which the minimum is attained.}
+\end{equation}
+The expected number of points with $ye^{nK(x)}\le v$ is $vZ(n)<\infty$. So the minimum exists, and for fixed $n$ it is almost surely attained at one point. Think of $x$ as a runner who starts with the handicap $y$, and of $e^{nK(x)}$ as a penalty that grows as the temperature falls. The winner $X_n$ changes from time to time, and always to a point with smaller loss. In logarithmic form
+\[
+ \log V_n=\min_{(x,y)\in\Pi}\bigl(\log y+nK(x)\bigr)
+\]
+is the lower envelope of a random family of lines, and $n\mapsto X_n$ is piecewise constant.
+
+For one $n$ this is an exponential race, or Poisson functional representation \cite{exact-samples-at-every-temperature--maddison,exact-samples-at-every-temperature--li-el-gamal}, and in logarithmic form the Gumbel process of \cite{exact-samples-at-every-temperature--maddison-tarlow-minka}. One Poisson process as a coupling of a whole family of laws is studied by Angel and Spinka \cite{exact-samples-at-every-temperature--angel-spinka}. The points that win at some $n\ge0$ are vertices of the lower convex hull of the random set of points $(K(x),\log y)$, and a change at $n$ is an edge of slope $-n$. Convex hulls of random points in the plane, among them cases with a logarithmic number of vertices, are a classical subject \cite{exact-samples-at-every-temperature--renyi-sulanke,exact-samples-at-every-temperature--davis-mulrow-resnick,exact-samples-at-every-temperature--groeneboom}.
+
+\begin{theorem}[Exact samples at every temperature, and how often they change]\label{thm:exact-samples-at-every-temperature--poisson-path}
+Let $0<s<t$, and let $\mathcal N(s,t)$ be the number of $n\in(s,t]$ at which the minimising point of \eqref{eq:exact-samples-at-every-temperature--race} changes.
+\begin{enumerate}
+ \item[(a)] For each $n\ge0$, $X_n$ has law $\mu_n$, $V_n$ is exponential with mean $1/Z(n)$, and they are independent.
+ \item[(b)] With independent $X,X'$ of law $\mu_n$, $\displaystyle \E\mathcal N(s,t)=\int_s^t\tfrac12\,\E_{\mu_n}|K(X)-K(X')|\,\dd n$.
+ \item[(c)] If $Z(n)n^\lambda(\log n)^{-(m-1)}$ has a positive finite limit as $n\to\infty$, for some $\lambda>0$ and $m\ge1$, then
+ \[
+  \lim_{t\to\infty}\frac{\E\mathcal N(1,t)}{\log t}=\frac1{\mathrm B(\lambda,\frac12)}=\frac{\Gamma(\lambda+\frac12)}{\sqrt\pi\,\Gamma(\lambda)} .
+ \]
+\end{enumerate}
+\end{theorem}\uses{sec:exact-samples-at-every-temperature--setting,sec:exact-samples-at-every-temperature--race,eq:exact-samples-at-every-temperature--gibbs-measure,eq:exact-samples-at-every-temperature--race}
+
+\begin{proof}
+(a) Under $(x,y)\mapsto(x,u)$ with $u=ye^{nK(x)}$ the intensity becomes $e^{-nK}\rho\otimes\dd u=\mu_n\otimes Z(n)\,\dd u$. The first point in the direction $u$ has the claimed law.
+
+(b) Almost surely no three of the lines meet at one point, and the minimising point changes from $(x,y)$ to $(x',y')$ at $n$ if and only if $K(x')<K(x)$, the two lines cross at $n$, and no other point has a smaller value there. By the Mecke formula for pairs of points,
+\[
+ \E\mathcal N(s,t)=\int\rho(\dd x)\int\rho(\dd x')1_{\{K(x')<K(x)\}}\int_0^\infty\dd y\int\dd y'\,1_{\{n\in(s,t]\}}\exp\bigl(-Z(n)\,ye^{nK(x)}\bigr),
+\]
+where $n$ is the crossing point, $y'=ye^{n(K(x)-K(x'))}$. With $n$ as variable in place of $y'$, $\dd y'=y(K(x)-K(x'))e^{n(K(x)-K(x'))}\,\dd n$. The integral over $y$ is $\int_0^\infty ye^{-Z(n)ye^{nK(x)}}\,\dd y=Z(n)^{-2}e^{-2nK(x)}$. So the integrand is $Z(n)^{-2}e^{-nK(x)-nK(x')}(K(x)-K(x'))_+$, and
+$\E\mathcal N(s,t)=\int_s^t\E(K(X)-K(X'))_+\,\dd n$. Symmetry gives the factor $\frac12$.
+
+(c) For $u>-1$ the Laplace transform $\E_{\mu_n}e^{-unK}=Z((1+u)n)/Z(n)$ tends to $(1+u)^{-\lambda}$, so $nK$ converges in law under $\mu_n$ to a variable $G$ with the Gamma law of shape $\lambda$. Since $z^2\le16e^{-2}e^{z/2}$, $\E_{\mu_n}(nK)^2\le CZ(n/2)/Z(n)$ is bounded for $n\ge1$. So $n\,\E_{\mu_n}|K(X)-K(X')|\to\E|G-G'|$, with $G'$ an independent copy, and the integrand in (b) is $n^{-1}(\frac12\E|G-G'|+o(1))$. The variable $\beta=G/(G+G')$ is independent of $G+G'$ and has the Beta law with parameters $\lambda,\lambda$, and $(2\beta-1)^2$ has the Beta law with parameters $\frac12,\lambda$. So
+\begin{equation}\label{eq:exact-samples-at-every-temperature--gini}
+ \E|G-G'|=2\lambda\,\E|2\beta-1|=2\lambda\,\frac{\mathrm B(1,\lambda)}{\mathrm B(\frac12,\lambda)}=\frac2{\mathrm B(\lambda,\frac12)}.\qedhere
+\end{equation}
+\end{proof}\uses{eq:exact-samples-at-every-temperature--race}
+
+By Lemma~\ref{lem:exact-samples-at-every-temperature--learning-coefficient} the hypothesis of (c) holds for every nonconstant real analytic loss with minimum $0$ on a compact connected manifold without boundary. So the learning coefficient can be read off from the number of changes on cooling: the limit increases with $\lambda$, and it is $\frac1\pi$, $\frac12$, $\frac2\pi$ for $\lambda=\frac12,1,\frac32$. The multiplicity $m$ does not enter. This is a statement about expectations, for large $n$.
+
+\subsection{The least number of changes}\label{sec:exact-samples-at-every-temperature--least-changes}
+How often must a sample change on cooling? Any process with the laws $\mu_n$ has to move the mass by which they differ. We find the exact minimum of the expected number of changes and compare it with the race.
+
+\begin{theorem}[The least number of changes]\label{thm:exact-samples-at-every-temperature--least-changes}
+Let $0<s<t$ and
+\begin{equation}\label{eq:exact-samples-at-every-temperature--least}
+ \mathcal D(s,t)=\int_s^t\tfrac12\,\E_{\mu_n}|K-\mu_n(K)|\,\dd n .
+\end{equation}
+For a process $(X'_n)_{n\in[s,t]}$ in $X$ let $\mathcal N'$ be the supremum over finite sets $n_0<\dots<n_l$ in $[s,t]$ of the number of $i<l$ with $X'_{n_i}\ne X'_{n_{i+1}}$, and suppose that this is a random variable.
+\begin{enumerate}
+ \item[(a)] If $X'_n$ has law $\mu_n$ for every $n\in[s,t]$, then $\E\mathcal N'\ge\mathcal D(s,t)$.
+ \item[(b)] Equality holds for the Markov jump process that starts with law $\mu_s$, and at $n$ jumps from $x$ at rate $(K(x)-\mu_n(K))_+$ to a point drawn with density proportional to $(\mu_n(K)-K)_+$ with respect to $\mu_n$. It has law $\mu_n$ at every $n\in[s,t]$.
+ \item[(c)] $\mathcal D(s,t)\le\E\mathcal N(s,t)\le2\mathcal D(s,t)$ for the race \eqref{eq:exact-samples-at-every-temperature--race}. Under the hypothesis of Theorem~\ref{thm:exact-samples-at-every-temperature--poisson-path}(c),
+ \[
+  \lim_{t\to\infty}\frac{\mathcal D(1,t)}{\log t}=\frac{\lambda^\lambda e^{-\lambda}}{\Gamma(\lambda)},\qquad
+  \lim_{t\to\infty}\frac{\E\mathcal N(1,t)}{\mathcal D(1,t)}=\frac{\Gamma(\lambda+\frac12)}{\sqrt\pi\,\lambda^\lambda e^{-\lambda}}<\sqrt2,
+ \]
+ and the last limit increases with $\lambda$, from $1$ as $\lambda\to0$ to $\sqrt2$ as $\lambda\to\infty$.
+\end{enumerate}
+\end{theorem}\uses{sec:exact-samples-at-every-temperature--race,eq:exact-samples-at-every-temperature--race,eq:exact-samples-at-every-temperature--gibbs-measure,thm:exact-samples-at-every-temperature--poisson-path}
+
+\begin{proof}
+Let $f_n=e^{-nK}/Z(n)$ and $\bar K_n=\mu_n(K)$. Then
+\begin{equation}\label{eq:exact-samples-at-every-temperature--density-flow}
+ \partial_nf_n=(\bar K_n-K)f_n .
+\end{equation}
+
+(a) For every finite set, $\E\mathcal N'\ge\sum_i\PP(X'_{n_i}\ne X'_{n_{i+1}})\ge\sum_i\|\mu_{n_{i+1}}-\mu_{n_i}\|_{\mathrm{TV}}$. The derivative \eqref{eq:exact-samples-at-every-temperature--density-flow} is continuous in $L^1(\rho)$ for $n\ge s$, since $Ke^{-sK}$ is bounded. So the supremum of the sums is $\int_s^t\frac12\int|\partial_nf_n|\,\dd\rho\,\dd n=\mathcal D(s,t)$.
+
+(b) If $K$ is constant almost everywhere, nothing moves and $\mathcal D=0$. Otherwise let $r_n(x)=(K(x)-\bar K_n)_+$ and $D_n=\int r_n\,\dd\mu_n=\int(\bar K_n-K)_+\,\dd\mu_n=\frac12\E_{\mu_n}|K-\bar K_n|>0$, and let $\kappa_n$ be the probability measure with density $(\bar K_n-K)_+f_n/D_n$, the law of the point after a jump at $n$.
+A jump at $u$ leads to a point with $K<\bar K_u\le\bar K_s$. So after the first jump all rates are at most $\bar K_s$, and before it the rate is at most $K(X'_s)<\infty$. Hence there are finitely many jumps, and
+\begin{equation}\label{eq:exact-samples-at-every-temperature--rate-bound}
+ \E r_n(X'_n)\le\E K(X'_s)+\bar K_s=2\bar K_s .
+\end{equation}
+Let $\nu_n$ be the law of $X'_n$. Decomposing at the last jump before $n$ gives
+\[
+ \nu_n(\dd x)=e^{-\int_s^nr_w(x)\,\dd w}\,\mu_s(\dd x)+\int_s^ne^{-\int_u^nr_w(x)\,\dd w}\,\kappa_u(\dd x)\,\Bigl(\int r_u\,\dd\nu_u\Bigr)\dd u .
+\]
+The measures $\mu_n$ satisfy the same equation: by \eqref{eq:exact-samples-at-every-temperature--density-flow}, $\partial_nf_n=-r_nf_n+(\bar K_n-K)_+f_n$, the last term is $D_n$ times the density of $\kappa_n$, and $D_u=\int r_u\,\dd\mu_u$. So $a(u)=\int r_u\,\dd\nu_u-\int r_u\,\dd\mu_u$ satisfies
+\[
+ |a(n)|\le\int_s^n|a(u)|\int r_n\,\dd\kappa_u\,\dd u\le\bar K_s\int_s^n|a(u)|\,\dd u ,
+\]
+since $r_n\le K<\bar K_s$ holds $\kappa_u$-almost everywhere. By \eqref{eq:exact-samples-at-every-temperature--rate-bound} $a$ is bounded, so $a=0$ by Gronwall's lemma, and then $\nu_n=\mu_n$.
+A jump goes from a point with $K>\bar K_n$ to one with $K<\bar K_n$, so every jump is a change, and $\mathcal N'$ is at most the number of jumps. The expected number of jumps is $\int_s^t\E r_n(X'_n)\,\dd n=\int_s^tD_n\,\dd n=\mathcal D(s,t)$. With (a) there is equality.
+
+(c) The race is a process as in (a), with $\mathcal N'\le\mathcal N(s,t)$. So $\mathcal D\le\E\mathcal N$. The upper bound is $|K(X)-K(X')|\le|K(X)-\bar K_n|+|K(X')-\bar K_n|$ in Theorem~\ref{thm:exact-samples-at-every-temperature--poisson-path}(b). As in the proof of Theorem~\ref{thm:exact-samples-at-every-temperature--poisson-path}(c), $n\,\E_{\mu_n}|K-\bar K_n|\to\E|G-\lambda|$, and
+\[
+ \E|G-\lambda|=2\E(G-\lambda)_+=\frac2{\Gamma(\lambda)}\int_\lambda^\infty(g^\lambda-\lambda g^{\lambda-1})e^{-g}\,\dd g=\frac{2\lambda^\lambda e^{-\lambda}}{\Gamma(\lambda)},
+\]
+since the integrand is the derivative of $-g^\lambda e^{-g}$. The quotient of the two limits is $R(\lambda)=\Gamma(\lambda+\frac12)/(\sqrt\pi\lambda^\lambda e^{-\lambda})$. With $\psi=\Gamma'/\Gamma$ and the integrals $\psi(x)=\int_0^\infty\bigl(\frac{e^{-w}}w-\frac{e^{-xw}}{1-e^{-w}}\bigr)\dd w$ and $\log x=\int_0^\infty\frac{e^{-w}-e^{-xw}}w\,\dd w$,
+\[
+ (\log R)'(\lambda)=\psi(\lambda+\tfrac12)-\log\lambda=\int_0^\infty e^{-\lambda w}\Bigl(\frac1w-\frac1{2\sinh(w/2)}\Bigr)\dd w>0 .
+\]
+The limits of $R$ are $\Gamma(\frac12)/\sqrt\pi=1$ at $0$ and $\sqrt2$ at $\infty$, by Stirling's formula.
+\end{proof}\uses{thm:exact-samples-at-every-temperature--poisson-path,eq:exact-samples-at-every-temperature--race}
+
+\paragraph{Earlier work on the minimum.} That the least expected variation of a process with given laws is the variation of the path of laws is known for complete separable metric spaces: Abedi, Li and Schultz \cite[Theorems 3.1 and 3.3]{exact-samples-at-every-temperature--abedi-li-schultz} prove it for paths of bounded variation in the $1$-Wasserstein space, with processes whose paths are right continuous with left limits. For finite or countable $X$ with the discrete metric, the $1$-Wasserstein distance is the total variation distance and the variation of a path is its number of changes. So their theorem contains the value $\mathcal D(s,t)$ and the existence of a process that attains it. An uncountable $X$ with the discrete metric is not separable, and there the theorem does not apply directly. Theorem~\ref{thm:exact-samples-at-every-temperature--least-changes} adds the case of a general measure space, the explicit jump process for the laws $\mu_n$, and the comparison with the race.
+Jump processes with rates given by positive parts of differences are used by Eberle and Marinelli \cite[(1.7)]{reweighted-annealing-analytic-losses--eberle-marinelli} for interacting particles that follow the same laws, and on finite sets by Campbell et al.\ \cite[Proposition 3.4]{exact-samples-at-every-temperature--campbell}, who show for two families of laws that such rates give the least expected number of jumps, and by Shaul et al.\ \cite[(26)--(29)]{exact-samples-at-every-temperature--shaul}. The rate in \cite[(29)]{exact-samples-at-every-temperature--shaul}, for Gibbs laws with varying temperature, has the pair intensity $\mu_n(\dd x)\mu_n(\dd x')(K(x)-K(x'))_+$ of Theorem~\ref{thm:exact-samples-at-every-temperature--poisson-path}(b).
+
+The factor $2$ in (c) also follows from the bound $2\delta/(1+\delta)$ for the probability that two members of such a family differ, if their total variation distance is $\delta$. Angel and Spinka derive it for the Poisson functional representation \cite[Section 2, at (8)]{exact-samples-at-every-temperature--angel-spinka}; for finite sets it is older \cite{exact-samples-at-every-temperature--bavarian}.
+At $\lambda=\frac12$ and $\frac32$ the limits of $\E\mathcal N/\mathcal D$ are $1.316$ and $1.376$ (rounded). The theorem is about the number of changes only. The jump process in (b) uses the averages $\mu_n(K)$, which are not known in practice, and nothing is said about the cost of a simulation.
+\section{One cube}\label{sec:exact-samples-at-every-temperature--cube}\ReaderFocus{thm:exact-samples-at-every-temperature--tangent}
+
+After a resolution of its singularities a loss is, up to bounded factors, a monomial $x^q$ on a cube, and the reference measure has a density of the form $x^{a-1}$. This section samples such a density exactly, with an acceptance probability that is bounded below by a constant depending on neither the temperature nor the exponents. In logarithmic coordinates the density is a product of exponentials, tilted by a function of their sum. So the sum is drawn first, and its share among the coordinates afterwards.
+
+Let $d\ge1$, $a\in(0,\infty)^d$ and $q\in[0,\infty)^d$ with $q\ne0$. Write $x^q=\prod_jx_j^{q_j}$ and $x^{a-1}=\prod_jx_j^{a_j-1}$. For $N\ge0$ let
+\begin{equation}\label{eq:exact-samples-at-every-temperature--cube-law}
+ J(N)=\int_{(0,1]^d}x^{a-1}e^{-Nx^q}\,\dd x,\qquad \pi_N(\dd x)=J(N)^{-1}x^{a-1}e^{-Nx^q}\,\dd x .
+\end{equation}
+Let $D=\{j:q_j>0\}$ and $k=|D|$. For $j\in D$ put $\lambda_j=a_j/q_j$. Let $\lambda$ be the least of these numbers, $D_0=\{j\in D:\lambda_j=\lambda\}$, $m=|D_0|$, $D_1=D\setminus D_0$, $r=|D_1|=k-m$, and $\delta_j=\lambda_j-\lambda>0$ for $j\in D_1$.
+Here $(u)_+^0$ means $1_{\{u\ge0\}}$. For $t>0$ let
+\begin{equation}\label{eq:exact-samples-at-every-temperature--profile}
+\begin{gathered}
+ \psi_j(t)=\int_0^te^{-\delta_jw}\,\dd w,\qquad H(t)=\frac{t^{m-1}}{(m-1)!}\prod_{j\in D_1}\psi_j(t),\\
+ \Phi(t)=\int_{[0,\infty)^{D_1}}\frac{(t-|w|)_+^{m-1}}{(m-1)!}\,e^{-\sum\delta_jw_j}\,\dd w,
+\end{gathered}
+\end{equation}
+where $|w|=\sum_jw_j$. For $r=0$ both $H$ and $\Phi$ are $t^{m-1}/(m-1)!$. Let $c_{a,q}=\prod_{j\notin D}a_j^{-1}\prod_{j\in D}q_j^{-1}$.
+
+\begin{lemma}[Logarithmic coordinates]\label{lem:exact-samples-at-every-temperature--logarithmic}
+Let $X$ have law $\pi_N$ and put $v_j=-q_j\log X_j$ for $j\in D$ and $T=\sum_{j\in D}v_j$. The coordinates $X_j$, $j\notin D$, are independent of each other and of the $v_j$, with density $a_jx^{a_j-1}$. The law of $T$ has density proportional to $e^{-\lambda t-Ne^{-t}}\Phi(t)$ on $(0,\infty)$. Given $T=t$, the vector $(v_j)_{j\in D_1}=w$ has density proportional to $(t-|w|)_+^{m-1}e^{-\sum\delta_jw_j}$, and given $T$ and $w$ the vector $(v_j)_{j\in D_0}$ is uniform on the simplex $\{v\ge0,\ |v|=T-|w|\}$. Moreover
+\begin{equation}\label{eq:exact-samples-at-every-temperature--mass-by-T}
+ J(N)=c_{a,q}\int_0^\infty e^{-\lambda t-Ne^{-t}}\Phi(t)\,\dd t .
+\end{equation}
+\end{lemma}\uses{sec:exact-samples-at-every-temperature--cube,eq:exact-samples-at-every-temperature--cube-law,eq:exact-samples-at-every-temperature--profile}
+
+\begin{proof}
+For $j\in D$, $x_j^{a_j-1}\,\dd x_j=q_j^{-1}e^{-\lambda_jv_j}\,\dd v_j$, and $x^q=e^{-T}$. So the $v_j$ have joint density proportional to $\exp(-\lambda T-\sum_{D_1}\delta_jv_j-Ne^{-T})$ on $(0,\infty)^D$. For fixed $w$ change variables on $(0,\infty)^{D_0}$ to the sum $s=T-|w|$ and the position in the simplex. The simplex of size $s$ contributes the factor $s^{m-1}/(m-1)!$, and the density does not depend on the position. All claims can be read off.
+\end{proof}\uses{eq:exact-samples-at-every-temperature--cube-law,eq:exact-samples-at-every-temperature--profile}
+
+\subsection{Independent exponential proposals}
+The simplest proposal draws the coordinates in $D_1$ from their limit law as $N\to\infty$.
+
+\begin{proposition}[Exponential proposal]\label{prop:exact-samples-at-every-temperature--exponential-proposal}
+Let $S$ have density proportional to $s^{m-1}e^{-\lambda s-Ne^{-s}}$ on $(0,\infty)$, and let $w_j$, $j\in D_1$, be exponential with rate $\delta_j$, all independent. Put $W=|w|$. Accept with probability $1_{\{W\le S\}}(1-W/S)^{m-1}$. If accepted, set $T=S$, draw the $v_j$, $j\in D_0$, uniformly from the simplex of size $S-W$, and draw $X_j$, $j\notin D$, from their densities.
+\begin{enumerate}
+ \item[(a)] The accepted point has law $\pi_N$.
+ \item[(b)] The acceptance probability is a nondecreasing function of $N\ge0$. It equals $\prod_{j\in D_1}(1-\lambda/\lambda_j)$ at $N=0$ and tends to $1$ as $N\to\infty$. So the infimum over $N\ge0$ is $\prod_{j\in D_1}(1-\lambda/\lambda_j)$.
+ \item[(c)] For fixed $N$ and $m$ it tends to $0$ if $\lambda$ is fixed and some $\delta_j\to0$.
+\end{enumerate}
+\end{proposition}\uses{sec:exact-samples-at-every-temperature--cube,eq:exact-samples-at-every-temperature--cube-law}
+
+\begin{proof}
+(a) The density of accepted pairs $(s,w)$ is proportional to $s^{m-1}e^{-\lambda s-Ne^{-s}}e^{-\sum\delta_jw_j}(1-|w|/s)_+^{m-1}=e^{-\lambda s-Ne^{-s}}(s-|w|)_+^{m-1}e^{-\sum\delta_jw_j}$. Compare with Lemma~\ref{lem:exact-samples-at-every-temperature--logarithmic}.
+
+(b) If $N<N'$, the densities of $S$ for $N'$ and $N$ have the ratio $e^{-(N'-N)e^{-s}}$ up to a constant. It is increasing in $s$, so $S$ grows stochastically with $N$. The function $\E(1-W/s)_+^{m-1}$ is nondecreasing in $s$. This gives monotonicity. At $N=0$ the acceptance probability is
+\[
+ \frac{\int_0^\infty\int(s-|w|)_+^{m-1}e^{-\lambda s}\prod\delta_je^{-\delta_jw_j}\,\dd w\,\dd s}{\int_0^\infty s^{m-1}e^{-\lambda s}\,\dd s}=\prod_{j\in D_1}\int_0^\infty\delta_je^{-(\delta_j+\lambda)w}\,\dd w=\prod_{j\in D_1}\frac{\delta_j}{\lambda_j},
+\]
+by the substitution $s=|w|+u$. For the limit, let $s_0>0$. The integral of $s^{m-1}e^{-\lambda s-Ne^{-s}}$ over $(0,s_0]$ is at most $Ce^{-Ne^{-s_0}}$, and over $[\log N,\log N+1]$ it is at least $cN^{-\lambda}$ for $N\ge e$. So $S\to\infty$ in probability, and the claim follows by bounded convergence.
+
+(c) If $\delta_j\to0$, then $W\to\infty$ in probability while the law of $S$ is fixed.
+\end{proof}\uses{lem:exact-samples-at-every-temperature--logarithmic}
+
+For fixed rates this proposal is good at every temperature, but it fails when a rate approaches the least one. The remedy is to cut the exponentials at $T$ and to put the change of mass into the law of $T$.
+
+\subsection{The law of the sum}
+For $\alpha>0$ and $N\ge0$ let $\beta_{\alpha,N}$ be the probability law on $(0,\infty)$ with density proportional to $e^{-\alpha t-Ne^{-t}}$, and
+\begin{equation}\label{eq:exact-samples-at-every-temperature--base-mass}
+ B(\alpha,N)=\int_0^\infty e^{-\alpha t-Ne^{-t}}\,\dd t=\int_0^1\tau^{\alpha-1}e^{-N\tau}\,\dd\tau .
+\end{equation}
+This is $N^{-\alpha}$ times a lower incomplete Gamma function if $N>0$, and $1/\alpha$ if $N=0$. If $G$ has the Gamma law with shape $\alpha$, then $\beta_{\alpha,N}$ is the law of $\log(N/G)$ given $G<N$.
+
+\begin{lemma}[Truncated logarithm of a Gamma variable]\label{lem:exact-samples-at-every-temperature--base}
+The law $\beta_{\alpha,N}$ can be sampled exactly by rejection, with acceptance probability more than $0.24$ for all $\alpha>0$, $N\ge0$, from uniform, exponential and Gamma variables:
+\begin{enumerate}
+ \item[(i)] if $N\ge\max(\alpha,1)$, propose $t=\log(N/G)$ and accept if $t>0$;
+ \item[(ii)] if $N\le1$, propose an exponential $t$ of rate $\alpha$ and accept with probability $e^{-Ne^{-t}}$;
+ \item[(iii)] if $1<N<\alpha$, put $b=N^{-1/2}$ and $\varrho=\alpha-Ne^{-b}>0$, propose an exponential $t$ of rate $\varrho$ and accept with probability $\exp(-N(e^{-t}-e^{-b}+e^{-b}(t-b)))$.
+\end{enumerate}
+\end{lemma}\uses{eq:exact-samples-at-every-temperature--base-mass}
+
+\begin{proof}
+Correctness is clear in (i) and (ii). In (iii) the exponent is $-N$ times the excess of the convex function $e^{-t}$ over its tangent at $b$, so the acceptance probability is at most $1$, and the product with $e^{-\varrho t}$ is proportional to $e^{-\alpha t-Ne^{-t}}$.
+
+(i) We use that a random variable $Y$ with log-concave density has $\PP(Y\ge\E Y)\ge1/e$. To see this let $\E Y=0$ and $p=\PP(Y\ge0)$. The function $\PP(Y\ge t)$ is log-concave, so it is at most $pe^{-ct}$ for some $c>0$ and all $t$. Hence $\E Y_+\le p/c$, and $\E Y_-=\int_{-\infty}^0\PP(Y<t)\,\dd t\ge\int_{-\infty}^0(1-pe^{-ct})_+\,\dd t=(\log\frac1p-1+p)/c$. As $\E Y_+=\E Y_-$, $\log\frac1p\le1$. Now $Y=\log(N/G)$ has log-concave density, and $\E Y=\log N-\E\log G>\log N-\log\alpha\ge0$ by Jensen's inequality. So $\PP(Y>0)\ge1/e$.
+
+(ii) The acceptance probability is at least $e^{-1}$.
+
+(iii) As $0<b<1$, $1-e^{-b}\ge(1-e^{-1})b$. So $\varrho\ge N(1-e^{-b})\ge(1-e^{-1})/b$, and the mean $\mu=1/\varrho$ is at most $zb$ with $z=1/(1-e^{-1})<1.583$. The second derivative of $e^{-t}$ is at most $1$ for $t\ge0$. By Jensen's inequality the acceptance probability is at least $\exp(-\frac N2\E(t-b)^2)=\exp(-\frac N2(\mu^2+(\mu-b)^2))\ge\exp(-\frac12(z^2+(z-1)^2))>0.24$, because $y^2+(y-1)^2\le z^2+(z-1)^2$ for $0\le y\le z$.
+\end{proof}\uses{eq:exact-samples-at-every-temperature--base-mass}
+
+\begin{lemma}[Comparison with an exponential variable]\label{lem:exact-samples-at-every-temperature--convex-order}
+Let $T>0$ have a log-concave density and mean $\mu$, and let $\mathcal E$ be exponential with mean $1$. Then $\E\varphi(T/\mu)\ge\E\varphi(\mathcal E)$ for every concave $\varphi$ on $(0,\infty)$ for which both sides are finite. In particular
+\[
+ \E\log\frac T\mu\ge-\gamma,\qquad \E\log\min\Bigl(1,\frac T\mu\Bigr)\ge-\gamma_1,\qquad \gamma_1=-\int_0^1e^{-t}\log t\,\dd t=0.7965\dots,
+\]
+where $\gamma=0.5772\dots$ is Euler's constant.
+\end{lemma}\uses{sec:exact-samples-at-every-temperature--cube}\ReaderCites{exact-samples-at-every-temperature--johnston,exact-samples-at-every-temperature--whitt}
+
+The comparison is known: it says that $T/\mu$ lies below $\mathcal E$ in the convex order. It is Proposition 3.1 of Johnston \cite{exact-samples-at-every-temperature--johnston}, and according to Marsiglietti and Melbourne \cite{exact-samples-at-every-temperature--marsiglietti-melbourne} the principle was stated by Whitt \cite{exact-samples-at-every-temperature--whitt} and is implicit in earlier work of Karlin and Novikoff. We include the short proof.
+
+\begin{proof}
+Let $\mu=1$ and let $f$ be the density, extended by $0$. We may assume that $f(t)$ is not $e^{-t}$. The function $\log f(t)+t$ is concave, so the set where $f(t)>e^{-t}$ is an interval. If $f(t)-e^{-t}$ changed sign only once, the two laws would be strictly ordered stochastically and could not both have mean $1$. So the signs are $-,+,-$, with changes at points $t_1<t_2$. Let $\ell$ be the affine function that agrees with $\varphi$ at $t_1$ and $t_2$. Then $\varphi-\ell\ge0$ on $[t_1,t_2]$ and $\varphi-\ell\le0$ outside. Hence $\int(\varphi-\ell)(t)(f(t)-e^{-t})\,\dd t\ge0$, and $\ell$ contributes nothing. The two examples are concave, and the expectations are finite because a log-concave density is bounded. For $\mathcal E$ they are $\int_0^\infty e^{-t}\log t\,\dd t=-\gamma$ and $-\gamma_1$.
+\end{proof}
+
+\begin{lemma}[Cost of the simplex]\label{lem:exact-samples-at-every-temperature--simplex}
+For $t>0$ let $V_j$, $j\in D_1$, be independent with densities $e^{-\delta_jw}/\psi_j(t)$ on $[0,t]$. Then
+\[
+ \frac{\Phi(t)}{H(t)}=\E\Bigl(1-\frac1t\sum_jV_j\Bigr)_+^{m-1},
+\]
+this ratio is nondecreasing in $t$ with limit $1$ as $t\to\infty$, and it is at least $(m-1)!/(k-1)!$.
+\end{lemma}\uses{eq:exact-samples-at-every-temperature--profile}
+
+\begin{proof}
+The identity is the definition of $\Phi$, since $|w|\le t$ forces $w_j\le t$. The variable $V_j/t$ has density proportional to $e^{-\delta_jtu}$ on $[0,1]$. It decreases stochastically as $t$ grows, and tends to $0$. It is stochastically smaller than a uniform variable. The integrand is nonincreasing in every $V_j$. So the ratio is nondecreasing, tends to $1$ by bounded convergence, and is at least
+\[
+ \int_{u\ge0,\,|u|\le1}(1-|u|)^{m-1}\,\dd u=\frac{(m-1)!}{(m-1+r)!}
+\]
+by Dirichlet's integral.
+\end{proof}\uses{eq:exact-samples-at-every-temperature--profile}
+
+\subsection{The tangent sampler}
+The function $\log H$ is concave: $(\log\psi_j)'(t)=\delta_j/(e^{\delta_jt}-1)$ is decreasing. Let $\theta(t)=(\log H)'(t)$. For $t_0>0$ with $\theta(t_0)<\lambda$ put
+\begin{equation}\label{eq:exact-samples-at-every-temperature--envelope-mass}
+ \widehat J(N,t_0)=c_{a,q}\,H(t_0)\,e^{-\theta(t_0)t_0}\,B(\lambda-\theta(t_0),N).
+\end{equation}
+
+\begin{definition}[Tangent sampler]\label{def:exact-samples-at-every-temperature--tangent-sampler}
+Let $t_0>0$ with $\theta(t_0)<\lambda$; we call such a $t_0$ \emph{admissible}. One \emph{proposal} of the tangent sampler with tangent point $t_0$ consists of these steps.
+\begin{enumerate}
+ \item[1.] Draw $t$ from $\beta_{\lambda-\theta(t_0),N}$ with Lemma~\ref{lem:exact-samples-at-every-temperature--base}. Reject unless a uniform variable is below $\dfrac{H(t)}{H(t_0)e^{\theta(t_0)(t-t_0)}}$.
+ \item[2.] Draw $V_j=-\delta_j^{-1}\log(1-U_j(1-e^{-\delta_jt}))$, $j\in D_1$, with independent uniform $U_j$. Reject unless a uniform variable is below $(1-\sum V_j/t)_+^{m-1}$.
+ \item[3.] Split $t-\sum V_j$ uniformly among the coordinates of $D_0$, set $x_j=e^{-v_j/q_j}$ for $j\in D$, and draw $x_j=U_j^{1/a_j}$ for $j\notin D$.
+\end{enumerate}
+\end{definition}\uses{eq:exact-samples-at-every-temperature--envelope-mass,eq:exact-samples-at-every-temperature--profile,lem:exact-samples-at-every-temperature--base}
+
+\begin{theorem}[One cube, uniformly in the temperature and in the rates]\label{thm:exact-samples-at-every-temperature--tangent}
+Let $N\ge0$.
+\begin{enumerate}
+ \item[(a)] For every admissible $t_0$ the accepted point has law $\pi_N$, and a proposal is accepted with probability $J(N)/\widehat J(N,t_0)$.
+ \item[(b)] If $k=1$, every proposal is accepted. If $k\ge2$, exactly one admissible $t_0$ equals the mean of $\beta_{\lambda-\theta(t_0),N}$. It minimises $\widehat J(N,\cdot)$, and for this $t_0$
+ \begin{equation}\label{eq:exact-samples-at-every-temperature--uniform-constant}
+  \frac{J(N)}{\widehat J(N,t_0)}\ \ge\ \mathsf c(m,r)=\frac{(m-1)!}{(k-1)!}\,e^{-\gamma(m-1)-\gamma_1r}.
+ \end{equation}
+ The bound depends only on the number of coordinates and the multiplicity. It does not depend on $N$, $a$ or $q$.
+ \item[(c)] If $t_0$ is admissible and the mean of $\beta_{\lambda-\theta(t_0),N}$ is between $(1-\epsilon)t_0$ and $(1+\epsilon)t_0$ for some $0\le\epsilon<1$, then the acceptance probability is at least $\mathsf c(m,r)\,\bigl((1-\epsilon)e^{-\epsilon}\bigr)^{k-1}$.
+ \item[(d)] For fixed $a,q$ and $t_0$ as in (b), the acceptance probability tends to $1$ as $N\to\infty$.
+\end{enumerate}
+\end{theorem}\uses{sec:exact-samples-at-every-temperature--cube,eq:exact-samples-at-every-temperature--cube-law,eq:exact-samples-at-every-temperature--envelope-mass,def:exact-samples-at-every-temperature--tangent-sampler,lem:exact-samples-at-every-temperature--convex-order}
+
+\begin{proof}
+(a) A concave function lies below its tangents, so $H(t)\le H(t_0)e^{\theta(t_0)(t-t_0)}$. After step 1 the density of $t$ is proportional to $e^{-\lambda t-Ne^{-t}}H(t)$. By Lemma~\ref{lem:exact-samples-at-every-temperature--simplex} step 2 multiplies it by $\Phi(t)/H(t)$ and gives $V$ the conditional density of Lemma~\ref{lem:exact-samples-at-every-temperature--logarithmic}. So the output is correct. The probability of acceptance is the ratio of $\int e^{-\lambda t-Ne^{-t}}\Phi(t)\,\dd t$ to $\int H(t_0)e^{\theta(t_0)(t-t_0)}e^{-\lambda t-Ne^{-t}}\,\dd t$. With \eqref{eq:exact-samples-at-every-temperature--mass-by-T} this is $J/\widehat J$.
+
+(b) If $k=1$, then $H=\Phi=1$. Let $k\ge2$. Then $\theta$ is continuous and strictly decreasing, with $\theta(0+)=\infty$ and $\theta(\infty)=0$. So the admissible points form a half-line $(t_*,\infty)$. Let $\alpha=\lambda-\theta(t_0)$ and let $M(\alpha)$ be the mean of $\beta_{\alpha,N}$. It is continuous and decreasing in $\alpha$, since $M'(\alpha)$ is minus the variance. Integration of the derivative of $te^{-\alpha t-Ne^{-t}}$ gives $\alpha M=1+N\E[Te^{-T}]\ge1$ for $T$ with law $\beta_{\alpha,N}$, so $M\to\infty$ as $t_0\downarrow t_*$. So $M-t_0$ is strictly decreasing in $t_0$, from $+\infty$ to $-\infty$, and has exactly one zero.
+As $\partial_\alpha\log B(\alpha,N)=-M$,
+\[
+ \frac{\dd}{\dd t_0}\log\widehat J(N,t_0)=\theta'(t_0)\,(M-t_0),
+\]
+which is negative before the zero and positive after it.
+
+Let $t_0$ be this point and let $T$ have law $\beta_{\alpha,N}$, which has a log-concave density and mean $t_0$. Each $\psi_j$ is concave and increasing with $\psi_j(0)=0$, so $\psi_j(T)\ge\min(1,T/t_0)\psi_j(t_0)$. By Jensen's inequality and Lemma~\ref{lem:exact-samples-at-every-temperature--convex-order}, step 1 accepts with probability
+\begin{equation}\label{eq:exact-samples-at-every-temperature--jensen-step}
+\begin{aligned}
+ \E\frac{H(T)}{H(t_0)e^{\theta(t_0)(T-t_0)}}&\ge\exp\Bigl((m-1)\E\log\frac T{t_0}+r\,\E\log\min\Bigl(1,\frac T{t_0}\Bigr)-\theta(t_0)\E(T-t_0)\Bigr)\\
+ &\ge e^{-\gamma(m-1)-\gamma_1r}.
+\end{aligned}
+\end{equation}
+Given that, step 2 accepts with probability at least $(m-1)!/(k-1)!$ by Lemma~\ref{lem:exact-samples-at-every-temperature--simplex}.
+
+(c) Let $M$ be the mean. Then $\log(T/t_0)\ge\log(T/M)+\log(1-\epsilon)$ and $\log\min(1,T/t_0)\ge\log\min(1,T/M)+\log(1-\epsilon)$. As $\psi_j$ is concave with $\psi_j(0)=0$, $t\psi_j'(t)\le\psi_j(t)$, so $t_0\theta(t_0)\le k-1$ and $\theta(t_0)(M-t_0)\le(k-1)\epsilon$. Insert this into the first inequality of \eqref{eq:exact-samples-at-every-temperature--jensen-step}.
+
+(d) Let $k\ge2$. With $T$ as in (b), integration of the derivative of the density of $\beta_{\alpha,N}$ gives $\alpha\ge N\E e^{-T}\ge Ne^{-M}$, so $t_0=M\ge\log(N/\alpha)\ge\log(N/\lambda)\to\infty$. Hence $\theta(t_0)\le(k-1)/t_0\to0$ and $\alpha\to\lambda$. So $T-\log N$ converges in law to $-\log G$, where $G$ has the Gamma law with shape $\lambda$, and the first two moments converge. Therefore $T-t_0$ is bounded in probability, $T/t_0\to1$ and $\theta(t_0)(T-t_0)\to0$ in probability. The first expectation in \eqref{eq:exact-samples-at-every-temperature--jensen-step} is at least $\E\min(1,T/t_0)^{k-1}e^{-\theta(t_0)(T-t_0)}$ (for $T>t_0$ use $H(T)\ge H(t_0)$), whose lower limit is at least $1$ by Fatou's lemma. As the law of $T$ after step 1 also moves to infinity, Lemma~\ref{lem:exact-samples-at-every-temperature--simplex} shows that step 2 accepts with probability tending to $1$.
+\end{proof}\uses{lem:exact-samples-at-every-temperature--logarithmic,lem:exact-samples-at-every-temperature--base,lem:exact-samples-at-every-temperature--convex-order,lem:exact-samples-at-every-temperature--simplex,def:exact-samples-at-every-temperature--tangent-sampler,eq:exact-samples-at-every-temperature--mass-by-T,eq:exact-samples-at-every-temperature--envelope-mass}
+
+Part (c) is what a program uses: it finds $t_0$ by bisection, and any admissible $t_0$ keeps the output exact, as long as the same $t_0$ is used in the mass \eqref{eq:exact-samples-at-every-temperature--envelope-mass} and in step 1.
+
+\begin{remark}[Mixtures of two logarithms of Gamma variables]\label{rem:exact-samples-at-every-temperature--two-gammas}
+For $r=0$ and $N\ge e$ a fixed mixture also works. Let $0<\alpha<\lambda$, $L=\log N$ and $C=\sup_{y\ge0}(1+y)^{m-1}e^{-(\lambda-\alpha)y}$. Then $(s/L)^{m-1}\le1+Ce^{(\lambda-\alpha)(s-L)}$ for all $s>0$, so $s^{m-1}e^{-\lambda s-Ne^{-s}}$ is at most $L^{m-1}(e^{-\lambda s}+CN^{-(\lambda-\alpha)}e^{-\alpha s})e^{-Ne^{-s}}$. The mass of the right side is at most $L^{m-1}N^{-\lambda}(\Gamma(\lambda)+C\Gamma(\alpha))$. The ratio of the masses stays above a positive constant for $N\ge e$, but its limit is $\Gamma(\lambda)/(\Gamma(\lambda)+C\Gamma(\alpha))<1$. The single tangent law covers all $N\ge0$, has limit $1$, and its constant does not depend on $\lambda$.
+\end{remark}\uses{prop:exact-samples-at-every-temperature--exponential-proposal,thm:exact-samples-at-every-temperature--tangent}
+
+\subsection{Scaling, amplitudes and the limit law}
+
+\begin{lemma}[Scaling]\label{lem:exact-samples-at-every-temperature--scaling}
+$J$ is nonincreasing. For $b\in(0,1]^d$ and $N\ge0$,
+\begin{equation}\label{eq:exact-samples-at-every-temperature--box-mass}
+ \int_{\prod(0,b_j]}x^{a-1}e^{-Nx^q}\,\dd x\ \ge\ J(N)\prod_jb_j^{a_j}.
+\end{equation}
+For $0<s\le1$, $J(N)\ge s^\lambda J(sN)$. Also $J(N)\ge e^{-1}(1+N)^{-\lambda}J(0)$.
+\end{lemma}\uses{sec:exact-samples-at-every-temperature--cube,eq:exact-samples-at-every-temperature--cube-law}
+
+\begin{proof}
+The substitution $x_j=b_jy_j$ turns the left side of \eqref{eq:exact-samples-at-every-temperature--box-mass} into $\prod b_j^{a_j}J(Nb^q)$, and $b^q\le1$. For the second claim take $b_j=s^{1/q_j}$ for one $j\in D_0$ and $b_i=1$ for the others. Then $J(N)\ge b_j^{a_j}J(Ns)=s^\lambda J(Ns)$. With $s=1/(1+N)$, $J(sN)\ge e^{-1}J(0)$.
+\end{proof}
+
+\begin{proposition}[Amplitude and unit]\label{prop:exact-samples-at-every-temperature--amplitude}
+Let $A\colon(0,1]^d\to[0,A^+]$ and $K\colon(0,1]^d\to[0,\infty)$ be measurable, $\kappa\ge0$, $c>0$, and $K(x)\ge\kappa+cx^q$ for all $x$. For $n\ge0$ draw $x$ from the tangent sampler with $N=nc$ and accept it with probability $\frac{A(x)}{A^+}e^{-n(K(x)-\kappa-cx^q)}$. The output has density proportional to $A(x)x^{a-1}e^{-nK(x)}$, if this is not almost everywhere zero.
+If moreover $b\in(0,1]^d$, $\alpha_0\ge0$ and $C\ge c$ are such that $A(x)\ge\alpha_0$ and $K(x)\le\kappa+Cx^q$ on $\prod(0,b_j]$, then for all $n\ge0$
+\begin{equation}\label{eq:exact-samples-at-every-temperature--amplitude-bound}
+ \int A(x)x^{a-1}e^{-nK(x)}\,\dd x\ \ge\ \alpha_0\Bigl(\prod_jb_j^{a_j}\Bigr)\Bigl(\frac cC\Bigr)^\lambda e^{-n\kappa}J(nc),
+\end{equation}
+and with $t_0$ as in Theorem~\ref{thm:exact-samples-at-every-temperature--tangent}(b) all steps together accept with probability at least $\frac{\alpha_0}{A^+}\bigl(\prod_jb_j^{a_j}\bigr)\bigl(\frac cC\bigr)^\lambda\mathsf c(m,r)$.
+\end{proposition}\uses{sec:exact-samples-at-every-temperature--cube,eq:exact-samples-at-every-temperature--cube-law,def:exact-samples-at-every-temperature--tangent-sampler,thm:exact-samples-at-every-temperature--tangent,eq:exact-samples-at-every-temperature--uniform-constant}
+
+\begin{proof}
+The first claim is rejection sampling. The left side of \eqref{eq:exact-samples-at-every-temperature--amplitude-bound} is at least $\alpha_0e^{-n\kappa}$ times the integral of $x^{a-1}e^{-nCx^q}$ over the box $\prod(0,b_j]$, and Lemma~\ref{lem:exact-samples-at-every-temperature--scaling} gives the lower bounds $J(nC)\prod b_j^{a_j}$ for the integral and $(c/C)^\lambda J(nc)$ for $J(nC)$. Divide by $A^+e^{-n\kappa}\widehat J(nc,t_0)$.
+\end{proof}\uses{lem:exact-samples-at-every-temperature--scaling,thm:exact-samples-at-every-temperature--tangent}
+
+So a factor of $K$ without zeros need not be removed by a change of coordinates, and the amplitude may vanish away from the corner $0$ of the cube.
+
+\begin{proposition}[Limit law and limit of the acceptance probability]\label{prop:exact-samples-at-every-temperature--limit-law}
+Let $A$ and $\omega$ be continuous on $[0,1]^d$ with $0\le A\le A^+$ and $\omega\ge c>0$, and let $K=x^q\omega(x)$. Let $X_\infty\in[0,1]^d$ have independent coordinates, equal to $0$ for $j\in D_0$, with density $q_j\delta_jx^{q_j\delta_j-1}$ for $j\in D_1$ and $a_jx^{a_j-1}$ for $j\notin D$. Let $G$ be independent of $X_\infty$ with the Gamma law of shape $\lambda$.
+\begin{enumerate}
+ \item[(a)] If $X$ has law $\pi_N$, then $(X,NX^q)\to(X_\infty,G)$ in law as $N\to\infty$.
+ \item[(b)] The acceptance probability of Proposition~\ref{prop:exact-samples-at-every-temperature--amplitude}, with $\kappa=0$ and $t_0$ from Theorem~\ref{thm:exact-samples-at-every-temperature--tangent}(b), tends to
+ \[
+  \frac1{A^+}\,\E\Bigl[A(X_\infty)\Bigl(\frac c{\omega(X_\infty)}\Bigr)^\lambda\Bigr]
+ \]
+ as $n\to\infty$. It is bounded away from $0$ for $n\ge0$ if and only if $A$ is not identically zero on the face $\{x\in[0,1]^d:x_j=0\text{ for }j\in D_0\}$.
+ \item[(c)] Suppose that $A$ is not identically zero on this face. Under the probability law with density proportional to $Ax^{a-1}e^{-nK}$, $(X,nK(X))$ converges in law to $(Y,G)$, where $Y$ and $G$ are independent and the law of $Y$ has density proportional to $A\,\omega^{-\lambda}$ with respect to that of $X_\infty$. This limit is sampled exactly by rejection from $X_\infty$.
+\end{enumerate}
+\end{proposition}\uses{sec:exact-samples-at-every-temperature--cube,eq:exact-samples-at-every-temperature--cube-law,thm:exact-samples-at-every-temperature--tangent,prop:exact-samples-at-every-temperature--amplitude}
+
+\begin{proof}
+(a) By Proposition~\ref{prop:exact-samples-at-every-temperature--exponential-proposal}(b) the law $\pi_N$ and the law of the exponential proposal approach each other in total variation. In the proposal the $w_j$, $j\in D_1$, have fixed laws, and $x_j=e^{-w_j/q_j}$ has the density stated. The density of $S-\log N$ is proportional to $(1+u/\log N)_+^{m-1}e^{-\lambda u-e^{-u}}$, which converges to that of $-\log G$ by dominated convergence. So $NX^q=Ne^{-S}\to G$, independently of $w$, and the coordinates in $D_0$ tend to $0$, because their logarithms are $-1/q_j$ times positive shares of $S-W\to\infty$.
+
+(b) By Theorem~\ref{thm:exact-samples-at-every-temperature--tangent}(d) only the last step matters in the limit. It accepts with probability $\E\frac{A(X)}{A^+}e^{-NX^q(\omega(X)/c-1)}$ with $N=nc$, and (a) gives the limit $\frac1{A^+}\E A(X_\infty)e^{-G(\omega(X_\infty)/c-1)}$. Take the mean over $G$ and use $\E e^{-sG}=(1+s)^{-\lambda}$. The law of $X_\infty$ has full support on the face, so the limit is positive if and only if $A$ is not identically zero there. In that case $A$ is not identically zero, the acceptance probability is a continuous positive function of $n\ge0$, and its infimum is positive.
+
+(c) The weight in (b) changes the limit law $(X_\infty,G)$ to one with density proportional to $A(x)e^{-g(\omega(x)/c-1)}$. Here $G$ is the limit of $ncX^q$, and $nK=ncX^q\omega(X)/c$ tends to $G\omega(X_\infty)/c$. Under the new law, given $X_\infty=x$, $G$ has density proportional to $g^{\lambda-1}e^{-g\omega(x)/c}$, so $G\omega(x)/c$ has the Gamma law of shape $\lambda$ whatever $x$ is, and $x$ has weight $A(x)(c/\omega(x))^\lambda$.
+\end{proof}\uses{prop:exact-samples-at-every-temperature--exponential-proposal,thm:exact-samples-at-every-temperature--tangent,prop:exact-samples-at-every-temperature--amplitude}
+\section{A certified atlas}\label{sec:exact-samples-at-every-temperature--atlas}\ReaderFocus{thm:exact-samples-at-every-temperature--atlas-sampler}
+
+Let $(X,\rho)$, $K$, $Z(n)$ and $\mu_n$ be as in Section~\ref{sec:exact-samples-at-every-temperature--setting}. The samplers of the last section are now put together. What they need is a finite list of cubes that covers $X$, with proved inequalities.
+
+\begin{definition}[Certified atlas]\label{def:exact-samples-at-every-temperature--certified-atlas}
+A \emph{certified atlas} for $(X,\rho,K)$ is a finite list of charts $i=1,\dots,I$. Chart $i$ consists of a dimension $d_i\ge1$, exponents $a_i\in(0,\infty)^{d_i}$ and $q_i\in[0,\infty)^{d_i}$, numbers $\kappa_i\ge0$, $A_i^+>0$ and $c_i$, with $c_i>0$ if $q_i\ne0$ and $c_i=0<\kappa_i$ if $q_i=0$, and measurable maps $g_i\colon(0,1]^{d_i}\to X$ and $A_i\colon(0,1]^{d_i}\to[0,A_i^+]$. All numbers are known, the maps $g_i$ and the functions $K\circ g_i$ and $A_i$ can be evaluated at a given point, and there are proofs of the following, for all bounded measurable functions $f$ on $X$:
+\begin{align}
+ &\text{coverage:}&& \int_Xf\,\dd\rho=\sum_i\int_{(0,1]^{d_i}}f(g_i(x))\,A_i(x)\,x^{a_i-1}\,\dd x,\label{eq:exact-samples-at-every-temperature--coverage}\\
+ &\text{lower bounds:}&& K(g_i(x))\ge\kappa_i+c_ix^{q_i}\quad\text{for all }i,x.\label{eq:exact-samples-at-every-temperature--lower-bound}
+\end{align}
+Chart $i$ is a \emph{zero chart} if $\kappa_i=0$. The atlas is \emph{two-sided} if it has at least one zero chart and if for every zero chart there are known $b_i\in(0,1]^{d_i}$, $\alpha_i>0$ and $C_i\ge c_i$ with $A_i\ge\alpha_i$ and $K\circ g_i\le C_ix^{q_i}$ on the box $\prod_j(0,b_{ij}]$.
+\end{definition}\uses{sec:exact-samples-at-every-temperature--atlas}
+
+A normal crossing form of $K$ is not required, only monomial bounds from both sides.
+Overlapping charts enter through $A_i$. If the $g_i$ are injective off null sets and $g_i^*\rho$ has density $\beta_i(x)x^{a_i-1}$, then \eqref{eq:exact-samples-at-every-temperature--coverage} holds with $A_i=\beta_i\cdot(w_i\circ g_i)$ for all measurable weights $w_i\ge0$ on $X$ that vanish off the image of $g_i$ and have sum $1$ almost everywhere. For $w_i=1/\nu$, where $\nu(p)$ is the number of images that contain $p$, one has $A_i\ge\beta_i/I$. For this choice one evaluation of $A_i$ takes up to $I$ tests whether a point is in the image of a chart.
+
+For a chart with $q_i\ne0$ let $J_i$, $\lambda_i$, $m_i$, $r_i$ be the objects of Section~\ref{sec:exact-samples-at-every-temperature--cube} for the exponents $a_i,q_i$, and $\widehat J_i(N)=\widehat J_i(N,t_0)$ with $t_0$ from Theorem~\ref{thm:exact-samples-at-every-temperature--tangent}(b), so that $\widehat J_i(N)=\min_{t_0}\widehat J_i(N,t_0)$. For $q_i=0$ let $J_i=\widehat J_i=\prod_ja_{ij}^{-1}$, and the proposal draws $x_j=U_j^{1/a_{ij}}$. Put
+\begin{equation}\label{eq:exact-samples-at-every-temperature--total-envelope}
+ E_i(n)=A_i^+e^{-n\kappa_i}\widehat J_i(nc_i),\qquad E(n)=\sum_iE_i(n).
+\end{equation}
+
+\begin{definition}[Atlas sampler]\label{def:exact-samples-at-every-temperature--atlas-sampler}
+One \emph{proposal} of the atlas sampler at $n\ge0$: choose chart $i$ with probability $E_i(n)/E(n)$, make one proposal of its cube with $N=nc_i$ (Definition~\ref{def:exact-samples-at-every-temperature--tangent-sampler}), and accept the point $x$ with probability $\frac{A_i(x)}{A_i^+}e^{-n(K(g_i(x))-\kappa_i-c_ix^{q_i})}$. If all steps accept, return $g_i(x)$. \emph{Exact} means exact for arithmetic with real numbers, with independent uniform, exponential and Gamma variables and with exact values of the function $B$ of \eqref{eq:exact-samples-at-every-temperature--base-mass}.
+\end{definition}\uses{def:exact-samples-at-every-temperature--certified-atlas,def:exact-samples-at-every-temperature--tangent-sampler,eq:exact-samples-at-every-temperature--total-envelope}
+
+For a two-sided atlas let $\lambda_+$ be the largest $\lambda_i$ over the zero charts, fix a zero chart $g$, and put
+\begin{equation}\label{eq:exact-samples-at-every-temperature--atlas-constants}
+\begin{gathered}
+ r_0=\min_{i:\kappa_i=0}\frac{\alpha_i}{A_i^+}\prod_jb_{ij}^{a_{ij}}\Bigl(\frac{c_i}{C_i}\Bigr)^{\lambda_i}\mathsf c(m_i,r_i),\qquad p_*=\frac{r_0}{1+R},\\
+ R=\sum_{i:\kappa_i>0}\frac{e\,A_i^+\widehat J_i(0)}{A_g^+J_g(0)}\,\sup_{n\ge0}(1+nc_g)^{\lambda_g}e^{-n\kappa_i}.
+\end{gathered}
+\end{equation}
+These numbers are explicit in the data of the atlas, and $p_*>0$.
+
+\begin{theorem}[Independent samples at every temperature]\label{thm:exact-samples-at-every-temperature--atlas-sampler}
+Let a certified atlas be given and $n\ge0$. Arithmetic with real numbers, the random variables and the values of $B$ are exact, as in Definition~\ref{def:exact-samples-at-every-temperature--atlas-sampler}.
+\begin{enumerate}
+ \item[(a)] Repeating the atlas sampler until acceptance returns a point with law exactly $\mu_n$, and separate repetitions are independent. A proposal is accepted with probability $p(n)=Z(n)/E(n)$, and $E(n)$ is computable from the atlas.
+ \item[(b)] If the atlas is two-sided, then $p(n)\ge p_*$ for all $n\ge0$. More generally, for $0\le n''\le n'$ with $n'>0$,
+ \begin{equation}\label{eq:exact-samples-at-every-temperature--comparison}
+  Z(n')\ge\Bigl(\frac{n''}{n'}\Bigr)^{\lambda_+}p_*\,E(n'').
+ \end{equation}
+\end{enumerate}
+So the expected number of proposals per sample is at most $1/p_*$, uniformly in $n$. A proposal takes in expectation a bounded number of uniform, exponential and Gamma variables, with a bound that depends only on the dimensions, and at most one evaluation of one $g_i$, one $K\circ g_i$ and one $A_i$, where the last may contain up to $I$ membership tests. The cost of finding the atlas and of proving its inequalities is not included.
+\end{theorem}\uses{def:exact-samples-at-every-temperature--certified-atlas,def:exact-samples-at-every-temperature--atlas-sampler,eq:exact-samples-at-every-temperature--gibbs-measure,eq:exact-samples-at-every-temperature--atlas-constants,eq:exact-samples-at-every-temperature--total-envelope}
+
+\begin{proof}
+(a) By Theorem~\ref{thm:exact-samples-at-every-temperature--tangent}(a), a proposal chooses chart $i$, passes the steps of the cube and is then near $x$ with density
+\[
+ \frac{E_i(n)}{E(n)}\cdot\frac{J_i(nc_i)}{\widehat J_i(nc_i)}\cdot\frac{x^{a_i-1}e^{-nc_ix^{q_i}}}{J_i(nc_i)}=\frac1{E(n)}A_i^+e^{-n\kappa_i}x^{a_i-1}e^{-nc_ix^{q_i}} .
+\]
+Multiplied by the last acceptance probability this is $E(n)^{-1}A_i(x)x^{a_i-1}e^{-nK(g_i(x))}$. By \eqref{eq:exact-samples-at-every-temperature--coverage} with $f=\varphi e^{-nK}$, the mean of $\varphi$ over accepted proposals is $E(n)^{-1}\int\varphi e^{-nK}\,\dd\rho$. With $\varphi=1$ this gives $p(n)$.
+
+(b) It suffices to prove \eqref{eq:exact-samples-at-every-temperature--comparison} for $n''>0$, and $p(0)\ge p_*$. Let $i$ be a zero chart. By \eqref{eq:exact-samples-at-every-temperature--amplitude-bound}, Lemma~\ref{lem:exact-samples-at-every-temperature--scaling} and \eqref{eq:exact-samples-at-every-temperature--uniform-constant} its part of $Z(n')$ is at least
+\[
+ \alpha_i\prod_jb_{ij}^{a_{ij}}\Bigl(\frac{c_i}{C_i}\Bigr)^{\lambda_i}J_i(n'c_i)\ge\alpha_i\prod_jb_{ij}^{a_{ij}}\Bigl(\frac{c_i}{C_i}\Bigr)^{\lambda_i}\Bigl(\frac{n''}{n'}\Bigr)^{\lambda_i}\mathsf c(m_i,r_i)\widehat J_i(n''c_i)\ge r_0\Bigl(\frac{n''}{n'}\Bigr)^{\lambda_+}E_i(n'').
+\]
+The same with $n'=n''=0$ and without the power of $n''/n'$ covers $n=0$. So $Z(n')$ is at least $r_0(n''/n')^{\lambda_+}$ times the sum of $E_i(n'')$ over the zero charts. For a chart with $\kappa_i>0$, $\widehat J_i(N)\le\widehat J_i(0)$, since $\widehat J_i(N,t_0)$ is nonincreasing in $N$ for fixed $t_0$. By the last claim of Lemma~\ref{lem:exact-samples-at-every-temperature--scaling}, $E_g(n)\ge A_g^+J_g(nc_g)\ge e^{-1}A_g^+(1+nc_g)^{-\lambda_g}J_g(0)$. So the sum of $E_i(n'')$ over the charts with $\kappa_i>0$ is at most $R\,E_g(n'')$, and $E(n'')\le(1+R)\sum_{\kappa_i=0}E_i(n'')$.
+
+The number of random variables is bounded in expectation by Lemma~\ref{lem:exact-samples-at-every-temperature--base}.
+\end{proof}\uses{thm:exact-samples-at-every-temperature--tangent,prop:exact-samples-at-every-temperature--amplitude,lem:exact-samples-at-every-temperature--scaling,lem:exact-samples-at-every-temperature--base,eq:exact-samples-at-every-temperature--coverage,eq:exact-samples-at-every-temperature--lower-bound,eq:exact-samples-at-every-temperature--atlas-constants,eq:exact-samples-at-every-temperature--total-envelope}
+
+\begin{theorem}[Evidence by counting]\label{thm:exact-samples-at-every-temperature--evidence}
+Let a certified atlas be given, $n\ge0$ and $p(n)=Z(n)/E(n)$, with exact arithmetic and random variables as in Definition~\ref{def:exact-samples-at-every-temperature--atlas-sampler}.
+\begin{enumerate}
+ \item[(a)] Let $\mathsf A$ be the number of accepted ones among $M$ independent proposals and $\widehat Z=E(n)\mathsf A/M$. Then $\E\widehat Z=Z(n)$ and $\operatorname{Var}(\widehat Z/Z(n))=(1-p(n))/(p(n)M)$. If $p(n)\ge p_*$, $0<\epsilon\le1$, $0<\delta<1$ and $M\ge3\epsilon^{-2}p_*^{-1}\log(2/\delta)$, then $|\widehat Z/Z(n)-1|\le\epsilon$ with probability at least $1-\delta$.
+ \item[(b)] (Huber's theorem, applied.) Let $k_0\ge2$, make proposals until $k_0$ are accepted, attach to each proposal an independent exponential variable of mean $1$, and let $S$ be the sum of these variables. Then $\widetilde Z=(k_0-1)E(n)/S$ is unbiased, and $\widetilde Z/Z(n)$ has the law of $(k_0-1)/G$, where $G$ has the Gamma law of shape $k_0$. This law does not depend on $K$, $n$ or the atlas. The expected number of proposals is $k_0/p(n)$.
+\end{enumerate}
+
+\end{theorem}\uses{def:exact-samples-at-every-temperature--certified-atlas,def:exact-samples-at-every-temperature--atlas-sampler,eq:exact-samples-at-every-temperature--total-envelope}\ReaderCites{exact-samples-at-every-temperature--huber-bernoulli}
+
+\begin{proof}
+(a) $\mathsf A$ is binomial with parameters $M$ and $p(n)$. The last claim is the Chernoff bound $\PP(|\mathsf A-Mp|\ge\epsilon Mp)\le2e^{-\epsilon^2Mp/3}$.
+(b) This is \cite[Theorem 1]{exact-samples-at-every-temperature--huber-bernoulli} for the event that a proposal is accepted. The sum of a geometric number, with success probability $p$, of independent exponential variables of mean $1$ is exponential with mean $1/p$. So $p(n)S$ has the law of $G$, and $\widetilde Z/Z(n)=(k_0-1)/(p(n)S)$. Also $\E G^{-1}=1/(k_0-1)$.
+\end{proof}\uses{thm:exact-samples-at-every-temperature--atlas-sampler}
+
+Huber calls the estimator in (b) the Gamma Bernoulli approximation scheme and names normalising constants and Bayes factors, estimated by acceptance and rejection, among its applications. What the atlas adds is that $p(n)$ is bounded below. The law of the relative error in (b) needs only coverage and the lower bounds for $K$. The upper bounds of a two-sided atlas enter only the running time. A sampler that misses a region cannot satisfy \eqref{eq:exact-samples-at-every-temperature--coverage}. So the certificate of coverage takes the place of the hope that all regions were found.
+
+If the numerical value of $t_0$ is not the exact one, let $\widehat J_i(N)$ be the mass for the value that is used. The output and Theorem~\ref{thm:exact-samples-at-every-temperature--evidence} remain exact, and Theorem~\ref{thm:exact-samples-at-every-temperature--tangent}(c) says how much $p(n)$ can fall.
+
+\begin{theorem}[Every analytic loss has a two-sided atlas]\label{thm:exact-samples-at-every-temperature--existence}
+Let $X$ be a compact connected real analytic manifold without boundary, $K\colon X\to[0,\infty)$ real analytic and not constant with $\min K=0$, and $\rho$ a measure with a smooth positive density. Then there are charts and numbers as in Definition~\ref{def:exact-samples-at-every-temperature--certified-atlas} that satisfy \eqref{eq:exact-samples-at-every-temperature--coverage}, \eqref{eq:exact-samples-at-every-temperature--lower-bound} and the two-sided bounds. So for a suitable $p_*>0$ the conclusions of Theorems~\ref{thm:exact-samples-at-every-temperature--atlas-sampler} and~\ref{thm:exact-samples-at-every-temperature--evidence} hold for all $n\ge0$.
+\end{theorem}\uses{def:exact-samples-at-every-temperature--certified-atlas}\ReaderCites{langevin-times-log-canonical-thresholds--bierstone-milman}
+
+\begin{proof}
+Let $K(p)=0$. By resolution of singularities \cite[Theorem 1.10]{langevin-times-log-canonical-thresholds--bierstone-milman}, applied to the ideal generated by $K$, which is not identically zero near $p$, there are a neighbourhood $U$ of $p$ and a proper surjective analytic map $g\colon\widetilde U\to U$, an isomorphism off $\{K=0\}$, such that near every point of $g^{-1}(p)$ there are coordinates in which $K\circ g$ and the Jacobian determinant of $g$ are nowhere zero analytic functions times monomials. As $g$ is proper, finitely many coordinate boxes, shrunk so that all functions extend to the closed boxes, have images that cover a neighbourhood of $p$. At least one coordinate has a positive exponent in $K\circ g$. Cut the boxes into orthants and rescale them to unit cubes. In each of them $K\circ g$ lies between $c\,x^q$ and $C\,x^q$ with $0<c\le C$ and $q\ne0$, and $g^*\rho$ has a density between two positive multiples of $x^{a-1}$ with integers $a_j\ge1$. The restriction of $g$ to a cube is injective off a null set, and the null set has a null image, as $g$ is Lipschitz on the closed cube.
+
+The set $\{K=0\}$ is compact, so finitely many points $p$ give images that cover a neighbourhood of it. On the compact rest $K\ge\kappa$ for some $\kappa>0$. Cover it by finitely many analytic coordinate cubes on which $K\ge\kappa/2$, with $q=0$, $a_j=1$ and densities between positive bounds. Take the weights $1/\nu$ described after Definition~\ref{def:exact-samples-at-every-temperature--certified-atlas}. Then $A_i$ is bounded below by a positive constant on every cube, and one may take $b_i=(1,\dots,1)$.
+\end{proof}\uses{def:exact-samples-at-every-temperature--certified-atlas}
+
+\begin{remark}[What is not effective]\label{rem:exact-samples-at-every-temperature--not-effective}
+The proof of Theorem~\ref{thm:exact-samples-at-every-temperature--existence} gives no numbers. Resolution provides the exponents and maps, but the size of the boxes, the bounds $c,C,\alpha,A^+$ of the unit factors, the finite subcover, the lower bound $\kappa$ off the zero set and the test for membership in an image come from compactness. For a polynomial $K$ with rational coefficients there are algorithms for resolution, and the bounds are then statements about polynomials on cubes, which ball arithmetic can prove. We make no claim about the cost of this step. It does not depend on $n$, and it is not included in the count of proposals. For a loss of $D$ variables the constants of the atlas can be large, and $\mathsf c(m,r)$ is of order $1/(k-1)!$ at worst.
+\end{remark}\uses{thm:exact-samples-at-every-temperature--existence}
+
+
+\subsection{The path at all temperatures}\label{sec:exact-samples-at-every-temperature--path}
+The atlas sampler at a sequence of doubling temperatures finds all the points of the Poisson process $\Pi$ of Section~\ref{sec:exact-samples-at-every-temperature--race} that ever attain the minimum.
+
+\begin{theorem}[Exact simulation of the whole path]\label{thm:exact-samples-at-every-temperature--all-temperatures}
+Let a two-sided certified atlas be given, with exact arithmetic and random variables as in Definition~\ref{def:exact-samples-at-every-temperature--atlas-sampler}, with $p_*$, $\lambda_+$ from \eqref{eq:exact-samples-at-every-temperature--atlas-constants}, and let $n_0=0$ and $n_l=2^{l-1}$ for $l\ge1$. The following algorithm returns $(X_n,V_n)$ for all $n\in[0,n_{L+1}]$, with the joint law of \eqref{eq:exact-samples-at-every-temperature--race} for a Poisson process with intensity $\rho\otimes\dd y$.
+
+For $l=0,\dots,L$: run the atlas sampler at $n_l$ with proposals at the points $u_1<u_2<\dots$ of a Poisson process of rate $E(n_l)$. An accepted proposal $x$ at $u$ gives the candidate $(x,y)$ with $y=ue^{-n_lK(x)}$. Discard it if $ye^{n_{l'}K(x)}\le v_{l'}$ for some $l'<l$, and otherwise add it to the list $\mathcal L$, which is empty at first. Stop at the first $u$ that is at least $v_l=\min_{(x,y)\in\mathcal L}ye^{n_{l+1}K(x)}$, where $v_l$ is updated with $\mathcal L$. Then for $n\in[n_l,n_{l+1}]$ the minimum in \eqref{eq:exact-samples-at-every-temperature--race} is taken over $\mathcal L$.
+
+The expected number of proposals at step $l\ge1$ is at most $2^{\lambda_+}/p_*$, and at step $0$ it is at most $e\max_i(1+c_i)^{\lambda_i}/p_*$, the maximum over the zero charts. So $O(1+\log n)$ expected proposals give exact samples of $\mu_{n'}$ for all $n'\in[0,n]$ at once.
+\end{theorem}\uses{sec:exact-samples-at-every-temperature--race,def:exact-samples-at-every-temperature--atlas-sampler,eq:exact-samples-at-every-temperature--race,eq:exact-samples-at-every-temperature--atlas-constants}
+
+\begin{proof}
+\emph{Correctness.} At step $l$ the accepted proposals form a Poisson process with intensity $\mu_{n_l}\otimes Z(n_l)\,\dd u$ by thinning, so the candidates $(x,y)$ form a Poisson process $\Pi_l$ with intensity $\rho\otimes\dd y$, independent of the earlier steps. Let $S_l=\{(x,y):ye^{n_lK(x)}\le v_l\}$ with the final $v_l$, and $T_l=S_0\cup\dots\cup S_l$. We claim that $\mathcal L$ after step $l$ is $\Pi\cap T_l$ for a Poisson process $\Pi$ with intensity $\rho\otimes\dd y$, built up step by step. Suppose this holds before step $l$, that is, outside $T_{l-1}$ the process $\Pi$ is, given $\mathcal L$, a Poisson process independent of $\mathcal L$. Outside $T_{l-1}$ use $\Pi_l$. The set explored grows with $u$, and $v_l$ is a stopping time for this exploration. By the strong Markov property of Poisson processes the part of $\Pi_l$ that is outside $T_{l-1}\cup S_l$ is again a Poisson process independent of what has been seen. This proves the claim for $l$.
+Every point with $ye^{n_{l+1}K(x)}\le v_l$ is in $S_l$, so $v_l=V_{n_{l+1}}$. For $n\in[n_l,n_{l+1}]$ the minimising point satisfies $ye^{n_lK(x)}\le ye^{nK(x)}=V_n\le V_{n_{l+1}}=v_l$, so it is in $S_l$ and therefore in $\mathcal L$.
+
+\emph{Cost.} The number of proposals at step $l$ is the number of points of a Poisson process of rate $E(n_l)$ before the stopping time $v_l$. Its expectation is $E(n_l)\E V_{n_{l+1}}=E(n_l)/Z(n_{l+1})$. For $l\ge1$ this is at most $2^{\lambda_+}/p_*$ by \eqref{eq:exact-samples-at-every-temperature--comparison}. For $l=0$, Lemma~\ref{lem:exact-samples-at-every-temperature--scaling} gives $J_i(c_i)\ge e^{-1}(1+c_i)^{-\lambda_i}J_i(0)$ for the zero charts. The proof of \eqref{eq:exact-samples-at-every-temperature--comparison}, with this in place of the scaling step, gives $Z(1)\ge e^{-1}\min_i(1+c_i)^{-\lambda_i}p_*E(0)$.
+\end{proof}\uses{thm:exact-samples-at-every-temperature--atlas-sampler,eq:exact-samples-at-every-temperature--race,eq:exact-samples-at-every-temperature--comparison,lem:exact-samples-at-every-temperature--scaling}
+
+\begin{corollary}[Evidence at all temperatures]\label{cor:exact-samples-at-every-temperature--all-evidence}
+Let $k_0\ge2$ and let $V^{(1)}_n,\dots,V^{(k_0)}_n$ come from independent runs of Theorem~\ref{thm:exact-samples-at-every-temperature--all-temperatures}. Then for each $n\in[0,n_{L+1}]$ the number $(k_0-1)/\sum_iV_n^{(i)}$ is an unbiased estimate of $Z(n)$, and its ratio to $Z(n)$ has the law of $(k_0-1)/G$ with $G$ of the Gamma law of shape $k_0$.
+\end{corollary}\uses{thm:exact-samples-at-every-temperature--all-temperatures,eq:exact-samples-at-every-temperature--race}
+
+\begin{proof}
+$Z(n)V_n$ is exponential with mean $1$ by Theorem~\ref{thm:exact-samples-at-every-temperature--poisson-path}(a).
+\end{proof}\uses{thm:exact-samples-at-every-temperature--poisson-path}
+
+The bound is one for the number of proposals. We do not know the least number of proposals or of evaluations of $K$ with which such a path can be made.
+
+Estimates of $Z$ for all temperatures from one Poisson process, given exact samplers, are due to Huber and Schott \cite{exact-samples-at-every-temperature--huber-schott}, who call them omnithermal. A run of their method uses a Poisson number of samples with mean $\log(Z(0)/Z(n))$, which is of order $\log n$ here, and the atlas supplies these at bounded cost each. Corollary~\ref{cor:exact-samples-at-every-temperature--all-evidence} has in addition a law of the relative error that is known exactly for each $n$.
+\section{Losses with noise}\label{sec:exact-samples-at-every-temperature--data}\ReaderFocus{thm:exact-samples-at-every-temperature--empirical}
+
+In statistics $nK$ is replaced by a random function $\Lambda$ of the parameter $x$, the negative logarithm of the likelihood, up to a constant, of the data. We fix the data first, and look at their law afterwards.
+
+\begin{theorem}[Empirical losses]\label{thm:exact-samples-at-every-temperature--empirical}
+Let a two-sided certified atlas for $(X,\rho,K)$ be given, with $p_*$, $\lambda_+$ from \eqref{eq:exact-samples-at-every-temperature--atlas-constants} and exact arithmetic and random variables as in Definition~\ref{def:exact-samples-at-every-temperature--atlas-sampler}.
+\begin{enumerate}
+ \item[(a)] Let $n>0$, $h\ge0$, and let $\Lambda\colon X\to\R$ be measurable with
+ \begin{equation}\label{eq:exact-samples-at-every-temperature--noise-bound}
+  |\Lambda(x)-nK(x)|\le h\sqrt{nK(x)}\qquad\text{for all }x\in X .
+ \end{equation}
+ Let $0<\eta<1$. Draw $x$ with the atlas sampler at $(1-\eta)n$ and accept it with probability
+ $\exp\bigl(-\Lambda(x)+(1-\eta)nK(x)-\frac{h^2}{4\eta}\bigr)$. The output has law proportional to $e^{-\Lambda}\rho$. A proposal is accepted with probability $e^{-h^2/(4\eta)}E((1-\eta)n)^{-1}\int e^{-\Lambda}\,\dd\rho$, which is at least
+ \begin{equation}\label{eq:exact-samples-at-every-temperature--noise-acceptance}
+  p_*\Bigl(\frac{1-\eta}{1+\eta}\Bigr)^{\lambda_+}e^{-h^2/(2\eta)} .
+ \end{equation}
+ So with $E(n)$ replaced by $e^{h^2/(4\eta)}E((1-\eta)n)$, Theorem~\ref{thm:exact-samples-at-every-temperature--evidence} holds for $\int e^{-\Lambda}\,\dd\rho$.
+ \item[(b)] The bound \eqref{eq:exact-samples-at-every-temperature--noise-acceptance} does not stay away from $0$ as $n$ grows if the data have a mean loss that differs from $K$ by more than a constant. Precisely, let $\Lambda_n$ be random functions such that $\Lambda_n(x)/n$ converges in probability to $K_1(x)$ for every $x\in X$, and suppose that $K_1-K$ is not constant. Let $h_n$ be random numbers and $C_n$ random constants such that \eqref{eq:exact-samples-at-every-temperature--noise-bound} holds for $\Lambda=\Lambda_n+C_n$ and $h=h_n$. Then there is $c>0$ with $\PP(h_n\ge c\sqrt n)\to1$.
+\end{enumerate}
+\end{theorem}\uses{sec:exact-samples-at-every-temperature--data,sec:exact-samples-at-every-temperature--atlas,def:exact-samples-at-every-temperature--atlas-sampler,eq:exact-samples-at-every-temperature--atlas-constants,thm:exact-samples-at-every-temperature--evidence}
+
+\begin{proof}
+(a) From $hz\le\eta z^2+h^2/(4\eta)$ with $z=\sqrt{nK}$, $(1-\eta)nK-\frac{h^2}{4\eta}\le\Lambda\le(1+\eta)nK+\frac{h^2}{4\eta}$. The first inequality shows that the last acceptance probability is at most $1$, and the rest of the first claims is rejection sampling. The second gives $\int e^{-\Lambda}\,\dd\rho\ge e^{-h^2/(4\eta)}Z((1+\eta)n)$, and \eqref{eq:exact-samples-at-every-temperature--comparison} with $n'=(1+\eta)n$ and $n''=(1-\eta)n$ gives the bound.
+
+(b) Let $x_0,x_1$ be points at which $K_1-K$ takes different values, with difference $d\ne0$, and $\Delta_n(x)=(\Lambda_n(x)+C_n)/n-K(x)$. Then $\Delta_n(x_0)-\Delta_n(x_1)$ converges to $d$ or $-d$ in probability, so $\max(|\Delta_n(x_0)|,|\Delta_n(x_1)|)\ge|d|/3$ with probability tending to $1$. By \eqref{eq:exact-samples-at-every-temperature--noise-bound} this maximum is at most $h_n(M_0/n)^{1/2}$ with $M_0=\max(K(x_0),K(x_1))$. If $M_0=0$ the bound cannot hold on this event. Otherwise take $c=|d|/(3\sqrt{M_0})$.
+\end{proof}\uses{thm:exact-samples-at-every-temperature--atlas-sampler,eq:exact-samples-at-every-temperature--comparison,eq:exact-samples-at-every-temperature--noise-bound}
+
+\paragraph{What has to be known.} Let the observations be independent with law $p_0$, let $p_x$, $x\in X$, be the model, and let $K(x)$ be the Kullback--Leibler divergence of $p_x$ from $p_0$. If $p_0=p_x$ for some $x$, that is, if the truth lies in the zero set of $K$, then the noise is of the order allowed by \eqref{eq:exact-samples-at-every-temperature--noise-bound} in many models. This is Watanabe's standard form: with $\Lambda=\sum_i\log(p_0/p_x)$ of the $n$ observations, $\Lambda=nK-\sqrt{nK}\,\xi_n$, and $\xi_n$ converges in law in the uniform topology on a resolution of the parameter space, under conditions stated in \cite[Section 4.2]{exact-samples-at-every-temperature--watanabe-recent}. So $h_n=\sup|\xi_n|$ is then bounded in probability.
+The sampler needs a proved bound $h$ for the data at hand, which this limit theorem does not supply. It also needs the atlas of $K$, and with it the true law $p_0$, or at least the singular set in which it lies. 
+
+Suppose now that the observations have another law $p_1$, and that the divergence $K_1(x)$ of $p_x$ from $p_1$ is finite for every $x$. The output is still exact if a finite $h$ is known. Up to a constant $\Lambda$ is $\sum_i\log(p_1/p_x)$, and by the law of large numbers $\frac1n$ times this sum converges to $K_1(x)$. So (b) applies unless $K_1-K$ is constant. If $p_1=p_{x_1}$ belongs to the model, then $\inf K_1=K_1(x_1)=0$, and $\inf K=0$ since the atlas has a zero chart. So $K_1-K$ is constant only if $K_1=K$, and then $K(x_1)=0$. \emph{For data from a law in the model, the bound \eqref{eq:exact-samples-at-every-temperature--noise-acceptance} therefore stays away from $0$ only if this law belongs to a point of the zero set of $K$.}
+For a truth outside the model this can fail. Let $p_x$ be the Gaussian law on $\R^3$ with mean $(\cos x,\sin x,0)$ and covariance $\mathrm{Id}$, for $x$ on the circle, and let $p_1$ have mean $(1,0,1)$. The atlas for the truth $p_0$ with mean $(1,0,0)$ is made for $K(x)=1-\cos x$, and $K_1=K+\frac12$. With $\Lambda=\sum_i\log(p_0/p_x)$, $\Lambda-nK=\sqrt n\,\langle\epsilon,(1-\cos x,-\sin x,0)\rangle$ with a standard Gaussian vector $\epsilon$, so \eqref{eq:exact-samples-at-every-temperature--noise-bound} holds with $h=\sqrt2\,|\epsilon|$ for every $n$.
+
+So the bound for the cost serves one hypothesis about the truth, chosen in advance. An atlas for a family of losses, uniform over the unknown truth, is not given here.
+
+For finite sets of outcomes $h$ is explicit.
+
+\begin{proposition}[Finitely many outcomes]\label{prop:exact-samples-at-every-temperature--finite-outcomes}
+Let $\mathcal Y$ be a finite set, $p_0$ a probability law on it with $p_0(y)>0$ for all $y$, and $p_x$, $x\in X$, probability laws with $|\log(p_0(y)/p_x(y))|\le B$ for all $x,y$, where $B>0$. Let $K(x)=\sum_yp_0(y)\log\frac{p_0(y)}{p_x(y)}$. For observations $y_1,\dots,y_n$ with relative frequencies $\widehat p$ let
+\[
+ \Lambda(x)=\sum_{i=1}^n\log\frac{p_0(y_i)}{p_x(y_i)},\qquad
+ \mathcal X^2=n\sum_y\frac{(\widehat p(y)-p_0(y))^2}{p_0(y)},\qquad
+ C_B=\frac{B^2}{e^{-B}+B-1}.
+\]
+Then \eqref{eq:exact-samples-at-every-temperature--noise-bound} holds for all observations with $h=\sqrt{C_B}\,\mathcal X$. If the observations are independent with law $p_0$, then $\E\mathcal X^2=|\mathcal Y|-1$ for every $n$.
+\end{proposition}\uses{sec:exact-samples-at-every-temperature--data,eq:exact-samples-at-every-temperature--noise-bound}
+
+\begin{proof}
+Let $l=\log(p_0/p_x)$, a function on $\mathcal Y$ with $|l|\le B$. By Cauchy's inequality
+\[
+ |\Lambda-nK|=n\Bigl|\sum_y(\widehat p-p_0)l\Bigr|\le\sqrt n\,\mathcal X\Bigl(\sum_yp_0l^2\Bigr)^{1/2}.
+\]
+As $\sum_yp_0e^{-l}=\sum_yp_x=1$, $K=\sum_yp_0(e^{-l}+l-1)$. The function $(e^{-l}+l-1)/l^2=\int_0^1(1-w)e^{-wl}\,\dd w$ is decreasing in $l$, so it is at least $1/C_B$ for $l\le B$. Hence $\sum_yp_0l^2\le C_BK$. The last claim is the variance of $\widehat p(y)$, $p_0(y)(1-p_0(y))/n$, summed.
+\end{proof}
+
+The statistic $\mathcal X^2$ is Pearson's. So for a model with finitely many outcomes whose probabilities are bounded below, and data from the law $p_0$ for which the atlas was made, the number $h$ is computed from the data, and by Markov's inequality it is at most $(C_B(|\mathcal Y|-1)/\epsilon)^{1/2}$ with probability at least $1-\epsilon$, for every $n$.
+\section{Evidence without an atlas}\label{sec:exact-samples-at-every-temperature--hidden}
+
+The information in an atlas cannot be replaced by values of $K$ at points. This is the standard argument of a hidden needle, and we claim no novelty for it. We state it to show the size of the effect.
+
+Let $\mathbb T^D=(\R/2\pi\Z)^D$ with Lebesgue measure $\rho$, and let
+\begin{equation}\label{eq:exact-samples-at-every-temperature--visible-loss}
+ K_0(x)=\frac1D\sum_{i=1}^D\sin^2(x_i/2),\qquad Z_K(n)=\int_{\mathbb T^D}e^{-nK}\,\dd\rho .
+\end{equation}
+An \emph{algorithm with $M$ queries} is a randomised procedure that knows $n$, chooses points one after another, receives an answer about $K$ at each of at most $M$ points, and returns a number. Each choice may depend on earlier answers and on random bits that are independent of $K$. It \emph{succeeds} for $K$ if with probability at least $\frac34$ its output is strictly between $\frac12Z_K(n)$ and $2Z_K(n)$. Let $v_D$ be the volume of the unit ball in $\R^D$.
+
+\begin{theorem}[Hidden wells]\label{thm:exact-samples-at-every-temperature--hidden-wells}
+\begin{enumerate}
+ \item[(a)] Let the answer at $x$ be the list of all partial derivatives of $K$ at $x$ of all orders. Suppose that $4^{1/D}\cdot2v_D^{-1/D}(\pi^3D/n)^{1/2}\le\pi$. If an algorithm with $M$ queries succeeds for every smooth $K\colon\mathbb T^D\to[0,1]$ with $\min K=0$, then
+ \[
+  M\ge\tfrac18\Bigl(\frac n{\pi D}\Bigr)^{D/2}.
+ \]
+ \item[(b)] Let the answer at $x$ be a number that differs from $K(x)$ by at most $2^{-b}$, $b\ge1$. If an algorithm with $M$ queries succeeds for every trigonometric polynomial $K\colon\mathbb T^D\to[0,1]$ with $\min K=0$, for all admissible answers, then $M\ge c_D\bigl(n/(b+\log\log n)\bigr)^{D/2}$ for all $n\ge n_D$, with $c_D,n_D>0$ depending only on $D$.
+\end{enumerate}
+\end{theorem}\uses{sec:exact-samples-at-every-temperature--hidden,eq:exact-samples-at-every-temperature--visible-loss}
+
+\begin{proof}
+Write $|x|$ for the distance to $0$ in $\mathbb T^D$. From $|x_i|/\pi\le|\sin(x_i/2)|\le|x_i|/2$ for $|x_i|\le\pi$,
+\begin{equation}\label{eq:exact-samples-at-every-temperature--visible-bounds}
+ \frac{|x|^2}{\pi^2D}\le K_0(x)\le\frac{|x|^2}{4D},\qquad Z_{K_0}(n)\le\zeta:=\Bigl(\frac{\pi^3D}n\Bigr)^{D/2}.
+\end{equation}
+Suppose that for each $y\in\mathbb T^D$ there is a loss $K_y$ in the class with $Z_{K_y}(n)\ge4\zeta$ such that $K_y$ and $K_0$ may receive the same answers at all points with $|x-y|\ge\varrho$, where $\varrho\le\pi$. Run the algorithm on $K_0$, and let $y$ be uniform and independent of the run. The probability $h$ that some query has distance less than $\varrho$ from $y$ is at most $Mv_D\varrho^D/(2\pi)^D$. If no query does, the run on $K_y$ with the same random bits is the same. With probability at least $\frac34$ the output for $K_0$ is less than $2Z_{K_0}(n)\le\frac12Z_{K_y}(n)$, so the run on $K_y$ fails with probability at least $\frac34-h$, on average over $y$. This is at most $\frac14$, so $h\ge\frac12$ and
+\begin{equation}\label{eq:exact-samples-at-every-temperature--query-bound}
+ M\ge\frac{(2\pi)^D}{2v_D\varrho^D}.
+\end{equation}
+
+(a) Let $\varphi\colon[0,\infty)\to[0,1]$ be smooth, $0$ on $[0,\frac12]$ and $1$ on $[1,\infty)$, and $K_y(x)=K_0(x)\varphi(|x-y|/\varrho)$ with $v_D(\varrho/2)^D=4\zeta$. The assumption on $n$ is $\varrho\le\pi$. Then $K_y$ is smooth, with values in $[0,1]$ and $K_y(y)=0$, equal to $K_0$ for $|x-y|\ge\varrho$, and $Z_{K_y}(n)\ge v_D(\varrho/2)^D=4\zeta$. In \eqref{eq:exact-samples-at-every-temperature--query-bound}, $v_D\varrho^D=2^{D+2}\zeta$, and the right side is $\frac18\pi^D\zeta^{-1}=\frac18(n/(\pi D))^{D/2}$.
+
+(b) For integers $P,Q\ge1$ let $K_y(x)=K_0(x)\bigl(1-(1-K_0(x-y))^P\bigr)^Q$. This is a trigonometric polynomial with values in $[0,1]$ that vanishes at $y$. Let $Q=\lceil\log_2n\rceil$. If $|x-y|^2\le D/P$, then $1-(1-K_0(x-y))^P\le PK_0(x-y)\le\frac14$, so $K_y(x)\le4^{-Q}\le1/n$. So $Z_{K_y}(n)\ge e^{-1}v_D(D/P)^{D/2}$ if $D/P\le\pi^2$. Let $P$ be the largest integer for which this is at least $4\zeta$. For $n\ge n_D$ it exists, is at least $D$, and $1/P\le C_D/n$. On the other hand
+\[
+ 0\le K_0(x)-K_y(x)\le Q(1-K_0(x-y))^P\le Qe^{-P|x-y|^2/(\pi^2D)}\le2^{-b}
+\]
+if $|x-y|^2\ge\varrho^2:=\pi^2D(b+\log Q)/P$.
+So the answer $K_0(x)$ is admissible for $K_y$ at these points. If $\varrho\le\pi$, use \eqref{eq:exact-samples-at-every-temperature--query-bound}. If $\varrho>\pi$, then $n\le C_D'(b+\log\log n)$ and the claim holds for small $c_D$, since $M\ge1$ is necessary by the same argument without queries.
+\end{proof}\uses{eq:exact-samples-at-every-temperature--visible-loss}
+
+For $K_0$ itself plain rejection from $\rho$ needs about $1/Z_{K_0}(n)$ proposals, which is also of order $n^{D/2}$. So in the worst case over these classes plain rejection has the right order. With a two-sided atlas the number of proposals is bounded, and the difference has been paid for by the atlas. In (a) the losses $K_y$ are smooth, vanish on a ball and are not analytic, and in (b) the degree of $K_y$ grows with $n$. For one fixed analytic loss no such bound can hold, since an algorithm may contain its atlas. The information that no well is hidden has to come from somewhere other than values of $K$ at points. The theorem is about estimates of $Z(n)$ and says nothing about sampling.
+\section{Two atlases}\label{sec:exact-samples-at-every-temperature--examples}
+
+We make two atlases by hand, one for a loss on which small annealing pilots fail and one for a small singular model of statistics.
+
+\subsection{The circle where all pilots failed}\label{sec:exact-samples-at-every-temperature--circle}
+The following example on the circle, $x\in\R/2\pi\Z$, is from \AnnealingChapter{}:
+\begin{equation}\label{eq:exact-samples-at-every-temperature--circle-loss}
+ K(x)=32\sin^8(x/2)\cos^2(x/2)e^{3\cos x},\qquad \rho=e^{-\frac72\cos x}\,\dd x .
+\end{equation}
+The loss has a flat zero at $0$ and a quadratic one at $\pi$. The flat well has the smaller exponent, $\frac18$ against $\frac12$, but $\rho$ makes it improbable at high temperature. In the computations there, $50$ of $50$ pilots of $288$ annealing runs each, with $531$ levels, gave a wrong level constant at $n=10^{10}$, because only about $0.3$ percent of the runs reach the flat well, which has $75$ percent of the mass. The value $32$ is the constant that gives $\max K=1$: in $w=\sin^2(x/2)$, $K=32w^4(1-w)e^{3-6w}$ and $\partial_w\log K=(6w^2-11w+4)/(w(1-w))$ vanishes in $(0,1)$ only at $w=\frac12$.
+
+\begin{proposition}[Atlas of the circle]\label{prop:exact-samples-at-every-temperature--circle-atlas}\evidence{atlas}
+The following charts, each taken for $x\in[0,\pi]$ and for its mirror image $-x$, form a two-sided certified atlas of \eqref{eq:exact-samples-at-every-temperature--circle-loss}.
+\begin{enumerate}
+ \item[(i)] $\sin(x/2)=u/4$, with $w=u^2/16$: $K=\frac{1}{2048}(1-w)e^{3-6w}u^8$.
+ \item[(ii)] $\cos(x/2)=u/4$, with $w=u^2/16$: $K=2(1-w)^4e^{-3+6w}u^2$.
+ \item[(iii)] $\sin^2(x/2)=(j+u)/16$ for $j=1,\dots,14$, with $q=0$ and $\kappa$ the smaller of the values of $K$ at the two ends.
+\end{enumerate}
+The constants in (i) are the values of the factors at $u=0$ and $u=1$, and the same holds in (ii). The acceptance probability of the atlas sampler satisfies $p(n)>0.55$ for all $n\ge0$.
+\end{proposition}\uses{def:exact-samples-at-every-temperature--certified-atlas,def:exact-samples-at-every-temperature--atlas-sampler,eq:exact-samples-at-every-temperature--circle-loss}
+
+\begin{proof}
+The three kinds of charts cover $[0,\pi]$ without overlap up to end points: $\sin^2(x/2)$ runs through $[0,\frac1{16}]$, $[\frac{15}{16},1]$ and $[\frac1{16},\frac{15}{16}]$. The densities of $\rho$ in $u$ are $\frac12e^{-\frac72(1-2w)}(1-w)^{-1/2}$ in (i), $\frac12e^{\frac72(1-2w)}(1-w)^{-1/2}$ in (ii) and $\frac1{16}e^{-\frac72(1-2w)}(w(1-w))^{-1/2}$ in (iii) with $w=(j+u)/16$. For $0\le w\le\frac1{16}$ the logarithmic derivatives in $w$ of the unit factors are $-6-\frac1{1-w}<0$ in (i) and $6-\frac4{1-w}>0$ in (ii), and those of the densities are $7+\frac1{2(1-w)}>0$ and $-7+\frac1{2(1-w)}<0$. This gives the bounds. In (iii) $K$ increases for $w<\frac12$ and decreases for $w>\frac12$, and each factor of the density is bounded by its value at an end point.
+
+In (i) and (ii) $d=1$, so the cube accepts every proposal, and by Proposition~\ref{prop:exact-samples-at-every-temperature--amplitude} the two charts accept with probability at least $0.5917$ and $0.6289$. For the bound on $p(n)$ let $n_{(0)}=0<n_{(1)}<\dots$ be the grid $\frac14(\frac65)^l$ up to $n_1=11739.1\dots$. As $Z$ and $E$ are nonincreasing, $p\ge Z(n_{(l+1)})/E(n_{(l)})$ on $[n_{(l)},n_{(l+1)}]$, and ball arithmetic gives at least $0.76$ on $[0,n_1]$. For $n\ge n_1$ let $E'$ be the sum of $E_i$ over the charts (iii). By Lemma~\ref{lem:exact-samples-at-every-temperature--scaling}, $n^{1/2}J(nc)$ is nondecreasing for the chart (ii), and $n^{1/2}e^{-n\kappa}$ is decreasing for $n\ge1/(2\kappa)$, which holds here for all $\kappa$ of (iii). So $E'(n)/E(n)$ is at most the quotient of $E'(n_1)$ and the mass of (ii) at $n_1$, and $p(n)\ge0.5917/(1+E'(n_1)/E_{(ii)}(n_1))>0.59$. The numerical statements are proved in ball arithmetic by the program named above.
+\end{proof}\uses{prop:exact-samples-at-every-temperature--amplitude,lem:exact-samples-at-every-temperature--scaling,thm:exact-samples-at-every-temperature--atlas-sampler}
+
+\subsection{Reduced rank regression}\label{sec:exact-samples-at-every-temperature--reduced-rank}
+Let $Y=FC^{\mathsf T}+\varepsilon$ be a regression with $n$ observations, two inputs and two outputs, orthogonal design $F^{\mathsf T}F=n\,\mathrm{Id}$ and independent standard Gaussian errors. The coefficient matrix $C=BA$ goes through two hidden units, with $B,A\in\R^{2\times2}$. \emph{The atlas below is made for the true matrix $0$, and we assume that $0$ is the true matrix.} The least squares estimate is $\widehat C$, and $S=\sqrt n\,\widehat C$ has independent standard Gaussian entries. Up to a factor that does not depend on $(A,B)$ the likelihood is $e^{-\Lambda}$ with
+\begin{equation}\label{eq:exact-samples-at-every-temperature--rrr-loss}
+ \Lambda=nK-\sqrt n\,\langle S,BA\rangle,\qquad K=\tfrac12\|BA\|^2,
+\end{equation}
+where $\|\cdot\|$ is the Frobenius norm. Let $\rho$ be the uniform probability measure on $\{\|A\|_{\mathrm{op}}\le1\}\times\{\|B\|\le1\}$. The zero set $BA=0$ is singular.
+
+\begin{proposition}[Atlas of reduced rank regression]\label{prop:exact-samples-at-every-temperature--reduced-rank}\evidence{atlas}
+Write $A=U\operatorname{diag}(s,st)V^{\mathsf T}$ with $0\le t\le1$ and $U,V\in\mathrm O(2)$, and let $\varrho_1,\varrho_2$ be the lengths of the columns of $BU$.
+\begin{enumerate}
+ \item[(a)] Under $\rho$ the matrices $U,V$ and the directions of the columns are independent and uniform, and independent of $(s,t,\varrho_1,\varrho_2)$, which has density $48s^3(1-t^2)\varrho_1\varrho_2$ on $0\le s,t\le1$, $\varrho_1^2+\varrho_2^2\le1$. Moreover $K=\frac12s^2(\varrho_1^2+t^2\varrho_2^2)$.
+ \item[(b)] Three charts on $(0,1]^4$ give a two-sided certified atlas for the law of $(s,t,\varrho_1,\varrho_2)$, with $A^+=48$ and $\sigma^2=\varrho_1^2+\varrho_2^2$:
+ \begin{center}
+ \begin{tabular}{@{}llllll@{}}
+ \toprule
+ region & coordinates & $x^{a-1}$ & $x^q$ & $K/x^q$ & amplitude\\
+ \midrule
+ $\varrho_1\le t\varrho_2$ & $s,t,\sigma,z=\frac{\varrho_1}{t\varrho_2}$ & $s^3t^2\sigma^3z$ & $s^2t^2\sigma^2$ & $\frac{1+z^2}{2(1+t^2z^2)}\in[\frac12,1]$ & $\frac{48(1-t^2)}{(1+t^2z^2)^2}$\\[4pt]
+ $t\varrho_2\le\varrho_1\le\varrho_2$ & $s,z=\frac{\varrho_1}{\varrho_2},\sigma,y=\frac tz$ & $s^3z^2\sigma^3$ & $s^2z^2\sigma^2$ & $\frac{1+y^2}{2(1+z^2)}\in[\frac14,1]$ & $\frac{48(1-z^2y^2)}{(1+z^2)^2}$\\[4pt]
+ $\varrho_2\le\varrho_1$ & $s,\sigma,t,z=\frac{\varrho_2}{\varrho_1}$ & $s^3\sigma^3z$ & $s^2\sigma^2$ & $\frac{1+t^2z^2}{2(1+z^2)}\in[\frac14,\frac12]$ & $\frac{48(1-t^2)}{(1+z^2)^2}$\\
+ \bottomrule
+ \end{tabular}
+ \end{center}
+ So $Z(n)n^{3/2}$ has a positive finite limit, that is, $\lambda=\frac32$ and $m=1$, and one may take $p_*=7\cdot10^{-4}$ for all $n\ge0$.
+ \item[(c)] The bound \eqref{eq:exact-samples-at-every-temperature--noise-bound} holds for \eqref{eq:exact-samples-at-every-temperature--rrr-loss} with $h=\sqrt2\,\|S\|$. So, given the data, exact independent samples from the posterior need in expectation at most $\frac1{p_*}\bigl(\frac{1+\eta}{1-\eta}\bigr)^2e^{\|S\|^2/\eta}$ proposals, for every $n$ and every $0<\eta<1$. If the true matrix is $0$, $\|S\|^2$ has the chi-square law with four degrees of freedom for every $n$, and this bound is bounded in probability, uniformly in $n$. Its mean over the data is infinite for every $\eta<1$.
+\end{enumerate}
+\end{proposition}\uses{def:exact-samples-at-every-temperature--certified-atlas,eq:exact-samples-at-every-temperature--rrr-loss,thm:exact-samples-at-every-temperature--empirical,eq:exact-samples-at-every-temperature--noise-bound}\ReaderCites{exact-samples-at-every-temperature--aoyagi-watanabe}
+
+\begin{proof}
+(a) Lebesgue measure on $2\times2$ matrices is invariant under $\mathrm O(2)\times\mathrm O(2)$, and the singular values $s_1\ge s_2$ have a density proportional to $s_1^2-s_2^2$. With $s_1=s$, $s_2=st$ this is $s^3(1-t^2)\,\dd s\,\dd t$ up to a constant. For fixed $A$ the map $B\mapsto BU$ preserves the uniform law on the ball, and polar coordinates in both columns give $\varrho_1\varrho_2\,\dd\varrho_1\,\dd\varrho_2$. The constant is $48$, as $\int s^3(1-t^2)=\frac16$ and $\int\varrho_1\varrho_2=\frac18$. Finally $\|BA\|=\|BU\operatorname{diag}(s,st)\|$.
+
+(b) The three regions cover the domain, with overlaps of measure zero. In the first, $\varrho_2=\sigma(1+t^2z^2)^{-1/2}$ and $\varrho_1=tz\varrho_2$, so $\varrho_1\varrho_2\,\dd\varrho_1\,\dd\varrho_2=t^2z\varrho_2^3\,\dd z\,\dd\varrho_2=t^2z\sigma^3(1+t^2z^2)^{-2}\,\dd z\,\dd\sigma$. The other two are the same computation with $\varrho_1=z\varrho_2$, $t=zy$, and with $\varrho_2=z\varrho_1$. The formulas for $K$ follow by substitution, and the ranges are clear. The program named above checks the identities exactly, and that the three charts have total mass one.
+
+The rates of the coordinates in $x^q$ are $2,\frac32,2$ in the first two charts, and $2,2$ in the third. The amplitudes are positive on the faces $t=0$ and $z=0$. So by Proposition~\ref{prop:exact-samples-at-every-temperature--limit-law} and \eqref{eq:exact-samples-at-every-temperature--mass-by-T} each of the first two charts contributes a positive multiple of $n^{-3/2}$ and the third one $O(n^{-2}\log n)$. There are no charts with $\kappa>0$, so $p_*=r_0$ in \eqref{eq:exact-samples-at-every-temperature--atlas-constants}. Use the box $t\le\frac12$ in the first and third chart and $z\le\frac12$ in the second. The amplitude divided by $48$ is at least $\frac34\cdot\frac{16}{25}=0.48$ on the first two boxes and at least $\frac3{16}$ on the third. The factors $\prod b_j^{a_j}$ are $\frac18,\frac18,\frac12$, the factors $(c/C)^\lambda$ are $2^{-3/2},\frac18,\frac14$, and $\mathsf c(1,2)=\frac12e^{-2\gamma_1}>0.1$, $\mathsf c(2,0)=e^{-\gamma}>0.56$. The products are at least $0.002$, $0.00075$ and $0.013$.
+
+(c) $|\Lambda-nK|\le\|S\|\sqrt n\|BA\|=\|S\|\sqrt{2nK}$. Apply Theorem~\ref{thm:exact-samples-at-every-temperature--empirical}(a) with $\lambda_+=2$. The mean of $e^{\|S\|^2/\eta}$ is finite only if $1/\eta<\frac12$. The angles are added to the atlas as coordinates with $q=0$, which leaves $p_*$ unchanged. They may be drawn after the steps for $K$ have accepted and before the acceptance step with $\Lambda$.
+\end{proof}\uses{thm:exact-samples-at-every-temperature--empirical,prop:exact-samples-at-every-temperature--limit-law,eq:exact-samples-at-every-temperature--atlas-constants,eq:exact-samples-at-every-temperature--mass-by-T}
+
+Aoyagi and Watanabe \cite{exact-samples-at-every-temperature--aoyagi-watanabe} computed the learning coefficients of reduced rank regression in general. The value $\frac32$ is derived here directly from the charts. If the true matrix is $C_0\ne0$, then $\|S\|$ grows like $\sqrt n\,\|C_0\|$. The output remains exact, and the bound in (c) becomes exponential in $n$.
+
+\subsection{Computed values}\label{sec:exact-samples-at-every-temperature--computed}
+All numbers here are floating-point results of simulations with fixed seeds, and no proof uses them. For the circle the reference values of $Z(n)$ are enclosures in ball arithmetic, for the regression without data they come from a quadrature without error bound.
+\begin{center}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+circle & $n$ & $0$ & $1$ & $10^2$ & $10^4$ & $10^6$ & $10^8$ & $10^{10}$\\
+& accepted & $0.818$ & $0.808$ & $0.969$ & $0.989$ & $0.944$ & $0.806$ & $0.659$\\
+\midrule
+regression & $n$ & $0$ & $1$ & $10^2$ & $10^4$ & $10^6$ & $10^8$ & $10^{12}$\\
+& accepted & $0.154$ & $0.153$ & $0.210$ & $0.277$ & $0.296$ & $0.300$ & $0.300$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\paragraph{The circle.} At $n=10^{10}$, $14400$ proposals give $1.002$ times $Z(n)=3.78650\cdot10^{-3}$. This is the number of annealing runs in the $50$ pilots of \AnnealingChapter{}, which together gave $1.12$ times the true value there. The relative variance of the estimate from one annealing run was computed there as about $221$, and between $221$ and $257$ for three choices of the ladder and the run times. So the pilots fail because $32$ runs in a group are too few. With groups of $1024$ runs $4$ of $4$ pilots passed, for a random walk in place of the diffusion. The relative variance for one proposal here is $(1-p(n))/p(n)$, about $0.52$. A run there passes $531$ levels, and a proposal takes one step.
+These numbers do not compare two methods with the same information. The atlas contains the knowledge of both wells, and the pilots have to find them. The comparison shows what this knowledge is worth.
+
+\paragraph{The regression with data.} For five matrices $S$, chosen by hand with $\|S\|^2$ between $0.36$ and $5.33$, the acceptance rates at $n=10^3,10^6,10^{12}$ are between $0.0076$ and $0.110$, with little change from $10^6$ to $10^{12}$. The $95$ percent point of the law of $\|S\|^2$ is $9.49$. There the acceptance is lower than in these examples.
+
+\paragraph{Changes on cooling.} In $10^5$ simulated paths up to $n=2^{40}$ the sample changes on average $0.4412$ times per doubling of $n$ for the regression without data, for $n\ge2^{24}$. The limit in Theorem~\ref{thm:exact-samples-at-every-temperature--poisson-path}(c) is $\log2\cdot\frac2\pi=0.4413$. For the circle the mean over the six doublings from $n=2^8$ to $n=2^{14}$, where the quadratic well still has nearly all of the mass, is $0.2194$, and $\log2\cdot\frac1\pi=0.2206$. For larger $n$ the flat well takes over, and the count falls towards $\log2/\mathrm B(\frac18,\frac12)=0.0745$.
+\section{Limits}\label{sec:exact-samples-at-every-temperature--limits}
+
+\paragraph{The atlas.} The number of proposals is bounded for one loss and one atlas. The bound $p_*$ can be small, and the proved values are far from sharp: for the regression without data $p_*=7\cdot10^{-4}$, while the measured acceptance is at least $0.15$. Nothing is proved about the cost of an atlas, about losses of many parameters, or about families of losses. For most singular models of practical size no atlas is known to us.
+
+\paragraph{The truth.} With data from a law in the model, our bound for the cost stays bounded as $n$ grows only if this law belongs to a point of the zero set of the $K$ for which the atlas was made (Section~\ref{sec:exact-samples-at-every-temperature--data}). It also needs a proved number $h$ for the data. Watanabe's theory shows that $h$ stays bounded in probability in many models, and Proposition~\ref{prop:exact-samples-at-every-temperature--finite-outcomes} computes it for finitely many outcomes.
+
+\paragraph{Arithmetic.} Exactness is for real numbers. A program in floating-point arithmetic is only as good as its rounding, and we have not analysed this.
+
+\paragraph{The count of changes.} The minimum in Theorem~\ref{thm:exact-samples-at-every-temperature--least-changes} is a minimum over the number of changes, not over the cost of any computation. The limit is for expectations. We do not know the variance of $\mathcal N(1,t)$ or a limit law for it.
+
+The race turns the exponent of an integral into a rate that can be counted. That the count is of order $\log n$ reflects that a singular loss looks the same at every scale: for large $n$, each time the temperature is halved, the sample changes with about the same expected frequency, and this frequency is a function of the learning coefficient alone.
+\endgroup
