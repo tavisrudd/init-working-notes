@@ -1,5 +1,13 @@
 # Positivity and Hidden Structure: changes
 
+## v0.39.0
+
+One new chapter.
+
+- Six Orthogonal Patterns in Twelve Oscillators: Ground States Form a Graph Except for Hexads.
+
+It has a footnote that names the sources we have not yet read. The earlier chapters are unchanged.
+
 ## v0.38.0
 
 Two new chapters.
