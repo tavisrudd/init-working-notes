@@ -1,0 +1,57 @@
+\section{Regular trees of large degree}\label{sec:tree-price}\ReaderFocus{thm:tree-price}
+
+Let $q_d$ be the least number of colours in a uniform colouring of the infinite $d$-regular tree from sources at the edges.
+
+\begin{theorem}[The price on the tree]\label{thm:tree-price}
+$q_d=(1+o(1))\,d^2/\ln d$ as $d\to\infty$. More precisely, for all large $d$,
+\[ \frac{d}{1-d^{-1/(d-1)}}\ \le\ q_d\ \le\ \frac{d^2}{\ln d-12\ln\ln d}. \]
+\end{theorem}\uses{def:edge-sources}
+
+The lower bound is Theorem~\ref{thm:tree-bounds}, and $1-d^{-1/(d-1)}\sim\ln d/d$. The rest of the section proves the upper bound.
+
+\emph{Idea.} In the construction with $d^2$ colours a vertex offers itself a line of $d$ colours, so that its $d-1$ children cannot block all of them. This is safe but wasteful. Now each vertex gets a small set of its own colours, a palette, divided into rows of $d$ colours. One random row is its reserve. In addition the vertex gets a random set of other colours, and nearly always it finds one there that no child blocks. The palettes of the children are spread evenly, so that every colour is blocked with about the same probability.
+
+\emph{Parameters.} Write $\ell=\ln d$, $K=\ell-12\ln\ell$, $q=\lfloor d^2/K\rfloor$, $r=\lceil\ell^3\rceil$, $\eta=\ell^2e^K/q$. Then $e^K=d\,\ell^{-12}$, and $rd\eta\le2\ell^{-6}$ for large $d$. Let $Q$ be a set of $q$ colours. In this section all statements are for large $d$. A \emph{palette} is a subset $P\subset Q$ of size $rd$, partitioned into $r$ \emph{rows} of size $d$.
+
+\begin{lemma}[Arrangement]\label{lem:arrangement}
+For all large $d$ and every palette $P$ there are palettes $P_1,\dots,P_{d-1}$ in $Q\setminus P$ such that
+\textup{(a)} each $c\in Q\setminus P$ lies in $N_c$ of them with $|N_c-rK|\le2r$;
+\textup{(b)} any two colours lie in a common row of at most $4$ of them.
+\end{lemma}\uses{sec:tree-price}
+\begin{proof}
+Choose them independently and uniformly. Then $N_c$ is binomial with mean $(d-1)rd/(q-rd)=rK+o(1)$. By Chernoff's bound $|N_c-rK|>2r$ has probability at most $2\exp(-r/K)\le2\exp(-\ell^2)$, which is smaller than $1/(3q)$. For two colours, a given palette has them in a common row with probability at most $2rd^2/q^2\le3rK^2/d^2$.
+So five palettes do with probability at most $(3rK^2/d)^5$, which is smaller than $1/(3q^2)$ as $q^2\le d^4$. So both hold with positive probability.
+\end{proof}\uses{sec:tree-price}
+
+Fix an end of the tree, so that each vertex has one parent and $d-1$ children. Give every vertex $u$ a palette $P_u$ such that the palettes of its children are arranged for $P_u$ as in Lemma~\ref{lem:arrangement}: start at one vertex; children follow from the lemma. For the parent $v$ of a vertex $u$ whose palette is given first, take any arrangement and permute $Q$ so that its first child palette, with its rows, becomes $P_u$. The palettes are fixed, not random.
+
+\emph{Sources.} The edge from $u$ to its parent $v$ carries a uniform row $R_u$ of $P_u$ and, independently, a random set $E_u\subset Q\setminus P_u$: each colour outside $P_u\cup P_v$ is in $E_u$ independently with probability $\eta$, and, independently, $E_u\cap P_v$ is one uniform element of $P_v$ with probability $rd\eta\le1$, and empty otherwise.
+So each colour of $Q\setminus P_u$ is in $E_u$ with probability $\eta$. The vertex $u$ will use only colours in $R_u\cup E_u$, and only colours outside $R_w\cup E_w$ for all its children $w$. This makes the colouring proper.
+
+Put $U=\bigcup_w(R_w\cup E_w)$ over the children $w$ of $u$, $D=Q\setminus P_u$, $S=E_u\setminus U\subset D$ and $R=R_u\setminus U$. As $R_w\cap P_u=\emptyset$ and $|E_w\cap P_u|\le1$, always $|R|\ge d-(d-1)=1$.
+
+\begin{lemma}[Hall's condition]\label{lem:hall}
+For all large $d$, $\PP(S\cap Y\ne\emptyset)\ge|Y|/q$ for every $Y\subseteq D$.
+\end{lemma}\uses{lem:arrangement}
+\begin{proof}
+\emph{Survival.} Let $\sigma_c=\PP(c\notin U)$ for $c\in D$. A child $w$ excludes $c$ with probability $1/r$ if $c\in P_w$ and $\eta$ if not, so $\sigma_c=(1-1/r)^{N_c}(1-\eta)^{d-1-N_c}$. As $d\eta\to0$, $N_c/r^2\to0$ and $|N_c/r-K|\le2$, we have $e^{-K-3}\le\sigma_c\le e^{-K+3}$.
+For distinct $c,c'\in D$ let $\lambda_{cc'}\le4$ be the number of children with $c,c'$ in a common row. If $c,c'$ lie in different rows of $P_w$, the child $w$ spares both with probability $1-2/r\le(1-1/r)^2$; if in the same row, with probability $1-1/r$; in all other cases the two exclusions are independent. So
+\begin{equation}\label{eq:pairs}
+\PP(c,c'\notin U)\le(1-1/r)^{-\lambda_{cc'}}\sigma_c\sigma_{c'}\le(1+2\lambda_{cc'}/r)\,\sigma_c\sigma_{c'} .
+\end{equation}
+
+\emph{Small $Y$: $0<|Y|\le q/4$.} Let $M=|S\cap Y|$ and $\mu=\E M=\sum_{c\in Y}\eta\sigma_c\ge e^{-3}\ell^2|Y|/q$. Two colours are both in $E_u$ with probability at most $\eta^2$, and $E_u$ is independent of $U$. By \eqref{eq:pairs} $\E M^2\le\mu+2\mu^2$, so $\PP(M>0)\ge\mu^2/\E M^2\ge\mu/(1+2\mu)$. This is at least $\mu/3\ge|Y|/q$ if $\mu\le1$ and at least $1/3>|Y|/q$ if $\mu\ge1$.
+
+\emph{Large $Y$: $|Y|>q/4$.} Let $v$ be the parent of $u$ and $Y'=Y\setminus P_v$, so $|Y'|\ge q/5$. Let $B=|Y'\setminus U|$. Then $\E B\ge\frac q5e^{-K-3}\ge d$. There are at most $(d-1)rd^2$ ordered pairs in common rows, counted with $\lambda$, so by \eqref{eq:pairs} $\operatorname{Var}B\le\E B+\frac2re^{-2K+6}rd^3$. Chebyshev's inequality gives
+\[ \PP(B<\tfrac12\E B)\le\frac{4\operatorname{Var}B}{(\E B)^2}\le\frac4d+200\,e^{12}\frac{d^3}{q^2}\le\frac{c_1K^2}{d} \]
+with an absolute constant $c_1$. Given $U$ with $B\ge\frac12\E B$, the set $E_u$ misses $Y'\setminus U$ with probability at most $(1-\eta)^{\E B/2}\le\exp(-\eta\E B/2)\le\exp(-e^{-3}\ell^2/10)\le1/d$. So $S\cap Y=\emptyset$ has probability at most $(c_1K^2+1)/d$. This is at most $rd/q$, as $rd/q\ge rK/d$ and $r\ge\ell^3$.
+As $|Y|\le q-rd$, the claim follows.
+\end{proof}\uses{lem:arrangement}
+
+\begin{proof}[Proof of Theorem \ref{thm:tree-price}]
+By Lemma~\ref{lem:hall} and the max-flow min-cut theorem there is a randomised rule that picks an element $\sigma(S)$ of $S$ or nothing, such that each $c\in D$ is picked with probability exactly $1/q$: ship mass $\PP(S=S_0)$ from each value $S_0$ to its elements, with demand $1/q$ at each $c\in D$. So nothing is picked with probability $1-|D|/q=rd/q$.
+If $\sigma(S)$ exists, it is the colour of $u$. If not, $u$ takes a uniform element of $R$, which is never empty. Here $S$ depends on $E_u$ and on $(R_w,E_w\setminus P_u)_w$, and $R$ on $R_u$ and on $(E_w\cap P_u)_w$. These are independent, so $R$ is independent of $S$ and of the rule.
+The law of $R$ is invariant under all permutations of $P_u$ that preserve its partition into rows, and these act transitively on $P_u$. So in the second case the colour is uniform on $P_u$, and each colour of $P_u$ has probability $\frac{rd}q\cdot\frac1{rd}=\frac1q$. The colouring is uniform and proper, and $u$ reads only the sources at its own edges.
+\end{proof}\proves{thm:tree-price}\uses{lem:hall,thm:tree-bounds}
+
+The inequalities of the proof hold only once $\ln d$ is in the thousands, so the upper bound says nothing about a concrete tree of moderate degree.

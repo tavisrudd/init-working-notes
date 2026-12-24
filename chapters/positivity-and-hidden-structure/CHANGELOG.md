@@ -1,5 +1,16 @@
 # Positivity and Hidden Structure: changes
 
+## v0.37.0
+
+Four new chapters.
+
+- Three Density Thresholds for Random Matchings of a Finite Connected Graph: Independence, Covers, Sources.
+- Uniform Colourings from Independent Edge Sources Need 2 to the Power d Colours on Finite d-Regular Graphs.
+- Crossing Connections in Percolation: Two Disjoint Paths Are the Only Obstruction.
+- Reflection Length and Positive Definite Functions: Exponents, a Half-Line and a Random Flat.
+
+Each has a footnote that names the sources we have not yet read. The earlier chapters are unchanged.
+
 ## v0.36.0
 
 Two new chapters.

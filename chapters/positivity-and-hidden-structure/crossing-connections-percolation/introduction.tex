@@ -1,0 +1,97 @@
+\section{Introduction}\label{sec:introduction}\ReaderFocus{thm:crossing}
+
+Four towns lie on the shore of a round island, and each road between them is open or closed at random. Take the chance that two neighbouring towns are connected, times the same chance for the other two. Compare it with the product for the two pairs of opposite towns, whose connections have to cross. We show that if roads do not cross, the crossing product is never larger, whatever the chances of the roads. More generally, this holds for exactly those networks in which two disjoint crossing connections are impossible.
+
+\subsection{The square by hand}\label{sec:square}
+
+Take the square with the vertices $1,2,3,4$ in cyclic order. Each side is open with probability $p$, independently. Write $P(uv)$ for the probability that $u$ and $v$ are joined by open edges. The vertices $1$ and $2$ are joined if their side is open, or if it is closed and the other three are open. The opposite vertices $1$ and $3$ are joined unless each of the two ways around has a closed edge. So
+\[
+ P(12)=p+(1-p)p^3,\qquad P(13)=1-(1-p^2)^2=2p^2-p^4,\qquad P(12)-P(13)=p(1-p)^2 .
+\]
+For $p=\frac12$ these are $\frac9{16}$ and $\frac7{16}$. By symmetry the parallel product is $P(12)P(34)=P(12)^2$ and the crossing product is $P(13)P(24)=P(13)^2$, so crossing is less likely than parallel.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.25,every node/.style={circle,draw,fill=white,inner sep=1.6pt,font=\small}]
+\begin{scope}
+\node (1) at (0,1.5) {$1$}; \node (2) at (1.5,1.5) {$2$}; \node (3) at (1.5,0) {$3$}; \node (4) at (0,0) {$4$};
+\draw (1)--(2)--(3)--(4)--(1);
+\node[draw=none,fill=none,rectangle] at (0.75,-0.55) {square};
+\end{scope}
+\begin{scope}[xshift=3.6cm]
+\node (1) at (0,1.5) {$1$}; \node (2) at (1.5,1.5) {$2$}; \node (3) at (1.5,0) {$3$}; \node (4) at (0,0) {$4$};
+\draw (1)--(2)--(3)--(4)--(1); \draw[very thick] (1)--(3); \draw[very thick,dashed] (2)--(4);
+\node[draw=none,fill=none,rectangle] at (0.75,-0.55) {both diagonals};
+\end{scope}
+\begin{scope}[xshift=7.2cm]
+\node (1) at (0,1.5) {$1$}; \node (2) at (1.5,1.5) {$2$}; \node (3) at (1.5,0) {$3$}; \node (4) at (0,0) {$4$};
+\draw (1)--(2)--(3)--(4)--(1); \draw (1)--(3);
+\node[inner sep=1.4pt,fill=black] (a) at (0.95,1.2) {}; \node[inner sep=1.4pt,fill=black] (b) at (1.2,0.95) {};
+\draw (a)--(b); \draw (a)--(1); \draw (a)--(2); \draw (a) to[bend right=12] (3); \draw (b) to[bend right=12] (1); \draw (b)--(2); \draw (b)--(3);
+\node[draw=none,fill=none,rectangle] at (0.75,-0.55) {filled triangle};
+\end{scope}
+\end{tikzpicture}
+\caption{Without disjoint paths from $1$ to $3$ and from $2$ to $4$, crossing is never more likely than parallel. This holds for the square, and for the graph on the right, which contains a complete graph on five vertices and so is not planar. In the middle graph the two diagonals are disjoint crossing paths, and the inequality fails for some probabilities.}\label{fig:three-graphs}
+\end{figure}
+
+This is no accident of the symmetry. Let the sides $12$, $23$, $34$, $41$ be open with probabilities $a,b,c,d$. Then
+\begin{align*}
+ P(12)&=a+(1-a)bcd,& P(34)&=c+(1-c)abd,\\
+ P(13)&=ab+cd-abcd,& P(24)&=bc+ad-abcd,
+\end{align*}
+and multiplying out gives
+\begin{equation}\label{eq:square}
+ P(12)P(34)-P(13)P(24)=ac\,(1-b)(1-d)\bigl((1+b)(1+d)-(a+c)bd\bigr)\ge0 .
+\end{equation}
+The last factor is positive, because $(a+c)bd\le2bd\le b+d$. Now add the two diagonals $13$ and $24$ to the square. If the diagonals are always open and the sides never, the crossing product is $1$ and the parallel product is $0$. With one diagonal only, the inequality is true again. The question is which feature of the graph decides.
+
+\subsection{Results}\label{sec:results}
+
+Let $G$ be a finite graph and $q>0$. Give each edge $e$ a parameter $p_e\in[0,1]$. The \emph{random-cluster measure} chooses a set $\omega$ of open edges with probability proportional to
+\[
+ q^{k(\omega)}\prod_{e\in\omega}p_e\prod_{e\notin\omega}(1-p_e),
+\]
+where $k(\omega)$ is the number of connected components of $(V(G),\omega)$, isolated vertices included. For $q=1$ this is \emph{percolation}: the edges are open independently. For $q=2$ it is the \emph{Ising model}, in the following sense. Write $u\sim v$ if $u$ and $v$ lie in one component, and $P(uv)=P(u\sim v)$.
+With $p_e=1-e^{-2J_e}$, the number $P(uv)$ is the correlation $\langle\sigma_u\sigma_v\rangle$ of two spins in the Ising model with weight $\exp\sum_eJ_e\sigma_u\sigma_v$, the sum over the edges $e=uv$, with $J_e\ge0$ and without external field. For integers $q\ge2$ it is the normalised two-point function of the ferromagnetic Potts model with $q$ states.
+
+\begin{theorem}[Crossing criterion]\label{thm:crossing}
+Let $i,j,k,l$ be distinct vertices of a finite graph $G$ and let $q\ge1$. The following are equivalent.
+\begin{enumerate}
+\item $G$ has no two vertex-disjoint paths, one from $i$ to $k$ and one from $j$ to $l$.
+\item $P(ik)P(jl)\le P(ij)P(kl)$ for all edge parameters.
+\item $P(ik)P(jl)\le\min\{P(ij)P(kl),\,P(il)P(jk)\}$ for all edge parameters.
+\end{enumerate}
+In particular \textup{(3)} holds if $G$ is drawn in a closed disk without crossings and $i,j,k,l$ lie on the boundary
+circle in this cyclic order.
+\end{theorem}\uses{sec:results}\ReaderCites{HumeauPous,BHK}
+
+So disjoint paths are the only obstruction, and it is the same one for percolation, the Ising model and all $q\ge1$. The graph need not be planar: the right graph in Figure~\ref{fig:three-graphs} is an example. As the parameters are arbitrary, (2) may be asked for parameters in $(0,1)$ only, by continuity.
+
+The proof goes through the event that all four vertices are joined. Given that $i$ and $k$ are joined, the events that $j$ and that $l$ belong to the same component are negatively correlated. Given that $i$ and $j$ are joined, the same events for $k$ and $l$ are positively correlated (Proposition~\ref{prop:two-sides}). Multiplying these inequalities gives (3). In the plane they come from conditioning two clusters of the dual graph to be disjoint. The two paths theorem of graph theory says that all other graphs without the disjoint paths arise from plane graphs by placing arbitrary graphs inside triangles, and the main work is to carry the conditioning through these triangles.
+
+Section~\ref{sec:splits} turns to $n$ vertices in a cyclic order. If no two disjoint paths join interlaced pairs of them, and only then, the connection probabilities are for all parameters correlations of products of independent hidden signs, one sign for each way to cut the circle into two arcs (Theorem~\ref{thm:hidden-splits}). For all vertices of a graph at once, such signs exist for all parameters if and only if the graph has no $K_{2,3}$ minor, and this is also the condition that all positive entrywise powers of the matrix $(P(uv))$ are positive semidefinite (Theorem~\ref{thm:minor}). No exponent
+below $1$ is good for all graphs (Theorem~\ref{thm:no-exponent}).
+
+\subsection{Related work}\label{sec:related}
+
+\emph{The Ising model.} For the Ising model on a planar graph with the four vertices on the outer face the inequality (3) is due to Lis \cite[Example 2.2 and Corollary 2.2]{Lis}, who proves total positivity of matrices of boundary correlations of every size. It also follows from the Pfaffian formula for $\langle\sigma_i\sigma_j\sigma_k\sigma_l\rangle$, which Groeneveld, Boel and Kasteleyn \cite{GroeneveldBoelKasteleyn} proved, and the second Griffiths inequality.
+For $q=2$ the step (1)$\Rightarrow$(3) follows even on every graph from a known identity. By Aizenman, Duminil-Copin, Tassion and Warzel \cite[(1.7)]{ADTW}, on every graph
+\[
+ \langle\sigma_i\sigma_j\sigma_k\sigma_l\rangle-\langle\sigma_i\sigma_j\rangle\langle\sigma_k\sigma_l\rangle+\langle\sigma_i\sigma_k\rangle\langle\sigma_j\sigma_l\rangle-\langle\sigma_i\sigma_l\rangle\langle\sigma_j\sigma_k\rangle
+\]
+is $2\langle\sigma_i\sigma_k\rangle\langle\sigma_j\sigma_l\rangle$ times the probability that $i$ and $j$ are not connected in the sum of two random currents, one with a path from $i$ to $k$ and one with a path from $j$ to $l$. Without disjoint paths these two paths meet, so the difference is $0$. Now use $\langle\sigma_i\sigma_j\sigma_k\sigma_l\rangle\ge\langle\sigma_i\sigma_l\rangle\langle\sigma_j\sigma_k\rangle$, or the same with the other pairs.
+
+\emph{Percolation and random clusters.} For planar graphs with $i,j,k,l$ in this order on the outer face, Proposition~\ref{prop:two-sides} is an application of a theorem of van den Berg, H\"aggstr\"om and Kahn \cite[Theorem 2.1]{BHK} to the dual measure, and Theorem~\ref{thm:crossing} follows in a few lines. So the planar case is a corollary of their work. Our proof extends theirs to graphs without a planar dual. An earlier inequality of this kind is due to van den Berg and Kahn \cite{vandenBergKahn}.
+For percolation on an arbitrary graph Gladkov \cite[Theorem 5.3.3]{GladkovThesis} bounds $P(i\sim j,\,k\sim l)-P(ij)P(kl)$ from below by products of probabilities for the other two pairings. For three vertices on the outer face of a planar graph he proves $P(ijk)^2\le2P(ij)P(jk)P(ik)$ \cite[Theorem 6.1]{Gladkov}. The two paths theorem is due to Seymour \cite{Seymour} and Thomassen \cite{Thomassen}; we use it in the form of Humeau and Pous \cite{HumeauPous}, who also describe the maximal graphs that satisfy condition (1) of Theorem~\ref{thm:hidden-splits} when the marked vertices form a cycle of the graph.
+
+\emph{Circular splits.} A metric that satisfies $d(i,k)+d(j,l)\ge\max\{d(i,j)+d(k,l),\,d(i,l)+d(j,k)\}$ for all $i,j,k,l$ in the cyclic order is called a Kalmanson metric. It is known that these are exactly the metrics that are sums over circular splits with nonnegative weights, see \cite[Theorem 3.7]{Forcey}; the theory of such decompositions is due to Bandelt and Dress \cite{BandeltDress}. The formula for the weights is known as well \cite[Theorem 3.4]{GorbounovKazakov}. So once Theorem~\ref{thm:crossing} is available, Theorem~\ref{thm:hidden-splits} is this decomposition for $-\log P$, and we claim only that application and the converse.
+For planar graphs with the marked vertices on the outer face two related metrics have this property: the effective resistance, by Forcey \cite[Theorem 4.2]{Forcey}, see also \cite[Theorem 3.2]{GorbounovKazakov}, and the shortest-path metric, which embeds isometrically in $\ell_1$ by Okamura and Seymour \cite{OkamuraSeymour}, according to \cite{ChangEtAl}.
+
+\emph{The graph $K_{2,3}$.} For shortest-path metrics the excluded minor is known. Gupta, Newman, Rabinovich and Sinclair \cite{GuptaEtAl} proved that these metrics embed in $\ell_1$ for all edge lengths if and only if the graph has no $K_{2,3}$ minor; we quote this from \cite[Theorem 2]{CampbellEtAl}. Cheng, McInnis and Yee \cite[Theorem 3.11]{ChengMcInnisYee} give another proof, by decomposition into splits. Theorem~\ref{thm:minor} is the corresponding statement for connection probabilities.
+The two are related by a limit. If $p_e=\varepsilon^{\ell_e}$ with lengths $\ell_e>0$, then $-\log P(uv)/\log(1/\varepsilon)$ tends to the length of a shortest path as $\varepsilon\to0$. By a theorem of Schoenberg \cite{Schoenberg}, all positive entrywise powers of $(P(uv))$ are positive semidefinite if and only if $-\log P$ is of negative type. A limit of functions of negative type is again of negative type, and a distance matrix of negative type has at most one positive eigenvalue. But if the graph has a $K_{2,3}$ minor, then for some edge lengths its distance matrix has at least two, by \cite[Theorem 3.11]{ChengMcInnisYee}. The lengths there may be $0$, and the two eigenvalues stay positive if these lengths are made small and positive. So the step (3)$\Rightarrow$(1) of Theorem~\ref{thm:minor} also follows from their theorem. The step (1)$\Rightarrow$(2) at given parameters does not.
+
+\emph{The four-cycle.} For the Ising model on a cycle Lauritzen, Uhler and Zwiernik \cite[Proposition 5.3]{LUZ} proved that $(P(uv))$ is an inverse M-matrix, and they note that its inverse vanishes at all pairs that are not edges. So the value $0$ at $q=2$ in Proposition~\ref{prop:four-cycle} is theirs. For the Ising model on the lattice $\mathbb Z^d$ Shmalo \cite{Shmalo} determines signs of the inverse along the axes and diagonals.
+
+A bounded search located no earlier source for Theorem~\ref{thm:crossing} as an equivalence for $q\ge1$, for the extension of the conditional association to graphs without a planar dual, for Theorem~\ref{thm:hidden-splits} with $q\ne2$, for the step (1)$\Rightarrow$(2) of Theorem~\ref{thm:minor}, for Theorem~\ref{thm:no-exponent}, or for the sign in Proposition~\ref{prop:four-cycle} with $q\ne2$.\footnote{The search did not cover MathSciNet, and only a part of the works that cite the papers above was looked at. We have not yet read some relevant sources and are still tracking them down. We know Seymour \cite{Seymour} and Thomassen \cite{Thomassen} from Humeau and Pous \cite{HumeauPous}, Groeneveld, Boel and Kasteleyn \cite{GroeneveldBoelKasteleyn} from \cite{ADTW}, van den Berg and Kahn \cite{vandenBergKahn} from \cite{BHK},
+Bandelt and Dress \cite{BandeltDress} from \cite{Forcey}, Gupta et al.\ \cite{GuptaEtAl} from \cite{CampbellEtAl}, \cite{ChengMcInnisYee} and \cite{ChangEtAl}, Okamura and Seymour \cite{OkamuraSeymour} from \cite{ChangEtAl}, Yu, Shu and Hong \cite{YuShuHong} from \cite{GuEtAl}, Ahlswede and Daykin \cite{AhlswedeDaykin} from \cite{HalikiasKlartagSlomka}, and Dellacherie, Mart\'inez and San Mart\'in \cite{DMS} from the abstract. Schoenberg's theorem we quote as standard.
+Three more sources are known to us only by title, by descriptions or from papers that cite them. Boel and Kasteleyn \cite{BoelKasteleyn} and Kasteleyn and Boel \cite{KasteleynBoel} study quadratic inequalities for Ising pair correlations and are the most likely place for an earlier form of the Ising case. According to Lis \cite[Section 2]{LisAshkinTeller}, the second paper proves a family of inequalities for all graphs. As we expand it, one of them is $\langle\sigma_i\sigma_j\sigma_k\sigma_l\rangle+\langle\sigma_i\sigma_j\rangle\langle\sigma_k\sigma_l\rangle\ge\langle\sigma_i\sigma_k\rangle\langle\sigma_j\sigma_l\rangle+\langle\sigma_i\sigma_l\rangle\langle\sigma_j\sigma_k\rangle$, and with the Pfaffian formula this gives the planar Ising case. Bryant \cite{Bryant} treats models on networks of splits and may contain the product formula \eqref{eq:sign-product}. If one of these sources contains a result given here, we will correct the credits.}
