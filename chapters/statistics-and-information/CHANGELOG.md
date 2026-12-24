@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.18.1
+
+A credit. In "Averaging Rounded Readings" the algebra behind the transport identity is standard for charges on a line in a uniform background, and the introduction now says so, with a reference to Flack, Le Doussal, Majumdar and Schehr. The introduction of the part says how the newer chapters touch, and "The Best Uniform Gain Is a Spectral Gap" points to the chapter on semisimple groups. No theorem or proof has changed.
+
 ## v0.18.0
 
 One new chapter: Averaging Rounded Readings: Within One Step, the Excess Error of Independent Shifts Is a Squared Transport Distance. For the plain average it gives the exact error of independent shifts added before rounding, and the best law among them, and compares them with a finite stock, with equally spaced shifts, whose optimality is a known elementary bound, and with shifts chosen from earlier readings; the equally spaced shifts stay best under noise that is a scale mixture of centred normal laws. The earlier chapters are unchanged.
