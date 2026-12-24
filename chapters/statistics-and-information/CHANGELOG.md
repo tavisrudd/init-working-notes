@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.13.0
+
+One new chapter: How Few Points Keep a Mixture Likelihood: A Logarithm Times a Capacity. For normal mixtures with variance one and means in a bounded interval it gives the leading term of the least number of weighted points, or of reweighted observations, that keep every log likelihood; the upper bounds are known in substance, and the cost of finding the points is not treated. The earlier chapters are unchanged.
+
 ## v0.12.0
 
 One new chapter: One Random Experiment Gives Exact Samples at Every Temperature, and Its Changes on Cooling Measure the Singularity. It continues the chapters on simulated tempering and on annealing. Its bounds on the number of proposals need an explicit coordinate atlas, and the cost of finding one is not counted. The earlier chapters are unchanged.

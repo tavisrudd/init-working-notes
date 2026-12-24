@@ -1,0 +1,82 @@
+\section{A million observations}\label{sec:million}
+
+This section turns the bounds into numbers for normal mixtures with variance $1$ and means in $[-1,1]$, and data in $[-3,3]$. So $W=2$, $M=1$, $B=3$ and $\zeta=\tanh(x/2)$. The numerical inequalities are proved in interval arithmetic with integer endpoints, by a short program in the directory \texttt{verification}.
+
+For given data one can do better than Theorem~\ref{thm:adversarial}, on both sides. The first lemma certifies a given rule. The second gives lower bounds for data with given multiplicities.
+
+\begin{lemma}[A certificate for a rule]\label{lem:certificate}
+Let $\mathcal F$ satisfy (U), let $z_1,\dots,z_q\in(-1,1)$ and let $\eta=\sum_i\eta_i\delta_{z_i}$ with real $\eta_i$ and $\sum_i\eta_i=0$. Then for all $f\in\mathcal F$
+\[
+ \Bigl|\int f\,\dd\eta\Bigr|\le A\Bigl(\sum_{i,j}\frac{\eta_i\eta_j}{1-z_iz_j}\Bigr)^{1/2}.
+\]
+\end{lemma}
+\begin{proof}
+As $\eta$ has mass $0$, $f$ may be replaced by $g=f-f(0)$, of norm at most $A$ in $H^2$. By the reproducing property $\int g\,\dd\eta$ is the inner product of $g$ with $\sum_i\eta_i/(1-z_iz)$, whose squared norm is the double sum.
+\end{proof}
+\uses{def:hypotheses}
+
+\begin{lemma}[Lower bounds for given data]\label{lem:given-data}
+Let $\mathcal F$ and $k_0\ge0$ be such that $|\int f\,\dd\eta-c|\le\varepsilon$, for some real $c$ and all $f\in\mathcal F$, implies $|\int h\,\dd\eta|\le(\frac{2n}\pi+k_0)\varepsilon$ for all $n\ge1$ and $h\in\mathcal B_n$. Let the data consist of $N_j\ge1$ copies of $x_j\in(-1,1)$, $j=0,\dots,m$, where $m\ge1$ and the $x_j$ are distinct, and let
+$\gamma_j=\prod_{i\ne j}|b_{x_i}(x_j)|$.
+\begin{enumerate}[label=(\roman*)]
+\item If $N_j\gamma_j>(\frac{2m}\pi+k_0)\delta$ for all $j$, then every rule with nodes among the data and real weights uses all $m+1$ values.
+\item If $(\frac{4m}\pi+k_0)\,\delta\sum_j\frac1{N_j\gamma_j^2}<1$, then every rule with nodes in $(-1,1)$ and real weights has at least $m+1$ nodes.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Let $\eta$ be the data measure minus a rule, and $B_j=\prod_{i\ne j}b_{x_i}\in\mathcal B_m$, so $|B_j(x_j)|=\gamma_j$. (i) If the rule omits $x_j$, then $N_j\gamma_j=|\int B_j\,\dd\eta|\le(\frac{2m}\pi+k_0)\delta$. (ii) If the rule has at most $m$ nodes, some $Q=\sum_jq_jB_j/B_j(x_j)$ with real $q\ne0$ vanishes at all of them. As
+$B_iB_j\in\mathcal B_{2m}$,
+\[
+ \sum_jN_jq_j^2=\int Q^2\,\dd\eta\le\Bigl(\frac{4m}\pi+k_0\Bigr)\delta\Bigl(\sum_j\frac{|q_j|}{\gamma_j}\Bigr)^2\le\Bigl(\frac{4m}\pi+k_0\Bigr)\delta\,\sum_j\frac1{N_j\gamma_j^2}\,\sum_jN_jq_j^2,
+\]
+by the Cauchy--Schwarz inequality. So the quantity in (ii) is at least $1$.
+\end{proof}
+\uses{def:hypotheses}
+
+\begin{proposition}[A million observations]\label{prop:million}\evidence{check}
+Let $J=[-1,1]$, $N=10^6$ and $\delta=0.01$, and let ``keep'' be as in \eqref{eq:keep}.
+\begin{enumerate}[label=(\roman*)]
+\item Any $10^6$ observations in $[-3,3]$ are kept to within $0.01$ by at most $17$ points of $[-3,3]$ with positive weights, and by at most $33$ of the observations with nonnegative weights.
+\item There are $10^6$ observations in $[-3,3]$ such that any weighted points of the line, with real weights, that keep them to within $0.01$ are at least $12$. There are $10^6$ observations in $[-3,3]$, with $24$ distinct values, such that any of the observations that keep them to within $0.01$, with real weights, contain all $24$ values.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+By Proposition~\ref{prop:normalised}, (U) holds with $A=\pi/\sqrt2$, and the hypothesis of Lemma~\ref{lem:given-data} holds with $k_0=16/W^2=4$. Here $C=1.496775\ldots$ and $A_*=\frac\pi{\sqrt2}\cosh\frac32=5.22574\ldots$.
+
+(i) The proof of Theorem~\ref{thm:adversarial}(ii) with the odd number $m'=17$ gives an error at most $8NA_*e^{-34/C}<0.0058$. The proof of (i) there with $n=33$ gives at most $4NA_*e^{-33/C}<0.0056$. If there are fewer than $17$, or at most $33$, distinct values, use them.
+
+(ii) For the free points take the $12$ values and multiplicities
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+$|x|$ & $3$ & $2.76$ & $2.22$ & $1.60$ & $0.96$ & $0.32$\\
+\midrule
+copies of $-|x|$ & $50734$ & $96115$ & $90035$ & $87883$ & $87454$ & $87783$\\
+copies of $+|x|$ & $50734$ & $96107$ & $90035$ & $87883$ & $87454$ & $87783$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The quantity in Lemma~\ref{lem:given-data}(ii) is $0.294$ to three places, rounded up. For the original observations the program holds $24$ values with two decimals and their multiplicities, for which each $N_j\gamma_j$ exceeds the bound in Lemma~\ref{lem:given-data}(i) by a factor at least $1.38$.
+\end{proof}
+\uses{prop:normalised,lem:given-data,thm:adversarial}
+
+Theorem~\ref{thm:adversarial} itself, with the better constant $\frac{2n}\pi+4$ in place of $\kappa n$, gives smaller lower bounds. The gain comes from the choice of the multiplicities and from the actual size of the products $\gamma_j$.
+
+\begin{example}[One data set]\label{ex:table}\evidence{check}
+Take a million observations recorded to two decimals, with counts proportional, up to rounding, to the density of $\frac12N(-1,1)+\frac12N(1,1)$ on $[-3,3]$. The $15$ points in Table~\ref{tab:rule} keep them to within $0.0066$, by Lemma~\ref{lem:certificate}. So do $21$ of the recorded values, with positive weights, to within $0.0092$. The likelihood is that of all normal
+mixtures with variance $1$ and means in $[-1,1]$, not only the one that suggested the counts.
+\end{example}
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}rrcrr@{}}
+\toprule
+point & weight & \qquad & point & weight\\
+\midrule
+$0$              & $118320.476$ && $\pm1.85397722$ & $63903.363$\\
+$\pm0.47659400$  & $116841.263$ && $\pm2.28156157$ & $37274.484$\\
+$\pm0.94622862$  & $109020.116$ && $\pm2.66217187$ & $17504.817$\\
+$\pm1.40605304$  & $90539.072$  && $\pm2.93182578$ & $5756.647$\\
+\bottomrule
+\end{tabular}
+\caption{Fifteen weighted points that replace the million observations of Example~\ref{ex:table}. The weight is that of each of the two points $\pm t$. The weights add up to $10^6$.}\label{tab:rule}
+\end{table}
