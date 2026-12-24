@@ -1,5 +1,14 @@
 # Voting, Ranking and Games: changes
 
+## v0.28.0
+
+Two new chapters.
+
+- With I.I.D. Unit-Demand Buyers and No Ties, Fresh Demand at Highest Sample-Clearing Prices Is Dirichlet.
+- Which Counts of Winning Coalitions Are Possible? Constant-Sum Games and Cohomology Rings.
+
+Each has a footnote that names the sources we have not yet read. The earlier chapters are unchanged.
+
 ## v0.27.0
 
 One new chapter.
