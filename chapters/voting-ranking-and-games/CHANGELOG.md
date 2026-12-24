@@ -1,5 +1,21 @@
 # Voting, Ranking and Games: changes
 
+## v0.26.0
+
+Nine new chapters.
+
+- With Draw Probability at Least 1/3, the More Level of Comparable Tables Is Never Rarer.
+- Under Top Trading Cycles from Random Endowments, k Given Owners Clear Themselves with Probability 1/C(n,k).
+- Four Candidates, Many Voters: Even Rankings Give More Majority Cycles Than Impartial Culture.
+- Alternating Points on a Circle Give Square Games with the Most Completely Mixed Subgames.
+- Every Complex Solution of a Zero-Sum Game with Logarithmic Barriers Is Real.
+- How Wide Is the Core of an Assignment Market with Independent Unit Exponential Costs?
+- Sharing Uniform Single-Choice Ballots Never Makes Neutral Monotone Voting Rules Less Likely to Agree.
+- Condorcet Winners among m Candidates with About log m Voters under Impartial Culture.
+- Denominators of Limiting Condorcet Winner Probabilities: Which Primes Are Possible under Impartial Anonymous Culture?
+
+Each has a footnote that names the sources we have not yet read. The earlier chapters are unchanged.
+
 ## v0.25.0
 
 A new part, Voting, Ranking and Games, with two chapters.

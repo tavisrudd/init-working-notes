@@ -1,0 +1,61 @@
+{
+ "check_finite": {
+  "adopted": true,
+  "check": "bash -c '! grep -q -e False -e NEGATIVE check_finite.txt'",
+  "command": [
+   "uv",
+   "run",
+   "--no-project",
+   "--with",
+   "numpy==2.5.5",
+   "python",
+   "check_finite.py"
+  ],
+  "inputs": {
+   "finite.txt": "99a68e34607fd6210f2222222cc897d56979ea521272d5e69f226d17f1772337"
+  },
+  "note": "exact for n<=13, binary64 to 61; compares with finite.txt",
+  "output": "check_finite.txt",
+  "output_sha256": "29afb8cb32a5f1edd08a094ac357ee3b5723c5b394aac2fb2dc37064baff3467",
+  "programs": {
+   "check_finite.py": "9a7fbc6c2264045ae96c28f737c20c3da45a7ab447e5b9bfae77f5b46934409f"
+  }
+ },
+ "finite": {
+  "adopted": true,
+  "command": [
+   "bash",
+   "-c",
+   "rustc -O finite.rs -o BIN && BIN 61"
+  ],
+  "inputs": {},
+  "note": "absolute error below 1e-8; check_finite is a second program for the same table",
+  "output": "finite.txt",
+  "output_sha256": "99a68e34607fd6210f2222222cc897d56979ea521272d5e69f226d17f1772337",
+  "programs": {
+   "finite.rs": "355def032eb5998cd071ae67155c8226c12a3c9f99b6bbd2376c948c68ed9e9e"
+  }
+ },
+ "verify": {
+  "adopted": true,
+  "check": "bash -c '! grep -q ^False verify.txt && [ $(grep -c ^True verify.txt) -eq 25 ]'",
+  "command": [
+   "uv",
+   "run",
+   "--no-project",
+   "--with",
+   "sympy==1.14.0",
+   "--with",
+   "mpmath==1.3.0",
+   "python",
+   "verify.py"
+  ],
+  "inputs": {},
+  "note": "exact arithmetic, intervals; the program is itself the fast check",
+  "output": "verify.txt",
+  "output_sha256": "1b99d9426edcc7b9cff1338e6757b6aebd30b19af744239510e1172d8b74646a",
+  "programs": {
+   "verify.py": "a355e9c7428e81cff8e7fd4385b2c0fe58e806ee0488ae2d1c6e27010ce8845d"
+  }
+ }
+}
