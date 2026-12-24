@@ -1,5 +1,16 @@
 # Positivity and Hidden Structure: changes
 
+## v0.52.0
+
+Two new chapters.
+
+- The Least Magnitude per Point in a Group Detects Amenability for Small q, with Exact Values on Regular Trees.
+- No Complete Set of Meromorphic Integrals for the Social-Balance Flow of Five or More People.
+
+They name the sources we have not yet read.
+
+Chapter positive-below-the-growth-rate: on finite complete multipartite graphs and for 0 < q < 1 the matrix of q^distance is completely positive exactly if it is positive semidefinite, and at the threshold of K(m,n), with m and n at least 2 and not both 2, a random partition exists only for m = n; an upper bound for the thresholds of random lifts; a bound for infinite groups with property (T). No released number of a theorem or equation moved; the conclusion is now Section 10.
+
 ## v0.51.0
 
 One new chapter.
