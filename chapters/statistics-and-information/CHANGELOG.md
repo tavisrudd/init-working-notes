@@ -1,5 +1,13 @@
 # Statistics and Information: changes
 
+## v0.21.0
+
+Two chapters are extended.
+
+"To Choose Exactly Among Many by Duels" is extended. It now shows that order n² samples are necessary if the pairs are random and cannot be chosen and the method is exact for all positive weights, which answers the question at the end of the chapter. It gives the law of the number of pairs drawn, and a method of order m duels when one candidate has at least half of the weight, and it credits a sampler for three candidates to Fotakis, Kalavasis and Tzamos. No released statement has changed.
+
+"One Random Experiment Gives Exact Samples at Every Temperature, and Its Changes on Cooling Measure the Singularity" has a new Section 3.3. The race samples all laws on the shortest path in the Fisher-Rao metric between any two laws at once, from at most 13 exact draws from the two laws on average, if the ratio of their densities can be evaluated, and the sample changes fewer than 1.39 times on average. The mixture path has the fewest changes. A remark says what the bound by the Fisher length loses, as a transport distance. The theorems and proofs published earlier are unchanged, and no number of a theorem or an equation has moved.
+
 ## v0.20.0
 
 One new chapter: To Choose Exactly Among Many by Duels, Let the Loser Take the Winner's Label: With Random Pairs, Each Pair Duels Once on Average. It extends the chapter on exact verdicts by races from two hypotheses to many. Its constants for data are of theoretical value only. A remark for exact sampling from pairwise comparisons: for uniform pairs the exact mean number of samples of a known algorithm is found, and fewer samples suffice for bounded ratios. The chapter on races has a pointer to it. No earlier theorem or proof has changed.

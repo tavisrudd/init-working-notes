@@ -12,7 +12,7 @@ Suppose that a finite sequence of duels in which $j\ne k$ loses none leads to ou
 Theorem~\ref{thm:label-process} shows that no rule of the label process does better than $\binom m2$ for equal weights. Other methods do.
 
 \begin{example}\label{ex:three-trees}
-For $m=3$ choose one of the three trees on the candidates at random and run the duels on its two edges. If one candidate reaches the others along won duels, output it. Otherwise start again. By the Markov chain tree theorem the output has law $\pi$. For equal weights a run succeeds with probability $\frac34$, and the mean number of duels is $\frac83$, less than $3$.
+For $m=3$ choose one of the three trees on the candidates at random and run the duels on its two edges. If one candidate reaches the others along won duels, output it. Otherwise start again. By the Markov chain tree theorem the output has law $\pi$. For equal weights a run succeeds with probability $\frac34$, and the mean number of duels is $\frac83$, less than $3$. Every fixed one of the three trees would do. In this form the sampler is in footnote 2 of Fotakis, Kalavasis and Tzamos \cite{FotakisKalavasisTzamos2023}, with a proof by expanding $(a+b)(b+c)=b(a+b+c)+ac$.
 \end{example}
 
 For large $m$ we use Wilson's sampler. Let $P$ be the chain on the candidates that proposes a uniformly random other candidate $k$ and moves from $j$ to $k$ if $k$ wins their duel. It is reversible with stationary law $\pi$. Let $0=\nu_0<\nu_1\le\dots\le\nu_{m-1}$ be the eigenvalues of $I-P$, and $\tau=\sum_{i=1}^{m-1}1/\nu_i$.
@@ -42,7 +42,7 @@ All weights of trees add up to $\det(I-(1-\varepsilon)P)=\varepsilon\prod_{i\ge1
 by Lemma~\ref{lem:hitting}. The mean number of steps of a run is the trace of $(I-(1-\varepsilon)P)^{-1}$, which counts the visits to each state from itself. This is $\frac1\varepsilon+\sum_{i\ge1}\frac1{\varepsilon+(1-\varepsilon)\nu_i}\le\frac1\varepsilon+\frac\tau{1-\varepsilon}\le1+T_0+(1+T_0)$. Each step runs at most one duel. By Wald's identity the mean number of steps until success is at most $e\cdot2(1+T_0)$.
 \end{proof}\uses{lem:hitting}
 
-This is smaller than $\binom m2$ only for $m\ge116$. The logarithm in Lemma~\ref{lem:hitting} is real for this sampler: if $A_1\gg A_2\gg\dots$, then $P$ is almost triangular and $\nu_i$ is close to $\frac i{m-1}$. Whether order $m$ duels suffice for all weights is open.
+This is smaller than $\binom m2$ only for $m\ge116$. The logarithm in Lemma~\ref{lem:hitting} is real for this sampler: if $A_1\gg A_2\gg\dots$, then $P$ is almost triangular and $\nu_i$ is close to $\frac i{m-1}$. Whether order $m$ duels suffice for all weights is open; Proposition~\ref{prop:star} and Remark~\ref{rem:adapts} treat two cases.
 
 \subsection*{Uniform pairs that cannot be chosen}
 
@@ -74,3 +74,85 @@ at most $e^{-v/4}\le e^{-(\log n+u)}$, by Chernoff's inequality. Adding over $j$
 
 So for uniform pairs and bounded ratios the least mean number of samples has order $n\log n$, with constants that depend on $\varphi$. This does not touch the question of Fotakis, Kalavasis and Tzamos for targets with modes or for other laws of the pairs, nor their remark on paths. In a simulation with $n=256$ and equal weights the method took about $1.2\cdot10^4$ samples for $b=1$ and $1.1\cdot10^4$ for $b=2H_{n-1}$, against $(n-1)^2=65025$. For the
 weights $2^{-k}$ and $n=128$ it took about $1.4\cdot10^5$, more than $(n-1)^2=16129$. No proof uses these numbers.
+
+\subsection*{Order \texorpdfstring{$n^2$}{n squared} is needed when the weights are arbitrary}
+
+For bounded ratios order $n\log n$ samples suffice. Without a bound for the ratios this is false for every method.
+
+\begin{theorem}\label{thm:pairs-lower}
+Let a method receive independent uniformly random pairs of $n\ge2$ candidates with the winners. It may use independent randomness, and decides to stop from this and the samples seen so far. Let it stop almost surely, after $T$ samples, with an output of law $\pi$, for all weights $A\in(0,\infty)^n$. Let
+\[
+ c_n=\int_0^\infty\Big(1-\prod_{k=1}^{n-1}(1-e^{-kt})\Big)\,\dd t ,
+\]
+the mean of the largest of $n-1$ independent exponential variables with rates $1,\dots,n-1$.
+\begin{enumerate}
+\item[(a)] For the weights $A_j=M^{-j}$ and $M\to\infty$, $\liminf\E_A[T]\ge c_n\frac{n(n-1)}2$. So $\sup_A\E_A[T]\ge c_n\frac{n(n-1)}2$.
+\item[(b)] $c_2=1$, $c_3=\frac76$, and $c_n$ increases to $\frac{4\pi}{\sqrt3}-6=1.2551\ldots$
+\item[(c)] If two weights are $\varphi\ge1$ and the others are $1$, then $\E_A[T]\ge\frac{n(n-1)}2\Big/\Big(1+\frac{2(n-2)}{1+\varphi}\Big)$.
+\end{enumerate}
+\end{theorem}\uses{prop:duels-needed}
+\begin{proof}
+A sample contains one duel, with one loser. The losers of the samples are independent, and $j$ is the loser with probability
+\[
+ \ell_j(A)=\frac2{n(n-1)}\sum_{k\ne j}\frac{A_k}{A_j+A_k}.
+\]
+By Proposition~\ref{prop:duels-needed} all candidates except the output have lost when the method stops. So $T\ge R$, where $R$ is the first time at which at least $n-1$ candidates have lost.
+
+(a) As $M\to\infty$, $\ell_j(A)$ tends to $\ell_j=\frac{2(j-1)}{n(n-1)}$. The probability $\Pr_A(R>t)$ is a polynomial in the $\ell_j(A)$ and tends to its value for the $\ell_j$. By Fatou's lemma $\liminf\E_A[R]\ge\E[R]$ for losers with the law $\ell$. There candidate 1 never loses, and $R$ is the time at which $2,\dots,n$ have all occurred. Let the samples arrive at the times of a Poisson process of rate 1. Then the first
+losses of $2,\dots,n$ are independent exponential variables with rates $\ell_j$. Their maximum has mean $\frac{n(n-1)}2c_n$, and by Wald's identity this is $\E[R]$.
+
+(b) The first values and the monotonicity are clear. By monotone convergence $c_n$ tends to the integral with the infinite product. By Euler's pentagonal number theorem $1-\prod_{k\ge1}(1-x^k)=\sum_{k\ge1}(-1)^{k+1}\big(x^{k(3k-1)/2}+x^{k(3k+1)/2}\big)$ for $0\le x<1$. With $x=e^{-t}$ the term $k$ has integral $\frac2{k(3k-1)}+\frac2{k(3k+1)}=\frac{12}{9k^2-1}$ over $t$. These numbers have a finite sum, so the
+order of sum and integral can be exchanged, and the limit is $\frac43\sum_{k\ge1}\frac{(-1)^{k+1}}{k^2-1/9}$. The partial fraction $\sum_{k\ge1}\frac{(-1)^{k+1}}{k^2-a^2}=\frac{\pi}{2a\sin\pi a}-\frac1{2a^2}$ at $a=\frac13$ gives $\frac43(\sqrt3\,\pi-\frac92)$.
+
+(c) At the stopping time one of the two heavy candidates has lost. In each sample this happens with probability $\frac2{n(n-1)}\big(1+\frac{2(n-2)}{1+\varphi}\big)$, independently.
+\end{proof}\uses{prop:duels-needed}
+
+The label process needs $(n-1)^2$ samples on average for all weights, by Theorem~\ref{thm:each-pair-once}. So the least mean number of samples for the worst weights has exact order $n^2$. For large $n$ it lies between $0.627\,n^2$ and $n^2$, and for $n=2$ it is $1$. Part (c) agrees with Proposition~\ref{prop:stored-samples}: for ratios up to $\varphi$ it is a bound of order $\min(\varphi n,n^2)$.
+The theorem is about uniform pairs and about methods that are exact for all positive weights. It says nothing on methods that are exact only for ratios below a known bound, or on other laws of the pairs. So it does not answer the question of Fotakis, Kalavasis and Tzamos.
+
+The label process is not the best method. For three candidates there is a simple better one. Each run of it is the sampler of footnote 2 of Fotakis, Kalavasis and Tzamos \cite{FotakisKalavasisTzamos2023} (Example~\ref{ex:three-trees}), on the random path that the first two different pairs form.
+
+\begin{proposition}\label{prop:three-not-chosen}
+Let $n=3$, with uniformly random pairs. Draw samples until two different pairs have occurred, and take the first sample of each. If one candidate reaches the two others along won duels, output it. Otherwise start again. The output has law $\pi$, and the mean number of samples is at most $\frac{15}4$ for all weights. So the least worst-case mean for $n=3$ lies between $\frac72$ and $\frac{15}4$, while the label process needs $4$.
+\end{proposition}\uses{thm:pairs-lower,ex:three-trees}
+\begin{proof}
+Call the weights $A,B,C$. The candidate that both pairs contain is uniformly random and independent of the winners. If it has weight $B$, there is no output exactly if it has lost both duels, with probability $\frac{AC}{(A+B)(B+C)}$. The candidates are output with probabilities $\frac{AB}{(A+B)(B+C)},\frac{B^2}{(A+B)(B+C)},\frac{BC}{(A+B)(B+C)}$, proportional to $A,B,C$. So the output is exact. With
+$D=(A+B)(B+C)(C+A)$ a run fails with probability $\frac1{3D}\big(AC(A+C)+AB(A+B)+BC(B+C)\big)=\frac{D-2ABC}{3D}\le\frac13$. A run takes $1+\frac32$ samples on average, whatever happens in it. So the mean is at most $\frac52\cdot\frac32$. The lower bound is Theorem~\ref{thm:pairs-lower}.
+\end{proof}\uses{thm:pairs-lower}
+
+For all $n$ one can keep the skipped pairs without looking at their winners, and use one as soon as its candidates have different labels.
+
+\begin{proposition}\label{prop:kept-pairs}
+Run the label process on independent uniformly random pairs. Keep each pair whose candidates have equal labels, and look at its winner only when the pair is used. After each duel, use kept pairs with different labels, chosen by any rule that does not depend on the winners of unused pairs, as long as there are any, and draw new pairs otherwise. The output has law $\pi$ for all weights, and the mean number of samples is finite.
+\end{proposition}\uses{thm:label-process}
+\begin{proof}
+Given the past and the pairs that were kept, the winner of an unused pair still has the law of a new duel. So this is the label process with a rule as in Definition~\ref{def:label-process}, and Theorem~\ref{thm:label-process} applies. The mean number of duels is finite. While two labels are left, at least $n-1$ of the $\frac{n(n-1)}2$ pairs have different labels, so the mean number of new samples before each duel is at most $\frac n2$.
+\end{proof}\uses{thm:label-process,def:label-process}
+
+In simulations with $n=30$ and $n=60$ this took at most $1.8$ times $\frac{n(n-1)}2$ samples on average, for equal weights, weights $1/j$, two heavy candidates, and weights far apart. The lower bound has the factor $1.2552$, and throwing the pairs away has $2(1-\frac1n)$. For general $n$ we have no proof of a better factor than the last one.
+
+\subsection*{A leader}
+
+We return to duels that can be chosen. If one candidate has a large share of the weight, order $m$ duels suffice.
+
+\begin{proposition}\label{prop:star}
+Let $m\ge2$.
+\begin{enumerate}
+\item[(a)] Fix a candidate $h$ and let it duel once with each other candidate. If $h$ wins all duels, output $h$. If exactly one candidate wins against $h$, output that one. Otherwise repeat. The output has law $\pi$ for every $h$ and all weights. With $s=(1-\pi_h)/\pi_h$ the mean number of duels is at most $(m-1)\frac{e^s}{1+s}$. For $\pi_h\ge\frac12$ this is at most $\frac e2(m-1)<1.36\,(m-1)$.
+\item[(b)] Before each round of (a) find $h$ by $m-1$ new duels: candidate 1 leads at first, and the leader duels in turn with $2,\dots,m$, the winner of each duel being the next leader. The output has law $\pi$ for all weights. If some candidate, known or not, has $\pi_k\ge\frac12$, the mean number of duels is at most $e^2(m-1)<7.4\,(m-1)$.
+\end{enumerate}
+\end{proposition}\uses{sec:duels}
+\begin{proof}
+(a) Let $r_j=A_j/A_h$ and $\Pi=\prod_{j\ne h}(1+r_j)$. Then $h$ wins all duels with probability $1/\Pi$, and $j$ is the only one to beat $h$ with probability $r_j/\Pi$. These numbers are proportional to the weights, with sum $(1+s)/\Pi\ge(1+s)e^{-s}$. This decreases in $s$ and is $\frac2e$ at $s=1$.
+
+(b) The duels that find $h$ are not used again, so given $h$ a round has output law $\pi$ if it succeeds. Let $\pi_k\ge\frac12$. When $k$ enters, it duels with the leader, and later with each of $k+1,\dots,m$. These opponents are different candidates. So $k$ is the last leader with probability at least $\prod_{j\ne k}\frac1{1+r_j}\ge e^{-s}\ge e^{-1}$, with $r_j=A_j/A_k$. Then the round succeeds with probability at least $\frac2e$. So there are at most $\frac{e^2}2$ rounds on average, with $2(m-1)$ duels each.
+\end{proof}
+
+For three candidates (a) is the sampler in footnote 2 of Fotakis, Kalavasis and Tzamos \cite{FotakisKalavasisTzamos2023}, with $h$ in the middle of their path.
+
+\begin{remark}\label{rem:adapts}
+For bounded ratios order $m$ duels suffice as well, and no bound for the ratios has to be known. By Wilson's Theorem 3 \cite{Wilson1996} his sampler, which lowers the chance of the ground from run to run, takes at most $22$ mean hitting times on average. The mean hitting time of a reversible chain is $\sum_{i\ge1}1/\nu_i=\tau$. If all ratios are at most $\varphi$, then $\tau\le2\varphi(m-1)$ by the proof of
+Proposition~\ref{prop:stored-samples}, so this makes at most $44\,\varphi\,(m-1)$ duels. That the tree sampler can adapt to the weights is thus Wilson's result.
+\end{remark}
+
+So order $m$ duels suffice if one candidate has at least a fixed share of the weight, and if all ratios are bounded. For weights in between, such as $1/j$, neither argument gives order $m$, and whether it suffices for all weights is open.
