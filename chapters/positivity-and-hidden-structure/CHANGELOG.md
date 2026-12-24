@@ -1,5 +1,15 @@
 # Positivity and Hidden Structure: changes
 
+## v0.54.0
+
+One new chapter.
+
+- When Correlations Become the Next Interactions: Two Factions from Almost Every Start up to Temperature One.
+
+It names the fields that were searched only briefly for earlier work.
+
+Chapter ising-models-are-resistor-networks: new Sections 8 and 9, Remark 3.6 and Corollary 4.6, on homeomorphisms that respect duality, forgetting spins, and ferromagnets on any graph. The sentence on homeomorphisms that preserve the cells and also duality or critical models is updated: it now speaks of four or more terminals only. The conclusion is now Section 10; no released theorem changes its number or wording.
+
 ## v0.53.0
 
 Chapter balance-flow-planar-networks: new Section 10 on friendships that are not mutual, with the limit from every nonnegative strongly connected start, and with planar networks whose edges have a weight for each direction, which stay planar and whose circular minors never decrease; planar networks also stay planar under noise in the personal rates; credits to three earlier papers of the author and to Fairlie and Ueno for the form of the flow and the case of four people. No earlier statement has changed. The released numbers of theorems and equations are unchanged; the conclusion is now Section 11.
