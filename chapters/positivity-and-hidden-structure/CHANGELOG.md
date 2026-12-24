@@ -1,5 +1,14 @@
 # Positivity and Hidden Structure: changes
 
+## v0.43.0
+
+One new chapter, and an addition to an earlier one.
+
+- Boundary Connections in Planar Random-Cluster Models Are Totally Nonnegative Only for the Ising Model. It has a footnote that names the sources we have not yet read.
+- Critical Random Matchings from Independent Sources Are Views from the Walls of a Simplex: a new proposition at the end of the section on critical matchings. The critical densities are exactly the fair optima for positive edge priorities, and mutual choice along a random walk attains them.
+
+No earlier statement has changed.
+
 ## v0.41.0
 
 Two new chapters.

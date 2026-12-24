@@ -1,5 +1,13 @@
 # Voting, Ranking and Games: changes
 
+## v0.43.0
+
+An addition to one chapter.
+
+- A Pfaffian Lower Bound for Hamiltonian Paths in Tournaments with at Most 14 Vertices: a new proposition on the sign of the Pfaffian in the Bradley–Terry model, and a sentence in the introduction which says that the bound for random tournaments gives only one Hamiltonian path in that model.
+
+No earlier statement has changed.
+
 ## v0.42.0
 
 One new chapter.
