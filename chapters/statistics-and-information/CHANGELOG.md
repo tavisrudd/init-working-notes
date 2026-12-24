@@ -1,5 +1,11 @@
 # Statistics and Information: changes
 
+## v0.16.0
+
+New chapter: In the Light Cone, Hardy's Inequality for the Wave Operator Has Constant One in Every Dimension. It concerns smooth functions with compact support in the open cone. Outside the light cone the best constant depends on the parity of the dimension, and for even dimensions from four up there is no such inequality. For symmetric cones of rank at least three the proof uses Helgason's Plancherel theorem. The larger weight inside the light cone rests on an inequality of Akutagawa and Kumura, and the method in L^p is Ostrogorski's.
+
+One addition. "The Best Uniform Gain Is a Spectral Gap" has a new corollary at the end of its section on amenable groups: the exact best uniform gain for families of Wishart type on every homogeneous convex cone, by the numbers that Vinberg attached to the cone. One sentence in the introduction points to it. The theorems and proofs published earlier are unchanged, and no number has moved.
+
 ## v0.15.0
 
 "Calabi's Metric Comes from an Exponential Family Only up to Dimension Nine" has a new section. It gives sharp bounds for the holomorphic sectional curvature in every dimension from two up. It shows that each of Calabi's positivity conditions of fixed order at the centre still holds in real dimensions just above the real threshold, and again in all large dimensions. It proves without a computer that positivity fails at every scale in all sufficiently large dimensions; for flat immersions and integers from 97 up this is due to Caibăr, Loi and Mossa. The chapter on cubic variance functions now says that nonpositive curvature is not sufficient outside its class. The theorems and proofs published earlier are unchanged.
