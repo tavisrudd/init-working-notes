@@ -6,7 +6,7 @@ One proof uses a computation: the acceptance bound 0.55 for the circle, and the 
 
 The output must equal `runs/atlas.txt`. The last line is `19 of 19 tests passed`.
 
-All other numbers are floating-point results of simulations, with fixed seeds, and no proof uses them. `sampler.rs` contains the samplers and `run.sh` builds it with `rustc` and sets all seeds and sample sizes. The stored outputs are checked without a new simulation:
+All other numbers are floating-point results of simulations, with fixed seeds, and no proof uses them. `sampler.rs` contains the samplers and `run.sh` builds it with `rustc` and sets all seeds and sample sizes. `check_curve.py` is a separate small simulation. The other stored outputs are checked without a new simulation:
 
 | Stored output       | Made by                | Check                                                                                                         |
 |---------------------|------------------------|---------------------------------------------------------------------------------------------------------------|
@@ -14,6 +14,7 @@ All other numbers are floating-point results of simulations, with fixed seeds, a
 | `runs/path.txt`     | `bash run.sh path`     | `check_atlas.py path runs/path.txt`: number of changes against the limit, Z(n) for the circle                  |
 | `runs/data.txt`     | `bash run.sh data`     | `check_sim.py data runs/data.txt runs/reweight.txt`: a second estimate from samples without data              |
 | `runs/reweight.txt` | `bash run.sh reweight` | the second estimate                                                                                           |
+| `runs/curve.txt`    | `python3 check_curve.py` | the program itself, about ten seconds, fixed seed: changes for shifted logistic densities, largest error of the evidence curve, changes per unit of Fisher length |
 | `runs/rates.txt`    | `bash run.sh rates`    | `check_sim.py rates runs/rates.txt`: closed form at n = 0, and the lower bound for the acceptance             |
 
 The outputs for one model in `runs/evidence.txt` share a seed, so their deviations are correlated. The five matrices S in `run.sh` were chosen by hand. The second estimate for the regression with data uses the same sampler without the data term, so it is not independent of the program.

@@ -1,5 +1,15 @@
 # Statistics and Information: changes
 
+## v0.19.0
+
+Three chapters are extended.
+
+"More Reversible Chains Can Replace Longer Ones, at a Rate Given by a Slice of a Disc" is extended. It now proves that with a known gap g, N reversible chains longer than log N/(pi g) by a fixed factor, averaged with weights of both signs, are for large N, small g and the worst function and chain more accurate than the mean of N exact draws. By the bound the factor must exceed 1 + 2 pi/log N, which is 1.45 at a million chains, and for some functions an ordinary average after a burn-in is better. The chapter also explains the disc by harmonic measure, and finds the limit of the bias exponent at fixed noise. The theorems published earlier and their numbers are unchanged.
+
+"One Random Experiment Gives Exact Samples at Every Temperature, and Its Changes on Cooling Measure the Singularity" has two new sections. Section 3.2 bounds the expected number of changes of the race by the Fisher length of the path divided by the square root of three, for every smooth path of densities, and says when this is an equality. Section 5.2 shows that a few independent runs estimate the evidence at all temperatures up to n at once; for analytic losses the number of runs is of order log log n at fixed accuracy, and this estimate needs that order. Bounds for all temperatures at once are due to Huber and Schott, and Harris and Kolmogorov have sharper ones for finite spaces. The theorems and proofs published earlier are unchanged, and no number of a theorem or an equation has moved.
+
+"The Roots of a b-Function Give the Law of a Likelihood Ratio, the Volume of an Orbit and the Degree of a Variety" has an addition at the end of its section on the null law, about small values. The least root of the b-function gives the exponent of the law at zero, and its multiplicity the power of the logarithm. There is an upper bound with an explicit constant when the law is a product of independent Beta variables. For a random three-qubit state the three-tangle is at most t with probability at most (105/8)t², which is an asymptotic equality as t tends to zero, with a relative error of order t log(1/t). No published statement, proof or number has changed.
+
 ## v0.18.1
 
 A credit. In "Averaging Rounded Readings" the algebra behind the transport identity is standard for charges on a line in a uniform background, and the introduction now says so, with a reference to Flack, Le Doussal, Majumdar and Schehr. The introduction of the part says how the newer chapters touch, and "The Best Uniform Gain Is a Spectral Gap" points to the chapter on semisimple groups. No theorem or proof has changed.

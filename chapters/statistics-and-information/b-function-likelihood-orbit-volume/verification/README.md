@@ -1,4 +1,4 @@
-# Exact check of the roots and the examples
+# Checks of the roots, the examples and the law near zero
 
 `roots_check.py` checks, with the standard library only and in rational arithmetic except for item 7:
 
@@ -15,3 +15,5 @@ Run `python3 roots_check.py` in this directory. It takes less than a second, and
 The roots are typed from the table of Kimura (1982), Section 12, and for row 11 from Yano and Ozeki (1997). The program does not derive them. In row 7 it uses 8/3 where the table prints 8/5; with 8/5 the first test fails.
 
 Not checked by a program: the volume and curvature formulas in general, the identification of the cones, the law of the real three-tangle, castling duality for general groups. They are proved in the chapter. No proof uses this program.
+
+`near_zero.py` concerns the three-tangle of a random state. It checks the constant 105/8 exactly, computes P(tau <= t)/t^2 at t = 0.1, 0.01 and 0.001 in floating point by two routes, a double integral and a Mellin integral, which agree to 2e-4, and checks on a grid of 33 points that the quotient does not increase and stays below 105/8. Run `python3 near_zero.py`; it takes about two seconds, and the output must equal `runs/near_zero.txt`. `python3 near_zero.py --check` makes this comparison. The bound and the expansion are proved in the chapter; the program only illustrates them.
