@@ -1,5 +1,14 @@
 # Positivity and Hidden Structure: changes
 
+## v0.41.0
+
+Two new chapters.
+
+- Critical Random Matchings from Independent Sources Are Views from the Walls of a Simplex.
+- Positivity on Wreath Products Detects Random Dowling Flats Unless the Base Group Is Perfect.
+
+Each has a footnote that names the sources we have not yet read. The earlier chapters are unchanged.
+
 ## v0.40.0
 
 One new chapter.
