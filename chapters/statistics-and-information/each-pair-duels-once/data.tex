@@ -1,0 +1,74 @@
+\section{Many hypotheses and \texorpdfstring{$N$}{N} observations}\label{sec:data}\ReaderFocus{thm:every-data-set}
+
+Let hypothesis $k\in\{1,\dots,m\}$ have prior weight $w_k>0$ and give likelihood $a_i^k>0$ to observation $i\in\{1,\dots,N\}$, $N\ge2$. Its posterior weight is $A_k=w_k\prod_ia_i^k$, up to a common factor. The likelihoods cannot be computed. What we can do is a \emph{race}, or vote, of observation $i$ between two hypotheses $j$ and $k$: it says $j$ with probability $ua_i^j/(ua_i^j+va_i^k)$, for tilts $u,v>0$ of our choice.
+For example, if there are coins with probabilities $a_i^k/c$ for a known $c$, pick $j$ or $k$ with probabilities proportional to $u$ and $v$, toss the coin, and repeat until a success. A race is not a simulated observation, and what follows counts races.
+
+For two hypotheses an exact draw from the posterior can be made as follows \cite{RuddRaces}. Put the observations around a circle, step forward or back by the race at the current one, and stop after a full turn. The direction is the draw. This is a duel. We need two facts from \cite{RuddRaces}. Let $\ell_i=\log(a_i^1/a_i^2)$ and $\Lambda=\log(w_1/w_2)+\sum_i\ell_i$, and run the races with tilts $w_1^{1/N},w_2^{1/N}$.
+
+\begin{proposition}[Imported]\label{prop:walk}
+For every order of the observations on the circle the walk is an exact draw, its time is independent of its output, and its mean number of races is
+\[
+ N+\frac2{1+e^\Lambda}\sum_{\substack{I\ \mathrm{arc}\\1\le|I|\le N-1}}e^{\ell(I)},\qquad\ell(I)=\frac{|I|}N\log\frac{w_1}{w_2}+\sum_{i\in I}\ell_i .
+\]
+\end{proposition}\uses{sec:data}\ReaderCites{RuddRaces}
+
+If the observations with large $\ell_i$ stand together, some arcs carry much more than their share of $\Lambda$, and the cost can be exponential in $N$. We need an order in which no arc does, and which can be found by races. In this section let $|\ell_i|\le K$ for all $i$, with $K\ge1$.
+
+\begin{definition}\label{def:dyadic-order}
+Run $N$ \emph{pilot} races without tilt at each observation. Let $\hat\ell_i\in[-K,K]$ be the log odds of the observed frequency, cut off to $[-K,K]$. Divide $[-K,K]$ into halves, these into halves, and so on, $\lceil\frac12\log_2N\rceil$ times. The \emph{dyadic order} of the observations with $\hat\ell_i$ in one of these intervals is defined from the smallest intervals upwards. In an interval of the last generation it is uniformly
+random. In any other interval, with $n$ observations and $n_1$ of them in the left half, merge the orders of the halves so that the first $c$ places contain $\lfloor cn_1/n+u\rfloor$ observations from the left half, $0\le c\le n$, with $u$ uniform on $[0,1)$. All random choices are independent. The pilot is then forgotten, and the walk is run in the order of $[-K,K]$ with new races.
+\end{definition}
+
+\begin{theorem}\label{thm:every-data-set}
+For every $K\ge1$ there is a number $C'_K$ such that for all $N\ge2$, all $w_1,w_2>0$ and all data with $|\ell_i|\le K$ the walk in dyadic order uses, with its pilot, on average at most
+\[
+ N^2+N+C'_K\,2N^2\,\frac{\tanh(\Lambda/2)}\Lambda\ \le\ (2+C'_K)N^2
+\]
+races. The draw is exact for all positive likelihoods, also if $|\ell_i|\le K$ fails. At $\Lambda=0$ read $\tanh(\Lambda/2)/\Lambda$ as $\frac12$.
+\end{theorem}\uses{def:dyadic-order,prop:walk}
+\begin{proof}
+The order depends on pilot races only, so the draw is exact by Proposition~\ref{prop:walk}. Let $D(t)$ be the sum of the $\ell_i$ at the first $t$ places minus $t$ times the mean of all $\ell_i$. An arc of $j$ places that does not cross the start has $\ell(I)=j\Lambda/N+D(s+j)-D(s)$ for some $s$. An arc that crosses it is the complement of such an arc, and $\ell(I)$ has the same form. Suppose that
+\begin{equation}\label{eq:exp-moment}
+ \E\,e^{\pm2D(t)}\le C'_K\qquad\text{for every }t .
+\end{equation}
+Then $\E e^{\ell(I)}\le C'_Ke^{j\Lambda/N}$ by the Cauchy--Schwarz inequality. There are $N$ arcs of each length, and $\sum_{j=1}^{N-1}e^{j\Lambda/N}\le N\int_0^1e^{t\Lambda}\,\dd t$, as the summand is monotone in $j$. The integral divided by $1+e^\Lambda$ is $\tanh(\Lambda/2)/\Lambda\le\frac12$. This gives the theorem.
+
+\emph{The mean given the pilot.} For an interval $J$ of the division let $\mu_J$ be the mean of the true $\ell_i$ of its observations, and $D_J(c)$ the sum of $\ell_i-\mu_J$ over its first $c$ places. If both halves $J_1,J_2$ contain observations and $c_1=\lfloor cn_1/n+u\rfloor$, then
+\[
+ D_J(c)=D_{J_1}(c_1)+D_{J_2}(c-c_1)+\Big(c_1-\frac{cn_1}n\Big)(\mu_{J_1}-\mu_{J_2}).
+\]
+The number $c_1-cn_1/n$ has mean zero and at most two values, at distance 1. The orders of the halves are independent of $u$ and of each other. So by Hoeffding's lemma $g_J:=\sup_c\E e^{\theta D_J(c)}$ satisfies $g_J\le g_{J_1}g_{J_2}\exp(\frac18\theta^2(\mu_{J_1}-\mu_{J_2})^2)$. If only one half contains observations, $g_J$ is that of this half. In an interval of the last generation $D_J(c)$ is the sum of $c$ draws without replacement from numbers with mean
+zero and absolute value at most $2K$. By Hoeffding's comparison with draws with replacement, and $e^z\le1+z+\frac12z^2e^{|z|}$, $g_J\le\exp(\frac12\theta^2e^{2|\theta|K}V_J)$, where $V_J$ is the sum of $(\ell_i-\mu_J)^2$ over $J$.
+
+Let $e_i=\hat\ell_i-\ell_i$ and $e_*=\max_i|e_i|$. The last intervals have length at most $2K/\sqrt N$. With $h$ the midpoint of $J$, $V_J\le\sum(\ell_i-h)^2\le\sum(2e_i^2+2K^2/N)$, so $\sum_JV_J\le2\sum_ie_i^2+2K^2$. For the halves of an interval of length $2K2^{-r}$, $|\mu_{J_1}-\mu_{J_2}|\le2K2^{-r}+2e_*$. There are $2^r$ such intervals, and fewer than $2\sqrt N$ intervals are divided. Since $\sum_r2^r(2^{-r})^2\le2$, the widths contribute a bounded sum. With
+$\theta=\pm2$, taking the product over the division,
+\[
+ \E\big[e^{\pm2D(t)}\,\big|\,\text{pilot}\big]\le\exp\Big(B\big(1+\sum_ie_i^2+\sqrt N\,e_*^2\big)\Big),
+\]
+where $B$ depends on $K$ only.
+
+\emph{The mean over the pilot.} The logit has slope at most $L=2+2\cosh K$ on the range that is left after the cut, and the cut does not increase the error. By Hoeffding's inequality $\Pr(|e_i|>Lx)\le2e^{-2Nx^2}$, and for $0<b\le N/L^2$
+\[
+ \E e^{be_i^2}\le1+2b\int_0^\infty e^{bv-2Nv/L^2}\,\dd v\le1+\frac{2bL^2}N .
+\]
+The $e_i$ are independent. So $\E e^{2B\sum e_i^2}\le e^{4BL^2}$ if $N\ge2BL^2$. Let $q=\sqrt N/(2BL^2)$. If $q\ge1$, then $\E e^{2B\sqrt Ne_*^2}\le\big(\sum_i\E e^{Ne_i^2/L^2}\big)^{1/q}\le(3N)^{2BL^2/\sqrt N}$, which is bounded in $N$. By the Cauchy--Schwarz inequality \eqref{eq:exp-moment} holds for $N\ge N_0:=(2BL^2)^2$. For $N<N_0$ it holds with $C'_K=e^{4KN_0}$, since $|D(t)|\le2KN$.
+\end{proof}\uses{def:dyadic-order,prop:walk}
+
+\begin{remark}[The constant]\label{rem:constant}
+The theorem gives the order $N^2$ and nothing more. If one follows the constants of the proof, one can take $B$ about $4K^2e^{4K}+8K^2$. For $K=1$ this gives $N_0$ of order $10^8$ and a constant $C'_1$ whose logarithm is of order $10^8$. In $K$ the constant grows doubly exponentially. As a bound for a real cost it is useless. In simulations the cost is moderate. For three families of log odds that are bad for the given order, with $N=64$ and
+$256$, the walk in dyadic order used on average between $1.2$ and $1.7$ times $N^2$ races for $K=1$, and between $2.1$ and $3.1$ times $N^2$ for $K=2$. The $N^2$ races of the pilot come on top of this. No proof uses these numbers.
+\end{remark}
+
+\begin{corollary}\label{cor:several}
+Let $m\ge2$ hypotheses with any prior weights satisfy $|\log(a_i^j/a_i^k)|\le K$ for all $i,j,k$, with $K\ge1$. For every such data set an exact draw from the posterior takes on average at most
+\[
+ C_K\,N^2\,\min\Big\{\tbinom m2,\ 2e\,(1+2(m-1)H_{m-1})\Big\},\qquad C_K=2+C'_K,
+\]
+races between two hypotheses. If the observations have finitely many values, it is known which observations have equal values, and $a_i^j/a_i^k$ depends on the value of observation $i$ only, the same holds without a pilot with $1+e^{2S}$ in place of $C_K$, where $S$ is the largest over all pairs $j,k$ of the sums of $|\log(a^j(v)/a^k(v))|$ over the values $v$ that occur.
+\end{corollary}\uses{thm:every-data-set,thm:each-pair-once,thm:tree-sampler}
+\begin{proof}
+A duel between $j$ and $k$ is an exact draw between these two hypotheses. Use the method of Theorem~\ref{thm:each-pair-once} or Theorem~\ref{thm:tree-sampler}, which choose each pair before the duel, and Theorem~\ref{thm:every-data-set} for each duel, with a new pilot. For finitely many values, by \cite{RuddRaces} there is an order, computed from the values alone, in which every arc of $j$ places contains each value $v$, with $n_v$ occurrences, $jn_v/N$ times up to an error less than 2. So in Proposition~\ref{prop:walk}
+$\ell(I)\le j\Lambda/N+2S$, for all prior weights, and the mean cost of a duel is at most $N+e^{2S}\,2N^2\tanh(\Lambda/2)/\Lambda\le(1+e^{2S})N^2$.
+\end{proof}\uses{thm:every-data-set,thm:each-pair-once,thm:tree-sampler,prop:walk}
+
+For comparison, merging blocks of data in pairs takes, for $N$ a power of two, $N^{1+\log_2m}$ races among all $m$ hypotheses at once on average under the prior predictive law with equal prior weights, for all hypotheses \cite{RuddRaces}. That is a mean over data, while Corollary~\ref{cor:several} holds for each data set.

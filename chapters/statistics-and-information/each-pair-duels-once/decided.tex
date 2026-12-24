@@ -1,0 +1,31 @@
+\section{When the data decide}\label{sec:decided}\ReaderFocus{thm:decided}
+
+If the data favour one hypothesis strongly, most duels between the others are not needed. It is enough to guess the leader and to let it duel with everybody else. A wrong guess costs time but does not spoil exactness, by Corollary~\ref{cor:stop-early}.
+
+Let the observations be independent and identically distributed under each hypothesis, with densities $p^1,\dots,p^m$ with respect to $\mu$, and let the prior weights be equal. For $j\ne k$ let $\Delta_{jk}=\int(p^j-p^k)^2/(p^j+p^k)\,\dd\mu$, and let $\Delta\le2$ be the least of these numbers. From \cite{RuddRaces} we import a second method for two hypotheses, the \emph{arranged walk}: one pilot race at each observation, an order computed from the outcomes, then the walk.
+
+\begin{proposition}[Imported]\label{prop:arranged}
+The arranged walk is an exact draw between two hypotheses with equal prior weights. If the data are drawn from one of the two, each chosen with probability $\frac12$, its mean number of races is at most $(2+288/\Delta_{jk}^2)N$.
+\end{proposition}\uses{sec:decided}\ReaderCites{RuddRaces}
+
+\begin{theorem}\label{thm:decided}
+Let $|\log(p^j/p^k)|\le K$ for all $j,k$, $K\ge1$, let $\Delta>0$ and $48\log m\le N\Delta^2$. There is an exact pair-race sampler for the posterior with equal prior weights, which uses $K$ but neither the densities nor $\Delta$, such that for data from any one of the hypotheses its mean number of races is at most $C''_K\,mN/\Delta^2$. Here $C''_K$ depends on $K$ only.
+\end{theorem}\uses{def:pair-race-sampler,prop:arranged}
+\begin{proof}
+\emph{Duels.} Run the arranged walk. If its walk has not stopped after $N^2$ races, drop it and use Theorem~\ref{thm:every-data-set}. Given the data and the order, the time of the walk is independent of its output. So the duel is exact. If $T'$ is the number of races that the arranged walk would take, the mean cost for given data is at most $\E T'+\Pr(T'>N^2+N)\,C_KN^2\le(1+C_K)\E T'$, and also at most $(2+C_K)N^2$. If the data come from $l$ and $l$ is one of the two,
+then $\E T'\le2(2+288/\Delta^2)N$, as the mean over the data from $l$ is at most twice the mean in Proposition~\ref{prop:arranged}.
+
+\emph{Leader.} Let $g=1$. For $k=2,\dots,m$ run one race between $g$ and $k$ at each observation, and let $k$ replace $g$ if it wins more than half of them. This takes $(m-1)N$ races. Let the data come from $l$. At a random observation $l$ wins a race against $k$ with probability $\int\frac{(p^l)^2}{p^l+p^k}\,\dd\mu=\frac12+\frac14\Delta_{lk}$. By Hoeffding's inequality $l$ fails to win more than half of $N$ races against $k$ with probability at most $e^{-N\Delta^2/8}$. The opponents of $l$ depend on the
+data, but it is enough that $l$ would win against each of the $m-1$ others. So $l$ is the last leader except with probability at most $(m-1)e^{-N\Delta^2/8}$.
+
+\emph{Draw.} Start the label process, and let $g$ duel with each other candidate once. Their labels are always different, since every $k\ne g$ still has its own label when its turn comes, and $g$ does not have it. If $g$ wins all duels, all labels are $g$; output $g$. Otherwise make an exact draw $J$ by the better of the two methods in Corollary~\ref{cor:several}, with new races, and output the label of $J$. This is exact by Corollary~\ref{cor:stop-early}: in the first case every $J$ has label $g$. If $g=l$, then $l$ loses against $k$ with
+probability at most
+\[
+ \E_l\frac{A_k}{A_l+A_k}\le\frac12\Big(\int\sqrt{p^lp^k}\,\dd\mu\Big)^N\le\frac12e^{-N\Delta/4}\le\frac12e^{-N\Delta^2/8},
+\]
+because $x/(1+x)\le\frac12\sqrt x$, and $1-\int\sqrt{p^lp^k}\,\dd\mu=\frac12\int\frac{(p^l-p^k)^2}{(\sqrt{p^l}+\sqrt{p^k})^2}\,\dd\mu\ge\frac14\Delta$.
+
+\emph{Cost.} Let $c$ stand for numbers that depend on $K$ only. The choice of the leader and, if $g=l$, its duels cost at most $c\,mN/\Delta^2$ on average. With probability at most $2me^{-N\Delta^2/8}$ the leader is wrong or loses a duel. For all data and every past, what is still to come then costs at most $c\,(m+m^2)N^2$ on average. This adds at most $c\,m^3N^2e^{-N\Delta^2/8}$. By assumption $m^3\le e^{N\Delta^2/16}$, and $N^2e^{-N\Delta^2/16}\le16N/(e\Delta^2)$.
+\end{proof}\uses{prop:arranged,thm:every-data-set,cor:several,cor:stop-early,prop:walk}
+
+Since $T\ge(m-1)N$ by Theorem~\ref{thm:lower-several}, the least mean number of races has exact order $mN$ for fixed $\Delta$ and $K$, uniformly in $m\le e^{N\Delta^2/48}$. The constant $C''_K$ contains $C_K$ and is as large as that one.

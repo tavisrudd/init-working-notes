@@ -1,0 +1,76 @@
+\section{How many duels are needed?}\label{sec:duels}\ReaderFocus{thm:tree-sampler}
+
+Now a method may choose the pairs freely and need not use labels.
+
+\begin{proposition}\label{prop:duels-needed}
+Let a procedure run duels, chosen from the past and independent randomness, stop almost surely, and output $k$ with probability $\pi_k$ for all $A\in(0,\infty)^m$. Then every candidate except the output has lost a duel, almost surely. So there are at least $m-1$ duels.
+\end{proposition}\uses{sec:labels}
+\begin{proof}
+Suppose that a finite sequence of duels in which $j\ne k$ loses none leads to output $k$ with positive probability. Let $A_j\to\infty$ with the other weights fixed. The probability of the sequence keeps a positive limit, since the duels won by $j$ become certain and the others do not change. But $\pi_k\to0$.
+\end{proof}
+
+Theorem~\ref{thm:label-process} shows that no rule of the label process does better than $\binom m2$ for equal weights. Other methods do.
+
+\begin{example}\label{ex:three-trees}
+For $m=3$ choose one of the three trees on the candidates at random and run the duels on its two edges. If one candidate reaches the others along won duels, output it. Otherwise start again. By the Markov chain tree theorem the output has law $\pi$. For equal weights a run succeeds with probability $\frac34$, and the mean number of duels is $\frac83$, less than $3$.
+\end{example}
+
+For large $m$ we use Wilson's sampler. Let $P$ be the chain on the candidates that proposes a uniformly random other candidate $k$ and moves from $j$ to $k$ if $k$ wins their duel. It is reversible with stationary law $\pi$. Let $0=\nu_0<\nu_1\le\dots\le\nu_{m-1}$ be the eigenvalues of $I-P$, and $\tau=\sum_{i=1}^{m-1}1/\nu_i$.
+
+\begin{lemma}\label{lem:hitting}
+For all weights $\nu_i\ge\frac i{2(m-1)}$, and so $\tau\le2(m-1)H_{m-1}$.
+\end{lemma}\uses{sec:duels}
+\begin{proof}
+Let $A_1\ge A_2\ge\dots\ge A_m$, and let $f$ vanish at $1,\dots,i$. For $j>i\ge k$ the chance $A_k/(A_j+A_k)$ is at least $\frac12$. So
+\[
+ \langle f,(I-P)f\rangle_\pi=\tfrac12\sum_{j,k}\pi_jP_{jk}(f_j-f_k)^2\ \ge\ \sum_{j>i}\pi_jf_j^2\sum_{k\le i}\frac1{m-1}\,\frac{A_k}{A_j+A_k}\ \ge\ \frac i{2(m-1)}\sum_j\pi_jf_j^2 .
+\]
+These $f$ form a space of codimension $i$. The claim follows from the Courant--Fischer principle.
+\end{proof}
+
+\begin{theorem}\label{thm:tree-sampler}
+Let $T_0=2(m-1)H_{m-1}$ and $\varepsilon=1/(1+T_0)$. Add a state called ground to $P$, to which every candidate goes with probability $\varepsilon$ before the proposal. Build a random tree directed to the ground by Wilson's algorithm, and output the candidate next to the ground if there is only one, otherwise start again. The output has law $\pi$, for all weights, and the mean number of duels is at most $2e(1+T_0)$.
+\end{theorem}\uses{lem:hitting}\ReaderCites{Wilson1996}
+\begin{proof}
+Wilson's algorithm runs the chain from each candidate in turn until it meets the tree built so far, erases the loops, and adds the path. It gives each tree directed to the ground a probability proportional to the product of its transition probabilities \cite{Wilson1996}. A tree in which only $k$ is next to the ground has weight $\varepsilon(1-\varepsilon)^{m-1}$ times that of a tree of $P$ directed to $k$. By the Markov chain tree theorem
+the total weight of the latter is proportional to $\pi_k$.
+
+All weights of trees add up to $\det(I-(1-\varepsilon)P)=\varepsilon\prod_{i\ge1}(\varepsilon+(1-\varepsilon)\nu_i)$, and those of the trees of $P$ over all roots to $\prod_{i\ge1}\nu_i$. With $x=\varepsilon/(1-\varepsilon)=1/T_0$ a run succeeds with probability
+\[
+ \prod_{i\ge1}\Big(1+\frac x{\nu_i}\Big)^{-1}\ge e^{-x\tau}\ge e^{-1}
+\]
+by Lemma~\ref{lem:hitting}. The mean number of steps of a run is the trace of $(I-(1-\varepsilon)P)^{-1}$, which counts the visits to each state from itself. This is $\frac1\varepsilon+\sum_{i\ge1}\frac1{\varepsilon+(1-\varepsilon)\nu_i}\le\frac1\varepsilon+\frac\tau{1-\varepsilon}\le1+T_0+(1+T_0)$. Each step runs at most one duel. By Wald's identity the mean number of steps until success is at most $e\cdot2(1+T_0)$.
+\end{proof}\uses{lem:hitting}
+
+This is smaller than $\binom m2$ only for $m\ge116$. The logarithm in Lemma~\ref{lem:hitting} is real for this sampler: if $A_1\gg A_2\gg\dots$, then $P$ is almost triangular and $\nu_i$ is close to $\frac i{m-1}$. Whether order $m$ duels suffice for all weights is open.
+
+\subsection*{Uniform pairs that cannot be chosen}
+
+In the setting of the end of Section~\ref{sec:pairs} a method receives independent samples: uniformly random pairs with the winner of a duel. It cannot choose the pairs. Wilson describes his algorithm by stacks: each state has a stack of independent moves, and the walk at a state takes the next move from the stack of this state \cite{Wilson1996}. Random samples can fill these stacks.
+
+\begin{proposition}\label{prop:stored-samples}
+Let $n\ge2$ candidates have weights $A_1,\dots,A_n>0$, and let the samples be independent uniformly random pairs with the winner of a duel. Store each sample at one of its two ends, chosen by a fair coin: at the end $j$ of the pair $\{j,k\}$ it says ``go to $k$'' if $k$ has won, and ``stay'' if $j$ has won. Let $b\ge1$. Run the sampler of Theorem~\ref{thm:tree-sampler} with $\varepsilon=1/(1+b(n-1))$, so that a step from $j$ that does not go to
+the ground takes the oldest unused sample stored at $j$, and new samples are drawn only when this store is empty. The output has law $\pi$ for all weights. If all ratios $A_j/A_k$ are at most $\varphi$, the mean number of samples is at most
+\[
+ 12\,(4+b)\,\varphi\,e^{2\varphi/b}\,n\,(\log n+4).
+\]
+For $b=2H_{n-1}$, where the method uses no bound for the ratios, $e^{2\varphi/b}$ can be replaced by $e$. Every procedure that receives such samples and is exact for all positive weights needs at least $\frac14n\log n$ of them with probability tending to $1$ as $n\to\infty$.
+\end{proposition}\uses{thm:tree-sampler,lem:hitting,prop:duels-needed}
+\begin{proof}
+\emph{Exactness.} The end $j$ and the other candidate $k$ form a uniformly random ordered pair. So the ends are independent and uniform. Given all ends, the instructions are independent, and one at $j$ says ``go to $k$'' with probability $\frac1{n-1}\frac{A_k}{A_j+A_k}=P_{jk}$, where $P$ is the chain of Theorem~\ref{thm:tree-sampler}. Hence the stores contain independent sequences of independent moves of $P$, and they are independent of the times at which they are filled. The rule for
+drawing new samples does not look at instructions that are not yet used. So the runs are independent runs of Wilson's algorithm for $P$ with the ground, and the output has law $\pi$ as in Theorem~\ref{thm:tree-sampler}.
+
+\emph{Runs.} Let the ratios be at most $\varphi$. Then $\pi_j\le\varphi/n$ and $\pi_jP_{jk}=\pi_j\pi_k\,\frac{S}{(n-1)(A_j+A_k)}\ge\frac1{2\varphi}\pi_j\pi_k$. Comparing $\langle f,(I-P)f\rangle_\pi=\frac12\sum\pi_jP_{jk}(f_j-f_k)^2$ with the variance of $f$, all eigenvalues $\nu_i$, $i\ge1$, are at least $\frac1{2\varphi}$. So $\tau\le2\varphi(n-1)$, and a run succeeds with probability at least $1/q$, $q=e^{2\varphi/b}$, since $\varepsilon/(1-\varepsilon)=1/(b(n-1))$. For
+$b=2H_{n-1}$ Lemma~\ref{lem:hitting} gives $q=e$. In Wilson's algorithm the used parts of the stacks do not depend on the order in which the candidates start \cite{Wilson1996}. If $j$ starts, it is visited until the walk from $j$ is absorbed and never again. So the number of visits to $j$ in a run is geometric, with mean the diagonal entry
+\[
+ \big((I-(1-\varepsilon)P)^{-1}\big)_{jj}\le\frac{\pi_j}\varepsilon+\frac1{(1-\varepsilon)\nu_1}\le\frac\varphi n(1+b(n-1))+4\varphi\le(4+b)\varphi=:g .
+\]
+
+\emph{Samples.} For $u\ge0$ let $r=\lceil q(\log n+u)\rceil$ and $v=6gr$. More than $r$ runs are needed with probability at most $(1-1/q)^r\le e^{-(\log n+u)}$. A geometric variable with mean at most $g$ is at most $1+gE$ in law, with $E$ exponential of mean 1, and $\E e^{(1+gE)/(2g)}\le2\sqrt e\le e^{1.2}$. So $r$ runs visit $j$ more than $v$ times with probability at most $e^{1.2r-3r}\le e^{-(\log n+u)}$. Among $\lceil2nv\rceil$ samples fewer than $v$ are stored at $j$ with probability
+at most $e^{-v/4}\le e^{-(\log n+u)}$, by Chernoff's inequality. Adding over $j$, more than $\lceil12gnr\rceil$ samples are needed with probability at most $3e^{-u}$. As $\int_0^\infty\min(1,3e^{-u})\,\dd u=1+\log3$, the mean is at most $12gn\,(q\log n+1+(1+\log3)q)+1\le12gnq(\log n+4)$.
+
+\emph{Lower bound.} By Proposition~\ref{prop:duels-needed} every candidate except the output occurs in a sample. Let $U$ be the number of candidates that do not occur in the first $t=\lfloor\frac14n\log n\rfloor$ samples. Its mean $n(1-\frac2n)^t$ is asymptotic to $\sqrt n$. Two candidates are both missing with probability $\big(\frac{(n-2)(n-3)}{n(n-1)}\big)^t\le(1-\frac2n)^{2t}$, so the variance of $U$ is at most its mean. By Chebyshev's inequality $\Pr(U\le1)\to0$.
+\end{proof}\uses{thm:tree-sampler,lem:hitting,prop:duels-needed}
+
+So for uniform pairs and bounded ratios the least mean number of samples has order $n\log n$, with constants that depend on $\varphi$. This does not touch the question of Fotakis, Kalavasis and Tzamos for targets with modes or for other laws of the pairs, nor their remark on paths. In a simulation with $n=256$ and equal weights the method took about $1.2\cdot10^4$ samples for $b=1$ and $1.1\cdot10^4$ for $b=2H_{n-1}$, against $(n-1)^2=65025$. For the
+weights $2^{-k}$ and $n=128$ it took about $1.4\cdot10^5$, more than $(n-1)^2=16129$. No proof uses these numbers.

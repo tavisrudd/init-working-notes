@@ -1,0 +1,44 @@
+\section{Each pair once}\label{sec:pairs}\ReaderFocus{thm:each-pair-once}
+
+Now the pairs are drawn independently and uniformly from the $\binom m2$ pairs of candidates. If the two candidates of a pair have equal labels, the pair is skipped. Theorem~\ref{thm:each-pair-once} does not need the weights. Let $p_{jk}\in[0,1]$, $p_{jk}+p_{kj}=1$, be arbitrary chances for $j$ to win against $k$. They may be intransitive.
+
+\begin{theorem}\label{thm:each-pair-once}
+For uniformly random pairs with skipping, and arbitrary chances $p_{jk}$, the label process ends almost surely, and $\E[n_{jk}]=1$ for every pair $j\ne k$. So if a duel between $j$ and $k$ costs $c_{jk}$ on average, whatever the past, the mean total cost is $\sum_{j<k}c_{jk}$. The mean number of pairs drawn, skipped or not, is $(m-1)^2$. The law of the output is the
+unique stationary law of the chain that moves from $j$ to a uniformly random other candidate $k$ if $k$ wins their duel, and stays otherwise. For $p_{jk}=A_j/(A_j+A_k)$ it is $\pi$.
+\end{theorem}\uses{def:label-process,sec:pairs}
+\begin{proof}
+Let $f_t$ be the random map that sends both candidates of the $t$-th pair to the winner and fixes the others. After $t$ pairs the label of $j$ is $F_t(j)$, with $F_t=f_1\circ f_2\circ\dots\circ f_t$: the loser $j$ of pair $t$ gets the label that the winner $f_t(j)$ had before. If the two labels are equal, the outcome of the duel does not matter, so it can be skipped. The maps $f_t$ are independent and identically distributed. So $F_t$
+has the same law as $G_t=f_t\circ\dots\circ f_1$.
+
+\emph{Pairs drawn.} The image of $G_t$ loses one point in the next step if both candidates of the next pair lie in it, and keeps its size otherwise, whoever wins. If it has $c$ points this has probability $\binom c2/\binom m2$. So the image shrinks to one point almost surely, in $\sum_{c=2}^m\binom m2/\binom c2=m(m-1)\sum_{c=2}^m\frac1{c(c-1)}=(m-1)^2$ steps on average. The time at which $F_t$ becomes constant has the same law,
+since $\{F_t\text{ constant}\}$ and $\{G_t\text{ constant}\}$ have the same probability, and both events persist.
+
+\emph{Duels.} The pair $t+1$ is independent of $F_t$. It is $\{j,k\}$ and not skipped with probability $\binom m2^{-1}\Pr(F_t(j)\ne F_t(k))=\binom m2^{-1}\Pr(G_t(j)\ne G_t(k))$. The points $G_t(j)$ and $G_t(k)$ move with $t$ until they meet. While they are different, they meet in the next step exactly if the next pair consists of these two points. This has probability $\binom m2^{-1}$, whatever the past. So
+$\sum_{t\ge0}\Pr(G_t(j)\ne G_t(k))=\binom m2$, and $\E[n_{jk}]=1$. For the cost, condition on the past before each duel.
+
+\emph{Law.} Let $X$ be the constant value of $F_t$ for large $t$. Then $X=f_1(X')$, where $X'$ is the constant value of $f_2\circ\dots\circ f_t$ for large $t$. It has the law of $X$ and is independent of $f_1$. So the law of $X$ is stationary for the chain $x\mapsto f_1(x)$. This chain has only one stationary law, because $G_t$ is constant for large $t$. It proposes each other candidate with probability $\binom m2^{-1}$ and
+else stays, and so has the same stationary laws as the chain in the theorem. For $p_{jk}=A_j/(A_j+A_k)$, $\pi$ is reversible.
+\end{proof}\uses{def:label-process}
+
+\subsection*{A question of Fotakis, Kalavasis and Tzamos}
+
+They study a target $\mathcal D$ on $n$ points and a law $\mathcal Q$ on pairs. A \emph{sample} is a pair $S$ drawn from $\mathcal Q$ together with a point $x\in S$ drawn from $\mathcal D$ conditioned on $S$, which is the winner of a duel \cite[Definition 1]{FotakisKalavasisTzamos2023}. The samples are independent, and the method cannot choose the pairs. Let $\lambda(\mathcal Q)$ be the second smallest eigenvalue of the
+matrix with entries $-\mathcal Q(x,y)$ off the diagonal and row sums zero. Their Theorem 3 assumes that the pairs in the support of $\mathcal Q$ form a connected graph (Assumption 1), and that $\phi^{-1}\le\mathcal D(x)/\mathcal D(y)\le\phi$ for these pairs with a constant $\phi>1$ (Assumption 2). It gives, for every $\delta>0$, an algorithm that draws with probability at least $1-\delta$ at most
+\[
+ O\Big(\frac{n^2\log^2 n}{\lambda(\mathcal Q)}\,\log\frac1\delta\Big)
+\]
+samples, and outputs an exact draw from $\mathcal D$. Their conclusion asks: ``Is the bound $\widetilde O(n^2/\lambda(\mathcal Q))$ tight?'' It also asks whether the factor $n^2$ in this bound could be replaced by $o(n^2)$. In the same place the authors note that for targets that are uniform, or generally flat, their simpler Algorithm 1 needs only
+$\widetilde O(n/\lambda(\mathcal Q))$ samples, and that the factor $n^2$ is what they get for targets with modes.
+
+Algorithm 1 draws samples and stops when the composed map is constant. For $\mathcal Q$ uniform on all pairs this is the process of Theorem~\ref{thm:each-pair-once} with $m=n$, with the skipped pairs counted.
+
+\begin{corollary}\label{cor:uniform-pairs}
+Let $\mathcal Q$ be uniform on the pairs of $n\ge2$ points, and let $\mathcal D$ be any law with all $\mathcal D(x)>0$. Algorithm 1 of \cite{FotakisKalavasisTzamos2023} draws exactly $(n-1)^2$ samples on average. For $0<\delta<1$ it draws at most $2(n-1)^2\lceil\log_2(1/\delta)\rceil$ with probability at least $1-\delta$.
+\end{corollary}\uses{thm:each-pair-once}
+\begin{proof}
+The first claim is Theorem~\ref{thm:each-pair-once}. By the proof of that theorem the time at which the composed map becomes constant has the law of the time at which $G_t$ becomes constant. From an image of $G_t$ of any size, the mean remaining number of samples is at most $(n-1)^2$, by the same sum. By Markov's inequality each further block of $2(n-1)^2$ samples fails to make the map constant with conditional probability at most $\frac12$.
+\end{proof}\uses{thm:each-pair-once}
+
+For uniform $\mathcal Q$, $\lambda(\mathcal Q)=2/(n-1)$. For uniform pairs Assumption 2 makes all ratios of $\mathcal D$ bounded, and for such flat targets the authors already note that Algorithm 1 needs only $\widetilde O(n/\lambda(\mathcal Q))$ samples, which is $n^2$ up to logarithms. The corollary removes the logarithms, gives the exact mean, and holds for every positive target. Their
+question is about the worst targets, such as targets with several modes, and about other laws $\mathcal Q$, and the corollary does not answer it. For the path in their Figure 1 they note that a factor $n$ can be saved. In Section~\ref{sec:duels} we show that for uniform pairs and bounded ratios another method needs only order $n\log n$ samples (Proposition~\ref{prop:stored-samples}). For targets of any shape and
+uniform pairs we have no lower bound of order $n^2$, and do not know whether $o(n^2)$ samples on average suffice.

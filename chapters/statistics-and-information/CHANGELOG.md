@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.20.0
+
+One new chapter: To Choose Exactly Among Many by Duels, Let the Loser Take the Winner's Label: With Random Pairs, Each Pair Duels Once on Average. It extends the chapter on exact verdicts by races from two hypotheses to many. Its constants for data are of theoretical value only. A remark for exact sampling from pairwise comparisons: for uniform pairs the exact mean number of samples of a known algorithm is found, and fewer samples suffice for bounded ratios. The chapter on races has a pointer to it. No earlier theorem or proof has changed.
+
 ## v0.19.0
 
 Three chapters are extended.

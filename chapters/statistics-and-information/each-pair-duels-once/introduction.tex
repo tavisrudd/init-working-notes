@@ -1,0 +1,46 @@
+\section{Introduction}\label{sec:introduction}\ReaderFocus{thm:main}
+
+There are $m\ge2$ candidates with unknown positive weights $A_1,\dots,A_m$. We want to choose one of them at random, candidate $k$ with probability exactly $A_k/(A_1+\dots+A_m)$. The weights cannot be seen. All we can do is to let two candidates \emph{duel}: candidate $j$ wins against candidate $k$ with probability $A_j/(A_j+A_k)$. A single duel is an exact
+choice between two. How do we choose among many?
+
+A knock-out tournament in which the loser leaves does not work. For weights $1,2,3$ and random pairings it chooses the candidates with probabilities $\frac3{20},\frac13,\frac{31}{60}$ and not $\frac16,\frac13,\frac12$. The following change makes it exact. Nobody leaves. Each candidate wears a label, at first its own name. Two candidates with different labels duel, and
+the loser puts on the label of the winner. When all wear the same label, this label is the choice.
+
+What must not be misread: the candidates duel, always with their own weights, and only the labels move. A candidate that has lost its own label still duels, now for the label that it wears. Labels do not duel, and they have no weights of their own.
+
+\begin{example}[Three candidates]\label{ex:three}
+Let the weights be $1,2,3$, and let candidates 1 and 2 duel first. Candidate 1 wins with probability $\frac13$. Then candidates 1 and 2 both wear label 1, and candidate 3 wears label 3. Now 2 and 3 duel, 2 with its own weight 2 and label 1. With probability $\frac25$ candidate 2 wins, all labels are 1, and candidate 1 is chosen. Otherwise 2 now wears label 3, and
+only candidate 1 still wears label 1. It duels with candidate 3, wins with probability $\frac14$ and passes label 1 to 3, or loses, and candidate 3 is chosen. And so on.
+
+To find the chances, add the weights of the candidates that wear label 1. This total is $1$ at the start and $1+2=3$ after the first win. In the next duel it becomes $6$ with probability $\frac25$ and $1$ with probability $\frac35$, and the mean is again $3$. No duel changes the mean of this total. At the end it is $6$ or $0$. So label 1 wins with probability $\frac16$.
+\end{example}
+
+\begin{theorem}[Main theorem]\label{thm:main}
+\begin{enumerate}
+\item[(i)] Whatever rule chooses the pairs of candidates with different labels, also a rule that looks at the past, the label process ends almost surely and chooses candidate $k$ with probability exactly $A_k/\sum_jA_j$.
+\item[(ii)] If the pairs are drawn uniformly at random, and a pair with equal labels is skipped, then every pair of candidates duels exactly once on average, for all weights.
+\item[(iii)] Every exact method that only uses duels needs at least $m-1$ of them. There is one that needs at most $2e\,(1+2(m-1)H_{m-1})$ on average for all weights, with $H_{m-1}=\sum_{i=1}^{m-1}\frac1i$.
+\item[(iv)] Let $m$ statistical hypotheses, with any prior weights, give positive likelihoods to $N\ge2$ observations, such that the log likelihood ratio of any two hypotheses at any observation is at most $K$ in absolute value, $K\ge1$. For every such data set an exact draw from the posterior takes on average at most
+$C_KN^2\min\{\binom m2,\,2e(1+2(m-1)H_{m-1})\}$ votes of single observations between two hypotheses, with $C_K$ depending on $K$ only.
+\end{enumerate}
+\end{theorem}\uses{def:label-process,sec:data}
+\begin{proof}
+Part (i) is Theorem~\ref{thm:label-process}, part (ii) is Theorem~\ref{thm:each-pair-once}, part (iii) is Proposition~\ref{prop:duels-needed} and Theorem~\ref{thm:tree-sampler}, and part (iv) is Corollary~\ref{cor:several}. The votes are defined in Section~\ref{sec:data}.
+\end{proof}\uses{thm:label-process,thm:each-pair-once,prop:duels-needed,thm:tree-sampler,cor:several}
+
+So with random pairs there are $\binom m2$ duels on average, and if a duel between $j$ and $k$ costs $c_{jk}$ on average, the choice costs exactly $\sum_{j<k}c_{jk}$. The reason for (ii) is a reversal of time. Whether the next duel between $j$ and $k$ is needed depends on where the labels of $j$ and $k$ come from. Read backwards, the sources of the two labels are two points that move until they
+meet. Whatever happened before, they meet in the next step exactly if the next pair consists of these two points. The chance of this is always the same, $1/\binom m2$, and it does not depend on who wins.
+
+Part (iv) is about the order in $N$ only. The constant that the proof gives is astronomically large, and useless as a bound (Section~\ref{sec:data}). In Sections~\ref{sec:lower} and~\ref{sec:decided} we show that the factor $m$ is needed up to logarithms while all hypotheses are still in play, and that order $mN$ votes are enough when the data decide, for fixed separation and $K$, again with an astronomically large constant.
+
+\subsection*{Related work}
+
+\emph{The label process.} For pairs drawn independently of the past it is known. Algorithm 1 of Fotakis, Kalavasis and Tzamos \cite{FotakisKalavasisTzamos2023} is this process, as coupling from the past for the chain that moves to the winner; the skipped pairs are drawn there. For flat targets they note a bound for it that is $n^2$ up to logarithms if the pairs are uniform among $n$ points. Section~\ref{sec:pairs} gives the exact mean $(n-1)^2$ for every positive target. In the linear voting model of Cooper and Rivera \cite[Theorem 1 and Corollary 7]{CooperRivera2016}
+opinions are updated by independent random maps, and an opinion wins with the stationary probability of its supporters, by the same martingale. Cooper, Dyer, Frieze and Rivera \cite[Remark 1]{CooperEtAl2016} consider two opinions, fair duels and only pairs with different opinions. They note that the mean time from $r$ supporters among $n$ is $r(n-r)$, whichever such pair is
+chosen. The duality of voting with coalescing walks is classical. On the complete graph Aldous \cite{Aldous2011} derives the mean coalescence time from Kingman's coalescent by the sum that gives our count $(m-1)^2$ of drawn pairs.
+
+\emph{The tree sampler.} The method in (iii) is Wilson's \cite[Theorem 3]{Wilson1996}: he adjoins a state called death to a Markov chain, builds a random spanning tree, accepts if one tree is left, and notes that its root is an exact draw from the stationary law. His bound is $22$ times the mean hitting time on average. Our part is the bound for duels, valid for all weights, and the constants that go with it. Wilson's stacks also give a method for random pairs that cannot be chosen (Proposition~\ref{prop:stored-samples}).
+
+\emph{Votes.} The case of two hypotheses is treated in \cite{RuddRaces}, whose results we use. For the merging of coins for blocks of data, and for the literature on lower bounds, see there.
+
+\emph{Not located.} In a bounded search we located no earlier source for (ii), for exactness under adaptive rules with unequal weights, for the bound in (iii), for Proposition~\ref{prop:stored-samples}, or for the results of Sections~\ref{sec:data} to~\ref{sec:decided}. The search did not cover all preprint servers. Part (ii) follows in a few lines from the classical duality, and exactness under adaptive rules is the usual martingale argument.
