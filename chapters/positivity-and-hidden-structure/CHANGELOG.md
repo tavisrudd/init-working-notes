@@ -1,5 +1,14 @@
 # Positivity and Hidden Structure: changes
 
+## v0.47.0
+
+Two new chapters.
+
+- From Covering to Exact Rules: On d + k Points of the Circle, Nonnegative Weights of Degree k for Every Density of Degree at Most d – k Give Nonnegative Weights of Degree d.
+- Parallel Connections Beat Crossing Ones by an Explicit Gap: Four Boundary Points in Planar Percolation. Two of its theorems are computer-assisted, and it says which.
+
+Each names the sources we have not yet read. The earlier chapters are unchanged.
+
 ## v0.46.1
 
 A repair of the files, with no change to the text. The record of the checks for the chapter on planar Ising models and resistor networks named two output files that were missing from the repository of v0.46.0. It now names the copies that are there, so that `make check` passes again.
