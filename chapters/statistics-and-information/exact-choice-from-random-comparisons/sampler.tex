@@ -1,0 +1,102 @@
+\section{A round, given an estimate}\label{sec:sampler}\ReaderFocus{thm:sampler}
+
+For later use we allow $\sum_{x<y}Q_{xy}\le1$. With the remaining probability a sample is empty: it is counted, but it shows nothing. A \emph{network} on $V$ is given by conductances $c_{xy}=c_{yx}\ge0$ such that the pairs with $c_{xy}>0$ form a connected graph. Its Laplacian is $L=\sum_{x<y}c_{xy}b_{xy}b_{xy}^{T}$ with $b_{xy}=e_x-e_y$, its second smallest eigenvalue is $\lambda(L)$, and its effective resistances are
+$R(x,y)=b_{xy}^TL^+b_{xy}$, with the pseudoinverse $L^+$. We write $\lambda(Q)$ and $R_Q$ for $c=Q$, and $R_{\max}=\max_{x,y}R_Q(x,y)$. Since $\|b_{xy}\|^2=2$ and the trace of the Laplacian of $Q$ is at most $2$,
+\begin{equation}\label{eq:resistance-gap}
+ R_{\max}\le\frac2{\lambda(Q)},\qquad\lambda(Q)\le\frac2{n-1}\le1 .
+\end{equation}
+We use these facts \cite[Theorems 9.10 and 9.12, Lemma 9.6]{LevinPeres2017}: the current has the least energy $\sum i_e^2/c_e$ among all flows with the same sources and sinks, and this least energy is the resistance if one unit flows from a point to a point; raising conductances does not raise resistances; and a random walk with conductances $c$, started at $x$ and stopped at a point $z$, makes $C_xR(x,z)$ visits to $x$ on average, with
+$C_x$ the total conductance at $x$, loops included.
+
+Let $p$ be any vector with $p_x>0$ and $\sum_xp_x=1$. It is an estimate of $D$ and may depend on earlier samples.
+
+\begin{definition}[A round]\label{def:round}
+Let $T>0$ and $\theta>0$. A \emph{round} takes $P$ new samples, where $P$ has the Poisson law with mean $T$, and gives them independent uniform times in $[0,T]$. Each sample that is a pair is stored at one of its two items, chosen by a fair coin. A sample $\{x,y\}$ stored at $x$ is a \emph{mark} at $x$. It says ``go to $y$'' if $y$ has won and an independent coin with chance $\min(1,p_x/p_y)$ shows heads, and otherwise ``stay''. Besides, for each $x$ the points of a Poisson process on $[0,T]$ with rate $\theta p_x$, made without samples, are marks at $x$
+that say ``go to the ground''. The \emph{stack} of $x$ is the sequence of its marks in the order of time.
+
+Wilson's algorithm is run on the stacks: from each item in turn follow the marks, always using the next unused mark of the current item, until the walk reaches the ground or an item of the tree built so far; then add to the tree the path that is left when loops are erased in the order in which they appear. The round \emph{fails} if a stack has no unused mark when one is needed, or if more than one item is next to the ground in the final tree. Otherwise it outputs the only item next to the ground.
+\end{definition}
+
+\begin{remark}\label{rem:first-ground-mark}
+At each item only the first mark to the ground can be used, since the walk stops there. So it is enough to generate this one, whose time has the exponential law with rate $\theta p_x$. This is what Section~\ref{sec:idea} describes.
+\end{remark}
+
+The next lemma is due to Wilson \cite{Wilson1996}. We prove it, since the use of finite stacks rests on it. Suppose each $x\in V$ has an infinite sequence of marks, each in $V\cup\{\text{ground}\}$. The first marks that are still present define a map from $V$ to $V\cup\{\text{ground}\}$. A \emph{cycle} of this map, which may be a fixed point $x\mapsto x$, can be \emph{popped}: the first marks of its items are removed.
+
+\begin{lemma}[Order of popping]\label{lem:popping}
+Suppose that some sequence of $k$ pops ends in a state without cycles. Then every sequence of pops ends after at most $k$ pops, and if it is continued until there are no cycles, it has removed the same marks.
+\end{lemma}\uses{def:round}\ReaderCites{Wilson1996}
+\begin{proof}
+Use induction on $k$. For $k=0$ there are no cycles at the start. Let $k\ge1$, let $\Gamma_1,\dots,\Gamma_k$ be the given sequence, and let $\Gamma$ be a cycle that is present at the start. Some $\Gamma_i$ has an item in common with $\Gamma$, since otherwise $\Gamma$ would be present at the end. Take the first such $i$. Until then the marks of $\Gamma$ are first marks, so $\Gamma$ and $\Gamma_i$ are cycles of the same map with a common item, and they are equal. The cycles
+$\Gamma_1,\dots,\Gamma_{i-1}$ have no item in common with $\Gamma$. So $\Gamma,\Gamma_1,\dots,\Gamma_{i-1},\Gamma_{i+1},\dots,\Gamma_k$ is a sequence of pops with the same result. After $\Gamma$ is popped, $k-1$ pops lead to a state without cycles. Now use the induction hypothesis for this state.
+\end{proof}
+
+\begin{lemma}[A round has no bias]\label{lem:no-bias}
+Let $(V,E)$ be connected. For all $D$, $p$, $T$, $\theta$ and every item $x$, the probability that a round succeeds and outputs $x$ is $D_x$ times the probability that it succeeds. The same holds if the round is also declared a failure on an event that depends only on the number of samples.
+\end{lemma}\uses{def:round,sec:sampler}
+\begin{proof}
+\emph{Independent stacks.} By the marking theorem for Poisson processes, for all $x$ and $y$ the marks ``go to $y$'', the marks ``stay'' and the marks to the ground at $x$, and the samples that give no mark, form independent Poisson processes on $[0,T]$. For $x\ne y$ the rate of ``go to $y$'' at $x$ is
+\[
+ a_{xy}=\tfrac12Q_{xy}\frac{D_y}{D_x+D_y}\min\Big(1,\frac{p_x}{p_y}\Big).
+\]
+So what the marks say is independent of their times and of their numbers $K_x$, and the marks at $x$ are independent with one law $w_x$ on $V\cup\{\text{ground}\}$.
+
+\emph{Popping.} Extend the stacks to infinite ones by further independent marks with the same laws. From every item the ground can be reached, so the walks in Wilson's algorithm end almost surely. Whenever such a walk closes a loop, this is a cycle of first marks, and to erase the loop is to pop the cycle. So the algorithm is a sequence of pops that ends without cycles, and the marks that are first at the end form the tree $\mathcal T$. Let $m_x$ be the number of marks removed at $x$. By Lemma~\ref{lem:popping}, $m=(m_x)$ and $\mathcal T$ do not depend on the order of the starting items. The algorithm uses $m_x+1$ marks at $x$. So it
+runs on the finite stacks without a failure exactly if $m_x+1\le K_x$ for all $x$.
+
+Fix numbers $m$ and a tree $\tau$ directed to the ground. The algorithm ends with $m$ and $\tau$ exactly if two things hold: the first $m_x$ marks at all $x$ can be removed completely by popping cycles that consist of these marks, and the marks at the positions $m_x+1$ form $\tau$. One direction is clear. For the other, this is a sequence of pops that ends without cycles, and Lemma~\ref{lem:popping} applies. The first condition does not involve the marks at the positions $m_x+1$. Hence
+\begin{equation}\label{eq:product-form}
+ \Pr\big((m_x),\ \mathcal T=\tau\big)=\alpha(m)\prod_xw_x(\tau(x)),
+\end{equation}
+where $\tau(x)$ is the next step from $x$ in $\tau$. So $m$ and $\mathcal T$ are independent.
+
+\emph{The tree.} Let $r_x=D_x/p_x$. The numbers
+\begin{equation}\label{eq:conductances}
+ c_{xy}:=r_xa_{xy}=\tfrac12Q_{xy}\,\frac{D_xD_y}{(D_x+D_y)\max(p_x,p_y)}=c_{yx},\qquad\kappa_x:=r_x\,\theta p_x=\theta D_x
+\end{equation}
+are symmetric. The law $w_x$ is proportional to the rates. So the probability of a tree is proportional to the product of the rates of its steps, and also to the product of the numbers in \eqref{eq:conductances}, since each factor $r_x$ occurs once. For the trees in which $x$ is the only item next to the ground this is $\theta D_x\prod_{e\in\tau'}c_e$, where $\tau'$ is a spanning tree of $(V,E)$, and every spanning tree $\tau'$ occurs for every $x$. So given that only one item is next to the
+ground, it is $x$ with probability $D_x$, independently of $m$ and $(K_x)$. This proves the first claim.
+
+\emph{The number of samples.} The number $P$ of samples is not independent of what the marks say, since it depends on how many marks are not to the ground. But suppose that the round succeeds. The removed marks belong to cycles, so none of them is to the ground, and exactly one of the marks in $\mathcal T$ is. Hence
+\[
+ P=\sum_xm_x+(n-1)+U+P_0,
+\]
+where $U$ is the number of unused marks in the finite stacks that are not to the ground, and $P_0$ is the number of samples that give no mark. Given $m$, $(K_x)$ and $\mathcal T$, the unused marks are still independent with the laws $w_x$, and $P_0$ is independent of all marks. So given success, $P$ is independent of $\mathcal T$, and the second claim follows.
+\end{proof}
+
+\begin{lemma}[When a round succeeds]\label{lem:success}
+Let $R_c(x,y)$ be the resistances of the network \eqref{eq:conductances} without the ground, and $\mathcal R=\max R_c(x,y)$. A round fails with probability at most
+\[
+ \theta\,\mathcal R+\sum_{x\in V}\exp\Big(-\frac T{r_x(1/\theta+\mathcal R)}\Big),\qquad r_x=\frac{D_x}{p_x}.
+\]
+\end{lemma}\uses{def:round,lem:no-bias}\ReaderCites{LevinPeres2017}
+\begin{proof}
+The marks of the infinite stacks are the steps of a random walk with conductances $c_{xy}$ and $\kappa_x$ and with loops. The total conductance at $x$ is $C_x=r_x\mu_x$, where $\mu_x$ is the rate of all marks at $x$. Let $R_x$ be the resistance between $x$ and the ground. Send a unit current from $x$ to the ground so that the amount $D_y$ leaves $V$ at $y$, for all $y$. Inside $V$ take the mean, with weights $D_y$, of the unit currents from $x$ to $y$.
+Its energy is at most $\sum_yD_yR_c(x,y)\le\mathcal R$ by convexity. The edges to the ground add $\sum_yD_y^2/(\theta D_y)=1/\theta$. So $R_x\le1/\theta+\mathcal R$.
+
+\emph{Too many items next to the ground.} If the algorithm starts at $x$, then $x$ is next to the ground in the tree exactly if the walk from $x$ enters the ground from $x$. The mean number of visits to $x$ is $C_xR_x$, and each is followed by a step to the ground with probability $\kappa_x/C_x$. So this has probability $\kappa_xR_x$. The final tree does not depend on the order of the starting items. So the mean number of items next to the ground is $\sum_x\theta D_xR_x\le1+\theta\mathcal R$. The number is at least $1$, and so it exceeds $1$ with probability at most
+$\theta\mathcal R$.
+
+\emph{A short stack.} Start again with $x$. The number $m_x+1$ of marks used at $x$ is the number of visits to $x$, which is geometric with mean $C_xR_x$. The number $K_x$ is independent of it, and has the Poisson law with mean $T\mu_x$. Hence
+\[
+ \Pr(m_x+1>K_x)=\E\Big(1-\frac1{C_xR_x}\Big)^{K_x}=\exp\Big(-\frac{T\mu_x}{C_xR_x}\Big)=\exp\Big(-\frac T{r_xR_x}\Big).
+\]
+Add over $x$.
+\end{proof}\uses{def:round,lem:no-bias,lem:popping}
+
+We call $p$ \emph{good} if $|\log(r_x/r_y)|\le\frac13$ for all $x,y\in V$, $r_x=D_x/p_x$. So all ratios $p_x/p_y$ are right up to a factor $e^{1/3}<1.4$, also for items that are never compared.
+
+\begin{theorem}[Sampling with a good estimate]\label{thm:sampler}
+Let (1) and (2) hold, let $p$ be good, and let
+\[
+ T\ge40\,\varphi R_{\max}\log(4n),\qquad\theta=\frac{2\log(4n)}T .
+\]
+Then a round succeeds with probability at least $0.47$. So independent rounds until the first success give an exact draw from $D$ with at most $2.2\,T$ samples on average. For $T=40\varphi R_{\max}\log(4n)$ this is $88\,\varphi R_{\max}\log(4n)$.
+\end{theorem}\uses{lem:no-bias,lem:success,sec:sampler}
+\begin{proof}
+As $\sum D_x=\sum p_x=1$, some $r_x$ is at least $1$ and some is at most $1$. So $e^{-1/3}\le r_x\le e^{1/3}<1.4$. Let $xy\in E$, and let $w$ be the one of $x,y$ with the larger $p$. By (2), $\min(D_x,D_y)\ge D_w/\varphi=r_wp_w/\varphi$. Since $D_xD_y/(D_x+D_y)\ge\frac12\min(D_x,D_y)$,
+\[
+ c_{xy}\ge\frac{Q_{xy}}4\cdot\frac{r_w}\varphi\ge\frac{Q_{xy}}{5.6\,\varphi},\qquad\text{so}\qquad\mathcal R\le5.6\,\varphi R_{\max}\le\frac{0.14\,T}{\log(4n)} .
+\]
+Hence $\theta\mathcal R\le0.28$, $1/\theta+\mathcal R\le0.64\,T/\log(4n)$, and $T/(r_x(1/\theta+\mathcal R))\ge\log(4n)/(1.4\cdot0.64)\ge1.1\log(4n)$. By Lemma~\ref{lem:success} a round fails with probability at most $0.28+n(4n)^{-1.1}\le0.28+0.25=0.53$. Exactness is Lemma~\ref{lem:no-bias}. The mean number of rounds is at most $1/0.47<2.2$, and by Wald's identity the mean number of samples is at most $T$ times this.
+\end{proof}\uses{lem:no-bias,lem:success}

@@ -1,0 +1,66 @@
+\section{Lower bounds}\label{sec:lower}\ReaderFocus{thm:information}
+
+We return to $\sum_{x<y}Q_{xy}=1$. For a function $h$ on $V$ let $D^{(t)}$ be the target with weights proportional to $D_xe^{th_x}$, and let $\operatorname{Var}_D(h)$ be the variance of $h$ under $D$.
+
+\begin{theorem}[Information bound]\label{thm:information}
+Let $(V,E)$ be connected, let $h$ be a function on $V$ that is not constant, and let a sampler be exact at $D$ and at $D^{(t_i)}$ for some sequence $t_i\to0$, $t_i\ne0$. Then its number $N$ of samples satisfies
+\[
+ \E_D[N]\ \ge\ \frac{\operatorname{Var}_D(h)}{\sum_{x<y}Q_{xy}\frac{D_xD_y}{(D_x+D_y)^2}(h_x-h_y)^2}\ \ge\ \frac{4\operatorname{Var}_D(h)}{\sum_{x<y}Q_{xy}(h_x-h_y)^2}.
+\]
+In particular, for every nonempty set $U\ne V$ and $h=\mathbf 1_U$, $\E_D[N]\ge4D(U)(1-D(U))/Q(U,U^c)$, where $D(U)=\sum_{x\in U}D_x$ and $Q(U,U^c)$ is the probability that a pair has exactly one item in $U$.
+\end{theorem}\uses{sec:lower,sec:introduction}
+\begin{proof}
+Let $\E_D[N]<\infty$. The samples form an independent identically distributed sequence, and $N$ is a stopping time for the samples and the private random numbers. Consider the first $N$ samples with these random numbers. The logarithm of the likelihood ratio of $D$ against $D^{(t)}$ is the sum of the first $N$ terms of an independent identically distributed sequence of bounded variables. Under $D$ their mean is $\kappa(t)=\sum_{x<y}Q_{xy}\,\mathrm{kl}\big(\sigma(z_{xy}),\sigma(z_{xy}+t(h_x-h_y))\big)$, where
+$z_{xy}=\log(D_x/D_y)$, $\sigma(s)=1/(1+e^{-s})$, and $\mathrm{kl}$ is the relative entropy of two coins. By Wald's identity the relative entropy of the two laws of these data is $\E_D[N]\,\kappa(t)$. The output is a function of the data. For $t=t_i$ it has the laws $D$ and $D^{(t)}$, with relative entropy $\log\sum_xD_xe^{th_x}-t\sum_xD_xh_x$, which is therefore at most $\E_D[N]\,\kappa(t)$. As $t\to0$, it is $\frac{t^2}2\operatorname{Var}_D(h)+O(t^3)$, and $\kappa(t)=\frac{t^2}2\sum_{x<y}Q_{xy}\sigma'(z_{xy})(h_x-h_y)^2+O(t^3)$. Divide by
+$t^2/2$. Finally $\sigma'(z_{xy})=D_xD_y/(D_x+D_y)^2\le\frac14$.
+\end{proof}
+
+The bound uses exactness only at targets close to $D$. If (2) holds at $D$ with strict inequalities, it holds at $D^{(t)}$ for small $t$. So the bound applies to samplers that are exact only under (2), and to samplers that know $Q$ and $\varphi$.
+
+\begin{corollary}[Order $1/\lambda(Q)$ is needed]\label{cor:gap-needed}
+For every $\varphi>1$ there is $c>0$ such that for all $n\ge3$ and all $\lambda\in(0,c/(n\log^2n)]$ there are a pair law $Q$ with $\frac\lambda3\le\lambda(Q)\le2\lambda$ and a target $D$ that satisfy (1) and (2), such that every sampler that is exact for all targets satisfying (2) with this $Q$ has $\E_D[N]\ge c/\lambda(Q)$.
+\end{corollary}\uses{thm:information,sec:introduction}
+\begin{proof}
+The idea is an item $y$ of constant weight that is compared only with one other item, and rarely. The other items form a tree on which weights decrease a little faster than the levels grow.
+
+Let $\alpha=\min(2,\frac{1+\varphi}2)>1$ and choose $\psi$ with $\alpha<\psi<\varphi$. Let $y$ be one item, and give the other $n-1$ items the structure of a rooted tree with root $o$ in which level $j$ has $\lfloor\alpha^j\rfloor$ items, except that the last level may have fewer. Every item on level $j\ge1$ has its parent on level $j-1$. The depth $d\ge1$ is at most $C_\varphi\log n$. Add the edge $oy$. Let $D$ be proportional to $\psi^{-j}$ on level $j$ and to $1$ at $y$. All ratios along edges are $\psi^{\pm1}$ or $1$.
+The sum of these weights is at most $Z=1+\sum_{j\ge0}(\alpha/\psi)^j$, which depends on $\varphi$ only, so $D_o=D_y\ge1/Z$.
+
+Let $s_v$ be the number of items in the subtree of $v\ne o,y$, and $\Sigma=\sum_vs_v\le nd$. Give the edge above $v$ the probability $(1-\lambda)s_v/\Sigma$, and the edge $oy$ the probability $\lambda\le\frac12$. Let $f$ be a function on $V$, let $\mathcal E_1$ be the part of $\sum Q_{uv}(f_u-f_v)^2$ from the tree, and $\mathcal E_2=\lambda(f_o-f_y)^2$. For $u,u'\ne y$ the path between them has at most $2d$ edges, and the edge above $v$ lies on at most $2s_vn$ of the paths for ordered pairs. If $a$ is the mean of $f$ over $V\setminus\{y\}$, then
+\[
+ 2(n-1)\sum_{u\ne y}(f_u-a)^2=\sum_{u,u'\ne y}(f_u-f_{u'})^2\le2d\sum_v2s_vn\,(f_v-f_{\mathrm{parent}(v)})^2=\frac{4dn\Sigma}{1-\lambda}\,\mathcal E_1 .
+\]
+With $\Sigma\le nd$ and $\frac n{n-1}\le\frac32$ this gives $\sum_{u\ne y}(f_u-a)^2\le6nd^2\,\mathcal E_1$. Moreover $(f_y-a)^2\le2(f_y-f_o)^2+2(f_o-a)^2$. So
+\[
+ \sum_{u\in V}(f_u-a)^2\le18nd^2\,\mathcal E_1+\tfrac2\lambda\,\mathcal E_2\le\tfrac3\lambda(\mathcal E_1+\mathcal E_2)\qquad\text{if }\lambda\le\frac1{6nd^2},
+\]
+and then $\lambda(Q)\ge\frac\lambda3$. The function $\mathbf 1_y$ gives $\lambda(Q)\le\lambda\frac n{n-1}\le2\lambda$. As $\psi<\varphi$, Theorem~\ref{thm:information} applies with $U=\{y\}$. Since $D_y\le\frac12$, it gives $\E_D[N]\ge4D_y(1-D_y)/\lambda\ge\frac2{Z\lambda}\ge\frac2{3Z\lambda(Q)}$.
+\end{proof}\uses{thm:information}
+
+So among all bounds that depend only on $n$, $\varphi$ and $\lambda(Q)$, that of Theorem~\ref{thm:total} has the right order in $n$ and $\lambda(Q)$, up to $\log^2n$, for $\lambda(Q)\le c/(n\log^2n)$ and each fixed $\varphi$. For a single pair law $1/\lambda(Q)$ need not be the right order.
+
+\begin{corollary}[Two modes on a path]\label{cor:path}
+Let $Q$ be uniform on the $n-1$ pairs $\{i,i+1\}$ of a path, and let $D_i$ be proportional to $\psi^{-\min(i-1,n-i)}$ with $1<\psi<\varphi$. Every sampler that is exact for all targets with (2) has $\E_D[N]\ge(1-\frac1\psi)(n-1)^2$. The samplers of Theorem~\ref{thm:total} take at most $C\varphi^2n^2\log n$ samples on average. Here $1/\lambda(Q)$ has order $n^3$.
+\end{corollary}\uses{thm:information,thm:total}
+\begin{proof}
+Let $h_i=\frac{i-1}{n-1}$. Then $\sum_{x<y}Q_{xy}(h_x-h_y)^2=(n-1)^{-2}$. By symmetry the mean of $h$ is $\frac12$, and $\operatorname{Var}_D(h)\ge\frac14(D_1+D_n)\ge\frac14(1-\frac1\psi)$, since the sum of all $\psi^{-\min(i-1,n-i)}$ is at most $2/(1-\frac1\psi)$. Theorem~\ref{thm:information} gives the lower bound. The path is a tree with $R_{\max}=(n-1)^2$, which gives the upper bound. Finally $\lambda(Q)=\frac2{n-1}(1-\cos\frac\pi n)$.
+\end{proof}\uses{thm:information,thm:total}
+
+For $\psi=2$ this is the instance of Figure 1 in \cite{FotakisKalavasisTzamos2023}, where the exactness assumed for the lower bound includes targets with ratios slightly above $2$. The bound \eqref{eq:their-bound} has order $n^5\log^2n$ there, and their footnote 1 notes that a factor $n$ can be saved by monotone coupling.
+
+\begin{corollary}[Two heavy items]\label{cor:heavy}
+Let $x\ne y$, let $D_x=D_y$ be proportional to $\varphi\ge1$ and all other weights to $1$, and let a sampler be exact at $D$ and at targets close to $D$, as in Theorem~\ref{thm:information} with $h=\mathbf 1_x$.
+\begin{itemize}
+\item[(a)] If $\varphi\ge n$, then $\E_D[N]\ge\frac89\big(Q_{xy}+\frac4\varphi Q(x)\big)^{-1}$, where $Q(x)=\sum_uQ_{xu}$. So if $Q_{xy}=0$, then $\E_D[N]\ge\varphi/(5Q(x))$.
+\item[(b)] If all $\binom n2$ pairs have the same probability, then $\E_D[N]\ge\frac1{23}\min(\varphi,n)^2$, and the lower bound of Theorem~\ref{thm:information} tends to $\frac{n(n-1)}2$ as $\varphi\to\infty$.
+\end{itemize}
+\end{corollary}\uses{thm:information}
+\begin{proof}
+In the denominator of the first bound in Theorem~\ref{thm:information} the pair $xy$ contributes $\frac14Q_{xy}$, and the pair $xu$, $u\ne x,y$, contributes $\frac\varphi{(1+\varphi)^2}Q_{xu}\le\frac1\varphi Q_{xu}$. Further $\operatorname{Var}_D(h)=D_x(1-D_x)\ge\frac12D_x$, with $D_x=\frac\varphi{2\varphi+n-2}\le\frac12$.
+
+(a) Now $D_x\ge\frac13$, so $\operatorname{Var}_D(h)\ge\frac29$, and the bound is at least $\frac29/(\frac14Q_{xy}+\frac1\varphi Q(x))$. (b) Here $Q_{xy}=\frac2{n(n-1)}$ and $Q(x)=\frac2n$, so the denominator is at most $\frac1n\big(\frac1{2(n-1)}+\frac2\varphi\big)$. If $\varphi\le n$, then $\varphi\le2(n-1)$ and $D_x\ge\frac\varphi{3n}$, and the bound is at least $\frac\varphi{6n}\cdot\frac{n\varphi}3=\frac{\varphi^2}{18}$. If $\varphi\ge n$, then $D_x\ge\frac13$, and the bound is at least $\frac16\cdot\frac{n(n-1)}{2.5}\ge\frac{n^2}{23}$. For
+$\varphi\to\infty$, $\operatorname{Var}_D(h)\to\frac14$, and the denominator tends to $\frac14Q_{xy}$.
+\end{proof}\uses{thm:information}
+
+Part (a) shows that a bound like (2) is needed: without it no function of $n$ and $Q$ bounds the cost for all targets if a pair is missing. Part (b) concerns uniform pairs. There, for arbitrary weights, order $n^2$ samples are necessary. This is enough too: Algorithm 1 of \cite{FotakisKalavasisTzamos2023}, which is the case $p\equiv1$ in Section~\ref{sec:truncated}, takes exactly $(n-1)^2$ on average for every target. Indeed, if the copies are at $k$ items, a sample merges two of them exactly if its pair consists of two of these items, whoever wins, and this has probability
+$\frac{k(k-1)}{n(n-1)}$; now add $\frac{n(n-1)}{k(k-1)}$ over $k=2,\dots,n$. For methods that are exact for all positive weights, \cite{RuddDuels} has a larger constant than $\frac12$.

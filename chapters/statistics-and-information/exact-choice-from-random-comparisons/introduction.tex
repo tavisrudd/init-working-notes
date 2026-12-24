@@ -1,0 +1,69 @@
+\section{Introduction}\label{sec:introduction}\ReaderFocus{thm:main}
+
+We want to choose one of $n$ items at random, item $x$ with probability exactly $D_x$. The weights $D_x$ are unknown. We only see comparisons: again and again two items are picked at random, by a law that we cannot influence, and one of them wins, each with probability proportional to its weight. How many comparisons are needed for one exact choice?
+
+This is the problem of Fotakis, Kalavasis and Tzamos \cite{FotakisKalavasisTzamos2023}. We use their setting. Let $n\ge3$ and $V=\{1,\dots,n\}$. The \emph{target} $D$ is a probability vector on $V$ with all $D_x>0$. The \emph{pair law} $Q$ gives a probability $Q_{xy}=Q_{yx}\ge0$ to each pair $x\ne y$, with $\sum_{x<y}Q_{xy}=1$. A \emph{sample} is a pair $\{x,y\}$ drawn from $Q$ together with a winner, which
+is $x$ with probability $D_x/(D_x+D_y)$. The samples are independent. A \emph{sampler} receives samples one after another, uses random numbers of its own, stops almost surely, and outputs an item. It is \emph{exact} at $D$ if the output has law $D$. Let $E$ be the set of pairs with $Q_{xy}>0$. The assumptions in \cite{FotakisKalavasisTzamos2023} are:
+\begin{itemize}
+\item[(1)] the graph $(V,E)$ is connected;
+\item[(2)] $\varphi^{-1}\le D_x/D_y\le\varphi$ for all $xy\in E$, with a constant $\varphi$. We take $\varphi\ge1$.
+\end{itemize}
+Assumption (2) bounds only the ratios of items that are compared. Two arbitrary weights can differ by a factor that is exponential in $n$, and $D$ can have many modes. Let $\lambda(Q)$ be the second smallest eigenvalue of the matrix with entries $-Q_{xy}$ off the diagonal and row sums zero, as in \cite[Section 1.2]{FotakisKalavasisTzamos2023}. It is at most $\frac2{n-1}$, because the trace is $2$.
+
+\begin{theorem}[Main theorem]\label{thm:main}
+There is an absolute constant $C$ such that the following holds for all $n\ge3$ and $\varphi\ge1$. Let $M=\varphi^2\log^2n/\lambda(Q)$.
+\begin{enumerate}
+\item[(i)] There is a sampler that is given the number $M$, is exact for every $D$ and $Q$ with (1), and under (1) and (2) uses at most $CM$ samples on average, and at most $CM\big(1+\log\frac1\delta\big)$ samples with probability at least $1-\delta$, for every $\delta\in(0,1)$.
+\item[(ii)] There is a sampler that is given only $n$, is exact for every $D$ and $Q$ with (1), and under (1) and (2) uses at most $CM$ samples on average, and at most $CM(1+\Lambda)(1+\log(1+\Lambda))^2$, $\Lambda=\log\frac1\delta$, with probability at least $1-\delta$, for every $\delta\in(0,1)$.
+\item[(iii)] In both cases the running time is at most $C N^4$ if $N$ samples are used.
+\item[(iv)] For every $\varphi>1$ there is $c>0$ such that for all $n\ge3$ and all $\lambda\in(0,c/(n\log^2n)]$ there are a pair law $Q$ with $\frac\lambda3\le\lambda(Q)\le2\lambda$ and a target $D$, which satisfy (1) and (2), with this property: every sampler that is exact for all targets with (2) for this $Q$ uses at least $c/\lambda(Q)$ samples on average at $D$, even if it knows $Q$ and $\varphi$.
+\end{enumerate}
+\end{theorem}\uses{sec:introduction}\ReaderCites{FotakisKalavasisTzamos2023}
+\begin{proof}
+Parts (i) to (iii) are Theorem~\ref{thm:total}, and part (iv) is Corollary~\ref{cor:gap-needed}.
+\end{proof}\uses{thm:total,cor:gap-needed}
+
+The running time counts arithmetic operations, comparisons, values of $\exp$ and $\log$, and random numbers. The constants of the proof are large: $1.3\cdot10^5$ for the mean in (i), and below $10^9$ in (ii). Only orders of growth are claimed. Section~\ref{sec:measurements} shows measured numbers, which are much smaller, and says when the method pays.
+
+\subsection*{The question of Fotakis, Kalavasis and Tzamos}
+
+Under (1) and (2) their Theorem 3 gives, for every $\delta>0$, an algorithm with exact output that draws with probability at least $1-\delta$ at most
+\begin{equation}\label{eq:their-bound}
+ O\Big(\frac{n^2\log^2n}{\lambda(Q)}\log\frac1\delta\Big)
+\end{equation}
+samples and runs in time polynomial in this number. The constant depends on $\varphi$. We quote from Section 4 of version 2 of arXiv:2211.12868, of 25 February 2023:
+\begin{quote}
+``We close with an open question: Is the bound $\widetilde O(n^2/\lambda(\mathbf Q))$ tight? The main difficulty is that it is not clear how to obtain a lower bound against any possible exact sampling algorithm.''
+\end{quote}
+They explain that $1/\lambda(Q)$ is to be expected, because it comes from the mixing time, and that the unclear part is the dependence on $n$: ``While our algorithm attains a bound of $\widetilde O(n^2)$, it is not obvious whether an algorithm with sample complexity $o(n^2)$ exists.'' We read $n^2$ here as the factor in front of $1/\lambda(Q)$, and not as the total number, which in \eqref{eq:their-bound} is never below order $n^3$.
+
+They add two remarks. For targets that are uniform, or generally flat, their Algorithm 1 has the bound $\widetilde O(n/\lambda(Q))$, and the quadratic dependence on $n$ is for targets with modes. And ``a dependence on the support's size $n$ is necessary in general''. There is no conflict with Theorem~\ref{thm:main}: $1/\lambda(Q)\ge\frac{n-1}2$ contains such a dependence. What disappears, up to $\log^2n$, is a factor in front of $1/\lambda(Q)$. For flat targets this factor is $n$ in their remark, and $n^2$ in general.
+
+They also ask:
+\begin{quote}
+``Our learning method finds a vector $\mathbf p$ (input of Algorithm 2) that makes the re-weighted distribution close to uniform. Is it possible to find another $\mathbf p$ (without our learning algorithm) such that (i) when transforming the chain with $\mathbf p$, we obtain a fast mixing chain; and (ii) the success probability in the rejection sampling step will be sufficiently high?''
+\end{quote}
+What this chapter answers, and what it does not:
+\begin{itemize}
+\item \emph{Tightness: answered.} The bound \eqref{eq:their-bound} is not tight. By Theorem~\ref{thm:main}(i) the factor $n^2$ can be removed, on average and with probability $1-\delta$, for all instances with (1) and (2).
+\item \emph{A lower bound against every exact sampler: given} in Theorem~\ref{thm:information}. With Theorem~\ref{thm:main}(iv) it shows that $1/\lambda(Q)$ is the right order as a function of $n$ and $\lambda(Q)$, up to $\log^2n$, in the range $\lambda(Q)\le c/(n\log^2n)$. Between this range and the largest value $\frac2{n-1}$ we claim nothing.
+\item \emph{A single $Q$.} The authors allow that a sampler might have ``a sample complexity not directly dependent on $\lambda(\mathbf Q)$''. This happens. For the path with two modes, as in their Figure 1, $1/\lambda(Q)$ has order $n^3$, order $n^2$ samples are necessary, and order $n^2\log n$ suffice (Corollary~\ref{cor:path}).
+\item \emph{Another vector $\mathbf p$: answered in part.} With $p=\min(1,n\hat D)$ both wishes are met (Theorem~\ref{thm:truncated}), but $\hat D$ is still an estimate of $D$, right up to a constant factor.
+\item \emph{Not answered.} We do not know whether order $R_{\max}\log n$ samples suffice for every $Q$, where $R_{\max}\le2/\lambda(Q)$ is the largest effective resistance (Section~\ref{sec:conclusion}).
+\end{itemize}
+
+\subsection*{Related work}
+
+\emph{What is theirs.} The setting, the plan to learn $D$ first and then to rescale the chain by the estimate so that the modes disappear, and the rescaling itself are from \cite{FotakisKalavasisTzamos2023}. Our sampler follows this plan. It differs in three points. A constant accuracy of the estimate is enough. The estimate also sets the chances of leaving to an extra state, and this replaces their final rejection step. Wilson's cycle popping on stored samples replaces coupling from the past. Their footnote 2 has a sampler for three items on a path, which is the smallest case of the tree argument below (Remark~\ref{rem:footnote-two}).
+
+\emph{Random trees.} The algorithm that we run on the stored samples is Wilson's \cite{Wilson1996}. The passive setting, in which a Markov chain can only be watched, goes back to Propp and Wilson, as Crank and Fill report \cite{CrankFill2002}. They call an exact sampler \emph{interruptible} if it can be aborted without bias, count cycle popping among the interruptible algorithms, and give an interruptible sampler for the stationary law from $n$ watched copies of a chain \cite[Algorithm 4.3]{CrankFill2002}. Our rounds are methods of this kind. They do not analyse the running time.
+For uniformly random pairs the use of stored samples is in \cite{RuddDuels}, where the target is flat if (2) holds, and nothing has to be learnt.
+
+\emph{Learning.} Uniform bounds for the maximum likelihood estimate from comparisons on general graphs are in \cite{LiShrotriyaRinaldo2021}, \cite{Chen2023}, \cite{HanLuoXu2026} and \cite{YangMa2026}. Section~\ref{sec:learning} says what we take from them and why we need another version. Hendrickx, Olshevsky and Saligrama \cite{HendrickxOlshevskySaligrama2019} show that effective resistances govern the error of learning if each pair is compared many times.
+
+\emph{Dice.} The target is a rational function of the chances of the observed outcomes. Morina, \L atuszy\'nski, Nayar and Wendland \cite{MorinaEtAl2020} sample exactly from rational functions of an unknown die by perfect simulation of Markov chains. They treat general functions and do not consider the graph of pairs.
+
+\emph{Works cited at second hand.} The following are cited in this chapter through other works, and not from their own text: Wilson \cite{Wilson1996} and Propp and Wilson \cite{ProppWilson1998}, for cycle popping and the passive setting, according to Crank and Fill \cite{CrankFill2002}; Coppersmith, Tetali and Winkler \cite{CoppersmithTetaliWinkler1993}, according to \cite{CooperFriezeRadzik2009} and \cite{LevinPeres2017}; Shah et al.\ \cite{ShahEtAl2016}, according to \cite{FotakisKalavasisTzamos2023}; and Devriendt and Lambiotte \cite{DevriendtLambiotte2022}, according to \cite{HanLuoXu2026}. What we use of cycle popping and of the potential for two copies is proved in the text.
+A preprint with the title ``The Confidence Cost of Pairwise Distribution Learning'' \cite{Dewasurendra2026}, which cites \cite{FotakisKalavasisTzamos2023}, is known to us by its title only.
+
+In a bounded search we located no earlier source for an exact sampler in this setting with fewer samples than \eqref{eq:their-bound} for targets with modes, nor for the lower bounds.

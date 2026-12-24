@@ -1,0 +1,544 @@
+\part{Exact Sampling from Random Pairwise Comparisons: For Bounded Ratios Along Edges, the Inverse Spectral Gap Suffices up to Logarithms}\label{part:exact-choice-from-random-comparisons}
+\begingroup
+\begin{abstract}
+Items $1,\dots,n$ have unknown weights $D_x>0$ with sum $1$. We receive independent samples: a pair of items drawn from a law $Q$ that we cannot influence, and a winner, which is $x$ with probability $D_x/(D_x+D_y)$. We want one item with law exactly $D$. Fotakis, Kalavasis and Tzamos gave an algorithm for this under two assumptions: the pairs with $Q_{xy}>0$ form a connected graph, and the ratios of the weights of these pairs are bounded by a constant $\varphi$. The weights may still have many modes and differ by factors that are exponential in $n$. With probability at least $1-\delta$ it takes at most $O(n^2\log^2n\,\log(1/\delta)/\lambda(Q))$ samples, where $\lambda(Q)$ is the second smallest eigenvalue of the Laplacian with weights $Q$, and they ask whether the bound $\widetilde O(n^2/\lambda(Q))$ is tight. It is not. Under the same assumptions we prove that order $\varphi^2\log^2n/\lambda(Q)$ samples suffice on average, and $\varphi^2\log^2n\,(1+\log(1/\delta))/\lambda(Q)$ up to a constant with probability at least $1-\delta$, if the number $\varphi^2\log^2n/\lambda(Q)$ is given. A sampler that knows only $n$ has the same bound for the mean and nearly the same dependence on $\delta$. Both are exact for all weights and connected graphs, and their running time is polynomial in the number of samples. The sampler learns $D$ up to a constant factor, rescales a Markov chain by the estimate as those authors do, stores the samples at the items, and runs Wilson's cycle popping algorithm on them; the estimate also sets the chances of leaving to an extra state, which makes the output exact without a further rejection step. In the other direction, for each $\varphi>1$, all $n\ge3$ and all $\lambda\le c/(n\log^2n)$ there are instances with $\lambda(Q)$ of order $\lambda$ for which every exact sampler needs order $1/\lambda(Q)$ samples on average. For a single $Q$ fewer can suffice: for two modes at the ends of a path $1/\lambda(Q)$ has order $n^3$, order $n^2\log n$ samples suffice, and order $n^2$ are necessary. We also show that a truncated estimate makes the algorithm of those authors faster by a factor $n$, up to logarithms. Only orders of growth are claimed. The constants of the proofs are large, and at moderate $n$ a simpler known algorithm uses fewer samples on several kinds of graphs, in particular for flat weights.
+\end{abstract}
+\section{Introduction}\label{sec:exact-choice-from-random-comparisons--introduction}\ReaderFocus{thm:exact-choice-from-random-comparisons--main}
+
+We want to choose one of $n$ items at random, item $x$ with probability exactly $D_x$. The weights $D_x$ are unknown. We only see comparisons: again and again two items are picked at random, by a law that we cannot influence, and one of them wins, each with probability proportional to its weight. How many comparisons are needed for one exact choice?
+
+This is the problem of Fotakis, Kalavasis and Tzamos \cite{each-pair-duels-once--FotakisKalavasisTzamos2023}. We use their setting. Let $n\ge3$ and $V=\{1,\dots,n\}$. The \emph{target} $D$ is a probability vector on $V$ with all $D_x>0$. The \emph{pair law} $Q$ gives a probability $Q_{xy}=Q_{yx}\ge0$ to each pair $x\ne y$, with $\sum_{x<y}Q_{xy}=1$. A \emph{sample} is a pair $\{x,y\}$ drawn from $Q$ together with a winner, which
+is $x$ with probability $D_x/(D_x+D_y)$. The samples are independent. A \emph{sampler} receives samples one after another, uses random numbers of its own, stops almost surely, and outputs an item. It is \emph{exact} at $D$ if the output has law $D$. Let $E$ be the set of pairs with $Q_{xy}>0$. The assumptions in \cite{each-pair-duels-once--FotakisKalavasisTzamos2023} are:
+\begin{itemize}
+\item[(1)] the graph $(V,E)$ is connected;
+\item[(2)] $\varphi^{-1}\le D_x/D_y\le\varphi$ for all $xy\in E$, with a constant $\varphi$. We take $\varphi\ge1$.
+\end{itemize}
+Assumption (2) bounds only the ratios of items that are compared. Two arbitrary weights can differ by a factor that is exponential in $n$, and $D$ can have many modes. Let $\lambda(Q)$ be the second smallest eigenvalue of the matrix with entries $-Q_{xy}$ off the diagonal and row sums zero, as in \cite[Section 1.2]{each-pair-duels-once--FotakisKalavasisTzamos2023}. It is at most $\frac2{n-1}$, because the trace is $2$.
+
+\begin{theorem}[Main theorem]\label{thm:exact-choice-from-random-comparisons--main}
+There is an absolute constant $C$ such that the following holds for all $n\ge3$ and $\varphi\ge1$. Let $M=\varphi^2\log^2n/\lambda(Q)$.
+\begin{enumerate}
+\item[(i)] There is a sampler that is given the number $M$, is exact for every $D$ and $Q$ with (1), and under (1) and (2) uses at most $CM$ samples on average, and at most $CM\big(1+\log\frac1\delta\big)$ samples with probability at least $1-\delta$, for every $\delta\in(0,1)$.
+\item[(ii)] There is a sampler that is given only $n$, is exact for every $D$ and $Q$ with (1), and under (1) and (2) uses at most $CM$ samples on average, and at most $CM(1+\Lambda)(1+\log(1+\Lambda))^2$, $\Lambda=\log\frac1\delta$, with probability at least $1-\delta$, for every $\delta\in(0,1)$.
+\item[(iii)] In both cases the running time is at most $C N^4$ if $N$ samples are used.
+\item[(iv)] For every $\varphi>1$ there is $c>0$ such that for all $n\ge3$ and all $\lambda\in(0,c/(n\log^2n)]$ there are a pair law $Q$ with $\frac\lambda3\le\lambda(Q)\le2\lambda$ and a target $D$, which satisfy (1) and (2), with this property: every sampler that is exact for all targets with (2) for this $Q$ uses at least $c/\lambda(Q)$ samples on average at $D$, even if it knows $Q$ and $\varphi$.
+\end{enumerate}
+\end{theorem}\uses{sec:exact-choice-from-random-comparisons--introduction}\ReaderCites{each-pair-duels-once--FotakisKalavasisTzamos2023}
+\begin{proof}
+Parts (i) to (iii) are Theorem~\ref{thm:exact-choice-from-random-comparisons--total}, and part (iv) is Corollary~\ref{cor:exact-choice-from-random-comparisons--gap-needed}.
+\end{proof}\uses{thm:exact-choice-from-random-comparisons--total,cor:exact-choice-from-random-comparisons--gap-needed}
+
+The running time counts arithmetic operations, comparisons, values of $\exp$ and $\log$, and random numbers. The constants of the proof are large: $1.3\cdot10^5$ for the mean in (i), and below $10^9$ in (ii). Only orders of growth are claimed. Section~\ref{sec:exact-choice-from-random-comparisons--measurements} shows measured numbers, which are much smaller, and says when the method pays.
+
+\subsection*{The question of Fotakis, Kalavasis and Tzamos}
+
+Under (1) and (2) their Theorem 3 gives, for every $\delta>0$, an algorithm with exact output that draws with probability at least $1-\delta$ at most
+\begin{equation}\label{eq:exact-choice-from-random-comparisons--their-bound}
+ O\Big(\frac{n^2\log^2n}{\lambda(Q)}\log\frac1\delta\Big)
+\end{equation}
+samples and runs in time polynomial in this number. The constant depends on $\varphi$. We quote from Section 4 of version 2 of arXiv:2211.12868, of 25 February 2023:
+\begin{quote}
+``We close with an open question: Is the bound $\widetilde O(n^2/\lambda(\mathbf Q))$ tight? The main difficulty is that it is not clear how to obtain a lower bound against any possible exact sampling algorithm.''
+\end{quote}
+They explain that $1/\lambda(Q)$ is to be expected, because it comes from the mixing time, and that the unclear part is the dependence on $n$: ``While our algorithm attains a bound of $\widetilde O(n^2)$, it is not obvious whether an algorithm with sample complexity $o(n^2)$ exists.'' We read $n^2$ here as the factor in front of $1/\lambda(Q)$, and not as the total number, which in \eqref{eq:exact-choice-from-random-comparisons--their-bound} is never below order $n^3$.
+
+They add two remarks. For targets that are uniform, or generally flat, their Algorithm 1 has the bound $\widetilde O(n/\lambda(Q))$, and the quadratic dependence on $n$ is for targets with modes. And ``a dependence on the support's size $n$ is necessary in general''. There is no conflict with Theorem~\ref{thm:exact-choice-from-random-comparisons--main}: $1/\lambda(Q)\ge\frac{n-1}2$ contains such a dependence. What disappears, up to $\log^2n$, is a factor in front of $1/\lambda(Q)$. For flat targets this factor is $n$ in their remark, and $n^2$ in general.
+
+They also ask:
+\begin{quote}
+``Our learning method finds a vector $\mathbf p$ (input of Algorithm 2) that makes the re-weighted distribution close to uniform. Is it possible to find another $\mathbf p$ (without our learning algorithm) such that (i) when transforming the chain with $\mathbf p$, we obtain a fast mixing chain; and (ii) the success probability in the rejection sampling step will be sufficiently high?''
+\end{quote}
+What this chapter answers, and what it does not:
+\begin{itemize}
+\item \emph{Tightness: answered.} The bound \eqref{eq:exact-choice-from-random-comparisons--their-bound} is not tight. By Theorem~\ref{thm:exact-choice-from-random-comparisons--main}(i) the factor $n^2$ can be removed, on average and with probability $1-\delta$, for all instances with (1) and (2).
+\item \emph{A lower bound against every exact sampler: given} in Theorem~\ref{thm:exact-choice-from-random-comparisons--information}. With Theorem~\ref{thm:exact-choice-from-random-comparisons--main}(iv) it shows that $1/\lambda(Q)$ is the right order as a function of $n$ and $\lambda(Q)$, up to $\log^2n$, in the range $\lambda(Q)\le c/(n\log^2n)$. Between this range and the largest value $\frac2{n-1}$ we claim nothing.
+\item \emph{A single $Q$.} The authors allow that a sampler might have ``a sample complexity not directly dependent on $\lambda(\mathbf Q)$''. This happens. For the path with two modes, as in their Figure 1, $1/\lambda(Q)$ has order $n^3$, order $n^2$ samples are necessary, and order $n^2\log n$ suffice (Corollary~\ref{cor:exact-choice-from-random-comparisons--path}).
+\item \emph{Another vector $\mathbf p$: answered in part.} With $p=\min(1,n\hat D)$ both wishes are met (Theorem~\ref{thm:exact-choice-from-random-comparisons--truncated}), but $\hat D$ is still an estimate of $D$, right up to a constant factor.
+\item \emph{Not answered.} We do not know whether order $R_{\max}\log n$ samples suffice for every $Q$, where $R_{\max}\le2/\lambda(Q)$ is the largest effective resistance (Section~\ref{sec:exact-choice-from-random-comparisons--conclusion}).
+\end{itemize}
+
+\subsection*{Related work}
+
+\emph{What is theirs.} The setting, the plan to learn $D$ first and then to rescale the chain by the estimate so that the modes disappear, and the rescaling itself are from \cite{each-pair-duels-once--FotakisKalavasisTzamos2023}. Our sampler follows this plan. It differs in three points. A constant accuracy of the estimate is enough. The estimate also sets the chances of leaving to an extra state, and this replaces their final rejection step. Wilson's cycle popping on stored samples replaces coupling from the past. Their footnote 2 has a sampler for three items on a path, which is the smallest case of the tree argument below (Remark~\ref{rem:exact-choice-from-random-comparisons--footnote-two}).
+
+\emph{Random trees.} The algorithm that we run on the stored samples is Wilson's \cite{each-pair-duels-once--Wilson1996}. The passive setting, in which a Markov chain can only be watched, goes back to Propp and Wilson, as Crank and Fill report \cite{exact-choice-from-random-comparisons--CrankFill2002}. They call an exact sampler \emph{interruptible} if it can be aborted without bias, count cycle popping among the interruptible algorithms, and give an interruptible sampler for the stationary law from $n$ watched copies of a chain \cite[Algorithm 4.3]{exact-choice-from-random-comparisons--CrankFill2002}. Our rounds are methods of this kind. They do not analyse the running time.
+For uniformly random pairs the use of stored samples is in \cite{exact-randomisation-tests-and-designs--RuddNotes}, where the target is flat if (2) holds, and nothing has to be learnt.
+
+\emph{Learning.} Uniform bounds for the maximum likelihood estimate from comparisons on general graphs are in \cite{exact-choice-from-random-comparisons--LiShrotriyaRinaldo2021}, \cite{exact-choice-from-random-comparisons--Chen2023}, \cite{exact-choice-from-random-comparisons--HanLuoXu2026} and \cite{exact-choice-from-random-comparisons--YangMa2026}. Section~\ref{sec:exact-choice-from-random-comparisons--learning} says what we take from them and why we need another version. Hendrickx, Olshevsky and Saligrama \cite{exact-choice-from-random-comparisons--HendrickxOlshevskySaligrama2019} show that effective resistances govern the error of learning if each pair is compared many times.
+
+\emph{Dice.} The target is a rational function of the chances of the observed outcomes. Morina, \L atuszy\'nski, Nayar and Wendland \cite{exact-choice-from-random-comparisons--MorinaEtAl2020} sample exactly from rational functions of an unknown die by perfect simulation of Markov chains. They treat general functions and do not consider the graph of pairs.
+
+\emph{Works cited at second hand.} The following are cited in this chapter through other works, and not from their own text: Wilson \cite{each-pair-duels-once--Wilson1996} and Propp and Wilson \cite{exact-choice-from-random-comparisons--ProppWilson1998}, for cycle popping and the passive setting, according to Crank and Fill \cite{exact-choice-from-random-comparisons--CrankFill2002}; Coppersmith, Tetali and Winkler \cite{exact-choice-from-random-comparisons--CoppersmithTetaliWinkler1993}, according to \cite{exact-choice-from-random-comparisons--CooperFriezeRadzik2009} and \cite{exact-choice-from-random-comparisons--LevinPeres2017}; Shah et al.\ \cite{exact-choice-from-random-comparisons--ShahEtAl2016}, according to \cite{each-pair-duels-once--FotakisKalavasisTzamos2023}; and Devriendt and Lambiotte \cite{exact-choice-from-random-comparisons--DevriendtLambiotte2022}, according to \cite{exact-choice-from-random-comparisons--HanLuoXu2026}. What we use of cycle popping and of the potential for two copies is proved in the text.
+A preprint with the title ``The Confidence Cost of Pairwise Distribution Learning'' \cite{exact-choice-from-random-comparisons--Dewasurendra2026}, which cites \cite{each-pair-duels-once--FotakisKalavasisTzamos2023}, is known to us by its title only.
+
+In a bounded search we located no earlier source for an exact sampler in this setting with fewer samples than \eqref{eq:exact-choice-from-random-comparisons--their-bound} for targets with modes, nor for the lower bounds.
+\section{Why the factor disappears}\label{sec:exact-choice-from-random-comparisons--idea}\ReaderFocus{rem:exact-choice-from-random-comparisons--footnote-two}
+
+In \cite{each-pair-duels-once--FotakisKalavasisTzamos2023} order $n^2/\lambda(Q)$ samples, up to logarithms, are used in two places. The first is learning $D$ to accuracy $n^{-1/2}$. The second is sampling: coupling from the past lets $n$ copies of a chain meet, for which the bound has a factor $n$, and the result is accepted with probability about $\frac1n$, which gives another factor $n$. We avoid each of them.
+\begin{itemize}
+\item \emph{No rejection.} A Markov chain is turned into random trees. A tree that is directed to an extra state, the ground, and enters it from a single item $x$, has a weight that is proportional to the chance of the step from $x$ to the ground times the stationary probability of $x$. For the rescaled chain the latter is proportional to $D_x/p_x$, up to a factor that cancels, where $p$ is the estimate. If the ground is entered from $x$ at a rate proportional to $p_x$, the product is $D_x$, exactly, however bad $p$ is.
+\item \emph{No factor for $n$ copies.} Each sample is stored at one of its two items, and a walk at $x$ uses the samples stored there. A walk visits $x$ about (rate of samples at $x$)$\,\times\,$(resistance from $x$ to the ground) times. The samples arrive at $x$ with the same rate. So the time that is needed until enough samples are stored at $x$ is a resistance, about the same for all items, and all items fill their stores at the same time.
+\item \emph{Coarse learning.} An estimate up to a constant factor is enough, since errors of $p$ cost time and not exactness. A constant accuracy in place of $n^{-1/2}$ saves one factor $n$. The authors note that any accuracy that tends to $0$ is enough for them, and that a constant accuracy may leave the rescaled chain biased. It does, but only by a constant factor, which costs time and is corrected in the output. Second, what matters is the largest error of $\log p$, not the sum of the squares over all $n$ items. This saves another factor $n$, up to $\log^2n$.
+\end{itemize}
+
+\subsection*{The sampler, step by step}
+
+A \emph{stage} has a size $T\ge n$, an integer. It uses new samples only.
+\begin{enumerate}
+\item Take $T$ samples. Compute an approximate maximum likelihood estimate $p$ of $D$ from them (Lemma~\ref{lem:exact-choice-from-random-comparisons--descent}).
+\item Draw a number $P$ from the Poisson law with mean $T$. If $P>2T$, the stage fails.
+\item Take $P$ new samples. Store each at one of its two items, chosen by a fair coin. Suppose it is stored at $x$, and the other item is $y$. If $y$ has won, and a coin with chance $\min(1,p_x/p_y)$ shows heads, write on it ``go to $y$'', otherwise ``stay''.
+\item Put the $P$ samples at independent uniform times in $[0,T]$. For each item $x$ draw a time from the exponential law with rate $\theta p_x$, $\theta=2\log(4n)/T$. If it is at most $T$, add at this time a mark ``go to the ground'' to the store of $x$, and discard what is stored at $x$ later.
+\item From each item in turn walk along the marks: use at each visit of $x$ the earliest unused mark of $x$, and stop at the ground or at an item whose way to the ground is already fixed. Then fix the way of the items on this walk, without its loops.
+\item The stage fails if a store has no unused mark when one is needed, or if two or more items have the ground as their next step. Otherwise it outputs the only item whose next step is the ground.
+\end{enumerate}
+The sampler in Theorem~\ref{thm:exact-choice-from-random-comparisons--main}(i) repeats stages of one size until one succeeds. The sampler in (ii) uses a fixed schedule of sizes. Why failed stages do no harm is the first thing to prove.
+
+\begin{remark}[Three items]\label{rem:exact-choice-from-random-comparisons--footnote-two}
+For items $a,b,c$ with pairs $ab$ and $bc$, a process in \cite[footnote 2]{each-pair-duels-once--FotakisKalavasisTzamos2023} takes a winner $x$ for $ab$ and a winner $y$ for $bc$, repeats until $(x,y)\ne(a,c)$, and outputs the item that has won against $b$, or $b$ itself. It is exact. This is the tree argument in its smallest case. For any spanning tree on $n$ items, take one sample on each edge. Given that all edges point towards one item, this item has law $D$, because the probability of this event for the item $x$ is
+$\prod_{uv}(D_u+D_v)^{-1}$ times $\prod_{u\ne x}D_{u'}$, where $u'$ is the neighbour of $u$ towards $x$, and this second product is $D_x\prod_uD_u^{\deg(u)-1}$. To accept a random oriented tree if coins on all its edges agree is also the device of Niazadeh, Paes Leme and Schneider \cite[Algorithm 2]{exact-choice-from-random-comparisons--NiazadehEtAl2020}, for matchings. On a long path the event has an exponentially small probability. The marks ``stay'', the ground and the rescaling by $p$ avoid this.
+\end{remark}
+\section{A round, given an estimate}\label{sec:exact-choice-from-random-comparisons--sampler}\ReaderFocus{thm:exact-choice-from-random-comparisons--sampler}
+
+For later use we allow $\sum_{x<y}Q_{xy}\le1$. With the remaining probability a sample is empty: it is counted, but it shows nothing. A \emph{network} on $V$ is given by conductances $c_{xy}=c_{yx}\ge0$ such that the pairs with $c_{xy}>0$ form a connected graph. Its Laplacian is $L=\sum_{x<y}c_{xy}b_{xy}b_{xy}^{T}$ with $b_{xy}=e_x-e_y$, its second smallest eigenvalue is $\lambda(L)$, and its effective resistances are
+$R(x,y)=b_{xy}^TL^+b_{xy}$, with the pseudoinverse $L^+$. We write $\lambda(Q)$ and $R_Q$ for $c=Q$, and $R_{\max}=\max_{x,y}R_Q(x,y)$. Since $\|b_{xy}\|^2=2$ and the trace of the Laplacian of $Q$ is at most $2$,
+\begin{equation}\label{eq:exact-choice-from-random-comparisons--resistance-gap}
+ R_{\max}\le\frac2{\lambda(Q)},\qquad\lambda(Q)\le\frac2{n-1}\le1 .
+\end{equation}
+We use these facts \cite[Theorems 9.10 and 9.12, Lemma 9.6]{exact-choice-from-random-comparisons--LevinPeres2017}: the current has the least energy $\sum i_e^2/c_e$ among all flows with the same sources and sinks, and this least energy is the resistance if one unit flows from a point to a point; raising conductances does not raise resistances; and a random walk with conductances $c$, started at $x$ and stopped at a point $z$, makes $C_xR(x,z)$ visits to $x$ on average, with
+$C_x$ the total conductance at $x$, loops included.
+
+Let $p$ be any vector with $p_x>0$ and $\sum_xp_x=1$. It is an estimate of $D$ and may depend on earlier samples.
+
+\begin{definition}[A round]\label{def:exact-choice-from-random-comparisons--round}
+Let $T>0$ and $\theta>0$. A \emph{round} takes $P$ new samples, where $P$ has the Poisson law with mean $T$, and gives them independent uniform times in $[0,T]$. Each sample that is a pair is stored at one of its two items, chosen by a fair coin. A sample $\{x,y\}$ stored at $x$ is a \emph{mark} at $x$. It says ``go to $y$'' if $y$ has won and an independent coin with chance $\min(1,p_x/p_y)$ shows heads, and otherwise ``stay''. Besides, for each $x$ the points of a Poisson process on $[0,T]$ with rate $\theta p_x$, made without samples, are marks at $x$
+that say ``go to the ground''. The \emph{stack} of $x$ is the sequence of its marks in the order of time.
+
+Wilson's algorithm is run on the stacks: from each item in turn follow the marks, always using the next unused mark of the current item, until the walk reaches the ground or an item of the tree built so far; then add to the tree the path that is left when loops are erased in the order in which they appear. The round \emph{fails} if a stack has no unused mark when one is needed, or if more than one item is next to the ground in the final tree. Otherwise it outputs the only item next to the ground.
+\end{definition}
+
+\begin{remark}\label{rem:exact-choice-from-random-comparisons--first-ground-mark}
+At each item only the first mark to the ground can be used, since the walk stops there. So it is enough to generate this one, whose time has the exponential law with rate $\theta p_x$. This is what Section~\ref{sec:exact-choice-from-random-comparisons--idea} describes.
+\end{remark}
+
+The next lemma is due to Wilson \cite{each-pair-duels-once--Wilson1996}. We prove it, since the use of finite stacks rests on it. Suppose each $x\in V$ has an infinite sequence of marks, each in $V\cup\{\text{ground}\}$. The first marks that are still present define a map from $V$ to $V\cup\{\text{ground}\}$. A \emph{cycle} of this map, which may be a fixed point $x\mapsto x$, can be \emph{popped}: the first marks of its items are removed.
+
+\begin{lemma}[Order of popping]\label{lem:exact-choice-from-random-comparisons--popping}
+Suppose that some sequence of $k$ pops ends in a state without cycles. Then every sequence of pops ends after at most $k$ pops, and if it is continued until there are no cycles, it has removed the same marks.
+\end{lemma}\uses{def:exact-choice-from-random-comparisons--round}\ReaderCites{each-pair-duels-once--Wilson1996}
+\begin{proof}
+Use induction on $k$. For $k=0$ there are no cycles at the start. Let $k\ge1$, let $\Gamma_1,\dots,\Gamma_k$ be the given sequence, and let $\Gamma$ be a cycle that is present at the start. Some $\Gamma_i$ has an item in common with $\Gamma$, since otherwise $\Gamma$ would be present at the end. Take the first such $i$. Until then the marks of $\Gamma$ are first marks, so $\Gamma$ and $\Gamma_i$ are cycles of the same map with a common item, and they are equal. The cycles
+$\Gamma_1,\dots,\Gamma_{i-1}$ have no item in common with $\Gamma$. So $\Gamma,\Gamma_1,\dots,\Gamma_{i-1},\Gamma_{i+1},\dots,\Gamma_k$ is a sequence of pops with the same result. After $\Gamma$ is popped, $k-1$ pops lead to a state without cycles. Now use the induction hypothesis for this state.
+\end{proof}
+
+\begin{lemma}[A round has no bias]\label{lem:exact-choice-from-random-comparisons--no-bias}
+Let $(V,E)$ be connected. For all $D$, $p$, $T$, $\theta$ and every item $x$, the probability that a round succeeds and outputs $x$ is $D_x$ times the probability that it succeeds. The same holds if the round is also declared a failure on an event that depends only on the number of samples.
+\end{lemma}\uses{def:exact-choice-from-random-comparisons--round,sec:exact-choice-from-random-comparisons--sampler}
+\begin{proof}
+\emph{Independent stacks.} By the marking theorem for Poisson processes, for all $x$ and $y$ the marks ``go to $y$'', the marks ``stay'' and the marks to the ground at $x$, and the samples that give no mark, form independent Poisson processes on $[0,T]$. For $x\ne y$ the rate of ``go to $y$'' at $x$ is
+\[
+ a_{xy}=\tfrac12Q_{xy}\frac{D_y}{D_x+D_y}\min\Big(1,\frac{p_x}{p_y}\Big).
+\]
+So what the marks say is independent of their times and of their numbers $K_x$, and the marks at $x$ are independent with one law $w_x$ on $V\cup\{\text{ground}\}$.
+
+\emph{Popping.} Extend the stacks to infinite ones by further independent marks with the same laws. From every item the ground can be reached, so the walks in Wilson's algorithm end almost surely. Whenever such a walk closes a loop, this is a cycle of first marks, and to erase the loop is to pop the cycle. So the algorithm is a sequence of pops that ends without cycles, and the marks that are first at the end form the tree $\mathcal T$. Let $m_x$ be the number of marks removed at $x$. By Lemma~\ref{lem:exact-choice-from-random-comparisons--popping}, $m=(m_x)$ and $\mathcal T$ do not depend on the order of the starting items. The algorithm uses $m_x+1$ marks at $x$. So it
+runs on the finite stacks without a failure exactly if $m_x+1\le K_x$ for all $x$.
+
+Fix numbers $m$ and a tree $\tau$ directed to the ground. The algorithm ends with $m$ and $\tau$ exactly if two things hold: the first $m_x$ marks at all $x$ can be removed completely by popping cycles that consist of these marks, and the marks at the positions $m_x+1$ form $\tau$. One direction is clear. For the other, this is a sequence of pops that ends without cycles, and Lemma~\ref{lem:exact-choice-from-random-comparisons--popping} applies. The first condition does not involve the marks at the positions $m_x+1$. Hence
+\begin{equation}\label{eq:exact-choice-from-random-comparisons--product-form}
+ \Pr\big((m_x),\ \mathcal T=\tau\big)=\alpha(m)\prod_xw_x(\tau(x)),
+\end{equation}
+where $\tau(x)$ is the next step from $x$ in $\tau$. So $m$ and $\mathcal T$ are independent.
+
+\emph{The tree.} Let $r_x=D_x/p_x$. The numbers
+\begin{equation}\label{eq:exact-choice-from-random-comparisons--conductances}
+ c_{xy}:=r_xa_{xy}=\tfrac12Q_{xy}\,\frac{D_xD_y}{(D_x+D_y)\max(p_x,p_y)}=c_{yx},\qquad\kappa_x:=r_x\,\theta p_x=\theta D_x
+\end{equation}
+are symmetric. The law $w_x$ is proportional to the rates. So the probability of a tree is proportional to the product of the rates of its steps, and also to the product of the numbers in \eqref{eq:exact-choice-from-random-comparisons--conductances}, since each factor $r_x$ occurs once. For the trees in which $x$ is the only item next to the ground this is $\theta D_x\prod_{e\in\tau'}c_e$, where $\tau'$ is a spanning tree of $(V,E)$, and every spanning tree $\tau'$ occurs for every $x$. So given that only one item is next to the
+ground, it is $x$ with probability $D_x$, independently of $m$ and $(K_x)$. This proves the first claim.
+
+\emph{The number of samples.} The number $P$ of samples is not independent of what the marks say, since it depends on how many marks are not to the ground. But suppose that the round succeeds. The removed marks belong to cycles, so none of them is to the ground, and exactly one of the marks in $\mathcal T$ is. Hence
+\[
+ P=\sum_xm_x+(n-1)+U+P_0,
+\]
+where $U$ is the number of unused marks in the finite stacks that are not to the ground, and $P_0$ is the number of samples that give no mark. Given $m$, $(K_x)$ and $\mathcal T$, the unused marks are still independent with the laws $w_x$, and $P_0$ is independent of all marks. So given success, $P$ is independent of $\mathcal T$, and the second claim follows.
+\end{proof}
+
+\begin{lemma}[When a round succeeds]\label{lem:exact-choice-from-random-comparisons--success}
+Let $R_c(x,y)$ be the resistances of the network \eqref{eq:exact-choice-from-random-comparisons--conductances} without the ground, and $\mathcal R=\max R_c(x,y)$. A round fails with probability at most
+\[
+ \theta\,\mathcal R+\sum_{x\in V}\exp\Big(-\frac T{r_x(1/\theta+\mathcal R)}\Big),\qquad r_x=\frac{D_x}{p_x}.
+\]
+\end{lemma}\uses{def:exact-choice-from-random-comparisons--round,lem:exact-choice-from-random-comparisons--no-bias}\ReaderCites{exact-choice-from-random-comparisons--LevinPeres2017}
+\begin{proof}
+The marks of the infinite stacks are the steps of a random walk with conductances $c_{xy}$ and $\kappa_x$ and with loops. The total conductance at $x$ is $C_x=r_x\mu_x$, where $\mu_x$ is the rate of all marks at $x$. Let $R_x$ be the resistance between $x$ and the ground. Send a unit current from $x$ to the ground so that the amount $D_y$ leaves $V$ at $y$, for all $y$. Inside $V$ take the mean, with weights $D_y$, of the unit currents from $x$ to $y$.
+Its energy is at most $\sum_yD_yR_c(x,y)\le\mathcal R$ by convexity. The edges to the ground add $\sum_yD_y^2/(\theta D_y)=1/\theta$. So $R_x\le1/\theta+\mathcal R$.
+
+\emph{Too many items next to the ground.} If the algorithm starts at $x$, then $x$ is next to the ground in the tree exactly if the walk from $x$ enters the ground from $x$. The mean number of visits to $x$ is $C_xR_x$, and each is followed by a step to the ground with probability $\kappa_x/C_x$. So this has probability $\kappa_xR_x$. The final tree does not depend on the order of the starting items. So the mean number of items next to the ground is $\sum_x\theta D_xR_x\le1+\theta\mathcal R$. The number is at least $1$, and so it exceeds $1$ with probability at most
+$\theta\mathcal R$.
+
+\emph{A short stack.} Start again with $x$. The number $m_x+1$ of marks used at $x$ is the number of visits to $x$, which is geometric with mean $C_xR_x$. The number $K_x$ is independent of it, and has the Poisson law with mean $T\mu_x$. Hence
+\[
+ \Pr(m_x+1>K_x)=\E\Big(1-\frac1{C_xR_x}\Big)^{K_x}=\exp\Big(-\frac{T\mu_x}{C_xR_x}\Big)=\exp\Big(-\frac T{r_xR_x}\Big).
+\]
+Add over $x$.
+\end{proof}\uses{def:exact-choice-from-random-comparisons--round,lem:exact-choice-from-random-comparisons--no-bias,lem:exact-choice-from-random-comparisons--popping}
+
+We call $p$ \emph{good} if $|\log(r_x/r_y)|\le\frac13$ for all $x,y\in V$, $r_x=D_x/p_x$. So all ratios $p_x/p_y$ are right up to a factor $e^{1/3}<1.4$, also for items that are never compared.
+
+\begin{theorem}[Sampling with a good estimate]\label{thm:exact-choice-from-random-comparisons--sampler}
+Let (1) and (2) hold, let $p$ be good, and let
+\[
+ T\ge40\,\varphi R_{\max}\log(4n),\qquad\theta=\frac{2\log(4n)}T .
+\]
+Then a round succeeds with probability at least $0.47$. So independent rounds until the first success give an exact draw from $D$ with at most $2.2\,T$ samples on average. For $T=40\varphi R_{\max}\log(4n)$ this is $88\,\varphi R_{\max}\log(4n)$.
+\end{theorem}\uses{lem:exact-choice-from-random-comparisons--no-bias,lem:exact-choice-from-random-comparisons--success,sec:exact-choice-from-random-comparisons--sampler}
+\begin{proof}
+As $\sum D_x=\sum p_x=1$, some $r_x$ is at least $1$ and some is at most $1$. So $e^{-1/3}\le r_x\le e^{1/3}<1.4$. Let $xy\in E$, and let $w$ be the one of $x,y$ with the larger $p$. By (2), $\min(D_x,D_y)\ge D_w/\varphi=r_wp_w/\varphi$. Since $D_xD_y/(D_x+D_y)\ge\frac12\min(D_x,D_y)$,
+\[
+ c_{xy}\ge\frac{Q_{xy}}4\cdot\frac{r_w}\varphi\ge\frac{Q_{xy}}{5.6\,\varphi},\qquad\text{so}\qquad\mathcal R\le5.6\,\varphi R_{\max}\le\frac{0.14\,T}{\log(4n)} .
+\]
+Hence $\theta\mathcal R\le0.28$, $1/\theta+\mathcal R\le0.64\,T/\log(4n)$, and $T/(r_x(1/\theta+\mathcal R))\ge\log(4n)/(1.4\cdot0.64)\ge1.1\log(4n)$. By Lemma~\ref{lem:exact-choice-from-random-comparisons--success} a round fails with probability at most $0.28+n(4n)^{-1.1}\le0.28+0.25=0.53$. Exactness is Lemma~\ref{lem:exact-choice-from-random-comparisons--no-bias}. The mean number of rounds is at most $1/0.47<2.2$, and by Wald's identity the mean number of samples is at most $T$ times this.
+\end{proof}\uses{lem:exact-choice-from-random-comparisons--no-bias,lem:exact-choice-from-random-comparisons--success}
+\section{Learning a good estimate}\label{sec:exact-choice-from-random-comparisons--learning}\ReaderFocus{thm:exact-choice-from-random-comparisons--learning}
+
+We estimate $D$ by approximate maximum likelihood. A good estimate has a bounded error in all ratios at once, and we want it from $\log^2n/\lambda(Q)$ samples up to a constant. Bounds for the largest error of the maximum likelihood estimate on general graphs are known. Han, Luo and Xu \cite[Theorem 4.1]{exact-choice-from-random-comparisons--HanLuoXu2026} have exactly the bound that we need, if the ratios of \emph{all} pairs of weights are bounded. The bound of Yang and Ma \cite[Theorem 3.1]{exact-choice-from-random-comparisons--YangMa2026} has the largest such ratio as a factor. Targets with modes are excluded in this way, or make the bound useless.
+Li, Shrotriya and Rinaldo \cite[Theorem 1]{exact-choice-from-random-comparisons--LiShrotriyaRinaldo2021} separate the ratios along edges from the others, with a bound that depends also on the largest and smallest degree. Chen \cite[Theorem 1]{exact-choice-from-random-comparisons--Chen2023} assumes only a bound along edges, as in (2), and a further condition on the graph. We need (2) alone. 
+
+From Han, Luo and Xu we take the main steps: the comparison of the estimate with the point that one Newton step from the truth would give, and the bound for the remainder through the sum in Lemma~\ref{lem:exact-choice-from-random-comparisons--edge-sum}. That lemma is their Lemma 3 \cite{exact-choice-from-random-comparisons--HanLuoXu2026}, there with the bound $(12+8\log n)/\lambda$. Our proof follows theirs, with another bound for $\|g\|_1$, which they obtain from level sets, and with $2/\lambda$ in place of $4/\lambda$ for the second term. The identity \eqref{eq:exact-choice-from-random-comparisons--trace-identity} is also in their proof; they quote it from Devriendt and Lambiotte \cite[Equation (19)]{exact-choice-from-random-comparisons--DevriendtLambiotte2022}.
+What we add is that only the ratios along edges have to be bounded, explicit constants for every $n\ge3$, and the case of trees. They keep the estimate close to the truth by a surrogate likelihood that depends on the bound for all ratios, and for large $n$. We use a continuation argument instead, for which (2) is enough.
+
+\begin{lemma}[A sum over the edges of a current, after Han, Luo and Xu]\label{lem:exact-choice-from-random-comparisons--edge-sum}
+Let a network with conductances $c$ on $n\ge2$ items have resistances $R$ and $\lambda=\lambda(L)$. For $x\ne y$ let $g=L^+(e_x-e_y)$. Then
+\[
+ S(x,y):=\sum_{uv}c_{uv}R(u,v)\,|g_u-g_v|\le\frac{2\log n+5}\lambda .
+\]
+If the graph is a tree, then $S(x,y)=R(x,y)$.
+\end{lemma}\uses{sec:exact-choice-from-random-comparisons--sampler}\ReaderCites{exact-choice-from-random-comparisons--HanLuoXu2026}
+\begin{proof}
+On a tree the current $c_{uv}(g_u-g_v)$ is $\pm1$ on the path from $x$ to $y$ and $0$ elsewhere, and resistances add along the path.
+
+In general let $t_u=\sum_vc_{uv}R(u,v)$ and $h_u=(L^+)_{uu}$. As $R(u,v)=h_u+h_v-2(L^+)_{uv}=(h_v-h_u)+2(h_u-(L^+)_{uv})$ and $LL^+=I-\frac1n\mathbf 1\mathbf 1^T$,
+\begin{equation}\label{eq:exact-choice-from-random-comparisons--trace-identity}
+ t=2\big(1-\tfrac1n\big)\mathbf 1-Lh .
+\end{equation}
+Let $f_u=|g_u|$. Then $S(x,y)\le\sum_{uv}c_{uv}R(u,v)(f_u+f_v)=\sum_uf_ut_u\le2\|g\|_1-\sum_uh_u(Lf)_u$.
+
+\emph{Second term.} If $g_u\ne0$, then $(Lf)_u=\sum_vc_{uv}(|g_u|-|g_v|)\le\operatorname{sgn}(g_u)(Lg)_u$, and if $g_u=0$, then $(Lf)_u\le0$. Here $Lg=e_x-e_y$. The function $g$ has its maximum at $x$, its minimum at $y$, and sum zero, so $g_x>0>g_y$. Hence $Lf=e_x+e_y-\nu$ with $\nu\ge0$, and $\sum_u\nu_u=2$ because $\sum_u(Lf)_u=0$. As $0\le h_u\le1/\lambda$, we get $-\sum_uh_u(Lf)_u\le\sum_uh_u\nu_u\le2/\lambda$.
+
+\emph{First term.} The matrices $e^{-tL}$, $t\ge0$, are symmetric and stochastic, and $g=\int_0^\infty e^{-tL}(e_x-e_y)\,\dd t$. The norm $\|e^{-tL}(e_x-e_y)\|_1$ is at most $2$, and at most $\sqrt n\,\|e^{-tL}(e_x-e_y)\|_2\le\sqrt{2n}\,e^{-\lambda t}$. We use the first bound up to $t_0=\frac1{2\lambda}\log\frac n2$ and the second afterwards. So $\|g\|_1\le2t_0+\sqrt{2n}\,e^{-\lambda t_0}/\lambda=(\log\frac n2+2)/\lambda$. Together $S(x,y)\le(2\log\frac n2+6)/\lambda$.
+\end{proof}
+
+\subsection*{The estimate}
+
+Take $N$ samples and fix a vector $y\in\R^V$. The weights proportional to $e^{y_x}$ give the observed winners a probability whose negative logarithm is
+\[
+ F(y)=\sum_i\log\big(1+e^{\,y_{\text{loser}(i)}-y_{\text{winner}(i)}}\big),
+\]
+the sum over the samples that are not empty. $F$ is convex. The maximum likelihood estimate minimises $F$; it need not exist. We only need a point where the gradient is small.
+
+\begin{lemma}[Computing the estimate]\label{lem:exact-choice-from-random-comparisons--descent}
+Let $N\ge n$. From any $N$ samples one can compute a vector $y$ with $\|\nabla F(y)\|_1\le1$ in at most $C N^4$ operations. All $y_x$ are multiples of $1/(16N^2)$ of size at most $30N^3$, and values of $\sigma(s)=1/(1+e^{-s})$ are needed only with an error of at most $1/(32N^2)$. This needs no knowledge of $D$, $Q$ or $\varphi$, and holds also if $F$ has no minimum.
+\end{lemma}\uses{sec:exact-choice-from-random-comparisons--learning}
+\begin{proof}
+Start at $y=0$ and repeat $y\leftarrow y-\frac1N\hat g$, where $\hat g$ is an approximation of $g=\nabla F(y)$ by multiples of $1/(16N)$. Stop when $\|\hat g\|_1\le\frac34$. The entry $g_x$ is a sum of at most $N$ terms $\pm\sigma(\cdot)$, so the stated precision and rounding give an error of at most $1/(16N)$ in each entry. Only the at most $2N$ items that occur in samples have a nonzero entry. So the error $e=\hat g-g$ has $\|e\|_1\le\frac14$ and $\|e\|_2^2\le2N/(16N)^2<1/(32N)$. When the
+method stops, $\|g\|_1\le1$.
+
+The second derivative of $F$ is $\sum_i\sigma'(\cdot)b_ib_i^T$ with $\sigma'\le\frac14$ and $\|b_i\|^2=2$, so it is at most $\frac N2$. Hence one step changes $F$ by at most
+\[
+ -\tfrac1N\langle g,\hat g\rangle+\tfrac N4\cdot\tfrac1{N^2}\|\hat g\|_2^2\le-\tfrac1{2N}\big(2\langle g,\hat g\rangle-\|\hat g\|_2^2\big)=-\tfrac1{2N}\big(\|g\|_2^2-\|e\|_2^2\big).
+\]
+Before the method stops, $\|g\|_1\ge\|\hat g\|_1-\frac14>\frac12$, so $\|g\|_2^2\ge\|g\|_1^2/(2N)\ge1/(8N)$, and $F$ decreases by at least $\frac1{2N}\cdot\frac3{32N}$. As $F(0)\le N\log2$ and $F\ge0$, there are at most $15N^3$ steps. Each step changes an entry by at most $\frac1N(N+1)\le2$, and costs at most $CN$ operations.
+\end{proof}
+
+The \emph{estimate} from $N$ samples is the vector $p$ with $\sum_xp_x=1$ that is proportional to numbers $\hat w_x$ with $|\hat w_x/e^{y_x}-1|\le\frac1{100}$, for the $y$ of Lemma~\ref{lem:exact-choice-from-random-comparisons--descent}. It is computed without knowledge of $D$, $Q$ or $\varphi$.
+
+\begin{theorem}[Learning needs no factor $n$]\label{thm:exact-choice-from-random-comparisons--learning}
+Let (1) and (2) hold. If
+\[
+ N\ge16000\,\varphi^2\,\frac{\log^2n}{\lambda(Q)},
+\]
+then the estimate from $N$ samples is good with probability at least $\frac78$. If $(V,E)$ is a tree, $N\ge2400\,\varphi^2R_{\max}\log n$ is enough.
+\end{theorem}\uses{sec:exact-choice-from-random-comparisons--learning,lem:exact-choice-from-random-comparisons--edge-sum,lem:exact-choice-from-random-comparisons--descent,sec:exact-choice-from-random-comparisons--sampler}\ReaderCites{exact-choice-from-random-comparisons--HanLuoXu2026,each-pair-duels-once--FotakisKalavasisTzamos2023}
+\begin{proof}
+Let $\ell=\log n>1$, $z_x=\log D_x$, and $w=\varphi/(1+\varphi)^2$. For a function $f$ on $V$ and $e=uv$ write $f_e=f_u-f_v$. By (2), $w\le\sigma'(z_e)\le\frac14$ for $e\in E$, and $w^{-1}\le4\varphi$. Let $k_e$ be the number of samples of the pair $e$, $\omega_e=k_e\sigma'(z_e)$, $H=\sum_e\omega_eb_eb_e^T$, $\gamma=\lambda(H)$, and let $R_H$ be the resistances for $\omega$. For the $i$th sample, of the pair $e_i=uv$, let $\xi_i=\mathbf 1\{u\text{ wins}\}-\sigma(z_{e_i})$, and let
+$\beta=\sum_i\xi_ib_{e_i}$. Then
+\begin{equation}\label{eq:exact-choice-from-random-comparisons--score}
+ \nabla F(z+\delta)=\sum_ek_e\big(\sigma(z_e+\delta_e)-\sigma(z_e)\big)b_e-\beta .
+\end{equation}
+
+\emph{The observed pairs.} $\sum_ek_eb_eb_e^T$ is a sum of $N$ independent positive semidefinite matrices of norm at most $2$ with mean sum $N$ times the Laplacian of $Q$. By the matrix Chernoff bound \cite[Theorem 1.1]{exact-choice-from-random-comparisons--Tropp2012}, applied on the complement of $\mathbf 1$, its second smallest eigenvalue is at least $\frac12N\lambda(Q)$ except with probability $ne^{-N\lambda(Q)/16}$, which is less than $10^{-3}$. As $\varphi w\ge\frac14$,
+\begin{equation}\label{eq:exact-choice-from-random-comparisons--gap-design}
+ \gamma\ge\tfrac12wN\lambda(Q)\ge\frac{500\,\ell^2}w .
+\end{equation}
+In particular the graph of the observed pairs is connected.
+
+\emph{The linear part.} Let $v=H^+\beta$ and $g=H^+(e_x-e_y)$. Given the pairs, $v_x-v_y=\sum_i\xi_ig_{e_i}$ is a sum of independent terms with mean $0$ and ranges of length $|g_{e_i}|$, and $\sum_ig_{e_i}^2\le w^{-1}\sum_e\omega_eg_e^2=R_H(x,y)/w$. By Hoeffding's inequality, with probability at least $1-n^{-2}$,
+\begin{equation}\label{eq:exact-choice-from-random-comparisons--linear-part}
+ (v_x-v_y)^2\le A^2R_H(x,y)\quad\text{for all }x,y,\qquad A^2=2\ell/w .
+\end{equation}
+Since $R_H\le2/\gamma$, \eqref{eq:exact-choice-from-random-comparisons--gap-design} gives $|v_x-v_y|\le(4\ell/(w\gamma))^{1/2}\le\frac18$. From here on nothing is random. The probability that one of the two events fails is at most $n^{-2}+10^{-3}\le\frac18$.
+
+\emph{The maximum likelihood estimate exists and is close.} For $s\in[0,1]$ consider the equation
+\begin{equation}\label{eq:exact-choice-from-random-comparisons--homotopy}
+ \sum_ek_e\big(\sigma(z_e+\delta_e)-\sigma(z_e)\big)b_e=s\beta,\qquad\sum_x\delta_x=0 .
+\end{equation}
+The left side is the gradient of a strictly convex smooth function of $\delta$ with invertible second derivative. So there is at most one solution $\delta(s)$, solutions extend to nearby $s$, and $\delta(0)=0$. Let $B(s)=\max_{x,y}|\delta_x(s)-\delta_y(s)|$. We claim that $B(s)\le\frac12$ implies $B(s)\le0.25$. Then the set of $s$ for which there is a solution with $B(s)\le\frac12$ is open and closed in $[0,1]$, so it contains $1$. By \eqref{eq:exact-choice-from-random-comparisons--score}, $\hat z=z+\delta(1)$ is a minimum of $F$.
+
+Let $B(s)\le\frac12$. As $|\sigma''|\le\sigma'$, $\sigma'$ changes at most by a factor $e^{\pm1/2}$ over an interval of length $\frac12$. So $\sigma(z_e+sv_e)-\sigma(z_e)=\sigma'(z_e)(sv_e+q_e)$ with $|q_e|\le\frac12e^{1/2}v_e^2\le v_e^2$. Multiply by $k_eb_e$, add, use $\sum_e\omega_esv_eb_e=sHv=s\beta$, and subtract from \eqref{eq:exact-choice-from-random-comparisons--homotopy}:
+\[
+ \sum_ek_e\big(\sigma(z_e+\delta_e)-\sigma(z_e+sv_e)\big)b_e=-\sum_e\omega_eq_eb_e .
+\]
+The left side is $H'(\delta-sv)$, where $H'=\sum_ec'_eb_eb_e^T$ and $c'_e=k_e\int_0^1\sigma'\big(z_e+(1-a)sv_e+a\delta_e\big)\dd a$ lies between $e^{-1/2}\omega_e$ and $e^{1/2}\omega_e$. Let $g'=H'^+(e_x-e_y)$, and let $R'$ be the resistances and $S'$ the sums of Lemma~\ref{lem:exact-choice-from-random-comparisons--edge-sum} for $c'$. Then $R_H\le e^{1/2}R'$, and by \eqref{eq:exact-choice-from-random-comparisons--linear-part}
+\begin{equation}\label{eq:exact-choice-from-random-comparisons--remainder}
+ \big|(\delta-sv)_x-(\delta-sv)_y\big|\le\sum_e\omega_ev_e^2|g'_e|\le e\,A^2\sum_ec'_eR'(e)|g'_e|=e\,A^2S'(x,y).
+\end{equation}
+By Lemma~\ref{lem:exact-choice-from-random-comparisons--edge-sum}, $S'(x,y)\le(2\ell+5)e^{1/2}/\gamma\le6.6\,e^{1/2}\ell/\gamma$, since $\ell\ge\log3$. So the right side of \eqref{eq:exact-choice-from-random-comparisons--remainder} is at most $e^{3/2}\cdot\frac{2\ell}w\cdot6.6\,\ell\cdot\frac w{500\,\ell^2}\le0.12$. Hence $B(s)\le0.125+0.12<0.25$.
+
+\emph{A small gradient is enough.} Let $\|\nabla F(y)\|_1\le1$, $d=y-\hat z$, and $\Delta=\max_{u,v}|d_u-d_v|=d_x-d_{x'}$. As $\sigma'(\hat z_e+a)\ge e^{-|a|}\sigma'(\hat z_e)$ and $1-e^{-a}\ge a/(1+a)$ for $a\ge0$,
+\[
+ \langle\nabla F(y)-\nabla F(\hat z),d\rangle=\sum_ek_e\big(\sigma(\hat z_e+d_e)-\sigma(\hat z_e)\big)d_e\ge\sum_ek_e\sigma'(\hat z_e)\frac{d_e^2}{1+\Delta}\ge\frac{\Delta^2}{(1+\Delta)\hat R},
+\]
+where $\hat R\le e^{1/2}\max R_H$ is the largest resistance for the conductances $k_e\sigma'(\hat z_e)$. The left side is $\langle\nabla F(y),d\rangle\le\frac12\Delta$, since $\nabla F(y)$ has sum zero. So $\Delta\le\frac12\hat R(1+\Delta)$. By \eqref{eq:exact-choice-from-random-comparisons--gap-design}, $\hat R\le2e^{1/2}/\gamma\le0.002$, and $\Delta<0.01$.
+
+\emph{Conclusion.} $\log(r_x/r_{x'})$ is a difference of the errors of $\log\hat w$ against $z$. Its size is at most $0.25+0.01+\log\frac{1.01}{0.99}<0.29<\frac13$. So $p$ is good.
+
+\emph{Trees.} Let $N\ge2400\varphi^2R_{\max}\ell$. Since $R_{\max}\ge1/Q_e$ for every edge, $NQ_e\ge2400\ell$. By Chernoff's bound $k_e\ge\frac12NQ_e$ for all $e\in E$, except with probability $ne^{-300\ell}$. So $\omega_e\ge\frac12wNQ_e$, and $R_H(x,y)\le\frac{2R_{\max}}{wN}\le\frac{32}{2400}\cdot\frac w\ell$, because $\varphi^{-2}\le16w^2$. Hence $A^2R_H(x,y)\le\frac{64}{2400}$, and $|v_x-v_y|<0.17$. In \eqref{eq:exact-choice-from-random-comparisons--remainder} now $S'(x,y)=R'(x,y)\le e^{1/2}R_H(x,y)$, so the right side is at most
+$e^{3/2}\cdot\frac{64}{2400}<0.12$. So $B(s)\le\frac12$ implies $B(s)<0.29$. Further $\hat R\le e^{1/2}\cdot\frac{32}{2400}\cdot\frac14<0.006$ and $\Delta<0.004$, and $0.29+0.004+0.021<\frac13$.
+\end{proof}\uses{lem:exact-choice-from-random-comparisons--edge-sum,lem:exact-choice-from-random-comparisons--descent,sec:exact-choice-from-random-comparisons--learning}
+
+\begin{remark}\label{rem:exact-choice-from-random-comparisons--learning-compared}
+Theorem 4 of \cite{each-pair-duels-once--FotakisKalavasisTzamos2023} learns $D$ with relative error $\epsilon$ from $O(\frac n{\lambda(Q)\epsilon^2}\log\frac1\delta)$ samples, through a bound for the Euclidean norm of the error of $\log D$ which goes back to Shah et al.\ \cite{exact-choice-from-random-comparisons--ShahEtAl2016}, as they say. For a constant $\epsilon$, Theorem~\ref{thm:exact-choice-from-random-comparisons--learning} has $\log^2n$ in place of $n$.
+\end{remark}
+\section{The total}\label{sec:exact-choice-from-random-comparisons--total}\ReaderFocus{thm:exact-choice-from-random-comparisons--total}
+
+\begin{definition}[A stage]\label{def:exact-choice-from-random-comparisons--stage}
+A \emph{stage} of size $T$, an integer with $T\ge n$, takes $T$ samples, computes from them the estimate $p$ of Section~\ref{sec:exact-choice-from-random-comparisons--learning}, and then makes one round with new samples, this $p$, the mean number $T$ of samples, and $\theta=2\log(4n)/T$. It \emph{fails} if the round fails, or if the number of samples of the round is larger than $2T$; in the latter case none of them needs to be taken. Otherwise its output is that of the round.
+\end{definition}
+
+\begin{lemma}\label{lem:exact-choice-from-random-comparisons--stage}
+A stage of size $T$ takes at most $3T$ samples and at most $CT^4$ operations. If (1) holds, then given that it succeeds its output has law $D$, and it succeeds with positive probability. If (1) and (2) hold and $T\ge M_*$, it succeeds with probability at least $\frac38$. Here $M_*=16001\,\varphi^2\log^2n/\lambda(Q)$, and if $(V,E)$ is a tree, also $M_*=2400\,\varphi^2R_{\max}\log n$ is possible. In both cases $M_*\ge n$.
+\end{lemma}\uses{def:exact-choice-from-random-comparisons--stage,thm:exact-choice-from-random-comparisons--learning,thm:exact-choice-from-random-comparisons--sampler,lem:exact-choice-from-random-comparisons--no-bias,lem:exact-choice-from-random-comparisons--descent}
+\begin{proof}
+\emph{Time.} Learning takes $CT^4$ operations by Lemma~\ref{lem:exact-choice-from-random-comparisons--descent}. The round has at most $2T$ samples and, by Remark~\ref{rem:exact-choice-from-random-comparisons--first-ground-mark}, at most $n$ marks to the ground. To sort them takes order $T\log T$ operations. Wilson's algorithm uses each mark at most once.
+
+\emph{Law.} The estimate depends only on the first $T$ samples. Given $p$, Lemma~\ref{lem:exact-choice-from-random-comparisons--no-bias} applies to the round, whatever $p$ is, also with the bound for the number of samples. So the output given success has law $D$ for each value of $p$, and hence also on average over $p$. Success has positive probability for every $p$: $n-1$ samples along a spanning tree, stored and signed suitably, and one mark to the ground are enough, and $n-1\le2T$.
+
+\emph{Success.} Let (1) and (2) hold and $T\ge M_*$. Then $p$ is good with probability at least $\frac78$ by Theorem~\ref{thm:exact-choice-from-random-comparisons--learning}. As $n\ge3$, $\log(4n)\le2.3\log n$. So $T\ge40\varphi R_{\max}\log(4n)$, in the first case by \eqref{eq:exact-choice-from-random-comparisons--resistance-gap}, since $184\varphi\log n\le16001\varphi^2\log^2n$, and in the second case directly. By Theorem~\ref{thm:exact-choice-from-random-comparisons--sampler} the stage succeeds with probability at least $\frac78\cdot0.47-\Pr(P>2T)$, and $\Pr(P>2T)\le(e/4)^T$ by Chernoff's bound. This is at least $\frac38$, since
+$T\ge2400$.
+
+\emph{Size.} By \eqref{eq:exact-choice-from-random-comparisons--resistance-gap}, $1/\lambda(Q)\ge\frac{n-1}2$. On a tree the $n-1$ probabilities add up to at most $1$, so $R_{\max}\ge\max_e1/Q_e\ge n-1$. In both cases $M_*\ge n$.
+\end{proof}\uses{thm:exact-choice-from-random-comparisons--learning,thm:exact-choice-from-random-comparisons--sampler,lem:exact-choice-from-random-comparisons--no-bias,lem:exact-choice-from-random-comparisons--descent}
+
+\begin{theorem}[No factor $n^2$]\label{thm:exact-choice-from-random-comparisons--total}
+Let $n\ge3$ and $\varphi\ge1$, and let $M_*$ be as in Lemma~\ref{lem:exact-choice-from-random-comparisons--stage}, in either form that applies.
+\begin{itemize}
+\item[(a)] Fix an integer $T\ge n$ and run independent stages of size $T$ until one succeeds. This sampler is exact for all $D$ and $Q$ with (1). If (1) and (2) hold and $M_*\le T\le M_*+1$, it takes at most $8T$ samples on average, and for every $\delta\in(0,1)$ at most $3T\big(1+\frac{\log(1/\delta)}{\log(8/5)}\big)$ samples with probability at least $1-\delta$.
+\item[(b)] Let $2^{k_0}$ be the smallest power of $2$ that is at least $n$. For $j=0,1,2,\dots$ run \emph{phase} $j$, which consists of $\lceil2^i/(i+1)^2\rceil$ stages of size $2^{k_0+j-i}$ for each $i=0,\dots,j$, and stop at the first success. This sampler needs only $n$, and is exact for all $D$ and $Q$ with (1). If (1) and (2) hold, it takes at most $CM_*$ samples on average, and for every $\delta\in(0,1)$, with $\Lambda=\log\frac1\delta$, at most $CM_*(1+\Lambda)\big(1+\log(1+\Lambda)\big)^2$ samples with probability at least
+$1-\delta$.
+\end{itemize}
+Both take at most $CN^4$ operations if they take $N$ samples. $C$ is an absolute constant.
+\end{theorem}\uses{def:exact-choice-from-random-comparisons--stage,lem:exact-choice-from-random-comparisons--stage}
+\begin{proof}
+The operations of a sampler are at most $C\sum T_i^4\le C(\sum T_i)^4\le CN^4$, where $T_i$ are the sizes of its stages.
+
+(a) The stages are independent, and each succeeds with the same positive probability. So the sampler stops almost surely, and its output has law $D$. If each stage succeeds with probability at least $\frac38$, the mean number of stages is at most $\frac83$, and more than $k$ stages are needed with probability at most $(5/8)^k$. Take $k=\lceil\log(1/\delta)/\log(8/5)\rceil$.
+
+(b) \emph{Exactness.} Given (1), (2) holds for some $\varphi$, namely the largest ratio along an edge. So infinitely many stages succeed with probability at least $\frac38$, and the sampler stops almost surely. The stages are independent, and the output of each has law $D$ given that it succeeds. So the output has law $D$.
+
+\emph{Cost of a phase.} The $\lceil2^i/(i+1)^2\rceil\le2^i/(i+1)^2+1$ stages of size $2^{k_0+j-i}$ take together at most $3\cdot2^{k_0+j}\big((i+1)^{-2}+2^{-i}\big)$ samples. The sum over $i$ is at most $3\cdot2^{k_0+j}(\frac{\pi^2}6+2)\le12\cdot2^{k_0+j}$.
+
+\emph{Success.} Let $J\ge0$ be the least $j$ with $2^{k_0+j}\ge M_*$. Then $2^{k_0+J}\le2M_*$, since $2^{k_0}<2n\le2M_*$. For $r\ge0$ phase $J+r$ contains $\lceil2^r/(r+1)^2\rceil$ stages of size $2^{k_0+J}\ge M_*$, the term $i=r$. So phases $0$ to $J+r$ all fail with probability at most $q_r=(5/8)^{2^r/(r+1)^2}$. They take at most $24\cdot2^{k_0+J+r}\le48M_*2^r$ samples. Hence the mean is at most $48M_*\big(1+\sum_{r\ge0}2^{r+1}q_r\big)=CM_*$.
+
+\emph{Probability $1-\delta$.} It is enough that $q_r\le\delta$, that is, $2^r\ge a(r+1)^2$ with $a=\Lambda/\log(8/5)$. Let $r$ be the least integer with $2^r\ge C_1(1+\Lambda)(1+\log(1+\Lambda))^2$. Then $(r+1)^2\le C_2(1+\log C_1)^2(1+\log(1+\Lambda))^2$ with an absolute constant $C_2$, and the condition holds if $C_1$ is a large enough absolute constant. The number of samples is at most $48M_*2^r\le96C_1M_*(1+\Lambda)(1+\log(1+\Lambda))^2$.
+\end{proof}\uses{lem:exact-choice-from-random-comparisons--stage}
+
+In (a) the sampler has to know a number $T$ of the right size, for example from $\lambda(Q)$ and $\varphi$. A wrong $T$ costs time but not exactness. The method in \cite{each-pair-duels-once--FotakisKalavasisTzamos2023} uses $\lambda(Q)$ in the number of samples for learning, and $\varphi$; they remark that it does not need $Q$ itself.
+
+\begin{corollary}[Comparisons of $k$ items]\label{cor:exact-choice-from-random-comparisons--larger-sets}
+Let $k\ge3$. Let each sample be a set $S$ of $k$ items with probability $\mathcal Q(S)$, with a winner $x\in S$ that is chosen with probability $D_x/\sum_{y\in S}D_y$. Suppose that $\varphi^{-1}\le D_x/D_y\le\varphi$ for all $x,y$ in a set $S$ with $\mathcal Q(S)>0$, and that the network $Q_{xy}=\sum_{S\ni x,y}\mathcal Q(S)$ is connected. There is a sampler that needs only $n$, is exact, and takes at most $C_{k,\varphi}\log^2n/\lambda(Q)$ samples on average, with $C_{k,\varphi}$ depending on $k$ and $\varphi$ only.
+\end{corollary}\uses{thm:exact-choice-from-random-comparisons--total,sec:exact-choice-from-random-comparisons--sampler}
+\begin{proof}
+From each sample choose one of the $\binom k2$ pairs in $S$ uniformly at random, and keep it if it contains the winner; otherwise the sample counts as empty. The pair $\{x,y\}$ with winner $x$ is kept with probability $\binom k2^{-1}\sum_{S\ni x,y}\mathcal Q(S)D_x/D(S)$, $D(S)=\sum_{y\in S}D_y$. So the winner of a kept pair has the right law, and the pair law is
+$Q'_{xy}=\binom k2^{-1}\sum_{S\ni x,y}\mathcal Q(S)\frac{D_x+D_y}{D(S)}\ge\binom k2^{-1}\frac2{k\varphi}Q_{xy}$, with sum at most $1$. The law $Q'$ is not known, and the sampler of Theorem~\ref{thm:exact-choice-from-random-comparisons--total}(b) does not need it.
+\end{proof}\uses{thm:exact-choice-from-random-comparisons--total}
+
+For fixed $k$ this removes the factor $n^2$ from \cite[Corollary 21]{each-pair-duels-once--FotakisKalavasisTzamos2023}, where the dependence on $k$ is explicit.
+\section{Lower bounds}\label{sec:exact-choice-from-random-comparisons--lower}\ReaderFocus{thm:exact-choice-from-random-comparisons--information}
+
+We return to $\sum_{x<y}Q_{xy}=1$. For a function $h$ on $V$ let $D^{(t)}$ be the target with weights proportional to $D_xe^{th_x}$, and let $\operatorname{Var}_D(h)$ be the variance of $h$ under $D$.
+
+\begin{theorem}[Information bound]\label{thm:exact-choice-from-random-comparisons--information}
+Let $(V,E)$ be connected, let $h$ be a function on $V$ that is not constant, and let a sampler be exact at $D$ and at $D^{(t_i)}$ for some sequence $t_i\to0$, $t_i\ne0$. Then its number $N$ of samples satisfies
+\[
+ \E_D[N]\ \ge\ \frac{\operatorname{Var}_D(h)}{\sum_{x<y}Q_{xy}\frac{D_xD_y}{(D_x+D_y)^2}(h_x-h_y)^2}\ \ge\ \frac{4\operatorname{Var}_D(h)}{\sum_{x<y}Q_{xy}(h_x-h_y)^2}.
+\]
+In particular, for every nonempty set $U\ne V$ and $h=\mathbf 1_U$, $\E_D[N]\ge4D(U)(1-D(U))/Q(U,U^c)$, where $D(U)=\sum_{x\in U}D_x$ and $Q(U,U^c)$ is the probability that a pair has exactly one item in $U$.
+\end{theorem}\uses{sec:exact-choice-from-random-comparisons--lower,sec:exact-choice-from-random-comparisons--introduction}
+\begin{proof}
+Let $\E_D[N]<\infty$. The samples form an independent identically distributed sequence, and $N$ is a stopping time for the samples and the private random numbers. Consider the first $N$ samples with these random numbers. The logarithm of the likelihood ratio of $D$ against $D^{(t)}$ is the sum of the first $N$ terms of an independent identically distributed sequence of bounded variables. Under $D$ their mean is $\kappa(t)=\sum_{x<y}Q_{xy}\,\mathrm{kl}\big(\sigma(z_{xy}),\sigma(z_{xy}+t(h_x-h_y))\big)$, where
+$z_{xy}=\log(D_x/D_y)$, $\sigma(s)=1/(1+e^{-s})$, and $\mathrm{kl}$ is the relative entropy of two coins. By Wald's identity the relative entropy of the two laws of these data is $\E_D[N]\,\kappa(t)$. The output is a function of the data. For $t=t_i$ it has the laws $D$ and $D^{(t)}$, with relative entropy $\log\sum_xD_xe^{th_x}-t\sum_xD_xh_x$, which is therefore at most $\E_D[N]\,\kappa(t)$. As $t\to0$, it is $\frac{t^2}2\operatorname{Var}_D(h)+O(t^3)$, and $\kappa(t)=\frac{t^2}2\sum_{x<y}Q_{xy}\sigma'(z_{xy})(h_x-h_y)^2+O(t^3)$. Divide by
+$t^2/2$. Finally $\sigma'(z_{xy})=D_xD_y/(D_x+D_y)^2\le\frac14$.
+\end{proof}
+
+The bound uses exactness only at targets close to $D$. If (2) holds at $D$ with strict inequalities, it holds at $D^{(t)}$ for small $t$. So the bound applies to samplers that are exact only under (2), and to samplers that know $Q$ and $\varphi$.
+
+\begin{corollary}[Order $1/\lambda(Q)$ is needed]\label{cor:exact-choice-from-random-comparisons--gap-needed}
+For every $\varphi>1$ there is $c>0$ such that for all $n\ge3$ and all $\lambda\in(0,c/(n\log^2n)]$ there are a pair law $Q$ with $\frac\lambda3\le\lambda(Q)\le2\lambda$ and a target $D$ that satisfy (1) and (2), such that every sampler that is exact for all targets satisfying (2) with this $Q$ has $\E_D[N]\ge c/\lambda(Q)$.
+\end{corollary}\uses{thm:exact-choice-from-random-comparisons--information,sec:exact-choice-from-random-comparisons--introduction}
+\begin{proof}
+The idea is an item $y$ of constant weight that is compared only with one other item, and rarely. The other items form a tree on which weights decrease a little faster than the levels grow.
+
+Let $\alpha=\min(2,\frac{1+\varphi}2)>1$ and choose $\psi$ with $\alpha<\psi<\varphi$. Let $y$ be one item, and give the other $n-1$ items the structure of a rooted tree with root $o$ in which level $j$ has $\lfloor\alpha^j\rfloor$ items, except that the last level may have fewer. Every item on level $j\ge1$ has its parent on level $j-1$. The depth $d\ge1$ is at most $C_\varphi\log n$. Add the edge $oy$. Let $D$ be proportional to $\psi^{-j}$ on level $j$ and to $1$ at $y$. All ratios along edges are $\psi^{\pm1}$ or $1$.
+The sum of these weights is at most $Z=1+\sum_{j\ge0}(\alpha/\psi)^j$, which depends on $\varphi$ only, so $D_o=D_y\ge1/Z$.
+
+Let $s_v$ be the number of items in the subtree of $v\ne o,y$, and $\Sigma=\sum_vs_v\le nd$. Give the edge above $v$ the probability $(1-\lambda)s_v/\Sigma$, and the edge $oy$ the probability $\lambda\le\frac12$. Let $f$ be a function on $V$, let $\mathcal E_1$ be the part of $\sum Q_{uv}(f_u-f_v)^2$ from the tree, and $\mathcal E_2=\lambda(f_o-f_y)^2$. For $u,u'\ne y$ the path between them has at most $2d$ edges, and the edge above $v$ lies on at most $2s_vn$ of the paths for ordered pairs. If $a$ is the mean of $f$ over $V\setminus\{y\}$, then
+\[
+ 2(n-1)\sum_{u\ne y}(f_u-a)^2=\sum_{u,u'\ne y}(f_u-f_{u'})^2\le2d\sum_v2s_vn\,(f_v-f_{\mathrm{parent}(v)})^2=\frac{4dn\Sigma}{1-\lambda}\,\mathcal E_1 .
+\]
+With $\Sigma\le nd$ and $\frac n{n-1}\le\frac32$ this gives $\sum_{u\ne y}(f_u-a)^2\le6nd^2\,\mathcal E_1$. Moreover $(f_y-a)^2\le2(f_y-f_o)^2+2(f_o-a)^2$. So
+\[
+ \sum_{u\in V}(f_u-a)^2\le18nd^2\,\mathcal E_1+\tfrac2\lambda\,\mathcal E_2\le\tfrac3\lambda(\mathcal E_1+\mathcal E_2)\qquad\text{if }\lambda\le\frac1{6nd^2},
+\]
+and then $\lambda(Q)\ge\frac\lambda3$. The function $\mathbf 1_y$ gives $\lambda(Q)\le\lambda\frac n{n-1}\le2\lambda$. As $\psi<\varphi$, Theorem~\ref{thm:exact-choice-from-random-comparisons--information} applies with $U=\{y\}$. Since $D_y\le\frac12$, it gives $\E_D[N]\ge4D_y(1-D_y)/\lambda\ge\frac2{Z\lambda}\ge\frac2{3Z\lambda(Q)}$.
+\end{proof}\uses{thm:exact-choice-from-random-comparisons--information}
+
+So among all bounds that depend only on $n$, $\varphi$ and $\lambda(Q)$, that of Theorem~\ref{thm:exact-choice-from-random-comparisons--total} has the right order in $n$ and $\lambda(Q)$, up to $\log^2n$, for $\lambda(Q)\le c/(n\log^2n)$ and each fixed $\varphi$. For a single pair law $1/\lambda(Q)$ need not be the right order.
+
+\begin{corollary}[Two modes on a path]\label{cor:exact-choice-from-random-comparisons--path}
+Let $Q$ be uniform on the $n-1$ pairs $\{i,i+1\}$ of a path, and let $D_i$ be proportional to $\psi^{-\min(i-1,n-i)}$ with $1<\psi<\varphi$. Every sampler that is exact for all targets with (2) has $\E_D[N]\ge(1-\frac1\psi)(n-1)^2$. The samplers of Theorem~\ref{thm:exact-choice-from-random-comparisons--total} take at most $C\varphi^2n^2\log n$ samples on average. Here $1/\lambda(Q)$ has order $n^3$.
+\end{corollary}\uses{thm:exact-choice-from-random-comparisons--information,thm:exact-choice-from-random-comparisons--total}
+\begin{proof}
+Let $h_i=\frac{i-1}{n-1}$. Then $\sum_{x<y}Q_{xy}(h_x-h_y)^2=(n-1)^{-2}$. By symmetry the mean of $h$ is $\frac12$, and $\operatorname{Var}_D(h)\ge\frac14(D_1+D_n)\ge\frac14(1-\frac1\psi)$, since the sum of all $\psi^{-\min(i-1,n-i)}$ is at most $2/(1-\frac1\psi)$. Theorem~\ref{thm:exact-choice-from-random-comparisons--information} gives the lower bound. The path is a tree with $R_{\max}=(n-1)^2$, which gives the upper bound. Finally $\lambda(Q)=\frac2{n-1}(1-\cos\frac\pi n)$.
+\end{proof}\uses{thm:exact-choice-from-random-comparisons--information,thm:exact-choice-from-random-comparisons--total}
+
+For $\psi=2$ this is the instance of Figure 1 in \cite{each-pair-duels-once--FotakisKalavasisTzamos2023}, where the exactness assumed for the lower bound includes targets with ratios slightly above $2$. The bound \eqref{eq:exact-choice-from-random-comparisons--their-bound} has order $n^5\log^2n$ there, and their footnote 1 notes that a factor $n$ can be saved by monotone coupling.
+
+\begin{corollary}[Two heavy items]\label{cor:exact-choice-from-random-comparisons--heavy}
+Let $x\ne y$, let $D_x=D_y$ be proportional to $\varphi\ge1$ and all other weights to $1$, and let a sampler be exact at $D$ and at targets close to $D$, as in Theorem~\ref{thm:exact-choice-from-random-comparisons--information} with $h=\mathbf 1_x$.
+\begin{itemize}
+\item[(a)] If $\varphi\ge n$, then $\E_D[N]\ge\frac89\big(Q_{xy}+\frac4\varphi Q(x)\big)^{-1}$, where $Q(x)=\sum_uQ_{xu}$. So if $Q_{xy}=0$, then $\E_D[N]\ge\varphi/(5Q(x))$.
+\item[(b)] If all $\binom n2$ pairs have the same probability, then $\E_D[N]\ge\frac1{23}\min(\varphi,n)^2$, and the lower bound of Theorem~\ref{thm:exact-choice-from-random-comparisons--information} tends to $\frac{n(n-1)}2$ as $\varphi\to\infty$.
+\end{itemize}
+\end{corollary}\uses{thm:exact-choice-from-random-comparisons--information}
+\begin{proof}
+In the denominator of the first bound in Theorem~\ref{thm:exact-choice-from-random-comparisons--information} the pair $xy$ contributes $\frac14Q_{xy}$, and the pair $xu$, $u\ne x,y$, contributes $\frac\varphi{(1+\varphi)^2}Q_{xu}\le\frac1\varphi Q_{xu}$. Further $\operatorname{Var}_D(h)=D_x(1-D_x)\ge\frac12D_x$, with $D_x=\frac\varphi{2\varphi+n-2}\le\frac12$.
+
+(a) Now $D_x\ge\frac13$, so $\operatorname{Var}_D(h)\ge\frac29$, and the bound is at least $\frac29/(\frac14Q_{xy}+\frac1\varphi Q(x))$. (b) Here $Q_{xy}=\frac2{n(n-1)}$ and $Q(x)=\frac2n$, so the denominator is at most $\frac1n\big(\frac1{2(n-1)}+\frac2\varphi\big)$. If $\varphi\le n$, then $\varphi\le2(n-1)$ and $D_x\ge\frac\varphi{3n}$, and the bound is at least $\frac\varphi{6n}\cdot\frac{n\varphi}3=\frac{\varphi^2}{18}$. If $\varphi\ge n$, then $D_x\ge\frac13$, and the bound is at least $\frac16\cdot\frac{n(n-1)}{2.5}\ge\frac{n^2}{23}$. For
+$\varphi\to\infty$, $\operatorname{Var}_D(h)\to\frac14$, and the denominator tends to $\frac14Q_{xy}$.
+\end{proof}\uses{thm:exact-choice-from-random-comparisons--information}
+
+Part (a) shows that a bound like (2) is needed: without it no function of $n$ and $Q$ bounds the cost for all targets if a pair is missing. Part (b) concerns uniform pairs. There, for arbitrary weights, order $n^2$ samples are necessary. This is enough too: Algorithm 1 of \cite{each-pair-duels-once--FotakisKalavasisTzamos2023}, which is the case $p\equiv1$ in Section~\ref{sec:exact-choice-from-random-comparisons--truncated}, takes exactly $(n-1)^2$ on average for every target. Indeed, if the copies are at $k$ items, a sample merges two of them exactly if its pair consists of two of these items, whoever wins, and this has probability
+$\frac{k(k-1)}{n(n-1)}$; now add $\frac{n(n-1)}{k(k-1)}$ over $k=2,\dots,n$. For methods that are exact for all positive weights, \cite{exact-randomisation-tests-and-designs--RuddNotes} has a larger constant than $\frac12$.
+\section{Another vector for their algorithm}\label{sec:exact-choice-from-random-comparisons--truncated}\ReaderFocus{thm:exact-choice-from-random-comparisons--truncated}
+
+Algorithm 2 of \cite{each-pair-duels-once--FotakisKalavasisTzamos2023} has an input $p\in(0,1]^V$. It is coupling from the past for the chain on $V$ in which a sample $\{x,y\}$ with winner $y$ moves $x$ to $y$ with probability $\min(1,p_x/p_y)$. When the composed map is constant, with value $x$, it outputs $x$ with probability $p_x$ and otherwise fails. It is repeated until it does not fail, and the output has law $D$ for every $p$. For $p\equiv1$ this is their Algorithm 1, which never fails, but the chain is slow if $D$ has modes. For $p$ close to $D$ the chain is fast, but a run succeeds only with
+probability about $\frac1n$. Is there a $p$ with both a fast chain and a high probability of success? A truncated estimate has both.
+
+\begin{theorem}[A truncated estimate]\label{thm:exact-choice-from-random-comparisons--truncated}
+Let (1) and (2) hold, let $\hat D$ be good in the sense of Section~\ref{sec:exact-choice-from-random-comparisons--sampler}, and let $p_x=\min(1,n\hat D_x)$. Then
+\begin{itemize}
+\item[(i)] all mean hitting times of the chain are at most $7\varphi nR_{\max}\le14\varphi n/\lambda(Q)$, and a run takes at most $14\varphi nR_{\max}(\log_2n+3)$ samples on average;
+\item[(ii)] a run succeeds with probability at least $0.4$.
+\end{itemize}
+So their algorithm with this $p$ takes at most $35\varphi nR_{\max}(\log_2n+3)$ samples on average, besides those that are used to find $\hat D$.
+\end{theorem}\uses{sec:exact-choice-from-random-comparisons--truncated,sec:exact-choice-from-random-comparisons--sampler}\ReaderCites{each-pair-duels-once--FotakisKalavasisTzamos2023,exact-choice-from-random-comparisons--LevinPeres2017}
+\begin{proof}
+Let $r_x=D_x/\hat D_x\in[e^{-1/3},e^{1/3}]$ and $m_x=D_x/p_x=\max(D_x,r_x/n)$. The chain is reversible with weights $m_x$ and conductances $c_{xy}=Q_{xy}D_xD_y/((D_x+D_y)\max(p_x,p_y))$. Its stationary law is $m/Z$ with $Z=\sum_xm_x\le1+e^{1/3}\le2.4$.
+
+(ii) The value of the constant map has law $m/Z$ and is accepted with probability $p_x$. So a run succeeds with probability $\sum_xm_xp_x/Z=1/Z\ge0.4$.
+
+(i) For $xy\in E$ let $u$ be the one of $x,y$ with the larger $p$. As in the proof of Theorem~\ref{thm:exact-choice-from-random-comparisons--sampler}, $c_{xy}\ge Q_{xy}D_u/(2\varphi p_u)=Q_{xy}m_u/(2\varphi)\ge Q_{xy}/(2.8\varphi n)$. So the resistances for $c$ are at most $2.8\varphi nR_{\max}$. The mean time from $x$ to $y$ and back is $Z$ times the resistance \cite[Proposition 10.7]{exact-choice-from-random-comparisons--LevinPeres2017}, hence at most $7\varphi nR_{\max}$. Let $H(x,y)$ be the mean time from $x$ to $y$, and $t^*$ the largest of them.
+
+\emph{Two copies.} The potential $\Phi$ below, and the choice of $u$, are those of Coppersmith, Tetali and Winkler \cite{exact-choice-from-random-comparisons--CoppersmithTetaliWinkler1993} for two walks that move one at a time, as reported by Cooper, Frieze and Radzik \cite[Section 1]{exact-choice-from-random-comparisons--CooperFriezeRadzik2009}. The composed map becomes constant at a time with the same law as for the maps composed forwards in time, where $n$ copies start at all items and are moved by the same samples. A sample moves only copies at the loser, to the winner. So while two copies are at different items $x\ne y$, at most one of them moves in a step: the first to $x'$ with probability $a_{xx'}$, or the second to $y'$ with probability $a_{yy'}$, where $a$ are the transition probabilities of the chain. For a reversible chain
+\begin{equation}\label{eq:exact-choice-from-random-comparisons--cycle}
+ H(x,y)+H(y,u)+H(u,x)=H(x,u)+H(u,y)+H(y,x)
+\end{equation}
+\cite[Lemma 10.12]{exact-choice-from-random-comparisons--LevinPeres2017}, which is also from \cite{exact-choice-from-random-comparisons--CoppersmithTetaliWinkler1993} according to Levin and Peres. So $A(x,y)=H(x,y)-H(y,x)$ satisfies $A(x,y)+A(y,u)=A(x,u)$, and $A(x,y)=\alpha(x)-\alpha(y)$ for a function $\alpha$. Fix $u$ as an item where $\alpha$ is least. Then $H(u,x)\le H(x,u)$ for all $x$. Put
+\[
+ \Phi(x,y)=H(x,y)+H(y,u)-H(u,y).
+\]
+By \eqref{eq:exact-choice-from-random-comparisons--cycle}, $\Phi(x,y)=H(y,x)+H(x,u)-H(u,x)=\Phi(y,x)$. Let the copies be at $x\ne y$. In the first form, as a function of $x$ and $y$, only the first term depends on $x$. So the moves of the first copy change the mean of $\Phi$ in one step by $\sum_{x'}a_{xx'}(H(x',y)-H(x,y))=-1$. In the second form only the first term depends on $y$, and so the moves of the second copy also contribute $-1$. The two copies never move in the same step, so these contributions add. Hence $\Phi+2\cdot$(time) is a martingale up to the time $\mathcal M$ when the copies meet. At
+that time both are at one item $x$, and $\Phi(x,x)=H(x,u)-H(u,x)\ge0$. As $\Phi$ is bounded and $\E\mathcal M$ is finite,
+\[
+ 2\,\E\mathcal M\le\Phi(x,y)\le H(x,y)+H(y,u)\le2t^* .
+\]
+So $\E\mathcal M\le t^*$ from every pair of starting points.
+
+\emph{All copies.} By Markov's inequality, applied again after each period of $2t^*$ steps, the copies from $1$ and from $x$ have not met after $2kt^*$ steps with probability at most $2^{-k}$. So the mean time until all copies have met is at most $2t^*\sum_{k\ge0}\min(1,n2^{-k})\le2t^*(\log_2n+3)$: at most $\log_2n+1$ of the terms have $k<\log_2n$, and the others add up to at most $2$.
+\end{proof}\uses{sec:exact-choice-from-random-comparisons--truncated,thm:exact-choice-from-random-comparisons--sampler}
+
+The estimate of Theorem~\ref{thm:exact-choice-from-random-comparisons--learning} costs order $\varphi^2\log^2n/\lambda(Q)$ samples and is good with probability at least $\frac78$. Given a good estimate, their algorithm with this $p$ takes order $\varphi n\log n/\lambda(Q)$ samples on average. Up to logarithms this is what they state for flat targets and their Algorithm 1. So a change of the input extends that bound to targets with modes, and saves a factor $n$ against \eqref{eq:exact-choice-from-random-comparisons--their-bound}. Stored samples save the other. The vector $p$ of the theorem is still made from an estimate of $D$. The question asks for a vector found without their learning algorithm. This is met only in the sense that an estimate up to a constant factor, from any source, is enough.
+\section{Measured numbers}\label{sec:exact-choice-from-random-comparisons--measurements}\ReaderFocus{tab:exact-choice-from-random-comparisons--measured}
+
+The constants in the proofs are far too large to be useful. The method itself is not that slow, and it is exact whatever its sizes are. Table~\ref{tab:exact-choice-from-random-comparisons--measured} shows the mean number of samples in simulations with four kinds of instances, all with $\varphi=2$ and with equal probabilities for all pairs in $E$:
+\begin{itemize}
+\item \emph{path}: the two modes of Figure 1 in \cite{each-pair-duels-once--FotakisKalavasisTzamos2023}, weights $2^{-\min(i-1,n-i)}$;
+\item \emph{complete}: all pairs, two items of weight $2$ and the others of weight $1$;
+\item \emph{star}: a centre of weight $1$, leaves of weights $2$ and $\frac12$;
+\item \emph{random}: a random tree with random further edges, $2n$ in all, and weights that decrease by the factor $2$ in each step away from the nearer one of two items that are far apart.
+\end{itemize}
+The column ``ours'' is the sampler of Theorem~\ref{thm:exact-choice-from-random-comparisons--total}(b), which knows only $n$, with the exact maximum likelihood estimate, or the uniform vector if it does not exist. All samples are counted, also those for learning and in failed stages. The column ``doubling'' is the simpler schedule with stages of size $T=2,2,4,4,8,8,\dots$, for which our proof gives a bound for the mean only.
+``Algorithm 1'' is that of \cite{each-pair-duels-once--FotakisKalavasisTzamos2023}, which needs no knowledge at all. For the complete graph we give its exact mean $(n-1)^2$, and for the path a numerical solution of the linear equations for two copies from the two ends. ``Algorithm 2'' is theirs with $p=\min(1,nD)$ as in Theorem~\ref{thm:exact-choice-from-random-comparisons--truncated}, but with the true $D$ and without the cost of learning. So this column flatters it.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & $n$ & $1/\lambda(Q)$ & $R_{\max}$ & ours & doubling & Algorithm 1 & Algorithm 2 & $\frac{\text{ours}}{R_{\max}\log n}$\\
+\midrule
+path & 8 & 46.0 & 49 & 3\,600 & 3\,182 & 361 & 322 & 35 \\
+ & 16 & 390 & 225 & 19\,824 & 16\,988 & 15\,140 & 4\,126 & 32 \\
+ & 32 & 3218 & 961 & 93\,354 & 79\,839 & $8.13\cdot10^{6}$ & 48\,197 & 28 \\
+ & 64 & 26151 & 3969 & 414\,686 & 354\,067 & $1.08\cdot10^{12}$ & 483\,817 & 25 \\
+ & 128 & 210837 & 16129 & $1.86\cdot10^{6}$ & $1.58\cdot10^{6}$ & -- & $4.88\cdot10^{6}$ & 24 \\
+\addlinespace
+complete & 8 & 3.5 & 7 & 1\,168 & 1\,074 & 49 & 61 & 80 \\
+ & 16 & 7.5 & 15 & 3\,375 & 3\,002 & 225 & 255 & 81 \\
+ & 32 & 15.5 & 31 & 8\,377 & 7\,380 & 961 & 1\,021 & 78 \\
+ & 64 & 31.5 & 63 & 19\,516 & 17\,089 & 3\,969 & 4\,122 & 74 \\
+ & 128 & 63.5 & 127 & 43\,733 & 38\,896 & 16\,129 & 15\,818 & 71 \\
+ & 256 & 128 & 255 & 107\,578 & -- & 65\,025 & -- & 76 \\
+ & 512 & 256 & 511 & 206\,184 & -- & 261\,121 & -- & 65 \\
+\addlinespace
+star & 8 & 7.0 & 14 & 2\,408 & 2\,126 & 70 & 115 & 83 \\
+ & 16 & 15.0 & 30 & 7\,838 & 6\,829 & 326 & 560 & 94 \\
+ & 32 & 31.0 & 62 & 20\,902 & 17\,841 & 1\,315 & 2\,179 & 97 \\
+ & 64 & 63.0 & 126 & 50\,595 & 43\,005 & 5\,225 & 8\,616 & 97 \\
+ & 128 & 127 & 254 & 119\,057 & 103\,448 & 20\,714 & 34\,672 & 97 \\
+ & 256 & 255 & 510 & 257\,932 & -- & 85\,829 & -- & 91 \\
+\addlinespace
+random & 8 & 11.1 & 19 & 1\,676 & 1\,517 & 72 & 89 & 42 \\
+ & 16 & 42.2 & 57 & 6\,385 & 5\,595 & 343 & 520 & 41 \\
+ & 32 & 113 & 169 & 17\,799 & 15\,610 & 1\,169 & 1\,961 & 30 \\
+ & 64 & 292 & 395 & 50\,521 & 42\,554 & 5\,035 & 9\,951 & 31 \\
+ & 128 & 597 & 826 & 146\,356 & 133\,560 & 17\,200 & 36\,854 & 36 \\
+ & 256 & 1717 & 2306 & 449\,324 & -- & 64\,216 & -- & 35 \\
+\bottomrule
+\end{tabular}
+\caption{Mean number of samples for one exact draw. The standard errors in the column ``ours'' are at most $2\%$ for $n\le64$, $4\%$ for $n=128$ and $9\%$ for larger $n$. A dash means that the case was not run.}\label{tab:exact-choice-from-random-comparisons--measured}
+\end{table}
+
+\emph{When the method pays.} On the path with two modes Algorithm 1 needs a number of samples that grows exponentially, and from $n=32$ on ours needs far fewer. Against Algorithm 2 with a truncated estimate ours is better there from $n=64$ on, although the latter does not pay for its estimate. For flat targets, and for all targets here on graphs where any two items are joined by many or by short paths, Algorithm 1 is the better method at moderate sizes. On the complete graph the two meet between $n=256$ and $n=512$.
+On the star and on the random graphs ours needs more samples up to $n=256$. So the method pays when modes are separated by items of small weight, or when $n$ is large.
+
+\emph{Growth.} In these runs the numbers grow like $R_{\max}\log n$: the last column changes by a factor of at most $1.5$ for each kind of instance. For trees, among them the path and the star, a bound of this order is proved (Theorem~\ref{thm:exact-choice-from-random-comparisons--total}), and on the path at most the logarithm could be saved (Corollary~\ref{cor:exact-choice-from-random-comparisons--path}). For the other graphs it is an observation.
+
+The output laws of all runs were compared with $D$ by chi-square statistics. Among 72 tests the smallest $p$-value is $0.0005$, for the star with $n=8$ and the schedule ``doubling''. A run of $1.5$ million draws for the same instance with our schedule shows no deviation, and neither do three runs of one to two million draws for other small instances. No proof uses these numbers.
+\section{Conclusion and limits}\label{sec:exact-choice-from-random-comparisons--conclusion}\ReaderFocus{thm:exact-choice-from-random-comparisons--main}
+
+An exact choice by weights that are seen only through random comparisons costs at most order $\log^2n/\lambda(Q)$ samples on average, if the ratios of compared items are bounded by a constant. In terms of $n$ and $\lambda(Q)$ the order $1/\lambda(Q)$ cannot be improved in the range of Theorem~\ref{thm:exact-choice-from-random-comparisons--main}(iv). An estimate of the weights is needed only to make the chain fast. It does not have to be accurate, and its errors never reach the output.
+
+The limits are these.
+\begin{itemize}
+\item \emph{Constants.} Only orders are claimed. The constants of the proofs are of size $10^5$ and more.
+\item \emph{Logarithms and $\varphi$.} The upper bound has $\varphi^2\log^2n$. We do not know the right powers. For $\varphi$, Corollary~\ref{cor:exact-choice-from-random-comparisons--heavy}(a) shows that a factor of order $\varphi$ is needed for some instances.
+\item \emph{Large gaps.} For $\lambda(Q)$ between order $1/(n\log^2n)$ and $\frac2{n-1}$ we have no lower bound of order $1/\lambda(Q)$ under (2) with a constant $\varphi$.
+\item \emph{A vector $p$ without learning.} The vector in Theorem~\ref{thm:exact-choice-from-random-comparisons--truncated} is made from an estimate.
+\end{itemize}
+
+\subsection*{Does the largest resistance suffice?}
+
+Given a good estimate, order $\varphi R_{\max}\log n$ samples are enough for every $Q$ (Theorem~\ref{thm:exact-choice-from-random-comparisons--sampler}), and $R_{\max}$ can be much smaller than $1/\lambda(Q)$. On trees learning costs no more than order $\varphi^2R_{\max}\log n$. For general graphs we do not know whether order $R_{\max}\log n$ samples suffice, for constant $\varphi$. What stands in the way is only the learning step. Our bound for the error of the maximum likelihood estimate has a term of second order, and it is controlled by the sums $S(x,y)$ of Lemma~\ref{lem:exact-choice-from-random-comparisons--edge-sum}. These are equal to resistances on trees, but on other
+graphs they can be larger: on square grids of $9\times9$ and $14\times14$ items the largest $S(x,y)$ is $3.2$ and $4.2$ times the largest resistance. Is there an estimate of $D$, right up to a constant factor for all pairs of items, from $R_{\max}$ times a power of $\log n$ samples?
+\endgroup

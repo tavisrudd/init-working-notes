@@ -1,0 +1,110 @@
+\section{Learning a good estimate}\label{sec:learning}\ReaderFocus{thm:learning}
+
+We estimate $D$ by approximate maximum likelihood. A good estimate has a bounded error in all ratios at once, and we want it from $\log^2n/\lambda(Q)$ samples up to a constant. Bounds for the largest error of the maximum likelihood estimate on general graphs are known. Han, Luo and Xu \cite[Theorem 4.1]{HanLuoXu2026} have exactly the bound that we need, if the ratios of \emph{all} pairs of weights are bounded. The bound of Yang and Ma \cite[Theorem 3.1]{YangMa2026} has the largest such ratio as a factor. Targets with modes are excluded in this way, or make the bound useless.
+Li, Shrotriya and Rinaldo \cite[Theorem 1]{LiShrotriyaRinaldo2021} separate the ratios along edges from the others, with a bound that depends also on the largest and smallest degree. Chen \cite[Theorem 1]{Chen2023} assumes only a bound along edges, as in (2), and a further condition on the graph. We need (2) alone. 
+
+From Han, Luo and Xu we take the main steps: the comparison of the estimate with the point that one Newton step from the truth would give, and the bound for the remainder through the sum in Lemma~\ref{lem:edge-sum}. That lemma is their Lemma 3 \cite{HanLuoXu2026}, there with the bound $(12+8\log n)/\lambda$. Our proof follows theirs, with another bound for $\|g\|_1$, which they obtain from level sets, and with $2/\lambda$ in place of $4/\lambda$ for the second term. The identity \eqref{eq:trace-identity} is also in their proof; they quote it from Devriendt and Lambiotte \cite[Equation (19)]{DevriendtLambiotte2022}.
+What we add is that only the ratios along edges have to be bounded, explicit constants for every $n\ge3$, and the case of trees. They keep the estimate close to the truth by a surrogate likelihood that depends on the bound for all ratios, and for large $n$. We use a continuation argument instead, for which (2) is enough.
+
+\begin{lemma}[A sum over the edges of a current, after Han, Luo and Xu]\label{lem:edge-sum}
+Let a network with conductances $c$ on $n\ge2$ items have resistances $R$ and $\lambda=\lambda(L)$. For $x\ne y$ let $g=L^+(e_x-e_y)$. Then
+\[
+ S(x,y):=\sum_{uv}c_{uv}R(u,v)\,|g_u-g_v|\le\frac{2\log n+5}\lambda .
+\]
+If the graph is a tree, then $S(x,y)=R(x,y)$.
+\end{lemma}\uses{sec:sampler}\ReaderCites{HanLuoXu2026}
+\begin{proof}
+On a tree the current $c_{uv}(g_u-g_v)$ is $\pm1$ on the path from $x$ to $y$ and $0$ elsewhere, and resistances add along the path.
+
+In general let $t_u=\sum_vc_{uv}R(u,v)$ and $h_u=(L^+)_{uu}$. As $R(u,v)=h_u+h_v-2(L^+)_{uv}=(h_v-h_u)+2(h_u-(L^+)_{uv})$ and $LL^+=I-\frac1n\mathbf 1\mathbf 1^T$,
+\begin{equation}\label{eq:trace-identity}
+ t=2\big(1-\tfrac1n\big)\mathbf 1-Lh .
+\end{equation}
+Let $f_u=|g_u|$. Then $S(x,y)\le\sum_{uv}c_{uv}R(u,v)(f_u+f_v)=\sum_uf_ut_u\le2\|g\|_1-\sum_uh_u(Lf)_u$.
+
+\emph{Second term.} If $g_u\ne0$, then $(Lf)_u=\sum_vc_{uv}(|g_u|-|g_v|)\le\operatorname{sgn}(g_u)(Lg)_u$, and if $g_u=0$, then $(Lf)_u\le0$. Here $Lg=e_x-e_y$. The function $g$ has its maximum at $x$, its minimum at $y$, and sum zero, so $g_x>0>g_y$. Hence $Lf=e_x+e_y-\nu$ with $\nu\ge0$, and $\sum_u\nu_u=2$ because $\sum_u(Lf)_u=0$. As $0\le h_u\le1/\lambda$, we get $-\sum_uh_u(Lf)_u\le\sum_uh_u\nu_u\le2/\lambda$.
+
+\emph{First term.} The matrices $e^{-tL}$, $t\ge0$, are symmetric and stochastic, and $g=\int_0^\infty e^{-tL}(e_x-e_y)\,\dd t$. The norm $\|e^{-tL}(e_x-e_y)\|_1$ is at most $2$, and at most $\sqrt n\,\|e^{-tL}(e_x-e_y)\|_2\le\sqrt{2n}\,e^{-\lambda t}$. We use the first bound up to $t_0=\frac1{2\lambda}\log\frac n2$ and the second afterwards. So $\|g\|_1\le2t_0+\sqrt{2n}\,e^{-\lambda t_0}/\lambda=(\log\frac n2+2)/\lambda$. Together $S(x,y)\le(2\log\frac n2+6)/\lambda$.
+\end{proof}
+
+\subsection*{The estimate}
+
+Take $N$ samples and fix a vector $y\in\R^V$. The weights proportional to $e^{y_x}$ give the observed winners a probability whose negative logarithm is
+\[
+ F(y)=\sum_i\log\big(1+e^{\,y_{\text{loser}(i)}-y_{\text{winner}(i)}}\big),
+\]
+the sum over the samples that are not empty. $F$ is convex. The maximum likelihood estimate minimises $F$; it need not exist. We only need a point where the gradient is small.
+
+\begin{lemma}[Computing the estimate]\label{lem:descent}
+Let $N\ge n$. From any $N$ samples one can compute a vector $y$ with $\|\nabla F(y)\|_1\le1$ in at most $C N^4$ operations. All $y_x$ are multiples of $1/(16N^2)$ of size at most $30N^3$, and values of $\sigma(s)=1/(1+e^{-s})$ are needed only with an error of at most $1/(32N^2)$. This needs no knowledge of $D$, $Q$ or $\varphi$, and holds also if $F$ has no minimum.
+\end{lemma}\uses{sec:learning}
+\begin{proof}
+Start at $y=0$ and repeat $y\leftarrow y-\frac1N\hat g$, where $\hat g$ is an approximation of $g=\nabla F(y)$ by multiples of $1/(16N)$. Stop when $\|\hat g\|_1\le\frac34$. The entry $g_x$ is a sum of at most $N$ terms $\pm\sigma(\cdot)$, so the stated precision and rounding give an error of at most $1/(16N)$ in each entry. Only the at most $2N$ items that occur in samples have a nonzero entry. So the error $e=\hat g-g$ has $\|e\|_1\le\frac14$ and $\|e\|_2^2\le2N/(16N)^2<1/(32N)$. When the
+method stops, $\|g\|_1\le1$.
+
+The second derivative of $F$ is $\sum_i\sigma'(\cdot)b_ib_i^T$ with $\sigma'\le\frac14$ and $\|b_i\|^2=2$, so it is at most $\frac N2$. Hence one step changes $F$ by at most
+\[
+ -\tfrac1N\langle g,\hat g\rangle+\tfrac N4\cdot\tfrac1{N^2}\|\hat g\|_2^2\le-\tfrac1{2N}\big(2\langle g,\hat g\rangle-\|\hat g\|_2^2\big)=-\tfrac1{2N}\big(\|g\|_2^2-\|e\|_2^2\big).
+\]
+Before the method stops, $\|g\|_1\ge\|\hat g\|_1-\frac14>\frac12$, so $\|g\|_2^2\ge\|g\|_1^2/(2N)\ge1/(8N)$, and $F$ decreases by at least $\frac1{2N}\cdot\frac3{32N}$. As $F(0)\le N\log2$ and $F\ge0$, there are at most $15N^3$ steps. Each step changes an entry by at most $\frac1N(N+1)\le2$, and costs at most $CN$ operations.
+\end{proof}
+
+The \emph{estimate} from $N$ samples is the vector $p$ with $\sum_xp_x=1$ that is proportional to numbers $\hat w_x$ with $|\hat w_x/e^{y_x}-1|\le\frac1{100}$, for the $y$ of Lemma~\ref{lem:descent}. It is computed without knowledge of $D$, $Q$ or $\varphi$.
+
+\begin{theorem}[Learning needs no factor $n$]\label{thm:learning}
+Let (1) and (2) hold. If
+\[
+ N\ge16000\,\varphi^2\,\frac{\log^2n}{\lambda(Q)},
+\]
+then the estimate from $N$ samples is good with probability at least $\frac78$. If $(V,E)$ is a tree, $N\ge2400\,\varphi^2R_{\max}\log n$ is enough.
+\end{theorem}\uses{sec:learning,lem:edge-sum,lem:descent,sec:sampler}\ReaderCites{HanLuoXu2026,FotakisKalavasisTzamos2023}
+\begin{proof}
+Let $\ell=\log n>1$, $z_x=\log D_x$, and $w=\varphi/(1+\varphi)^2$. For a function $f$ on $V$ and $e=uv$ write $f_e=f_u-f_v$. By (2), $w\le\sigma'(z_e)\le\frac14$ for $e\in E$, and $w^{-1}\le4\varphi$. Let $k_e$ be the number of samples of the pair $e$, $\omega_e=k_e\sigma'(z_e)$, $H=\sum_e\omega_eb_eb_e^T$, $\gamma=\lambda(H)$, and let $R_H$ be the resistances for $\omega$. For the $i$th sample, of the pair $e_i=uv$, let $\xi_i=\mathbf 1\{u\text{ wins}\}-\sigma(z_{e_i})$, and let
+$\beta=\sum_i\xi_ib_{e_i}$. Then
+\begin{equation}\label{eq:score}
+ \nabla F(z+\delta)=\sum_ek_e\big(\sigma(z_e+\delta_e)-\sigma(z_e)\big)b_e-\beta .
+\end{equation}
+
+\emph{The observed pairs.} $\sum_ek_eb_eb_e^T$ is a sum of $N$ independent positive semidefinite matrices of norm at most $2$ with mean sum $N$ times the Laplacian of $Q$. By the matrix Chernoff bound \cite[Theorem 1.1]{Tropp2012}, applied on the complement of $\mathbf 1$, its second smallest eigenvalue is at least $\frac12N\lambda(Q)$ except with probability $ne^{-N\lambda(Q)/16}$, which is less than $10^{-3}$. As $\varphi w\ge\frac14$,
+\begin{equation}\label{eq:gap-design}
+ \gamma\ge\tfrac12wN\lambda(Q)\ge\frac{500\,\ell^2}w .
+\end{equation}
+In particular the graph of the observed pairs is connected.
+
+\emph{The linear part.} Let $v=H^+\beta$ and $g=H^+(e_x-e_y)$. Given the pairs, $v_x-v_y=\sum_i\xi_ig_{e_i}$ is a sum of independent terms with mean $0$ and ranges of length $|g_{e_i}|$, and $\sum_ig_{e_i}^2\le w^{-1}\sum_e\omega_eg_e^2=R_H(x,y)/w$. By Hoeffding's inequality, with probability at least $1-n^{-2}$,
+\begin{equation}\label{eq:linear-part}
+ (v_x-v_y)^2\le A^2R_H(x,y)\quad\text{for all }x,y,\qquad A^2=2\ell/w .
+\end{equation}
+Since $R_H\le2/\gamma$, \eqref{eq:gap-design} gives $|v_x-v_y|\le(4\ell/(w\gamma))^{1/2}\le\frac18$. From here on nothing is random. The probability that one of the two events fails is at most $n^{-2}+10^{-3}\le\frac18$.
+
+\emph{The maximum likelihood estimate exists and is close.} For $s\in[0,1]$ consider the equation
+\begin{equation}\label{eq:homotopy}
+ \sum_ek_e\big(\sigma(z_e+\delta_e)-\sigma(z_e)\big)b_e=s\beta,\qquad\sum_x\delta_x=0 .
+\end{equation}
+The left side is the gradient of a strictly convex smooth function of $\delta$ with invertible second derivative. So there is at most one solution $\delta(s)$, solutions extend to nearby $s$, and $\delta(0)=0$. Let $B(s)=\max_{x,y}|\delta_x(s)-\delta_y(s)|$. We claim that $B(s)\le\frac12$ implies $B(s)\le0.25$. Then the set of $s$ for which there is a solution with $B(s)\le\frac12$ is open and closed in $[0,1]$, so it contains $1$. By \eqref{eq:score}, $\hat z=z+\delta(1)$ is a minimum of $F$.
+
+Let $B(s)\le\frac12$. As $|\sigma''|\le\sigma'$, $\sigma'$ changes at most by a factor $e^{\pm1/2}$ over an interval of length $\frac12$. So $\sigma(z_e+sv_e)-\sigma(z_e)=\sigma'(z_e)(sv_e+q_e)$ with $|q_e|\le\frac12e^{1/2}v_e^2\le v_e^2$. Multiply by $k_eb_e$, add, use $\sum_e\omega_esv_eb_e=sHv=s\beta$, and subtract from \eqref{eq:homotopy}:
+\[
+ \sum_ek_e\big(\sigma(z_e+\delta_e)-\sigma(z_e+sv_e)\big)b_e=-\sum_e\omega_eq_eb_e .
+\]
+The left side is $H'(\delta-sv)$, where $H'=\sum_ec'_eb_eb_e^T$ and $c'_e=k_e\int_0^1\sigma'\big(z_e+(1-a)sv_e+a\delta_e\big)\dd a$ lies between $e^{-1/2}\omega_e$ and $e^{1/2}\omega_e$. Let $g'=H'^+(e_x-e_y)$, and let $R'$ be the resistances and $S'$ the sums of Lemma~\ref{lem:edge-sum} for $c'$. Then $R_H\le e^{1/2}R'$, and by \eqref{eq:linear-part}
+\begin{equation}\label{eq:remainder}
+ \big|(\delta-sv)_x-(\delta-sv)_y\big|\le\sum_e\omega_ev_e^2|g'_e|\le e\,A^2\sum_ec'_eR'(e)|g'_e|=e\,A^2S'(x,y).
+\end{equation}
+By Lemma~\ref{lem:edge-sum}, $S'(x,y)\le(2\ell+5)e^{1/2}/\gamma\le6.6\,e^{1/2}\ell/\gamma$, since $\ell\ge\log3$. So the right side of \eqref{eq:remainder} is at most $e^{3/2}\cdot\frac{2\ell}w\cdot6.6\,\ell\cdot\frac w{500\,\ell^2}\le0.12$. Hence $B(s)\le0.125+0.12<0.25$.
+
+\emph{A small gradient is enough.} Let $\|\nabla F(y)\|_1\le1$, $d=y-\hat z$, and $\Delta=\max_{u,v}|d_u-d_v|=d_x-d_{x'}$. As $\sigma'(\hat z_e+a)\ge e^{-|a|}\sigma'(\hat z_e)$ and $1-e^{-a}\ge a/(1+a)$ for $a\ge0$,
+\[
+ \langle\nabla F(y)-\nabla F(\hat z),d\rangle=\sum_ek_e\big(\sigma(\hat z_e+d_e)-\sigma(\hat z_e)\big)d_e\ge\sum_ek_e\sigma'(\hat z_e)\frac{d_e^2}{1+\Delta}\ge\frac{\Delta^2}{(1+\Delta)\hat R},
+\]
+where $\hat R\le e^{1/2}\max R_H$ is the largest resistance for the conductances $k_e\sigma'(\hat z_e)$. The left side is $\langle\nabla F(y),d\rangle\le\frac12\Delta$, since $\nabla F(y)$ has sum zero. So $\Delta\le\frac12\hat R(1+\Delta)$. By \eqref{eq:gap-design}, $\hat R\le2e^{1/2}/\gamma\le0.002$, and $\Delta<0.01$.
+
+\emph{Conclusion.} $\log(r_x/r_{x'})$ is a difference of the errors of $\log\hat w$ against $z$. Its size is at most $0.25+0.01+\log\frac{1.01}{0.99}<0.29<\frac13$. So $p$ is good.
+
+\emph{Trees.} Let $N\ge2400\varphi^2R_{\max}\ell$. Since $R_{\max}\ge1/Q_e$ for every edge, $NQ_e\ge2400\ell$. By Chernoff's bound $k_e\ge\frac12NQ_e$ for all $e\in E$, except with probability $ne^{-300\ell}$. So $\omega_e\ge\frac12wNQ_e$, and $R_H(x,y)\le\frac{2R_{\max}}{wN}\le\frac{32}{2400}\cdot\frac w\ell$, because $\varphi^{-2}\le16w^2$. Hence $A^2R_H(x,y)\le\frac{64}{2400}$, and $|v_x-v_y|<0.17$. In \eqref{eq:remainder} now $S'(x,y)=R'(x,y)\le e^{1/2}R_H(x,y)$, so the right side is at most
+$e^{3/2}\cdot\frac{64}{2400}<0.12$. So $B(s)\le\frac12$ implies $B(s)<0.29$. Further $\hat R\le e^{1/2}\cdot\frac{32}{2400}\cdot\frac14<0.006$ and $\Delta<0.004$, and $0.29+0.004+0.021<\frac13$.
+\end{proof}\uses{lem:edge-sum,lem:descent,sec:learning}
+
+\begin{remark}\label{rem:learning-compared}
+Theorem 4 of \cite{FotakisKalavasisTzamos2023} learns $D$ with relative error $\epsilon$ from $O(\frac n{\lambda(Q)\epsilon^2}\log\frac1\delta)$ samples, through a bound for the Euclidean norm of the error of $\log D$ which goes back to Shah et al.\ \cite{ShahEtAl2016}, as they say. For a constant $\epsilon$, Theorem~\ref{thm:learning} has $\log^2n$ in place of $n$.
+\end{remark}

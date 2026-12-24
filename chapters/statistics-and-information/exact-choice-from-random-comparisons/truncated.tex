@@ -1,0 +1,39 @@
+\section{Another vector for their algorithm}\label{sec:truncated}\ReaderFocus{thm:truncated}
+
+Algorithm 2 of \cite{FotakisKalavasisTzamos2023} has an input $p\in(0,1]^V$. It is coupling from the past for the chain on $V$ in which a sample $\{x,y\}$ with winner $y$ moves $x$ to $y$ with probability $\min(1,p_x/p_y)$. When the composed map is constant, with value $x$, it outputs $x$ with probability $p_x$ and otherwise fails. It is repeated until it does not fail, and the output has law $D$ for every $p$. For $p\equiv1$ this is their Algorithm 1, which never fails, but the chain is slow if $D$ has modes. For $p$ close to $D$ the chain is fast, but a run succeeds only with
+probability about $\frac1n$. Is there a $p$ with both a fast chain and a high probability of success? A truncated estimate has both.
+
+\begin{theorem}[A truncated estimate]\label{thm:truncated}
+Let (1) and (2) hold, let $\hat D$ be good in the sense of Section~\ref{sec:sampler}, and let $p_x=\min(1,n\hat D_x)$. Then
+\begin{itemize}
+\item[(i)] all mean hitting times of the chain are at most $7\varphi nR_{\max}\le14\varphi n/\lambda(Q)$, and a run takes at most $14\varphi nR_{\max}(\log_2n+3)$ samples on average;
+\item[(ii)] a run succeeds with probability at least $0.4$.
+\end{itemize}
+So their algorithm with this $p$ takes at most $35\varphi nR_{\max}(\log_2n+3)$ samples on average, besides those that are used to find $\hat D$.
+\end{theorem}\uses{sec:truncated,sec:sampler}\ReaderCites{FotakisKalavasisTzamos2023,LevinPeres2017}
+\begin{proof}
+Let $r_x=D_x/\hat D_x\in[e^{-1/3},e^{1/3}]$ and $m_x=D_x/p_x=\max(D_x,r_x/n)$. The chain is reversible with weights $m_x$ and conductances $c_{xy}=Q_{xy}D_xD_y/((D_x+D_y)\max(p_x,p_y))$. Its stationary law is $m/Z$ with $Z=\sum_xm_x\le1+e^{1/3}\le2.4$.
+
+(ii) The value of the constant map has law $m/Z$ and is accepted with probability $p_x$. So a run succeeds with probability $\sum_xm_xp_x/Z=1/Z\ge0.4$.
+
+(i) For $xy\in E$ let $u$ be the one of $x,y$ with the larger $p$. As in the proof of Theorem~\ref{thm:sampler}, $c_{xy}\ge Q_{xy}D_u/(2\varphi p_u)=Q_{xy}m_u/(2\varphi)\ge Q_{xy}/(2.8\varphi n)$. So the resistances for $c$ are at most $2.8\varphi nR_{\max}$. The mean time from $x$ to $y$ and back is $Z$ times the resistance \cite[Proposition 10.7]{LevinPeres2017}, hence at most $7\varphi nR_{\max}$. Let $H(x,y)$ be the mean time from $x$ to $y$, and $t^*$ the largest of them.
+
+\emph{Two copies.} The potential $\Phi$ below, and the choice of $u$, are those of Coppersmith, Tetali and Winkler \cite{CoppersmithTetaliWinkler1993} for two walks that move one at a time, as reported by Cooper, Frieze and Radzik \cite[Section 1]{CooperFriezeRadzik2009}. The composed map becomes constant at a time with the same law as for the maps composed forwards in time, where $n$ copies start at all items and are moved by the same samples. A sample moves only copies at the loser, to the winner. So while two copies are at different items $x\ne y$, at most one of them moves in a step: the first to $x'$ with probability $a_{xx'}$, or the second to $y'$ with probability $a_{yy'}$, where $a$ are the transition probabilities of the chain. For a reversible chain
+\begin{equation}\label{eq:cycle}
+ H(x,y)+H(y,u)+H(u,x)=H(x,u)+H(u,y)+H(y,x)
+\end{equation}
+\cite[Lemma 10.12]{LevinPeres2017}, which is also from \cite{CoppersmithTetaliWinkler1993} according to Levin and Peres. So $A(x,y)=H(x,y)-H(y,x)$ satisfies $A(x,y)+A(y,u)=A(x,u)$, and $A(x,y)=\alpha(x)-\alpha(y)$ for a function $\alpha$. Fix $u$ as an item where $\alpha$ is least. Then $H(u,x)\le H(x,u)$ for all $x$. Put
+\[
+ \Phi(x,y)=H(x,y)+H(y,u)-H(u,y).
+\]
+By \eqref{eq:cycle}, $\Phi(x,y)=H(y,x)+H(x,u)-H(u,x)=\Phi(y,x)$. Let the copies be at $x\ne y$. In the first form, as a function of $x$ and $y$, only the first term depends on $x$. So the moves of the first copy change the mean of $\Phi$ in one step by $\sum_{x'}a_{xx'}(H(x',y)-H(x,y))=-1$. In the second form only the first term depends on $y$, and so the moves of the second copy also contribute $-1$. The two copies never move in the same step, so these contributions add. Hence $\Phi+2\cdot$(time) is a martingale up to the time $\mathcal M$ when the copies meet. At
+that time both are at one item $x$, and $\Phi(x,x)=H(x,u)-H(u,x)\ge0$. As $\Phi$ is bounded and $\E\mathcal M$ is finite,
+\[
+ 2\,\E\mathcal M\le\Phi(x,y)\le H(x,y)+H(y,u)\le2t^* .
+\]
+So $\E\mathcal M\le t^*$ from every pair of starting points.
+
+\emph{All copies.} By Markov's inequality, applied again after each period of $2t^*$ steps, the copies from $1$ and from $x$ have not met after $2kt^*$ steps with probability at most $2^{-k}$. So the mean time until all copies have met is at most $2t^*\sum_{k\ge0}\min(1,n2^{-k})\le2t^*(\log_2n+3)$: at most $\log_2n+1$ of the terms have $k<\log_2n$, and the others add up to at most $2$.
+\end{proof}\uses{sec:truncated,thm:sampler}
+
+The estimate of Theorem~\ref{thm:learning} costs order $\varphi^2\log^2n/\lambda(Q)$ samples and is good with probability at least $\frac78$. Given a good estimate, their algorithm with this $p$ takes order $\varphi n\log n/\lambda(Q)$ samples on average. Up to logarithms this is what they state for flat targets and their Algorithm 1. So a change of the input extends that bound to targets with modes, and saves a factor $n$ against \eqref{eq:their-bound}. Stored samples save the other. The vector $p$ of the theorem is still made from an estimate of $D$. The question asks for a vector found without their learning algorithm. This is met only in the sense that an estimate up to a constant factor, from any source, is enough.

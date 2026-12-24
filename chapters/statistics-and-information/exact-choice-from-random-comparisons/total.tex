@@ -1,0 +1,54 @@
+\section{The total}\label{sec:total}\ReaderFocus{thm:total}
+
+\begin{definition}[A stage]\label{def:stage}
+A \emph{stage} of size $T$, an integer with $T\ge n$, takes $T$ samples, computes from them the estimate $p$ of Section~\ref{sec:learning}, and then makes one round with new samples, this $p$, the mean number $T$ of samples, and $\theta=2\log(4n)/T$. It \emph{fails} if the round fails, or if the number of samples of the round is larger than $2T$; in the latter case none of them needs to be taken. Otherwise its output is that of the round.
+\end{definition}
+
+\begin{lemma}\label{lem:stage}
+A stage of size $T$ takes at most $3T$ samples and at most $CT^4$ operations. If (1) holds, then given that it succeeds its output has law $D$, and it succeeds with positive probability. If (1) and (2) hold and $T\ge M_*$, it succeeds with probability at least $\frac38$. Here $M_*=16001\,\varphi^2\log^2n/\lambda(Q)$, and if $(V,E)$ is a tree, also $M_*=2400\,\varphi^2R_{\max}\log n$ is possible. In both cases $M_*\ge n$.
+\end{lemma}\uses{def:stage,thm:learning,thm:sampler,lem:no-bias,lem:descent}
+\begin{proof}
+\emph{Time.} Learning takes $CT^4$ operations by Lemma~\ref{lem:descent}. The round has at most $2T$ samples and, by Remark~\ref{rem:first-ground-mark}, at most $n$ marks to the ground. To sort them takes order $T\log T$ operations. Wilson's algorithm uses each mark at most once.
+
+\emph{Law.} The estimate depends only on the first $T$ samples. Given $p$, Lemma~\ref{lem:no-bias} applies to the round, whatever $p$ is, also with the bound for the number of samples. So the output given success has law $D$ for each value of $p$, and hence also on average over $p$. Success has positive probability for every $p$: $n-1$ samples along a spanning tree, stored and signed suitably, and one mark to the ground are enough, and $n-1\le2T$.
+
+\emph{Success.} Let (1) and (2) hold and $T\ge M_*$. Then $p$ is good with probability at least $\frac78$ by Theorem~\ref{thm:learning}. As $n\ge3$, $\log(4n)\le2.3\log n$. So $T\ge40\varphi R_{\max}\log(4n)$, in the first case by \eqref{eq:resistance-gap}, since $184\varphi\log n\le16001\varphi^2\log^2n$, and in the second case directly. By Theorem~\ref{thm:sampler} the stage succeeds with probability at least $\frac78\cdot0.47-\Pr(P>2T)$, and $\Pr(P>2T)\le(e/4)^T$ by Chernoff's bound. This is at least $\frac38$, since
+$T\ge2400$.
+
+\emph{Size.} By \eqref{eq:resistance-gap}, $1/\lambda(Q)\ge\frac{n-1}2$. On a tree the $n-1$ probabilities add up to at most $1$, so $R_{\max}\ge\max_e1/Q_e\ge n-1$. In both cases $M_*\ge n$.
+\end{proof}\uses{thm:learning,thm:sampler,lem:no-bias,lem:descent}
+
+\begin{theorem}[No factor $n^2$]\label{thm:total}
+Let $n\ge3$ and $\varphi\ge1$, and let $M_*$ be as in Lemma~\ref{lem:stage}, in either form that applies.
+\begin{itemize}
+\item[(a)] Fix an integer $T\ge n$ and run independent stages of size $T$ until one succeeds. This sampler is exact for all $D$ and $Q$ with (1). If (1) and (2) hold and $M_*\le T\le M_*+1$, it takes at most $8T$ samples on average, and for every $\delta\in(0,1)$ at most $3T\big(1+\frac{\log(1/\delta)}{\log(8/5)}\big)$ samples with probability at least $1-\delta$.
+\item[(b)] Let $2^{k_0}$ be the smallest power of $2$ that is at least $n$. For $j=0,1,2,\dots$ run \emph{phase} $j$, which consists of $\lceil2^i/(i+1)^2\rceil$ stages of size $2^{k_0+j-i}$ for each $i=0,\dots,j$, and stop at the first success. This sampler needs only $n$, and is exact for all $D$ and $Q$ with (1). If (1) and (2) hold, it takes at most $CM_*$ samples on average, and for every $\delta\in(0,1)$, with $\Lambda=\log\frac1\delta$, at most $CM_*(1+\Lambda)\big(1+\log(1+\Lambda)\big)^2$ samples with probability at least
+$1-\delta$.
+\end{itemize}
+Both take at most $CN^4$ operations if they take $N$ samples. $C$ is an absolute constant.
+\end{theorem}\uses{def:stage,lem:stage}
+\begin{proof}
+The operations of a sampler are at most $C\sum T_i^4\le C(\sum T_i)^4\le CN^4$, where $T_i$ are the sizes of its stages.
+
+(a) The stages are independent, and each succeeds with the same positive probability. So the sampler stops almost surely, and its output has law $D$. If each stage succeeds with probability at least $\frac38$, the mean number of stages is at most $\frac83$, and more than $k$ stages are needed with probability at most $(5/8)^k$. Take $k=\lceil\log(1/\delta)/\log(8/5)\rceil$.
+
+(b) \emph{Exactness.} Given (1), (2) holds for some $\varphi$, namely the largest ratio along an edge. So infinitely many stages succeed with probability at least $\frac38$, and the sampler stops almost surely. The stages are independent, and the output of each has law $D$ given that it succeeds. So the output has law $D$.
+
+\emph{Cost of a phase.} The $\lceil2^i/(i+1)^2\rceil\le2^i/(i+1)^2+1$ stages of size $2^{k_0+j-i}$ take together at most $3\cdot2^{k_0+j}\big((i+1)^{-2}+2^{-i}\big)$ samples. The sum over $i$ is at most $3\cdot2^{k_0+j}(\frac{\pi^2}6+2)\le12\cdot2^{k_0+j}$.
+
+\emph{Success.} Let $J\ge0$ be the least $j$ with $2^{k_0+j}\ge M_*$. Then $2^{k_0+J}\le2M_*$, since $2^{k_0}<2n\le2M_*$. For $r\ge0$ phase $J+r$ contains $\lceil2^r/(r+1)^2\rceil$ stages of size $2^{k_0+J}\ge M_*$, the term $i=r$. So phases $0$ to $J+r$ all fail with probability at most $q_r=(5/8)^{2^r/(r+1)^2}$. They take at most $24\cdot2^{k_0+J+r}\le48M_*2^r$ samples. Hence the mean is at most $48M_*\big(1+\sum_{r\ge0}2^{r+1}q_r\big)=CM_*$.
+
+\emph{Probability $1-\delta$.} It is enough that $q_r\le\delta$, that is, $2^r\ge a(r+1)^2$ with $a=\Lambda/\log(8/5)$. Let $r$ be the least integer with $2^r\ge C_1(1+\Lambda)(1+\log(1+\Lambda))^2$. Then $(r+1)^2\le C_2(1+\log C_1)^2(1+\log(1+\Lambda))^2$ with an absolute constant $C_2$, and the condition holds if $C_1$ is a large enough absolute constant. The number of samples is at most $48M_*2^r\le96C_1M_*(1+\Lambda)(1+\log(1+\Lambda))^2$.
+\end{proof}\uses{lem:stage}
+
+In (a) the sampler has to know a number $T$ of the right size, for example from $\lambda(Q)$ and $\varphi$. A wrong $T$ costs time but not exactness. The method in \cite{FotakisKalavasisTzamos2023} uses $\lambda(Q)$ in the number of samples for learning, and $\varphi$; they remark that it does not need $Q$ itself.
+
+\begin{corollary}[Comparisons of $k$ items]\label{cor:larger-sets}
+Let $k\ge3$. Let each sample be a set $S$ of $k$ items with probability $\mathcal Q(S)$, with a winner $x\in S$ that is chosen with probability $D_x/\sum_{y\in S}D_y$. Suppose that $\varphi^{-1}\le D_x/D_y\le\varphi$ for all $x,y$ in a set $S$ with $\mathcal Q(S)>0$, and that the network $Q_{xy}=\sum_{S\ni x,y}\mathcal Q(S)$ is connected. There is a sampler that needs only $n$, is exact, and takes at most $C_{k,\varphi}\log^2n/\lambda(Q)$ samples on average, with $C_{k,\varphi}$ depending on $k$ and $\varphi$ only.
+\end{corollary}\uses{thm:total,sec:sampler}
+\begin{proof}
+From each sample choose one of the $\binom k2$ pairs in $S$ uniformly at random, and keep it if it contains the winner; otherwise the sample counts as empty. The pair $\{x,y\}$ with winner $x$ is kept with probability $\binom k2^{-1}\sum_{S\ni x,y}\mathcal Q(S)D_x/D(S)$, $D(S)=\sum_{y\in S}D_y$. So the winner of a kept pair has the right law, and the pair law is
+$Q'_{xy}=\binom k2^{-1}\sum_{S\ni x,y}\mathcal Q(S)\frac{D_x+D_y}{D(S)}\ge\binom k2^{-1}\frac2{k\varphi}Q_{xy}$, with sum at most $1$. The law $Q'$ is not known, and the sampler of Theorem~\ref{thm:total}(b) does not need it.
+\end{proof}\uses{thm:total}
+
+For fixed $k$ this removes the factor $n^2$ from \cite[Corollary 21]{FotakisKalavasisTzamos2023}, where the dependence on $k$ is explicit.

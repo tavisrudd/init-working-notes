@@ -1,0 +1,26 @@
+\section{Why the factor disappears}\label{sec:idea}\ReaderFocus{rem:footnote-two}
+
+In \cite{FotakisKalavasisTzamos2023} order $n^2/\lambda(Q)$ samples, up to logarithms, are used in two places. The first is learning $D$ to accuracy $n^{-1/2}$. The second is sampling: coupling from the past lets $n$ copies of a chain meet, for which the bound has a factor $n$, and the result is accepted with probability about $\frac1n$, which gives another factor $n$. We avoid each of them.
+\begin{itemize}
+\item \emph{No rejection.} A Markov chain is turned into random trees. A tree that is directed to an extra state, the ground, and enters it from a single item $x$, has a weight that is proportional to the chance of the step from $x$ to the ground times the stationary probability of $x$. For the rescaled chain the latter is proportional to $D_x/p_x$, up to a factor that cancels, where $p$ is the estimate. If the ground is entered from $x$ at a rate proportional to $p_x$, the product is $D_x$, exactly, however bad $p$ is.
+\item \emph{No factor for $n$ copies.} Each sample is stored at one of its two items, and a walk at $x$ uses the samples stored there. A walk visits $x$ about (rate of samples at $x$)$\,\times\,$(resistance from $x$ to the ground) times. The samples arrive at $x$ with the same rate. So the time that is needed until enough samples are stored at $x$ is a resistance, about the same for all items, and all items fill their stores at the same time.
+\item \emph{Coarse learning.} An estimate up to a constant factor is enough, since errors of $p$ cost time and not exactness. A constant accuracy in place of $n^{-1/2}$ saves one factor $n$. The authors note that any accuracy that tends to $0$ is enough for them, and that a constant accuracy may leave the rescaled chain biased. It does, but only by a constant factor, which costs time and is corrected in the output. Second, what matters is the largest error of $\log p$, not the sum of the squares over all $n$ items. This saves another factor $n$, up to $\log^2n$.
+\end{itemize}
+
+\subsection*{The sampler, step by step}
+
+A \emph{stage} has a size $T\ge n$, an integer. It uses new samples only.
+\begin{enumerate}
+\item Take $T$ samples. Compute an approximate maximum likelihood estimate $p$ of $D$ from them (Lemma~\ref{lem:descent}).
+\item Draw a number $P$ from the Poisson law with mean $T$. If $P>2T$, the stage fails.
+\item Take $P$ new samples. Store each at one of its two items, chosen by a fair coin. Suppose it is stored at $x$, and the other item is $y$. If $y$ has won, and a coin with chance $\min(1,p_x/p_y)$ shows heads, write on it ``go to $y$'', otherwise ``stay''.
+\item Put the $P$ samples at independent uniform times in $[0,T]$. For each item $x$ draw a time from the exponential law with rate $\theta p_x$, $\theta=2\log(4n)/T$. If it is at most $T$, add at this time a mark ``go to the ground'' to the store of $x$, and discard what is stored at $x$ later.
+\item From each item in turn walk along the marks: use at each visit of $x$ the earliest unused mark of $x$, and stop at the ground or at an item whose way to the ground is already fixed. Then fix the way of the items on this walk, without its loops.
+\item The stage fails if a store has no unused mark when one is needed, or if two or more items have the ground as their next step. Otherwise it outputs the only item whose next step is the ground.
+\end{enumerate}
+The sampler in Theorem~\ref{thm:main}(i) repeats stages of one size until one succeeds. The sampler in (ii) uses a fixed schedule of sizes. Why failed stages do no harm is the first thing to prove.
+
+\begin{remark}[Three items]\label{rem:footnote-two}
+For items $a,b,c$ with pairs $ab$ and $bc$, a process in \cite[footnote 2]{FotakisKalavasisTzamos2023} takes a winner $x$ for $ab$ and a winner $y$ for $bc$, repeats until $(x,y)\ne(a,c)$, and outputs the item that has won against $b$, or $b$ itself. It is exact. This is the tree argument in its smallest case. For any spanning tree on $n$ items, take one sample on each edge. Given that all edges point towards one item, this item has law $D$, because the probability of this event for the item $x$ is
+$\prod_{uv}(D_u+D_v)^{-1}$ times $\prod_{u\ne x}D_{u'}$, where $u'$ is the neighbour of $u$ towards $x$, and this second product is $D_x\prod_uD_u^{\deg(u)-1}$. To accept a random oriented tree if coins on all its edges agree is also the device of Niazadeh, Paes Leme and Schneider \cite[Algorithm 2]{NiazadehEtAl2020}, for matchings. On a long path the event has an exponentially small probability. The marks ``stay'', the ground and the rescaling by $p$ avoid this.
+\end{remark}
