@@ -1,5 +1,13 @@
 # Voting, Ranking and Games: changes
 
+## v0.32.0
+
+One new chapter.
+
+- Completely Mixed Subgames, the Upper Bound Theorem for Polytopes, and Random Normal Games.
+
+It has a footnote that names the sources we have not yet read. The earlier chapters are unchanged.
+
 ## v0.31.0
 
 One new chapter.
