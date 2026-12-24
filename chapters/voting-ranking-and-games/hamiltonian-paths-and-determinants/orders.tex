@@ -1,0 +1,80 @@
+\section{Ten to fourteen vertices}\label{sec:orders}\ReaderFocus{lem:eleven-to-fourteen}
+
+This section treats tournaments in which all in-degrees and all out-degrees are at least $4$. We use the notation of Sections~\ref{sec:recursions} and~\ref{sec:path-counts}. Two general facts are needed.
+
+First, \emph{Hadamard's bound}. By Lemma~\ref{lem:pfaffian-form}, $R(T)^2$ is the determinant of a skew matrix with entries $\pm1$ off the diagonal whose order $N$ is $n$ or $n+1$, whichever is even. By Hadamard's inequality
+\begin{equation}\label{eq:hadamard}
+R(T)^2\le(N-1)^{N/2}.
+\end{equation}
+
+Second, \emph{sizes of components}. If all in-degrees of a tournament are at least $a$, then its source component, that is, its first strong component, has at least $2a+1$ vertices. For the vertices of this component are beaten only inside it, and some vertex of a tournament with $k$ vertices has in-degree at most $(k-1)/2$. The same holds for the last strong component, the sink component, and out-degrees.
+
+\begin{lemma}[Ten vertices]\label{lem:ten}
+Let $T$ have $10$ vertices, all of in-degree and out-degree at least $4$. Then $H(T)\ge345>243\ge R(T)$.
+\end{lemma}\uses{sec:orders,sec:path-counts}\ReaderCites{busch,redei}
+
+\begin{proof}
+For all $x,y$ the tournament $T-x-y$ has $8$ vertices and in- and out-degrees at least $2$. If it were not strong, its source and sink components would have at least $5$ vertices each. So it is strong. By \eqref{eq:busch} it has at least $5^{7/3}>42$ Hamiltonian paths, and by R\'edei's theorem their number is odd, so $h_{xy}\ge43$. Also $T$ is strong, since otherwise it would have at least $18$ vertices. Take $v$ of least in-degree $\delta=4$. Then $B_v(T)\ge1$, and Theorem~\ref{thm:path-identity} gives $H(T)\ge1+2\cdot4\cdot43=345$. By \eqref{eq:hadamard} $R(T)^2\le9^5=243^2$.
+\end{proof}\uses{thm:path-identity,eq:hadamard,eq:busch,sec:orders}
+
+The next two lemmas rest on enumeration by computer.
+
+\begin{lemma}[Few paths]\label{lem:few-paths}\evidence{lowpaths}
+Let $L$ be a strong tournament in which all in-degrees and out-degrees are at least $2$. If $L$ has $9$ vertices, then $H(L)\ge385$. If $L$ has $10$ vertices, then $H(L)\ge657$. If $L$ has $11$ or $12$ vertices, then $H(L)>1000$.
+\end{lemma}\uses{sec:orders}
+
+\begin{proof}
+We list, up to isomorphism, all strong tournaments with $n$ vertices and $H\le1000$, for $n=4,\dots,12$ in turn. Two facts make the list complete.
+
+\emph{A strong tournament $T$ with $n\ge4$ vertices has a vertex $w$ such that $T-w$ is strong.} This is well known. Take a set $W$ of vertices with $3\le|W|\le n-1$ that spans a strong subtournament and is as large as possible. Such sets exist, since a strong tournament contains a $3$-cycle. Suppose that $|W|\le n-2$. By maximality no vertex outside $W$ both beats a vertex of $W$ and is beaten by one. So the vertices outside $W$ split into a set $P$ that beats all of $W$ and a set $Q$ that is beaten by all of $W$. As $T$ is strong, both are nonempty and there is an arc $q\to p$ with $q\in Q$, $p\in P$. For every nonempty $W'\subseteq W$ the set $W'\cup\{p,q\}$ spans a strong subtournament, because $p\to w'\to q\to p$ for every $w'\in W'$. If $|W|\le n-3$, take $W'=W$. If $|W|=n-2$, take $|W'|=|W|-1$. In both cases the new set has more than $|W|$ and at most $n-1$ vertices, a contradiction. So $|W|=n-1$.
+
+\emph{Deleting a vertex does not increase $H$} (Lemma~\ref{lem:starts}).
+
+So every tournament on the list for $n$ vertices arises from one on the list for $n-1$ vertices, or from the $3$-cycle, by adding a vertex that beats some but not all of the others. The program tries all these additions and keeps the results with $H\le1000$. For $n=9,10,11,12$ it finds $41245$, $34293$, $18091$ and $5914$ tournaments. Among those with all in- and out-degrees at least $2$ the least value of $H$ is $385$ for $n=9$ and $657$ for $n=10$, and there are none for $n=11$ and $n=12$.
+
+A separate program with a different method gives the same numbers for $n=10,11,12$. It generates every tournament with $n$ vertices, strong or not, once up to isomorphism with the program \texttt{gentourng} of the package nauty, leaves out those with $H>1000$ together with all their extensions, and counts the paths one by one. It does not use the first of the two facts above.
+\end{proof}\uses{lem:starts}
+
+\begin{lemma}[Six vertices]\label{lem:six}\evidence{check_paths}
+Let $P$ be a strong tournament with six vertices and all in-degrees at least $2$. Let $U,V$ be sets of vertices of $P$ such that every vertex of in-degree $2$ in $P$ lies in both, and every vertex of in-degree $3$ lies in at least one. For sets $X,Y$ of vertices of $P$ put
+\[G(X,Y)=\sum_{p\in X}B_p(P)\,|Y\setminus\{p\}|,\qquad K=\sum_{p\in V}B_p(P).\]
+Let $a,a'\ge3$ be integers with $a+a'\ge9$. Then $a'\,G(U,V)+a\,G(V,U)+(1+a)K\ge960$.
+\end{lemma}\uses{sec:orders,sec:path-counts}
+
+\begin{proof}
+The left side does not decrease if $a$ or $a'$ grows, so it is enough to consider the pairs $(a,a')=(3,6),(4,5),(5,4),(6,3)$. For these it was computed for all $P$ up to isomorphism and all $U,V$. The least values are $960$, $984$, $1008$ and $1032$.
+\end{proof}\uses{sec:path-counts}
+
+\begin{lemma}[Eleven to fourteen vertices]\label{lem:eleven-to-fourteen}\evidence{lowpaths}\evidence{check_paths}
+Let $T$ have $n$ vertices, $11\le n\le14$, all of in-degree and out-degree at least $4$. Then $H(T)>R(T)$.
+\end{lemma}\uses{sec:orders}
+
+\begin{proof}
+If $T$ were not strong, it would have at least $18$ vertices. So $T$ is strong. Let $v$ be a vertex of least in-degree. Then $B_v(T)\ge1$ and $d(v)\ge4$, and Theorem~\ref{thm:path-identity} gives
+\begin{equation}\label{eq:four-in}
+H(T)\ge1+2\sum_{u\in D(v)}h_{uv}\ge1+8\min_{u\in D(v)}h_{uv}.
+\end{equation}
+Each $T-u-v$ has in- and out-degrees at least $2$. If it is not strong, its source and sink components have at least $5$ vertices each.
+
+\emph{Eleven or twelve vertices.} By \eqref{eq:hadamard} $R(T)\le11^3=1331$. If $T-u-v$ is strong, then $h_{uv}\ge385$ by Lemma~\ref{lem:few-paths}. If not, it has $10$ vertices and two strong components with $5$ vertices. All in-degrees in the first are at least $2$, so it is regular, and so is the second. The regular tournament with $5$ vertices is unique up to isomorphism and has $15$ Hamiltonian paths, three starting at each vertex. So $h_{uv}=225$. Hence $H(T)\ge1+8\cdot225=1801$.
+
+\emph{Thirteen or fourteen vertices.} By \eqref{eq:hadamard} $R(T)^2\le13^7$, so $R(T)<7922$. If $T-u-v$ is strong for every $u\in D(v)$, then $H(T)\ge1+8\cdot1001=8009$ by Lemma~\ref{lem:few-paths}. Otherwise there is an arc $u\to v$ such that $T-u-v$ is not strong. We keep only this property of $u$ and $v$. Let $P$ be the source component and $Z$ the sink component of $T-u-v$. Together they have at most $12$ vertices, so one of them has at most $6$. Reversing all arcs of $T$ changes neither side, so we may assume $5\le|P|\le6$. Let $W$ be the set of vertices outside $P\cup\{u,v\}$. Then $P$ beats $W$, $Z\subseteq W$, and $|W|\le12-|P|$. For a set of vertices we use the same letter for the subtournament on it.
+
+\emph{Many paths.} Let $\pi$ and $\sigma$ be Hamiltonian paths of $P$ and $W$. We build Hamiltonian paths of $T$ of two kinds.
+\begin{enumerate}[label=(\roman*)]
+\item Let $\{x,y\}=\{u,v\}$, and cut $\pi=P_1P_2$ and $\sigma=W_1W_2$ with $P_1,P_2,W_1$ nonempty. Then $x\,P_1\,W_1\,y\,P_2\,W_2$ is a path if $x$ beats the first vertex of $P_1$, the last vertex of $W_1$ beats $y$, and $y$ beats the first vertex of $P_2$.
+\item Cut $\sigma=W_1W_2$, where both parts may be empty. Then $W_1\,u\,v\,\pi\,W_2$ is a path if $W_1$ is empty or its last vertex beats $u$, and $v$ beats the first vertex of $\pi$.
+\end{enumerate}
+A path of either kind determines $\pi$, $\sigma$, the cuts and $x$. A path of the first kind starts with $u$ or $v$, followed by a vertex of $P$. One of the second kind starts in $W$, or with $u$ followed by $v$. So all these paths are different. Let $U$ and $V$ be the sets of vertices of $P$ beaten by $u$ and by $v$, and let $a_u$ and $a_v$ be the numbers of vertices of $W$ that beat $u$ and $v$. For given $\sigma$ there are $a_y$ cuts of $\sigma$ in the first kind and $1+a_u$ in the second. For given $\pi$ with first vertex $p$ beaten by $x$, the cuts of $\pi$ correspond to the vertices other than $p$ that $y$ beats. With $G$ and $K$ as in Lemma~\ref{lem:six} we obtain
+\begin{equation}\label{eq:split-bound}
+H(T)\ge H(W)\bigl(a_v\,G(U,V)+a_u\,G(V,U)+(1+a_u)K\bigr).
+\end{equation}
+
+\emph{Degrees.} A vertex of $P$ is beaten only by vertices of $P$ and by $u,v$. If its in-degree in $P$ is $i$, it lies in at least $4-i$ of the sets $U,V$. A vertex of $Z$ beats only vertices of $Z$ and $u,v$. If its out-degree in $Z$ is $o$, it beats at least $4-o$ of $u,v$. The sum of $4-o$ over $Z$ is $4|Z|-\binom{|Z|}2$, which is $10$, $9$, $7$ for $|Z|=5,6,7$. Hence $a_u+a_v$ is at least this number. Moreover, for $|Z|=5$ all vertices of $Z$ have $o=2$ and beat both, so $a_u,a_v\ge5$. For $|Z|=6$ at least three vertices of $Z$ have $o=2$, since otherwise the out-degrees would add up to at least $2\cdot2+4\cdot3=16>15$. So $a_u,a_v\ge3$. Finally $H(W)\ge H(Z)$, which is $15$ for $|Z|=5$. For $|Z|=6$ and $|Z|=7$ it is at least $15$ and $25$ by \eqref{eq:busch}, since $5^{5/3}>14$.
+
+\emph{The case $|P|=5$.} Then $P$ is regular, $B_p(P)=3$ for every $p$, and $U$ and $V$ contain all of $P$. So $G(U,V)=G(V,U)=5\cdot3\cdot4=60$ and $K=15$, and \eqref{eq:split-bound} gives $H(T)\ge H(W)\bigl(60(a_u+a_v)+15\bigr)$. Here $|Z|\le7$. For $|Z|=5,6,7$ this is at least $15\cdot615=9225$, $15\cdot555=8325$ and $25\cdot435=10875$.
+
+\emph{The case $|P|=6$.} Then $|W|\le6$, so $|Z|\le6$, $H(W)\ge15$, $a_u,a_v\ge3$ and $a_u+a_v\ge9$. Lemma~\ref{lem:six} with $a=a_u$, $a'=a_v$ and \eqref{eq:split-bound} give $H(T)\ge15\cdot960=14400$.
+
+In all cases $H(T)\ge8009>R(T)$.
+\end{proof}\uses{thm:path-identity,lem:few-paths,lem:six,eq:hadamard,eq:busch,eq:split-bound,sec:orders,lem:pfaffian-form}

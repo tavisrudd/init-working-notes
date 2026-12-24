@@ -1,0 +1,68 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{thm:paths-dominate}
+
+In a round robin every two players meet once and one of them wins. The result is a \emph{tournament} $T$: a finite set of vertices with exactly one arc between any two of them, where $u\to v$ means that $u$ beats $v$. A \emph{Hamiltonian path} lines up all players so that each beats the next. Let $H(T)$ be the number of these line-ups. Let $A$ be the adjacency matrix, with $A_{uv}=1$ if $u\to v$ and $A_{uv}=0$ otherwise, let $I$ be the identity matrix, and put
+\[R(T)=\sqrt{\det(I+2A)}.\]
+Both numbers are odd integers: $H(T)$ by a theorem of R\'edei \cite{redei}, and $R(T)$ because it is a Pfaffian of a matrix with entries $\pm1$ off the diagonal (Lemma~\ref{lem:pfaffian-form}). We compare them.
+
+\subsection*{Three and four players}
+
+\emph{Three players.} If $1\to2\to3\to1$, the line-ups are $123$, $231$ and $312$, so $H=3$. Here
+\[\det(I+2A)=\det\begin{pmatrix}1&2&0\\0&1&2\\2&0&1\end{pmatrix}=1+8=9,\qquad R=3 .\]
+If the three players form a chain, $1\to2$, $1\to3$, $2\to3$, there is one line-up, and $I+2A$ is triangular with determinant $1$. So $H=R$ in both cases.
+
+\emph{Four players.} For an even number of players $R$ has a direct meaning. Pair the players off, give each pair $i<j$ the sign $s_{ij}=1$ if $i\to j$ and $-1$ if $j\to i$, and multiply the signs of the pairs and the sign of the pairing. The sum over all pairings is the Pfaffian, and $R$ is its absolute value. With four players there are three pairings, and
+\[R=|s_{12}s_{34}-s_{13}s_{24}+s_{14}s_{23}|.\]
+Up to renaming there are four tournaments.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+tournament & $s_{12}s_{34}-s_{13}s_{24}+s_{14}s_{23}$ & $R$ & $H$\\
+\midrule
+chain: $i\to j$ for all $i<j$ & $1-1+1$ & $1$ & $1$\\
+player $1$ beats $2,3,4$, and $2\to3\to4\to2$ & $1+1+1$ & $3$ & $3$\\
+players $1,2,3$ beat $4$, and $1\to2\to3\to1$ & $1+1+1$ & $3$ & $3$\\
+$i\to j$ for all $i<j$, except $4\to1$ & $1-1-1$ & $1$ & $5$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the second and third rows a line-up must begin or end with the player outside the $3$-cycle, and the cycle can be opened in three places. In the last row the line-ups are $1234$, $2341$, $3412$, $4123$ and $2413$. This is the only tournament of the four that is \emph{strong}, that is, in which one can get from every player to every other along arcs. It is also the only one with $H>R$.
+
+\subsection*{The theorem}
+
+The \emph{strong components} of $T$ are its maximal strong subtournaments. They form a chain in which every vertex of an earlier component beats every vertex of a later one. A tournament is \emph{regular} if all its vertices have the same in-degree. An \emph{induced subtournament} consists of some of the vertices with all arcs between them. We treat tournaments with at most $14$ vertices and the classes below.
+
+\begin{theorem}[Paths dominate]\label{thm:paths-dominate}\evidence{lowpaths}\evidence{check_paths}
+Let $T$ be a tournament such that every strong, non-regular induced subtournament with more than $14$ vertices has a vertex of in-degree at most $3$ or a vertex of out-degree at most $3$ in that subtournament. Then
+\[H(T)\ge\sqrt{\det(I+2A)},\]
+with equality exactly when every strong component of $T$ has one or three vertices. The hypothesis holds for every tournament with at most $14$ vertices.
+\end{theorem}\uses{sec:intro}
+
+The hypothesis also holds, for any number of vertices, if the vertices can be put in an order in which each is beaten by at most three later ones. For then the first vertex of every subtournament has in-degree at most $3$ in it.
+
+For a tournament drawn at random, with independent games and arbitrary chances of winning, Corollary~\ref{cor:random} gives for at most $14$ players
+\[\E H\ge\sqrt{\det(J+s)},\]
+where $J$ is the all-ones matrix and $i$ beats $j$ with probability $(1+s_{ij})/2$. For an even number of players the right side is $|\operatorname{Pf}s|$. So the expected number of ways to line everybody up is at least the signed number of ways to pair everybody off, weighted by the $s_{ij}$. This covers the Bradley--Terry model, in which each player has a strength and wins with probability proportional to it.
+
+\subsection*{Why it is true}
+
+Let $D(v)$ be the set of vertices that beat $v$, and $d(v)$ their number. Row operations on a Pfaffian give (Proposition~\ref{prop:recursions})
+\[R(T)\le R(T-v)+2\sum_{u\in D(v)}R(T-u-v).\]
+On the other side, take a Hamiltonian path in which $u$ stands directly before $v$ and remove both. In how many places can the pair be put back? Counting in-degrees shows that a Hamiltonian path of $T-u-v$ has at least $d(u)-d(v)+2$ such places. If $v$ has least in-degree, this is at least $2$, and
+\[H(T)\ge2\sum_{u\in D(v)}H(T-u-v)+\text{(paths that start at $v$)}.\]
+If all in-neighbours of $v$ have larger in-degree than $v$, there is enough room to replace the last term by $H(T-v)$, and induction applies. The work lies in the ties, where vertices of least in-degree beat each other. Section~\ref{sec:path-counts} treats three situations with ties. If the least in-degree is at most $3$, one of them occurs whenever every vertex of least in-degree is beaten by another one. For $10$ to $14$ vertices with all in- and out-degrees at least $4$ we compare $H$ with Hadamard's bound for $R$ (Section~\ref{sec:orders}).
+
+\emph{What rests on enumeration by computer.} The cases of $11$ to $14$ vertices use Lemma~\ref{lem:few-paths}, a list of the strong tournaments with at most $1000$ Hamiltonian paths and at most $12$ vertices. A separate program with a different method confirms the bounds of this lemma for $10$, $11$ and $12$ vertices. The cases of $13$ and $14$ vertices also use Lemma~\ref{lem:six}, a check of all tournaments with six vertices. The rest is proved by hand. For at most $10$ vertices the proof uses no computer; for exactly $10$ it uses the bound \eqref{eq:busch} of Busch.
+
+\subsection*{Related work}
+
+\emph{Paths.} R\'edei \cite{redei} proved that $H(T)$ is odd. If $T$ is not strong, $H(T)$ is the product over the strong components, and Moon \cite{moon} bounded the least $H$ of a strong tournament with $n$ vertices from both sides. Busch \cite[Theorem~1]{busch} proved
+\begin{equation}\label{eq:busch}
+H(T)\ge5^{(n-1)/3}\qquad\text{for strong $T$ with $n\ge3$ vertices,}
+\end{equation}
+which is attained for $n\equiv1\pmod 3$ by Moon's examples. Neither this bound nor $R$ is always the better one. The tournament on the residues modulo $7$ in which $i\to j$ if $j-i$ is a nonzero square has $R=49$ and $H=189$, and \eqref{eq:busch} gives $25$. The tournaments $F_k$ of Proposition~\ref{prop:family} have $2k+1$ vertices, $H=3^k$ and an $R$ of order $2^k$ only, while $5^{2k/3}>2.9^k$.
+
+\emph{Determinants.} That $\det(A-A^{\mathsf T})$ is an odd square for an even number of vertices is due to Fisher and Ryan \cite{fisher-ryan}, according to Zeng and You \cite{zeng-you}. McCarthy and Benjamin \cite{mccarthy-benjamin} proved that this determinant has the parity of $n-1$ for $n$ vertices, according to Belkouche, Boussa\"iri, Cha\"icha\^a and Lakhlifi \cite{belkouche}.
+
+\emph{Identities.} Grinberg and Stanley \cite[Theorem~1.39]{grinberg-stanley} expand the Redei--Berge symmetric function of a tournament in power sums. If all power sums are set to $1$, their formula writes $H(T)$ as a sum of $2^r$ over all sets of $r$ pairwise disjoint directed cycles of odd length at least $3$. Irving and Omar \cite[Proposition~2]{irving-omar} write the number of Hamiltonian paths of any digraph as a sum of products of a determinant and a permanent. These are identities. The proofs below do not use them.
+
+Theorem~\ref{thm:path-identity} below is an elementary count of insertions, and we claim nothing for it. In a bounded search we located no earlier source for a lower bound of $H(T)$ by a determinant or a Pfaffian. The search did not cover MathSciNet or zbMATH.\footnote{We have not yet read some of the sources and are still tracking them down. We know R\'edei \cite{redei} and Moon \cite{moon} through Busch \cite{busch}, Fisher and Ryan \cite{fisher-ryan} through Zeng and You \cite{zeng-you}, and McCarthy and Benjamin \cite{mccarthy-benjamin} through Belkouche et al.\ \cite{belkouche}. Of a preprint by Abi Aad \cite{abi-aad} on the number of Hamiltonian paths in special tournaments we know only the title. Any of them may contain an earlier form of a result given here. The most likely place is McCarthy and Benjamin for the statements on $R$, and Abi Aad for the path count in Proposition~\ref{prop:family}. If so, we will correct the credits.}

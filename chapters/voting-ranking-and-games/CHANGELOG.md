@@ -1,5 +1,13 @@
 # Voting, Ranking and Games: changes
 
+## v0.42.0
+
+One new chapter.
+
+- A Pfaffian Lower Bound for Hamiltonian Paths in Tournaments with at Most 14 Vertices.
+
+It has a footnote that names the sources we have not yet read. The earlier chapters are unchanged.
+
 ## v0.34.0
 
 One new chapter.
