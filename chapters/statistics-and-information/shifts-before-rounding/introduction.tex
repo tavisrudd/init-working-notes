@@ -1,0 +1,76 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{thm:main}
+
+An instrument rounds to a grid. A steady value is read ten times and all ten readings agree, so their average is no better than one of them. Now shift the value before each rounding by
+\[
+ -0.45,\ -0.35,\ \dots,\ 0.35,\ 0.45
+\]
+of a grid step and average the ten readings. The root-mean-square error, over a uniform position of the value between two grid points, falls from $0.289$ to $0.029$ of a step, if the instrument has even steps and no noise of its own.
+Equally spaced shifts are known practice, and for the plain average no other shifts do better, for an elementary reason: an average of $n$ integers is a multiple of $\frac1n$. This bound is due to Wu \cite{Wu2021} for averages of bits.
+We ask what is lost if the shifts are drawn independently at random, which law loses least, what lies between random and equally spaced shifts, and what noise in the instrument changes. Against the best independent law, any other law within one step loses exactly a squared transport distance.
+
+Let the step be $1$ and let $Q(x)=\lfloor x+\frac12\rfloor$ be the nearest integer. The $i$th reading of $u$ is $Q(u+X_i)$, where the \emph{shifts} $X_1,\dots,X_n$, also called dither, are independent of $u$. The \emph{error} is the mean square error of
+the plain average of the $n$ readings, averaged over a uniform position of $u$ in its cell and over the shifts. We write $W_2$ for the quadratic Wasserstein distance: the least root-mean-square displacement that carries one law to the other.
+
+\begin{theorem}[Main theorem]\label{thm:main}
+Let $n\ge1$ and $c=\frac{n-1}{2n}$, and consider the plain average of the $n$ readings.
+\begin{enumerate}
+\item[(i)] For independent shifts with a common law $\mu$ carried by an interval of length $1$, the error is
+\[
+ \frac{2n-1}{12n^2}+W_2(\mu,U_c)^2,
+\]
+where $U_c$ is the uniform law on $[-c,c]$. Among all common laws of independent shifts, of any support and mean, $U_c$ alone has the least error.
+\item[(ii)] Draw the $n$ shifts without replacement from a stock of $N\ge\max(n,2)$ numbers. The least error is $\frac1{12}\bigl(1-\frac{(n-1)^2(N+1)}{n^2(N-1)}\bigr)$, and $N$ equally spaced numbers from $-c$ to $c$ attain it.
+\item[(iii)] For every joint law of the shifts the error is at least $\frac1{12n^2}$. The fixed shifts $t_i=\frac{2i-n-1}{2n}$, which are the best stock for $N=n$, attain this. At every single position $u$ they have the least error among all joint laws, for every
+non-decreasing loss. The bound is Wu's argument \cite{Wu2021}.
+\item[(iv)] If the instrument adds independent noise to each reading before it rounds, with a common law that is a scale mixture of centred normal laws with finite variance, the shifts $t_i$ still have the least error among all joint laws of the shifts.
+\end{enumerate}
+\end{theorem}\uses{sec:intro}\ReaderCites{Wu2021}
+
+\begin{proof}
+Part (i) is Theorem~\ref{thm:wasserstein-identity}, (ii) is Theorem~\ref{thm:finite-stock}, (iii) is Theorem~\ref{thm:staggered} and (iv) is Theorem~\ref{thm:gaussian-stagger}.
+\end{proof}\uses{thm:wasserstein-identity,thm:finite-stock,thm:staggered,thm:gaussian-stagger}
+
+\paragraph{Mechanism.} The error is a squared mean shift plus an average, over pairs of readings, of a correlation that is quadratic in the difference of the two shifts as long as this is at most one step. For independent shifts the mean distance $\E|X_1-X_2|$ is linear in the
+quantile function of $\mu$, so the error is a quadratic function of the quantile function, and completing the square gives (i). The stock in (ii) joins the two extremes. For $N=n$ it is a random ordering of the $t_i$, and as $N\to\infty$ the error tends to that of $U_c$. So the gain
+comes from drawing without replacement, and dependence alone need not help: shifts from an infinite exchangeable sequence do no better than independent ones (Corollary~\ref{cor:exchangeable}).
+
+\paragraph{Other uses of the readings.} The plain average need not be the best estimate. Table~\ref{tab:classes} lists the least mean square error over all estimators in several classes of shifts. The cell of the value is not known beforehand; Section~\ref{sec:estimators} makes this precise.
+Among shifts chosen beforehand the plain average of the readings with shifts $t_i$ is already optimal. Shifts chosen after seeing the earlier readings do better from the third reading on.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.44\textwidth}llr@{}}
+\toprule
+Shifts & Least error & Statement & $n=10$\\
+\midrule
+Chosen beforehand, any joint law & $\frac1{12n^2}$ & Theorem~\ref{thm:known-offsets} & $0.029$\\[2pt]
+Independent with a common law, known to the estimator & $\frac1{2(n+1)(n+2)}$ & Theorem~\ref{thm:known-offsets} & $0.062$\\[2pt]
+The same, within one step, only the law known & $\frac{1+o(1)}{\pi^2n}$ & Theorem~\ref{thm:capacity-limit} & \\[2pt]
+Independent, plain average & $\frac{2n-1}{12n^2}$ & Theorem~\ref{thm:wasserstein-identity} & $0.126$\\[2pt]
+Chosen from earlier readings & $\frac1{12\cdot4^{n-1}}$ & Proposition~\ref{prop:adaptive} & $0.0006$\\
+\bottomrule
+\end{tabular}
+\caption{Mean square error in squared steps, averaged over the position, for an instrument without noise. The last column is the root for ten readings. All rows but the fourth allow every estimator. For rows 1, 2, 3 and 5 the value is uniform over a long range of cells, $L\to\infty$.}\label{tab:classes}
+\end{table}
+
+\paragraph{Noise in the instrument.} The gain over unshifted readings becomes very small once the instrument has enough noise of its own. For normal noise of standard deviation $\sigma$ steps it is at most $\frac1{12}e^{-4\pi^2\sigma^2}$ in mean square (Corollary~\ref{cor:gain}). At $\sigma=\frac12$ this is less than $10^{-5}$, while the error is at
+least $\sigma^2/n$, so the gain matters only for $n$ of order $10^5$ or more.
+
+\subsection*{Related work}
+
+\paragraph{The error of the average.} Diamond and O'Brien-Malone \cite{DiamondOBrienMalone2026} study the same error for independent readings of an instrument whose centred scatter has a given shape and a variable size $s$. They prove the formula of Lemma~\ref{lem:joint-law} in that case, with its Fourier form (their
+Proposition~3.1 and Lemmas~4.1, 4.2 and~6.1), and show that some scatter helps exactly if $n>1$ and the variance is finite and not zero. Within the family of uniform laws they find $U_c$ and its error $\frac{2n-1}{12n^2}$ (their (7.11)), and for two equally likely values the best distance (their (7.3)). For every centred law with $|X_1-X_2|\le1$ their Lemma~7.1 gives the error in terms of the variance and $\E|X_1-X_2|$, and the best size for each shape. They treat neither optimality
+over all laws nor fixed or dependent shifts, and they name dependence, other families and other estimators as cases that may change the optimum. We answer some of these questions.
+Earlier, Kamensk\'y and Kov\'a\v c \cite{KamenskyKovac2010,KamenskyKovac2011} gave the Fourier form for symmetric dither and $n$ averages. They credit it to Skartlien and \O yehaug \cite{SkartlienOyehaug2005} for normal noise, and note that for uniform dither and small $n$ the best width is below one step. According to its abstract, \cite{SkartlienOyehaug2005} shows that a best noise
+level exists for every shape of the noise, and studies uniform dither.
+
+\paragraph{Fixed shifts.} The lower bound in (iii) is elementary, and for averages of $n$ binary pulses it is due to Wu \cite[Theorem~2.1]{Wu2021}, who also has a deterministic scheme with error $\frac1{12n^2}$. His argument holds at every value, not only on average. Here the readings are rounded values and the shifts $t_i$ attain the bound by Hermite's identity. That fixed shifts can beat random ones is known in measurement. According to the abstract of its conference version, the comparison \cite{CarbonePetri2000} finds better resolution and accuracy for deterministic dither, by bias and mean square error. According to its abstract, \cite{WestScheets2012} gains one bit from two deterministic
+shifts, and further bits in proportion to the logarithm of their number, which is the growth that $\frac1{12n^2}$ gives. Design criteria for dithered systems are in \cite{Carbone1997}. We know these three papers and \cite{SkartlienOyehaug2005} from abstracts only, and cannot say whether they contain the value $\frac1{12n^2}$, a proof that equal spacing is optimal, or
+the width of $U_c$. We claim no priority for the shifts $t_i$, their error or the bound.
+
+\paragraph{All estimators.} Goyal \cite{Goyal2011} proves that $n$ independent uniform thresholds quantise a uniform variable with mean square error $\frac1{2(n+1)(n+2)}$, compares this with $\frac1{12n^2}$ for equal spacing, which he names as the best choice of offsets, with reference to high-resolution theory, and applies both to $n$ parallel dithered quantisers. We add that no other common law of the shifts does better, and that the
+same value can be approached when the shifts are not known. The constant $1/\pi^2$ and the law behind it are known from distributed estimation as a limit for the Cram\'er--Rao bound: see Kar, Chen and Varshney \cite{KarChenVarshney2012}, who credit Chen and Varshney \cite{ChenVarshney2010}. We add a bound on the error itself, for every
+estimator. It uses the capacity of the binomial channel, whose asymptotic form rests on Xie and Barron \cite{XieBarron1997}; see \cite{BaniasadiEtAl2026}. Halving an interval by successive thresholds is classical.
+
+\paragraph{What was not located.} A bounded search located no earlier source for the following: the transport identity in (i) and the optimality of $U_c$ over all laws; the optimum (ii) for a finite stock; the optimality of the shifts $t_i$ under noise in (iv); in Section~\ref{sec:estimators}, that no common law of independent shifts beats the uniform one,
+that its error can be approached with unknown shifts, and the bound $\frac{1+o(1)}{\pi^2n}$ for every estimator; and the results on lattices in Section~\ref{sec:lattice}. For (iii) we located no statement for shifts before rounding, but its bound is known as described above.
