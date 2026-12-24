@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.17.0
+
+"Exact Randomisation Tests with Balanced Re-Draws and the Existence of Designs" has two new sections. Section 9 treats numbers n of units that are even but not divisible by four: with re-draws as close to balance as possible, a valid test compares at most 10 assignments for six units and at most n+2 for n at least 10. The bound on such sets of assignments is due to Cheng and Tang, and the values for 14 and 18 units to Morales, Bulutoglu and Arasu, in the theory of supersaturated designs. Section 10 asks when an exact test of a fixed size needs no coin. With a uniformly random real assignment this is so exactly when all assignments split into sets of that size in which any two may be compared. At the largest size this happens for 8 and 12 units in two equal arms, and it fails for 3 treated units of 7 when every re-draw shares exactly one treated unit with the data, where one fair coin toss is enough. The test on all assignments needs no coin. The large set of planes for 25 units is due to Howe, Huffman, Kohlmeyer and Kruer. The conclusion is now section 11. The chapter on the light cone says in one more sentence how its proof in L^p differs from Ostrogorski's. The statements published earlier are unchanged.
+
 ## v0.16.0
 
 New chapter: In the Light Cone, Hardy's Inequality for the Wave Operator Has Constant One in Every Dimension. It concerns smooth functions with compact support in the open cone. Outside the light cone the best constant depends on the parity of the dimension, and for even dimensions from four up there is no such inequality. For symmetric cones of rank at least three the proof uses Helgason's Plancherel theorem. The larger weight inside the light cone rests on an inequality of Akutagawa and Kumura, and the method in L^p is Ostrogorski's.
