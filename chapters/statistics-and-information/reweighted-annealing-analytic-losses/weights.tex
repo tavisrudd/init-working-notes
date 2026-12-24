@@ -1,54 +1,154 @@
-\section{Weights without resampling}\label{sec:weights}\ReaderFocus{thm:ais}
+\section{Weights without resampling}\label{sec:weights}\ReaderFocus{thm:physical-time}
 
-The setting of Section~\ref{sec:setting} is in force, with the ladder \eqref{eq:ladder} and the annealing runs defined there.
+The setting of Section~\ref{sec:setting} is in force, with a general ladder \eqref{eq:ladder} and general run times. We bound the second moment of the weight, then choose the ladder and the run times, and then discuss what the constants hide.
 
-\begin{lemma}[Two bounds for the weight]\label{lem:logweight}
-Let $t_0$ be as in Lemma~\ref{lem:excess}. For all $j$, $\log g_j\le vn_j(\langle K\rangle_{n_j}-K)$, and with $t=n_{j+1}$ and $v'=v/(1+v)$, $\log g_j\le v't(\langle K\rangle_t-K)+Cv'^2$. Moreover $\sup g_j\le e^{Cv}$, and the product of $\sup g_j$ over the $j$ with $n_j<t_0$ is at most $C$.
-\end{lemma}\uses{eq:ladder, lem:excess}
+\subsection{The second moment for every ladder}\label{sec:second-moment}
+
+\begin{lemma}[Bounds for the weight]\label{lem:logweight}
+Let $K$ be smooth with a regional structure and let $t_0$, $B_0$ be as in Definition~\ref{def:structure}. For all $j$, $\log g_j\le v_jn_j(\langle K\rangle_{n_j}-K)$ and $\sup g_j\le e^{B_0x_j}$. If $v_j\le2$, then with $t=n_{j+1}$ and $v'=1-n_j/n_{j+1}$ also $\log g_j\le v't(\langle K\rangle_t-K)+Cv'^2$. If all $v_j\le2$, the product of $\sup g_j$ over the $j$ with $n_j<t_0$ is at most $C$.
+\end{lemma}\uses{eq:ladder, def:structure}
 
 \begin{proof}
-We have $\log g_j=\int_{n_j}^{n_{j+1}}(\langle K\rangle_s-K)\,\dd s$, and $s\mapsto\langle K\rangle_s$ is nonincreasing with derivative $-\Var_{\mu_s}(K)$. This gives the first bound. By Lemma~\ref{lem:excess}(a), $\langle K\rangle_s\le\langle K\rangle_t+Cv/t$ for $n_j\le s\le t$, as $J\ge L$ gives $v\le2$. This gives the second one. Since $K\ge0$, $\sup g_j=Z(n_j)/Z(n_{j+1})\le e^{vn_j\langle K\rangle_{n_j}}\le e^{Cv}$. The product telescopes and is at most $Z(1)/Z(3t_0)$.
-\end{proof}\uses{lem:excess}
+We have $\log g_j=\int_{n_j}^{n_{j+1}}(\langle K\rangle_s-K)\,\dd s$, and $s\mapsto\langle K\rangle_s$ is nonincreasing with derivative $-\Var_{\mu_s}(K)\ge-B_0^2s^{-2}$. This gives the first bound. Since $K\ge0$, $\log\sup g_j\le\int_{n_j}^{n_{j+1}}s\langle K\rangle_s\,\frac{\dd s}s\le B_0x_j$. For $n_j\le s\le t$, $\langle K\rangle_s\le\langle K\rangle_t+B_0^2\frac{t-s}{st}$, so $\log g_j\le v't(\langle K\rangle_t-K)+\frac{B_0^2(t-n_j)^2}{2n_jt}$, and the last term is at most $\frac32B_0^2v'^2$, as $t\le3n_j$. In the product the $x_j$ have sum at most $\log(3t_0)$.
+\end{proof}\uses{def:structure}
 
-\begin{theorem}[Annealed importance sampling]\label{thm:ais}
-For every $\tau>0$ there is a constant $C$, depending only on $X,K,\varrho,\tau$ and in general not known, such that for all $1\le n_0<n$ with $L=\log(n/n_0)\ge1$ and all $J\ge CL^2$ the following holds.
+\begin{theorem}[Annealed importance sampling, every ladder and all run times]\label{thm:ais}
+Let $K$ be smooth and let $(X,K,\varrho)$ have a regional structure with local relaxation time $\kappa$. By Lemma~\ref{lem:analytic-structure} this holds, with constant $\kappa$, if $X$ and $K$ are real analytic. There is a constant $C$, depending only on $X,K,\varrho$ and the structure and in general not known, such that the following holds for every ladder $1\le n_0<\dots<n_J=n$ and all run times $\tau_j>0$. Put
+\begin{equation}\label{eq:price}
+ Q_k=\sum_{j<k}\min\Bigl\{x_j,\ \Bigl(1+\frac{\kappa(n_j)}{\tau_j}\Bigr)x_j^2\Bigr\},\qquad\frac{\kappa(n_0)}{\tau_0}:=0 .
+\end{equation}
 \begin{enumerate}
- \item[(a)] If $Y_0$ has law $\eta\ll\mu_{n_0}$, then $\E\bar W_j^2\le C\,\|\dd\eta/\dd\mu_{n_0}\|_{L^2(\mu_{n_0})}$ for $0\le j\le J$.
+ \item[(a)] If $Y_0$ has law $\eta\ll\mu_{n_0}$, then $\E\bar W_k^2\le Ce^{CQ_k}\,\|\dd\eta/\dd\mu_{n_0}\|_{L^2(\mu_{n_0})}$ for $0\le k\le J$.
  \item[(b)] Let $Y^{(1)},\dots,Y^{(N)}$ be independent runs with $Y_0$ of law $\mu_{n_0}$, and $f$ a function on $X$ with $|f|\le1$. Then
  \[
- \E\Bigl(\frac{\frac1N\sum_aW_J^{(a)}}{Z(n)/Z(n_0)}-1\Bigr)^2\le\frac CN,\qquad
- \E\Bigl(\frac{\sum_aW_J^{(a)}f(Y_J^{(a)})}{\sum_aW_J^{(a)}}-\int f\,\dd\mu_n\Bigr)^2\le\frac CN .
+ \E\Bigl(\frac{\frac1N\sum_aW_J^{(a)}}{Z(n)/Z(n_0)}-1\Bigr)^2\le\frac{Ce^{CQ_J}}N,\qquad
+ \E\Bigl(\frac{\sum_aW_J^{(a)}f(Y_J^{(a)})}{\sum_aW_J^{(a)}}-\int f\,\dd\mu_n\Bigr)^2\le\frac{16\,Ce^{CQ_J}}N .
  \]
 \end{enumerate}
-\end{theorem}\uses{sec:setting, eq:ladder}
+\end{theorem}\uses{sec:setting, eq:ladder, def:structure}
+
+The constant does not depend on the ladder, the run times, $n_0$ or $n$. A step costs $x_j^2$ in the exponent if the regions have time to relax, more if the run is short, and never more than $x_j$.
 
 \begin{proof}
-(a) Let $\zeta_0=\dd\eta/\dd\mu_{n_0}$, with finite norm, and let $\zeta_j$ be the density with respect to $\mu_{n_j}$ of the measure $A\mapsto\E[\bar W_j^2;Y_j\in A]$. Since $g_j^2\zeta_j\mu_{n_j}=g_j\zeta_j\mu_{n_{j+1}}$ and $P^\tau_{n_{j+1}}$ is self-adjoint in $L^2(\mu_{n_{j+1}})$, $\zeta_{j+1}=P^\tau_{n_{j+1}}F_j$ with $F_j=g_j\zeta_j$. For $F\in L^2(\mu_t)$ the function $s\mapsto\cE_t(P^s_tF)$ is nonincreasing and
+(a) Let $\zeta_0=\dd\eta/\dd\mu_{n_0}$, with finite norm, and let $\zeta_j$ be the density with respect to $\mu_{n_j}$ of the measure $A\mapsto\E[\bar W_j^2;Y_j\in A]$. Since $g_j^2\zeta_j\mu_{n_j}=g_j\zeta_j\mu_{n_{j+1}}$ and the transition operator $P$ at level $n_{j+1}$ is self-adjoint in $L^2(\mu_{n_{j+1}})$, $\zeta_{j+1}=PF_j$ with $F_j=g_j\zeta_j$. For $F\in L^2(\mu_t)$ the function $s\mapsto\cE_t(P^s_tF)$ is nonincreasing and
 $\frac{\dd}{\dd s}\|P_t^sF\|^2=-2\cE_t(P_t^sF)$, so
 \begin{equation}\label{eq:dissipation}
  \|P_t^\tau F\|^2+2\tau\,\cE_t(P_t^\tau F)\le\|F\|^2 .
 \end{equation}
-Let $\Phi_j=\|F_j\|^2_{L^2(\mu_{n_{j+1}})}=\int g_j^3\zeta_j^2\,\dd\mu_{n_j}$. Let $j\ge1$ and $n_j\ge t_0$. Lemma~\ref{lem:step}(a) applies with $t=n_j$, $f=\zeta_j$, $r=3$ and $h=\log g_j$, by Lemma~\ref{lem:logweight}, if $J\ge CL$. The function $\zeta_j$ is smooth because $\tau>0$. With \eqref{eq:dissipation}
+Let $\Phi_j=\|F_j\|^2_{L^2(\mu_{n_{j+1}})}=\int g_j^3\zeta_j^2\,\dd\mu_{n_j}$ and $\Phi_{-1}=\|\zeta_0\|^2$. Let $q_j$ be the $j$th term of the sum in \eqref{eq:price}. By \eqref{eq:dissipation}, $\|\zeta_j\|^2\le\Phi_{j-1}$ for all $j\ge0$. By Lemma~\ref{lem:logweight}
+\begin{equation}\label{eq:trivial-step}
+ \Phi_j\le e^{3B_0x_j}\Phi_{j-1} .
+\end{equation}
+Call a step $j$ \emph{fine} if $n_j\ge t_0$ and $v_j\le c_1\min(1,\tau_j/\kappa(n_j))$, with $c_1$ from Lemma~\ref{lem:step} for $C_0=0$, and with $\tau_0=\infty$.
+
+\emph{Fine steps.} Let $j\ge1$. The function $\zeta_j$ is smooth because $\tau_j>0$. Lemma~\ref{lem:step}(a) applies with $t=n_j$, $r=3$, $h=\log g_j$, $f=\zeta_j$ and $\tau=\tau_j$, by Lemma~\ref{lem:logweight}. With \eqref{eq:dissipation}
 \[
- \Phi_j\le\bigl(1+Cv\ell(n_j)^{-2}+Cv^2\bigr)\|\zeta_j\|^2+2\tau\cE_{n_j}(\zeta_j)\le\bigl(1+Cv\ell(n_j)^{-2}+Cv^2\bigr)\Phi_{j-1}.
+ \Phi_j\le\bigl(1+3v_jb(n_j)+Cv_j^2(1+\kappa(n_j)/\tau_j)\bigr)\bigl(\|\zeta_j\|^2+2\tau_j\cE_{n_j}(\zeta_j)\bigr)\le\exp\bigl(3v_jb(n_j)+Cq_j\bigr)\Phi_{j-1} .
 \]
-If $n_j<t_0$, then $\Phi_j\le(\sup g_j)^3\Phi_{j-1}$, and $\Phi_0\le(\sup g_0)^3\|\zeta_0\|^2$. Now $\sum_jv\,\ell(n_j)^{-2}\le C\int_1^\infty\ell(t)^{-2}\,\dd t/t\le C$, and $Jv^2\le4L^2/J\le4$. With Lemma~\ref{lem:logweight} all $\Phi_j$ are at most $C\|\zeta_0\|^2$. Finally $\E\bar W_j^2=\int\zeta_j\,\dd\mu_{n_j}\le\|\zeta_j\|\le\Phi_{j-1}^{1/2}$ for $j\ge1$.
+Here we used that $v_j\le1$ gives $v_j\le2x_j$, so that $v_j^2(1+\kappa(n_j)/\tau_j)$ is at most $4(1+\kappa(n_j)/\tau_j)x_j^2$ and, by the choice of fine steps, also at most $2v_j\le4x_j$. For $j=0$ and the start $\mu_{n_0}$ the same bound holds, by the lemma with $f=1$ and any large $\tau$. For another start use \eqref{eq:trivial-step} for $j=0$. The additional factor is at most $e^{3B_0}$ if $x_0\le1$ and at most $e^{Cq_0}$ if $x_0>1$.
 
-(b) The first bound is (a) with $\eta=\mu_{n_0}$. For the second let $f_0=f-\int f\,\dd\mu_n$, $A=\frac1N\sum\bar W^{(a)}_Jf_0(Y_J^{(a)})$ and $B=\frac1N\sum\bar W^{(a)}_J$. Then $A/B=A+(A/B)(1-B)$ and $|A/B|\le2$, so $\E(A/B)^2\le2\E A^2+8\E(1-B)^2\le C/N$, since $\E A=0$ and $\E(\bar W_Jf_0(Y_J))^2\le4\E\bar W_J^2$.
-\end{proof}\uses{lem:step, lem:logweight, lem:excess, eq:ladder}
+\emph{Other steps with $n_j\ge t_0$.} Now $v_j>c_1\min(1,\tau_j/\kappa(n_j))$. If $x_j>1$, then $q_j=x_j$. If $x_j\le1$, then $x_j\ge v_j/2$, so $(1+\kappa(n_j)/\tau_j)x_j\ge\frac{c_1}2$. In both cases $x_j\le Cq_j$, and \eqref{eq:trivial-step} gives $\Phi_j\le e^{Cq_j}\Phi_{j-1}$.
 
-\begin{remark}[Start and cost]\label{rem:cost}
-The exact start in $\mu_{n_0}$ can be replaced by a start in a law $\eta$ with $\epsilon=\|\dd\eta/\dd\mu_{n_0}-1\|_{L^2(\mu_{n_0})}\le1$. Part (a) covers it. For $|f|\le1$ the mean of $\bar W_Jf(Y_J)$ moves by at most $\epsilon\,\|h\|_{L^2(\mu_{n_0})}\le C\epsilon$, where $h(x)$ is the mean of $\bar W_J$ for the start $x$, and $\|h\|^2\le\E\bar W_J^2\le C$ for the exact start, by Jensen's inequality. So, if $C\epsilon\le\frac12$, the bounds in (b) hold with $C/N$ replaced by $C(1/N+\epsilon^2)$.
-Running the diffusion at level $n_0$ first makes $\epsilon$ small. This costs the relaxation time $1/\sigma_1(n_0)$ of level $n_0$ times a logarithm, and it is the only place where the global relaxation of the diffusion enters. So $n_0$ should be bounded.
+\emph{Steps with $n_j<t_0$.} The $x_j$ of all of them but the last have sum at most $\log t_0$, and for the last one $x_j\le1+q_j$. So by \eqref{eq:trivial-step} they contribute at most a factor $C\exp(C\sum q_j)$.
 
-With $J$ of order $L^2$ the diffusion time of one run is $J\tau$, of order $L^2$. In the time scale $s'=\int t\,\dd s$, in which the drift is $-\nabla K$, up to the term with $\varrho$, and the noise is $(2/t)^{1/2}\,\dd B$, one run takes $\tau\sum_{j\ge1}n_j\le\tau n(1+v)/v$, which is of order $n\log(n/n_0)$.
+It remains to sum $v_jb(n_j)$ over the fine steps, where $v_j\le2x_j\le2$. Since $b$ is nonincreasing and bounded by $B_0$, $\sum x_jb(n_j)\le\int_{\log t_0}^\infty b(\max(1,e^{u-1}))\,\dd u\le C$. So $\Phi_{k-1}\le Ce^{CQ_k}\|\zeta_0\|^2$. Finally $\E\bar W_k^2=\int\zeta_k\,\dd\mu_{n_k}\le\|\zeta_k\|\le\Phi_{k-1}^{1/2}$.
+
+(b) The first bound is (a) with $\eta=\mu_{n_0}$. For the second let $f_0=f-\int f\,\dd\mu_n$, $A=\frac1N\sum\bar W^{(a)}_Jf_0(Y_J^{(a)})$ and $B=\frac1N\sum\bar W^{(a)}_J$. Then $A/B=A+(A/B)(1-B)$ and $|A/B|\le2$, so $\E(A/B)^2\le2\E A^2+8\E(1-B)^2$. Since $\E A=0$ and $\E(\bar W_Jf_0(Y_J))^2\le4\E\bar W_J^2$, this is at most $16\,\E\bar W_J^2/N$.
+\end{proof}\uses{lem:step, lem:logweight, def:structure, eq:ladder}
+
+\begin{corollary}[One run time for all levels]\label{cor:equal-ratios}
+Let $X$ and $K$ be real analytic. For every $\tau>0$ and $Q>0$ there is a constant $C$, depending only on $X,K,\varrho,\tau,Q$ and in general not known, such that Theorem~\ref{thm:ais}(a), (b) hold with $C$ in place of $Ce^{CQ_k}$ and $16\,Ce^{CQ_J}$, for the run time $\tau$ at all levels and every ladder with $n_0\ge1$ and $\sum_j\min(x_j,x_j^2)\le Q$. This includes
+\begin{enumerate}
+ \item[(a)] every ladder with $\sum_jv_j^2\le Q$, without any other bound on the steps;
+ \item[(b)] the equal ratios \eqref{eq:equal-ratios} with $L\ge1$ and $J\ge L^2$, with $Q=1$.
+\end{enumerate}
+\end{corollary}\uses{thm:ais, eq:equal-ratios, lem:analytic-structure}
+
+\begin{proof}
+As $\kappa$ is constant, $Q_J\le(1+\kappa/\tau)\sum_j\min(x_j,x_j^2)$. In (a), $x_j\le v_j$. In (b), $\sum x_j^2=L^2/J$.
+\end{proof}\uses{thm:ais, lem:analytic-structure}
+
+\begin{remark}[Start]\label{rem:cost}
+The exact start in $\mu_{n_0}$ can be replaced by a start in a law $\eta$ with $\epsilon=\|\dd\eta/\dd\mu_{n_0}-1\|_{L^2(\mu_{n_0})}\le1$. Part (a) of the theorem covers it. Let $C$ bound the second moment for the exact start. For $|f|\le1$ the mean of $\bar W_Jf(Y_J)$ moves by at most $\epsilon\,\|h\|_{L^2(\mu_{n_0})}\le C\epsilon$, where $h(x)$ is the mean of $\bar W_J$ for the start $x$, and $\|h\|^2\le\E\bar W_J^2\le C$, by Jensen's inequality. So, if $C\epsilon\le\frac12$, the bounds in (b) hold with $C(1/N+\epsilon^2)$ on the right.
+Running the diffusion at level $n_0$ first makes $\epsilon$ small. This costs the global relaxation time at level $n_0$ times a logarithm, and it is the only place where global relaxation enters. With barriers this time is exponential in $n_0$. So $n_0$ should be bounded.
 \end{remark}
 
+\subsection{Physical time}\label{sec:time}
+
+In the physical clock a level costs $n_j\tau_j$. With equal ratios, $J$ of order $L^2$ and one run time, this gives $S$ of order $n\log(n/n_0)$. Two changes shorten it. Larger steps near $n$, where time is expensive, remove the logarithm. Shorter runs at cold levels, where the regions relax faster, lower the power of $n$, and remove it if $K$ is nondegenerate normal to its zero set.
+
+\begin{lemma}[Adapted ladder]\label{lem:adapted-ladder}
+Let $1\le n_0<n$ with $L=\log(n/n_0)\ge1$, $\alpha\in(0,1]$ and $\sigma\in(0,1]$. Define levels, starting from $n_0$, by
+\begin{equation}\label{eq:adapted}
+ n_{j+1}=\min\Bigl\{n,\ n_j\Bigl(1+\frac\sigma L+\sigma\Bigl(\frac{n_j}n\Bigr)^{\alpha/2}\Bigr)\Bigr\}
+\end{equation}
+until the value $n$ is reached. Then $v_j\le2\sigma$ for all $j$, and
+\[
+ \sum_jx_j^2\le\sum_jv_jx_j\le\sigma\Bigl(1+\frac2\alpha\Bigr),\qquad J\le1+\frac{2\sqrt3L^2}\sigma,\qquad \sum_{j=1}^Jn_j^\alpha\le\Bigl(2+\frac{4\sqrt3}{\alpha\sigma}\Bigr)n^\alpha .
+\]
+\end{lemma}\uses{eq:ladder}
+
+\begin{proof}
+Let $h(u)=\frac\sigma L+\sigma e^{\alpha(u-\log n)/2}$, a nondecreasing function, and $u_j=\log n_j$. So $v_j\le h(u_j)\le h(u)\le 2\sigma$ for $u\in[u_j,u_{j+1}]$, and $\sum v_jx_j\le\int_{\log n_0}^{\log n}h(u)\,\dd u\le\sigma+\frac{2\sigma}\alpha$. Let $j\le J-2$. Then $v_j=h(u_j)\le2$, so $x_j\ge\frac12h(u_j)$, and for $u\in[u_j,u_{j+1}]$ we have $e^u\le3n_j$, so $h(u)\le\sqrt3\,h(u_j)$. Hence $1/x_j\le2\sqrt3/h(u)$ on this interval, and
+\begin{gather*}
+ J-1\le\sum_{j\le J-2}\int_{u_j}^{u_{j+1}}\frac{\dd u}{x_j}\le2\sqrt3\int_{\log n_0}^{\log n}\frac{\dd u}{h(u)}\le\frac{2\sqrt3L^2}\sigma,\\
+ \sum_{j\le J-2}n_j^\alpha\le2\sqrt3\int_{-\infty}^{\log n}\frac{e^{\alpha u}}{h(u)}\,\dd u\le\frac{2\sqrt3\,n^{\alpha/2}}\sigma\int_{-\infty}^{\log n}e^{\alpha u/2}\,\dd u=\frac{4\sqrt3}{\alpha\sigma}n^\alpha .
+\end{gather*}
+The levels $n_{J-1}$ and $n_J$ add at most $2n^\alpha$.
+\end{proof}\uses{eq:adapted, eq:ladder}
+
+\begin{theorem}[Physical time of one run]\label{thm:physical-time}
+Let $1\le n_0<n$ with $L=\log(n/n_0)\ge1$, and let the start be $\mu_{n_0}$. In each of the following cases $\E\bar W_j^2\le C$ for all $j\le J$, and the errors in Theorem~\ref{thm:ais}(b) are at most $C/N$. The constants $C$ depend only on $X,K,\varrho$ and, in (c), on $\tau$. They are in general not known.
+\begin{enumerate}
+ \item[(a)] $K$ is smooth and nondegenerate normal to its zero set, a disjoint union of closed submanifolds (Definition~\ref{def:clean} with order $2$). The ladder has equal ratios with $J=\lceil L^2\rceil$, and $\tau_j=1/n_j$. Then $S=J\le2L^2$.
+ \item[(b)] $K$ is smooth and vanishes cleanly with order $k\ge4$ and cost exponent $\alpha=1-2/k$. The ladder is \eqref{eq:adapted} with $\sigma=1$, and $\tau_j=n_j^{\alpha-1}$. Then $J\le1+4L^2$ and $S\le16\,n^{1-2/k}$.
+ \item[(c)] $X$ and $K$ are real analytic. The ladder is \eqref{eq:adapted} with $\alpha=\sigma=1$, that is, $n_{j+1}=\min\{n,n_j(1+\frac1L+\sqrt{n_j/n})\}$, and the run time is $\tau$ at every level. Then $J\le1+4L^2$ and $S\le9\,\tau n$.
+\end{enumerate}
+\end{theorem}\uses{def:clean, eq:ladder, eq:physical-time, eq:adapted, thm:ais}
+
+\begin{proof}
+In (a) and (b), $\kappa(n_j)/\tau_j\le C$ by Lemma~\ref{lem:clean-structure}, and in (c) by Lemma~\ref{lem:analytic-structure}, with $C$ depending on $\tau$. So $Q_J\le C\sum x_j^2$. In (a), $\sum x_j^2=L^2/J\le1$. In (b) and (c) use Lemma~\ref{lem:adapted-ladder}, with $\alpha\ge\frac12$ in (b), and $2\sqrt3<4$, $2+8\sqrt3<16$, $2+4\sqrt3<9$.
+\end{proof}\uses{thm:ais, lem:adapted-ladder, lem:analytic-structure, lem:clean-structure}
+
+\begin{corollary}[Low temperatures on a torus]\label{cor:torus}
+Let $U$ be a smooth nonconstant function on a flat torus with $\min U=0$. Let $0<\delta\le1$. For $0<\varepsilon\le\frac12$ let $\pi_\varepsilon\propto e^{-U/\varepsilon}$. Independent annealing runs from temperature $1$ to $\varepsilon$, with exact simulation of $\dd X=-\nabla U(X)\,\dd s+\sqrt{2\varepsilon'}\,\dd B_s$ at the intermediate temperatures $\varepsilon'$ and exact start in $\pi_1$, estimate $\int f\,\dd\pi_\varepsilon$ for $|f|\le1$ with mean square error at most $\delta^2$ in total simulated time at most
+\begin{enumerate}
+ \item[(a)] $C_U\,\delta^{-2}\bigl(\log\frac1\varepsilon\bigr)^2$, if the zero set of $U$ is a disjoint union of closed submanifolds and $U$ is nondegenerate normal to it, in particular if all zeros of $U$ are nondegenerate critical points;
+ \item[(b)] $C_U\,\delta^{-2}\,\varepsilon^{-(1-2/k)}$, if $U/\max U$ vanishes cleanly with order $k\ge4$;
+ \item[(c)] $C_U\,\delta^{-2}\,\varepsilon^{-1}$, if $U$ is real analytic.
+\end{enumerate}
+The constant $C_U$ depends on $U$ and is in general not known. Barriers, critical points of any kind with $U>0$, and the number and the shares of the wells are arbitrary, but they enter $C_U$. If the runs start at an arbitrary point instead, a first run of time $C_U\log(2/\delta)$ at temperature $1$ is enough, and adds $C_U\delta^{-2}\log(2/\delta)$ to the total.
+\end{corollary}\uses{thm:physical-time, def:clean, rem:cost}
+
+\begin{proof}
+Put $K=U/\max U$, $\varrho=1$ and $t=\max U/\varepsilon'$. A time $s$ at level $t$ is the time $st/\max U$ in the clock of the corollary. Let $n=\max U/\varepsilon$ and $n_0=\max(1,\max U)$. For $t,t'$ in a bounded interval the density $\dd\mu_t/\dd\mu_{t'}$ is bounded. If $n<en_0$, use one importance step from $\pi_1$ to $\pi_\varepsilon$, without a run. If $\max U<1$, the first step goes from the level $\max U$ to level $1$, without a run there. The weight of this step is bounded, so the recursion in the proof of Theorem~\ref{thm:ais} starts at level $1$ with a bounded $\zeta_0$, and only constants change. Then use Theorem~\ref{thm:physical-time}, with $\tau=1$ in (c), and $N=\lceil C\delta^{-2}\rceil$ runs.
+For an arbitrary starting point, the law at time $1$ at the first level has a bounded density, uniformly in the point, and the $L^2$ distance to equilibrium then decays exponentially. So after a time $C_U\log(2/\delta)$ the number $\epsilon$ of Remark~\ref{rem:cost} is at most a small multiple of $\delta$.
+\end{proof}\uses{thm:physical-time, thm:ais, rem:cost}
+
+For nondegenerate critical points and wells of comparable mass, Agarwal, Iyer, Jameson, Son and Wimmer \cite{langevin-ais} on the torus and Son \cite{langevin-ais-rd} on $\R^d$ prove a mean square error $\delta^2$ at a cost of order $\delta^{-2}\varepsilon^{-2}$, up to logarithms, with temperatures whose inverses are equally spaced and an arbitrary start. They run each of about $1/\varepsilon$ levels for a time of about $1/\varepsilon$. Their losses need not be analytic, and neither need ours in (a) and (b). In case (a) the power of $1/\varepsilon$ disappears and no hypothesis on the shares of the wells is needed.
+
+\paragraph{When annealing wins.} The time in the corollary has to be compared with what can be done without any diffusion. Son \cite[Section~1.3]{langevin-ais-rd} names the benchmark: for nondegenerate wells, rejection from the uniform law on the $d$-dimensional torus costs of order $\varepsilon^{-d/2}$ proposals for each sample. The same can be seen for one importance step from level $n_0=1$ to $n$, with weight $e^{-(n-1)K}$. Its relative second moment is
+\begin{equation}\label{eq:one-step}
+ \frac{Z(1)Z(2n-1)}{Z(n)^2}\asymp n^{\lambda_0}\ell(n)^{-(m_0-1)},
+\end{equation}
+by Lemma~\ref{lem:excess}(a), and with $m_0=1$ by Lemma~\ref{lem:clean-structure} if $K$ vanishes cleanly. So of order $\delta^{-2}\varepsilon^{-\lambda_0}$ draws from $\pi_1$ are enough, up to logarithms, and no time is simulated at all. If a draw is counted as one unit of cost, this gives the following.
+\begin{itemize}
+ \item In case (a) annealing wins for small $\varepsilon$ in every dimension, since $\lambda_0\ge\frac12$ and $(\log\frac1\varepsilon)^2$ is less than every power.
+ \item In case (b) one step is cheaper than these runs. The zero set has a component of codimension $1$ and order $k$, so $\lambda_0\le1/k$, and $1/k<1-2/k$ for $k\ge4$.
+ \item In case (c), for losses not covered by (a), annealing wins for small $\varepsilon$ if $\lambda_0>1$, and one step is cheaper than runs of time $n$ if $\lambda_0<1$.
+\end{itemize}
+In (b) and (c) the statement about time is therefore a statement about single runs with bounded relative variance. In all cases $C_U$ is unknown, and it decides which $\varepsilon$ are small.
+
+\paragraph{Longer runs make the constant smaller.} In Theorem~\ref{thm:physical-time}(a) take $\tau_j=s/n_j$ with $s\ge1$. Then $S=sJ$, and in \eqref{eq:price} the ratio $\kappa(n_j)/\tau_j$ is at most $C/s$. For $K=\mathsf q|w|^2$ near a zero, with a small curvature $\mathsf q$, the local relaxation time is about $1/(2\mathsf qt)$, so for $s=1$ a multiple of $1/\mathsf q$ stands in the exponent of the bound. The normalisation $\max K\le1$ tends to make $\mathsf q$ small. Runs with $s$ of order $1/\mathsf q$ cost a factor $s$ in time and remove this term. Section~\ref{sec:computed} has an example.
+
+\paragraph{Sources of the ladder.} In \eqref{eq:adapted} the spacing is proportional to the square root of the cost. This rule is known. Amey and Machta \cite[Section~IV.B]{amey-machta} minimise the variance of the free energy in population annealing for a given total number of sweeps, near equilibrium, and find that $\Delta\beta\,\sigma_E$ should be proportional to $\sqrt{\mathsf S(\beta)}$, where $\beta$ is the inverse temperature, $\sigma_E$ the standard deviation of the energy and $\mathsf S(\beta)$ the number of sweeps in a step.
+Sivak and Crooks \cite{sivak-crooks} minimise dissipation in linear response. The best speed is proportional to $\zeta^{-1/2}$, where the friction $\zeta$ is a variance times a relaxation time, and the excess work is at least the square of a thermodynamic length divided by the duration. Barzegar, Hamze, Amey and Machta \cite{barzegar} carry this over to population annealing and annealed importance sampling, and restrict the friction to the regions that the dynamics cannot leave. Theorem~\ref{thm:physical-time} proves the resulting orders for the diffusion, without an assumption of closeness to equilibrium between the regions.
+
 \subsection{How large the constant is, and why a run does not show it}\label{sec:silent}
-Theorem~\ref{thm:ais} says that $C$ exists. It says nothing about its size. For any set $A$ the following holds.
+Theorems~\ref{thm:ais} and~\ref{thm:physical-time} say that $C$ exists. They say nothing about its size. For any set $A$ the following holds.
 
 \begin{proposition}[Missed regions]\label{prop:missed}
-Let $Y_0$ have law $\mu_{n_0}$, let $J\ge1$ and $\tau>0$ be arbitrary, let $A\subset X$ be a Borel set, $a=\mu_n(A)<1$ and $p=\PP(Y_J\in A)$.
+Let $Y_0$ have law $\mu_{n_0}$, let the ladder and the run times be arbitrary, let $A\subset X$ be a Borel set, $a=\mu_n(A)<1$ and $p=\PP(Y_J\in A)$.
 \begin{enumerate}
  \item[(a)] If $p>0$, then $\E\bar W_J^2\ge a^2/p$.
  \item[(b)] Take $N$ independent runs. With probability at least $1-Np$ none of them ends in $A$, and then the self-normalised estimate of $\mu_n(A)$ is $0$. For every $\theta\in(0,1)$ the estimate of $Z(n)/Z(n_0)$ is less than $(1-a)/\theta$ times its true value, with probability at least $1-Np-\theta$. Given that no run ends in $A$, the mean of this estimate is $(1-a)/(1-p)$ times the true value.
@@ -62,19 +162,19 @@ Let $Y_0$ have law $\mu_{n_0}$, let $J\ge1$ and $\tau>0$ be arbitrary, let $A\su
 So $C\ge a^2/p$. Let $A$ be a region whose share is small at the hot levels and close to one at level $n$. The runs without weights reach it with about the share that it had when passage between the regions stopped, and the weights must make up for the difference. In the example of Section~\ref{sec:computed} the constant is about one over the smallest share of the winning region along the ladder. The bound $a^2/p$ holds for every number of levels and every run length. If far fewer than $1/p$ runs are made, all of them miss $A$ with probability close to one.
 Then their weights are about as even as if $A$ did not exist, the estimate is on average too small by a factor of about $1-a$, and nothing in the output shows it. The effective sample size does not show it either.
 
-\begin{corollary}[Low temperatures on a torus]\label{cor:torus}
-Let $U$ be a nonconstant real analytic function on a flat torus with $\min U=0$. Let $0<\delta\le1$. For $0<\varepsilon\le\frac12$ let $\pi_\varepsilon\propto e^{-U/\varepsilon}$. Independent annealing runs from temperature $1$ to $\varepsilon$, with exact simulation of $\dd X=-\nabla U(X)\,\dd s+\sqrt{2\varepsilon'}\,\dd B_s$ at the intermediate temperatures $\varepsilon'$ and exact start in $\pi_1$, estimate $\int f\,\dd\pi_\varepsilon$ for $|f|\le1$ with mean square error at most $\delta^2$ in total simulated time at most $C_U\,\delta^{-2}\varepsilon^{-1}\log(1/\varepsilon)$. The constant $C_U$ depends on $U$ and is in general not known. The critical points may be degenerate, and the number and the shares of the wells are arbitrary, but they enter $C_U$.
-\end{corollary}\uses{thm:ais, rem:cost}
+The proof does not use that $K$ is analytic, so the proposition holds for smooth $K$ as well. In particular a shorter physical time does not remove the warning.
 
-\begin{proof}
-Put $K=U/\max U$ and $t=\max U/\varepsilon'$. If $\max U<1$ or $\varepsilon$ is close to $1$, add a bounded number of levels, or start at $t=\max U$ with one importance step, which changes constants only: for $t$ in a bounded interval all densities $\dd\mu_t/\dd\mu_{t'}$ are bounded. If $\log(1/\varepsilon)<1$ use one importance step in place of the ladder. Otherwise apply Theorem~\ref{thm:ais} with $\tau=1$ and $N=\lceil C\delta^{-2}\rceil$, and Remark~\ref{rem:cost}. A time $s$ at level $t$ is the time $st/\max U$ in the clock of the corollary.
-\end{proof}\uses{thm:ais, rem:cost}
-
-For nondegenerate critical points and wells of comparable mass, Agarwal, Iyer, Jameson, Son and Wimmer \cite{langevin-ais} on the torus and Son \cite{langevin-ais-rd} on $\R^d$ prove a mean square error $\delta^2$ at a cost of order $\delta^{-2}\varepsilon^{-2}$, up to logarithms, with temperatures whose inverses are equally spaced. Their losses need not be analytic. So for analytic losses the corollary lowers the power of $1/\varepsilon$ from $2$ to $1$ and drops the hypotheses on the wells.
+\paragraph{Sample size.} Let $\PP$ be the law of the run, $\dd\mathbb Q=\bar W_J\,\dd\PP$ and $H=\{Y_J\in A\}$, so $a=\mathbb Q(H)$ and $p=\PP(H)$. Let $\mathbb Q_H$ and $\PP_H$ be the conditional laws and $\KL$ the relative entropy. Then
+\[
+ \KL(\mathbb Q_H\|\PP)=\log\tfrac1p+\KL(\mathbb Q_H\|\PP_H)\ge\log\tfrac1p,\qquad
+ \KL(\mathbb Q\|\PP)\ge a\log\tfrac ap+(1-a)\log\tfrac{1-a}{1-p} .
+\]
+Chatterjee and Diaconis \cite[Theorem~1.3]{chatterjee-diaconis} show that about $\exp\KL(\mathbb Q_H\|\PP)$ samples are needed and enough to estimate $\mathbb Q(H)$ with a small relative error by the average of $\bar W_J1_H$, if the logarithm of the density is concentrated under $\mathbb Q_H$. This number is at least $1/p$, in agreement with Proposition~\ref{prop:missed}, which needs no concentration.
+Their Theorem~1.1, for the whole weight, has the exponent $\KL(\mathbb Q\|\PP)$. If $a$ is fixed, $p\to0$ and the relative entropies inside and outside $H$ are bounded, this is only $a\log\frac1p+O(1)$. There is no contradiction: $\log\bar W_J$ then has two typical values under $\mathbb Q$, one on $H$ and one off it. Given that no run ends in $A$, the mean of the average weight is $(1-a)/(1-p)$, and their converse excludes only errors smaller than $a$.
 
 \subsection{The number of levels}
 The next statement treats the ideal case in which the run at each level forgets everything. In this case the count of levels is known: under assumptions of independence Neal \cite{neal} and, in general form, Syed, Bouchard-C\^ot\'e, Chern and Doucet \cite[Theorems 1 and 3]{syed} find that the relative variance of $N$ runs without resampling is $(e^{\mathcal D}-1)/N$, where $\mathcal D$ is the sum of the R\'enyi divergences of order $2$ between consecutive levels, and that $\mathcal D\approx\Lambda^2/J$ for the best ladder of $J$ levels.
-Here $\Lambda$ is the global barrier, which for our path is $\int_{n_0}^n\Var_{\mu_t}(K)^{1/2}\,\dd t\approx\lambda_0^{1/2}L$. The proposition only evaluates these quantities for analytic losses. Theorem~\ref{thm:ais} says that the order $L^2$ remains right as an upper bound when $\tau$ is fixed and the levels are not independent.
+Here $\Lambda$ is the global barrier, which for our path is $\int_{n_0}^n\Var_{\mu_t}(K)^{1/2}\,\dd t\approx\lambda_0^{1/2}L$. The proposition only evaluates these quantities for analytic losses. Corollary~\ref{cor:equal-ratios} says that the order $L^2$ remains right as an upper bound when $\tau$ is fixed and the levels are not independent.
 
 \begin{proposition}[Perfect mixing: a fixed ratio fails without resampling]\label{prop:ladder-size}
 Suppose that $Y_0,\dots,Y_{J-1}$ are independent and $Y_j$ has law $\mu_{n_j}$, for any increasing sequence $n_0<\dots<n_J=n$ with $n_0\ge1$. This is the limit $\tau\to\infty$. Then
@@ -89,4 +189,24 @@ Let $\phi=\log Z$ and $\delta_j=n_{j+1}-n_j$. Then $\log\E g_j(Y_j)^2=\phi(n_j+2
 is at least $L^2/(4J)$ by the Cauchy--Schwarz inequality. For a fixed ratio, $\phi(at)-\phi(t)\to-\lambda_0\log a$ as $t\to\infty$, so the second difference tends to $\lambda_0\log\frac{R^2}{2R-1}$.
 \end{proof}\uses{lem:excess}
 
-The proposition is about independent draws. For finite $\tau$ we have only the computed values of Section~\ref{sec:computed}, which show the same growth. That sequential importance sampling can fail exponentially where resampling works was shown before by Schweizer \cite[Section 3.4]{schweizer} in a model on trees, where the reason is the shift of mass between components.
+The proposition is about independent draws. For the diffusion with finite run times, Theorem~\ref{thm:time-lower}(a) proves the same bound for $K=\sin^kx$. For other losses we have only computed values. That sequential importance sampling can fail exponentially where resampling works was shown before by Schweizer \cite[Section 3.4]{schweizer} in a model on trees, where the reason is the shift of mass between components.
+
+The next proposition says what the best ladder costs in the same ideal case if a draw at level $t$ costs $\mathsf c(t)$. For equal costs the count $L^2$ is that of \cite{syed}.
+
+\begin{proposition}[Perfect mixing: the best cost for a given variance]\label{prop:perfect-mixing}
+Let $K$ be smooth with $c_*\le t^2\Var_{\mu_t}(K)\le C_*$ for $t\ge1$, where $0<c_*\le C_*$. For a ladder $1\le n_0<\dots<n_J=n$ let $Y_0,\dots,Y_{J-1}$ be independent, $Y_j$ of law $\mu_{n_j}$, and $\mathcal D=\log\E\bar W_J^2$. Let $\mathsf c\colon[1,\infty)\to(0,\infty)$ be nondecreasing and $\mathsf C=\sum_{j=1}^J\mathsf c(n_j)$. There are $c,C>0$ depending only on $c_*,C_*$ with the following properties.
+\begin{enumerate}
+ \item[(a)] $c\sum_j\min(x_j,x_j^2)\le\mathcal D\le C\sum_j\min(x_j,x_j^2)$.
+ \item[(b)] For every ladder $\displaystyle\mathsf C\ \ge\ \frac c{\mathcal D(1+\mathcal D)}\Bigl(\int_{\log n_0}^{\log n}\mathsf c(e^u)^{1/2}\,\dd u\Bigr)^2$.
+ \item[(c)] For $\mathsf c(t)=t^\alpha$ with $\alpha\in(0,1]$ and $L\ge1$, the ladders \eqref{eq:adapted} have $\mathcal D\le C\sigma/\alpha$ and $\mathsf C\le Cn^\alpha/(\alpha\sigma)$. For $\mathsf c=1$ equal ratios with $J\ge L^2/\sigma$ have $\mathcal D\le C\sigma$ and $\mathsf C=J$.
+\end{enumerate}
+So for fixed $\alpha>0$ and $n\ge2n_0$ the least cost for $\mathcal D\le\sigma\le1$ is of order $n^\alpha/\sigma$, and for $\alpha=0$ it is of order $L^2/\sigma$, up to constants that depend on $\alpha,c_*,C_*$.
+\end{proposition}\uses{eq:ladder, eq:gibbs, eq:adapted}
+
+\begin{proof}
+(a) Let $\phi=\log Z$ and $\delta_j=n_{j+1}-n_j$. Then $\log\E g_j(Y_j)^2=\phi(n_j+2\delta_j)+\phi(n_j)-2\phi(n_j+\delta_j)$. As $\phi''(t)=\Var_{\mu_t}(K)$ lies between $c_*t^{-2}$ and $C_*t^{-2}$, the second difference lies between $c_*$ and $C_*$ times $\log\frac{R^2}{2R-1}$, $R=e^{x_j}$, which is its value for $\phi=-\log t$. This logarithm is between constant multiples of $\min(x_j,x_j^2)$, as in the proof of Proposition~\ref{prop:ladder-size}.
+
+(b) By (a), $\sum_j\min(x_j,x_j^2)\le\mathcal D/c$. So $\max x_j\le1+\mathcal D/c$ and $\sum x_j^2\le(1+\mathcal D/c)\mathcal D/c$. As $\mathsf c$ is nondecreasing, $\int\mathsf c(e^u)^{1/2}\,\dd u\le\sum_jx_j\,\mathsf c(n_{j+1})^{1/2}\le(\sum_jx_j^2)^{1/2}\,\mathsf C^{1/2}$.
+
+(c) This is Lemma~\ref{lem:adapted-ladder} and (a). For the last statement, (b) with $\mathcal D\le\sigma\le1$ gives the lower bounds, since $\int e^{\alpha u/2}\,\dd u\ge c_\alpha n^{\alpha/2}$ for $n\ge2n_0$. For the upper bounds use (c) with a small multiple of $\sigma$, and for $L<1$ equal ratios with $\lceil CL^2/\sigma\rceil$ steps.
+\end{proof}\uses{lem:adapted-ladder, prop:ladder-size, eq:ladder}

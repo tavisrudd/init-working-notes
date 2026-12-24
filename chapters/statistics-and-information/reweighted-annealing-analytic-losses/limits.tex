@@ -1,7 +1,7 @@
 \section{Computed values and limits}\label{sec:limits}
 
 \subsection{Computed values}\label{sec:computed}
-All numbers here are floating-point values without error bounds, for chains on a grid that are reversible for the discretised $\mu_t$, and no proof uses them. The diffusion over the time $\tau$ at level $t$ is replaced by four steps of the backward Euler scheme. The program is in \texttt{verification/}. We take $n_0=1$, $\tau=1$ and $J=\lceil L^2\rceil$, unless stated. Model $\mathrm S$ is the circle with $K=\sin^2x$, $\varrho=1$. Model $\mathrm B_\eta$ is the circle with
+All numbers here are floating-point values without error bounds, for chains on a grid that are reversible for the discretised $\mu_t$, and no proof uses them. The diffusion over the time $\tau$ at level $t$ is replaced by four steps of the backward Euler scheme. The program is in \texttt{verification/}. We take $n_0=1$, equal ratios, the run time $\tau=1$ at every level and $J=\lceil L^2\rceil$, unless stated. Model $\mathrm S$ is the circle with $K=\sin^2x$, $\varrho=1$. Model $\mathrm B_\eta$ is the circle with
 \[
  K=c\,\sin^8(x/2)\cos^2(x/2)\,e^{3\cos x},\qquad\varrho=e^{-\eta\cos x},
 \]
@@ -24,7 +24,7 @@ $\mathrm B_{3.5}$ & $\E\bar W_J^2$ & $1.23$ & $1.48$ & $4.35$ & $49.3$ & $222$\\
 \bottomrule
 \end{tabular}
 \end{center}
-In model $\mathrm B_{3.5}$ the bound of Theorem~\ref{thm:ais} is far from visible at $n=10^8$: between $10^6$ and $10^8$ the second moment grows by a factor of more than $11$. The lower bound $a^2/p$ of Proposition~\ref{prop:missed} explains most of it. As $n$ grows, $a$ tends to $1$ and $p$ hardly changes, so the lower bound tends to about $1/0.0030$. The runs reach $A$ with about the least share that $A$ has along the ladder.
+In model $\mathrm B_{3.5}$ the bound of Corollary~\ref{cor:equal-ratios} is far from visible at $n=10^8$: between $10^6$ and $10^8$ the second moment grows by a factor of more than $11$. The lower bound $a^2/p$ of Proposition~\ref{prop:missed} explains most of it. As $n$ grows, $a$ tends to $1$ and $p$ hardly changes, so the lower bound tends to about $1/0.0030$. The runs reach $A$ with about the least share that $A$ has along the ladder.
 
 \paragraph{Pilots.} A pilot consists of $9$ groups of $32$ runs. It fails if at the last level, or at one of the levels $j=12,24,\dots$, the median of the group averages of $\bar W_j$ is outside $[\frac12,\frac32]$. The first kernel is the one above. The second is a random walk with Metropolis acceptance and three sweeps over its step sizes per level, on the continuous circle. It is a local substitute and not the diffusion.
 \begin{center}
@@ -44,18 +44,60 @@ The fourth row does not rest on the simulation alone: from $p$ and the first two
 
 \paragraph{Fixed ratio.} In model $\mathrm S$ with ratio $2$ and $\tau=1$ the second moment is $2.476$, $4.413$, $7.847$, $13.95$, $24.80$ for $J=6,10,14,18,22$. The growth per level is $1.1547$ from $J=10$ on, and Proposition~\ref{prop:ladder-size} gives $(4/3)^{1/2}=1.1547$ for perfect mixing.
 
-\paragraph{A guess for the constant.} The numbers suggest that $\E\bar W_J^2$ is close to $e^{\lambda_0L^2/J}$ times a factor $\sum_Aa_A(n)^2/p_A$, where $A$ runs over the regions that the diffusion cannot leave in the end, $a_A(n)$ is the share of $A$ under $\mu_n$ and $p_A$ is the probability that an unweighted run ends in $A$. This is a conjecture. We do not have a proof, nor a formulation with all regions made precise.
+\paragraph{Unequal ladders and run times.} The next table is for $n=10^{10}$. The adapted ladder is \eqref{eq:adapted} with $\sigma=1$.
+\begin{center}
+\begin{tabular}{@{}lllrrl@{}}
+\toprule
+Model & ladder & run time & $J$ & $\E\bar W_J^2$ & physical time\\
+\midrule
+$\mathrm S$ & equal ratios & $1$ & $531$ & $1.62$ & $23.6\,n$\\
+$\mathrm S$ & adapted, $\alpha=1$ & $1$ & $397$ & $2.67$ & $3.35\,n$\\
+$\mathrm S$ & equal ratios & $1/n_j$ & $531$ & $1.74$ & $531$\\
+\midrule
+$\sin^4x$ & adapted, $\alpha=\frac12$ & $n_j^{-1/2}$ & $257$ & $2.20$ & $5.64\,n^{1/2}$\\
+\midrule
+$\mathrm B_{3.5}$ & equal ratios & $1$ & $531$ & $222$ & $23.6\,n$\\
+$\mathrm B_{3.5}$ & adapted, $\alpha=1$ & $1$ & $397$ & $252$ & $3.35\,n$\\
+$\mathrm B_{3.5}$ & adapted, $\alpha=\frac34$ & $n_j^{-1/4}$ & $348$ & $258$ & $3.72\,n^{3/4}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In model $\mathrm S$ the third row takes the physical time $531$ in place of $2.4\cdot10^{11}$. In model $\mathrm B_{3.5}$ the shorter runs do not help against the large constant, as Proposition~\ref{prop:missed} says. If the run times for $\sin^4x$ are multiplied by $\frac1{100}$, the second moment at $n=10^8$ is $37.8$ in place of $2.16$.
+
+\paragraph{Runs of length $s/n_j$.} Model $\mathrm C$ is a circle with two nondegenerate zeros, where $K$ is about $0.157\,x^2$ and $0.024\,x^2$. Model $\mathrm R$ is the torus with $K=\sin^2(x/2)(1+0.8\cos y)/1.8$, whose zero set is a circle. The table gives $\log\E\bar W_J^2$ for $\tau_j=s/n_j$, so the physical time is $sJ$. These chains use another grid, and model $\mathrm C$ uses eight steps of the backward Euler scheme for a run.
+\begin{center}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+& $n=$ & $10^2$ & $10^4$ & $10^6$ & $10^8$ & $10^{10}$ & $10^{12}$\\
+\midrule
+$\mathrm C$ & $s=1$ & $0.32$ & $1.59$ & $2.59$ & $3.37$ & $4.00$ & $4.53$\\
+& $s=10$ & $0.16$ & $0.71$ & $0.87$ & $0.93$ & $0.97$ & $1.00$\\
+& $s=100$ & $0.15$ & $0.34$ & $0.40$ & $0.42$ & $0.44$ & $0.45$\\
+\midrule
+$\mathrm R$ & $s=1$ & $0.98$ & $1.70$ & $2.22$\\
+& $s=10$ & $0.45$ & $0.58$ & $0.62$\\
+& $s=30$ & $0.36$ & $0.45$ & $0.47$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $s=1$ the values still rise at $n=10^{12}$. This agrees with the large constant of Section~\ref{sec:time}, but the numbers for $s=1$ alone would not show that the second moment is bounded. In model $\mathrm R$ the motion along the zero circle nearly stops at cold levels, and only the fibres relax.
+
+\paragraph{A guess for the constant.} For equal ratios and $\tau=1$ the numbers suggest that $\E\bar W_J^2$ is close to $e^{\lambda_0L^2/J}$ times a factor $\sum_Aa_A(n)^2/p_A$, where $A$ runs over the regions that the diffusion cannot leave in the end, $a_A(n)$ is the share of $A$ under $\mu_n$ and $p_A$ is the probability that an unweighted run ends in $A$. This is a conjecture. We do not have a proof, nor a formulation with all regions made precise.
 
 \subsection{What may be concluded}
-For one fixed analytic loss on a compact manifold, and exact simulation of the diffusion:
+For one fixed loss on a compact manifold, exact simulation of the diffusion, and an exact start at a bounded level:
 \begin{itemize}
- \item Without resampling, take a number of levels proportional to $(\log(n/n_0))^2$, not to $\log(n/n_0)$. The part of the variance that comes from inside the regions is then under control. With resampling a small fixed ratio is enough.
+ \item If $K$ is nondegenerate normal to its zero set, take equal ratios with a number of levels proportional to $(\log(n/n_0))^2$ and runs of length $s/n_j$, with $s$ as large as can be afforded. The physical time of a run is of order $(\log(n/n_0))^2$.
+ \item For other analytic losses run a fixed time at every level, with larger steps near $n$. The time is then of order $n$. If the learning coefficient is less than $1$, plain importance sampling from the hot level is cheaper than these runs for large $n$, when one draw counts as one unit.
+ \item Without resampling, a number of levels proportional to $\log(n/n_0)$ does not keep the variance of the weight bounded if the levels are independent, nor for the diffusion with $K=\sin^kx$. We expect the same in general. With resampling a small fixed ratio is enough for analytic losses.
  \item The part that comes from the shares of the regions is bounded for large $n$, with a constant that depends on $K$ and cannot be read off a run. An even set of weights and agreement between groups are no evidence that all regions were found.
  \item One cooling run without weights is right for bounded test functions up to an error that does not depend on $n$, if it was in equilibrium at a level that depends on the error. It says nothing about regions of small share.
 \end{itemize}
 
 \subsection{Limits}
-The results are for the diffusion in continuous time at each level, for a compact manifold without boundary and for a fixed real analytic loss. Nothing is proved about discretised or Metropolis chains, nor about how the constants grow with the dimension or with the size of a system. An empirical loss that changes with $n$ is not covered. The start must be close to $\mu_{n_0}$ in $L^2$ (Remark~\ref{rem:cost}). Resolution of singularities and the Poincar\'e inequality on chambers are imported.
-We do not know if a time of order $L^2$ per run is necessary for a fixed $\tau$, if the factor $\ell(n)^{m_0-1}$ in Theorem~\ref{thm:smc} can be dropped, or if relative accuracy of small shares costs a power of $n$ for the diffusion itself.
+The results are for the exact diffusion in continuous time at each level, for a compact manifold without boundary and for a fixed loss. Times are times of the diffusion, and the physical time refers to the clock in which the drift does not depend on the temperature. Nothing is proved about discretised or Metropolis chains, about the number of gradient evaluations, nor about how the constants grow with the dimension or with the size of a system. The constants are not known. An empirical loss that changes with $n$ is not covered. The start must be close to $\mu_{n_0}$ in $L^2$ (Remark~\ref{rem:cost}), so $n_0$ should be bounded. Resolution of singularities and the Poincar\'e inequality on chambers are imported.
 
-The picture is this. As the temperature falls, an analytic loss sorts the regions by their exponents, and after a bounded number of scales every region loses share, or gains at most a bounded factor over all later scales. So the weights have to correct the shares by a bounded factor once, and not at every scale. The rest of the variance is a sum of small independent-looking contributions, one for each level, and $(\log n)^2$ levels make it bounded.
+The time of order $(\log n)^2$ is proved if the zero set is a disjoint union of closed submanifolds and $K$ is nondegenerate normal to it. Crossings are excluded. We do not know if every analytic loss allows runs of physical time $n^{\alpha}$ with some $\alpha<1$ and bounded relative variance; $x^2y^2$ is a test case. The lower bound of Section~\ref{sec:lower} is proved for $\sin^kx$ only, and only for runs with bounded relative variance. The least total cost over all variances is open.
+We also do not know if the factor $\ell(n)^{m_0-1}$ in Theorem~\ref{thm:smc} can be dropped, or if relative accuracy of small shares costs a power of $n$ for the diffusion itself.
+
+The picture is this. As the temperature falls, an analytic loss sorts the regions by their exponents, and after a bounded number of scales every region loses share, or gains at most a bounded factor over all later scales. So the weights have to correct the shares by a bounded factor once, and not at every scale. The rest of the variance is a sum of small independent-looking contributions, one for each level, and $(\log n)^2$ levels make it bounded. At each level only the motion inside the regions has to keep up. Near nondegenerate zeros it is so fast at low temperature that all levels together take a physical time of order $(\log n)^2$.

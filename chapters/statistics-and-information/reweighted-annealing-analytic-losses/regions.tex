@@ -1,6 +1,6 @@
 \section{Regions and their energies}\label{sec:regions}\ReaderFocus{lem:excess}
 
-The setting of Section~\ref{sec:setting} is in force. We cut the part of $X$ where $K$ is small into finitely many pieces, independent of $t$, on which $\mu_t$ satisfies a Poincar\'e inequality with one constant for all $t$. The new input is Lemma~\ref{lem:excess}: as the temperature falls, the share of a piece grows only at a rate that is integrable over all scales.
+The setting of Section~\ref{sec:setting} is in force. Up to Lemma~\ref{lem:excess}, $X$ and $K$ are real analytic. We cut the part of $X$ where $K$ is small into finitely many pieces, independent of $t$, on which $\mu_t$ satisfies a Poincar\'e inequality with one constant for all $t$. The new input is Lemma~\ref{lem:excess}: as the temperature falls, the share of a piece grows only at a rate that is integrable over all scales.
 
 \begin{lemma}[Chambers, imported]\label{lem:chamber}
 Let $d\ge1$, let $a_j,k_j\ge1$ be integers and $\Delta_d=\{1\ge u_1\ge\dots\ge u_d\ge0\}$. There is a constant $C$, depending only on $a$ and $k$, such that for all $N\ge0$ the probability measure $\eta$ on $\Delta_d$ with density proportional to $\prod_ju_j^{a_j-1}e^{-N\prod_ju_j^{k_j}}$ satisfies $\Var_\eta(f)\le C\int|\nabla f|^2\,\dd\eta$ for Lipschitz $f$.
@@ -97,27 +97,98 @@ Hence $d_i(t)=-(\lambda_i-\lambda_0)+(m_i-m_0)/\log t+O(1/\log^2t)$. If $i\in\ma
 
 So the relative mass of a region can grow, as the temperature falls, only at a rate that is integrable over all scales: $\int_{t_0}^\infty\max_i d_i(t)_+\,\dd t/t<\infty$. This is stronger than persistence, which bounds the mass of one region at a time. The product over the levels of the largest growth factor of a region is the quantity in the variance bound of Paulin, Jasra and Thiery \cite[Theorem 3.2]{paulin-jasra-thiery} for sequential Monte Carlo, and Han, Iyer and Slep\v{c}ev \cite[Theorem 2.2]{han-iyer-slepcev} assume a two-sided version. The lemma says that it is bounded for every analytic loss.
 
-\begin{lemma}[One step]\label{lem:step}
-Let $\tau>0$, $C_0\ge0$ and $r\in[1,3]$. There are $v_1\in(0,1)$ and $c,C>0$, depending also on $\tau$ and $C_0$, such that the following holds for $t\ge t_0$, $0<v\le v_1$, measurable $h\colon X\to\R$ with $h\le vt(\langle K\rangle_t-K)+C_0v^2$, and Lipschitz $f$.
+\subsection{What the proofs use}\label{sec:structure}
+The bounds for the weights use only a few properties of the regions. We collect them, because for many losses the relaxation time inside the regions falls as $t$ grows, and this shortens the runs. A region may also be one fibre of a continuous family.
+
+\begin{definition}[Regional structure]\label{def:structure}
+Let $X$ and $K$ be smooth. A \emph{regional structure} for $(X,K,\varrho)$ consists of numbers $B_0\ge1$, $k_0>0$, $t_0\ge1$, of nonincreasing functions $b,\kappa\colon[1,\infty)\to(0,B_0]$ with $\int_1^\infty b(t)\,\dd t/t\le B_0$, of a finite measure space $(I,m)$, and of nonzero finite measures $\beta^i$, $i\in I$, depending measurably on $i$, and $\beta^*$ on $X$, such that
+$\varrho\,\mathrm{vol}=\int_I\beta^i\,m(\dd i)+\beta^*$ and, with $\nu_t^i=e^{-tK}\beta^i$ and $K_i(t)$ the mean of $K$ for $\nu^i_t$, the following hold.
 \begin{enumerate}
- \item[(a)] $\int e^{rh}f^2\,\dd\mu_t\le\bigl(1+C\,v\,\ell(t)^{-2}+Cv^2\bigr)\|f\|^2+2\tau\,\cE_t(f)$.
- \item[(b)] If $f\ge0$ and $\int f\,\dd\mu_t\le1$, then $\int e^{rh}f^2\,\dd\mu_t\le(1-cv)\|f\|^2+Cv\,\ell(t)^{m_0-1}+\tau\,\cE_t(f)$.
+ \item[(R1)] $t^2\langle K^2\rangle_t\le B_0^2$ for $t\ge1$. For $t\ge t_0$, $\langle K\rangle_t\le k_0/2$, and $K\ge k_0$ holds $\beta^*$-almost everywhere.
+ \item[(R2)] For $t\ge t_0$ and $m$-almost all $i$ the mean of $(tK)^2$ for $\nu_t^i$ is at most $B_0^2$.
+ \item[(R3)] For $t\ge t_0$ and $m$-almost all $i$, $t(\langle K\rangle_t-K_i(t))\le b(t)$.
+ \item[(R4)] For $t\ge t_0$ and Lipschitz $f$, with $f_i$ the mean of $f$ for $\nu_t^i$, $\int_I\int|f-f_i|^2\,\dd\nu_t^i\,m(\dd i)\le\kappa(t)\int|\nabla f|^2\,\dd\nu_t$.
 \end{enumerate}
-\end{lemma}\uses{lem:excess, lem:regions}
+The function $\kappa$ is called the \emph{local relaxation time}. The structure has \emph{least shares} $s_*$, for a nonincreasing function $s_*\colon[1,\infty)\to(0,1]$, if $I$ is finite, $m$ is the counting measure, and there is $g>0$ such that for $t\ge t_0$ and every $i$, $t(\langle K\rangle_t-K_i(t))\le-g$ or $\nu_t^i(X)\ge s_*(t)Z(t)$.
+\end{definition}\uses{sec:setting}
+
+Condition (R3) is one-sided: the logarithmic growth rate of the share of region $i$, per unit of $\log t$, is at most $b(t)$. Nothing is assumed about the time that the diffusion needs to pass between regions.
+
+\begin{lemma}[Analytic losses]\label{lem:analytic-structure}
+If $X$ and $K$ are real analytic, there is a regional structure with constant $\kappa$, $b(t)=C\ell(t)^{-2}$ and least shares $s_*(t)=c\,\ell(t)^{-(m_0-1)}$.
+\end{lemma}\uses{def:structure, lem:excess}
 
 \begin{proof}
-On $\{K>k_0\}$, Lemma~\ref{lem:excess}(d) gives $h\le-vtk_0/2+C_0v^2\le-cv$ for small $v$, so $e^{rh}\le1-cv$ there. This controls the part of the integral with weight $1-\sum\chi_i$. Fix $i$. Let $K^\sharp=\min(K,v^{-3/4}/t)$ and $\tilde h=vt(\langle K\rangle_t-K^\sharp)+C_0v^2$. Then $h\le\tilde h$ and $-v^{1/4}\le\tilde h\le Cv$, so $e^{rh}\le1+r\tilde h+C\tilde h^2$.
-Let $m$ be the mean of $f$ for $\chi_i\mu_t$, $\varphi=f-m$, $a=\mu_t(\chi_i)$ and $\|\varphi\|_i^2=\int\chi_i\varphi^2\,\dd\mu_t$. So $\int\chi_if^2\,\dd\mu_t=m^2a+\|\varphi\|_i^2$, and by Lemma~\ref{lem:regions}(ii), $\sum_i\|\varphi\|_i^2\le C_P\cE_t(f)$. In
-\[
- \int\chi_i\tilde hf^2\,\dd\mu_t=m^2\int\chi_i\tilde h\,\dd\mu_t+2m\int\chi_i\varphi\tilde h\,\dd\mu_t+\int\chi_i\varphi^2\tilde h\,\dd\mu_t
-\]
-the three terms are bounded as follows. Since $x1_{x>b}\le4e^{-b/4}e^{x/2}$, Lemma~\ref{lem:excess}(b) with $b=v^{-3/4}$ shows that replacing $K$ by $K^\sharp$ changes the mean of $tK$ for $\chi_i\mu_t$ by at most $Ce^{-v^{-3/4}/4}\le Cv$. So the first term is at most $m^2a(v\,d_i(t)+Cv^2)$. In the second only the part $-vtK^\sharp$ of $\tilde h$ counts, as $\int\chi_i\varphi\,\dd\mu_t=0$. By Lemma~\ref{lem:excess}(b) the term is at most
-$Cv|m|a^{1/2}\|\varphi\|_i\le v\theta m^2a+Cv\theta^{-1}\|\varphi\|_i^2$, for any $\theta>0$. The third is at most $Cv\|\varphi\|_i^2$. Finally $\tilde h^2\le Cv^2(1+(tK)^2)$ and $\tilde h^2\le Cv^{1/2}$, so $\int\chi_i\tilde h^2f^2\,\dd\mu_t\le Cv^2m^2a+Cv^{1/2}\|\varphi\|_i^2$. Together, with $r\le3$,
+Let $\beta^i=\chi_i\varrho\,\mathrm{vol}$ and $\beta^*=(1-\sum_i\chi_i)\varrho\,\mathrm{vol}$, with $\chi_i$ and $k_0$ from Lemma~\ref{lem:regions}, whose parts (i) and (ii) give the last claim of (R1) and (R4) with $\kappa=C_P$. The other conditions are in Lemma~\ref{lem:excess}: (a) gives $t^2\langle K^2\rangle_t=t^2\Var_{\mu_t}(K)+(t\langle K\rangle_t)^2\le C$, (b) gives (R2), (c) gives (R3) and the bound $-g$ for $i\notin\mathcal S$, and (d) the bound for $\langle K\rangle_t$. For $i\in\mathcal S$, (b) gives $\mu_t(\chi_i)\ge c\,\ell(t)^{m_i-m_0}$ with $m_i\ge1$.
+\end{proof}\uses{lem:excess, lem:regions, def:structure}
+
+\begin{lemma}[One step]\label{lem:step}
+Let $(X,K,\varrho)$ have a regional structure and let $C_0\ge0$. There are $c_1\in(0,1)$ and $C$, depending only on $X,K,\varrho$, the structure and $C_0$, such that the following holds for $r\in[1,3]$, $t\ge t_0$, $\tau>0$, $0<v\le c_1\min(1,\tau/\kappa(t))$, measurable $h\colon X\to\R$ with $h\le vt(\langle K\rangle_t-K)+C_0v^2$, and Lipschitz $f$.
+\begin{enumerate}
+ \item[(a)] $\int e^{rh}f^2\,\dd\mu_t\le\bigl(1+3v\,b(t)+Cv^2(1+\kappa(t)/\tau)\bigr)\|f\|^2+2\tau\,\cE_t(f)$.
+ \item[(b)] Suppose that the structure has least shares $s_*$. If $f\ge0$ and $\int f\,\dd\mu_t\le1$, then $\int e^{rh}f^2\,\dd\mu_t\le(1-cv)\|f\|^2+Cv/s_*(t)+\tau\,\cE_t(f)$, where $c,C>0$ and $c_1$ depend also on $g$ and the number of regions.
+\end{enumerate}
+\end{lemma}\uses{def:structure}
+
+\begin{proof}
+Let $\bar h=vt(\langle K\rangle_t-K)+C_0v^2$, so $h\le\bar h\le Cv\le C$. Where $K\ge k_0$, (R1) gives $\bar h\le-vtk_0/2+C_0v^2\le-cv$ if $c_1$ is small. So the part of $\int e^{rh}f^2\,\dd\mu_t$ that belongs to $\beta^*$ is at most $1-cv$ times the same part of $\|f\|^2$. Fix $i$. Let $\mu^i=\nu^i_t/Z(t)$, $a_i=\mu^i(X)$, $f_i$ the mean of $f$ for $\mu^i$, $\varphi=f-f_i$ and $\|\varphi\|_i^2=\int\varphi^2\,\dd\mu^i$. Since $\int\varphi\,\dd\mu^i=0$,
 \begin{equation}\label{eq:one-region}
- \int\chi_ie^{rh}f^2\,\dd\mu_t\le\bigl(1+rv\,d_i(t)+3v\theta+Cv^2\bigr)m^2a+\bigl(1+C_1v\theta^{-1}+C_1v+C_1v^{1/2}\bigr)\|\varphi\|_i^2 .
+ \int e^{r\bar h}f^2\,\dd\mu^i=f_i^2\int e^{r\bar h}\,\dd\mu^i+2f_i\int\varphi\,(e^{r\bar h}-1)\,\dd\mu^i+\int\varphi^2e^{r\bar h}\,\dd\mu^i .
 \end{equation}
+As $\bar h$ is bounded above by $C$, $e^{r\bar h}\le1+r\bar h+C\bar h^2$ and $|e^{r\bar h}-1|\le C|\bar h|$. By (R1) and (R2), $\int\bar h^2\,\dd\mu^i\le Cv^2a_i$. Put $d_i=t(\langle K\rangle_t-K_i(t))$. The first term is at most $(1+rvd_i+Cv^2)f_i^2a_i$. The second is at most $C_2v|f_i|a_i^{1/2}\|\varphi\|_i$, with a constant $C_2$. The third is at most $(1+Cv)\|\varphi\|_i^2$.
 
-(a) Take $\theta=C_1C_Pv/\tau$. The excess of the last bracket over $1$, multiplied by $C_P$, is at most $\tau+C(v+v^{1/2})\le2\tau$ for small $v$. Use $d_i\le C\ell(t)^{-2}$ and sum over $i$.
+(a) Here $C_2v|f_i|a_i^{1/2}\|\varphi\|_i\le\frac14C_2^2v^2\frac{\kappa(t)}\tau f_i^2a_i+\frac\tau{\kappa(t)}\|\varphi\|_i^2$. So \eqref{eq:one-region} is at most
+\[
+ \Bigl(1+3vb(t)+Cv^2\Bigl(1+\frac{\kappa(t)}\tau\Bigr)\Bigr)f_i^2a_i+\Bigl(1+Cv+\frac\tau{\kappa(t)}\Bigr)\|\varphi\|_i^2 .
+\]
+Integrate over $i$. By (R4), $\int_I\|\varphi\|_i^2\,m(\dd i)\le\kappa(t)\cE_t(f)$, and $Cv\kappa(t)+\tau\le2\tau$ if $c_1$ is small. Finally $f_i^2a_i+\|\varphi\|_i^2=\int f^2\,\dd\mu^i$.
 
-(b) Take $\theta=g/6$. If $i\notin\mathcal S$, the first bracket is at most $1-gv+gv/2+Cv^2\le1-cv$. If $i\in\mathcal S$, it is at most $1+Cv$, and $m^2a=(\int\chi_if\,\dd\mu_t)^2/a\le1/a\le C\ell(t)^{m_0-1}$. So in both cases the first term is at most $(1-cv)m^2a+Cv\ell(t)^{m_0-1}$. The last bracket is at most $(1-cv)+C(v+v^{1/2})$, and $C(v+v^{1/2})C_P\le\tau$ for small $v$. Sum over $i$.
-\end{proof}\uses{lem:excess, lem:regions}
+(b) For $0<\theta\le1$ use $C_2v|f_i|a_i^{1/2}\|\varphi\|_i\le v\theta f_i^2a_i+C_\theta v\|\varphi\|_i^2$. If $d_i\le-g$, take $\theta=\min(1,g/4)$: the factor of $f_i^2a_i$ is at most $1-gv+gv/4+Cv^2\le1-cv$. Otherwise take $\theta=1$. Then $d_i\le b(t)\le B_0$, the factor is at most $1+Cv$, and $f_i^2a_i=(\int f\,\dd\mu^i)^2/a_i\le1/s_*(t)$, so the term is at most $(1-cv)f_i^2a_i+Cv/s_*(t)$. The factor of $\|\varphi\|_i^2$ is at most $(1-cv)+Cv$, and $Cv\kappa(t)\le\tau$ if $c_1$ is small. Sum over $i$.
+\end{proof}\uses{def:structure}
+
+\subsection{Zeros without crossings}\label{sec:clean}
+We now describe losses whose regions relax faster at lower temperature.
+
+\begin{definition}[Clean vanishing]\label{def:clean}
+Let $X$ and $K$ be smooth. $K$ \emph{vanishes cleanly} if $K^{-1}(0)$ is a disjoint union of finitely many compact connected submanifolds $M_a$ without boundary, of codimension $c_a\ge1$, and for each $a$ one of the following holds.
+\begin{enumerate}
+ \item[(i)] The Hessian of $K$ is positive definite on the normal spaces of $M_a$. Put $k_a=2$.
+ \item[(ii)] $c_a=1$, and there is an even integer $k_a\ge4$ such that near every point of $M_a$, $K=s^{k_a}G$ with a smooth function $s$ that vanishes on $M_a$ with $\dd s\ne0$, and a smooth positive $G$.
+\end{enumerate}
+The \emph{order} of $K$ is $k=\max_ak_a$, and its \emph{cost exponent} is $\alpha=1-2/k\in[0,1)$. If the order is $2$, we say that $K$ is \emph{nondegenerate normal to its zero set}.
+\end{definition}\uses{sec:setting}
+
+Points count as submanifolds of dimension $0$. So a loss whose zeros are all nondegenerate critical points is nondegenerate normal to its zero set. So is $K=|F|^2/\max|F|^2$ for a smooth map $F\colon X\to\R^c$ with $0$ in its image and with surjective derivative at all points of $F^{-1}(0)$. Critical points with $K>0$ are not restricted. A real analytic loss on a circle always vanishes cleanly. Crossings are excluded: $x^2y^2$ near the origin is not covered.
+
+\begin{lemma}[Weight on a line]\label{lem:line}
+Let $k\ge2$ be an even integer. There is a constant $C_k$ such that for all $t>0$, $r>0$ and Lipschitz $f\colon[-r,r]\to\R$,
+\[
+ \int_{-r}^r|f(x)-f(0)|^2e^{-t|x|^k}\,\dd x\le C_kt^{-2/k}\int_{-r}^r|f'(x)|^2e^{-t|x|^k}\,\dd x .
+\]
+\end{lemma}\uses{sec:clean}
+
+\begin{proof}
+For $0<x\le r$, $|f(x)-f(0)|^2\le x\int_0^x|f'(y)|^2\,\dd y$. So the integral over $[0,r]$ is at most $\int_0^r|f'(y)|^2\int_y^\infty xe^{-tx^k}\,\dd x\,\dd y$. With $x=t^{-1/k}u$ the inner integral is $t^{-2/k}\int_{y'}^\infty ue^{-u^k}\,\dd u$, $y'=t^{1/k}y$. If $y'\ge1$, then $u\le u^{k-1}$ on the range, and the integral is at most $\frac1ke^{-y'^k}$. If $y'<1$ it is at most $\int_0^\infty ue^{-u^k}\,\dd u\le Ce^{-y'^k}$. The other half is the same.
+\end{proof}\uses{sec:clean}
+
+\begin{lemma}[Clean vanishing gives fast local relaxation]\label{lem:clean-structure}
+Let $K$ vanish cleanly with cost exponent $\alpha$. Then $(X,K,\varrho)$ has a regional structure with $\kappa(t)=Ct^{\alpha-1}$ and $b(t)=Ct^{-\omega}$ for some $\omega>0$. Moreover $Z(t)\asymp t^{-\lambda_0}$ with $\lambda_0=\min_ac_a/k_a$, $c\le t\langle K\rangle_t$ and $c\le t^2\Var_{\mu_t}(K)\le C$ for $t\ge1$, with $c>0$. If $K^{-1}(0)$ is finite, or if $D=1$, the structure has least shares $s_*$ that do not depend on $t$.
+\end{lemma}\uses{def:structure, def:clean}
+
+\begin{proof}
+\emph{Coordinates.} Let $z_0\in M_a$ and let $w=(w_1,\dots,w_{c_a})$ be linear coordinates in the normal spaces near $z_0$, from a smooth frame, transported to $X$ by the exponential map. In case (i), $K(z,w)=\langle w,G(z,w)w\rangle$ with $G(z,w)=\int_0^1(1-s)\,\mathrm{Hess}_wK(z,sw)\,\dd s$, which is smooth and positive definite for small $w$. Replace $w$ by $G^{1/2}w$. In case (ii), $K=w^{k_a}G$ with $G>0$ smooth; replace $w$ by $wG^{1/k_a}$. For fixed $z$ these are diffeomorphisms near $0$, and they depend smoothly on $z$. In the new coordinates, for $z$ in a neighbourhood of $z_0$ and $w\in[-r,r]^{c_a}$,
+\begin{equation}\label{eq:normal-form}
+ K=|w|^{k_a},\qquad \varrho\,\mathrm{vol}=B(z,w)\,\dd w\,\mathrm{vol}_a(\dd z),
+\end{equation}
+with $\mathrm{vol}_a$ the volume of $M_a$ and $B$ smooth and positive. Finitely many such neighbourhoods cover the compact set $K^{-1}(0)$. Cut each $M_a$ into finitely many disjoint measurable pieces, each in one of them, and choose one $r$ for all, so small that the corresponding sets $\{(z,w)\}$ are disjoint, which is possible by the tubular neighbourhood theorem, and that bounds for $B$, $1/B$ and the first derivatives of the coordinate maps are uniform. The union $U$ of these sets contains a neighbourhood of $K^{-1}(0)$, so $K\ge k_0>0$ off $U$.
+Let $I=\bigcup M_a$, $m=\sum\mathrm{vol}_a$, $\beta^z=B(z,w)\,\dd w$ on the fibre over $z$, and $\beta^*$ the restriction of $\varrho\,\mathrm{vol}$ to $X\setminus U$. If $D=1$ or $K^{-1}(0)$ is finite, the $M_a$ are points and $m$ is the counting measure.
+
+\emph{(R4).} For fixed $z$, $\int|f-f_z|^2\,\dd\nu_t^z\le C\inf_{q}\int|f-q|^2e^{-t|w|^{k_a}}\,\dd w$, as the mean minimises and $B$ is bounded above and below. If $c_a=1$, Lemma~\ref{lem:line} bounds the infimum by $Ct^{-2/k_a}\int|\partial_wf|^2e^{-t|w|^{k_a}}\,\dd w$. If $k_a=2$ the measure $e^{-t|w|^2}\,\dd w$ on the cube is a product, and the same bound follows from Lemma~\ref{lem:line} with $k=2$, since the variance for a product measure is at most the sum of the mean variances in the single variables. The derivative $\partial_wf$ is at most $C|\nabla f|$. Integrate over $z$ and use $t^{-2/k_a}\le t^{-2/k}=t^{\alpha-1}$.
+
+\emph{The means.} Put $\lambda_a=c_a/k_a$. For $j\in\{0,1,2\}$, substitution of $w=t^{-1/k_a}u$ and $|B(z,w)-B(z,0)|\le C|w|$ give
+\[
+ \int(tK)^j\,\dd\nu_t^z=t^{-\lambda_a}\bigl(\gamma_{a,j}B(z,0)+O(t^{-1/k_a})\bigr),\qquad\gamma_{a,j}=\int_{\R^{c_a}}|u|^{jk_a}e^{-|u|^{k_a}}\,\dd u,
+\]
+uniformly in $z$. In polar coordinates $\gamma_{a,1}=\lambda_a\gamma_{a,0}$ and $\gamma_{a,2}=\lambda_a(\lambda_a+1)\gamma_{a,0}$. So the mean of $tK$ for $\nu_t^z$ is $\lambda_a+O(t^{-1/k_a})$, and (R2) holds for large $t$. Integrate over $z$ and sum over $a$; the part off $U$ is $O(e^{-k_0t})$. Let $\omega>0$ be the least of the numbers $1/k_a$ and of the positive ones among the $\lambda_a-\lambda_0$. Then $Z(t)=t^{-\lambda_0}(\gamma+O(t^{-\omega}))$ with $\gamma>0$, and in the same way $t\langle K\rangle_t=\lambda_0+O(t^{-\omega})$ and $t^2\langle K^2\rangle_t=\lambda_0(\lambda_0+1)+O(t^{-\omega})$. This gives (R1) for large $t_0$, and (R3) because
+$t(\langle K\rangle_t-K_z(t))=\lambda_0-\lambda_a+O(t^{-\omega})\le Ct^{-\omega}$. The bounds for $Z$, $t\langle K\rangle_t$ and $t^2\Var_{\mu_t}(K)$ hold for large $t$ by these expansions, and on bounded intervals by continuity, since $K$ is not constant. If $I$ is finite, take $g=\frac12\min\{\lambda_a-\lambda_0:\lambda_a>\lambda_0\}$ for the points with $\lambda_a>\lambda_0$, and $g=1$ if there are none. For the others $\nu_t^z(X)/Z(t)$ has a positive limit. Increase $t_0$ if necessary.
+\end{proof}\uses{lem:line, def:clean, def:structure}

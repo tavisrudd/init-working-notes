@@ -1,10 +1,10 @@
 \section{Resampling}\label{sec:resampling}\ReaderFocus{thm:smc}
 
-With resampling the ladder may be as short as a multiple of $L$. This algorithm is known as population annealing in physics (Hukushima and Iba \cite{hukushima-iba}, Machta \cite{machta}) and as a sequential Monte Carlo sampler in statistics. Keep the ladder \eqref{eq:ladder}. The \emph{particle system} starts with $N$ independent points $X_0^a$ of law $\mu_{n_0}$. Given $X_j^1,\dots,X_j^N$, draw independently for each $a$ an index $b$ with probability proportional to $e^{-(n_{j+1}-n_j)K(X_j^b)}$ and let $X_{j+1}^a$ have law $P^\tau_{n_{j+1}}(X_j^b,\cdot)$. Put
+With resampling the ladder may be as short as a multiple of $L$, for every analytic loss. This algorithm is known as population annealing in physics (Hukushima and Iba \cite{hukushima-iba}, Machta \cite{machta}) and as a sequential Monte Carlo sampler in statistics. Iba \cite[Section~3.5]{iba} had already suggested adding resampling to annealed importance sampling. Keep a general ladder \eqref{eq:ladder} with run times $\tau_j$. The \emph{particle system} starts with $N$ independent points $X_0^a$ of law $\mu_{n_0}$. Given $X_j^1,\dots,X_j^N$, draw independently for each $a$ an index $b$ with probability proportional to $e^{-(n_{j+1}-n_j)K(X_j^b)}$ and let $X_{j+1}^a$ have law $P^{\tau_{j+1}}_{n_{j+1}}(X_j^b,\cdot)$. Put
 \begin{equation}\label{eq:gamma}
  \gamma_k=\prod_{j<k}\frac1N\sum_{a=1}^Ng_j(X_j^a),\qquad \widehat Z_k=\prod_{j<k}\frac1N\sum_{a=1}^Ne^{-(n_{j+1}-n_j)K(X_j^a)}=\gamma_k\frac{Z(n_k)}{Z(n_0)} .
 \end{equation}
-For $j\le k$ let $q_jf=g_jP^\tau_{n_{j+1}}f$ and $h_j^k=q_jq_{j+1}\cdots q_{k-1}1$, $h_k^k=1$. Then $\int q_jf\,\dd\mu_{n_j}=\int f\,\dd\mu_{n_{j+1}}$, so $\int h_j^k\,\dd\mu_{n_j}=1$. By reversibility $h_j^k\mu_{n_j}$ is the law, at level $n_j$, of a chain that starts in $\mu_{n_k}$ and is heated along the ladder. This is the time reversal of Crooks and Jarzynski \cite{crooks,jarzynski}, as used in \cite{guo-tao-chen}.
+For $j\le k$ let $q_jf=g_jP^{\tau_{j+1}}_{n_{j+1}}f$ and $h_j^k=q_jq_{j+1}\cdots q_{k-1}1$, $h_k^k=1$. Then $\int q_jf\,\dd\mu_{n_j}=\int f\,\dd\mu_{n_{j+1}}$, so $\int h_j^k\,\dd\mu_{n_j}=1$. By reversibility $h_j^k\mu_{n_j}$ is the law, at level $n_j$, of a chain that starts in $\mu_{n_k}$ and is heated along the ladder. This is the time reversal of Crooks and Jarzynski \cite{crooks,jarzynski}, as used in \cite{guo-tao-chen}.
 
 \begin{proposition}[Second moments are enough]\label{prop:particles}
 Let $B\ge1$ be a bound for $\|h_j^k\|^2_{L^2(\mu_{n_j})}$, $0\le j\le k\le J$. Then for $0<\delta\le\frac12$ and $|f|\le1$
@@ -33,25 +33,29 @@ For the last bound let $k=J$ and $\psi=\frac12(f-\int f\,\dd\mu_n)$. On $\{T>J\}
 \end{proof}\uses{eq:gamma}
 
 \begin{theorem}[Resampling at every level]\label{thm:smc}
-Let $\tau>0$, $1\le n_0<n$ and $L=\log(n/n_0)\ge1$. Let $m_0$ be the multiplicity in Lemma~\ref{lem:excess}. For the bound $B$ in Proposition~\ref{prop:particles} one can take the following values, with constants that depend only on $X,K,\varrho$ and the parameters named.
+Let $1\le n_0<n$ and $L=\log(n/n_0)$. For the bound $B$ in Proposition~\ref{prop:particles} one can take the following values, with constants that depend only on $X,K,\varrho$, the regional structure and the parameters named.
 \begin{enumerate}
- \item[(a)] $B=C_\tau\,\ell(n)^{m_0-1}$ if $J\ge C_\tau L$. So levels with a fixed ratio close enough to $1$ and a fixed run length suffice, and $B$ is bounded if $m_0=1$.
- \item[(b)] $B=C_\tau$ if $J\ge C_\tau L^2$.
- \item[(c)] $B=C_R$ for a ladder with fixed ratio $n_{j+1}/n_j=R>1$ of any size and $\tau\ge C_RJ^4$.
+ \item[(a)] Let $K$ be smooth with a regional structure that has least shares $s_*$. Then $B=C/s_*(n)$ if $x_j\le c\min(1,\tau_{j+1}/\kappa(n_{j+1}))$ for all $j$. In particular:
+ \begin{itemize}
+  \item If $X$ and $K$ are real analytic, with $m_0$ the multiplicity in Lemma~\ref{lem:excess}, and the run time is $\tau$ at every level, then $B=C\,\ell(n)^{m_0-1}$ for all ladders with $x_j\le c\min(1,\tau)$, for example equal ratios with $J\ge C_\tau L$. So levels with a fixed ratio close enough to $1$ and a fixed run length suffice, and $B$ is bounded if $m_0=1$.
+  \item If $K$ vanishes cleanly with cost exponent $\alpha$, and $K^{-1}(0)$ is finite or $D=1$, then $B=C$ for $\tau_j=n_j^{\alpha-1}$ and $x_j\le c$.
+ \end{itemize}
+ \item[(b)] Let $K$ be smooth with a regional structure. Then $B=C\exp\bigl(C\sum_{j<J}\min\{x_j,(1+\kappa(n_{j+1})/\tau_{j+1})x_j^2\}\bigr)$ for every ladder and all run times. So $B=C_\tau$ if $X$ and $K$ are real analytic, the ratios are equal with $L\ge1$ and $J\ge L^2$, and the run time is $\tau$ at every level.
+ \item[(c)] $B=C_R$ if $X$ and $K$ are real analytic, for a ladder with fixed ratio $n_{j+1}/n_j=R>1$ of any size and run times equal to one $\tau\ge C_RJ^4$.
 \end{enumerate}
-In particular, for levels as in (a) with $J\le C_\tau'L$, $N\ge C_\tau\ell(n)^{m_0-1}(L^2\epsilon^{-1}+L\delta^{-2}\epsilon^{-1})$ particles give $|\widehat Z_J/(Z(n)/Z(n_0))-1|\le\delta$ with probability at least $1-\epsilon$, where $0<\delta\le\frac12$. The diffusion time per particle is of order $L$, and all numbers are polynomial in $\log n$, with constants that are in general not known.
-\end{theorem}\uses{prop:particles, eq:gamma, lem:excess}
+In particular, let $L\ge1$, let $X$ and $K$ be real analytic, and take equal ratios with $C_\tau L\le J\le C_\tau'L$ and the run time $\tau$. Then $N\ge C_\tau\ell(n)^{m_0-1}(L^2\epsilon^{-1}+L\delta^{-2}\epsilon^{-1})$ particles give $|\widehat Z_J/(Z(n)/Z(n_0))-1|\le\delta$ with probability at least $1-\epsilon$, where $0<\delta\le\frac12$. The diffusion time per particle is of order $L$, and all numbers are polynomial in $\log n$. In the second case of (a) with equal ratios and $J$ of order $L$ the same holds with $m_0=1$, and the physical time per particle is at most $CL$ if $K$ has order $2$ and at most $Cn^{\alpha}$ if it has order at least $4$. The constants are in general not known.
+\end{theorem}\uses{prop:particles, eq:gamma, lem:excess, def:structure, def:clean, eq:physical-time}
 
 \begin{proof}
-Fix $k$, write $h_j=h_j^k$ and $u_{j+1}=P^\tau_{n_{j+1}}h_{j+1}$, so $h_j=g_ju_{j+1}$. As $g_j\mu_{n_j}=\mu_{n_{j+1}}$, with norms at the level of the function,
+Fix $k$, write $h_j=h_j^k$ and $u_{j+1}=P^{\tau_{j+1}}_{n_{j+1}}h_{j+1}$, so $h_j=g_ju_{j+1}$. As $g_j\mu_{n_j}=\mu_{n_{j+1}}$, with norms at the level of the function,
 \[
- \|h_j\|^2=\int g_ju_{j+1}^2\,\dd\mu_{n_{j+1}},\qquad \|u_{j+1}\|^2+2\tau\,\cE_{n_{j+1}}(u_{j+1})\le\|h_{j+1}\|^2,\qquad \int u_{j+1}\,\dd\mu_{n_{j+1}}=1 .
+ \|h_j\|^2=\int g_ju_{j+1}^2\,\dd\mu_{n_{j+1}},\qquad \|u_{j+1}\|^2+2\tau_{j+1}\,\cE_{n_{j+1}}(u_{j+1})\le\|h_{j+1}\|^2 .
 \]
-The inequality is \eqref{eq:dissipation}. If $n_{j+1}<t_0$ we use $\|h_j\|^2\le\sup g_j\,\|h_{j+1}\|^2$, and the product of these factors is at most $C$ by Lemma~\ref{lem:logweight}. Let $n_{j+1}\ge t_0$. Lemma~\ref{lem:step} applies with $t=n_{j+1}$, $r=1$, $h=\log g_j$, $f=u_{j+1}$ and $v'=v/(1+v)$ in place of $v$, by the second bound in Lemma~\ref{lem:logweight}.
+Moreover $u_{j+1}\ge0$ and $\int u_{j+1}\,\dd\mu_{n_{j+1}}=1$. The inequality is \eqref{eq:dissipation}. By Lemma~\ref{lem:logweight} always $\|h_j\|^2\le e^{B_0x_j}\|h_{j+1}\|^2$. Let $x_j\le1$, so $v_j\le2$, and $v'=1-n_j/n_{j+1}$, so $\frac12x_j\le v'\le x_j$. If also $n_{j+1}\ge t_0$ and $v'\le c_1\min(1,\tau_{j+1}/\kappa(n_{j+1}))$, Lemma~\ref{lem:step} applies with $t=n_{j+1}$, $r=1$, $h=\log g_j$, $f=u_{j+1}$, $\tau=\tau_{j+1}$ and $v'$ in place of $v$, by the last bound for $\log g_j$ in Lemma~\ref{lem:logweight}.
 
-(b) Part (a) of Lemma~\ref{lem:step} gives $\|h_j\|^2\le(1+Cv\ell(n_{j+1})^{-2}+Cv^2)\|h_{j+1}\|^2$, and the product of these factors is bounded, as in the proof of Theorem~\ref{thm:ais}.
+(b) The three cases in the proof of Theorem~\ref{thm:ais} can be repeated, with $\kappa(n_{j+1})/\tau_{j+1}$ in place of $\kappa(n_j)/\tau_j$ and $n_{j+1}$ in place of $n_j$ in the comparison with $t_0$. The sum of the $v'b(n_{j+1})$ over the fine steps is bounded, as $b$ is nonincreasing. In the special case the sum is at most $(1+\kappa/\tau)L^2/J$.
 
-(a) Part (b) of Lemma~\ref{lem:step} gives, for small $v$, $\|h_j\|^2\le(1-cv)\|h_{j+1}\|^2+Cv\ell(n)^{m_0-1}$. As $\|h_k\|=1$, all norms are at most $1+C\ell(n)^{m_0-1}$.
+(a) If $n_{j+1}<t_0$, use the factor $e^{B_0x_j}$; the product of these factors is at most $t_0^{B_0}$. For the other $j$ part (b) of Lemma~\ref{lem:step} gives, for small $c$ in the condition on $x_j$, $\|h_j\|^2\le(1-c'v')\|h_{j+1}\|^2+Cv'/s_*(n)$ with some $c'>0$, since $s_*$ is nonincreasing. As $\|h_k\|=1$, all norms are at most $C/s_*(n)$. The two cases are Lemmas~\ref{lem:analytic-structure} and~\ref{lem:clean-structure}.
 
 (c) Let $\chi_*=1-\sum_i\chi_i$, $t=n_j$ and $F=h_j=g_ju_{j+1}$. Let $m_i$ be the mean of $F$ for $\chi_i\mu_t$, and $F_0=\sum_i\chi_im_i+\chi_*F$. For Lipschitz $G$ with means $m_i'$,
 \begin{equation}\label{eq:project}
@@ -68,8 +72,8 @@ Here $\|F\|^2=\int g_ju_{j+1}^2\,\dd\mu_{n_{j+1}}\le C_R\|u_{j+1}\|^2$. By conve
 If $n_j\ge t_0$, then $g_j\le1$ where $\chi_*>0$, almost everywhere, by Lemma~\ref{lem:excess}(d), so $\int\chi_*F^2\,\dd\mu_t\le\int\chi_*u_{j+1}^2\,\dd\mu_{n_{j+1}}$. By \eqref{eq:excess} and Lemma~\ref{lem:excess}(c) the ratio of masses is at most $e^{\rho_j}$ with $\rho_j=C\int_{n_j}^{n_{j+1}}\ell(t)^{-2}\,\dd t/t$. So $\|u_j\|\le(e^{\rho_j/2}+C_R\tau^{-1/4})\|u_{j+1}\|$, and with $\tau\ge J^4$ the product over $j$ is bounded, because $\sum\rho_j\le C$. For $n_j<t_0$ use $\|u_j\|^2\le\|h_j\|^2\le\sup g_j\|u_{j+1}\|^2$ as before.
 The start is $\|u_k\|=1$, and $\|h_j\|^2\le C_R\|u_{j+1}\|^2$.
 
-The last statement is the second bound in Proposition~\ref{prop:particles} with $J$ of order $L$.
-\end{proof}\uses{lem:step, lem:logweight, lem:excess, lem:regions, prop:particles, thm:ais}
+The statements about particles are the second bound in Proposition~\ref{prop:particles} with $J$ of order $L$. In the clean case the physical time is $\sum_{j\ge1}n_j^\alpha$. This is $J$ for $\alpha=0$, and for $\alpha>0$ it is a geometric sum with a ratio bounded away from $1$, so at most $Cn^\alpha$.
+\end{proof}\uses{lem:step, lem:logweight, lem:excess, lem:regions, prop:particles, thm:ais, lem:analytic-structure, lem:clean-structure}
 
 Lee and Santana-Gijzen \cite[Theorem 3]{lee-santana} prove a bound for a mixture decomposition whose components satisfy logarithmic Sobolev inequalities. Moves between the components are allowed. Their number of particles is a polynomial in $1/w^*$, with $w^*$ the least weight of a component at any level, which here can be a power of $1/n$. They write that a component of small weight should matter only if its weight grows between the levels, and call it a natural conjecture that the complexity depends on a bottleneck coefficient or on the total variation of the weights
 instead \cite[Remark 2]{lee-santana}. Part (a) proves the negative half of this for analytic losses: regions whose share falls like a power of $n$ do not enter the number of particles through their share at level $n$. The factor $\ell(n)^{m_0-1}$ and the square of $J$ in Proposition~\ref{prop:particles} come from our proof, and we do not know if they are needed. We do not express the constant through a bottleneck coefficient or the total variation of the weights.

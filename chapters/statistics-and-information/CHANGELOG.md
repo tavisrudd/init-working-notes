@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.11.0
+
+One chapter is extended and has a new title: With Nondegenerate Zeros, Annealed Importance Sampling Takes Log-Squared Total Time, with a Constant No Run Reveals (before: Weighted Annealing Estimates Normalising Constants of Analytic Losses in Log-Squared Time, with a Constant No Run Reveals). It now bounds the variance of the weights for every ladder of temperatures and all run times. In the clock in which the drift does not depend on the temperature, a total time of order (log n)^2 for each run is enough if the zero set of the loss is a disjoint union of closed submanifolds and the loss is nondegenerate normal to it, and a time of order n is enough for every real analytic loss. For sin^2 x on the circle the order (log n)^2 is necessary for runs with bounded relative variance. The chapter also says when a single importance step is cheaper than annealing. The times are those of the exact diffusion, started in equilibrium; the constants depend on the loss, are not known, and a run does not reveal them. Six published statements are extended and none is weaker. Some numbers in the chapter have moved. The chapter on simulated tempering now mentions the shorter pilot. The chapter also credits Iba (2001), who suggested adding resampling to annealed importance sampling.
+
 ## v0.10.1
 
 The stored output of the check program of the chapter on b-functions is now included. No text has changed.
