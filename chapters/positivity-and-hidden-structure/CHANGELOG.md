@@ -1,5 +1,14 @@
 # Positivity and Hidden Structure: changes
 
+## v0.38.0
+
+Two new chapters.
+
+- Strongly Rayleigh Measures on Four Points Are Determinantal over the Quaternions.
+- Symmetric Vertex Sources Need an Affine Plane for d² Edge Colours, Others Often Do Not.
+
+Each has a footnote that names the sources we have not yet read. The earlier chapters are unchanged.
+
 ## v0.37.0
 
 Four new chapters.
