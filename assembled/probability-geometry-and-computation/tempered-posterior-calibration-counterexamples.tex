@@ -1,0 +1,400 @@
+\part{Tempered Posterior Calibration and Counterexamples to Finite-Volume Nishimori Ordering}\label{part:tempered-posterior-calibration-counterexamples}
+\begingroup
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\atanh}{\operatorname{atanh}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\begin{abstract}
+We prove an exact calibration--overlap identity for tempered posteriors in finite Bayesian models and refute the finite-volume Nishimori ordering conjecture for binary linear codes under binary symmetric channels (equivalently, $\pm J$ Ising models). For any observable $f$ and inverse-temperature ratio $r > 0$, the calibration deficit $D_f(r) = m_f(r) - q_f(r)$ satisfies $2 D_f(r) = q_f(1) - q_f(r) - \E[(\langle f \rangle_{r,y} - \langle f \rangle_{1,y})^2]$, recovering Nishimori's derivative and monotonicity relations without gauge symmetry and showing that $D_f(r) > 0$ at $r > 1$ requires cooling to lower the self-overlap $q_f(r)$ below $q_f(1)$. While $D_A(r)\,\operatorname{sgn}(1-r) > 0$ holds for all $r \in (0,\infty) \setminus \{1\}$ on cycle-free codes, one-bit codes, and equal-weight single cycles $C_n$, we construct explicit families where $D_A'(1) > 0$ (so $m_A'(1) < 0$ and $q_A'(1) < 0$) and $D_A(r)$ violates the sign of $1-r$ on both sides of $r=1$: on the heterogeneous triangle $K_3$, on homogeneous simple planar series-parallel graphs $\Theta(1, L, L)$ with equal weights, and for the global pair-averaged order parameters $m_{\mathrm{glob}}(r) - q_{\mathrm{glob}}(r)$ on homogeneous simple graphs. The mechanism is an entropic-versus-energetic crossover on frustrated realizations where two excited states outweigh one ground state at $r=1$ before losing upon cooling. We also prove that $D_A(\infty) < 0$ for generic weights, whereas degenerate ground states yield $D_A(\infty) > 0$ on $C_4$ with weights $(2w, 2w, 2w, 3w)$.
+\end{abstract}
+\section{Introduction}\label{sec:tempered-posterior-calibration-counterexamples--intro}\ReaderFocus{thm:tempered-posterior-calibration-counterexamples--theta-refutation}
+
+In a finite Bayesian model with latent state $s \in \mathcal{S}$, observation $y \in \mathcal{Y}$, and positive likelihood $p(y \mid s) > 0$, tempering the likelihood by an inverse-temperature ratio $r > 0$ produces the tempered posterior expectation $\langle f \rangle_{r,y}$ of an observable $f : \mathcal{S} \to \R$. Comparing the cross-overlap (magnetization) $m_f(r) := \E[f(s)\langle f \rangle_{r,y}]$ with the self-overlap (Edwards--Anderson parameter) $q_f(r) := \E[\langle f \rangle_{r,y}^2]$ defines the calibration deficit $D_f(r) := m_f(r) - q_f(r)$, which vanishes on the Nishimori line $r = 1$. For binary linear codes under binary symmetric channels---equivalently, $\pm J$ Ising spin glasses---the finite-volume Nishimori ordering conjecture asks whether $D_A(r)$ always has the sign of $1 - r$ for every parity observable $A$ and every $r > 0$, and in particular whether $m_A'(1) = -D_A'(1) \ge 0$.
+
+We settle this question in the negative across both heterogeneous and homogeneous finite graphs, while establishing the exact boundary where the ordering does hold. Theorem~\ref{thm:tempered-posterior-calibration-counterexamples--calibration-identity} proves the general Bayesian identity
+\[
+  2 D_f(r) = q_f(1) - q_f(r) - \E\big[\big(\langle f \rangle_{r,y} - \langle f \rangle_{1,y}\big)^2\big],
+\]
+which recovers Nishimori's derivative and monotonicity relations (Corollary~\ref{cor:tempered-posterior-calibration-counterexamples--nishimori-derivatives}) without gauge symmetry and reveals the obstruction: achieving $D_f(r) > 0$ at $r > 1$ requires cooling to strictly decrease the self-overlap $q_f(r)$ below $q_f(1)$. On the positive side, $D_A(r)\,\sgn(1-r) > 0$ holds for all $r \in (0,\infty) \setminus \{1\}$ on cycle-free codes and one-bit codes (Proposition~\ref{prop:tempered-posterior-calibration-counterexamples--trees-and-one-bit}) and on every equal-weight single cycle $C_n$ (Theorem~\ref{thm:tempered-posterior-calibration-counterexamples--equal-weight-cycle}); universally, $D_A(r) > 0$ for small $r > 0$, and $D_A(\infty) < 0$ whenever the zero-temperature posterior mean takes values in $\{-1, 0, +1\}$ (Proposition~\ref{prop:tempered-posterior-calibration-counterexamples--endpoints}).
+
+Each of these hypotheses is sharp. Dropping prior symmetry fails already on one bit (Proposition~\ref{prop:tempered-posterior-calibration-counterexamples--asymmetric-prior}). Dropping equal weights fails on the triangle $K_3$ with weights $(w, w+\delta, w+\delta)$ (Theorem~\ref{thm:tempered-posterior-calibration-counterexamples--k3-refutation}), where $D_{s_1}'(1) > 0$, $D_{s_1}(r)$ reverses sign on both sides of $r = 1$, and $D_{s_1}$ has at least three zeros in $(0,\infty)$. Keeping all edge weights equal $w_e = w$ while raising the cyclomatic number from $1$ to $2$ fails on the simple planar series-parallel graph $\Theta(1, L, L)$ with $L = \lfloor e^{w+\alpha} \rfloor$ (Theorem~\ref{thm:tempered-posterior-calibration-counterexamples--theta-refutation}), and joining two cliques $K_M$ by $\Theta(1, L, L)$ transfers the violation to the global pair-averaged order parameters $m_{\mathrm{glob}}(r) - q_{\mathrm{glob}}(r)$ (Theorem~\ref{thm:tempered-posterior-calibration-counterexamples--global-refutation}). Dropping the zero-temperature non-degeneracy hypothesis fails on $C_4$ with weights $(2w, 2w, 2w, 3w)$, where $\lim_{w \to \infty} e^{6w} D_{s_1 s_2}(\infty) = 2/9 > 0$ (Theorem~\ref{thm:tempered-posterior-calibration-counterexamples--zero-temp-refutation}).
+
+The common mechanism behind the refutations is an entropic-versus-energetic crossover on frustrated realizations. On $K_3$ with $w_1 < w_2 = w_3$, two excited configurations with $A = +1$ outweigh one lower-energy ground state with $A = -1$ at $r = 1$, so $\langle A \rangle_{1,y}$ has the entropic sign; cooling ($r > 1$) amplifies the energy gap, pulls $\langle A \rangle_{r,y}$ through zero, and lowers $q_A(r)$ below $q_A(1)$. On homogeneous $\Theta(1, L, L)$, two paths of length $L \approx e^{w+\alpha}$ carry effective weight $rw - \tfrac{1}{2}\log L$, reproducing the same competition without unequal couplings. All asymptotic theorems are proved analytically; direct 80-digit arithmetic in the accompanying verification script confirms the concrete finite-parameter witnesses of Proposition~\ref{prop:tempered-posterior-calibration-counterexamples--asymmetric-prior} and Remark~\ref{rem:tempered-posterior-calibration-counterexamples--witnesses}.
+
+\subsection*{Related work}
+
+In the $\pm J$ Ising spin glass, Nishimori~\cite{tempered-posterior-calibration-counterexamples--nishimori2002} used gauge transformations to prove $\partial q/\partial K = 2\,\partial m/\partial K$ and $\partial^2 q/\partial K^2 \ge 2\,\partial^2 m/\partial K^2$ on the Nishimori line $K = K_p$, together with the implication that $m \ge q$ forces $m(K, K_p) \le m(K_p, K_p)$ and $q(K, K_p) \le q(K_p, K_p)$. He noted that $\partial m/\partial K < 0$ at $K = K_p$ (depicted in Figure~3, right, of~\cite{tempered-posterior-calibration-counterexamples--nishimori2002}) was not ruled out by those relations and left a proof of $\partial m/\partial K > 0$ as an open problem. Theorems~\ref{thm:tempered-posterior-calibration-counterexamples--k3-refutation}, \ref{thm:tempered-posterior-calibration-counterexamples--theta-refutation}, and~\ref{thm:tempered-posterior-calibration-counterexamples--global-refutation} realize that negative-slope regime rigorously on finite graphs. Recent work of Wan, Dai, and Zhu~\cite{tempered-posterior-calibration-counterexamples--wan2026}, according to its published abstract, studies generalized information measures attaining extrema on the Nishimori line rather than finite-volume sign reversals of $m - q$ or negative slopes at $K = K_p$. A bounded literature search located no earlier source constructing finite-graph counterexamples to $D_A(r)\,\sgn(1-r) \ge 0$ or $m_A'(1) \ge 0$, proving the equal-weight single-cycle theorem, or constructing a degenerate zero-temperature counterexample with $D_A(\infty) > 0$.
+
+\section{Tempered calibration and the overlap identity}\label{sec:tempered-posterior-calibration-counterexamples--identity}\ReaderFocus{thm:tempered-posterior-calibration-counterexamples--calibration-identity}
+
+Let $\mathcal{S}$ be a finite state space equipped with a prior probability distribution $\pi$, and let $\mathcal{Y}$ be a finite observation space with positive likelihood $p(y \mid s) > 0$ for all $(s,y) \in \mathcal{S} \times \mathcal{Y}$. Let $(s,y)$ be drawn from the joint distribution $\Prob(s,y) = \pi(s) p(y \mid s)$. For each inverse-temperature ratio $r > 0$ and each observation $y \in \mathcal{Y}$, define the tempered posterior expectation of an observable $f : \mathcal{S} \to \R$ by
+\begin{equation}\label{eq:tempered-posterior-calibration-counterexamples--tempered-post}
+  \langle f \rangle_{r,y} := \frac{\sum_{s' \in \mathcal{S}} \pi(s') f(s') p(y \mid s')^r}{\sum_{s' \in \mathcal{S}} \pi(s') p(y \mid s')^r}.
+\end{equation}
+Define the cross-overlap (magnetization), self-overlap (Edwards--Anderson parameter), and calibration deficit of $f$ at inverse-temperature ratio $r > 0$ by
+\begin{equation}\label{eq:tempered-posterior-calibration-counterexamples--mqD-def}
+  m_f(r) := \E\big[f(s)\langle f \rangle_{r,y}\big], \qquad
+  q_f(r) := \E\big[\langle f \rangle_{r,y}^2\big], \qquad
+  D_f(r) := m_f(r) - q_f(r).
+\end{equation}
+At $r = 1$, $\langle f \rangle_{1,y} = \E[f(s) \mid y]$ is the true Bayesian posterior mean.
+
+\begin{theorem}[Exact calibration--overlap identity]\label{thm:tempered-posterior-calibration-counterexamples--calibration-identity}
+For every finite Bayesian model $(\mathcal{S}, \pi, p)$ with $p(y \mid s) > 0$, every observable $f : \mathcal{S} \to \R$, and every $r > 0$,
+\begin{align}
+  D_f(r) &= \E\big[\langle f \rangle_{r,y}\big(\langle f \rangle_{1,y} - \langle f \rangle_{r,y}\big)\big] \label{eq:tempered-posterior-calibration-counterexamples--D-tower}\\
+         &= \frac{1}{2}\Big(q_f(1) - q_f(r) - \E\big[\big(\langle f \rangle_{r,y} - \langle f \rangle_{1,y}\big)^2\big]\Big). \label{eq:tempered-posterior-calibration-counterexamples--D-mse}
+\end{align}
+Equivalently,
+\begin{equation}\label{eq:tempered-posterior-calibration-counterexamples--mq-excess-mse}
+\begin{aligned}
+  q_f(1) - q_f(r) &= 2 D_f(r) + \E\big[\big(\langle f \rangle_{r,y} - \langle f \rangle_{1,y}\big)^2\big], \\
+  m_f(1) - m_f(r) &= D_f(r) + \E\big[\big(\langle f \rangle_{r,y} - \langle f \rangle_{1,y}\big)^2\big].
+\end{aligned}
+\end{equation}
+\end{theorem}\uses{sec:tempered-posterior-calibration-counterexamples--identity,eq:tempered-posterior-calibration-counterexamples--tempered-post,eq:tempered-posterior-calibration-counterexamples--mqD-def}\ReaderCites{tempered-posterior-calibration-counterexamples--nishimori2002}
+
+\begin{proof}
+By the tower property of conditional expectation, since $\langle f \rangle_{r,y}$ is a function of $y$ alone,
+\[
+  m_f(r) = \E\big[\E[f(s) \mid y]\,\langle f \rangle_{r,y}\big] = \E\big[\langle f \rangle_{1,y} \langle f \rangle_{r,y}\big].
+\]
+Subtracting $q_f(r) = \E[\langle f \rangle_{r,y}^2]$ gives \eqref{eq:tempered-posterior-calibration-counterexamples--D-tower}. Expanding the squared excess error yields
+\[
+  \E\big[\big(\langle f \rangle_{r,y} - \langle f \rangle_{1,y}\big)^2\big]
+  = q_f(r) - 2 m_f(r) + q_f(1).
+\]
+Rearranging $q_f(1) - q_f(r) - \E[(\langle f \rangle_{r,y} - \langle f \rangle_{1,y})^2] = 2(m_f(r) - q_f(r)) = 2 D_f(r)$ establishes \eqref{eq:tempered-posterior-calibration-counterexamples--D-mse} and the first identity of \eqref{eq:tempered-posterior-calibration-counterexamples--mq-excess-mse}. At $r = 1$, \eqref{eq:tempered-posterior-calibration-counterexamples--D-tower} gives $m_f(1) = q_f(1)$; subtracting $D_f(r) = m_f(r) - q_f(r)$ from the first identity of \eqref{eq:tempered-posterior-calibration-counterexamples--mq-excess-mse} gives the second.
+\end{proof}\uses{eq:tempered-posterior-calibration-counterexamples--tempered-post,eq:tempered-posterior-calibration-counterexamples--mqD-def}
+
+\begin{corollary}[Sharp Nishimori derivative and monotonicity relations]\label{cor:tempered-posterior-calibration-counterexamples--nishimori-derivatives}
+Under the hypotheses of Theorem~\ref{thm:tempered-posterior-calibration-counterexamples--calibration-identity}, the functions $m_f, q_f, D_f$ are real-analytic on $(0,\infty)$ and satisfy:
+\begin{enumerate}
+  \item $D_f(1) = 0$, $q_f'(1) = 2 m_f'(1)$, $D_f'(1) = -m_f'(1) = -\tfrac{1}{2} q_f'(1) = -\E[\langle f \rangle_{1,y}\,\partial_r \langle f \rangle_{1,y}]$, and $q_f''(1) - 2 m_f''(1) = 2\E[(\partial_r \langle f \rangle_{1,y})^2] \ge 0$.
+  \item If $D_f(r) \ge 0$ (that is, $m_f(r) \ge q_f(r)$), then $q_f(r) \le q_f(1)$ and $m_f(r) \le m_f(1)$, with strict inequalities unless $\langle f \rangle_{r,y} = \langle f \rangle_{1,y}$ for all $y \in \mathcal{Y}$.
+  \item Conversely, if $q_f(r) \ge q_f(1)$, then $D_f(r) \le 0$, with strict inequality unless $\langle f \rangle_{r,y} = \langle f \rangle_{1,y}$ for all $y \in \mathcal{Y}$.
+\end{enumerate}
+\end{corollary}\uses{thm:tempered-posterior-calibration-counterexamples--calibration-identity}\ReaderCites{tempered-posterior-calibration-counterexamples--nishimori2002}
+
+\begin{proof}
+Because $\mathcal{S}$ and $\mathcal{Y}$ are finite and $p(y \mid s) > 0$, $\langle f \rangle_{r,y}$ is real-analytic in $r > 0$. Differentiating $q_f(r) - 2m_f(r) + q_f(1) = \E[(\langle f \rangle_{r,y} - \langle f \rangle_{1,y})^2]$ once and twice at $r = 1$ gives $q_f'(1) - 2m_f'(1) = 0$ and $q_f''(1) - 2m_f''(1) = 2\E[(\partial_r \langle f \rangle_{1,y})^2] \ge 0$. Differentiating \eqref{eq:tempered-posterior-calibration-counterexamples--D-tower} at $r = 1$ gives $D_f'(1) = -\E[\langle f \rangle_{1,y}\,\partial_r \langle f \rangle_{1,y}] = -m_f'(1) = -\frac{1}{2} q_f'(1)$. Parts 2 and 3 follow immediately from \eqref{eq:tempered-posterior-calibration-counterexamples--mq-excess-mse} and the non-negativity of $\E[(\langle f \rangle_{r,y} - \langle f \rangle_{1,y})^2]$.
+\end{proof}\uses{thm:tempered-posterior-calibration-counterexamples--calibration-identity,eq:tempered-posterior-calibration-counterexamples--D-tower,eq:tempered-posterior-calibration-counterexamples--mq-excess-mse}
+
+\begin{remark}
+In the $\pm J$ Ising spin glass, part~1 and the qualitative part of part~2 were derived via gauge transformations by Nishimori~\cite{tempered-posterior-calibration-counterexamples--nishimori2002}. Theorem~\ref{thm:tempered-posterior-calibration-counterexamples--calibration-identity} shows that both identities hold for every finite Bayesian model without gauge symmetry and identifies the exact remainder $\E[(\langle f \rangle_{r,y} - \langle f \rangle_{1,y})^2]$ as the excess mean squared error of the tempered posterior mean.
+\end{remark}\ReaderCites{tempered-posterior-calibration-counterexamples--nishimori2002}
+
+\begin{proposition}[Failure for an asymmetric prior on one bit]\label{prop:tempered-posterior-calibration-counterexamples--asymmetric-prior}\evidence{verify_witnesses}
+Let $\mathcal{S} = \{\pm 1\}$ with prior $\pi(+1) = p \in (0,1)$, $\pi(-1) = 1 - p$, and binary symmetric channel $p(y \mid s) = \exp(w y s)/(2\cosh w)$ with $w > 0$ and $y \in \{\pm 1\}$. Let $f(s) = s$. For $p = 9/10$, $w = 1/5$, and $r = 1/5 < 1$, we have $D_f(1/5) < 0$.
+\end{proposition}\uses{sec:tempered-posterior-calibration-counterexamples--identity,thm:tempered-posterior-calibration-counterexamples--calibration-identity}
+
+\begin{proof}
+Set $h_0 := \tfrac{1}{2}\log(p/(1-p)) = \tfrac{1}{2}\log 9 > 0$. By \eqref{eq:tempered-posterior-calibration-counterexamples--tempered-post}, $\langle s \rangle_{r,y} = \tanh(h_0 + r w y)$ for $y \in \{\pm 1\}$. Let $q_w := (1 + e^{-2w})^{-1}$, so $\Prob(y = +1) = p q_w + (1-p)(1-q_w)$ and $\Prob(y = -1) = 1 - \Prob(y = +1)$. By \eqref{eq:tempered-posterior-calibration-counterexamples--D-tower},
+\begin{align*}
+  D_f(r) &= \Prob(y = +1)\tanh(h_0 + rw)\big(\tanh(h_0 + w) - \tanh(h_0 + rw)\big) \\
+         &\quad + \Prob(y = -1)\tanh(h_0 - rw)\big(\tanh(h_0 - w) - \tanh(h_0 - rw)\big).
+\end{align*}
+At $p = 9/10$, $w = 1/5$, $r = 1/5$, we have $h_0 \approx 1.0986$, so both $h_0 + rw$ and $h_0 - rw$ are positive, while the second summand is negative and outweighs the first: direct evaluation gives $D_f(1/5) = -6.3326268\ldots \times 10^{-4} < 0$.
+\end{proof}\uses{thm:tempered-posterior-calibration-counterexamples--calibration-identity,eq:tempered-posterior-calibration-counterexamples--tempered-post,eq:tempered-posterior-calibration-counterexamples--D-tower}
+\section{Binary linear codes and positive regimes}\label{sec:tempered-posterior-calibration-counterexamples--positive}\ReaderFocus{thm:tempered-posterior-calibration-counterexamples--equal-weight-cycle}
+
+We now specialize to binary linear codes under binary symmetric channels (equivalently, $\pm J$ Ising models with arbitrary multi-spin interactions). Let $k \ge 1$ be an integer, let $\mathcal{S} = \{\pm 1\}^k$ carry the uniform prior $\pi(s) = 2^{-k}$, and let $E$ be a finite index set of parity checks. Each $e \in E$ specifies a character (parity) $\chi_e : \{\pm 1\}^k \to \{\pm 1\}$, $\chi_e(s) = \prod_{i \in S_e} s_i$ for a subset $S_e \subseteq \{1,\dots,k\}$, together with a positive weight $w_e > 0$. Given $s \in \{\pm 1\}^k$, the observations $y = (y_e)_{e \in E} \in \{\pm 1\}^E$ are conditionally independent with
+\begin{equation}\label{eq:tempered-posterior-calibration-counterexamples--bsc-likelihood}
+  p(y \mid s) = \prod_{e \in E} \frac{\exp(w_e y_e \chi_e(s))}{2\cosh w_e}.
+\end{equation}
+For any parity (character) $A : \{\pm 1\}^k \to \{\pm 1\}$, we write $D_A(r) := \E[A(s)\langle A \rangle_{r,y}] - \E[\langle A \rangle_{r,y}^2]$. By gauge invariance of the joint law under $(s, y) \mapsto (\tau s, (\chi_e(\tau) y_e)_{e \in E})$ for $\tau \in \{\pm 1\}^k$, the conditional distribution of $A(s)\langle A \rangle_{r,y}$ and $\langle A \rangle_{r,y}^2$ given $s$ is independent of $s$. Fixing $s = \mathbf{1} := (+1,\dots,+1)$, the coordinates $(y_e)_{e \in E}$ are independent $\{\pm 1\}$-valued random variables with $\E[y_e] = \tanh w_e$.
+
+For any subset $F \subseteq E$, set $\chi_F := \prod_{e \in F} \chi_e$ and $y_F := \prod_{e \in F} y_e$.
+
+\begin{lemma}[High-temperature character expansion]\label{lem:tempered-posterior-calibration-counterexamples--character-expansion}
+For every binary linear code $(\{\chi_e\}_{e \in E}, \{w_e\}_{e \in E})$, every parity $A$, every $y \in \{\pm 1\}^E$, and every $r > 0$,
+\begin{equation}\label{eq:tempered-posterior-calibration-counterexamples--char-expansion}
+  \langle A \rangle_{r,y}
+  = \frac{\sum_{F \subseteq E : \chi_F = A} y_F \prod_{e \in F} \tanh(r w_e)}
+         {\sum_{C \subseteq E : \chi_C = \mathbf{1}} y_C \prod_{e \in C} \tanh(r w_e)}.
+\end{equation}
+\end{lemma}\uses{sec:tempered-posterior-calibration-counterexamples--positive,eq:tempered-posterior-calibration-counterexamples--bsc-likelihood}
+
+\begin{proof}
+Using $\exp(r w_e y_e \chi_e(s)) = \cosh(r w_e)\big(1 + y_e \chi_e(s) \tanh(r w_e)\big)$, expand the product over $e \in E$:
+\[
+  \prod_{e \in E} \exp(r w_e y_e \chi_e(s))
+  = \left(\prod_{e \in E} \cosh(r w_e)\right) \sum_{F \subseteq E} y_F \left(\prod_{e \in F} \tanh(r w_e)\right) \chi_F(s).
+\]
+Summing against $A(s)$ and against $1$ over $s \in \{\pm 1\}^k$ and applying character orthogonality $\sum_{s} \chi(s) = 2^k \mathbf{1}_{\{\chi = \mathbf{1}\}}$ yields \eqref{eq:tempered-posterior-calibration-counterexamples--char-expansion} after canceling $2^k \prod_{e \in E} \cosh(r w_e)$.
+\end{proof}\uses{eq:tempered-posterior-calibration-counterexamples--bsc-likelihood}
+
+\begin{proposition}[Cycle-free codes and one-bit codes]\label{prop:tempered-posterior-calibration-counterexamples--trees-and-one-bit}
+Let $(\{\chi_e\}_{e \in E}, \{w_e\}_{e \in E})$ be a binary linear code with $w_e > 0$ for all $e \in E$, and let $A$ be a non-constant parity.
+\begin{enumerate}
+  \item If the characters $\{\chi_e\}_{e \in E}$ are linearly independent over $\mathbb{F}_2$ (equivalently, the code has no non-empty dual codeword $C \subseteq E$ with $\chi_C = \mathbf{1}$) and $A = \chi_P$ for a non-empty subset $P \subseteq E$, then for all $r > 0$,
+  \[
+    D_A(r) = \left(\prod_{e \in P} \tanh(r w_e)\right)\left(\prod_{e \in P} \tanh(w_e) - \prod_{e \in P} \tanh(r w_e)\right),
+  \]
+  which strictly has the sign of $1 - r$.
+  \item If $k = 1$, $E$ is non-empty, and $\chi_e(s) = s_1$ for all $e \in E$ (arbitrary repeated observations of $s_1$), then $D_{s_1}(r)$ strictly has the sign of $1 - r$ for all $r > 0$.
+\end{enumerate}
+\end{proposition}\uses{sec:tempered-posterior-calibration-counterexamples--positive,thm:tempered-posterior-calibration-counterexamples--calibration-identity,lem:tempered-posterior-calibration-counterexamples--character-expansion}
+
+\begin{proof}
+For part~1, linear independence implies that the only subset $C \subseteq E$ with $\chi_C = \mathbf{1}$ is $C = \emptyset$, and the unique subset $F \subseteq E$ with $\chi_F = A$ is $F = P$. By Lemma~\ref{lem:tempered-posterior-calibration-counterexamples--character-expansion}, $\langle A \rangle_{r,y} = y_P \prod_{e \in P} \tanh(r w_e)$. Since $y_P^2 = 1$, Theorem~\ref{thm:tempered-posterior-calibration-counterexamples--calibration-identity} gives the stated formula. Because $r \mapsto \prod_{e \in P} \tanh(r w_e)$ is strictly positive and strictly increasing on $(0,\infty)$, $D_A(r)$ strictly has the sign of $1 - r$.
+
+For part~2, let $L(y) := \sum_{e \in E} w_e y_e$. Then $\langle s_1 \rangle_{r,y} = \tanh(r L(y))$, so Theorem~\ref{thm:tempered-posterior-calibration-counterexamples--calibration-identity} gives
+\[
+  D_{s_1}(r) = \E\big[\tanh(r L(y))\big(\tanh(L(y)) - \tanh(r L(y))\big)\big].
+\]
+For every $x \in \R \setminus \{0\}$, $\tanh(rx)(\tanh(x) - \tanh(rx))$ strictly has the sign of $1 - r$ because $\tanh$ is odd and strictly increasing. Since $E$ is non-empty and $w_e > 0$, $\Prob(L(y) \neq 0) > 0$, so $D_{s_1}(r)$ strictly has the sign of $1 - r$.
+\end{proof}\uses{thm:tempered-posterior-calibration-counterexamples--calibration-identity,lem:tempered-posterior-calibration-counterexamples--character-expansion,eq:tempered-posterior-calibration-counterexamples--D-tower,eq:tempered-posterior-calibration-counterexamples--char-expansion}
+
+\begin{theorem}[Equal-weight single cycle]\label{thm:tempered-posterior-calibration-counterexamples--equal-weight-cycle}
+Let $G = C_n$ ($n \ge 3$) be a single cycle with equal edge weights $w_e = w > 0$ for all $e \in E(C_n)$ (checks $\chi_{uv}(s) = s_u s_v$ on $\{\pm 1\}^n$ modulo global spin flip). Then for every pair of distinct vertices $i, j \in V(C_n)$, every disorder realization $y \in \{\pm 1\}^{E(C_n)}$, and $A(s) = s_i s_j$, the magnitude $|\langle A \rangle_{r,y}|$ is non-decreasing in $r > 0$. Consequently, $D_A(r)$ strictly has the sign of $1 - r$ for every $r > 0$.
+\end{theorem}\uses{sec:tempered-posterior-calibration-counterexamples--positive,thm:tempered-posterior-calibration-counterexamples--calibration-identity,lem:tempered-posterior-calibration-counterexamples--character-expansion}
+
+\begin{proof}
+Let the two edge-disjoint paths between $i$ and $j$ on $C_n$ have lengths $a$ and $b$, with $1 \le a \le b$ and $a + b = n$. Set $u := \tanh(r w) \in (0,1)$, which is strictly increasing in $r > 0$, and let $Y_1, Y_2 \in \{\pm 1\}$ be the products of $y_e$ along the two paths. By Lemma~\ref{lem:tempered-posterior-calibration-counterexamples--character-expansion},
+\[
+  \langle A \rangle_{r,y} = \frac{Y_1 u^a + Y_2 u^b}{1 + Y_1 Y_2 u^{a+b}}.
+\]
+If $Y_1 Y_2 = +1$ (unfrustrated cycle), then $|\langle A \rangle_{r,y}| = \frac{u^a + u^b}{1 + u^{a+b}} = \tanh(\atanh(u^a) + \atanh(u^b))$, which is strictly increasing in $u \in (0,1)$. If $Y_1 Y_2 = -1$ (frustrated cycle) and $a = b$, then $\langle A \rangle_{r,y} = 0$ identically. If $Y_1 Y_2 = -1$ and $1 \le a < b$, then $|\langle A \rangle_{r,y}| = f_{a,b}(u) := \frac{u^a - u^b}{1 - u^{a+b}}$. Differentiating gives
+\begin{align*}
+  \frac{u(1 - u^{a+b})^2}{u^a}\, f_{a,b}'(u)
+  &= (a - b u^{b-a})(1 - u^{a+b}) + (a + b) u^{a+b}(1 - u^{b-a}) \\
+  &= a - b u^{b-a} + b u^{a+b} - a u^{2b} =: g(u).
+\end{align*}
+We have $g(1) = 0$, and for every $u \in (0,1)$,
+\[
+  g'(u) = b u^{b-a-1}\big(-(b - a) + (a + b) u^{2a} - 2a u^{a+b}\big).
+\]
+By the strict weighted AM--GM inequality applied to $1$ with weight $\frac{b-a}{a+b}$ and $u^{a+b}$ with weight $\frac{2a}{a+b}$,
+\[
+  \frac{(b - a) \cdot 1 + 2a \cdot u^{a+b}}{a + b} > \big(1^{b-a} (u^{a+b})^{2a}\big)^{1/(a+b)} = u^{2a},
+\]
+so $g'(u) < 0$ on $(0,1)$. Hence $g(u) > g(1) = 0$ and $f_{a,b}'(u) > 0$ for all $u \in (0,1)$.
+
+Thus for every $y \in \{\pm 1\}^{E(C_n)}$, $\langle A \rangle_{r,y}$ has constant sign (or is identically zero) and non-decreasing magnitude in $r > 0$, so $\langle A \rangle_{r,y}(\langle A \rangle_{1,y} - \langle A \rangle_{r,y})$ has the sign of $1 - r$ pointwise, strictly on the positive-probability event $Y_1 Y_2 = +1$. Taking expectations and applying Theorem~\ref{thm:tempered-posterior-calibration-counterexamples--calibration-identity} concludes the proof.
+\end{proof}\uses{thm:tempered-posterior-calibration-counterexamples--calibration-identity,lem:tempered-posterior-calibration-counterexamples--character-expansion,eq:tempered-posterior-calibration-counterexamples--D-tower,eq:tempered-posterior-calibration-counterexamples--char-expansion}
+
+\begin{proposition}[Universal high-temperature and generic zero-temperature endpoints]\label{prop:tempered-posterior-calibration-counterexamples--endpoints}
+Let $(\{\chi_e\}_{e \in E}, \{w_e\}_{e \in E})$ be a binary linear code with $w_e > 0$ for all $e \in E$, and let $A$ be a parity in the $\mathbb{F}_2$-linear span of $\{\chi_e\}_{e \in E}$ with $A \neq \mathbf{1}$.
+\begin{enumerate}
+  \item Let $d := \min\{|F| : F \subseteq E,\; \chi_F = A\} \ge 1$. As $r \to 0^+$,
+  \[
+    D_A(r) = r^d \sum_{\substack{F \subseteq E : \chi_F = A \\ |F| = d}} \left(\prod_{e \in F} w_e \tanh w_e\right) + O(r^{d+1}),
+  \]
+  so $D_A(r) > 0$ for all sufficiently small $r > 0$.
+  \item Let $\langle A \rangle_{\infty,y} := \lim_{r \to \infty} \langle A \rangle_{r,y}$ be the uniform average of $A(s)$ over maximizers of $H_y(s) := \sum_{e \in E} w_e y_e \chi_e(s)$ (ground states of $-H_y(s)$). If $\langle A \rangle_{\infty,y} \in \{-1, 0, +1\}$ for every $y \in \{\pm 1\}^E$ (in particular, whenever the weights $\{w_e\}_{e \in E}$ are generic so that every $H_y$ has a unique maximizer up to symmetries of the code), then $D_A(\infty) := \lim_{r \to \infty} D_A(r) < 0$ strictly.
+\end{enumerate}
+\end{proposition}\uses{sec:tempered-posterior-calibration-counterexamples--positive,thm:tempered-posterior-calibration-counterexamples--calibration-identity,lem:tempered-posterior-calibration-counterexamples--character-expansion}
+
+\begin{proof}
+For part~1, by Lemma~\ref{lem:tempered-posterior-calibration-counterexamples--character-expansion}, the denominator of $\langle A \rangle_{r,y}$ is $1 + O(r)$ (uniformly in $y$) and the numerator is $r^d \sum_{|F|=d,\;\chi_F=A} y_F \prod_{e \in F} w_e + O(r^{d+1})$. Hence $\langle A \rangle_{r,y} = r^d \sum_{|F|=d,\;\chi_F=A} y_F \prod_{e \in F} w_e + O(r^{d+1})$ and $\langle A \rangle_{r,y}^2 = O(r^{2d}) = O(r^{d+1})$ since $d \ge 1$. Fixing $s = \mathbf{1}$, we have $\E[y_F] = \prod_{e \in F} \tanh w_e > 0$, so $D_A(r) = \E[\langle A \rangle_{r,y}] - \E[\langle A \rangle_{r,y}^2]$ has the stated expansion, whose leading coefficient is strictly positive.
+
+For part~2, by Theorem~\ref{thm:tempered-posterior-calibration-counterexamples--calibration-identity} and bounded convergence over the finite set $\mathcal{Y}$,
+\[
+  D_A(\infty) = \E\big[\langle A \rangle_{\infty,y}\big(\langle A \rangle_{1,y} - \langle A \rangle_{\infty,y}\big)\big].
+\]
+For every $y$ with $\langle A \rangle_{\infty,y} = 0$, the integrand vanishes; for every $y$ with $\langle A \rangle_{\infty,y} = \pm 1$, we have $\pm 1(\langle A \rangle_{1,y} \mp 1) = \pm \langle A \rangle_{1,y} - 1 \le 0$ since $|\langle A \rangle_{1,y}| \le 1$. Moreover, at $y = \mathbf{1}$ (which has positive probability $\Prob(y = \mathbf{1}) > 0$), every maximizer $s$ of $H_{\mathbf{1}}(s) = \sum_{e \in E} w_e \chi_e(s)$ satisfies $\chi_e(s) = +1$ for all $e \in E$ (since $w_e > 0$ and $s = \mathbf{1}$ attains $\sum_{e \in E} w_e$); because $A$ lies in the $\mathbb{F}_2$-span of $\{\chi_e\}$, every such maximizer has $A(s) = +1$, so $\langle A \rangle_{\infty,\mathbf{1}} = +1$. Meanwhile, $p(\mathbf{1} \mid s) > 0$ for all $s \in \{\pm 1\}^k$ and $A \neq \mathbf{1}$ takes both values $\pm 1$, so $|\langle A \rangle_{1,\mathbf{1}}| < 1$. Hence the summand at $y = \mathbf{1}$ is strictly negative, proving $D_A(\infty) < 0$.
+\end{proof}\uses{thm:tempered-posterior-calibration-counterexamples--calibration-identity,lem:tempered-posterior-calibration-counterexamples--character-expansion,eq:tempered-posterior-calibration-counterexamples--D-tower,eq:tempered-posterior-calibration-counterexamples--char-expansion}
+\section{Refutations of finite-volume Nishimori ordering}\label{sec:tempered-posterior-calibration-counterexamples--refutations}\ReaderFocus{thm:tempered-posterior-calibration-counterexamples--theta-refutation}
+
+We show that the positive results of Section~\ref{sec:tempered-posterior-calibration-counterexamples--positive} are sharp in every direction: breaking equal weights on the smallest cycle ($K_3$), increasing the cyclomatic number from $1$ to $2$ while keeping all weights equal ($\Theta(1, L, L)$), passing to global order parameters on a homogeneous simple graph, or allowing degenerate ground states at $r = \infty$ ($C_4$) all refute the finite-volume Nishimori ordering $D_A(r)\,\sgn(1 - r) \ge 0$ and the derivative inequality $m_A'(1) \ge 0$ posed in~\cite{tempered-posterior-calibration-counterexamples--nishimori2002}.
+
+\begin{theorem}[Minimal heterogeneous refutation on $K_3$]\label{thm:tempered-posterior-calibration-counterexamples--k3-refutation}
+Consider the triangle code $K_3$ ($k = 2$, $E = \{1, 2, 3\}$, checks $\chi_1(s) = s_1$, $\chi_2(s) = s_2$, $\chi_3(s) = s_1 s_2$) with weights $(w_1, w_2, w_3) = (w, w + \delta, w + \delta)$, where $w > 0$ and $0 < \delta < \tfrac{1}{2}\log 2$. For $A(s) = s_1$ and every fixed $r > \tfrac{1}{2}$,
+\begin{equation}\label{eq:tempered-posterior-calibration-counterexamples--k3-limit}
+  \lim_{w \to \infty} e^{2w} D_A(r)
+  = (1 + 2 e^{-2\delta})\,\phi_\delta(r)\big(\phi_\delta(1) - \phi_\delta(r)\big),
+  \qquad \phi_\delta(r) := \tanh\!\left(\tfrac{1}{2}\log 2 - r\delta\right),
+\end{equation}
+and
+\begin{equation}\label{eq:tempered-posterior-calibration-counterexamples--k3-slope-limit}
+  \lim_{w \to \infty} e^{2w} D_A'(1)
+  = (1 + 2 e^{-2\delta})\,\delta\,\phi_\delta(1)\,\sech^2\!\left(\tfrac{1}{2}\log 2 - \delta\right) > 0.
+\end{equation}
+Consequently,
+\begin{enumerate}
+  \item for all sufficiently large $w$, $D_A'(1) > 0$, equivalently $m_A'(1) < 0$ and $q_A'(1) = 2 m_A'(1) < 0$;
+  \item for every fixed $r \in (\tfrac{1}{2}, 1)$ (and uniformly on each compact subinterval of $(\tfrac{1}{2}, 1)$), $D_A(r) < 0$ for all sufficiently large $w$; and for every fixed $r \in (1, \tfrac{\log 2}{2\delta})$ (and uniformly on each compact subinterval of $(1, \tfrac{\log 2}{2\delta})$), $D_A(r) > 0$ for all sufficiently large $w$, violating $D_A(r)\,\sgn(1-r) \ge 0$ on both sides of $r = 1$;
+  \item for all sufficiently large $w$, $D_A(r)$ has at least three distinct zeros in $(0,\infty)$.
+\end{enumerate}
+\end{theorem}\uses{sec:tempered-posterior-calibration-counterexamples--positive,thm:tempered-posterior-calibration-counterexamples--calibration-identity,cor:tempered-posterior-calibration-counterexamples--nishimori-derivatives,lem:tempered-posterior-calibration-counterexamples--character-expansion,prop:tempered-posterior-calibration-counterexamples--endpoints}\ReaderCites{tempered-posterior-calibration-counterexamples--nishimori2002}
+
+\begin{proof}
+Set $t_1 := \tanh w$, $t_2 := \tanh(w + \delta)$, $u_1 := \tanh(rw)$, and $u_2 := \tanh(r(w + \delta))$. By Lemma~\ref{lem:tempered-posterior-calibration-counterexamples--character-expansion}, $\langle A \rangle_{r,y} = y_1 a(r)$ when $y_1 y_2 y_3 = +1$ and $\langle A \rangle_{r,y} = y_1 b(r)$ when $y_1 y_2 y_3 = -1$, where
+\[
+  a(r) := \frac{u_1 + u_2^2}{1 + u_1 u_2^2}, \qquad
+  b(r) := \frac{u_1 - u_2^2}{1 - u_1 u_2^2}.
+\]
+Fixing $s = \mathbf{1}$, we have $\Prob(y_1 y_2 y_3 = +1) = \tfrac{1}{2}(1 + t_1 t_2^2)$ and $\Prob(y_1 y_2 y_3 = -1) = \tfrac{1}{2}(1 - t_1 t_2^2)$. By Theorem~\ref{thm:tempered-posterior-calibration-counterexamples--calibration-identity},
+\[
+  D_A(r) = \frac{1 + t_1 t_2^2}{2}\, a(r)\big(a(1) - a(r)\big)
+         + \frac{1 - t_1 t_2^2}{2}\, b(r)\big(b(1) - b(r)\big).
+\]
+As $w \to \infty$ with $\delta > 0$ and $r > 0$ fixed, $\tanh(x) = 1 - 2 e^{-2x} + O(e^{-4x})$ gives
+\[
+  1 - u_1 = 2 e^{-2rw} + O(e^{-4rw}), \qquad
+  1 - u_2^2 = 4 e^{-2r(w+\delta)} + O(e^{-4r(w+\delta)}).
+\]
+Hence
+\[
+  1 - a(r) = \frac{(1 - u_1)(1 - u_2^2)}{1 + u_1 u_2^2} = O\big(e^{-2r(2w+\delta)}\big).
+\]
+For $r > \tfrac{1}{2}$, we have $2\min(1, r)(2w + \delta) > 2w + \delta$, so $a(r)(a(1) - a(r)) = o(e^{-2w})$. Meanwhile,
+\[
+  \frac{1 - t_1 t_2^2}{2} = \frac{(1 - t_1) + t_1(1 - t_2^2)}{2} = (1 + 2 e^{-2\delta}) e^{-2w} + O(e^{-4w}),
+\]
+and
+\begin{align*}
+  b(r) &= \frac{(1 - u_2^2) - (1 - u_1)}{(1 - u_2^2) + (1 - u_1) - (1 - u_1)(1 - u_2^2)} \\
+       &= \frac{4 e^{-2r\delta} - 2 + O(e^{-2rw})}{4 e^{-2r\delta} + 2 + O(e^{-2rw})}
+       \longrightarrow \frac{2 e^{-2r\delta} - 1}{2 e^{-2r\delta} + 1} = \phi_\delta(r).
+\end{align*}
+Multiplying by $e^{2w}$ and letting $w \to \infty$ yields \eqref{eq:tempered-posterior-calibration-counterexamples--k3-limit}, uniformly on compact subsets of $(\tfrac{1}{2}, \infty)$ since the $O(e^{-2rw})$ and $O(e^{-2\min(1,r)(2w+\delta)})$ error terms are uniform there. To evaluate $D_A'(1)$, note that $a'(1) = O(w e^{-4w-2\delta}) = o(e^{-2w})$, while multiplying numerator and denominator of $b(r)$ by $e^{2rw}$ writes $b(r) = \frac{N_w(r)}{M_w(r)}$ with
+\[
+  N_w(r) = 4 e^{-2r\delta} - 2 + O(e^{-2rw}), \qquad M_w(r) = 4 e^{-2r\delta} + 2 + O(e^{-2rw}),
+\]
+whose $r$-derivatives at $r = 1$ converge to $-8\delta e^{-2\delta} + O(w e^{-2w})$; hence $b'(1) \to \phi_\delta'(1) = -\delta \sech^2(\tfrac{1}{2}\log 2 - \delta)$, yielding \eqref{eq:tempered-posterior-calibration-counterexamples--k3-slope-limit} since $\phi_\delta(1) > 0$ for $\delta < \tfrac{1}{2}\log 2$.
+
+Since $\phi_\delta(r)$ is strictly decreasing with $\phi_\delta(1) > 0$ and unique zero at $r_0 := \tfrac{\log 2}{2\delta} > 1$, the right-hand side of \eqref{eq:tempered-posterior-calibration-counterexamples--k3-limit} is strictly negative on $(\tfrac{1}{2}, 1)$ and strictly positive on $(1, r_0)$, establishing items~1 and~2. Fixing any single $r_- \in (\tfrac{1}{2}, 1)$ and $r_+ \in (1, r_0)$, for all sufficiently large $w$ we have $D_A(r_-) < 0$ and $D_A(r_+) > 0$, while Proposition~\ref{prop:tempered-posterior-calibration-counterexamples--endpoints} gives $D_A(r) > 0$ for small $r > 0$ and $D_A(\infty) < 0$ (since $w < w + \delta$ yields a unique ground state on every realization). By continuity, $D_A(r)$ has at least one zero in $(0, r_-)$, the zero at $r = 1$, and at least one zero in $(r_+, \infty)$, proving item~3.
+\end{proof}\uses{thm:tempered-posterior-calibration-counterexamples--calibration-identity,cor:tempered-posterior-calibration-counterexamples--nishimori-derivatives,lem:tempered-posterior-calibration-counterexamples--character-expansion,prop:tempered-posterior-calibration-counterexamples--endpoints,eq:tempered-posterior-calibration-counterexamples--D-tower,eq:tempered-posterior-calibration-counterexamples--char-expansion}
+
+\begin{theorem}[Homogeneous $\pm J$ refutation on $\Theta(1, L, L)$]\label{thm:tempered-posterior-calibration-counterexamples--theta-refutation}
+For each integer $L \ge 2$, let $\Theta(1, L, L)$ be the simple, planar, series-parallel graph on $2L$ vertices and $2L + 1$ edges consisting of two distinguished vertices $u, v$ joined by one direct edge and two internally disjoint paths of length $L$, with equal edge weights $w_e = w > 0$ on every edge. Let $A(s) = s_u s_v$. Fix $\alpha > 0$, set $L = \lfloor e^{w + \alpha} \rfloor$, and for any $c \in \R$ let $r(w) := 1 + c/w$. Then as $w \to \infty$,
+\begin{equation}\label{eq:tempered-posterior-calibration-counterexamples--theta-limit}
+  \lim_{w \to \infty} e^{2w} D_A\!\left(1 + \frac{c}{w}\right)
+  = (1 + e^{2\alpha})\,\tanh(c - \alpha)\big(\tanh(-\alpha) - \tanh(c - \alpha)\big),
+\end{equation}
+and
+\begin{equation}\label{eq:tempered-posterior-calibration-counterexamples--theta-slope-limit}
+  \lim_{w \to \infty} \frac{e^{2w}}{w} D_A'(1)
+  = (1 + e^{2\alpha})\,\tanh(\alpha)\,\sech^2(\alpha) > 0.
+\end{equation}
+Consequently, for all sufficiently large $w$ (and $L = \lfloor e^{w + \alpha} \rfloor$), $D_A'(1) > 0$ (so $m_A'(1) < 0$ and $q_A'(1) < 0$), $D_A(r) < 0$ for $r$ immediately below $1$, and $D_A(r) > 0$ for $r \in (1, 1 + \alpha/w)$ immediately above $1$.
+\end{theorem}\uses{sec:tempered-posterior-calibration-counterexamples--positive,thm:tempered-posterior-calibration-counterexamples--calibration-identity,cor:tempered-posterior-calibration-counterexamples--nishimori-derivatives,lem:tempered-posterior-calibration-counterexamples--character-expansion}\ReaderCites{tempered-posterior-calibration-counterexamples--nishimori2002}
+
+\begin{proof}
+Integrating out the $L - 1$ internal spins along each length-$L$ path using the identity
+\[
+  \sum_{x_1,\dots,x_{L-1} \in \{\pm 1\}} \prod_{j=1}^{L} \exp(r w y_j x_{j-1} x_j)
+  = 2^{L-1} (\cosh r w)^L \big(1 + Y \tanh(r w)^L x_0 x_L\big),
+\]
+where $x_0 = s_u$, $x_L = s_v$, and $Y = \prod_{j=1}^L y_j \in \{\pm 1\}$, reduces $\Theta(1, L, L)$ exactly to three independent path parities $(Y_1, Y_2, Y_3) \in \{\pm 1\}^3$ with $\E[Y_1] = t_1 := \tanh w$ and $\E[Y_2] = \E[Y_3] = t_2 := \tanh(w)^L$ (fixing $s = \mathbf{1}$). Writing $u_1 := \tanh(r w)$ and $u_2 := \tanh(r w)^L$, the tempered posterior mean is
+\[
+  \langle A \rangle_{r,y} = \tanh\big(Y_1 \atanh(u_1) + (Y_2 + Y_3)\atanh(u_2)\big).
+\]
+Now fix $\alpha > 0$ and $c \in \R$, set $L = \lfloor e^{w+\alpha} \rfloor$, and let $r = 1 + c/w$. As $w \to \infty$, we have $L e^{-2rw} = e^{\alpha - 2c - w}(1 + O(e^{-w})) \to 0$, so
+\[
+  u_2 = \big(1 - 2 e^{-2rw} + O(e^{-4rw})\big)^L = 1 - 2 L e^{-2rw} + O(L^2 e^{-4rw}),
+\]
+and therefore
+\[
+  \atanh(u_2) = -\frac{1}{2}\log(L e^{-2rw}) + O(L e^{-2rw}) = r w - \frac{1}{2}\log L + O(e^{-w}) = \frac{w}{2} + c - \frac{\alpha}{2} + O(e^{-w}).
+\]
+Meanwhile $\atanh(u_1) = r w = w + c$. We evaluate the contribution $p(Y)\, m_Y(r)(m_Y(1) - m_Y(r))$ of all eight triples $Y = (Y_1, Y_2, Y_3) \in \{\pm 1\}^3$ to $D_A(r)$:
+\begin{itemize}
+  \item $Y = (+1, +1, +1)$: $p(Y) \le 1$ and $h_Y(r) = 2w + 3c - \alpha + O(e^{-w})$, so $1 - m_Y(r) = O(e^{-4w})$ and the contribution is $O(e^{-4w}) = o(e^{-2w})$.
+  \item $Y = (+1, +1, -1)$ or $(+1, -1, +1)$: $p(Y) = \frac{1+t_1}{2}\frac{1+t_2}{2}\frac{1-t_2}{2} = O(L e^{-2w}) = O(e^{-w})$, while $Y_2 + Y_3 = 0$ gives $h_Y(r) = r w = w + c$, so $m_Y(1) - m_Y(r) = O(e^{-2w})$ and the contribution is $O(e^{-3w}) = o(e^{-2w})$.
+  \item $Y = (-1, +1, -1)$, $(-1, -1, +1)$, or $(-1, -1, -1)$: $p(Y) = O(e^{-2w} \cdot L e^{-2w}) = O(e^{-3w}) = o(e^{-2w})$, and $|m_Y(r)(m_Y(1) - m_Y(r))| \le 2$.
+  \item $Y = (-1, +1, +1)$: $p(Y) = \frac{1-t_1}{2}(\frac{1+t_2}{2})^2 = e^{-2w}(1 + o(1))$ and
+  \[
+    h_Y(r) = -(w + c) + 2\left(\frac{w}{2} + c - \frac{\alpha}{2}\right) + O(e^{-w}) = c - \alpha + O(e^{-w}).
+  \]
+  \item $Y = (+1, -1, -1)$: $p(Y) = \frac{1+t_1}{2}(\frac{1-t_2}{2})^2 = L^2 e^{-4w}(1 + o(1)) = e^{2\alpha - 2w}(1 + o(1))$, and $h_Y(r) = -(c - \alpha) + O(e^{-w}) = -h_{(-1,+1,+1)}(r) + O(e^{-w})$.
+\end{itemize}
+Because $m \mapsto m(m_1 - m)$ is invariant under $(m, m_1) \mapsto (-m, -m_1)$, the two dominant events $Y = (-1, +1, +1)$ and $Y = (+1, -1, -1)$ combine with total probability $(1 + e^{2\alpha}) e^{-2w}(1 + o(1))$, yielding \eqref{eq:tempered-posterior-calibration-counterexamples--theta-limit}.
+
+For \eqref{eq:tempered-posterior-calibration-counterexamples--theta-slope-limit}, note that $\left.\frac{\dd}{\dd r}\atanh(u_2)\right|_{r=1} = \frac{L w t_1^{L-1}\sech^2 w}{1 - t_2^2} = w(1 + O(e^{-w}))$ while $\left.\frac{\dd}{\dd r}\atanh(u_1)\right|_{r=1} = w$. Thus on both dominant events $h_Y'(1) = \pm w(1 + O(e^{-w}))$, and the remaining six events contribute $O(w e^{-3w}) = o(w e^{-2w})$ to $D_A'(1) = -\E[m_Y(1)(1 - m_Y(1)^2) h_Y'(1)]$, establishing \eqref{eq:tempered-posterior-calibration-counterexamples--theta-slope-limit}. For $\alpha > 0$, $\tanh(c - \alpha)(\tanh(-\alpha) - \tanh(c - \alpha))$ is strictly negative for $c < 0$ and strictly positive for $c \in (0, \alpha)$, completing the proof.
+\end{proof}\uses{thm:tempered-posterior-calibration-counterexamples--calibration-identity,cor:tempered-posterior-calibration-counterexamples--nishimori-derivatives,eq:tempered-posterior-calibration-counterexamples--D-tower}
+
+\begin{theorem}[Global order-parameter refutation on a homogeneous $\pm J$ simple graph]\label{thm:tempered-posterior-calibration-counterexamples--global-refutation}
+Fix integers $L \ge 2$ and reals $w > 0$, $r > 0$. For each integer $M \ge 3$, let $G_{M,L}$ be the simple graph obtained from two disjoint cliques $K_M$ on vertex sets $U, V$ by joining one vertex $u \in U$ to one vertex $v \in V$ via $\Theta(1, L, L)$, with all edges carrying the same coupling $w_e = w$. Define the global order parameters
+\begin{align*}
+  m_{\mathrm{glob}}(r) &:= \frac{1}{|V(G_{M,L})|^2} \sum_{x, y' \in V(G_{M,L})} \E\big[s_x s_{y'} \langle s_x s_{y'} \rangle_{r,y}\big], \\
+  q_{\mathrm{glob}}(r) &:= \frac{1}{|V(G_{M,L})|^2} \sum_{x, y' \in V(G_{M,L})} \E\big[\langle s_x s_{y'} \rangle_{r,y}^2\big].
+\end{align*}
+Then as $M \to \infty$ with $(L, w, r)$ fixed,
+\begin{equation}\label{eq:tempered-posterior-calibration-counterexamples--global-limit}
+\begin{aligned}
+  \lim_{M \to \infty} \big(m_{\mathrm{glob}}(r) - q_{\mathrm{glob}}(r)\big)
+  &= \frac{1}{2}\, D_{s_u s_v}^{\Theta(1,L,L)}(r), \\
+  \lim_{M \to \infty} \big(m_{\mathrm{glob}}'(1) - q_{\mathrm{glob}}'(1)\big)
+  &= \frac{1}{2}\, (D_{s_u s_v}^{\Theta(1,L,L)})'(1).
+\end{aligned}
+\end{equation}
+In particular, choosing $(L, w, r)$ from Theorem~\ref{thm:tempered-posterior-calibration-counterexamples--theta-refutation} produces homogeneous $\pm J$ simple graphs with $m_{\mathrm{glob}}(r) > q_{\mathrm{glob}}(r)$ for $r > 1$, $m_{\mathrm{glob}}(r) < q_{\mathrm{glob}}(r)$ for $r < 1$, and $m_{\mathrm{glob}}'(1) < 0$, $q_{\mathrm{glob}}'(1) < 0$.
+\end{theorem}\uses{sec:tempered-posterior-calibration-counterexamples--positive,thm:tempered-posterior-calibration-counterexamples--calibration-identity,thm:tempered-posterior-calibration-counterexamples--theta-refutation}\ReaderCites{tempered-posterior-calibration-counterexamples--nishimori2002}
+
+\begin{proof}
+The vertices $u$ and $v$ are cut-vertices separating $U \setminus \{u\}$, $V \setminus \{v\}$, and $\Theta(1, L, L) \setminus \{u, v\}$. Hence the Gibbs weight on $G_{M,L}$ factors as a product of the Gibbs weights on $K_M[U]$, $\Theta(1, L, L)$, and $K_M[V]$. Consequently, for every $x \in U$ and $y' \in V$,
+\[
+  \langle s_x s_{y'} \rangle_{r,y}
+  = \langle s_x s_u \rangle_{r, y_U} \cdot \langle s_u s_v \rangle_{r, y_\Theta} \cdot \langle s_v s_{y'} \rangle_{r, y_V},
+\]
+where the three factors are mutually independent under the disorder law (fixing $s = \mathbf{1}$). Likewise, for $x, x' \in U$, $\langle s_x s_{x'} \rangle_{r,y} = \langle s_x s_{x'} \rangle_{r, y_U}$ depends only on $K_M[U]$.
+
+We claim that on $K_M$ with fixed coupling $w > 0$ and fixed $r > 0$, $\E[1 - \langle s_x s_{x'} \rangle_{r, y_U}] \to 0$ and $\E[|\partial_r \langle s_x s_{x'} \rangle_{1, y_U}|] \to 0$ exponentially fast as $M \to \infty$, uniformly over $x, x' \in U$. Fix $s = \mathbf{1}$ on $K_M$ and set $\mu := \tanh w > 0$. For any subset $S \subseteq U$ of size $j \in \{1,\dots,\lfloor M/2 \rfloor\}$, the cut $\partial S$ has $j(M - j)$ edges, each with i.i.d.\ $y_e \in \{\pm 1\}$ of mean $\mu$. By Hoeffding's inequality,
+\[
+  \Prob\!\left(\sum_{e \in \partial S} y_e \le \frac{\mu}{2} j(M - j)\right)
+  \le \exp\!\left(-\frac{\mu^2}{8} j(M - j)\right)
+  \le \exp\!\left(-\frac{\mu^2}{16} j M\right).
+\]
+Union-bounding over all $\binom{M}{j} \le M^j$ subsets gives a good event $\mathcal{E}_M$ with $\Prob(\mathcal{E}_M^c) \le \sum_{j=1}^{\lfloor M/2 \rfloor} (M e^{-\mu^2 M/16})^j = O(M e^{-\mu^2 M/16})$. On $\mathcal{E}_M$, every configuration $\sigma \in \{\pm 1\}^U$ whose minority spin-class has size $j \in \{1,\dots,\lfloor M/2 \rfloor\}$ has energy deficit at least $w \mu j(M - j) \ge \tfrac{1}{2} w \mu j M$ relative to the all-equal configurations $\pm \mathbf{1}$. Therefore, on $\mathcal{E}_M$,
+\[
+  0 \le 1 - \langle s_x s_{x'} \rangle_{r, y_U}
+  \le 2 \sum_{j=1}^{\lfloor M/2 \rfloor} \binom{M}{j} e^{-\frac{1}{2} r w \mu j M}
+  = O\big(M e^{-\frac{1}{2} r w \mu M}\big),
+\]
+and since $|H_{y_U}(\sigma)| \le w \binom{M}{2}$, we also have $|\partial_r \langle s_x s_{x'} \rangle_{1, y_U}| \le 2 w M^2 (1 - \langle s_x s_{x'} \rangle_{1, y_U}) = O(M^3 e^{-\frac{1}{2} w \mu M})$ on $\mathcal{E}_M$, and $|\partial_r \langle s_x s_{x'} \rangle_{1, y_U}| \le w M^2$ on $\mathcal{E}_M^c$. Taking expectations establishes the claim.
+
+Since $|\langle s_x s_{y'} \rangle_{r,y}| \le 1$, it follows that:
+\begin{itemize}
+  \item For all $x, x' \in U$ (and symmetrically $y', y'' \in V$), $D_{s_x s_{x'}}(r) \to 0$ and $D_{s_x s_{x'}}'(1) \to 0$ uniformly as $M \to \infty$.
+  \item For all $x \in U$ and $y' \in V$, by independence and the claim, $D_{s_x s_{y'}}(r) \to D_{s_u s_v}^{\Theta(1,L,L)}(r)$ and $D_{s_x s_{y'}}'(1) \to (D_{s_u s_v}^{\Theta(1,L,L)})'(1)$ uniformly as $M \to \infty$.
+  \item The total number of vertices is $N := 2M + 2L - 2$, so the $2M^2$ ordered cross-pairs $(U \times V) \cup (V \times U)$ occupy fraction $2M^2/N^2 \to \tfrac{1}{2}$, while all pairs containing a vertex in $\Theta(1,L,L) \setminus \{u,v\}$ occupy fraction $O(L/M) \to 0$. Each such pair satisfies $|D| \le 2$; moreover, for any bridge vertex $z \in \Theta(1,L,L) \setminus \{u,v\}$ and any $x \in U$, factorization across the cut-vertex $u$ gives $\langle s_x s_z \rangle_{r,y} = \langle s_x s_u \rangle_{r, y_U} \langle s_u s_z \rangle_{r, y_\Theta}$, so by the claim and $|H_{y_\Theta}| \le (2L+1)w$ we have $\E[|\partial_r \langle s_x s_z \rangle_{1,y}|] \le \E[|\partial_r \langle s_x s_u \rangle_{1, y_U}|] + \E[|\partial_r \langle s_u s_z \rangle_{1, y_\Theta}|] = O(w L)$, uniformly in $M$ (and symmetrically for $y' \in V$ or two bridge vertices).
+\end{itemize}
+Averaging over all $N^2$ ordered pairs gives \eqref{eq:tempered-posterior-calibration-counterexamples--global-limit}.
+\end{proof}\uses{thm:tempered-posterior-calibration-counterexamples--calibration-identity,thm:tempered-posterior-calibration-counterexamples--theta-refutation}
+
+\begin{theorem}[Zero-temperature refutation with degenerate ground states on $C_4$]\label{thm:tempered-posterior-calibration-counterexamples--zero-temp-refutation}
+Consider the $4$-cycle $C_4$ with edge weights $(2w, 2w, 2w, 3w)$ ($w > 0$) and let $A(s) = s_1 s_2$ be one of the weight-$2w$ edges. Then
+\begin{equation}\label{eq:tempered-posterior-calibration-counterexamples--c4-dinf-limit}
+  \lim_{w \to \infty} e^{6w} D_A(\infty) = \frac{2}{9} > 0.
+\end{equation}
+In particular, $D_A(\infty) > 0$ for all sufficiently large $w$, so the genericity hypothesis in Proposition~\ref{prop:tempered-posterior-calibration-counterexamples--endpoints}(2) cannot be omitted.
+\end{theorem}\uses{sec:tempered-posterior-calibration-counterexamples--positive,thm:tempered-posterior-calibration-counterexamples--calibration-identity,lem:tempered-posterior-calibration-counterexamples--character-expansion,prop:tempered-posterior-calibration-counterexamples--endpoints}
+
+\begin{proof}
+Let $t_2 := \tanh(2w)$ and $t_3 := \tanh(3w)$. By Lemma~\ref{lem:tempered-posterior-calibration-counterexamples--character-expansion}, $\langle A \rangle_{r,y}$ depends on $y$ only through $y_1$ and the cycle frustration $\epsilon := y_1 y_2 y_3 y_4 \in \{\pm 1\}$:
+\begin{itemize}
+  \item If $\epsilon = +1$ (unfrustrated, probability $p_+ = \tfrac{1}{2}(1 + t_2^3 t_3)$), the unique ground state (up to global flip) satisfies all four edges, so $\langle A \rangle_{\infty,y} = y_1$, while $|\langle A \rangle_{1,y}| = \frac{t_2 + t_2^2 t_3}{1 + t_2^3 t_3} = 1 - \frac{(1 - t_2)(1 - t_2^2 t_3)}{1 + t_2^3 t_3} = 1 - O(e^{-8w})$. Thus this event contributes $-O(e^{-8w}) = o(e^{-6w})$ to $D_A(\infty)$.
+  \item If $\epsilon = -1$ (frustrated, probability $p_- = \tfrac{1}{2}(1 - t_2^3 t_3)$), we have $1 - t_2 = 2 e^{-4w} + O(e^{-8w})$ and $1 - t_3 = 2 e^{-6w} + O(e^{-12w})$, so $p_- = 3 e^{-4w} + O(e^{-6w})$. Breaking one of the three weight-$2w$ edges costs energy $4w$ (one configuration gives $y_1 A = -1$, two give $y_1 A = +1$), while breaking the weight-$3w$ edge costs energy $6w$ (gap $2w$, giving $y_1 A = +1$). Hence $\langle A \rangle_{\infty,y} = \tfrac{1}{3} y_1$, and
+  \begin{align*}
+    y_1 \langle A \rangle_{1,y} &= \frac{t_2 - t_2^2 t_3}{1 - t_2^3 t_3}
+    = \frac{(1 - t_2^2 t_3) - (1 - t_2)}{1 - t_2^3 t_3} \\
+    &= \frac{2 e^{-4w} + 2 e^{-6w} + O(e^{-8w})}{6 e^{-4w} + 2 e^{-6w} + O(e^{-8w})}
+    = \frac{1}{3} + \frac{2}{9} e^{-2w} + O(e^{-4w}).
+  \end{align*}
+  Therefore $\langle A \rangle_{\infty,y}(\langle A \rangle_{1,y} - \langle A \rangle_{\infty,y}) = \tfrac{1}{3} \cdot \tfrac{2}{9} e^{-2w} + O(e^{-4w}) = \tfrac{2}{27} e^{-2w} + O(e^{-4w})$.
+\end{itemize}
+Multiplying by $p_- = 3 e^{-4w} + O(e^{-6w})$ gives $D_A(\infty) = \tfrac{2}{9} e^{-6w} + O(e^{-8w})$, proving \eqref{eq:tempered-posterior-calibration-counterexamples--c4-dinf-limit}.
+\end{proof}\uses{thm:tempered-posterior-calibration-counterexamples--calibration-identity,lem:tempered-posterior-calibration-counterexamples--character-expansion,eq:tempered-posterior-calibration-counterexamples--D-tower,eq:tempered-posterior-calibration-counterexamples--char-expansion}
+
+\begin{remark}[Verified finite-parameter witnesses]\label{rem:tempered-posterior-calibration-counterexamples--witnesses}\evidence{verify_witnesses}
+Direct 80-digit arithmetic confirms the asymptotic refutations at modest finite parameters:
+\begin{itemize}
+  \item For $K_3$ with $w = (3, 3.05, 3.1)$ and $r = 2$, $D_{s_1}(2) = +7.0118127\ldots \times 10^{-5} > 0$; for $w = (4, 4.15, 4.15)$, $D_{s_1}(0.85) = -3.57415\ldots \times 10^{-7} < 0$, $D_{s_1}'(1) = +1.78722\ldots \times 10^{-5} > 0$, and $D_{s_1}(1.15) = +2.81266\ldots \times 10^{-6} > 0$.
+  \item For homogeneous $\Theta(1, 20, 20)$ ($40$ vertices, $41$ edges), $D_{s_u s_v}'(1) = +3.23773\ldots \times 10^{-4} > 0$ at $w = 2.5$ and $D_{s_u s_v}(1.05) = +1.15003\ldots \times 10^{-5} > 0$ at $w = 2.4$. For $\Theta(1, 30, 30)$ ($60$ vertices, $61$ edges), $D_{s_u s_v}(1.5) = +3.81026\ldots \times 10^{-3} > 0$ at $w = 2.0$, and at $w = 2.7$, $D_{s_u s_v}(0.95) = -1.85715\ldots \times 10^{-4} < 0$, $D_{s_u s_v}'(1) = +5.65837\ldots \times 10^{-3} > 0$, and $D_{s_u s_v}(1.05) = +3.05071\ldots \times 10^{-4} > 0$.
+  \item For $C_4$ with weights $(6, 6, 6, 9)$ ($w = 3$), $D_{s_1 s_2}(\infty) = +3.2331876\ldots \times 10^{-9} > 0$, and $e^{6w} D_{s_1 s_2}(\infty) = 0.222222213\ldots$ at $w = 10$ (limit $2/9 = 0.222222222\ldots$).
+\end{itemize}
+\end{remark}\uses{thm:tempered-posterior-calibration-counterexamples--k3-refutation,thm:tempered-posterior-calibration-counterexamples--theta-refutation,thm:tempered-posterior-calibration-counterexamples--zero-temp-refutation}
+
+\section{Conclusion and limits}\label{sec:tempered-posterior-calibration-counterexamples--limits}\ReaderFocus{thm:tempered-posterior-calibration-counterexamples--theta-refutation}
+
+The exact identity $2 D_f(r) = q_f(1) - q_f(r) - \E[(\langle f \rangle_{r,y} - \langle f \rangle_{1,y})^2]$ separates the universal $L^2$ geometry of Bayes estimation from the graph-theoretic behavior of spin-glass correlations. On trees, one-bit codes, and equal-weight single cycles $C_n$, tempered posterior magnitudes increase monotonically with $r$, enforcing $D_A(r)\,\sgn(1-r) > 0$ for all $r \in (0,\infty) \setminus \{1\}$. Once either equal weights are broken on $K_3$ or the cyclomatic number reaches $2$ on equal-weight $\Theta(1, L, L)$, entropic multiplicity can outweigh a lower-energy state at $r = 1$ and yield $m'(1) < 0$, $q'(1) < 0$, and sign reversals of $D_A(r)$ on both sides of $r = 1$, including for global pair-averaged order parameters on homogeneous simple graphs.
+
+All homogeneous counterexamples constructed here ($\Theta(1, L, L)$ and $G_{M,L}$) rely on structural asymmetry between a direct edge and long high-entropy paths. Two concrete questions remain open:
+\begin{enumerate}
+  \item Do homogeneous $\pm J$ models on every vertex-transitive (or edge-transitive, or regular) finite graph, or on $\Z^d$ in the thermodynamic limit, satisfy $m_A'(1) \ge 0$ and $D_A(r)\,\sgn(1-r) \ge 0$ for all $r > 0$?
+  \item What is the smallest vertex count of a homogeneous $\pm J$ simple graph exhibiting $D_A'(1) > 0$ or a sign violation of $D_A(r)\,\sgn(1-r) \ge 0$? Theorem~\ref{thm:tempered-posterior-calibration-counterexamples--theta-refutation} and Remark~\ref{rem:tempered-posterior-calibration-counterexamples--witnesses} give an upper bound of $40$ vertices via $\Theta(1, 20, 20)$.
+\end{enumerate}
+\endgroup

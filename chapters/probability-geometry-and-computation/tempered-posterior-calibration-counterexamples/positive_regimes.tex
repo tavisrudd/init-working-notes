@@ -1,0 +1,99 @@
+\section{Binary linear codes and positive regimes}\label{sec:positive}\ReaderFocus{thm:equal-weight-cycle}
+
+We now specialize to binary linear codes under binary symmetric channels (equivalently, $\pm J$ Ising models with arbitrary multi-spin interactions). Let $k \ge 1$ be an integer, let $\mathcal{S} = \{\pm 1\}^k$ carry the uniform prior $\pi(s) = 2^{-k}$, and let $E$ be a finite index set of parity checks. Each $e \in E$ specifies a character (parity) $\chi_e : \{\pm 1\}^k \to \{\pm 1\}$, $\chi_e(s) = \prod_{i \in S_e} s_i$ for a subset $S_e \subseteq \{1,\dots,k\}$, together with a positive weight $w_e > 0$. Given $s \in \{\pm 1\}^k$, the observations $y = (y_e)_{e \in E} \in \{\pm 1\}^E$ are conditionally independent with
+\begin{equation}\label{eq:bsc-likelihood}
+  p(y \mid s) = \prod_{e \in E} \frac{\exp(w_e y_e \chi_e(s))}{2\cosh w_e}.
+\end{equation}
+For any parity (character) $A : \{\pm 1\}^k \to \{\pm 1\}$, we write $D_A(r) := \E[A(s)\langle A \rangle_{r,y}] - \E[\langle A \rangle_{r,y}^2]$. By gauge invariance of the joint law under $(s, y) \mapsto (\tau s, (\chi_e(\tau) y_e)_{e \in E})$ for $\tau \in \{\pm 1\}^k$, the conditional distribution of $A(s)\langle A \rangle_{r,y}$ and $\langle A \rangle_{r,y}^2$ given $s$ is independent of $s$. Fixing $s = \mathbf{1} := (+1,\dots,+1)$, the coordinates $(y_e)_{e \in E}$ are independent $\{\pm 1\}$-valued random variables with $\E[y_e] = \tanh w_e$.
+
+For any subset $F \subseteq E$, set $\chi_F := \prod_{e \in F} \chi_e$ and $y_F := \prod_{e \in F} y_e$.
+
+\begin{lemma}[High-temperature character expansion]\label{lem:character-expansion}
+For every binary linear code $(\{\chi_e\}_{e \in E}, \{w_e\}_{e \in E})$, every parity $A$, every $y \in \{\pm 1\}^E$, and every $r > 0$,
+\begin{equation}\label{eq:char-expansion}
+  \langle A \rangle_{r,y}
+  = \frac{\sum_{F \subseteq E : \chi_F = A} y_F \prod_{e \in F} \tanh(r w_e)}
+         {\sum_{C \subseteq E : \chi_C = \mathbf{1}} y_C \prod_{e \in C} \tanh(r w_e)}.
+\end{equation}
+\end{lemma}\uses{sec:positive,eq:bsc-likelihood}
+
+\begin{proof}
+Using $\exp(r w_e y_e \chi_e(s)) = \cosh(r w_e)\big(1 + y_e \chi_e(s) \tanh(r w_e)\big)$, expand the product over $e \in E$:
+\[
+  \prod_{e \in E} \exp(r w_e y_e \chi_e(s))
+  = \left(\prod_{e \in E} \cosh(r w_e)\right) \sum_{F \subseteq E} y_F \left(\prod_{e \in F} \tanh(r w_e)\right) \chi_F(s).
+\]
+Summing against $A(s)$ and against $1$ over $s \in \{\pm 1\}^k$ and applying character orthogonality $\sum_{s} \chi(s) = 2^k \mathbf{1}_{\{\chi = \mathbf{1}\}}$ yields \eqref{eq:char-expansion} after canceling $2^k \prod_{e \in E} \cosh(r w_e)$.
+\end{proof}\uses{eq:bsc-likelihood}
+
+\begin{proposition}[Cycle-free codes and one-bit codes]\label{prop:trees-and-one-bit}
+Let $(\{\chi_e\}_{e \in E}, \{w_e\}_{e \in E})$ be a binary linear code with $w_e > 0$ for all $e \in E$, and let $A$ be a non-constant parity.
+\begin{enumerate}
+  \item If the characters $\{\chi_e\}_{e \in E}$ are linearly independent over $\mathbb{F}_2$ (equivalently, the code has no non-empty dual codeword $C \subseteq E$ with $\chi_C = \mathbf{1}$) and $A = \chi_P$ for a non-empty subset $P \subseteq E$, then for all $r > 0$,
+  \[
+    D_A(r) = \left(\prod_{e \in P} \tanh(r w_e)\right)\left(\prod_{e \in P} \tanh(w_e) - \prod_{e \in P} \tanh(r w_e)\right),
+  \]
+  which strictly has the sign of $1 - r$.
+  \item If $k = 1$, $E$ is non-empty, and $\chi_e(s) = s_1$ for all $e \in E$ (arbitrary repeated observations of $s_1$), then $D_{s_1}(r)$ strictly has the sign of $1 - r$ for all $r > 0$.
+\end{enumerate}
+\end{proposition}\uses{sec:positive,thm:calibration-identity,lem:character-expansion}
+
+\begin{proof}
+For part~1, linear independence implies that the only subset $C \subseteq E$ with $\chi_C = \mathbf{1}$ is $C = \emptyset$, and the unique subset $F \subseteq E$ with $\chi_F = A$ is $F = P$. By Lemma~\ref{lem:character-expansion}, $\langle A \rangle_{r,y} = y_P \prod_{e \in P} \tanh(r w_e)$. Since $y_P^2 = 1$, Theorem~\ref{thm:calibration-identity} gives the stated formula. Because $r \mapsto \prod_{e \in P} \tanh(r w_e)$ is strictly positive and strictly increasing on $(0,\infty)$, $D_A(r)$ strictly has the sign of $1 - r$.
+
+For part~2, let $L(y) := \sum_{e \in E} w_e y_e$. Then $\langle s_1 \rangle_{r,y} = \tanh(r L(y))$, so Theorem~\ref{thm:calibration-identity} gives
+\[
+  D_{s_1}(r) = \E\big[\tanh(r L(y))\big(\tanh(L(y)) - \tanh(r L(y))\big)\big].
+\]
+For every $x \in \R \setminus \{0\}$, $\tanh(rx)(\tanh(x) - \tanh(rx))$ strictly has the sign of $1 - r$ because $\tanh$ is odd and strictly increasing. Since $E$ is non-empty and $w_e > 0$, $\Prob(L(y) \neq 0) > 0$, so $D_{s_1}(r)$ strictly has the sign of $1 - r$.
+\end{proof}\uses{thm:calibration-identity,lem:character-expansion,eq:D-tower,eq:char-expansion}
+
+\begin{theorem}[Equal-weight single cycle]\label{thm:equal-weight-cycle}
+Let $G = C_n$ ($n \ge 3$) be a single cycle with equal edge weights $w_e = w > 0$ for all $e \in E(C_n)$ (checks $\chi_{uv}(s) = s_u s_v$ on $\{\pm 1\}^n$ modulo global spin flip). Then for every pair of distinct vertices $i, j \in V(C_n)$, every disorder realization $y \in \{\pm 1\}^{E(C_n)}$, and $A(s) = s_i s_j$, the magnitude $|\langle A \rangle_{r,y}|$ is non-decreasing in $r > 0$. Consequently, $D_A(r)$ strictly has the sign of $1 - r$ for every $r > 0$.
+\end{theorem}\uses{sec:positive,thm:calibration-identity,lem:character-expansion}
+
+\begin{proof}
+Let the two edge-disjoint paths between $i$ and $j$ on $C_n$ have lengths $a$ and $b$, with $1 \le a \le b$ and $a + b = n$. Set $u := \tanh(r w) \in (0,1)$, which is strictly increasing in $r > 0$, and let $Y_1, Y_2 \in \{\pm 1\}$ be the products of $y_e$ along the two paths. By Lemma~\ref{lem:character-expansion},
+\[
+  \langle A \rangle_{r,y} = \frac{Y_1 u^a + Y_2 u^b}{1 + Y_1 Y_2 u^{a+b}}.
+\]
+If $Y_1 Y_2 = +1$ (unfrustrated cycle), then $|\langle A \rangle_{r,y}| = \frac{u^a + u^b}{1 + u^{a+b}} = \tanh(\atanh(u^a) + \atanh(u^b))$, which is strictly increasing in $u \in (0,1)$. If $Y_1 Y_2 = -1$ (frustrated cycle) and $a = b$, then $\langle A \rangle_{r,y} = 0$ identically. If $Y_1 Y_2 = -1$ and $1 \le a < b$, then $|\langle A \rangle_{r,y}| = f_{a,b}(u) := \frac{u^a - u^b}{1 - u^{a+b}}$. Differentiating gives
+\begin{align*}
+  \frac{u(1 - u^{a+b})^2}{u^a}\, f_{a,b}'(u)
+  &= (a - b u^{b-a})(1 - u^{a+b}) + (a + b) u^{a+b}(1 - u^{b-a}) \\
+  &= a - b u^{b-a} + b u^{a+b} - a u^{2b} =: g(u).
+\end{align*}
+We have $g(1) = 0$, and for every $u \in (0,1)$,
+\[
+  g'(u) = b u^{b-a-1}\big(-(b - a) + (a + b) u^{2a} - 2a u^{a+b}\big).
+\]
+By the strict weighted AM--GM inequality applied to $1$ with weight $\frac{b-a}{a+b}$ and $u^{a+b}$ with weight $\frac{2a}{a+b}$,
+\[
+  \frac{(b - a) \cdot 1 + 2a \cdot u^{a+b}}{a + b} > \big(1^{b-a} (u^{a+b})^{2a}\big)^{1/(a+b)} = u^{2a},
+\]
+so $g'(u) < 0$ on $(0,1)$. Hence $g(u) > g(1) = 0$ and $f_{a,b}'(u) > 0$ for all $u \in (0,1)$.
+
+Thus for every $y \in \{\pm 1\}^{E(C_n)}$, $\langle A \rangle_{r,y}$ has constant sign (or is identically zero) and non-decreasing magnitude in $r > 0$, so $\langle A \rangle_{r,y}(\langle A \rangle_{1,y} - \langle A \rangle_{r,y})$ has the sign of $1 - r$ pointwise, strictly on the positive-probability event $Y_1 Y_2 = +1$. Taking expectations and applying Theorem~\ref{thm:calibration-identity} concludes the proof.
+\end{proof}\uses{thm:calibration-identity,lem:character-expansion,eq:D-tower,eq:char-expansion}
+
+\begin{proposition}[Universal high-temperature and generic zero-temperature endpoints]\label{prop:endpoints}
+Let $(\{\chi_e\}_{e \in E}, \{w_e\}_{e \in E})$ be a binary linear code with $w_e > 0$ for all $e \in E$, and let $A$ be a parity in the $\mathbb{F}_2$-linear span of $\{\chi_e\}_{e \in E}$ with $A \neq \mathbf{1}$.
+\begin{enumerate}
+  \item Let $d := \min\{|F| : F \subseteq E,\; \chi_F = A\} \ge 1$. As $r \to 0^+$,
+  \[
+    D_A(r) = r^d \sum_{\substack{F \subseteq E : \chi_F = A \\ |F| = d}} \left(\prod_{e \in F} w_e \tanh w_e\right) + O(r^{d+1}),
+  \]
+  so $D_A(r) > 0$ for all sufficiently small $r > 0$.
+  \item Let $\langle A \rangle_{\infty,y} := \lim_{r \to \infty} \langle A \rangle_{r,y}$ be the uniform average of $A(s)$ over maximizers of $H_y(s) := \sum_{e \in E} w_e y_e \chi_e(s)$ (ground states of $-H_y(s)$). If $\langle A \rangle_{\infty,y} \in \{-1, 0, +1\}$ for every $y \in \{\pm 1\}^E$ (in particular, whenever the weights $\{w_e\}_{e \in E}$ are generic so that every $H_y$ has a unique maximizer up to symmetries of the code), then $D_A(\infty) := \lim_{r \to \infty} D_A(r) < 0$ strictly.
+\end{enumerate}
+\end{proposition}\uses{sec:positive,thm:calibration-identity,lem:character-expansion}
+
+\begin{proof}
+For part~1, by Lemma~\ref{lem:character-expansion}, the denominator of $\langle A \rangle_{r,y}$ is $1 + O(r)$ (uniformly in $y$) and the numerator is $r^d \sum_{|F|=d,\;\chi_F=A} y_F \prod_{e \in F} w_e + O(r^{d+1})$. Hence $\langle A \rangle_{r,y} = r^d \sum_{|F|=d,\;\chi_F=A} y_F \prod_{e \in F} w_e + O(r^{d+1})$ and $\langle A \rangle_{r,y}^2 = O(r^{2d}) = O(r^{d+1})$ since $d \ge 1$. Fixing $s = \mathbf{1}$, we have $\E[y_F] = \prod_{e \in F} \tanh w_e > 0$, so $D_A(r) = \E[\langle A \rangle_{r,y}] - \E[\langle A \rangle_{r,y}^2]$ has the stated expansion, whose leading coefficient is strictly positive.
+
+For part~2, by Theorem~\ref{thm:calibration-identity} and bounded convergence over the finite set $\mathcal{Y}$,
+\[
+  D_A(\infty) = \E\big[\langle A \rangle_{\infty,y}\big(\langle A \rangle_{1,y} - \langle A \rangle_{\infty,y}\big)\big].
+\]
+For every $y$ with $\langle A \rangle_{\infty,y} = 0$, the integrand vanishes; for every $y$ with $\langle A \rangle_{\infty,y} = \pm 1$, we have $\pm 1(\langle A \rangle_{1,y} \mp 1) = \pm \langle A \rangle_{1,y} - 1 \le 0$ since $|\langle A \rangle_{1,y}| \le 1$. Moreover, at $y = \mathbf{1}$ (which has positive probability $\Prob(y = \mathbf{1}) > 0$), every maximizer $s$ of $H_{\mathbf{1}}(s) = \sum_{e \in E} w_e \chi_e(s)$ satisfies $\chi_e(s) = +1$ for all $e \in E$ (since $w_e > 0$ and $s = \mathbf{1}$ attains $\sum_{e \in E} w_e$); because $A$ lies in the $\mathbb{F}_2$-span of $\{\chi_e\}$, every such maximizer has $A(s) = +1$, so $\langle A \rangle_{\infty,\mathbf{1}} = +1$. Meanwhile, $p(\mathbf{1} \mid s) > 0$ for all $s \in \{\pm 1\}^k$ and $A \neq \mathbf{1}$ takes both values $\pm 1$, so $|\langle A \rangle_{1,\mathbf{1}}| < 1$. Hence the summand at $y = \mathbf{1}$ is strictly negative, proving $D_A(\infty) < 0$.
+\end{proof}\uses{thm:calibration-identity,lem:character-expansion,eq:D-tower,eq:char-expansion}

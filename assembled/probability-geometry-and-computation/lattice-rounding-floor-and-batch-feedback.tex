@@ -1,0 +1,306 @@
+\part{Lattice Rounding Floors and Parallel Batches with Feedback}\label{part:lattice-rounding-floor-and-batch-feedback}
+\begingroup
+\begin{abstract}
+We prove two exact mean-square error floors for estimating an unknown vector from shifted nearest-point lattice roundings. For non-adaptive averaging of $n \ge 2$ readings on a full-rank lattice $\Lambda \subset \R^d$ ($d \ge 1$) with arbitrary (possibly random) offsets independent of the target, the minimum mean square error over a Voronoi cell satisfies $\mathcal E_\Lambda^*(n) \ge M_\Lambda / n^2$, with equality if and only if $\Lambda$ has an orthogonal basis; equality forces the Voronoi cell to tile itself by $n^d$ homothetic copies of scale $1/n$, which restricts it to a $d$-parallelepiped. For the root lattices $A_d$ ($d \ge 1$), an exact coset-sawtooth decomposition over the $d+1$ cosets of $A_d$ in $A_d^*$ cancels all off-axis Fourier modes and yields $\mathcal E_{A_d}^*(n) = O_d(1/n^2)$ for all $n$, with exact value $d(d+1)/(12 n^2)$ whenever $n = (d+1)m$ and $\gcd(m, d!) = 1$. In the one-dimensional unknown-cell model with $r$ adaptive parallel batches of sizes $b_1, \dots, b_r$ summing to $n$, we prove that the asymptotic average mean square error and randomized minimax error have exact floor $1/(12 P^2)$ and the deterministic minimax error has exact floor $1/(4 P^2)$, where $P = b_1 \prod_{j=2}^r (b_j + 1)$, attained by equal cuts. Maximizing $P$ over batch schedules shows that $r = n - 1$ rounds tie fully sequential estimation ($r = n$) at $P = 2^{n-1}$, and the average floor extends coordinatewise to every orthogonal lattice.
+\end{abstract}
+\section{Introduction}\label{sec:lattice-rounding-floor-and-batch-feedback--intro}\ReaderFocus{thm:lattice-rounding-floor-and-batch-feedback--lattice-floor,thm:lattice-rounding-floor-and-batch-feedback--ad-sawtooth,thm:lattice-rounding-floor-and-batch-feedback--parallel-batches}
+
+Suppose an unknown vector $u \in \R^d$ is observed through $n$ nearest-point roundings $Y_i = Q_\Lambda(u + X_i)$ onto a full-rank lattice $\Lambda \subset \R^d$, using offsets $X_1, \dots, X_n$ that the observer chooses. Two regimes govern the accuracy of estimating $u$: non-adaptive averaging, where all $n$ offsets are chosen independently of $u$ and one forms $\bar Y = \frac{1}{n}\sum_{i=1}^n Y_i$; and adaptive parallel batches, where the $n$ readings are split into $r$ sequential rounds of sizes $b_1, \dots, b_r$ and each round's offsets may depend on all earlier readings.
+
+In Section~\ref{sec:lattice-rounding-floor-and-batch-feedback--lattice-floor}, we determine exactly when non-adaptive averaging attains the naive Voronoi second-moment floor $M_\Lambda/n^2$. Theorem~\ref{thm:lattice-rounding-floor-and-batch-feedback--lattice-floor} proves that for every full-rank lattice $\Lambda \subset \R^d$ ($d \ge 1$) and every $n \ge 2$, the infimum $\mathcal E_\Lambda^*(n)$ over all joint offset laws satisfies $\mathcal E_\Lambda^*(n) \ge M_\Lambda/n^2$, with equality if and only if $\Lambda$ has an orthogonal basis. The proof is geometric: equality forces every shifted Voronoi wall to lie in the fine wall complex $\frac{1}{n}\mathcal W$ (Lemma~\ref{lem:lattice-rounding-floor-and-batch-feedback--wall-inclusion}), tiling the Voronoi cell $\mathcal V$ by $n^d$ translates of $\frac{1}{n}\mathcal V$; an induction on dimension shows that any compact convex $d$-polytope tiled by homothetic copies of scale $\rho \in (0,1)$ is a $d$-parallelepiped (Theorem~\ref{thm:lattice-rounding-floor-and-batch-feedback--self-tiled-polytope}), which in turn forces an orthogonal basis (Lemma~\ref{lem:lattice-rounding-floor-and-batch-feedback--parallelepiped-orthogonal}).
+
+Although non-orthogonal lattices stay strictly above $M_\Lambda/n^2$, quadratic decay $O(1/n^2)$ can still be achieved. Section~\ref{sec:lattice-rounding-floor-and-batch-feedback--root-lattices} establishes an exact facet-integral formula for the Fourier coefficients $\hat e_\Lambda(\xi)$ of the rounding error (Proposition~\ref{prop:lattice-rounding-floor-and-batch-feedback--green-fourier}) and proves an exact coset-sawtooth identity for the root lattices $A_d$ ($d \ge 1$): averaging $e_{A_d}(u + r g_1)$ over the $d+1$ cosets of $A_d$ in $A_d^*$ cancels all off-axis modes and leaves a sum of $\binom{d+1}{2}$ pairwise orthogonal one-dimensional sawtooths along the positive roots (Theorem~\ref{thm:lattice-rounding-floor-and-batch-feedback--ad-sawtooth}). Staggering along an integer direction coprime to $d!$ gives exact mean square error $d(d+1)/(12 n^2)$ for $n = (d+1)m$ with $\gcd(m, d!) = 1$, and proves that $n^2 \mathcal E_{A_d}^*(n)$ is bounded as $n \to \infty$ (Corollary~\ref{cor:lattice-rounding-floor-and-batch-feedback--ad-order}). On the unit-root hexagonal lattice $A_2$, this yields $\frac{1}{4n^2} = \frac{9}{5}\frac{M_{A_2}}{n^2}$ for $n \equiv 3 \pmod 6$, in sharp contrast to $m \times m$ grids, which stall at $\Omega(1/n)$ (Remark~\ref{rem:lattice-rounding-floor-and-batch-feedback--a2-small-n}).
+
+Section~\ref{sec:lattice-rounding-floor-and-batch-feedback--parallel-batches} turns to adaptive parallel batches in the unknown-cell model, where $u$ is uniform on $[0, L)$ and $L \to \infty$. Theorem~\ref{thm:lattice-rounding-floor-and-batch-feedback--parallel-batches} proves that for batch sizes $(b_1, \dots, b_r)$ with resolution factor $P(b_1, \dots, b_r) = b_1 \prod_{j=2}^r (b_j + 1)$, the asymptotic average mean square error and randomized minimax error have exact floor $1/(12 P^2)$ and the deterministic minimax error has exact floor $1/(4 P^2)$, all attained by equal cuts. Maximizing $P$ over compositions of $n$ into $r$ positive parts gives $P^*(n, r) = (q+1)^s q^{r-s}$ with $q = \lfloor (n+r-1)/r \rfloor$ and $s = (n+r-1) - qr$ (Proposition~\ref{prop:lattice-rounding-floor-and-batch-feedback--batch-allocation}). In particular, $r = n - 1$ rounds with batch sizes $(2, 1, \dots, 1)$ match fully sequential estimation ($r = n$) at $P = 2^{n-1}$, so one round of feedback is free (Corollary~\ref{cor:lattice-rounding-floor-and-batch-feedback--free-round}). Theorem~\ref{thm:lattice-rounding-floor-and-batch-feedback--orthogonal-batches} extends the exact asymptotic ($L \to \infty$, unknown-cell) average floor $M_\Lambda / P(b_1, \dots, b_r)^2$ to every orthogonal lattice $\Lambda = \bigoplus_{i=1}^d a_i \Z$.
+
+Every theorem, proposition, lemma, and corollary in this chapter is proved in full in the text. Two verification scripts accompany the chapter: for Remark~\ref{rem:lattice-rounding-floor-and-batch-feedback--a2-small-n}, \texttt{verify\_lattice\_identities.py} performs exact rational polygonal integration on $A_2$ for $n = 1, 2, 3, 4, 9$ (Part~1) together with a floating-point (\texttt{float64}, tolerance $10^{-13}$) pointwise check of the staggered $A_d$ identity for $d = 2, \dots, 5$ (Part~2); for Proposition~\ref{prop:lattice-rounding-floor-and-batch-feedback--batch-allocation}, \texttt{verify\_batch\_allocation.py} performs an exhaustive exact integer verification of $P^*(n, r)$ for $1 \le r \le n \le 18$.
+
+\subsection*{Related work}
+
+The geometric classification of self-tiled convex polytopes in Theorem~\ref{thm:lattice-rounding-floor-and-batch-feedback--self-tiled-polytope} is a homothetic special case of a theorem of Zaitseva \cite[Theorem~4]{lattice-rounding-floor-and-batch-feedback--Zaitseva2020}, which proves that every convex attractor of an arbitrary expanding linear map in $\R^d$ is a parallelepiped. Here we give a short self-contained induction on dimension for homothetic polytopes. Standard facts about the root lattices $A_d$, their dual glue vectors $g_1$, nearest-point decoding, and Voronoi second moments ($M_{A_2} = 5/36$ at unit root length, $M_{D_3} = 3/8$ at root length $\sqrt{2}$) are drawn from Conway and Sloane \cite[Chapter~4]{lattice-rounding-floor-and-batch-feedback--ConwaySloane1999}.
+
+The parallel-cuts paradigm in Theorem~\ref{thm:lattice-rounding-floor-and-batch-feedback--parallel-batches} is the quantization analogue of parallel minimax search for the maximum of a unimodal function, studied by Avriel and Wilde \cite{lattice-rounding-floor-and-batch-feedback--AvrielWilde1966} and Karp and Miranker \cite{lattice-rounding-floor-and-batch-feedback--KarpMiranker1968}. A bounded literature search did not locate an earlier source for the all-dimension characterization of the $M_\Lambda/n^2$ lattice rounding floor (Theorem~\ref{thm:lattice-rounding-floor-and-batch-feedback--lattice-floor}), the $A_d$ coset-sawtooth identity and its $O(1/n^2)$ rounding corollary (Theorem~\ref{thm:lattice-rounding-floor-and-batch-feedback--ad-sawtooth} and Corollary~\ref{cor:lattice-rounding-floor-and-batch-feedback--ad-order}), or the exact adaptive parallel-batch floor and free-round corollary (Theorem~\ref{thm:lattice-rounding-floor-and-batch-feedback--parallel-batches} and Corollary~\ref{cor:lattice-rounding-floor-and-batch-feedback--free-round}).
+
+\section{The lattice rounding floor in every dimension}\label{sec:lattice-rounding-floor-and-batch-feedback--lattice-floor}\ReaderFocus{thm:lattice-rounding-floor-and-batch-feedback--lattice-floor}
+
+Let $\Lambda\subset\R^d$ ($d\ge1$) be a lattice of full rank with dual lattice $\Lambda^*=\{\xi\in\R^d:\xi\cdot\lambda\in\Z\text{ for all }\lambda\in\Lambda\}$ and closed Voronoi cell
+\[
+ \mathcal V=\bigl\{x\in\R^d:|x|\le|x-\lambda|\text{ for all }\lambda\in\Lambda\bigr\}.
+\]
+The cell $\mathcal V$ is a centrally symmetric compact convex $d$-polytope with positive volume $|\mathcal V|$ and second moment
+\[
+ M_\Lambda=\frac1{|\mathcal V|}\int_{\mathcal V}|x|^2\,\dd x.
+\]
+Let $Q_\Lambda:\R^d\to\Lambda$ be a measurable nearest-point map (unique outside the null wall set $\mathcal W=\Lambda+\partial\mathcal V$), and let $e_\Lambda(x)=Q_\Lambda(x)-x$ be the $\Lambda$-periodic rounding error. For $n\ge1$ readings with offsets $X=(X_1,\dots,X_n)$ independent of $u$, put $Y_i=Q_\Lambda(u+X_i)$, $\bar Y=\frac1n\sum_{i=1}^nY_i$, $\bar X=\frac1n\sum_{i=1}^nX_i$, and
+\[
+ \mathcal E_\Lambda(X)=\frac1{|\mathcal V|}\int_{\mathcal V}\E|\bar Y-u|^2\,\dd u.
+\]
+When $X=x=(x_1,\dots,x_n)\in(\R^d)^n$ is deterministic we write $\mathcal E_\Lambda(x)$, and we put $\mathcal E_\Lambda^*(n)=\inf_X\mathcal E_\Lambda(X)$, the infimum over all joint laws of $X$. Let $G_\Lambda(z)=|\mathcal V|^{-1}\int_{\mathcal V}e_\Lambda(v)\cdot e_\Lambda(v+z)\,\dd v$. Because $\mathcal V=-\mathcal V$, we have $\int_{\mathcal V}e_\Lambda=0$, and expanding $\bar Y-u=\bar X+\frac1n\sum_{i=1}^ne_\Lambda(u+X_i)$ yields
+\begin{equation}\label{eq:lattice-rounding-floor-and-batch-feedback--lattice-expand}
+ \mathcal E_\Lambda(X)=\E|\bar X|^2+\frac1{n^2}\sum_{i,j=1}^n\E G_\Lambda(X_i-X_j).
+\end{equation}
+
+\begin{lemma}[Attainment by fixed centred offsets]\label{lem:lattice-rounding-floor-and-batch-feedback--attainment}
+For every full-rank lattice $\Lambda\subset\R^d$ and every integer $n\ge1$, the infimum $\mathcal E_\Lambda^*(n)$ over all joint laws of $X=(X_1,\dots,X_n)$ is attained by a deterministic tuple $x=(x_1,\dots,x_n)\in(\R^d)^n$ with $\bar x=0$.
+\end{lemma}\uses{sec:lattice-rounding-floor-and-batch-feedback--lattice-floor,eq:lattice-rounding-floor-and-batch-feedback--lattice-expand}
+
+\begin{proof}
+Since $e_\Lambda$ is $\Lambda$-periodic and square-integrable on $\mathcal V$, translation continuity in $L^2(\R^d/\Lambda)$ implies that $G_\Lambda$ is continuous and $\Lambda$-periodic on $\R^d$. For fixed $x\in(\R^d)^n$, replacing $x_i$ by $x_i-\bar x$ preserves every difference $x_i-x_j$ while reducing $|\bar x|^2$ to $0$. On the hyperplane $H_0=\{x\in(\R^d)^n:\bar x=0\}$, the function $x\mapsto\frac1{n^2}\sum_{i,j}G_\Lambda(x_i-x_j)$ is continuous and invariant under the full-rank sublattice $\{(\lambda_1,\dots,\lambda_n)\in\Lambda^n:\sum_i\lambda_i=0\}$ of $H_0$, so it descends to a continuous function on the compact torus $(\R^d/\Lambda)^{n-1}$ and attains its minimum $m^*$ at some $x^*\in H_0$. For any joint law of $X$, conditioning on $X$ gives $\mathcal E_\Lambda(X)=\E[\mathcal E_\Lambda(X)]\ge m^*=\mathcal E_\Lambda(x^*)$.
+\end{proof}\uses{eq:lattice-rounding-floor-and-batch-feedback--lattice-expand}
+
+Let $\mathcal R\subset\Lambda\setminus\{0\}$ be the finite set of Voronoi-relevant vectors of $\Lambda$, so that each facet of $\mathcal V$ has the form $F_w=\mathcal V\cap(w+\mathcal V)$ ($w\in\mathcal R$), lying in the bisecting hyperplane $H_w=\{x\in\R^d:x\cdot w=\frac12|w|^2\}$ with outward unit normal $\hat w=w/|w|$.
+
+\begin{lemma}[Wall inclusion at the floor]\label{lem:lattice-rounding-floor-and-batch-feedback--wall-inclusion}
+Let $\Lambda\subset\R^d$ be a full-rank lattice and $n\ge1$. For any fixed offsets $x_1,\dots,x_n\in\R^d$, $\mathcal E_\Lambda(x)\ge M_\Lambda/n^2$. If equality holds, then $\mathcal W-x_i\subset\frac1n\mathcal W$ for every $i\in\{1,\dots,n\}$, and $\mathcal V$ is a union of $n^d$ translates of $\frac1n\mathcal V$ with pairwise disjoint interiors.
+\end{lemma}\uses{sec:lattice-rounding-floor-and-batch-feedback--lattice-floor}
+
+\begin{proof}
+Since $\bar Y(u)\in\frac1n\Lambda$, we have $|\bar Y(u)-u|^2\ge\operatorname{dist}(u,\frac1n\Lambda)^2$ for every $u\in\R^d$. Because $\operatorname{dist}(u,\frac1n\Lambda)^2$ is $\frac1n\Lambda$-periodic and $\mathcal V$ is a fundamental domain for $\Lambda$, its average over $\mathcal V$ equals its average over $\frac1n\mathcal V$, which by scaling is $M_\Lambda/n^2$.
+
+Suppose $\mathcal E_\Lambda(x)=M_\Lambda/n^2$. Then $|\bar Y(u)-u|^2=\operatorname{dist}(u,\frac1n\Lambda)^2$ for Lebesgue-almost every $u\in\mathcal V$, and by $\Lambda$-periodicity for almost every $u\in\R^d$. Outside the null set $\frac1n\mathcal W$, the nearest point $Q_{\Lambda/n}(u)\in\frac1n\Lambda$ is unique, so
+\begin{equation}\label{eq:lattice-rounding-floor-and-batch-feedback--ae-equality}
+ \sum_{i=1}^nQ_\Lambda(u+x_i)=n\,Q_{\Lambda/n}(u)\qquad\text{for Lebesgue-a.e. }u\in\R^d.
+\end{equation}
+Let $\mathcal W_i=\mathcal W-x_i$ ($1\le i\le n$) and $\mathcal W_{\mathrm{fine}}=\frac1n\mathcal W$. Each is a locally finite union of $(d-1)$-dimensional facets. Let $\Sigma$ be the countable union of all $(d-2)$-dimensional faces of $\mathcal W_1,\dots,\mathcal W_n,\mathcal W_{\mathrm{fine}}$ together with all intersections $H\cap H'$ of distinct affine hulls of facets from these complexes. Every piece of $\Sigma$ has dimension at most $d-2$, so $\mathcal H^{d-1}(\Sigma)=0$.
+
+Fix $i_0\in\{1,\dots,n\}$, $\lambda\in\Lambda$, and $w\in\mathcal R$, and pick any point $p$ in the relative interior $\operatorname{relint}(\lambda+F_w-x_{i_0})$ outside $\Sigma$. By local finiteness and the definition of $\Sigma$, there is an open ball $B_\varepsilon(p)$ whose only wall intersection from $\mathcal W_1,\dots,\mathcal W_n,\mathcal W_{\mathrm{fine}}$ lies in the single hyperplane $H=\lambda+H_w-x_{i_0}$. Thus $B_\varepsilon(p)\setminus H$ consists of two open half-balls $B_\varepsilon^-(p)$ and $B_\varepsilon^+(p)$ (in the directions $-\hat w$ and $+\hat w$), on each of which every $Q_\Lambda(u+x_i)$ and $Q_{\Lambda/n}(u)$ is constant, with values $q_i^\pm$ and $q_{\mathrm{fine}}^\pm$.
+
+For each $i$, if $p\notin\mathcal W_i$ then $q_i^+-q_i^-=0$. If $p\in\mathcal W_i$, then $p$ lies in the relative interior of some facet $\lambda_i+F_{w_i}-x_i$ with affine hull $H$, so its unit normal $\hat w_i$ equals either $+\hat w$ or $-\hat w$. Crossing $\lambda_i+F_{w_i}$ in the direction $+\hat w_i$ changes $Q_\Lambda$ by $+w_i=+|w_i|\hat w_i$, and crossing in the direction $-\hat w_i$ changes it by $-w_i=+|w_i|(-\hat w_i)$. In either case, moving from $B_\varepsilon^-(p)$ to $B_\varepsilon^+(p)$ in the direction $+\hat w$ gives $q_i^+-q_i^-=+|w_i|\hat w$. Since $p\in\mathcal W_{i_0}$,
+\[
+ \sum_{i=1}^n(q_i^+-q_i^-)=\Bigl(\sum_{i:p\in\mathcal W_i}|w_i|\Bigr)\hat w\neq0.
+\]
+By \eqref{eq:lattice-rounding-floor-and-batch-feedback--ae-equality} on the open half-balls $B_\varepsilon^\pm(p)$, we have $n(q_{\mathrm{fine}}^+-q_{\mathrm{fine}}^-)=\sum_i(q_i^+-q_i^-)\neq0$, so $p\in\mathcal W_{\mathrm{fine}}$. Because $\operatorname{relint}(\lambda+F_w-x_{i_0})\setminus\Sigma$ is dense in $\lambda+F_w-x_{i_0}$ and $\mathcal W_{\mathrm{fine}}$ is closed, we obtain $\mathcal W_{i_0}\subset\mathcal W_{\mathrm{fine}}$.
+
+For $i_0=1$, the inclusion $\mathcal W-x_1\subset\frac1n\mathcal W$ implies that every connected component $(\frac1n\mu+\frac1n\mathcal V)^\circ$ ($\mu\in\Lambda$) of $\R^d\setminus\frac1n\mathcal W$ is contained in a single connected component $(\lambda+\mathcal V)^\circ-x_1$ of $\R^d\setminus(\mathcal W-x_1)$. Taking closures of the fine cells contained in $\mathcal V^\circ-x_1$ and translating by $x_1$ expresses $\mathcal V$ as a union of translates $x_1+\frac1n\mu+\frac1n\mathcal V$ with pairwise disjoint interiors. Comparing volumes shows that the number of translates is $n^d$.
+\end{proof}\uses{sec:lattice-rounding-floor-and-batch-feedback--lattice-floor}
+
+The next theorem is a special case of a theorem of Zaitseva \cite[Theorem~4]{lattice-rounding-floor-and-batch-feedback--Zaitseva2020}, which classifies all convex attractors of arbitrary expanding linear maps. For homothetic polytopes we give a self-contained proof by induction on dimension.
+
+\begin{theorem}[Self-tiled convex polytopes are parallelepipeds]\label{thm:lattice-rounding-floor-and-batch-feedback--self-tiled-polytope}
+Let $P\subset\R^d$ ($d\ge1$) be a compact convex polytope with non-empty interior. If there exist $\rho\in(0,1)$ and finitely many vectors $a_1,\dots,a_m\in\R^d$ such that $P=\bigcup_{k=1}^m(a_k+\rho P)$ with pairwise disjoint interiors $\operatorname{int}(a_j+\rho P)\cap\operatorname{int}(a_k+\rho P)=\emptyset$ for $j\neq k$, then $P$ is a $d$-dimensional parallelepiped.
+\end{theorem}\uses{sec:lattice-rounding-floor-and-batch-feedback--lattice-floor}\ReaderCites{lattice-rounding-floor-and-batch-feedback--Zaitseva2020}
+
+\begin{proof}
+We proceed by induction on $d$. For $d=1$, $P$ is a compact interval of positive length, which is a $1$-parallelepiped. Assume $d\ge2$ and the statement holds in dimension $d-1$. Set $T_k=a_k+\rho P$.
+
+\emph{Step 1: Every facet of $P$ is a $(d-1)$-parallelepiped.}
+Let $F=\{x\in P:u_F\cdot x=h_P(u_F)\}$ be a facet of $P$, where $u_F\in S^{d-1}$ is its outward unit normal and $h_P(u_F)=\max_{x\in P}u_F\cdot x$. For each $k$, $\max_{x\in T_k}u_F\cdot x=u_F\cdot a_k+\rho h_P(u_F)\le h_P(u_F)$, so $T_k\cap F\neq\emptyset$ if and only if $u_F\cdot a_k=(1-\rho)h_P(u_F)$, in which case $T_k\cap F=a_k+\rho F$. Let $I_F=\{k:T_k\cap F\neq\emptyset\}$. If $j\neq k$ in $I_F$ shared a point $p\in\operatorname{relint}(a_j+\rho F)\cap\operatorname{relint}(a_k+\rho F)$, then at $p$ only the facet inequality $u_F\cdot x\le h_P(u_F)$ is tight for both $T_j$ and $T_k$, so both would contain $\{x\in B_\varepsilon(p):u_F\cdot x<h_P(u_F)\}$ for small $\varepsilon>0$, contradicting $\operatorname{int}(T_j)\cap\operatorname{int}(T_k)=\emptyset$. Hence $F=\bigcup_{k\in I_F}(a_k+\rho F)$ with pairwise disjoint relative interiors. By the induction hypothesis, $F$ is a $(d-1)$-parallelepiped.
+
+\emph{Step 2: Adjacent facets at opposite ridges of a facet are parallel.}
+Let $F$ be a facet of $P$, and let $R,R'$ be a pair of opposite ridges of the $(d-1)$-parallelepiped $F$, so $F=R+[0,1]v$ for an edge vector $v$ of $F$. Projecting all $(d-3)$-dimensional faces of all tiles $a_k+\rho F$ ($k\in I_F$) onto $R$ along $v$ yields a set of $(d-2)$-dimensional measure $0$ in $R$. Pick $q\in\operatorname{relint}(R)$ outside this projection, and consider the segment $S=\{q+tv:t\in[0,1]\}\subset F$. Since $q\in R$, some tile $a_{k_1}+\rho F$ ($k_1\in I_F$) contains $q$; because $S$ avoids all $(d-3)$-faces of $a_{k_1}+\rho F$, we have $S\cap(a_{k_1}+\rho F)=\{q+tv:t\in[0,\rho]\}$ and $p:=q+\rho v\in\operatorname{relint}(a_{k_1}+\rho R')$. Since $\rho<1$, $p\in\operatorname{relint}(F)$. For small $\delta>0$, $\{q+tv:t\in(\rho,\rho+\delta)\}\subset F\setminus(a_{k_1}+\rho F)$ meets some tile $a_{k_2}+\rho F$ ($k_2\in I_F\setminus\{k_1\}$) with $p\in a_{k_2}+\rho F$; since $S$ avoids all $(d-3)$-faces of $a_{k_2}+\rho F$, we have $p\in\operatorname{relint}(a_{k_2}+\rho R)$.
+
+In $\operatorname{aff}(F)$, $a_{k_1}+\rho F$ contains a closed half-ball around $p$ on the $-v$ side of the $(d-2)$-plane $\operatorname{aff}(a_{k_1}+\rho R')=\operatorname{aff}(a_{k_2}+\rho R)$, and $a_{k_2}+\rho F$ contains the opposite closed half-ball on the $+v$ side; their union therefore contains a full $(d-1)$-ball $B_\delta(p)\cap F$. If any third tile $T_k$ ($k\notin\{k_1,k_2\}$) contained $p$, then $T_k\cap F=a_k+\rho F$ would be a $(d-1)$-polytope containing $p$, so $\operatorname{relint}(a_k+\rho F)$ would meet $B_\delta(p)\cap F\subset(a_{k_1}+\rho F)\cup(a_{k_2}+\rho F)$, contradicting disjointness of relative interiors. Thus $p\notin T_k$ for all $k\notin\{k_1,k_2\}$. By finiteness and closedness of the tiles, $B_\varepsilon(p)\cap P\subset T_{k_1}\cup T_{k_2}$ for small $\varepsilon>0$.
+
+Let $\Pi$ be the $2$-plane through $p$ orthogonal to $L=\operatorname{aff}(R)-\operatorname{aff}(R)$. Since $p\in\operatorname{relint}(F)$, $B_\varepsilon(p)\cap P\cap\Pi$ is a half-disk of angle $\pi$. Meanwhile $B_\varepsilon(p)\cap T_{k_1}\cap\Pi$ and $B_\varepsilon(p)\cap T_{k_2}\cap\Pi$ are sectors with disjoint interiors of angles $\alpha(F,R')$ and $\alpha(F,R)$, the interior dihedral angles of $P$ along $R'$ and $R$ (every ridge of a convex $d$-polytope lies in exactly two facets). Since these two sectors cover the half-disk of angle $\pi$, we obtain $\alpha(F,R)+\alpha(F,R')=\pi$. Hence the facets $F_R$ and $F_{R'}$ adjacent to $F$ across $R$ and $R'$ have opposite outward unit normals: $u_{F_{R'}}=-u_{F_R}$.
+
+\emph{Step 3: $P$ is a $d$-parallelepiped.}
+Fix a facet $F_0$ of $P$ with outward unit normal $u_0$ and supporting hyperplane $H_0=\operatorname{aff}(F_0)$. Let $(R_1,R_1'),\dots,(R_{d-1},R_{d-1}')$ be the $d-1$ pairs of opposite ridges of $F_0$, and let $F_j,F_j'$ be the facets of $P$ adjacent to $F_0$ across $R_j,R_j'$. By Step~2, $u_{F_j'}=-u_{F_j}=:-u_j$ for $1\le j\le d-1$. For each $j$, the $(d-1)$-parallelepiped $F_j$ has a ridge $R_j''$ opposite to $R_j$; by Step~2 applied to $F_j$, the facet of $P$ adjacent to $F_j$ across $R_j''$ has outward unit normal $-u_0$, so it lies in the unique supporting hyperplane $H_0'$ of $P$ with outward unit normal $-u_0$, and similarly for $F_j'$.
+
+At a vertex of $F_0$ where $R_1,\dots,R_{d-1}$ meet, the orthogonal projections of $u_1,\dots,u_{d-1}$ onto $u_0^\perp$ are positively proportional to the unit outward facet normals of the $(d-1)$-parallelepiped $F_0$ at that vertex, hence form a basis of $u_0^\perp$. Thus $u_0,u_1,\dots,u_{d-1}$ form a basis of $\R^d$, and the intersection $\widetilde P$ of the $2d$ supporting half-spaces bounded by $H_0,H_0'$ and $\operatorname{aff}(F_j),\operatorname{aff}(F_j')$ ($1\le j\le d-1$) is a $d$-parallelepiped with $P\subset\widetilde P$ and $\widetilde P\cap H_0=F_0$.
+
+Now consider the opposite facets $\widetilde F_1=\widetilde P\cap\operatorname{aff}(F_1)$ and $\widetilde F_1'=\widetilde P\cap\operatorname{aff}(F_1')$ of $\widetilde P$. Both $F_1$ and $\widetilde F_1$ are $(d-1)$-parallelepipeds in $\operatorname{aff}(F_1)$ with $F_1\subset\widetilde F_1$; both share the base $R_1=F_0\cap\operatorname{aff}(F_1)$ in $H_0\cap\operatorname{aff}(F_1)$ and have their opposite base in the parallel $(d-2)$-plane $H_0'\cap\operatorname{aff}(F_1)$. Therefore they have the same positive $(d-1)$-dimensional volume, which forces $F_1=\widetilde F_1$. Likewise $F_1'=\widetilde F_1'$. Since every vertex of the parallelepiped $\widetilde P$ lies on $\widetilde F_1\cup\widetilde F_1'$, convexity of $P$ gives $\widetilde P=\operatorname{conv}(F_1\cup F_1')\subset P\subset\widetilde P$, so $P=\widetilde P$.
+\end{proof}\uses{sec:lattice-rounding-floor-and-batch-feedback--lattice-floor}
+
+\begin{lemma}[Parallelepiped Voronoi cells come from orthogonal bases]\label{lem:lattice-rounding-floor-and-batch-feedback--parallelepiped-orthogonal}
+If the Voronoi cell $\mathcal V$ of a full-rank lattice $\Lambda\subset\R^d$ is a $d$-parallelepiped, then $\Lambda$ has an orthogonal basis.
+\end{lemma}\uses{sec:lattice-rounding-floor-and-batch-feedback--lattice-floor}
+
+\begin{proof}
+Since $\mathcal V$ is a centrally symmetric $d$-parallelepiped centred at $0$, there is a basis $v_1,\dots,v_d$ of $\R^d$ such that $\mathcal V=\{\sum_{j=1}^dc_jv_j:c_j\in[-\frac12,\frac12]\}$. Its $2d$ facets are $F_j^\pm=\pm\frac12v_j+\sum_{k\neq j}[-\frac12,\frac12]v_k$. On the other hand, each $F_j^+$ is $\mathcal V\cap(w_j+\mathcal V)$ for some $w_j\in\mathcal R\subset\Lambda\setminus\{0\}$, which is orthogonal to $F_j^+$ (so $w_j\perp v_k$ for $k\neq j$). Because $\mathcal V=-\mathcal V$, the facet $F_j^+=\mathcal V\cap(w_j+\mathcal V)$ is symmetric under $x\mapsto w_j-x$, so its centre of symmetry is $\frac12w_j$. As a parallelepiped facet, its centre of symmetry is $\frac12v_j$. Hence $v_j=w_j\in\Lambda$ for all $j$, and $v_j\perp v_k$ for $j\neq k$. Finally, the sublattice $\Lambda'=\Z v_1+\dots+\Z v_d\subset\Lambda$ has fundamental domain $\mathcal V$, so $\det(\Lambda')=|\mathcal V|=\det(\Lambda)$ and $\Lambda=\Lambda'$.
+\end{proof}\uses{sec:lattice-rounding-floor-and-batch-feedback--lattice-floor}
+
+\begin{theorem}[Lattice rounding floor in every dimension]\label{thm:lattice-rounding-floor-and-batch-feedback--lattice-floor}
+Let $\Lambda\subset\R^d$ ($d\ge1$) be a full-rank lattice and $n\ge2$. Then $\mathcal E_\Lambda^*(n)\ge M_\Lambda/n^2$, with equality if and only if $\Lambda$ has an orthogonal basis.
+\end{theorem}\uses{sec:lattice-rounding-floor-and-batch-feedback--lattice-floor,lem:lattice-rounding-floor-and-batch-feedback--attainment,lem:lattice-rounding-floor-and-batch-feedback--wall-inclusion,thm:lattice-rounding-floor-and-batch-feedback--self-tiled-polytope,lem:lattice-rounding-floor-and-batch-feedback--parallelepiped-orthogonal}\ReaderCites{lattice-rounding-floor-and-batch-feedback--Zaitseva2020}
+
+\begin{proof}
+If $\Lambda$ has an orthogonal basis $v_1,\dots,v_d$, then $Q_\Lambda$ acts independently on each coordinate, and the fixed offsets $x_i=\frac{2i-n-1}{2n}(v_1+\dots+v_d)$ ($i=1,\dots,n$) give $\mathcal E_\Lambda(x)=\sum_{j=1}^d\frac{|v_j|^2}{12n^2}=M_\Lambda/n^2$. Conversely, if $\mathcal E_\Lambda^*(n)=M_\Lambda/n^2$, then by Lemma~\ref{lem:lattice-rounding-floor-and-batch-feedback--attainment} equality is attained by fixed offsets $x_1,\dots,x_n$. By Lemma~\ref{lem:lattice-rounding-floor-and-batch-feedback--wall-inclusion}, $\mathcal V$ is tiled by $n^d$ translates of $\frac1n\mathcal V$ with pairwise disjoint interiors. Since $n\ge2$, Theorem~\ref{thm:lattice-rounding-floor-and-batch-feedback--self-tiled-polytope} with $\rho=1/n$ implies that $\mathcal V$ is a $d$-parallelepiped, and Lemma~\ref{lem:lattice-rounding-floor-and-batch-feedback--parallelepiped-orthogonal} implies that $\Lambda$ has an orthogonal basis.
+\end{proof}\uses{lem:lattice-rounding-floor-and-batch-feedback--attainment,lem:lattice-rounding-floor-and-batch-feedback--wall-inclusion,thm:lattice-rounding-floor-and-batch-feedback--self-tiled-polytope,lem:lattice-rounding-floor-and-batch-feedback--parallelepiped-orthogonal}
+
+\subsection{Exact Fourier formula and the $O(1/n^2)$ rate for root lattices $A_d$}\label{sec:lattice-rounding-floor-and-batch-feedback--root-lattices}
+
+We now show that for the root lattices $A_d$ (including the hexagonal lattice $A_2$ and the face-centred cubic lattice $D_3\cong A_3$), $n^2\mathcal E_{A_d}^*(n)$ remains bounded as $n\to\infty$, even though $\mathcal E_{A_d}^*(n)>M_{A_d}/n^2$ for every $n\ge2$ when $d\ge2$.
+
+\begin{proposition}[Fourier coefficients of the lattice rounding error]\label{prop:lattice-rounding-floor-and-batch-feedback--green-fourier}
+For every full-rank lattice $\Lambda\subset\R^d$ and every $\xi\in\Lambda^*\setminus\{0\}$, the Fourier coefficient $\hat e_\Lambda(\xi)=|\mathcal V|^{-1}\int_{\mathcal V}e_\Lambda(v)e^{-2\pi i\xi\cdot v}\,\dd v$ is given by
+\[
+ \hat e_\Lambda(\xi)=\frac{-i\xi}{2\pi|\xi|^2|\mathcal V|}\sum_{w\in\mathcal R}\frac{|w|}2\int_{F_w}e^{-2\pi i\xi\cdot v}\,\dd S(v),
+\]
+where $\dd S$ is $(d-1)$-dimensional surface measure on each facet $F_w$.
+\end{proposition}\uses{sec:lattice-rounding-floor-and-batch-feedback--lattice-floor,sec:lattice-rounding-floor-and-batch-feedback--root-lattices}
+
+\begin{proof}
+Let $\phi(v)=\frac12\operatorname{dist}(v,\Lambda)^2$, a Lipschitz $\Lambda$-periodic function equal to $\frac12|v|^2$ on $\mathcal V$, with $\nabla\phi=-e_\Lambda$ a.e., $\Delta\phi=d$ on $\mathcal V^\circ$, and outward normal derivative $\partial_\nu\phi(v)=v\cdot\hat w=|w|/2$ on each facet $F_w$ ($w\in\mathcal R$). Set $\psi(v)=e^{-2\pi i\xi\cdot v}$, so $\Delta\psi=-4\pi^2|\xi|^2\psi$. By Green's second identity on $\mathcal V$,
+\[
+ \int_{\mathcal V}(\phi\Delta\psi-\psi\Delta\phi)\,\dd v=\int_{\partial\mathcal V}\Bigl(\phi\frac{\partial\psi}{\partial\nu}-\psi\frac{\partial\phi}{\partial\nu}\Bigr)\,\dd S.
+\]
+Since $\mathcal V$ tiles $\R^d$ by $\Lambda$ and $\xi\in\Lambda^*\setminus\{0\}$, $\int_{\mathcal V}\psi\,\dd v=0$, so $\int_{\mathcal V}\psi\Delta\phi\,\dd v=0$. On opposite facets $F_w$ and $F_{-w}=F_w-w$, both $\phi$ and $\psi$ are invariant under translation by $-w$ while the outward normals are opposite, so $\int_{\partial\mathcal V}\phi\,\partial_\nu\psi\,\dd S=0$. Hence
+\[
+ -4\pi^2|\xi|^2|\mathcal V|\,\hat\phi(\xi)=-\sum_{w\in\mathcal R}\frac{|w|}2\int_{F_w}e^{-2\pi i\xi\cdot v}\,\dd S(v).
+\]
+Integrating $\hat e_\Lambda(\xi)=-|\mathcal V|^{-1}\int_{\mathcal V}\nabla\phi(v)e^{-2\pi i\xi\cdot v}\,\dd v=-2\pi i\xi\,\hat\phi(\xi)$ by parts completes the proof.
+\end{proof}\uses{sec:lattice-rounding-floor-and-batch-feedback--lattice-floor}
+
+For $d\ge1$, let $H_d=\{x\in\R^{d+1}:\sum_{a=0}^dx_a=0\}$ and let $A_d=H_d\cap\Z^{d+1}$ be the root lattice of rank $d$ (with roots $\pm(e_a-e_b)$ of squared length $2$, where $e_0,\dots,e_d$ is the standard basis of $\R^{d+1}$). Its dual lattice $A_d^*$ in $H_d$ has index $[A_d^*:A_d]=d+1$, generated over $A_d$ by the glue vector $g_1=\frac1{d+1}(1,\dots,1,-d)$ \cite[Chapter~4]{lattice-rounding-floor-and-batch-feedback--ConwaySloane1999}. Let $s(t)=\lfloor t\rfloor-t+\frac12$ denote the $1$-periodic sawtooth function.
+
+\begin{theorem}[Exact coset-sawtooth decomposition for $A_d$]\label{thm:lattice-rounding-floor-and-batch-feedback--ad-sawtooth}
+For every integer $d\ge1$ and Lebesgue-almost every $u=(u_0,\dots,u_d)\in H_d$,
+\begin{equation}\label{eq:lattice-rounding-floor-and-batch-feedback--ad-coset}
+ \frac1{d+1}\sum_{r=0}^de_{A_d}(u+rg_1)=\frac1{d+1}\sum_{0\le a<b\le d}s(u_a-u_b)(e_a-e_b).
+\end{equation}
+\end{theorem}\uses{sec:lattice-rounding-floor-and-batch-feedback--root-lattices}\ReaderCites{lattice-rounding-floor-and-batch-feedback--ConwaySloane1999}
+
+\begin{proof}
+When $d=1$, $H_1=\{(u_0,-u_0):u_0\in\R\}$, $g_1=\frac12(1,-1)$, and $e_{A_1}(u_0,-u_0)=s(u_0+\frac12)(1,-1)$ a.e., so \eqref{eq:lattice-rounding-floor-and-batch-feedback--ad-coset} reduces to Hermite's identity $\frac12\bigl(s(u_0+\frac12)+s(u_0)\bigr)=\frac12s(2u_0)$. Assume henceforth that $d\ge2$.
+
+Let $L(u)$ and $R(u)$ denote the left and right sides of \eqref{eq:lattice-rounding-floor-and-batch-feedback--ad-coset}. First we recall the nearest-point rule for $A_d$: for any $x\in H_d$ with pairwise distinct fractional parts $\{x_a\}=x_a-\lfloor x_a\rfloor\in[0,1)$, put $k=\sum_{a=0}^d\{x_a\}=-\sum_{a=0}^d\lfloor x_a\rfloor\in\{1,\dots,d\}$. Rounding the $k$ coordinates with largest fractional parts up ($\lfloor x_a\rfloor+1$) and the remaining $d+1-k$ coordinates down ($\lfloor x_a\rfloor$) gives a point $z\in A_d$ with $\max_a(x_a-z_a)-\min_b(x_b-z_b)<1$, so $(x-z)\cdot(e_a-e_b)<1=\frac12|e_a-e_b|^2$ for all $a\neq b$. Since $\mathcal V(A_d)$ is cut out by the root inequalities $y\cdot(e_a-e_b)\le1$, this $z$ is the unique nearest point $Q_{A_d}(x)$.
+
+Every Voronoi wall of $A_d$ lies in the hyperplane arrangement $\mathcal H=\bigcup_{a<b}\{x\in H_d:x_a-x_b\in\Z\}$, and since $g_1\cdot(e_a-e_b)\in\Z$, every translate $\mathcal H-rg_1$ coincides with $\mathcal H$. On each connected component of $H_d\setminus\mathcal H$, both $L$ and $R$ are affine with Jacobian
+\[
+ \nabla L(u)=-I_{H_d},\qquad \nabla R(u)=-\frac1{d+1}\sum_{0\le a<b\le d}(e_a-e_b)(e_a-e_b)^\top=-I_{H_d}.
+\]
+Thus $L-R$ is constant on each component of $H_d\setminus\mathcal H$.
+
+We check that $L-R$ has zero jump across every hyperplane of $\mathcal H$. Fix $a_0<b_0$; since $d\ge2$, the coordinate $u_{a_0}$ is non-constant on each hyperplane $\{x\in H_d:x_{a_0}-x_{b_0}\in\Z\}$, so we may choose a generic point $u\in H_d$ with $u_{a_0}-u_{b_0}\in\Z$, $u_{a_0}\notin\frac1{d+1}\Z$, and $u_a-u_b\notin\Z$ for all other pairs $\{a,b\}\neq\{a_0,b_0\}$. As $u$ crosses $\{x_{a_0}-x_{b_0}=u_{a_0}-u_{b_0}\}$ in the direction $+(e_{a_0}-e_{b_0})$, $s(u_{a_0}-u_{b_0})$ jumps by $+1$ while all other terms in $R$ are continuous, so $R$ jumps by $+\frac1{d+1}(e_{a_0}-e_{b_0})$.
+
+For $L$, set $x^{(r)}=u+rg_1$ ($0\le r\le d$). Since $rg_1=\frac r{d+1}\mathbf1-re_d$, we have $\{x_a^{(r)}\}=\{u_a+\frac r{d+1}\}$, and $t_r:=\{u_{a_0}+\frac r{d+1}\}\in(0,1)$ for every $r$. Crossing the hyperplane swaps the order of $\{x_{a_0}^{(r)}\}$ and $\{x_{b_0}^{(r)}\}$, which changes $Q_{A_d}(x^{(r)})$ if and only if the threshold between the $k_r=\sum_a\{x_a^{(r)}\}$ largest fractional parts and the rest falls between $a_0$ and $b_0$, i.e., if and only if $N_r=k_r-1$, where
+\[
+ N_r=\#\bigl\{a\notin\{a_0,b_0\}:\{x_a^{(r)}\}>t_r\bigr\}.
+\]
+When $N_r=k_r-1$, $x_{a_0}^{(r)}$ switches from down to up and $x_{b_0}^{(r)}$ switches from up to down, so $Q_{A_d}(x^{(r)})$ jumps by $+(e_{a_0}-e_{b_0})$. Put $\alpha_a=\{u_a-u_{a_0}\}\in(0,1)$ for $a\notin\{a_0,b_0\}$. Then $\{x_a^{(r)}\}=t_r+\alpha_a$ if $t_r+\alpha_a<1$ (counted by $N_r$) and $t_r+\alpha_a-1$ otherwise (counted by $d-1-N_r$). Summing over all $a$ gives
+\[
+ k_r-N_r=(d+1)t_r+\sum_{a\notin\{a_0,b_0\}}\alpha_a-(d-1).
+\]
+Using $(d+1)t_r=(d+1)u_{a_0}+r-(d+1)\lfloor u_{a_0}+\frac r{d+1}\rfloor$ and noting that $(d+1)u_{a_0}+\sum_{a\notin\{a_0,b_0\}}\alpha_a\in\Z$ (because $\sum_{a=0}^du_a=0$ and $u_{b_0}-u_{a_0}\in\Z$), we find $k_r-N_r\equiv C+r\pmod{d+1}$ for an integer $C$ independent of $r$. Moreover, since $t_r\in(0,1)$ and $\alpha_a\in(0,1)$, we have $-(d-1)<k_r-N_r<d+1$, so the integer $k_r-N_r$ lies in $\{-(d-2),\dots,d\}$. This interval contains only one integer congruent to $1\pmod{d+1}$, namely $1$ itself. As $r$ runs over $\{0,\dots,d\}$, $C+r$ hits $1\pmod{d+1}$ exactly once. Hence $L$ jumps by $+\frac1{d+1}(e_{a_0}-e_{b_0})$, matching $R$.
+
+Therefore $L-R$ is constant a.e. on $H_d$. Both $L$ and $R$ are odd ($L(-u)=-L(u)$ and $R(-u)=-R(u)$ a.e.), so the constant is $0$.
+\end{proof}\uses{sec:lattice-rounding-floor-and-batch-feedback--root-lattices}
+
+\begin{corollary}[$O(1/n^2)$ rounding rate for $A_d$]\label{cor:lattice-rounding-floor-and-batch-feedback--ad-order}
+Let $d\ge1$, and let $m\ge1$ be an integer coprime to $d!$. Put $n=(d+1)m$ and $v_0=(0,1,\dots,d)-\frac d2(1,\dots,1)\in H_d$. For the $n$ offsets $x_{k,r}=\frac km v_0+rg_1$ ($0\le k<m$, $0\le r\le d$),
+\begin{equation}\label{eq:lattice-rounding-floor-and-batch-feedback--ad-stagger-id}
+ \frac1n\sum_{k=0}^{m-1}\sum_{r=0}^de_{A_d}(u+x_{k,r})=\frac1n\sum_{0\le a<b\le d}s\bigl(m(u_a-u_b)\bigr)(e_a-e_b)\qquad\text{for a.e. }u\in H_d.
+\end{equation}
+Shifting to mean $0$ via $x'_{k,r}=x_{k,r}-\bar x$ preserves the $L^2(H_d/A_d)$ norm and gives exact mean square error
+\[
+ \mathcal E_{A_d}(x')=\frac{d(d+1)}{12n^2}.
+\]
+Consequently, $n^2\mathcal E_{A_d}^*(n)$ is bounded as $n\to\infty$ for every $d\ge1$. In particular, for the hexagonal lattice $A_2$ scaled to unit root length ($M_{A_2}=5/36$), $\mathcal E_{A_2}^*(n)\le\frac1{4n^2}=\frac95\frac{M_{A_2}}{n^2}$ for all $n\equiv3\pmod6$; for $D_3\cong A_3$ (root length $\sqrt2$, $M_{D_3}=3/8$), $\mathcal E_{D_3}^*(n)\le\frac1{n^2}=\frac83\frac{M_{D_3}}{n^2}$ for all $n=4m$ with $\gcd(m,6)=1$.
+\end{corollary}\uses{sec:lattice-rounding-floor-and-batch-feedback--root-lattices,thm:lattice-rounding-floor-and-batch-feedback--ad-sawtooth}
+
+\begin{proof}
+Averaging \eqref{eq:lattice-rounding-floor-and-batch-feedback--ad-coset} over $u+\frac km v_0$ ($0\le k<m$) gives $\frac1m\sum_{k=0}^{m-1}s(u_a-u_b+\frac km(v_{0,a}-v_{0,b}))$ for each pair $a<b$. Since $v_{0,b}-v_{0,a}=b-a\in\{1,\dots,d\}$ is coprime to $m$, the numbers $\frac km(v_{0,a}-v_{0,b})$ run through all residue classes modulo $1$ with denominator $m$, so Hermite's identity $\frac1m\sum_{k=0}^{m-1}s(t+\frac km)=\frac1ms(mt)$ yields \eqref{eq:lattice-rounding-floor-and-batch-feedback--ad-stagger-id}.
+
+The $\binom{d+1}2$ functions $u\mapsto s(m(u_a-u_b))(e_a-e_b)$ have Fourier supports on the $\binom{d+1}2$ distinct lines $\Z\setminus\{0\}\cdot(e_a-e_b)$ in $A_d^*\setminus\{0\}$, so they are pairwise orthogonal in $L^2(H_d/A_d)$. Each has squared $L^2$-norm $\frac1{12}|e_a-e_b|^2=\frac16$. Replacing $x_{k,r}$ by $x'_{k,r}=x_{k,r}-\bar x$ translates the right side of \eqref{eq:lattice-rounding-floor-and-batch-feedback--ad-stagger-id} by $-\bar x$ without changing its $L^2(H_d/A_d)$ norm and sets $|\bar x'|^2=0$ in \eqref{eq:lattice-rounding-floor-and-batch-feedback--lattice-expand}, giving
+\[
+ \mathcal E_{A_d}(x')=\frac1{n^2}\binom{d+1}2\cdot\frac16=\frac{d(d+1)}{12n^2}.
+\]
+For arbitrary $n\ge d+1$, pick the largest $m$ with $\gcd(m,d!)=1$ and $(d+1)m\le n$. Since integers coprime to $d!$ occur with bounded gaps at most $d!$, we have $r_0:=n-(d+1)m\le(d+1)d!$. Padding the $(d+1)m$ offsets with $r_0$ copies of $0$ and centring to mean $0$, the triangle inequality in $L^2(H_d/A_d)$ gives
+\[
+ \sqrt{\mathcal E_{A_d}^*(n)}\le\frac{(d+1)m}n\sqrt{\frac{d(d+1)}{12((d+1)m)^2}}+\frac{r_0}n\sqrt{M_{A_d}}=O_d\Bigl(\frac1n\Bigr).
+\]
+Scaling $A_2$ by $1/\sqrt2$ divides both $M_{A_2}$ and $\mathcal E_{A_2}$ by $2$, turning $\frac{2\cdot3}{12n^2}=\frac1{2n^2}$ into $\frac1{4n^2}$.
+\end{proof}\uses{thm:lattice-rounding-floor-and-batch-feedback--ad-sawtooth,eq:lattice-rounding-floor-and-batch-feedback--lattice-expand}
+
+\begin{remark}[Contrast with $m\times m$ grids and exact small-$n$ values on $A_2$]\label{rem:lattice-rounding-floor-and-batch-feedback--a2-small-n}\evidence{lattice-identities}
+On the unit-root hexagonal lattice $A_2$ ($M_{A_2}=5/36$), let $\pm w_\ell$ ($\ell=1,2,3$) be the three pairs of unit Voronoi-relevant vectors. The $m\times m$ grid of $n=m^2$ offsets does \emph{not} achieve $O(1/n^2)$: its Fourier sum retains all modes in $mA_2^*\setminus\{0\}$, and along the three edge-normal lines Proposition~\ref{prop:lattice-rounding-floor-and-batch-feedback--green-fourier} gives $|\hat e_{A_2}(2kw_\ell)|^2=\frac1{36\pi^2k^2}$, so
+\[
+ \mathcal E_{A_2}(\text{$m\times m$ grid})\ge 3\cdot 2\sum_{j=1}^\infty\frac1{36\pi^2(mj)^2}=\frac1{36m^2}=\frac1{36n}.
+\]
+In contrast, Corollary~\ref{cor:lattice-rounding-floor-and-batch-feedback--ad-order} achieves $\frac1{4n^2}$ for $n\equiv3\pmod6$. Exact rational polygonal integration gives $\mathcal E_{A_2}=\frac1{18}=\frac85\frac{M_{A_2}}{4}$ at $n=2$ (offsets $0,w_1/2$), $\frac1{36}=\frac95\frac{M_{A_2}}{9}$ at $n=3$ (three cosets), $\frac1{72}=\frac85\frac{M_{A_2}}{16}$ at $n=4$ ($2\times2$ grid), and $\frac1{324}=\frac95\frac{M_{A_2}}{81}$ at $n=9$ ($3\times3$ grid). Thus $n^2\mathcal E_{A_2}^*(n)$ dips to $2/9<1/4$ at $n=2,4$.
+\end{remark}\uses{prop:lattice-rounding-floor-and-batch-feedback--green-fourier,cor:lattice-rounding-floor-and-batch-feedback--ad-order}
+
+\section{Parallel batches with feedback}\label{sec:lattice-rounding-floor-and-batch-feedback--parallel-batches}\ReaderFocus{thm:lattice-rounding-floor-and-batch-feedback--parallel-batches}
+
+We work in the unknown-cell estimation model. Let $u$ be uniform on $[0,L)$ for a positive integer $L$, and let $Q(x)=\lfloor x+\frac12\rfloor$ be nearest-integer rounding in $\R$. Fix positive integer batch sizes $b_1,\dots,b_r$ ($r\ge1$) with total budget $n=\sum_{j=1}^rb_j$, and define the resolution factor
+\[
+ P(b_1,\dots,b_r)=b_1\prod_{j=2}^r(b_j+1)
+\]
+(with the empty product equal to $1$ when $r=1$). In batch $1$, offsets $X_{1,1},\dots,X_{1,b_1}$ are chosen independently of $u$ with any joint law, yielding readings $Y_{1,k}=Q(u+X_{1,k})$. In batch $j\in\{2,\dots,r\}$, the offsets $X_{j,1},\dots,X_{j,b_j}$ may depend measurably on all readings and offsets from batches $1,\dots,j-1$ and on independent randomness (independent of $u$), yielding $Y_{j,k}=Q(u+X_{j,k})$. An estimator $T$ is any measurable function of all readings and offsets, with average mean square error $r_L=\E(T-u)^2$.
+
+\begin{theorem}[Parallel batches with feedback]\label{thm:lattice-rounding-floor-and-batch-feedback--parallel-batches}
+For every positive integer $L$, every $r\ge1$, every tuple of positive integers $(b_1,\dots,b_r)$, every adaptive batch offset strategy, and every estimator $T$:
+\begin{enumerate}
+\item \emph{Average MSE lower bound:}
+\[
+ r_L\ge\frac1{12\bigl(b_1+1/L\bigr)^2\prod_{j=2}^r(b_j+1)^2}=\frac1{12\,P(b_1,\dots,b_r)^2\bigl(1+1/(b_1L)\bigr)^2}.
+\]
+Consequently, $\liminf_{L\to\infty}r_L\ge\frac1{12\,P(b_1,\dots,b_r)^2}$ and $\sup_{u\in\R}\E(T-u)^2\ge\frac1{12\,P(b_1,\dots,b_r)^2}$.
+\item \emph{Minimax deterministic lower bound:} if the offsets use no randomness, then $\sup_{u\in\R}(T-u)^2\ge\frac1{4\,P(b_1,\dots,b_r)^2}$.
+\item \emph{Attainment by equal cuts:} the deterministic equal-cut strategy attains $r_L=\frac1{12\,P(b_1,\dots,b_r)^2}$ for every positive integer $L$, and $\sup_{u\in\R}(T-u)^2=\frac1{4\,P(b_1,\dots,b_r)^2}$. Subtracting a single common random shift $W\sim\mathrm{Unif}[0,1/b_1)$ from the batch-$1$ offsets (shifting the threshold grid and batch-$1$ intervals by $+W$) attains $\E(T-u)^2=\frac1{12\,P(b_1,\dots,b_r)^2}$ at every $u\in\R$.
+\end{enumerate}
+\end{theorem}\uses{sec:lattice-rounding-floor-and-batch-feedback--parallel-batches}\ReaderCites{lattice-rounding-floor-and-batch-feedback--AvrielWilde1966,lattice-rounding-floor-and-batch-feedback--KarpMiranker1968}
+
+\begin{proof}
+\emph{(1) and (2).} Condition on all independent randomness used by the strategy, so the strategy is deterministic. Each reading $Y_{j,k}=Q(u+x_{j,k})$ reveals which interval between consecutive thresholds in $\frac12-x_{j,k}+\Z$ contains $u$.
+
+In batch $1$, the $b_1$ threshold sets contribute at most $b_1L$ points in $(0,L)$, partitioning $[0,L)$ into $M_1\le b_1L+1$ intervals. Because $b_1\ge1$ and each threshold set has spacing $1$, every interval in this partition has length at most $1$.
+
+We proceed by induction on $j=2,\dots,r$. On any interval $I$ of the partition after batch $j-1$, all readings from batches $1,\dots,j-1$ are constant, so the offsets $x_{j,1},\dots,x_{j,b_j}$ of batch $j$ are fixed numbers determined by $I$. Because $|I|\le1$, each threshold set $\frac12-x_{j,k}+\Z$ contains at most one point in the interior of $I$. Thus the $b_j$ readings of batch $j$ place at most $b_j$ interior cut points in $I$, partitioning $I$ into at most $b_j+1$ subintervals.
+
+After all $r$ batches, $[0,L)$ is partitioned into $M_r\le(b_1L+1)\prod_{j=2}^r(b_j+1)$ intervals $I_1,\dots,I_{M_r}$ of lengths $\ell_1,\dots,\ell_{M_r}$ summing to $L$. Given the readings, $u$ is uniform on the corresponding interval $I_m$, so the conditional mean square error of any estimator is at least $\ell_m^2/12$ (attained by the midpoint). Averaging over $u\sim\mathrm{Unif}[0,L)$ and applying Jensen's inequality to $t\mapsto t^3$ gives
+\[
+ \E(T-u)^2\ge\frac1{12L}\sum_{m=1}^{M_r}\ell_m^3\ge\frac1{12L}\cdot\frac{L^3}{M_r^2}\ge\frac1{12(b_1+1/L)^2\prod_{j=2}^r(b_j+1)^2}.
+\]
+Taking expectation over the independent randomness proves the $r_L$ lower bound in (1). Since $\sup_{u\in\R}\E(T-u)^2\ge r_L$ for every $L$, letting $L\to\infty$ gives the minimax randomized bound.
+
+For (2), with a deterministic strategy, $\max_m\ell_m\ge L/M_r\ge\frac1{(b_1+1/L)\prod_{j=2}^r(b_j+1)}$. Because $T$ is constant on the interior of the longest interval $I_{m^*}$, $\sup_{u\in[0,L)}(T-u)^2\ge\frac14\ell_{m^*}^2$. Letting $L\to\infty$ yields (2).
+
+\emph{(3).} In batch $1$, choose $X_{1,k}=\frac12-\frac{k-1}{b_1}$ ($k=1,\dots,b_1$). The union of their threshold sets is $\frac1{b_1}\Z$, which cuts $[0,L)$ into exactly $b_1L$ intervals of length $1/b_1$. Inductively, if batches $1,\dots,j-1$ have located $u$ in an interval $[a,a+\ell)$ of length $\ell=1/(b_1\prod_{s=2}^{j-1}(b_s+1))\le1$, choose $X_{j,k}=\frac12-(a+\frac k{b_j+1}\ell)$ for $k=1,\dots,b_j$. Since $\ell\le1$, the $k$-th threshold set places exactly one cut point $a+\frac k{b_j+1}\ell$ in $(a,a+\ell)$, partitioning $[a,a+\ell)$ into $b_j+1$ equal intervals of length $\ell/(b_j+1)$. Taking $T$ to be the midpoint of the final interval of length $1/P(b_1,\dots,b_r)$ yields $r_L=\frac1{12P^2}$ for every integer $L\ge1$ and $\sup_{u\in\R}(T-u)^2=\frac1{4P^2}$.
+
+With $W\sim\mathrm{Unif}[0,1/b_1)$, shifting batch $1$ to $X_{1,k}=\frac12-\frac{k-1}{b_1}-W$ places thresholds at $\frac1{b_1}\Z+W$, so for any fixed $u\in\R$ the residual $u-a$ inside the batch-$1$ interval $[a,a+1/b_1)$ is uniform on $[0,1/b_1)$. Applying the same equal cuts inside $[a,a+1/b_1)$ makes $u$ uniform on its final subinterval of length $1/P$, giving $\E(T-u)^2=\frac1{12P^2}$ at every $u\in\R$.
+\end{proof}\uses{sec:lattice-rounding-floor-and-batch-feedback--parallel-batches}
+
+\begin{proposition}[Optimal batch-size allocation]\label{prop:lattice-rounding-floor-and-batch-feedback--batch-allocation}\evidence{batch-allocation}
+Given integers $n\ge r\ge1$, let $q=\lfloor(n+r-1)/r\rfloor$ and $s=(n+r-1)-qr\in\{0,\dots,r-1\}$. Over all positive integer batch sizes $(b_1,\dots,b_r)$ with $\sum_{j=1}^rb_j=n$,
+\[
+ \max_{b_1+\dots+b_r=n}P(b_1,\dots,b_r)=(q+1)^sq^{r-s}.
+\]
+Equality holds if and only if $s$ of the integers $(b_1,b_2+1,\dots,b_r+1)$ equal $q+1$ and the remaining $r-s$ equal $q$.
+\end{proposition}\uses{sec:lattice-rounding-floor-and-batch-feedback--parallel-batches,thm:lattice-rounding-floor-and-batch-feedback--parallel-batches}
+
+\begin{proof}
+Set $c_1=b_1\ge1$ and $c_j=b_j+1\ge2$ for $2\le j\le r$. Then $\sum_{j=1}^rc_j=n+r-1$ and $P(b_1,\dots,b_r)=\prod_{j=1}^rc_j$. If $c_i-c_j\ge2$ for some $i,j$, then replacing $(c_i,c_j)$ by $(c_i-1,c_j+1)$ preserves $c_1\ge1$ and $c_k\ge2$ ($k\ge2$) while strictly increasing the product by $(c_i-1)(c_j+1)-c_ic_j=c_i-c_j-1\ge1$. Hence every maximiser satisfies $|c_i-c_j|\le1$ for all $i,j$, which uniquely determines the multiset $\{c_1,\dots,c_r\}$ as $s$ copies of $q+1$ and $r-s$ copies of $q$. When $n=r$, we have $q=1$ and $s=r-1$, so the unique feasible assignment is $c_1=1$ and $c_2=\dots=c_r=2$ (all $b_j=1$). When $n>r$, we have $q\ge2$, so every assignment of the multiset is feasible.
+\end{proof}\uses{thm:lattice-rounding-floor-and-batch-feedback--parallel-batches}
+
+\begin{corollary}[One round of feedback is free]\label{cor:lattice-rounding-floor-and-batch-feedback--free-round}
+For every $n\ge2$, let $P^*(n,r)=\max_{b_1+\dots+b_r=n}P(b_1,\dots,b_r)$. Then $P^*(n,1)<P^*(n,2)<\dots<P^*(n,n-1)=P^*(n,n)=2^{n-1}$. In particular, $r=n-1$ rounds with batch sizes $(2,1,\dots,1)$ achieves the same optimal error $\frac1{12\cdot4^{n-1}}$ as fully sequential estimation ($r=n$).
+\end{corollary}\uses{prop:lattice-rounding-floor-and-batch-feedback--batch-allocation}
+
+\begin{proof}
+For $r=n-1$, $(n+r-1)/r=(2n-2)/(n-1)=2$, so $q=2$, $s=0$, and Proposition~\ref{prop:lattice-rounding-floor-and-batch-feedback--batch-allocation} gives $P^*(n,n-1)=2^{n-1}=P^*(n,n)$, uniquely attained by $(b_1,b_2,\dots,b_{n-1})=(2,1,\dots,1)$. For $1\le r\le n-2$, let $(b_1,\dots,b_r)$ attain $P^*(n,r)$; since $\sum_jb_j=n\ge r+2$, either some $b_j\ge2$ ($j\ge2$) or $b_1\ge3$. Splitting a batch $b_j\ge2$ ($j\ge2$) into $(b_j-1,1)$ multiplies $P$ by $\frac{2b_j}{b_j+1}>1$; splitting $b_1\ge3$ into $(b_1-1,1)$ multiplies $P$ by $\frac{2(b_1-1)}{b_1}>1$. Hence $P^*(n,r)<P^*(n,r+1)$.
+\end{proof}\uses{prop:lattice-rounding-floor-and-batch-feedback--batch-allocation}
+
+\begin{theorem}[Parallel batches on orthogonal lattices]\label{thm:lattice-rounding-floor-and-batch-feedback--orthogonal-batches}
+Let $\Lambda=\bigoplus_{i=1}^da_i\Z\subset\R^d$ ($a_i>0$) be a lattice with an orthogonal basis, with Voronoi second moment $M_\Lambda=\frac1{12}\sum_{i=1}^da_i^2$. Let $u=(u_1,\dots,u_d)$ be uniform on $\prod_{i=1}^d[0,La_i)$ for a positive integer $L$. For $r$ adaptive parallel batches of sizes $b_1,\dots,b_r$ rounded by $Q_\Lambda$ and any measurable estimator $T$,
+\[
+ \E|T-u|^2\ge\frac{M_\Lambda}{(b_1+1/L)^2\prod_{j=2}^r(b_j+1)^2},
+\]
+and applying the one-dimensional equal-cut strategy independently in each coordinate attains $\E|T-u|^2=\frac{M_\Lambda}{P(b_1,\dots,b_r)^2}$ for every positive integer $L$.
+\end{theorem}\uses{sec:lattice-rounding-floor-and-batch-feedback--parallel-batches,thm:lattice-rounding-floor-and-batch-feedback--parallel-batches}
+
+\begin{proof}
+Write $T=(T_1,\dots,T_d)$. For a fixed coordinate $i\in\{1,\dots,d\}$, condition on $u_{-i}=(u_m)_{m\neq i}$ and on all independent randomness. Because $Q_\Lambda$ acts coordinatewise, the readings in coordinates $m\neq i$ from batches $1,\dots,j-1$ are deterministic functions of $u_{-i}$ and the earlier readings in coordinate $i$. Thus the offsets $X_{j,k,i}$ form a valid one-dimensional adaptive batch strategy for $u_i\sim\mathrm{Unif}[0,La_i)$. Rescaling Theorem~\ref{thm:lattice-rounding-floor-and-batch-feedback--parallel-batches}(1) by $a_i$ gives
+\[
+ \E\bigl[(T_i-u_i)^2\mid u_{-i}\bigr]\ge\frac{a_i^2}{12(b_1+1/L)^2\prod_{j=2}^r(b_j+1)^2}.
+\]
+Taking expectation over $u_{-i}$ and summing over $i=1,\dots,d$ yields the lower bound. Applying Theorem~\ref{thm:lattice-rounding-floor-and-batch-feedback--parallel-batches}(3) in each coordinate attains $M_\Lambda/P(b_1,\dots,b_r)^2$.
+\end{proof}\uses{thm:lattice-rounding-floor-and-batch-feedback--parallel-batches}
+
+\begin{remark}[Non-orthogonal lattices with feedback]\label{rem:lattice-rounding-floor-and-batch-feedback--nonorthogonal-batches}
+For a non-orthogonal lattice $\Lambda\subset\R^d$, the exact optimal adaptive batch rate is open. On the hexagonal lattice $A_2$, placing a vertex of the shifted wall complex $\mathcal W-x$ at the centre of $\mathcal V$ cuts the hexagon into three congruent $60^\circ$--$120^\circ$ rhombi, whereas on $\Z^2$ a single reading cuts a square into four congruent sub-squares. At small scales, every vertex of $\mathcal W(A_2)$ has degree $3$ (against $4$ for $\Z^2$), suggesting an exponential gap between $A_2$ and $\Z^2$ for sequential adaptive rounding, though bounding the splitting of arbitrary elongated intermediate cells remains open.
+\end{remark}\uses{sec:lattice-rounding-floor-and-batch-feedback--parallel-batches,thm:lattice-rounding-floor-and-batch-feedback--orthogonal-batches}
+
+\section{Conclusion and limits}\label{sec:lattice-rounding-floor-and-batch-feedback--limits}\ReaderFocus{thm:lattice-rounding-floor-and-batch-feedback--lattice-floor,cor:lattice-rounding-floor-and-batch-feedback--ad-order,thm:lattice-rounding-floor-and-batch-feedback--parallel-batches}
+
+Non-adaptive averaging and adaptive batch estimation are governed by two distinct mechanisms. Without feedback, attaining the Voronoi floor $M_\Lambda/n^2$ forces the fine wall complex $\frac{1}{n}\mathcal W$ to contain every shifted coarse wall, which geometrically locks $\mathcal V$ into a self-tiled parallelepiped and $\Lambda$ into an orthogonal lattice; for the root lattices $A_d$, an algebraic cancellation over the $d+1$ dual cosets bypasses this obstruction and reduces the error to orthogonal one-dimensional sawtooths, recovering $O_d(1/n^2)$ decay at a constant factor above $M_{A_d}/n^2$. With feedback, interval counting shows that each round after batch $1$ multiplies the resolution by $b_j + 1$ rather than $b_j$, explaining both the exact equal-cut floor and why saving one round via $(2, 1, \dots, 1)$ incurs no loss.
+
+The results carry three clear scope boundaries. Theorem~\ref{thm:lattice-rounding-floor-and-batch-feedback--lattice-floor} governs the linear average $\bar Y = \frac{1}{n}\sum_{i=1}^n Q_\Lambda(u + X_i)$ with offsets independent of $u$, and does not address nonlinear estimators of $u$ from $(Y_1, \dots, Y_n)$. The $O(1/n^2)$ upper bound in Corollary~\ref{cor:lattice-rounding-floor-and-batch-feedback--ad-order} relies on the finite dual index and root-hyperplane structure of $A_d$, and does not cover generic non-orthogonal lattices whose Voronoi facets have irrational edge-length ratios. Finally, Theorem~\ref{thm:lattice-rounding-floor-and-batch-feedback--orthogonal-batches} extends the adaptive batch floor to orthogonal lattices via coordinatewise conditioning, leaving non-orthogonal lattices open.
+
+Three concrete problems remain open:
+\begin{enumerate}
+\item For a generic (non-rational) non-orthogonal lattice $\Lambda \subset \R^d$ with $d \ge 2$, does $n^2 \mathcal E_\Lambda^*(n)$ remain bounded as $n \to \infty$, or does it diverge (for instance as $\log n$)?
+\item On the unit-root hexagonal lattice $A_2$, Corollary~\ref{cor:lattice-rounding-floor-and-batch-feedback--ad-order} and Theorem~\ref{thm:lattice-rounding-floor-and-batch-feedback--lattice-floor} place $\liminf_{n \to \infty} n^2 \mathcal E_{A_2}^*(n)$ in $[5/36, 1/4]$, while small-$n$ exact values dip to $2/9$ at $n = 2, 4$ (Remark~\ref{rem:lattice-rounding-floor-and-batch-feedback--a2-small-n}). What is the exact value of $\liminf_{n \to \infty} n^2 \mathcal E_{A_2}^*(n)$?
+\item What is the optimal adaptive batch error rate on a non-orthogonal lattice such as $A_2$, where every vertex of $\mathcal W(A_2)$ has degree $3$ (Remark~\ref{rem:lattice-rounding-floor-and-batch-feedback--nonorthogonal-batches})?
+\end{enumerate}
+\endgroup

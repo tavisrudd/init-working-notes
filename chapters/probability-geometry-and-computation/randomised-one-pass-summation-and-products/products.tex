@@ -1,0 +1,155 @@
+\section{Streaming products of probabilities}\label{sec:products}\ReaderFocus{thm:app-rand}
+
+We now apply Sections~\ref{sec:deterministic} and~\ref{sec:randomized} to the
+product-approximation problem $\mathrm{APP}_\varepsilon$ of
+Lohrey--Rische--Seelbach--Xochitemol \cite{Lohrey2025}. Recall from
+\cite{Lohrey2025} that $P_b$ is the set of rational probabilities $q = r/s \in [0,1]$
+with $\gcd(r,s) = 1$ and $\max\{\lceil \log_2 r\rceil, \lceil \log_2 s\rceil\} \le b$
+(together with $q = 0$). A streaming algorithm for $\mathrm{APP}_\varepsilon$ on
+$P_b^{\le n}$ (with $0 < \varepsilon < 1/2$) reads $q_1,\dots,q_\ell \in P_b$
+($\ell \le n$) and outputs $\hat{q}$ satisfying
+$(1 - \varepsilon)\prod_{i=1}^\ell q_i < \hat{q} < (1-\varepsilon)^{-1}\prod_{i=1}^\ell q_i$
+(deterministically, or with probability at least $1 - \eta$, where
+\cite{Lohrey2025} sets $\eta = 1/3$). Its space complexity is
+$\lceil \log_2 |Q_{n,b}| \rceil$, where $|Q_{n,b}|$ is the number of memory states.
+
+\begin{lemma}[Black-box reduction from ${[0,1]}$-summation to $\mathrm{APP}_\varepsilon$]\label{lem:dyadic-reduction}
+Let $0 < \varepsilon < 1/2$, set $\delta_{\log} := -\log_2(1 - \varepsilon) \in (\varepsilon/\ln 2, 2\varepsilon)$,
+and let $n \ge 1$ and $b \ge 1$ be integers satisfying
+\[
+  B := b - \left\lceil \log_2\!\left(\frac{n}{\delta_{\log}\ln 2}\right) \right\rceil \ge 1.
+\]
+Suppose there exists a deterministic (resp.\ randomised with error probability
+at most $\eta$) streaming algorithm for $\mathrm{APP}_\varepsilon$ on $P_b^{\le n}$
+with $W$ states. Then there exists a deterministic (resp.\ randomised with error
+probability at most $\eta$) one-pass program of width $W$ over $[0,1]$ that
+approximates the sum of $n$ numbers in $[0,1]$ to additive error
+$\delta_{\mathrm{eff}} := 3\delta_{\log}/(2B)$.
+\end{lemma}\uses{def:program}\ReaderCites{Lohrey2025}
+
+\begin{proof}
+Define $q \colon [0,1] \to P_b$ by
+$q(x) := \lceil 2^{b - B x} \rceil / 2^b$. Since $0 \le B x \le B \le b - 1$,
+we have $2^{b - B} \le \lceil 2^{b - B x} \rceil \le 2^b$, so $q(x) \in P_b$
+(in particular $q(0) = 1$). Moreover, $2^{b - Bx} \le \lceil 2^{b-Bx} \rceil < 2^{b-Bx} + 1$,
+whence
+\[
+  0 \le B x - (-\log_2 q(x)) = \log_2\!\left(\frac{\lceil 2^{b-Bx} \rceil}{2^{b-Bx}}\right)
+  < \log_2\!\left(1 + 2^{-(b-B)}\right)
+  \le \frac{2^{-(b-B)}}{\ln 2} \le \frac{\delta_{\log}}{n}.
+\]
+Given an input stream $x_1,\dots,x_n \in [0,1]$, feed $q(x_1),\dots,q(x_n) \in P_b$
+into the $\mathrm{APP}_\varepsilon$ algorithm, obtaining output $\hat{q}$, and
+output $(-\log_2 \hat{q} + \delta_{\log}/2)/B$. Whenever
+$(1-\varepsilon)\prod_{i=1}^n q(x_i) < \hat{q} < (1-\varepsilon)^{-1}\prod_{i=1}^n q(x_i)$,
+we have $|(-\log_2 \hat{q}) - \sum_{i=1}^n (-\log_2 q(x_i))| < \delta_{\log}$.
+Summing the quantisation error over $i = 1,\dots,n$ gives
+$0 \le B\sum_{i=1}^n x_i - \sum_{i=1}^n (-\log_2 q(x_i)) \le \delta_{\log}$, so
+\[
+  \left|\frac{-\log_2 \hat{q} + \delta_{\log}/2}{B} - \sum_{i=1}^n x_i\right|
+  < \frac{\delta_{\log} + \delta_{\log}/2}{B} = \frac{3\delta_{\log}}{2B} = \delta_{\mathrm{eff}}.
+\]
+The width $W$ and error probability bound $\eta$ are unchanged.
+\end{proof}\uses{def:program}
+
+\begin{theorem}[Sharp deterministic space complexity of $\mathrm{APP}_\varepsilon$]\label{thm:app-det}
+Let $0 < \varepsilon < 1/2$, $\delta_{\log} = -\log_2(1-\varepsilon)$, and fix
+any constant $c_0 > 0$. For all integers $n \ge 30$ and
+$b \ge (1 + c_0)\lceil \log_2(n/(\delta_{\log}\ln 2)) \rceil$, every
+deterministic streaming algorithm for $\mathrm{APP}_\varepsilon$ on $P_b^{\le n}$
+requires space at least
+\[
+  2\log_2 n + \log_2 b + \log_2(1/\varepsilon) - \log_2\!\left(1 + \frac{1}{c_0}\right) - 7,
+\]
+matching the upper bound $2\log_2 n + \log_2 b + \log_2(1/\varepsilon)$ of
+\cite{Alur2020,Lohrey2025} up to an additive constant depending only on $c_0$.
+\end{theorem}\uses{thm:det-lower-wang,lem:dyadic-reduction}\ReaderCites{Alur2020,Lohrey2025}
+
+\begin{proof}
+Set $M := \lceil \log_2(n/(\delta_{\log}\ln 2)) \rceil \ge 1$ and $B = b - M$.
+Since $b$ is an integer with $b \ge (1 + c_0)M > M$, we have $B \ge 1$ and
+$B \ge \frac{c_0}{1+c_0} b$. Since $\varepsilon < 1/2$, we have
+$\delta_{\log} < 1$, so $\delta_{\mathrm{eff}} = 3\delta_{\log}/(2B) < 3/2 < (n-3)/12$
+for all $n \ge 30$. Applying Lemma~\ref{lem:dyadic-reduction} and
+Theorem~\ref{thm:det-lower-wang}(1) gives
+\[
+  W \ge \frac{(n-1)(2n-1)}{24\,\delta_{\mathrm{eff}}}
+  = \frac{(n-1)(2n-1) B}{36\,\delta_{\log}}
+  \ge \frac{n^2}{36} \cdot \frac{c_0 b}{1 + c_0} \cdot \frac{1}{2\varepsilon}
+\]
+(using $(n-1)(2n-1) \ge n^2$ for $n \ge 3$ and $\delta_{\log} < 2\varepsilon$).
+Taking $\log_2$ and noting $\log_2 72 < 7$ completes the proof.
+\end{proof}\uses{thm:det-lower-wang,lem:dyadic-reduction}
+
+\begin{theorem}[Sharp randomised space complexity of $\mathrm{APP}_\varepsilon$ and separation]\label{thm:app-rand}
+Let $0 < \varepsilon < 1/2$, $\delta_{\log} = -\log_2(1-\varepsilon)$, and
+$\eta \in (0, 1/2)$.
+\begin{enumerate}
+\item \emph{(Upper bound.)} For all integers $n \ge 1$ and $b \ge 1$, there
+  exists a private-coin randomised streaming algorithm for $\mathrm{APP}_\varepsilon$
+  on $P_b^{\le n}$ with error probability at most $\eta$ and space complexity
+  at most
+  \[
+    \frac{3}{2}\log_2 n + \log_2 b + \log_2(1/\varepsilon) + \frac{1}{2}\log_2\ln(2/\eta) + 3.
+  \]
+\item \emph{(Lower bound.)} Fix $c_0 > 0$. For all integers $n \ge N_0(\eta)$
+  (with $N_0(\eta)$ from Theorem~\ref{thm:rand-lower}) and
+  $b \ge (1 + c_0)\lceil \log_2(n/(\delta_{\log}\ln 2)) \rceil$, every
+  randomised streaming algorithm (public or private coins) for
+  $\mathrm{APP}_\varepsilon$ on $P_b^{\le n}$ with error probability at most
+  $\eta$ requires space at least
+  \[
+    \frac{3}{2}\log_2 n + \log_2 b + \log_2(1/\varepsilon) - \log_2\!\left(1 + \frac{1}{c_0}\right) - C_1(\eta),
+  \]
+  where $C_1(\eta) = \log_2(49152\sqrt{3}\,C_{\mathrm{KR}}/\alpha^{9/2})$ and
+  $\alpha = (1-2\eta)/2$.
+\end{enumerate}
+In particular, at $\eta = 1/3$ and $b \ge (1+c_0)\lceil \log_2(n/(\delta_{\log}\ln 2)) \rceil$,
+randomisation strictly reduces the space complexity of $\mathrm{APP}_\varepsilon$
+by $\frac{1}{2}\log_2 n \pm O_{c_0}(1)$ bits relative to deterministic algorithms
+for all sufficiently large $n$.
+\end{theorem}\uses{thm:rand-upper,thm:rand-lower,lem:dyadic-reduction,thm:app-det}\ReaderCites{Lohrey2025}
+
+\begin{proof}
+For (1), reserve one absorbing state for exact $0$ (entered whenever any
+$q_i = 0$). For positive inputs $q_i \in P_b \setminus \{0\}$, we have
+$x_i := (-\log_2 q_i)/b \in [0,1]$, and estimating $S_\ell := \sum_{i=1}^\ell x_i$
+to additive error $\delta := \delta_{\log}/(2b)$ yields a rational output
+$\hat{q} \in \mathbb{Q} \cap (0,1]$ chosen with
+$|(-\log_2 \hat{q}) - b\tilde{S}_\ell| < \delta_{\log}/2$ (so
+$(1-\varepsilon)\prod q_i < \hat{q} < (1-\varepsilon)^{-1}\prod q_i$).
+Set $\gamma := \sqrt{2\delta^2/(n\ln(2/\eta))}$ and $M := \lceil n/\gamma \rceil$,
+and run fixed-step stochastic rounding on the $M+1$ grid states
+$\{0, \gamma, \dots, M\gamma\}$ with state $M$ made absorbing whenever
+$\tilde{S}_{i-1} + x_i \ge M\gamma$ (so the automaton is time-homogeneous and
+handles all lengths $\ell \le n$). Couple $\tilde{S}_i$ with the unclamped
+fixed-step stochastic-rounding martingale $\hat{S}_i$ on $\gamma\Z_{\ge 0}$.
+By maximal Azuma--Hoeffding (as in Theorem~\ref{thm:rand-upper}(1)), the event
+$\{\max_{1 \le i \le \ell} |\hat{S}_i - S_i| \le \delta\}$ holds with
+probability at least $1 - 2\exp(-2\delta^2/(\ell\gamma^2)) \ge 1 - \eta$. On
+this event, either $\hat{S}_i$ never reaches $M\gamma$ (so
+$\tilde{S}_\ell = \hat{S}_\ell$ and $|\tilde{S}_\ell - S_\ell| \le \delta$),
+or at the first hitting time $\tau \le \ell$ we have
+$S_\ell \le n \le M\gamma \le \hat{S}_\tau \le S_\tau + \delta \le S_\ell + \delta$,
+hence $|\tilde{S}_\ell - S_\ell| = M\gamma - S_\ell \le \delta$. Including the
+zero state, the total state count is
+\[
+  2 + M = 2 + \left\lceil \frac{n}{\gamma} \right\rceil
+  = 2 + \left\lceil \frac{n^{3/2} b\sqrt{2\ln(2/\eta)}}{\delta_{\log}} \right\rceil
+  \le 2 + \left\lceil \frac{n^{3/2} b\sqrt{2\ln(2/\eta)}\ln 2}{\varepsilon} \right\rceil.
+\]
+Taking $\lceil \log_2(\cdot) \rceil$ gives (1).
+
+For (2), set $M := \lceil \log_2(n/(\delta_{\log}\ln 2)) \rceil \ge 1$ and
+$B = b - M$; since $b$ is an integer with $b \ge (1+c_0)M > M$, we have
+$B \ge 1$ and $B \ge \frac{c_0}{1+c_0} b$.
+Since $\delta_{\log} < 1$, we have $\delta_{\mathrm{eff}} = 3\delta_{\log}/(2B) < 3/2$,
+hence $1 + 2\delta_{\mathrm{eff}} < 4$. Applying Lemma~\ref{lem:dyadic-reduction}
+and Theorem~\ref{thm:rand-lower} gives
+\[
+  W \ge \frac{\alpha^{9/2}}{4096\sqrt{3}\,C_{\mathrm{KR}}} \cdot \frac{n^{3/2}}{4\,\delta_{\mathrm{eff}}}
+  = \frac{\alpha^{9/2}}{4096\sqrt{3}\,C_{\mathrm{KR}}} \cdot \frac{n^{3/2} B}{6\,\delta_{\log}}
+  \ge \frac{\alpha^{9/2}}{49152\sqrt{3}\,C_{\mathrm{KR}}} \cdot \frac{c_0}{1+c_0} \cdot \frac{n^{3/2} b}{\varepsilon}.
+\]
+Taking $\log_2$ yields (2).
+\end{proof}\uses{thm:rand-upper,thm:rand-lower,lem:dyadic-reduction}

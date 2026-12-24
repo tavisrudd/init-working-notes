@@ -1,0 +1,140 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{thm:rand-lower}
+
+How many memory states does a one-pass finite-state program need in order to
+approximate the sum $S_N = \sum_{t=1}^N x_t$ of $N$ real numbers
+$x_1,\dots,x_N \in [0,1]$ to worst-case additive error $\delta > 0$? Allowing a
+free clock (distinct state sets $Q_0,\dots,Q_N$ of size at most $W$ and
+time-dependent transitions), the answer separates deterministic and randomised
+computation by a factor of $\sqrt{N}$ in width, or $\frac{1}{2}\log_2 N$ bits of
+space.
+
+In the deterministic setting (Section~\ref{sec:deterministic}), rounding each
+partial sum to an adaptive uniform grid on $[0,t]$ achieves additive error
+$\delta_{\mathrm{unif}}(N,W) \le N(N+1)/(4W)$ (Theorem~\ref{thm:det-upper}), so
+$W^*(N,\delta) \le \lceil N(N+1)/(4\delta) \rceil$. Two complementary lower
+bounds match this quadratic $N^2/\delta$ scaling: integrating the maximum
+reachable state diameter yields $W^*(N,\delta) \ge (N-1)(2N-1)/(12\delta(1+2\delta))$
+(Theorem~\ref{thm:det-lower-small}), within a factor of $3/2$ of the upper bound
+as $\delta \to 0$, while lifting Wang's discrete interval-labeling potential to
+real inputs removes the $(1+2\delta)$ factor and gives
+$W^*(N,\delta) \ge (N-1)(2N-1)/(24\delta)$ for all $N \ge 4$ and
+$0 < \delta < (N-3)/12$ (Theorem~\ref{thm:det-lower-wang}). For $N = 2$,
+Proposition~\ref{prop:exact-n2} establishes $\delta^*(2,2) = 5/8$ and
+$\delta^*(2,3) = 4/9$ analytically, and certified linear programming confirms
+$\delta^*(2,W) = (3W-1)/(2W^2)$ for $W \in \{2,3,4,5\}$
+(Remark~\ref{rem:exact-n2-cert}).
+
+In the randomised setting (Section~\ref{sec:randomized}), adaptive-grid
+stochastic rounding achieves error probability at most $\eta \in (0,1)$ (at
+every step simultaneously) with width $W = O_\eta(N^{3/2}/\delta)$, and clamped
+Bernoulli rounding reduces this to $O(N^2/(\delta^2\eta))$ when
+$\delta > \sqrt{N/(2\eta)}$ (Theorem~\ref{thm:rand-upper}). The main result of
+this chapter is a matching lower bound: for any $\eta \in [0,1/2)$,
+$N \ge N_0(\eta)$, and $\delta > 0$, any randomised one-pass program (with
+public or private coins, free clock, and end-only correctness) requires width
+$W = \Omega_\eta(N^{3/2}/(\delta(1+2\delta)))$ (Theorem~\ref{thm:rand-lower}),
+and block repetition gives $W = \Omega_\eta((N/\delta)^{3/2})$ for $\delta \ge 1$
+(Corollary~\ref{cor:rand-block}). Three devices carry the proof:
+\begin{enumerate}
+\item A joint end-and-prefix Yao reduction (Lemma~\ref{lem:yao-joint}) fixes a
+  single deterministic realisation $A$ on a shifted discrete grid $\mu_G$ that
+  is accurate at step $N$ and on at least $\alpha N$ zero-padded prefixes,
+  without requiring anytime correctness or parallel amplification.
+\item Using the zero-padded output $v_t(s) = A(s;0,\dots,0)$ of every state
+  $s \in Q_t$, a window-count tail bound (Lemma~\ref{lem:window-tail}) controls
+  the probability of taking low-mass transitions without assuming a global
+  state-diameter bound.
+\item Conditioning on the shift $c$ and the full state trajectory $\mathbf{s}$
+  leaves the inputs $X_1,\dots,X_N$ conditionally independent, so the
+  Kolmogorov--Rogozin--Esseen anti-concentration inequality
+  (Theorem~\ref{thm:kr-imported}) bounds the final accuracy probability directly
+  on a $(c,\mathbf{s})$-measurable event.
+\end{enumerate}
+
+Section~\ref{sec:products} applies these summation bounds to the streaming
+product-approximation problem $\mathrm{APP}_\varepsilon$ on $b$-bit rational
+probabilities $P_b^{\le n}$, via a black-box dyadic reduction
+(Lemma~\ref{lem:dyadic-reduction}). Whenever
+$b \ge (1+c_0)\lceil \log_2(n/(-\log_2(1-\varepsilon)\ln 2)) \rceil$,
+deterministic space is $2\log_2 n + \log_2 b + \log_2(1/\varepsilon) \pm O_{c_0}(1)$
+(Theorem~\ref{thm:app-det}) and randomised space is
+$\frac{3}{2}\log_2 n + \log_2 b + \log_2(1/\varepsilon) \pm O_{c_0,\eta}(1)$
+(Theorem~\ref{thm:app-rand}), giving a strict $\frac{1}{2}\log_2 n$ separation
+between deterministic and randomised streaming algorithms for sufficiently large
+$n$.
+
+\subsection*{Related work}
+
+Lohrey, Rische, Seelbach, and Xochitemol~\cite{Lohrey2025} formulated
+$\mathrm{APP}_\varepsilon$ on $P_b^{\le n}$, proved a lower bound of
+$\log_2 n + \log_2 b + \log_2(1/\varepsilon)$ bits, and left open the factor-of-2
+gap relative to the deterministic bucketing upper bound
+$2\log_2 n + \log_2 b + \log_2(1/\varepsilon)$ of Alur, Chen, Jothimurugan, and
+Khanna~\cite{Alur2020} (as reported in~\cite{Lohrey2025}).
+Theorem~\ref{thm:app-det} closes that gap above the logarithmic bit-length
+threshold, and Theorem~\ref{thm:app-rand} settles the randomised complexity in
+the same regime.
+
+For deterministic read-once branching programs over the Boolean alphabet
+$\{0,1\}$, Wang~\cite{Wang2024} introduced the interval-labeling potential
+$\Phi_t$ to prove tight width lower bounds for approximate counting, including
+$\Delta(N,W) = N/2 - \Theta(\sqrt{NW})$ for $W \ll N$.
+Theorem~\ref{thm:det-lower-wang} lifts Wang's potential to continuous inputs in
+$[0,1]$. The anti-concentration bound imported as Theorem~\ref{thm:kr-imported}
+is due to Rogozin~\cite{Rogozin1961} and Esseen~\cite{Esseen1968} (used here in
+its standard textbook formulation).
+
+A bounded literature search covering streaming approximate counting, read-once
+branching programs, numerical stochastic rounding, compensated summation,
+quantised consensus, and continual-release partial sums located no earlier
+source establishing the $\Omega_\eta(N^{3/2}/\delta)$ randomised width lower
+bound, the tightened deterministic width bounds on $[0,1]$, or the
+$\frac{1}{2}\log_2 n$ randomised-versus-deterministic space separation for
+$\mathrm{APP}_\varepsilon$.
+
+\input{model}
+\input{deterministic}
+\input{randomized}
+\input{products}
+
+\section{Conclusion and limits}\label{sec:limits}\ReaderFocus{thm:rand-lower}
+
+One-pass additive summation on $[0,1]$ exhibits a clean width dichotomy:
+deterministic programs pay $\Theta(N^2/\delta)$ states because reachable sum
+intervals accumulate diameter linearly with time, whereas randomised programs
+pay $\Theta_\eta(N^{3/2}/\delta)$ states (for $\delta \le 1$) because
+anti-concentration across $\Omega_\eta(N)$ conditionally independent steps
+forces the sum of squared transition masses to scale as $\delta^2$. Taking
+negative logarithms embeds summation into $\mathrm{APP}_\varepsilon$ via the
+dyadic map $q(x) = \lceil 2^{b-Bx}\rceil / 2^b$, transferring both exponents
+directly to streaming products of probabilities.
+
+Three natural boundaries remain open:
+\begin{enumerate}
+\item \emph{Deterministic constant as $\delta \to 0$.}
+  Theorems~\ref{thm:det-upper} and~\ref{thm:det-lower-small} leave a factor of
+  $3/2$ between $N^2/(6\delta)$ and $N^2/(4\delta)$. The proof of
+  Theorem~\ref{thm:det-lower-small} drops the boundary integral
+  $\int_0^1 (1-u)d_{t+1}(u)\,\dd u + \int_t^{t+1}(u-t)d_{t+1}(u)\,\dd u$, which
+  equals $d_{t+1} \sim t^2/(2W)$ as $W \to \infty$ (for $t \ge 1$) for the
+  uniform-length machine and accounts for the entire factor of $3/2$. Whether $W^*(N,\delta) \sim N^2/(4\delta)$ as $\delta \to 0$,
+  and whether $\delta^*(2,W) = (3W-1)/(2W^2)$ for all $W \ge 2$, remain open.
+  (By contrast, when $W \ll N$, uniform-length machines are not optimal:
+  $\delta_{\mathrm{unif}}(N,W) = N/2 - (W-1)/2 + O(W e^{-N/W})$, whereas
+  Wang~\cite{Wang2024} achieves $N/2 - \Theta(\sqrt{NW})$ already on
+  $\{0,1\}^N$.)
+\item \emph{Randomised scaling for large $\delta$.}
+  For $1 < \delta \le \sqrt{N}$, Theorem~\ref{thm:rand-upper}(1) gives
+  $W = O_\eta(N^{3/2}/\delta)$ while Corollary~\ref{cor:rand-block} gives
+  $W = \Omega_\eta((N/\delta)^{3/2})$. For $\sqrt{N} < \delta \ll N$,
+  Theorem~\ref{thm:rand-upper}(2) gives $W = O(N^2/(\delta^2\eta))$, while the
+  lower bound from Corollary~\ref{cor:rand-block} falls to $\Omega_\eta((N/\delta)^{3/2})$.
+  Determining the tight width exponent across $1 < \delta \ll N$ is open.
+\item \emph{Small-bit $\mathrm{APP}_\varepsilon$.}
+  Theorems~\ref{thm:app-det} and~\ref{thm:app-rand} require
+  $b \ge (1+c_0)\lceil \log_2(n/(\delta_{\log}\ln 2)) \rceil$ so that the
+  dyadic rounding error stays below $\delta_{\log}/n$. Whether deterministic
+  space remains $2\log_2 n + O(\log(b/\varepsilon))$ and randomised space
+  remains $\frac{3}{2}\log_2 n + O(\log(b/\varepsilon))$ in the regime
+  $\log_2(1/\varepsilon) \le b < \log_2(n/\varepsilon)$ is open.
+\end{enumerate}

@@ -1,0 +1,80 @@
+\section{Parallel batches with feedback}\label{sec:parallel-batches}\ReaderFocus{thm:parallel-batches}
+
+We work in the unknown-cell estimation model. Let $u$ be uniform on $[0,L)$ for a positive integer $L$, and let $Q(x)=\lfloor x+\frac12\rfloor$ be nearest-integer rounding in $\R$. Fix positive integer batch sizes $b_1,\dots,b_r$ ($r\ge1$) with total budget $n=\sum_{j=1}^rb_j$, and define the resolution factor
+\[
+ P(b_1,\dots,b_r)=b_1\prod_{j=2}^r(b_j+1)
+\]
+(with the empty product equal to $1$ when $r=1$). In batch $1$, offsets $X_{1,1},\dots,X_{1,b_1}$ are chosen independently of $u$ with any joint law, yielding readings $Y_{1,k}=Q(u+X_{1,k})$. In batch $j\in\{2,\dots,r\}$, the offsets $X_{j,1},\dots,X_{j,b_j}$ may depend measurably on all readings and offsets from batches $1,\dots,j-1$ and on independent randomness (independent of $u$), yielding $Y_{j,k}=Q(u+X_{j,k})$. An estimator $T$ is any measurable function of all readings and offsets, with average mean square error $r_L=\E(T-u)^2$.
+
+\begin{theorem}[Parallel batches with feedback]\label{thm:parallel-batches}
+For every positive integer $L$, every $r\ge1$, every tuple of positive integers $(b_1,\dots,b_r)$, every adaptive batch offset strategy, and every estimator $T$:
+\begin{enumerate}
+\item \emph{Average MSE lower bound:}
+\[
+ r_L\ge\frac1{12\bigl(b_1+1/L\bigr)^2\prod_{j=2}^r(b_j+1)^2}=\frac1{12\,P(b_1,\dots,b_r)^2\bigl(1+1/(b_1L)\bigr)^2}.
+\]
+Consequently, $\liminf_{L\to\infty}r_L\ge\frac1{12\,P(b_1,\dots,b_r)^2}$ and $\sup_{u\in\R}\E(T-u)^2\ge\frac1{12\,P(b_1,\dots,b_r)^2}$.
+\item \emph{Minimax deterministic lower bound:} if the offsets use no randomness, then $\sup_{u\in\R}(T-u)^2\ge\frac1{4\,P(b_1,\dots,b_r)^2}$.
+\item \emph{Attainment by equal cuts:} the deterministic equal-cut strategy attains $r_L=\frac1{12\,P(b_1,\dots,b_r)^2}$ for every positive integer $L$, and $\sup_{u\in\R}(T-u)^2=\frac1{4\,P(b_1,\dots,b_r)^2}$. Subtracting a single common random shift $W\sim\mathrm{Unif}[0,1/b_1)$ from the batch-$1$ offsets (shifting the threshold grid and batch-$1$ intervals by $+W$) attains $\E(T-u)^2=\frac1{12\,P(b_1,\dots,b_r)^2}$ at every $u\in\R$.
+\end{enumerate}
+\end{theorem}\uses{sec:parallel-batches}\ReaderCites{AvrielWilde1966,KarpMiranker1968}
+
+\begin{proof}
+\emph{(1) and (2).} Condition on all independent randomness used by the strategy, so the strategy is deterministic. Each reading $Y_{j,k}=Q(u+x_{j,k})$ reveals which interval between consecutive thresholds in $\frac12-x_{j,k}+\Z$ contains $u$.
+
+In batch $1$, the $b_1$ threshold sets contribute at most $b_1L$ points in $(0,L)$, partitioning $[0,L)$ into $M_1\le b_1L+1$ intervals. Because $b_1\ge1$ and each threshold set has spacing $1$, every interval in this partition has length at most $1$.
+
+We proceed by induction on $j=2,\dots,r$. On any interval $I$ of the partition after batch $j-1$, all readings from batches $1,\dots,j-1$ are constant, so the offsets $x_{j,1},\dots,x_{j,b_j}$ of batch $j$ are fixed numbers determined by $I$. Because $|I|\le1$, each threshold set $\frac12-x_{j,k}+\Z$ contains at most one point in the interior of $I$. Thus the $b_j$ readings of batch $j$ place at most $b_j$ interior cut points in $I$, partitioning $I$ into at most $b_j+1$ subintervals.
+
+After all $r$ batches, $[0,L)$ is partitioned into $M_r\le(b_1L+1)\prod_{j=2}^r(b_j+1)$ intervals $I_1,\dots,I_{M_r}$ of lengths $\ell_1,\dots,\ell_{M_r}$ summing to $L$. Given the readings, $u$ is uniform on the corresponding interval $I_m$, so the conditional mean square error of any estimator is at least $\ell_m^2/12$ (attained by the midpoint). Averaging over $u\sim\mathrm{Unif}[0,L)$ and applying Jensen's inequality to $t\mapsto t^3$ gives
+\[
+ \E(T-u)^2\ge\frac1{12L}\sum_{m=1}^{M_r}\ell_m^3\ge\frac1{12L}\cdot\frac{L^3}{M_r^2}\ge\frac1{12(b_1+1/L)^2\prod_{j=2}^r(b_j+1)^2}.
+\]
+Taking expectation over the independent randomness proves the $r_L$ lower bound in (1). Since $\sup_{u\in\R}\E(T-u)^2\ge r_L$ for every $L$, letting $L\to\infty$ gives the minimax randomized bound.
+
+For (2), with a deterministic strategy, $\max_m\ell_m\ge L/M_r\ge\frac1{(b_1+1/L)\prod_{j=2}^r(b_j+1)}$. Because $T$ is constant on the interior of the longest interval $I_{m^*}$, $\sup_{u\in[0,L)}(T-u)^2\ge\frac14\ell_{m^*}^2$. Letting $L\to\infty$ yields (2).
+
+\emph{(3).} In batch $1$, choose $X_{1,k}=\frac12-\frac{k-1}{b_1}$ ($k=1,\dots,b_1$). The union of their threshold sets is $\frac1{b_1}\Z$, which cuts $[0,L)$ into exactly $b_1L$ intervals of length $1/b_1$. Inductively, if batches $1,\dots,j-1$ have located $u$ in an interval $[a,a+\ell)$ of length $\ell=1/(b_1\prod_{s=2}^{j-1}(b_s+1))\le1$, choose $X_{j,k}=\frac12-(a+\frac k{b_j+1}\ell)$ for $k=1,\dots,b_j$. Since $\ell\le1$, the $k$-th threshold set places exactly one cut point $a+\frac k{b_j+1}\ell$ in $(a,a+\ell)$, partitioning $[a,a+\ell)$ into $b_j+1$ equal intervals of length $\ell/(b_j+1)$. Taking $T$ to be the midpoint of the final interval of length $1/P(b_1,\dots,b_r)$ yields $r_L=\frac1{12P^2}$ for every integer $L\ge1$ and $\sup_{u\in\R}(T-u)^2=\frac1{4P^2}$.
+
+With $W\sim\mathrm{Unif}[0,1/b_1)$, shifting batch $1$ to $X_{1,k}=\frac12-\frac{k-1}{b_1}-W$ places thresholds at $\frac1{b_1}\Z+W$, so for any fixed $u\in\R$ the residual $u-a$ inside the batch-$1$ interval $[a,a+1/b_1)$ is uniform on $[0,1/b_1)$. Applying the same equal cuts inside $[a,a+1/b_1)$ makes $u$ uniform on its final subinterval of length $1/P$, giving $\E(T-u)^2=\frac1{12P^2}$ at every $u\in\R$.
+\end{proof}\uses{sec:parallel-batches}
+
+\begin{proposition}[Optimal batch-size allocation]\label{prop:batch-allocation}\evidence{batch-allocation}
+Given integers $n\ge r\ge1$, let $q=\lfloor(n+r-1)/r\rfloor$ and $s=(n+r-1)-qr\in\{0,\dots,r-1\}$. Over all positive integer batch sizes $(b_1,\dots,b_r)$ with $\sum_{j=1}^rb_j=n$,
+\[
+ \max_{b_1+\dots+b_r=n}P(b_1,\dots,b_r)=(q+1)^sq^{r-s}.
+\]
+Equality holds if and only if $s$ of the integers $(b_1,b_2+1,\dots,b_r+1)$ equal $q+1$ and the remaining $r-s$ equal $q$.
+\end{proposition}\uses{sec:parallel-batches,thm:parallel-batches}
+
+\begin{proof}
+Set $c_1=b_1\ge1$ and $c_j=b_j+1\ge2$ for $2\le j\le r$. Then $\sum_{j=1}^rc_j=n+r-1$ and $P(b_1,\dots,b_r)=\prod_{j=1}^rc_j$. If $c_i-c_j\ge2$ for some $i,j$, then replacing $(c_i,c_j)$ by $(c_i-1,c_j+1)$ preserves $c_1\ge1$ and $c_k\ge2$ ($k\ge2$) while strictly increasing the product by $(c_i-1)(c_j+1)-c_ic_j=c_i-c_j-1\ge1$. Hence every maximiser satisfies $|c_i-c_j|\le1$ for all $i,j$, which uniquely determines the multiset $\{c_1,\dots,c_r\}$ as $s$ copies of $q+1$ and $r-s$ copies of $q$. When $n=r$, we have $q=1$ and $s=r-1$, so the unique feasible assignment is $c_1=1$ and $c_2=\dots=c_r=2$ (all $b_j=1$). When $n>r$, we have $q\ge2$, so every assignment of the multiset is feasible.
+\end{proof}\uses{thm:parallel-batches}
+
+\begin{corollary}[One round of feedback is free]\label{cor:free-round}
+For every $n\ge2$, let $P^*(n,r)=\max_{b_1+\dots+b_r=n}P(b_1,\dots,b_r)$. Then $P^*(n,1)<P^*(n,2)<\dots<P^*(n,n-1)=P^*(n,n)=2^{n-1}$. In particular, $r=n-1$ rounds with batch sizes $(2,1,\dots,1)$ achieves the same optimal error $\frac1{12\cdot4^{n-1}}$ as fully sequential estimation ($r=n$).
+\end{corollary}\uses{prop:batch-allocation}
+
+\begin{proof}
+For $r=n-1$, $(n+r-1)/r=(2n-2)/(n-1)=2$, so $q=2$, $s=0$, and Proposition~\ref{prop:batch-allocation} gives $P^*(n,n-1)=2^{n-1}=P^*(n,n)$, uniquely attained by $(b_1,b_2,\dots,b_{n-1})=(2,1,\dots,1)$. For $1\le r\le n-2$, let $(b_1,\dots,b_r)$ attain $P^*(n,r)$; since $\sum_jb_j=n\ge r+2$, either some $b_j\ge2$ ($j\ge2$) or $b_1\ge3$. Splitting a batch $b_j\ge2$ ($j\ge2$) into $(b_j-1,1)$ multiplies $P$ by $\frac{2b_j}{b_j+1}>1$; splitting $b_1\ge3$ into $(b_1-1,1)$ multiplies $P$ by $\frac{2(b_1-1)}{b_1}>1$. Hence $P^*(n,r)<P^*(n,r+1)$.
+\end{proof}\uses{prop:batch-allocation}
+
+\begin{theorem}[Parallel batches on orthogonal lattices]\label{thm:orthogonal-batches}
+Let $\Lambda=\bigoplus_{i=1}^da_i\Z\subset\R^d$ ($a_i>0$) be a lattice with an orthogonal basis, with Voronoi second moment $M_\Lambda=\frac1{12}\sum_{i=1}^da_i^2$. Let $u=(u_1,\dots,u_d)$ be uniform on $\prod_{i=1}^d[0,La_i)$ for a positive integer $L$. For $r$ adaptive parallel batches of sizes $b_1,\dots,b_r$ rounded by $Q_\Lambda$ and any measurable estimator $T$,
+\[
+ \E|T-u|^2\ge\frac{M_\Lambda}{(b_1+1/L)^2\prod_{j=2}^r(b_j+1)^2},
+\]
+and applying the one-dimensional equal-cut strategy independently in each coordinate attains $\E|T-u|^2=\frac{M_\Lambda}{P(b_1,\dots,b_r)^2}$ for every positive integer $L$.
+\end{theorem}\uses{sec:parallel-batches,thm:parallel-batches}
+
+\begin{proof}
+Write $T=(T_1,\dots,T_d)$. For a fixed coordinate $i\in\{1,\dots,d\}$, condition on $u_{-i}=(u_m)_{m\neq i}$ and on all independent randomness. Because $Q_\Lambda$ acts coordinatewise, the readings in coordinates $m\neq i$ from batches $1,\dots,j-1$ are deterministic functions of $u_{-i}$ and the earlier readings in coordinate $i$. Thus the offsets $X_{j,k,i}$ form a valid one-dimensional adaptive batch strategy for $u_i\sim\mathrm{Unif}[0,La_i)$. Rescaling Theorem~\ref{thm:parallel-batches}(1) by $a_i$ gives
+\[
+ \E\bigl[(T_i-u_i)^2\mid u_{-i}\bigr]\ge\frac{a_i^2}{12(b_1+1/L)^2\prod_{j=2}^r(b_j+1)^2}.
+\]
+Taking expectation over $u_{-i}$ and summing over $i=1,\dots,d$ yields the lower bound. Applying Theorem~\ref{thm:parallel-batches}(3) in each coordinate attains $M_\Lambda/P(b_1,\dots,b_r)^2$.
+\end{proof}\uses{thm:parallel-batches}
+
+\begin{remark}[Non-orthogonal lattices with feedback]\label{rem:nonorthogonal-batches}
+For a non-orthogonal lattice $\Lambda\subset\R^d$, the exact optimal adaptive batch rate is open. On the hexagonal lattice $A_2$, placing a vertex of the shifted wall complex $\mathcal W-x$ at the centre of $\mathcal V$ cuts the hexagon into three congruent $60^\circ$--$120^\circ$ rhombi, whereas on $\Z^2$ a single reading cuts a square into four congruent sub-squares. At small scales, every vertex of $\mathcal W(A_2)$ has degree $3$ (against $4$ for $\Z^2$), suggesting an exponential gap between $A_2$ and $\Z^2$ for sequential adaptive rounding, though bounding the splitting of arbitrary elongated intermediate cells remains open.
+\end{remark}\uses{sec:parallel-batches,thm:orthogonal-batches}

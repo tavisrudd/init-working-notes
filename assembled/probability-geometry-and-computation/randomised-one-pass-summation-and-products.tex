@@ -1,0 +1,967 @@
+\part{One-Pass Summation of Real Numbers and Streaming Products of Probabilities}\label{part:randomised-one-pass-summation-and-products}
+\begingroup
+\newcommand{\PP}{\mathbb P}
+\newcommand{\diam}{\operatorname{diam}}
+\begin{abstract}
+We prove tight deterministic and randomised width bounds for one-pass finite-state programs (with a free clock) that approximate the sum of $N$ real numbers in $[0,1]$ to additive error $\delta > 0$, and we apply them to the streaming product-approximation problem $\mathrm{APP}_\varepsilon$ on $b$-bit rational probabilities. For randomised programs with error probability $\eta \in [0,1/2)$ and end-only correctness, we prove that width $W = \Omega_\eta(N^{3/2}/(\delta(1+2\delta)))$ is necessary for all $N \ge N_0(\eta)$, matching adaptive-grid stochastic rounding $W = O_\eta(N^{3/2}/\delta)$ for $\delta \le 1$, and we extend the lower bound to $\Omega_\eta((N/\delta)^{3/2})$ for $\delta \ge 1$ by block repetition. For deterministic programs, an adaptive uniform-length construction achieves $W^*(N,\delta) \le \lceil N(N+1)/(4\delta) \rceil$, a diameter-integration bound gives $W^*(N,\delta) \ge (N-1)(2N-1)/(12\delta(1+2\delta))$, and a continuous lift of Wang's interval-labeling potential removes the $(1+2\delta)$ factor to yield $W^*(N,\delta) \ge (N-1)(2N-1)/(24\delta)$ for all $N \ge 4$ and $0 < \delta < (N-3)/12$; for $N = 2$, we establish the exact minimax error $\delta^*(2,W) = (3W-1)/(2W^2)$ analytically for $W \in \{2,3\}$ and by certified linear programming for $W \in \{2,3,4,5\}$. The randomised lower bound combines a joint end-and-prefix Yao reduction using zero-padded outputs, a window-count tail bound on transition masses, and the Kolmogorov--Rogozin--Esseen anti-concentration inequality conditioned on the full state trajectory. Via a black-box dyadic reduction, these bounds determine the space complexity of $\mathrm{APP}_\varepsilon$ on streams of length at most $n$ over $b$-bit probabilities whenever $b \ge (1+c_0)\lceil \log_2(n/(-\log_2(1-\varepsilon)\ln 2)) \rceil$: deterministic space is $2\log_2 n + \log_2 b + \log_2(1/\varepsilon) \pm O_{c_0}(1)$ for $n \ge 30$ and randomised space is $\frac{3}{2}\log_2 n + \log_2 b + \log_2(1/\varepsilon) \pm O_{c_0,\eta}(1)$ for $n \ge N_0(\eta)$, establishing a strict $\frac{1}{2}\log_2 n$ separation between deterministic and randomised streaming algorithms for sufficiently large $n$.
+\end{abstract}
+\section{Introduction}\label{sec:randomised-one-pass-summation-and-products--intro}\ReaderFocus{thm:randomised-one-pass-summation-and-products--rand-lower}
+
+How many memory states does a one-pass finite-state program need in order to
+approximate the sum $S_N = \sum_{t=1}^N x_t$ of $N$ real numbers
+$x_1,\dots,x_N \in [0,1]$ to worst-case additive error $\delta > 0$? Allowing a
+free clock (distinct state sets $Q_0,\dots,Q_N$ of size at most $W$ and
+time-dependent transitions), the answer separates deterministic and randomised
+computation by a factor of $\sqrt{N}$ in width, or $\frac{1}{2}\log_2 N$ bits of
+space.
+
+In the deterministic setting (Section~\ref{sec:randomised-one-pass-summation-and-products--deterministic}), rounding each
+partial sum to an adaptive uniform grid on $[0,t]$ achieves additive error
+$\delta_{\mathrm{unif}}(N,W) \le N(N+1)/(4W)$ (Theorem~\ref{thm:randomised-one-pass-summation-and-products--det-upper}), so
+$W^*(N,\delta) \le \lceil N(N+1)/(4\delta) \rceil$. Two complementary lower
+bounds match this quadratic $N^2/\delta$ scaling: integrating the maximum
+reachable state diameter yields $W^*(N,\delta) \ge (N-1)(2N-1)/(12\delta(1+2\delta))$
+(Theorem~\ref{thm:randomised-one-pass-summation-and-products--det-lower-small}), within a factor of $3/2$ of the upper bound
+as $\delta \to 0$, while lifting Wang's discrete interval-labeling potential to
+real inputs removes the $(1+2\delta)$ factor and gives
+$W^*(N,\delta) \ge (N-1)(2N-1)/(24\delta)$ for all $N \ge 4$ and
+$0 < \delta < (N-3)/12$ (Theorem~\ref{thm:randomised-one-pass-summation-and-products--det-lower-wang}). For $N = 2$,
+Proposition~\ref{prop:randomised-one-pass-summation-and-products--exact-n2} establishes $\delta^*(2,2) = 5/8$ and
+$\delta^*(2,3) = 4/9$ analytically, and certified linear programming confirms
+$\delta^*(2,W) = (3W-1)/(2W^2)$ for $W \in \{2,3,4,5\}$
+(Remark~\ref{rem:randomised-one-pass-summation-and-products--exact-n2-cert}).
+
+In the randomised setting (Section~\ref{sec:randomised-one-pass-summation-and-products--randomized}), adaptive-grid
+stochastic rounding achieves error probability at most $\eta \in (0,1)$ (at
+every step simultaneously) with width $W = O_\eta(N^{3/2}/\delta)$, and clamped
+Bernoulli rounding reduces this to $O(N^2/(\delta^2\eta))$ when
+$\delta > \sqrt{N/(2\eta)}$ (Theorem~\ref{thm:randomised-one-pass-summation-and-products--rand-upper}). The main result of
+this chapter is a matching lower bound: for any $\eta \in [0,1/2)$,
+$N \ge N_0(\eta)$, and $\delta > 0$, any randomised one-pass program (with
+public or private coins, free clock, and end-only correctness) requires width
+$W = \Omega_\eta(N^{3/2}/(\delta(1+2\delta)))$ (Theorem~\ref{thm:randomised-one-pass-summation-and-products--rand-lower}),
+and block repetition gives $W = \Omega_\eta((N/\delta)^{3/2})$ for $\delta \ge 1$
+(Corollary~\ref{cor:randomised-one-pass-summation-and-products--rand-block}). Three devices carry the proof:
+\begin{enumerate}
+\item A joint end-and-prefix Yao reduction (Lemma~\ref{lem:randomised-one-pass-summation-and-products--yao-joint}) fixes a
+  single deterministic realisation $A$ on a shifted discrete grid $\mu_G$ that
+  is accurate at step $N$ and on at least $\alpha N$ zero-padded prefixes,
+  without requiring anytime correctness or parallel amplification.
+\item Using the zero-padded output $v_t(s) = A(s;0,\dots,0)$ of every state
+  $s \in Q_t$, a window-count tail bound (Lemma~\ref{lem:randomised-one-pass-summation-and-products--window-tail}) controls
+  the probability of taking low-mass transitions without assuming a global
+  state-diameter bound.
+\item Conditioning on the shift $c$ and the full state trajectory $\mathbf{s}$
+  leaves the inputs $X_1,\dots,X_N$ conditionally independent, so the
+  Kolmogorov--Rogozin--Esseen anti-concentration inequality
+  (Theorem~\ref{thm:randomised-one-pass-summation-and-products--kr-imported}) bounds the final accuracy probability directly
+  on a $(c,\mathbf{s})$-measurable event.
+\end{enumerate}
+
+Section~\ref{sec:randomised-one-pass-summation-and-products--products} applies these summation bounds to the streaming
+product-approximation problem $\mathrm{APP}_\varepsilon$ on $b$-bit rational
+probabilities $P_b^{\le n}$, via a black-box dyadic reduction
+(Lemma~\ref{lem:randomised-one-pass-summation-and-products--dyadic-reduction}). Whenever
+$b \ge (1+c_0)\lceil \log_2(n/(-\log_2(1-\varepsilon)\ln 2)) \rceil$,
+deterministic space is $2\log_2 n + \log_2 b + \log_2(1/\varepsilon) \pm O_{c_0}(1)$
+(Theorem~\ref{thm:randomised-one-pass-summation-and-products--app-det}) and randomised space is
+$\frac{3}{2}\log_2 n + \log_2 b + \log_2(1/\varepsilon) \pm O_{c_0,\eta}(1)$
+(Theorem~\ref{thm:randomised-one-pass-summation-and-products--app-rand}), giving a strict $\frac{1}{2}\log_2 n$ separation
+between deterministic and randomised streaming algorithms for sufficiently large
+$n$.
+
+\subsection*{Related work}
+
+Lohrey, Rische, Seelbach, and Xochitemol~\cite{randomised-one-pass-summation-and-products--Lohrey2025} formulated
+$\mathrm{APP}_\varepsilon$ on $P_b^{\le n}$, proved a lower bound of
+$\log_2 n + \log_2 b + \log_2(1/\varepsilon)$ bits, and left open the factor-of-2
+gap relative to the deterministic bucketing upper bound
+$2\log_2 n + \log_2 b + \log_2(1/\varepsilon)$ of Alur, Chen, Jothimurugan, and
+Khanna~\cite{summing-reals-costs-twice-the-memory--AlurStreams} (as reported in~\cite{randomised-one-pass-summation-and-products--Lohrey2025}).
+Theorem~\ref{thm:randomised-one-pass-summation-and-products--app-det} closes that gap above the logarithmic bit-length
+threshold, and Theorem~\ref{thm:randomised-one-pass-summation-and-products--app-rand} settles the randomised complexity in
+the same regime.
+
+For deterministic read-once branching programs over the Boolean alphabet
+$\{0,1\}$, Wang~\cite{randomised-one-pass-summation-and-products--Wang2024} introduced the interval-labeling potential
+$\Phi_t$ to prove tight width lower bounds for approximate counting, including
+$\Delta(N,W) = N/2 - \Theta(\sqrt{NW})$ for $W \ll N$.
+Theorem~\ref{thm:randomised-one-pass-summation-and-products--det-lower-wang} lifts Wang's potential to continuous inputs in
+$[0,1]$. The anti-concentration bound imported as Theorem~\ref{thm:randomised-one-pass-summation-and-products--kr-imported}
+is due to Rogozin~\cite{randomised-one-pass-summation-and-products--Rogozin1961} and Esseen~\cite{randomised-one-pass-summation-and-products--Esseen1968} (used here in
+its standard textbook formulation).
+
+A bounded literature search covering streaming approximate counting, read-once
+branching programs, numerical stochastic rounding, compensated summation,
+quantised consensus, and continual-release partial sums located no earlier
+source establishing the $\Omega_\eta(N^{3/2}/\delta)$ randomised width lower
+bound, the tightened deterministic width bounds on $[0,1]$, or the
+$\frac{1}{2}\log_2 n$ randomised-versus-deterministic space separation for
+$\mathrm{APP}_\varepsilon$.
+
+\section{Computational model}\label{sec:randomised-one-pass-summation-and-products--model}\ReaderFocus{def:randomised-one-pass-summation-and-products--program}
+
+We study the state complexity of approximating the sum $S_N = \sum_{t=1}^N x_t$
+of $N$ real numbers $x_1,\dots,x_N \in [0,1]$ in a single pass with a free clock.
+
+\begin{definition}[Deterministic and randomised one-pass summation programs]\label{def:randomised-one-pass-summation-and-products--program}
+Let $N \ge 1$ be an integer, let $\mathcal{X} \subseteq [0,1]$ be a subset
+containing $0$, and let $W \ge 1$ be an integer.
+\begin{enumerate}
+\item A \emph{deterministic one-pass program of width $W$} (with free clock)
+  over $\mathcal{X}$ consists of finite state sets $Q_0, Q_1, \dots, Q_N$ with
+  $|Q_0| = 1$ and $|Q_t| \le W$ for all $t \in \{0,\dots,N\}$, transition maps
+  $f_t \colon Q_{t-1} \times \mathcal{X} \to Q_t$ for $t \in \{1,\dots,N\}$,
+  and an output map $g \colon Q_N \to \R$. Starting from the unique state
+  $s_0 \in Q_0$, an input $x = (x_1,\dots,x_N) \in \mathcal{X}^N$ determines the
+  state trajectory $s_t(x) = f_t(s_{t-1}(x), x_t)$ and output
+  $A(x) = g(s_N(x))$. We say $A$ \emph{approximates the sum to additive error
+  $\delta > 0$} if $|A(x) - \sum_{t=1}^N x_t| \le \delta$ for every
+  $x \in \mathcal{X}^N$.
+\item A \emph{randomised one-pass program of width $W$} over a finite alphabet
+  $\mathcal{X} \subseteq [0,1]$ (with public or private coins, and worst-case
+  state count $W$) is a probability distribution over deterministic one-pass
+  programs $A_r$ of width at most $W$ over $\mathcal{X}$. (Every private-coin
+  probabilistic finite automaton with at most $W$ states per layer over a
+  finite alphabet $\mathcal{X}$ is realized in this form by sampling the
+  transition $f_{t,r}(s,x) \in Q_t$ independently for each triple
+  $(t,s,x)$; any randomised program over $[0,1]$ restricts to every finite grid
+  $\mathcal{X}_G \subseteq [0,1]$.) We say the randomised program \emph{approximates the sum to
+  additive error $\delta > 0$ with error probability at most $\eta \in [0,1)$}
+  (with \emph{end-only correctness}) if for every $x \in \mathcal{X}^N$,
+  \begin{equation}\label{eq:randomised-one-pass-summation-and-products--rand-correct}
+    \PP_r\!\left[\,\left|A_r(x) - \sum_{t=1}^N x_t\right| > \delta\,\right] \le \eta.
+  \end{equation}
+\end{enumerate}
+For $\mathcal{X} = [0,1]$, let $W^*(N,\delta)$ denote the least integer $W \ge 1$
+for which a deterministic one-pass program of width $W$ approximates the sum
+to additive error $\delta$, and let $\delta^*(N,W)$ denote the infimum of
+$\delta > 0$ achievable at width $W$.
+\end{definition}\uses{sec:randomised-one-pass-summation-and-products--model}
+
+\begin{remark}[Time-homogeneous versus free-clock programs]\label{rem:randomised-one-pass-summation-and-products--clock}
+A time-homogeneous finite automaton (as in \cite{randomised-one-pass-summation-and-products--Lohrey2025}) with $W$ states
+is a special case of Definition~\ref{def:randomised-one-pass-summation-and-products--program} with $Q_t = Q$ and $f_t = f$
+independent of $t$. Thus every lower bound in Sections~\ref{sec:randomised-one-pass-summation-and-products--deterministic}
+and~\ref{sec:randomised-one-pass-summation-and-products--randomized} applies a fortiori to time-homogeneous automata and
+to read-once branching programs \cite{randomised-one-pass-summation-and-products--Wang2024}.
+\end{remark}\uses{def:randomised-one-pass-summation-and-products--program}\ReaderCites{randomised-one-pass-summation-and-products--Lohrey2025,randomised-one-pass-summation-and-products--Wang2024}
+\section{Deterministic one-pass summation}\label{sec:randomised-one-pass-summation-and-products--deterministic}\ReaderFocus{thm:randomised-one-pass-summation-and-products--det-lower-wang}
+
+In this section we tighten the deterministic bounds on $W^*(N,\delta)$ from
+both sides. For a deterministic program $A$ of width $W$ over $[0,1]$, let
+$A_t(s) \subseteq [0,t]$ be the set of partial sums $\sum_{i=1}^t x_i$ of
+prefixes $(x_1,\dots,x_t) \in [0,1]^t$ that reach state $s \in Q_t$. Whenever
+$A_t(s)$ is nonempty, set $a_t(s) = \inf A_t(s)$, $b_t(s) = \sup A_t(s)$, and
+$D_t(s) = b_t(s) - a_t(s) = \diam A_t(s)$. By appending $N-t$ zeros to any
+prefix reaching $s$, all sums in $A_t(s)$ share a single final output
+$g(f_N(\cdots f_{t+1}(s,0)\cdots,0))$, so
+\begin{equation}\label{eq:randomised-one-pass-summation-and-products--zero-pad}
+  D_t(s) \le 2\delta \qquad \text{for every } t \in \{0,\dots,N\} \text{ and reachable } s \in Q_t.
+\end{equation}
+
+\begin{theorem}[Adaptive-grid deterministic upper bound]\label{thm:randomised-one-pass-summation-and-products--det-upper}
+For all integers $N \ge 1$ and $W \ge 1$, there exists a deterministic one-pass
+program of width $W$ over $[0,1]$ whose additive error is at most
+\begin{equation}\label{eq:randomised-one-pass-summation-and-products--det-unif}
+  \delta_{\mathrm{unif}}(N,W)
+  := \frac{N}{2} - \frac{W-1}{2}\!\left(1 - \left(1 - \frac{1}{W}\right)^N\right)
+  \le \frac{N(N+1)}{4W}.
+\end{equation}
+Consequently, for every $\delta > 0$,
+\[
+  W^*(N,\delta) \le \left\lceil \frac{N(N+1)}{4\delta} \right\rceil.
+\]
+\end{theorem}\uses{def:randomised-one-pass-summation-and-products--program}
+
+\begin{proof}
+Define $d_0 = 0$ and recursively $d_{t+1} = (1 - 1/W)d_t + (t+1)/W$ for
+$t \ge 0$. By induction on $t$,
+\[
+  d_t = t - (W-1)\!\left(1 - \left(1 - \frac{1}{W}\right)^t\right)
+\]
+for all $t \ge 0$: the base case $t=0$ gives $d_0 = 0$, and the induction step
+verifies
+\begin{align*}
+  \left(1 - \frac{1}{W}\right)d_t + \frac{t+1}{W}
+  &= \left(1 - \frac{1}{W}\right)t + \frac{t+1}{W} - (W-1)\!\left(1 - \frac{1}{W} - \left(1 - \frac{1}{W}\right)^{t+1}\right) \\
+  &= t + 1 - (W-1)\!\left(1 - \left(1 - \frac{1}{W}\right)^{t+1}\right).
+\end{align*}
+Moreover, $0 \le d_t \le t$ for all $t \ge 0$ (since $d_0 = 0$, and if
+$0 \le d_t \le t$ then $0 \le d_{t+1} = d_t + (t+1-d_t)/W \le t + 1$). Hence
+$d_{t+1} - d_t = (t+1-d_t)/W \le (t+1)/W$, and summing from $t = 0$ to $N-1$
+yields $d_N \le N(N+1)/(2W)$.
+
+At layer $t \in \{1,\dots,N\}$, let $Q_t = \{0,1,\dots,W-1\}$. For $W = 1$,
+set $c_{t,0} = t/2$; for $W \ge 2$, place $W$ centres uniformly in
+$[d_t/2, t - d_t/2]$:
+\[
+  c_{t,k} = \frac{d_t}{2} + \frac{k}{W-1}(t - d_t), \qquad k \in \{0,\dots,W-1\}.
+\]
+At layer $t=0$, set $Q_0 = \{0\}$ and $c_{0,0} = 0$. Define the transition
+$f_{t+1}(k, x)$ to be an index $j \in \{0,\dots,W-1\}$ minimising
+$|c_{t+1,j} - (c_{t,k} + x)|$. We verify by induction on $t$ that every
+prefix reaching state $k \in Q_t$ has partial sum in
+$[c_{t,k} - d_t/2, c_{t,k} + d_t/2]$. This holds at $t=0$ since $d_0 = 0$.
+For the step $t \to t+1$, fix $k \in Q_t$ and $x \in [0,1]$, and set
+$y = c_{t,k} + x$. Since $c_{t,k} \in [d_t/2, t - d_t/2]$, we have
+$y \in [d_t/2, t + 1 - d_t/2]$. Set $\Delta_t := d_{t+1} - d_t = (t+1-d_t)/W$.
+Notice that
+\[
+  c_{t+1,0} - \frac{\Delta_t}{2} = \frac{d_{t+1} - \Delta_t}{2} = \frac{d_t}{2},
+  \qquad
+  c_{t+1,W-1} + \frac{\Delta_t}{2} = t + 1 - \frac{d_t}{2},
+\]
+and for $W \ge 2$ the spacing between adjacent centres at layer $t+1$ is
+\[
+  c_{t+1,j+1} - c_{t+1,j} = \frac{t + 1 - d_{t+1}}{W-1}
+  = \frac{(1 - 1/W)(t + 1 - d_t)}{W-1} = \frac{t + 1 - d_t}{W} = \Delta_t.
+\]
+Hence the closed intervals $[c_{t+1,j} - \Delta_t/2, c_{t+1,j} + \Delta_t/2]$
+for $j \in \{0,\dots,W-1\}$ cover $[d_t/2, t + 1 - d_t/2]$, so the nearest
+centre $c_{t+1,j}$ satisfies $|c_{t+1,j} - (c_{t,k} + x)| \le \Delta_t/2$.
+Therefore, for any partial sum $S_t \in [c_{t,k} - d_t/2, c_{t,k} + d_t/2]$,
+\[
+  |(S_t + x) - c_{t+1,j}| \le |S_t - c_{t,k}| + |(c_{t,k} + x) - c_{t+1,j}|
+  \le \frac{d_t}{2} + \frac{\Delta_t}{2} = \frac{d_{t+1}}{2}.
+\]
+Outputting $g(k) = c_{N,k}$ at layer $N$ gives additive error at most
+$d_N/2 = \delta_{\mathrm{unif}}(N,W) \le N(N+1)/(4W)$.
+\end{proof}\uses{def:randomised-one-pass-summation-and-products--program,eq:randomised-one-pass-summation-and-products--det-unif}
+
+We now prove two complementary lower bounds on $W^*(N,\delta)$: the first is
+sharper as $\delta \to 0$ (within a factor of $3/2$ of
+Theorem~\ref{thm:randomised-one-pass-summation-and-products--det-upper}), while the second eliminates the $(1+2\delta)$
+factor completely for all $\delta < (N-3)/12$.
+
+\begin{theorem}[Small-$\delta$ deterministic lower bound]\label{thm:randomised-one-pass-summation-and-products--det-lower-small}
+For every integer $N \ge 2$ and every $\delta > 0$,
+\[
+  W^*(N,\delta) \ge \frac{(N-1)(2N-1)}{12\,\delta(1 + 2\delta)}.
+\]
+\end{theorem}\uses{def:randomised-one-pass-summation-and-products--program,eq:randomised-one-pass-summation-and-products--zero-pad}
+
+\begin{proof}
+Let $A$ be a deterministic one-pass program of width $W$ over $[0,1]$ with
+additive error at most $\delta$. For each $t \in \{0,\dots,N\}$ and
+$z \in [0,t]$, define
+\[
+  d_t(z) := \max\bigl\{D_t(s) : s \in Q_t \text{ reachable},\; z \in [a_t(s), b_t(s)]\bigr\}.
+\]
+Every $z \in [0,t]$ is a sum of $t$ numbers in $[0,1]$, so the maximum is taken
+over a nonempty finite set; moreover $d_t$ is a finite maximum of indicator
+multiples of closed intervals and is therefore Lebesgue measurable. Set
+$L_t := \int_0^t d_t(z)\,\dd z$, so $L_0 = 0$ and, by \eqref{eq:randomised-one-pass-summation-and-products--zero-pad},
+$L_N \le 2\delta N$.
+
+Fix $t \in \{0,\dots,N-1\}$, $z \in [0,t]$, and an integer $G \ge 1$. Choose a
+reachable state $s \in Q_t$ with $z \in [a_t(s), b_t(s)]$ and $D_t(s) = d_t(z)$.
+For each $s' \in Q_{t+1}$, let
+$X_{s'} := \{r/G : r \in \{0,\dots,G-1\},\; f_{t+1}(s, r/G) = s'\}$ and
+$p_{s'} := |X_{s'}|/G$. Let
+\[
+  J_{t+1}(z) := \bigl\{s' \in Q_{t+1} \text{ reachable} : [a_{t+1}(s'), b_{t+1}(s')] \cap [z, z+1] \ne \emptyset\bigr\}.
+\]
+If $p_{s'} > 0$, then $X_{s'}$ contains $p_{s'} G$ distinct multiples of $1/G$,
+so $\diam(X_{s'}) \ge p_{s'} - 1/G$. Since $A_{t+1}(s') \supseteq A_t(s) + X_{s'}$,
+we have:
+\begin{enumerate}
+\item $D_{t+1}(s') \ge D_t(s) + \diam(X_{s'}) \ge d_t(z) + p_{s'} - 1/G$;
+\item for every $x \in X_{s'}$, $z + x \in [a_t(s)+x, b_t(s)+x] \subseteq [a_{t+1}(s'), b_{t+1}(s')]$,
+  so $s' \in J_{t+1}(z)$ and $d_{t+1}(z+x) \ge D_{t+1}(s')$.
+\end{enumerate}
+Averaging over $r \in \{0,\dots,G-1\}$ and applying Cauchy--Schwarz to
+$\sum_{s' \in J_{t+1}(z)} p_{s'} = 1$ gives
+\[
+  \frac{1}{G}\sum_{r=0}^{G-1} d_{t+1}\!\left(z + \frac{r}{G}\right) - d_t(z)
+  \ge \sum_{s' \in J_{t+1}(z)} p_{s'}\!\left(p_{s'} - \frac{1}{G}\right)
+  \ge \frac{1}{|J_{t+1}(z)|} - \frac{1}{G}.
+\]
+Integrate both sides over $z \in [0,t]$. Since $d_{t+1} \ge 0$ and
+$[r/G, t+r/G] \subseteq [0, t+1]$ for all $0 \le r \le G-1$, the left-hand
+side is at most $L_{t+1} - L_t$. Letting $G \to \infty$ yields
+\[
+  L_{t+1} - L_t \ge \int_0^t \frac{\dd z}{|J_{t+1}(z)|}
+  \ge \frac{t^2}{\int_0^t |J_{t+1}(z)|\,\dd z},
+\]
+again by Cauchy--Schwarz. For each reachable $s' \in Q_{t+1}$, the set of
+$z \in \R$ with $[a_{t+1}(s'), b_{t+1}(s')] \cap [z, z+1] \ne \emptyset$ is
+$[a_{t+1}(s') - 1, b_{t+1}(s')]$, which has length $1 + D_{t+1}(s') \le 1 + 2\delta$
+by \eqref{eq:randomised-one-pass-summation-and-products--zero-pad}. Summing over $s' \in Q_{t+1}$ gives
+$\int_0^t |J_{t+1}(z)|\,\dd z \le W(1 + 2\delta)$, so
+$L_{t+1} - L_t \ge t^2 / (W(1 + 2\delta))$. Summing over $t = 0,\dots,N-1$ gives
+\[
+  2\delta N \ge L_N \ge \frac{1}{W(1 + 2\delta)}\sum_{t=0}^{N-1} t^2
+  = \frac{(N-1)N(2N-1)}{6\,W(1 + 2\delta)},
+\]
+and dividing by $2\delta N$ completes the proof.
+\end{proof}\uses{def:randomised-one-pass-summation-and-products--program,eq:randomised-one-pass-summation-and-products--zero-pad}
+
+\begin{theorem}[All-$\delta$ deterministic lower bound via continuous Wang potential]\label{thm:randomised-one-pass-summation-and-products--det-lower-wang}
+Let $N \ge 2$ and $\delta > 0$, and let $A$ be a deterministic one-pass program
+of width $W$ over $[0,1]$ with additive error at most $\delta$. Define the
+convex function $\psi \colon [0,\infty) \to [0,\infty)$ by
+$\psi(u) = u^2/2$ for $0 \le u \le 1$ and $\psi(u) = u - 1/2$ for $u \ge 1$.
+Then
+\begin{equation}\label{eq:randomised-one-pass-summation-and-products--wang-master}
+  \sum_{t=0}^{N-1} W\,\psi\!\left(\frac{t}{W}\right)
+  \le \int_0^N \min(2\delta, N - y)\,\dd y.
+\end{equation}
+In particular:
+\begin{enumerate}
+\item For all $N \ge 4$ and $0 < \delta < (N-3)/12$,
+  \[
+    W^*(N,\delta) \ge \frac{(N-1)(2N-1)}{24\,\delta}.
+  \]
+\item For all $N \ge 2$ and $0 < \delta < N/4$, if $W \le N$ then
+  $W \ge N - 1 - 4\delta$.
+\end{enumerate}
+\end{theorem}\uses{def:randomised-one-pass-summation-and-products--program,eq:randomised-one-pass-summation-and-products--zero-pad}\ReaderCites{randomised-one-pass-summation-and-products--Wang2024}
+
+\begin{proof}
+Lifting the discrete interval-labeling potential of \cite{randomised-one-pass-summation-and-products--Wang2024} to real
+inputs, define for each $t \in \{0,\dots,N\}$ and $y \in [0,t]$:
+\[
+  \varphi_t(y) := \max\bigl\{b_t(s) - y : s \in Q_t \text{ reachable},\; y \in [a_t(s), b_t(s)]\bigr\},
+  \qquad
+  \Phi_t := \int_0^t \varphi_t(y)\,\dd y.
+\]
+Clearly $\Phi_0 = 0$, and at $t = N$ every reachable state satisfies both
+$b_N(s) - y \le b_N(s) - a_N(s) \le 2\delta$ (by \eqref{eq:randomised-one-pass-summation-and-products--zero-pad}) and
+$b_N(s) - y \le N - y$. Thus
+$\Phi_N \le \int_0^N \min(2\delta, N - y)\,\dd y$.
+
+Fix $t \in \{0,\dots,N-1\}$ and $y \in [0,t]$, and let $s \in Q_t$ achieve
+$\varphi_t(y) = b_t(s) - y$ with $y \in [a_t(s), b_t(s)]$. Set
+$x := \min(1, y - a_t(s)) \in [0,1]$, and let $s' := f_{t+1}(s,x) \in Q_{t+1}$.
+Since $A_{t+1}(s') \supseteq A_t(s) + \{x\}$, we have
+$a_{t+1}(s') \le a_t(s) + x \le y$ and $b_{t+1}(s') \ge b_t(s) + x \ge y$.
+Hence $y \in [a_{t+1}(s'), b_{t+1}(s')]$, and
+\[
+  \varphi_{t+1}(y) \ge b_{t+1}(s') - y \ge b_t(s) + x - y = \varphi_t(y) + \min(1, y - a_t(s)).
+\]
+Let $0 = \alpha_1 \le \alpha_2 \le \dots \le \alpha_m \le t$ be the sorted left
+endpoints $a_t(s)$ of the $m \le W$ reachable states in $Q_t$ (note $0$ is
+always a left endpoint since $0 \in A_t(s)$ for the all-zeros prefix), and set
+$\alpha_{m+1} := t$ and $g_j := \alpha_{j+1} - \alpha_j \ge 0$ for
+$j = 1,\dots,m$, so $\sum_{j=1}^m g_j = t$. For every $y \in (\alpha_j, \alpha_{j+1})$,
+the maximiser $s$ has $a_t(s) \le y$, hence $a_t(s) \le \alpha_j$ and
+$y - a_t(s) \ge y - \alpha_j$. Direct integration gives
+$\int_{\alpha_j}^{\alpha_{j+1}} \min(1, y - \alpha_j)\,\dd y = \psi(g_j)$.
+Since $\varphi_{t+1} \ge 0$ on $[t, t+1]$ and $\psi$ is convex with $\psi(0)=0$,
+Jensen's inequality (padding with $W - m$ zeros) yields
+\[
+  \Phi_{t+1} - \Phi_t \ge \int_0^t \bigl(\varphi_{t+1}(y) - \varphi_t(y)\bigr)\,\dd y
+  \ge \sum_{j=1}^m \psi(g_j)
+  \ge W\,\psi\!\left(\frac{t}{W}\right).
+\]
+Summing over $t = 0,\dots,N-1$ proves \eqref{eq:randomised-one-pass-summation-and-products--wang-master}.
+
+To deduce (1) and (2), note that $\int_0^N \min(2\delta, N-y)\,\dd y \le 2\delta N$.
+If $W \ge N$, then $t/W \le 1$ for all $t < N$, so \eqref{eq:randomised-one-pass-summation-and-products--wang-master} gives
+\[
+  \frac{(N-1)N(2N-1)}{12\,W} = \sum_{t=0}^{N-1} \frac{t^2}{2W} \le 2\delta N
+  \implies W \ge \frac{(N-1)(2N-1)}{24\,\delta}.
+\]
+If instead $W \le N$, then splitting the sum at $t = W$ gives
+\begin{align*}
+  \sum_{t=0}^{W-1} \frac{t^2}{2W} + \sum_{t=W}^{N-1} \left(t - \frac{W}{2}\right)
+  &= \frac{(W-1)(2W-1)}{12} + \frac{N(N-1) - W(W-1)}{2} - \frac{W(N-W)}{2} \\
+  &= \frac{N(N-1)}{2} - \frac{NW}{2} + \frac{W^2}{6} + \frac{W}{4} + \frac{1}{12}
+  \le 2\delta N.
+\end{align*}
+Dropping the positive terms $W^2/6 + W/4 + 1/12$ immediately yields
+$W \ge N - 1 - 4\delta$, proving (2). On the other hand, as a function of
+$W \in [0,N]$, $\frac{N(N-1)}{2} - \frac{NW}{2} + \frac{W^2}{6}$ is strictly
+decreasing on $[0,N]$ and therefore achieves its minimum at $W = N$, where it
+equals $\frac{N^2}{6} - \frac{N}{2}$. Thus $W \le N$ implies
+$\frac{N^2}{6} - \frac{N}{2} < 2\delta N$, i.e., $\delta > (N-3)/12$. Hence for
+$\delta < (N-3)/12$ we must have $W > N$, and (1) follows.
+\end{proof}\uses{def:randomised-one-pass-summation-and-products--program,eq:randomised-one-pass-summation-and-products--zero-pad,eq:randomised-one-pass-summation-and-products--wang-master}\ReaderCites{randomised-one-pass-summation-and-products--Wang2024}
+
+\begin{proposition}[Exact minimax error for $N = 2$ and $W \in \{2,3\}$]\label{prop:randomised-one-pass-summation-and-products--exact-n2}
+For $N = 2$, $\delta^*(2,2) = 5/8$ and $\delta^*(2,3) = 4/9$; both match
+$\delta_{\mathrm{unif}}(2,W) = (3W-1)/(2W^2)$.
+\end{proposition}\uses{def:randomised-one-pass-summation-and-products--program,thm:randomised-one-pass-summation-and-products--det-upper}
+
+\begin{proof}
+Upper bounds follow from Theorem~\ref{thm:randomised-one-pass-summation-and-products--det-upper}:
+$\delta_{\mathrm{unif}}(2,2) = 5/8$ and $\delta_{\mathrm{unif}}(2,3) = 4/9$.
+For the lower bounds, let $A$ be any deterministic program of width $W$ for
+$N = 2$ with error $\delta < 1$. Let $I_k = [a_k, b_k]$ ($k = 1,\dots,W$) be
+the closed convex hulls of the $W$ layer-1 reachable sets, with lengths
+$d_k = b_k - a_k$; since their union covers $[0,1]$, $\sum_{k=1}^W d_k \ge 1$.
+Let $v_1 \le \dots \le v_W$ be the sorted outputs at layer $2$. Since
+$x_1 = x_2 = 0$ gives sum $0$ and $x_1 = x_2 = 1$ gives sum $2$, we have
+$v_1 \le \delta$ and $v_W \ge 2 - \delta$. For any layer-1 state $k$, state
+$j \in Q_2$ can receive $x_2$ only if $x_2 \in [v_j - \delta - a_k, v_j + \delta - b_k]$.
+
+For $W = 2$, since $\delta < 1$, neither single state in $Q_2$ can cover
+$x_2 \in [0,1]$ from $k$ unless $2\delta - d_k \ge 1$, which implies
+$\delta \ge (1 + d_k)/2 \ge 3/4 > 5/8$ for the $k$ with $d_k \ge 1/2$.
+Otherwise, for the $k$ with $d_k \ge 1/2$, both states $1$ and $2$ are needed
+to cover $[0,1]$, forcing $v_1 + \delta - b_k \ge v_2 - \delta - a_k$, i.e.,
+$v_2 - v_1 \le 2\delta - d_k \le 2\delta - 1/2$. Combining with
+$v_2 - v_1 \ge 2 - 2\delta$ yields $4\delta \ge 5/2$, so $\delta \ge 5/8$.
+
+For $W = 3$, assume $\delta < 4/9$. Reorder $I_1, I_2, I_3$ so that
+$a_1 \le a_2 \le a_3$; then $a_1 = 0$ and $\max_k b_k = 1$. Since
+$v_1 \le \delta < 4/9$ and $v_3 \ge 2 - \delta > 14/9$, we have
+$v_3 - v_1 \ge 2 - 2\delta$. For each $k \in \{1,2,3\}$:
+if $k$ covers $[0,1]$ using a gap $v_{j+1} - v_j$, then
+$v_{j+1} - v_j \le 2\delta - d_k$. Consider the two gaps
+$g_1 = v_2 - v_1$ and $g_2 = v_3 - v_2$, with $g_1 + g_2 \ge 2 - 2\delta$.
+For $I_1$ ($a_1 = 0$), state $1$ covers at most $[0, 2\delta - d_1]$ with
+$2\delta - d_1 < 8/9 < 1$. Moreover, $I_1$ cannot avoid state $1$ (if state $2$
+covered $x_2 = 0$ from $I_1$, then $v_2 \le \delta$ and
+$g_2 = v_3 - v_2 \ge 2 - 2\delta > 10/9 > 2\delta$, so $I_1$ could not cross
+$g_2$ and state $2$ alone would have to cover $[0,1]$, contradicting
+$2\delta < 1$), nor can $I_1$ jump directly from state $1$ to state $3$ (since
+$v_3 - v_1 \ge 2 - 2\delta > 10/9 > 2\delta$). Hence $I_1$ must cross gap
+$g_1$, giving $g_1 \le 2\delta - d_1$. Symmetrically (under $x_i \mapsto 1 - x_i$),
+the state $k^*$ with $b_{k^*} = 1$ must cross gap $g_2$, giving
+$g_2 \le 2\delta - d_{k^*}$. If $k^* = 1$ then
+$d_1 = 1$, forcing $2\delta \ge 1 > 8/9$, contradiction; hence $k^* \ne 1$.
+Let $k'$ be the remaining index in $\{1,2,3\} \setminus \{1, k^*\}$.
+If $a_{k^*} \le b_1 = d_1$, then $d_1 + d_{k^*} \ge 1$, so
+$2 - 2\delta \le g_1 + g_2 \le 4\delta - d_1 - d_{k^*} \le 4\delta - 1$, giving
+$\delta \ge 1/2 > 4/9$, contradiction. Hence $a_{k^*} > d_1$, and since
+$I_1 \cup I_{k'} \cup I_{k^*}$ covers $[0,1]$, we have $a_{k'} \le d_1$ and
+$b_{k'} \ge 1 - d_{k^*}$.
+
+If $I_{k'}$ crosses both $g_1$ and $g_2$, then $g_1 \le 2\delta - d_{k'}$ and
+$g_2 \le 2\delta - d_{k'}$. Adding twice $g_1 + g_2 \le 4\delta - d_1 - d_{k^*}$
+to $g_1 + g_2 \le 4\delta - 2d_{k'}$ gives
+\[
+  3(2 - 2\delta) \le 3(g_1 + g_2) \le 12\delta - 2(d_1 + d_{k'} + d_{k^*}) \le 12\delta - 2,
+\]
+whence $18\delta \ge 8$ and $\delta \ge 4/9$, contradiction.
+
+If $I_{k'}$ does not cross $g_1$, then layer-2 state $2$ covers $x_2 = 0$ from
+$k'$, so $v_2 - \delta - a_{k'} \le 0$, giving $v_2 \le \delta + d_1$. Since no
+single layer-2 state covers $[0,1]$ from $k'$, $I_{k'}$ must cross $g_2$, so
+$g_2 \le 2\delta - d_{k'}$ as well as $g_2 \le 2\delta - d_{k^*}$. Averaging
+these two bounds on $g_2$ and using $d_{k'} + d_{k^*} \ge 1 - d_1$ yields
+$g_2 \le 2\delta - (1 - d_1)/2$. On the one hand, combining with
+$g_1 \le 2\delta - d_1$ and $g_1 + g_2 \ge 2 - 2\delta$ gives
+\[
+  2 - 2\delta \le 4\delta - \frac{1 + d_1}{2}
+  \implies d_1 \le 12\delta - 5 < \frac{48}{9} - 5 = \frac{1}{3}.
+\]
+On the other hand, $2 - \delta \le v_3 = v_2 + g_2 \le \delta + d_1 + g_2$
+gives $2 - 2\delta - d_1 \le g_2 \le 2\delta - (1 - d_1)/2$, whence
+\[
+  d_1 \ge \frac{5 - 8\delta}{3} > \frac{5 - 32/9}{3} = \frac{13}{27} > \frac{1}{3},
+\]
+a contradiction. The remaining case, where $I_{k'}$ does not cross $g_2$, is
+symmetric via $x_i \mapsto 1 - x_i$. Hence $\delta \ge 4/9$.
+\end{proof}\uses{def:randomised-one-pass-summation-and-products--program,thm:randomised-one-pass-summation-and-products--det-upper}
+
+\begin{remark}[Certified exact computation for $N = 2$, $W \in \{2,3,4,5\}$]\label{rem:randomised-one-pass-summation-and-products--exact-n2-cert}\evidence{exact_n2_cert}
+For $N = 2$ and $W \in \{2,3,4,5\}$, exhaustive linear programming over all
+monotone combinatorial transition patterns (3,136 patterns at $W = 5$) with
+verified primal and dual certificates confirms
+$\delta^*(2,W) = \delta_{\mathrm{unif}}(2,W) = (3W-1)/(2W^2)$. (Restricting to
+contiguous partitions of $[0,1]$ and monotone $(L_k, R_k)$ is without loss of
+generality: shrinking overlapping layer-1 intervals only relaxes the covering
+constraints, and once $I_0,\dots,I_{W-1}$ partition $[0,1]$ in order, the
+extremal indices $L_k = \max\{j : c_j \le \delta + a_k\}$ and
+$R_k = \min\{j : c_j \ge 1 - \delta + b_k\}$ are automatically nondecreasing in
+$k$.) The accompanying script \texttt{verification/exact\_n2\_cert.py}
+generates and independently verifies these primal and dual certificates against
+\texttt{verification/exact\_n2\_cert.out}.
+\end{remark}\uses{prop:randomised-one-pass-summation-and-products--exact-n2}
+\section{Randomised one-pass summation}\label{sec:randomised-one-pass-summation-and-products--randomized}\ReaderFocus{thm:randomised-one-pass-summation-and-products--rand-lower}
+
+In this section we establish that for $\delta \le 1$ and any error probability
+$\eta \in [0, 1/2)$, the state complexity of randomised one-pass summation
+(with public or private coins, free clock, and end-only correctness) is
+$\Theta_\eta(N^{3/2}/\delta)$, matching stochastic rounding up to a constant
+factor.
+
+\begin{theorem}[Kolmogorov--Rogozin--Esseen inequality]\label{thm:randomised-one-pass-summation-and-products--kr-imported}
+For any real random variable $Z$ and $L > 0$, define the L\'evy concentration
+function $Q(Z; L) := \sup_{a \in \R} \PP[Z \in [a, a + L]]$. There exists a
+universal constant $C_{\mathrm{KR}} > 0$ such that for every integer $N \ge 1$,
+all independent real random variables $Y_1,\dots,Y_N$, every $L > 0$, and all
+$L_1,\dots,L_N \in (0, L]$,
+\begin{equation}\label{eq:randomised-one-pass-summation-and-products--kr}
+  Q\!\left(\sum_{t=1}^N Y_t;\; L\right)
+  \le C_{\mathrm{KR}}\, L \left(\sum_{t=1}^N L_t^2 \bigl(1 - Q(Y_t; L_t)\bigr)\right)^{-1/2}.
+\end{equation}
+\end{theorem}\uses{sec:randomised-one-pass-summation-and-products--randomized}\ReaderCites{randomised-one-pass-summation-and-products--Rogozin1961,randomised-one-pass-summation-and-products--Esseen1968}
+
+\begin{theorem}[Randomised upper bounds via adaptive stochastic rounding]\label{thm:randomised-one-pass-summation-and-products--rand-upper}
+Let $N \ge 1$, $\delta > 0$, and $\eta \in (0, 1)$.
+\begin{enumerate}
+\item There exists a private-coin randomised one-pass program over $[0,1]$ with
+  error probability at most $\eta$ (at every step simultaneously, hence also
+  end-only) and width
+  \[
+    W \le 1 + \left\lceil \sqrt{\frac{N(N+1)(2N+1)\ln(2/\eta)}{12\,\delta^2}} \right\rceil.
+  \]
+\item For $\delta > \sqrt{N/(2\eta)}$, there exists a private-coin randomised
+  one-pass program over $[0,1]$ with error probability at most $\eta$ and width
+  \[
+    W \le 1 + \left\lceil \frac{N^2}{\delta^2 \eta} \right\rceil.
+  \]
+\end{enumerate}
+\end{theorem}\uses{def:randomised-one-pass-summation-and-products--program}
+
+\begin{proof}
+For (1), fix $W \ge 2$ and at each layer $t \in \{0,\dots,N\}$ let the $W$
+states represent the uniform grid $g_{t,k} = k t / (W-1)$ for
+$k \in \{0,\dots,W-1\}$, with step $\gamma_t = t/(W-1)$ (and $g_{0,0} = 0$).
+At step $t \ge 1$, from state $k \in Q_{t-1}$ and input $x_t \in [0,1]$, set
+$y = g_{t-1,k} + x_t \in [0,t]$. Let $j = \lfloor y/\gamma_t \rfloor \in \{0,\dots,W-1\}$.
+If $y = t$ (so $j = W-1$), transition deterministically to $W-1$; otherwise
+$y \in [g_{t,j}, g_{t,j+1})$, and transition to $j+1$ with probability
+$(y - g_{t,j})/\gamma_t$ and to $j$ with the complementary probability.
+Let $\hat{S}_t = g_{t,k_t}$ be the represented value after step $t$, and set
+$E_t := \hat{S}_t - (\hat{S}_{t-1} + x_t)$. Conditioned on the history up to
+step $t-1$, we have $\E[E_t \mid \mathcal{F}_{t-1}] = 0$ and
+$E_t \in [-\gamma_t, \gamma_t]$ lies in an interval of length $\gamma_t$
+(namely $[g_{t,j} - y, g_{t,j+1} - y]$). Hence $\hat{S}_t - S_t = \sum_{i=1}^t E_i$ is a bounded-difference martingale.
+Applying Doob's maximal inequality to the nonnegative submartingales
+$\exp(\pm \theta(\hat{S}_t - S_t))$ (maximal Azuma--Hoeffding) and optimising
+over $\theta > 0$ yields
+\[
+  \PP\!\left[\max_{1 \le t \le N} |\hat{S}_t - S_t| > \delta\right]
+  \le 2 \exp\!\left(-\frac{2\delta^2}{\sum_{t=1}^N \gamma_t^2}\right).
+\]
+Since $\sum_{t=1}^N \gamma_t^2 = \frac{N(N+1)(2N+1)}{6(W-1)^2}$, choosing
+$W = 1 + \lceil \sqrt{N(N+1)(2N+1)\ln(2/\eta)/(12\delta^2)} \rceil$ makes the
+right-hand side at most $\eta$.
+
+For (2), set $\gamma := \delta^2 \eta / N$. Since $\delta > \sqrt{N/(2\eta)}$,
+if $\gamma \ge 1$ we round each $x_t \in [0,1]$ independently to $\gamma$ with
+probability $x_t/\gamma$ and to $0$ with probability $1 - x_t/\gamma$, giving
+unclamped increments $\hat{x}_t$ with $\E[\hat{x}_t] = x_t$ and
+$\operatorname{Var}(\hat{x}_t) = x_t(\gamma - x_t) \le \gamma$, so the unclamped
+sum $\hat{S}_N = \sum_{t=1}^N \hat{x}_t$ satisfies
+$\operatorname{Var}(\hat{S}_N) \le N\gamma = \delta^2 \eta$. To bound the state
+count, clamp the running increment count $k_t$ at $M := \lceil N/\gamma \rceil$
+(making state $M$ absorbing), and output $\tilde{S}_N := \min(\hat{S}_N, M\gamma)$.
+Since $S_N \le N \le M\gamma$, clamping can only decrease the error pointwise:
+$|\tilde{S}_N - S_N| \le |\hat{S}_N - S_N|$. By Chebyshev's inequality,
+$\PP[|\tilde{S}_N - S_N| > \delta] \le \PP[|\hat{S}_N - S_N| > \delta] \le \eta$,
+and the state count is $1 + M = 1 + \lceil N/\gamma \rceil = 1 + \lceil N^2/(\delta^2\eta) \rceil$. (If
+$\gamma \in (1/2, 1)$, then $N^2/(\delta^2\eta) > N$, and rounding to $\{0,1\}$
+with $N+1$ states already has variance at most $N/4 \le \delta^2 \eta/2 < \delta^2\eta$.)
+\end{proof}\uses{def:randomised-one-pass-summation-and-products--program}
+
+For the matching lower bound, we work over the finite grid alphabet
+$\mathcal{X}_G := \{0, 1/(2G), 2/(2G), \dots, 1\}$ for a large integer $G \ge 1$.
+Define the input distribution $\mu_G$ on $\mathcal{X}_G^N$ as follows: draw
+$c$ uniformly from $\{0, 1/G, \dots, (G-1)/G\}$, draw $U_1,\dots,U_N$
+independently and uniformly from $\{0, 1/(2G), \dots, (G-1)/(2G)\}$, and set
+$X_t := c/2 + U_t \in \mathcal{X}_G$. Let $S_t := \sum_{i=1}^t X_i$.
+
+\begin{lemma}[Joint end-and-prefix Yao reduction]\label{lem:randomised-one-pass-summation-and-products--yao-joint}
+Let $N \ge 1$, $\delta > 0$, $\eta \in [0, 1/2)$, and $G \ge 1$. Suppose a
+randomised one-pass program of width $W$ over $\mathcal{X}_G$ satisfies
+\eqref{eq:randomised-one-pass-summation-and-products--rand-correct}. Set $\alpha := (1 - 2\eta)/2 > 0$. Then there exists a
+deterministic one-pass program $A$ of width at most $W$ over $\mathcal{X}_G$
+such that, writing $v_t(s) := A(s; 0,\dots,0)$ for the output of $A$ upon
+appending $N - t$ zeros to state $s \in Q_t$, $s_t(X)$ for the state of $A$
+after reading $(X_1,\dots,X_t)$, and
+$K(X) := \sum_{t=1}^N \mathbf{1}\{|v_t(s_t(X)) - S_t| \le \delta\}$, we have
+\begin{equation}\label{eq:randomised-one-pass-summation-and-products--yao-joint}
+  \PP_{X \sim \mu_G}\!\bigl[\,|A(X) - S_N| \le \delta \;\text{ and }\; K(X) \ge \alpha N\,\bigr] \ge \alpha.
+\end{equation}
+\end{lemma}\uses{def:randomised-one-pass-summation-and-products--program,eq:randomised-one-pass-summation-and-products--rand-correct}
+
+\begin{proof}
+Let $A_r$ denote the random deterministic program of width at most $W$. For
+each $r$, $x \in \mathcal{X}_G^N$, and $t \in \{1,\dots,N\}$, let $E_t(r,x)$
+be the event that $|A_r(x_1,\dots,x_t, 0,\dots,0) - \sum_{i=1}^t x_i| \le \delta$.
+Since $(x_1,\dots,x_t,0,\dots,0) \in \mathcal{X}_G^N$, \eqref{eq:randomised-one-pass-summation-and-products--rand-correct}
+gives $\PP_r[E_t(r,x)] \ge 1 - \eta$ for every $t \in \{1,\dots,N\}$ and every
+$x \in \mathcal{X}_G^N$. By the union bound,
+$\PP_r[E_N(r,x) \cap E_t(r,x)] \ge 1 - 2\eta$ for all $t$ and $x$. Averaging
+over $t \in \{1,\dots,N\}$ and taking expectation over $X \sim \mu_G$ (a finite
+sum) yields
+\[
+  \E_r\,\E_{X \sim \mu_G}\!\left[\mathbf{1}_{E_N(r,X)} \cdot \frac{1}{N}\sum_{t=1}^N \mathbf{1}_{E_t(r,X)}\right]
+  \ge 1 - 2\eta = 2\alpha.
+\]
+Hence there exists a deterministic realisation $A = A_{r^*}$ of width at most
+$W$ such that $\E_{X \sim \mu_G}[\mathbf{1}_{E_N(X)} \cdot K(X)/N] \ge 2\alpha$,
+where $E_N(X) = \{|A(X) - S_N| \le \delta\}$ and $K(X) = \sum_{t=1}^N \mathbf{1}_{E_t(X)}$
+(because $A$ is deterministic, $A(X_1,\dots,X_t,0,\dots,0) = v_t(s_t(X))$).
+Since $\mathbf{1}_{E_N(X)} K(X)/N \le 1$, splitting according to whether
+$K(X) \ge \alpha N$ gives
+\[
+  2\alpha \le \E[\mathbf{1}_{E_N} \cdot K(X)/N]
+  \le \PP[E_N \cap \{K(X) \ge \alpha N\}] + \alpha,
+\]
+and subtracting $\alpha$ yields \eqref{eq:randomised-one-pass-summation-and-products--yao-joint}.
+\end{proof}\uses{def:randomised-one-pass-summation-and-products--program,eq:randomised-one-pass-summation-and-products--rand-correct,eq:randomised-one-pass-summation-and-products--yao-joint}
+
+\begin{lemma}[Window-count tail bound for good transitions]\label{lem:randomised-one-pass-summation-and-products--window-tail}
+Let $A$ be a deterministic one-pass program of width at most $W$ over
+$\mathcal{X}_G$, with zero-padded outputs $v_t \colon Q_t \to \R$. For
+$t \in \{1,\dots,N\}$, $s \in Q_{t-1}$, $s' \in Q_t$, and $c$ in the support of
+$\mu_G$, let $\mathcal{I}_c := \{c/2 + u : u \in \{0, 1/(2G), \dots, (G-1)/(2G)\}\}$
+and $p_t(s, s'; c) := |\{x \in \mathcal{I}_c : f_t(s,x) = s'\}|/G$. Write
+$P_t := p_t(s_{t-1}(X), s_t(X); c)$ along the trajectory of $X \sim \mu_G$.
+If $G \ge N/(1 + 2\delta)$, then for every $t \in \{2,\dots,N\}$ and every
+$\lambda > 0$, setting $\tau_t := \lambda(t-1)/(3W(1+2\delta))$,
+\begin{equation}\label{eq:randomised-one-pass-summation-and-products--window-tail}
+  \PP_{X \sim \mu_G}\!\bigl[\,|v_t(s_t(X)) - S_t| \le \delta \;\text{ and }\; P_t < \tau_t\,\bigr] \le \lambda.
+\end{equation}
+\end{lemma}\uses{def:randomised-one-pass-summation-and-products--program,lem:randomised-one-pass-summation-and-products--yao-joint}
+
+\begin{proof}
+For $z \in \R$, let
+$S_{\mathrm{good},t}(z) := \{s' \in Q_t : v_t(s') \in [z - \delta, z + 1 + \delta]\}$
+and $w_t(z) := |S_{\mathrm{good},t}(z)|$. Condition on $(c, X_1,\dots,X_{t-1})$,
+which fixes $s_{t-1} = s_{t-1}(X)$ and $S_{t-1}$. Since $X_t \in \mathcal{I}_c \subseteq [0,1]$,
+whenever $|v_t(s_t(X)) - S_t| \le \delta$ we have
+$v_t(s_t(X)) \in [S_{t-1} - \delta, S_{t-1} + 1 + \delta]$, so
+$s_t(X) \in S_{\mathrm{good},t}(S_{t-1})$. Conditioned on $(c, X_1,\dots,X_{t-1})$,
+$X_t$ is uniform on $\mathcal{I}_c$, so $\PP[s_t(X) = s' \mid c, X_1,\dots,X_{t-1}] = p_t(s_{t-1}, s'; c)$.
+Summing over $s' \in S_{\mathrm{good},t}(S_{t-1})$ with $p_t(s_{t-1}, s'; c) < \tau_t$ gives
+\begin{align*}
+  \PP\bigl[|v_t(s_t(X)) - S_t| \le \delta \text{ and } P_t < \tau_t \mid c, X_1,\dots,X_{t-1}\bigr]
+  &\le \sum_{\substack{s' \in S_{\mathrm{good},t}(S_{t-1}) \\ p_t(s_{t-1},s';c) < \tau_t}} p_t(s_{t-1}, s'; c) \\
+  &\le \tau_t\, w_t(S_{t-1}).
+\end{align*}
+To bound $\E[w_t(S_{t-1})]$, fix $U_1,\dots,U_{t-1}$ and let
+$u = \sum_{i=1}^{t-1} U_i$. As $c$ ranges uniformly over
+$\{0, 1/G, \dots, (G-1)/G\}$, the sum $S_{t-1} = \frac{t-1}{2} c + u$ ranges
+uniformly over an arithmetic progression of $G$ points with step size
+$h = (t-1)/(2G)$. For each $s' \in Q_t$, $v_t(s') \in [S_{t-1} - \delta, S_{t-1} + 1 + \delta]$
+iff $S_{t-1} \in [v_t(s') - 1 - \delta, v_t(s') + \delta]$, an interval of
+length $1 + 2\delta$, which contains at most
+$\lfloor (1+2\delta)/h \rfloor + 1 \le 2G(1+2\delta)/(t-1) + 1$ points of the
+progression. Dividing by $G$ and summing over $|Q_t| \le W$ states gives
+\[
+  \E[w_t(S_{t-1})] \le W\!\left(\frac{2(1+2\delta)}{t-1} + \frac{1}{G}\right)
+  \le \frac{3W(1+2\delta)}{t-1},
+\]
+since $1/G \le (1+2\delta)/N \le (1+2\delta)/(t-1)$. Taking expectation of the
+conditional bound gives $\tau_t \E[w_t(S_{t-1})] \le \lambda$.
+\end{proof}\uses{def:randomised-one-pass-summation-and-products--program,eq:randomised-one-pass-summation-and-products--window-tail}
+
+\begin{theorem}[Randomised one-pass summation lower bound]\label{thm:randomised-one-pass-summation-and-products--rand-lower}
+Let $\eta \in [0, 1/2)$ and set $\alpha := (1 - 2\eta)/2$. Let $C_{\mathrm{KR}}$
+be the universal constant of Theorem~\ref{thm:randomised-one-pass-summation-and-products--kr-imported}, and set
+$N_0(\eta) := \lceil 2048\,C_{\mathrm{KR}}^2 / (9\alpha^3) + 6/\alpha \rceil$.
+Then for every integer $N \ge N_0(\eta)$ and every $\delta > 0$, any randomised
+one-pass program (with public or private coins, free clock, and end-only
+correctness) that approximates the sum of $N$ numbers in $[0,1]$ to additive
+error $\delta$ with error probability at most $\eta$ has width
+\begin{equation}\label{eq:randomised-one-pass-summation-and-products--rand-lower}
+  W \ge \frac{\alpha^{9/2}}{4096\sqrt{3}\,C_{\mathrm{KR}}} \cdot \frac{N^{3/2}}{\delta(1 + 2\delta)}.
+\end{equation}
+\end{theorem}\uses{def:randomised-one-pass-summation-and-products--program,thm:randomised-one-pass-summation-and-products--kr-imported,lem:randomised-one-pass-summation-and-products--yao-joint,lem:randomised-one-pass-summation-and-products--window-tail}\ReaderCites{randomised-one-pass-summation-and-products--Rogozin1961,randomised-one-pass-summation-and-products--Esseen1968}
+
+\begin{proof}
+Fix $W \ge 1$, $\delta > 0$, and $N \ge N_0(\eta)$. Set $\lambda := \alpha^2/8$
+and $m := \lfloor \alpha N / 2 \rfloor - 1$; since $N \ge 6/\alpha$, we have
+$m \ge \alpha N / 4 \ge 1$. Choose $G := \lceil 12 W(1+2\delta)N / \lambda \rceil$,
+so that $G \ge N/(1+2\delta)$ and $\tau_t := \lambda(t-1)/(3W(1+2\delta)) \ge 4/G$
+for every $t \in \{2,\dots,N\}$.
+
+Apply Lemma~\ref{lem:randomised-one-pass-summation-and-products--yao-joint} to obtain a deterministic program $A$ of width
+at most $W$ over $\mathcal{X}_G$ satisfying \eqref{eq:randomised-one-pass-summation-and-products--yao-joint}. Let
+$E := \{|A(X) - S_N| \le \delta\}$. For $t \in \{2,\dots,N\}$, let
+$Y_t := \mathbf{1}\{|v_t(s_t(X)) - S_t| \le \delta \text{ and } P_t < \tau_t\}$.
+By Lemma~\ref{lem:randomised-one-pass-summation-and-products--window-tail}, $\E[Y_t] \le \lambda$ for each
+$t \in \{2,\dots,N\}$, so $\E[\sum_{t=2}^N Y_t] \le \lambda N$. By Markov's
+inequality,
+\[
+  \PP\!\left[\sum_{t=2}^N Y_t \ge \frac{\alpha}{2} N\right]
+  \le \frac{2\lambda}{\alpha} = \frac{\alpha}{4}.
+\]
+Define
+\[
+  R := \sum_{j=1}^m \min\!\left(\frac{\lambda j}{12 W(1+2\delta)},\; 2\delta\right)^2,
+\]
+and let $\mathcal{G}$ be the event that
+$\sum_{t:\, P_t \ge 4/G} \min(P_t/4, 2\delta)^2 \ge R$. Note that $\mathcal{G}$
+depends only on $(c, \mathbf{s})$, where $\mathbf{s} = (s_0, s_1(X), \dots, s_N(X))$
+is the state trajectory of $A$. Whenever $K(X) \ge \alpha N$ and
+$\sum_{t=2}^N Y_t < \frac{\alpha}{2} N$, at least
+$K(X) - 1 - \sum_{t=2}^N Y_t > \frac{\alpha}{2} N - 1 \ge m$ indices
+$t \in \{2,\dots,N\}$ satisfy $P_t \ge \tau_t \ge 4/G$. Since $t \mapsto \tau_t$
+is strictly increasing in $t$, the sum of $\min(\tau_t/4, 2\delta)^2$ over any
+$m$ indices in $\{2,\dots,N\}$ is at least $R$; hence
+$\{K(X) \ge \alpha N\} \cap \{\sum_{t=2}^N Y_t < \frac{\alpha}{2} N\} \subseteq \mathcal{G}$.
+Combining this with \eqref{eq:randomised-one-pass-summation-and-products--yao-joint} gives
+\begin{equation}\label{eq:randomised-one-pass-summation-and-products--rand-split}
+  \alpha \le \PP[E \cap \{K(X) \ge \alpha N\}]
+  \le \PP[E \cap \mathcal{G}] + \PP\!\left[\sum_{t=2}^N Y_t \ge \frac{\alpha}{2} N\right]
+  \le \PP[E \cap \mathcal{G}] + \frac{\alpha}{4}.
+\end{equation}
+
+We now bound $\PP[E \mid c, \mathbf{s}]$ on $\mathcal{G}$. Fix $(c, \mathbf{s})$
+with positive probability. Because $A$ is deterministic, the event
+$\{\text{trajectory} = \mathbf{s}\}$ is the Cartesian product
+$\prod_{t=1}^N X_t(s_{t-1}, s_t; c)$, where
+$X_t(s_{t-1}, s_t; c) = \{x \in \mathcal{I}_c : f_t(s_{t-1}, x) = s_t\}$.
+Since $X_1,\dots,X_N$ are conditionally independent and uniform on $\mathcal{I}_c$
+given $c$, conditioned on $(c, \mathbf{s})$ they remain independent, with each
+$X_t$ uniform on $X_t(s_{t-1}, s_t; c)$ (of size $P_t G$). For any $t$ with
+$P_t \ge 4/G$, set $L_t := \min(P_t/4, 2\delta) \in (0, 2\delta]$. Since
+$\mathcal{I}_c$ has spacing $1/(2G)$, any interval of length $L_t$ contains at
+most $\lfloor 2 G L_t \rfloor + 1$ points of $\mathcal{I}_c$, so
+\[
+  Q(X_t \mid c, \mathbf{s};\; L_t)
+  \le \frac{2 G L_t + 1}{P_t G}
+  = \frac{2 L_t}{P_t} + \frac{1}{P_t G}
+  \le \frac{1}{2} + \frac{1}{4} = \frac{3}{4}.
+\]
+Conditioned on $(c, \mathbf{s})$, the output $g(s_N)$ is fixed, so
+$\PP[E \mid c, \mathbf{s}] \le Q(S_N \mid c, \mathbf{s};\; 2\delta)$.
+Applying Theorem~\ref{thm:randomised-one-pass-summation-and-products--kr-imported} with $L = 2\delta$ (keeping only the
+summands with $P_t \ge 4/G$, since adding independent variables cannot increase
+$Q$) yields, on $\mathcal{G}$,
+\[
+  \PP[E \mid c, \mathbf{s}]
+  \le C_{\mathrm{KR}} (2\delta) \left(\frac{1}{4}\sum_{t:\, P_t \ge 4/G} L_t^2\right)^{-1/2}
+  \le \frac{4 C_{\mathrm{KR}} \delta}{\sqrt{R}}.
+\]
+Since $\mathcal{G}$ is $(c, \mathbf{s})$-measurable, taking expectation gives
+$\PP[E \cap \mathcal{G}] \le 4 C_{\mathrm{KR}} \delta / \sqrt{R}$. Substituting
+into \eqref{eq:randomised-one-pass-summation-and-products--rand-split} yields
+\begin{equation}\label{eq:randomised-one-pass-summation-and-products--sqrt-R}
+  \sqrt{R} \le \frac{16\,C_{\mathrm{KR}}\,\delta}{3\alpha}.
+\end{equation}
+
+Finally, we rule out $\frac{\lambda m}{12 W(1+2\delta)} > 2\delta$: if this
+held, then for all $j \in \{\lceil m/2 \rceil, \dots, m\}$ (at least $m/2$
+indices) we would have $\frac{\lambda j}{12 W(1+2\delta)} \ge \delta$, hence
+$R \ge (m/2)\delta^2$ and $\sqrt{R} \ge \delta \sqrt{m/2}$, contradicting
+\eqref{eq:randomised-one-pass-summation-and-products--sqrt-R} because $m \ge \alpha N/4 > 512 C_{\mathrm{KR}}^2/(9\alpha^2)$.
+Therefore $\frac{\lambda m}{12 W(1+2\delta)} \le 2\delta$, so
+\[
+  R = \left(\frac{\lambda}{12 W(1+2\delta)}\right)^2 \sum_{j=1}^m j^2
+  \ge \frac{\lambda^2 m^3}{432\,W^2(1+2\delta)^2}.
+\]
+Combining with \eqref{eq:randomised-one-pass-summation-and-products--sqrt-R} and substituting $\lambda = \alpha^2/8$ and
+$m \ge \alpha N/4$ gives
+\[
+  W \ge \frac{3\alpha \lambda m^{3/2}}{192\sqrt{3}\,C_{\mathrm{KR}}\,\delta(1+2\delta)}
+  \ge \frac{\alpha^{9/2}}{4096\sqrt{3}\,C_{\mathrm{KR}}} \cdot \frac{N^{3/2}}{\delta(1+2\delta)}.
+\]
+\end{proof}\uses{def:randomised-one-pass-summation-and-products--program,thm:randomised-one-pass-summation-and-products--kr-imported,lem:randomised-one-pass-summation-and-products--yao-joint,lem:randomised-one-pass-summation-and-products--window-tail,eq:randomised-one-pass-summation-and-products--rand-lower,eq:randomised-one-pass-summation-and-products--rand-split,eq:randomised-one-pass-summation-and-products--sqrt-R}
+
+\begin{corollary}[Large-$\delta$ block-repetition lower bound]\label{cor:randomised-one-pass-summation-and-products--rand-block}
+Let $\eta \in [0, 1/2)$, $\alpha = (1-2\eta)/2$, and let $N_0(\eta)$ be as in
+Theorem~\ref{thm:randomised-one-pass-summation-and-products--rand-lower}. For any $\delta \ge 1$ and $N \ge N_0(\eta)\lceil \delta \rceil$,
+any randomised one-pass program of width $W$ with additive error $\delta$ and
+error probability at most $\eta$ satisfies
+\[
+  W \ge \frac{\alpha^{9/2}}{12288\sqrt{3}\,C_{\mathrm{KR}}} \cdot \left\lfloor \frac{N}{\lceil \delta \rceil} \right\rfloor^{3/2}.
+\]
+\end{corollary}\uses{thm:randomised-one-pass-summation-and-products--rand-lower}
+
+\begin{proof}
+Set $B := \lceil \delta \rceil \ge 1$ and $M := \lfloor N/B \rfloor \ge N_0(\eta)$.
+Given $y_1,\dots,y_M \in [0,1]$, feed each $y_j$ repeated $B$ times (followed by
+$N - MB$ zeros) into the program, and divide the output by $B$. This yields a
+randomised one-pass program of width $W$ for summing $M$ numbers in $[0,1]$ to
+additive error $\delta' := \delta/B \in (1/2, 1]$ with error probability at most
+$\eta$. Applying Theorem~\ref{thm:randomised-one-pass-summation-and-products--rand-lower} and noting
+$\delta'(1+2\delta') \le 3$ gives the stated bound.
+\end{proof}\uses{thm:randomised-one-pass-summation-and-products--rand-lower}
+\section{Streaming products of probabilities}\label{sec:randomised-one-pass-summation-and-products--products}\ReaderFocus{thm:randomised-one-pass-summation-and-products--app-rand}
+
+We now apply Sections~\ref{sec:randomised-one-pass-summation-and-products--deterministic} and~\ref{sec:randomised-one-pass-summation-and-products--randomized} to the
+product-approximation problem $\mathrm{APP}_\varepsilon$ of
+Lohrey--Rische--Seelbach--Xochitemol \cite{randomised-one-pass-summation-and-products--Lohrey2025}. Recall from
+\cite{randomised-one-pass-summation-and-products--Lohrey2025} that $P_b$ is the set of rational probabilities $q = r/s \in [0,1]$
+with $\gcd(r,s) = 1$ and $\max\{\lceil \log_2 r\rceil, \lceil \log_2 s\rceil\} \le b$
+(together with $q = 0$). A streaming algorithm for $\mathrm{APP}_\varepsilon$ on
+$P_b^{\le n}$ (with $0 < \varepsilon < 1/2$) reads $q_1,\dots,q_\ell \in P_b$
+($\ell \le n$) and outputs $\hat{q}$ satisfying
+$(1 - \varepsilon)\prod_{i=1}^\ell q_i < \hat{q} < (1-\varepsilon)^{-1}\prod_{i=1}^\ell q_i$
+(deterministically, or with probability at least $1 - \eta$, where
+\cite{randomised-one-pass-summation-and-products--Lohrey2025} sets $\eta = 1/3$). Its space complexity is
+$\lceil \log_2 |Q_{n,b}| \rceil$, where $|Q_{n,b}|$ is the number of memory states.
+
+\begin{lemma}[Black-box reduction from ${[0,1]}$-summation to $\mathrm{APP}_\varepsilon$]\label{lem:randomised-one-pass-summation-and-products--dyadic-reduction}
+Let $0 < \varepsilon < 1/2$, set $\delta_{\log} := -\log_2(1 - \varepsilon) \in (\varepsilon/\ln 2, 2\varepsilon)$,
+and let $n \ge 1$ and $b \ge 1$ be integers satisfying
+\[
+  B := b - \left\lceil \log_2\!\left(\frac{n}{\delta_{\log}\ln 2}\right) \right\rceil \ge 1.
+\]
+Suppose there exists a deterministic (resp.\ randomised with error probability
+at most $\eta$) streaming algorithm for $\mathrm{APP}_\varepsilon$ on $P_b^{\le n}$
+with $W$ states. Then there exists a deterministic (resp.\ randomised with error
+probability at most $\eta$) one-pass program of width $W$ over $[0,1]$ that
+approximates the sum of $n$ numbers in $[0,1]$ to additive error
+$\delta_{\mathrm{eff}} := 3\delta_{\log}/(2B)$.
+\end{lemma}\uses{def:randomised-one-pass-summation-and-products--program}\ReaderCites{randomised-one-pass-summation-and-products--Lohrey2025}
+
+\begin{proof}
+Define $q \colon [0,1] \to P_b$ by
+$q(x) := \lceil 2^{b - B x} \rceil / 2^b$. Since $0 \le B x \le B \le b - 1$,
+we have $2^{b - B} \le \lceil 2^{b - B x} \rceil \le 2^b$, so $q(x) \in P_b$
+(in particular $q(0) = 1$). Moreover, $2^{b - Bx} \le \lceil 2^{b-Bx} \rceil < 2^{b-Bx} + 1$,
+whence
+\[
+  0 \le B x - (-\log_2 q(x)) = \log_2\!\left(\frac{\lceil 2^{b-Bx} \rceil}{2^{b-Bx}}\right)
+  < \log_2\!\left(1 + 2^{-(b-B)}\right)
+  \le \frac{2^{-(b-B)}}{\ln 2} \le \frac{\delta_{\log}}{n}.
+\]
+Given an input stream $x_1,\dots,x_n \in [0,1]$, feed $q(x_1),\dots,q(x_n) \in P_b$
+into the $\mathrm{APP}_\varepsilon$ algorithm, obtaining output $\hat{q}$, and
+output $(-\log_2 \hat{q} + \delta_{\log}/2)/B$. Whenever
+$(1-\varepsilon)\prod_{i=1}^n q(x_i) < \hat{q} < (1-\varepsilon)^{-1}\prod_{i=1}^n q(x_i)$,
+we have $|(-\log_2 \hat{q}) - \sum_{i=1}^n (-\log_2 q(x_i))| < \delta_{\log}$.
+Summing the quantisation error over $i = 1,\dots,n$ gives
+$0 \le B\sum_{i=1}^n x_i - \sum_{i=1}^n (-\log_2 q(x_i)) \le \delta_{\log}$, so
+\[
+  \left|\frac{-\log_2 \hat{q} + \delta_{\log}/2}{B} - \sum_{i=1}^n x_i\right|
+  < \frac{\delta_{\log} + \delta_{\log}/2}{B} = \frac{3\delta_{\log}}{2B} = \delta_{\mathrm{eff}}.
+\]
+The width $W$ and error probability bound $\eta$ are unchanged.
+\end{proof}\uses{def:randomised-one-pass-summation-and-products--program}
+
+\begin{theorem}[Sharp deterministic space complexity of $\mathrm{APP}_\varepsilon$]\label{thm:randomised-one-pass-summation-and-products--app-det}
+Let $0 < \varepsilon < 1/2$, $\delta_{\log} = -\log_2(1-\varepsilon)$, and fix
+any constant $c_0 > 0$. For all integers $n \ge 30$ and
+$b \ge (1 + c_0)\lceil \log_2(n/(\delta_{\log}\ln 2)) \rceil$, every
+deterministic streaming algorithm for $\mathrm{APP}_\varepsilon$ on $P_b^{\le n}$
+requires space at least
+\[
+  2\log_2 n + \log_2 b + \log_2(1/\varepsilon) - \log_2\!\left(1 + \frac{1}{c_0}\right) - 7,
+\]
+matching the upper bound $2\log_2 n + \log_2 b + \log_2(1/\varepsilon)$ of
+\cite{summing-reals-costs-twice-the-memory--AlurStreams,randomised-one-pass-summation-and-products--Lohrey2025} up to an additive constant depending only on $c_0$.
+\end{theorem}\uses{thm:randomised-one-pass-summation-and-products--det-lower-wang,lem:randomised-one-pass-summation-and-products--dyadic-reduction}\ReaderCites{summing-reals-costs-twice-the-memory--AlurStreams,randomised-one-pass-summation-and-products--Lohrey2025}
+
+\begin{proof}
+Set $M := \lceil \log_2(n/(\delta_{\log}\ln 2)) \rceil \ge 1$ and $B = b - M$.
+Since $b$ is an integer with $b \ge (1 + c_0)M > M$, we have $B \ge 1$ and
+$B \ge \frac{c_0}{1+c_0} b$. Since $\varepsilon < 1/2$, we have
+$\delta_{\log} < 1$, so $\delta_{\mathrm{eff}} = 3\delta_{\log}/(2B) < 3/2 < (n-3)/12$
+for all $n \ge 30$. Applying Lemma~\ref{lem:randomised-one-pass-summation-and-products--dyadic-reduction} and
+Theorem~\ref{thm:randomised-one-pass-summation-and-products--det-lower-wang}(1) gives
+\[
+  W \ge \frac{(n-1)(2n-1)}{24\,\delta_{\mathrm{eff}}}
+  = \frac{(n-1)(2n-1) B}{36\,\delta_{\log}}
+  \ge \frac{n^2}{36} \cdot \frac{c_0 b}{1 + c_0} \cdot \frac{1}{2\varepsilon}
+\]
+(using $(n-1)(2n-1) \ge n^2$ for $n \ge 3$ and $\delta_{\log} < 2\varepsilon$).
+Taking $\log_2$ and noting $\log_2 72 < 7$ completes the proof.
+\end{proof}\uses{thm:randomised-one-pass-summation-and-products--det-lower-wang,lem:randomised-one-pass-summation-and-products--dyadic-reduction}
+
+\begin{theorem}[Sharp randomised space complexity of $\mathrm{APP}_\varepsilon$ and separation]\label{thm:randomised-one-pass-summation-and-products--app-rand}
+Let $0 < \varepsilon < 1/2$, $\delta_{\log} = -\log_2(1-\varepsilon)$, and
+$\eta \in (0, 1/2)$.
+\begin{enumerate}
+\item \emph{(Upper bound.)} For all integers $n \ge 1$ and $b \ge 1$, there
+  exists a private-coin randomised streaming algorithm for $\mathrm{APP}_\varepsilon$
+  on $P_b^{\le n}$ with error probability at most $\eta$ and space complexity
+  at most
+  \[
+    \frac{3}{2}\log_2 n + \log_2 b + \log_2(1/\varepsilon) + \frac{1}{2}\log_2\ln(2/\eta) + 3.
+  \]
+\item \emph{(Lower bound.)} Fix $c_0 > 0$. For all integers $n \ge N_0(\eta)$
+  (with $N_0(\eta)$ from Theorem~\ref{thm:randomised-one-pass-summation-and-products--rand-lower}) and
+  $b \ge (1 + c_0)\lceil \log_2(n/(\delta_{\log}\ln 2)) \rceil$, every
+  randomised streaming algorithm (public or private coins) for
+  $\mathrm{APP}_\varepsilon$ on $P_b^{\le n}$ with error probability at most
+  $\eta$ requires space at least
+  \[
+    \frac{3}{2}\log_2 n + \log_2 b + \log_2(1/\varepsilon) - \log_2\!\left(1 + \frac{1}{c_0}\right) - C_1(\eta),
+  \]
+  where $C_1(\eta) = \log_2(49152\sqrt{3}\,C_{\mathrm{KR}}/\alpha^{9/2})$ and
+  $\alpha = (1-2\eta)/2$.
+\end{enumerate}
+In particular, at $\eta = 1/3$ and $b \ge (1+c_0)\lceil \log_2(n/(\delta_{\log}\ln 2)) \rceil$,
+randomisation strictly reduces the space complexity of $\mathrm{APP}_\varepsilon$
+by $\frac{1}{2}\log_2 n \pm O_{c_0}(1)$ bits relative to deterministic algorithms
+for all sufficiently large $n$.
+\end{theorem}\uses{thm:randomised-one-pass-summation-and-products--rand-upper,thm:randomised-one-pass-summation-and-products--rand-lower,lem:randomised-one-pass-summation-and-products--dyadic-reduction,thm:randomised-one-pass-summation-and-products--app-det}\ReaderCites{randomised-one-pass-summation-and-products--Lohrey2025}
+
+\begin{proof}
+For (1), reserve one absorbing state for exact $0$ (entered whenever any
+$q_i = 0$). For positive inputs $q_i \in P_b \setminus \{0\}$, we have
+$x_i := (-\log_2 q_i)/b \in [0,1]$, and estimating $S_\ell := \sum_{i=1}^\ell x_i$
+to additive error $\delta := \delta_{\log}/(2b)$ yields a rational output
+$\hat{q} \in \mathbb{Q} \cap (0,1]$ chosen with
+$|(-\log_2 \hat{q}) - b\tilde{S}_\ell| < \delta_{\log}/2$ (so
+$(1-\varepsilon)\prod q_i < \hat{q} < (1-\varepsilon)^{-1}\prod q_i$).
+Set $\gamma := \sqrt{2\delta^2/(n\ln(2/\eta))}$ and $M := \lceil n/\gamma \rceil$,
+and run fixed-step stochastic rounding on the $M+1$ grid states
+$\{0, \gamma, \dots, M\gamma\}$ with state $M$ made absorbing whenever
+$\tilde{S}_{i-1} + x_i \ge M\gamma$ (so the automaton is time-homogeneous and
+handles all lengths $\ell \le n$). Couple $\tilde{S}_i$ with the unclamped
+fixed-step stochastic-rounding martingale $\hat{S}_i$ on $\gamma\Z_{\ge 0}$.
+By maximal Azuma--Hoeffding (as in Theorem~\ref{thm:randomised-one-pass-summation-and-products--rand-upper}(1)), the event
+$\{\max_{1 \le i \le \ell} |\hat{S}_i - S_i| \le \delta\}$ holds with
+probability at least $1 - 2\exp(-2\delta^2/(\ell\gamma^2)) \ge 1 - \eta$. On
+this event, either $\hat{S}_i$ never reaches $M\gamma$ (so
+$\tilde{S}_\ell = \hat{S}_\ell$ and $|\tilde{S}_\ell - S_\ell| \le \delta$),
+or at the first hitting time $\tau \le \ell$ we have
+$S_\ell \le n \le M\gamma \le \hat{S}_\tau \le S_\tau + \delta \le S_\ell + \delta$,
+hence $|\tilde{S}_\ell - S_\ell| = M\gamma - S_\ell \le \delta$. Including the
+zero state, the total state count is
+\[
+  2 + M = 2 + \left\lceil \frac{n}{\gamma} \right\rceil
+  = 2 + \left\lceil \frac{n^{3/2} b\sqrt{2\ln(2/\eta)}}{\delta_{\log}} \right\rceil
+  \le 2 + \left\lceil \frac{n^{3/2} b\sqrt{2\ln(2/\eta)}\ln 2}{\varepsilon} \right\rceil.
+\]
+Taking $\lceil \log_2(\cdot) \rceil$ gives (1).
+
+For (2), set $M := \lceil \log_2(n/(\delta_{\log}\ln 2)) \rceil \ge 1$ and
+$B = b - M$; since $b$ is an integer with $b \ge (1+c_0)M > M$, we have
+$B \ge 1$ and $B \ge \frac{c_0}{1+c_0} b$.
+Since $\delta_{\log} < 1$, we have $\delta_{\mathrm{eff}} = 3\delta_{\log}/(2B) < 3/2$,
+hence $1 + 2\delta_{\mathrm{eff}} < 4$. Applying Lemma~\ref{lem:randomised-one-pass-summation-and-products--dyadic-reduction}
+and Theorem~\ref{thm:randomised-one-pass-summation-and-products--rand-lower} gives
+\[
+  W \ge \frac{\alpha^{9/2}}{4096\sqrt{3}\,C_{\mathrm{KR}}} \cdot \frac{n^{3/2}}{4\,\delta_{\mathrm{eff}}}
+  = \frac{\alpha^{9/2}}{4096\sqrt{3}\,C_{\mathrm{KR}}} \cdot \frac{n^{3/2} B}{6\,\delta_{\log}}
+  \ge \frac{\alpha^{9/2}}{49152\sqrt{3}\,C_{\mathrm{KR}}} \cdot \frac{c_0}{1+c_0} \cdot \frac{n^{3/2} b}{\varepsilon}.
+\]
+Taking $\log_2$ yields (2).
+\end{proof}\uses{thm:randomised-one-pass-summation-and-products--rand-upper,thm:randomised-one-pass-summation-and-products--rand-lower,lem:randomised-one-pass-summation-and-products--dyadic-reduction}
+
+\section{Conclusion and limits}\label{sec:randomised-one-pass-summation-and-products--limits}\ReaderFocus{thm:randomised-one-pass-summation-and-products--rand-lower}
+
+One-pass additive summation on $[0,1]$ exhibits a clean width dichotomy:
+deterministic programs pay $\Theta(N^2/\delta)$ states because reachable sum
+intervals accumulate diameter linearly with time, whereas randomised programs
+pay $\Theta_\eta(N^{3/2}/\delta)$ states (for $\delta \le 1$) because
+anti-concentration across $\Omega_\eta(N)$ conditionally independent steps
+forces the sum of squared transition masses to scale as $\delta^2$. Taking
+negative logarithms embeds summation into $\mathrm{APP}_\varepsilon$ via the
+dyadic map $q(x) = \lceil 2^{b-Bx}\rceil / 2^b$, transferring both exponents
+directly to streaming products of probabilities.
+
+Three natural boundaries remain open:
+\begin{enumerate}
+\item \emph{Deterministic constant as $\delta \to 0$.}
+  Theorems~\ref{thm:randomised-one-pass-summation-and-products--det-upper} and~\ref{thm:randomised-one-pass-summation-and-products--det-lower-small} leave a factor of
+  $3/2$ between $N^2/(6\delta)$ and $N^2/(4\delta)$. The proof of
+  Theorem~\ref{thm:randomised-one-pass-summation-and-products--det-lower-small} drops the boundary integral
+  $\int_0^1 (1-u)d_{t+1}(u)\,\dd u + \int_t^{t+1}(u-t)d_{t+1}(u)\,\dd u$, which
+  equals $d_{t+1} \sim t^2/(2W)$ as $W \to \infty$ (for $t \ge 1$) for the
+  uniform-length machine and accounts for the entire factor of $3/2$. Whether $W^*(N,\delta) \sim N^2/(4\delta)$ as $\delta \to 0$,
+  and whether $\delta^*(2,W) = (3W-1)/(2W^2)$ for all $W \ge 2$, remain open.
+  (By contrast, when $W \ll N$, uniform-length machines are not optimal:
+  $\delta_{\mathrm{unif}}(N,W) = N/2 - (W-1)/2 + O(W e^{-N/W})$, whereas
+  Wang~\cite{randomised-one-pass-summation-and-products--Wang2024} achieves $N/2 - \Theta(\sqrt{NW})$ already on
+  $\{0,1\}^N$.)
+\item \emph{Randomised scaling for large $\delta$.}
+  For $1 < \delta \le \sqrt{N}$, Theorem~\ref{thm:randomised-one-pass-summation-and-products--rand-upper}(1) gives
+  $W = O_\eta(N^{3/2}/\delta)$ while Corollary~\ref{cor:randomised-one-pass-summation-and-products--rand-block} gives
+  $W = \Omega_\eta((N/\delta)^{3/2})$. For $\sqrt{N} < \delta \ll N$,
+  Theorem~\ref{thm:randomised-one-pass-summation-and-products--rand-upper}(2) gives $W = O(N^2/(\delta^2\eta))$, while the
+  lower bound from Corollary~\ref{cor:randomised-one-pass-summation-and-products--rand-block} falls to $\Omega_\eta((N/\delta)^{3/2})$.
+  Determining the tight width exponent across $1 < \delta \ll N$ is open.
+\item \emph{Small-bit $\mathrm{APP}_\varepsilon$.}
+  Theorems~\ref{thm:randomised-one-pass-summation-and-products--app-det} and~\ref{thm:randomised-one-pass-summation-and-products--app-rand} require
+  $b \ge (1+c_0)\lceil \log_2(n/(\delta_{\log}\ln 2)) \rceil$ so that the
+  dyadic rounding error stays below $\delta_{\log}/n$. Whether deterministic
+  space remains $2\log_2 n + O(\log(b/\varepsilon))$ and randomised space
+  remains $\frac{3}{2}\log_2 n + O(\log(b/\varepsilon))$ in the regime
+  $\log_2(1/\varepsilon) \le b < \log_2(n/\varepsilon)$ is open.
+\end{enumerate}
+\endgroup

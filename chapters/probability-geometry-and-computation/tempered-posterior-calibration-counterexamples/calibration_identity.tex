@@ -1,0 +1,71 @@
+\section{Tempered calibration and the overlap identity}\label{sec:identity}\ReaderFocus{thm:calibration-identity}
+
+Let $\mathcal{S}$ be a finite state space equipped with a prior probability distribution $\pi$, and let $\mathcal{Y}$ be a finite observation space with positive likelihood $p(y \mid s) > 0$ for all $(s,y) \in \mathcal{S} \times \mathcal{Y}$. Let $(s,y)$ be drawn from the joint distribution $\Prob(s,y) = \pi(s) p(y \mid s)$. For each inverse-temperature ratio $r > 0$ and each observation $y \in \mathcal{Y}$, define the tempered posterior expectation of an observable $f : \mathcal{S} \to \R$ by
+\begin{equation}\label{eq:tempered-post}
+  \langle f \rangle_{r,y} := \frac{\sum_{s' \in \mathcal{S}} \pi(s') f(s') p(y \mid s')^r}{\sum_{s' \in \mathcal{S}} \pi(s') p(y \mid s')^r}.
+\end{equation}
+Define the cross-overlap (magnetization), self-overlap (Edwards--Anderson parameter), and calibration deficit of $f$ at inverse-temperature ratio $r > 0$ by
+\begin{equation}\label{eq:mqD-def}
+  m_f(r) := \E\big[f(s)\langle f \rangle_{r,y}\big], \qquad
+  q_f(r) := \E\big[\langle f \rangle_{r,y}^2\big], \qquad
+  D_f(r) := m_f(r) - q_f(r).
+\end{equation}
+At $r = 1$, $\langle f \rangle_{1,y} = \E[f(s) \mid y]$ is the true Bayesian posterior mean.
+
+\begin{theorem}[Exact calibration--overlap identity]\label{thm:calibration-identity}
+For every finite Bayesian model $(\mathcal{S}, \pi, p)$ with $p(y \mid s) > 0$, every observable $f : \mathcal{S} \to \R$, and every $r > 0$,
+\begin{align}
+  D_f(r) &= \E\big[\langle f \rangle_{r,y}\big(\langle f \rangle_{1,y} - \langle f \rangle_{r,y}\big)\big] \label{eq:D-tower}\\
+         &= \frac{1}{2}\Big(q_f(1) - q_f(r) - \E\big[\big(\langle f \rangle_{r,y} - \langle f \rangle_{1,y}\big)^2\big]\Big). \label{eq:D-mse}
+\end{align}
+Equivalently,
+\begin{equation}\label{eq:mq-excess-mse}
+\begin{aligned}
+  q_f(1) - q_f(r) &= 2 D_f(r) + \E\big[\big(\langle f \rangle_{r,y} - \langle f \rangle_{1,y}\big)^2\big], \\
+  m_f(1) - m_f(r) &= D_f(r) + \E\big[\big(\langle f \rangle_{r,y} - \langle f \rangle_{1,y}\big)^2\big].
+\end{aligned}
+\end{equation}
+\end{theorem}\uses{sec:identity,eq:tempered-post,eq:mqD-def}\ReaderCites{nishimori2002}
+
+\begin{proof}
+By the tower property of conditional expectation, since $\langle f \rangle_{r,y}$ is a function of $y$ alone,
+\[
+  m_f(r) = \E\big[\E[f(s) \mid y]\,\langle f \rangle_{r,y}\big] = \E\big[\langle f \rangle_{1,y} \langle f \rangle_{r,y}\big].
+\]
+Subtracting $q_f(r) = \E[\langle f \rangle_{r,y}^2]$ gives \eqref{eq:D-tower}. Expanding the squared excess error yields
+\[
+  \E\big[\big(\langle f \rangle_{r,y} - \langle f \rangle_{1,y}\big)^2\big]
+  = q_f(r) - 2 m_f(r) + q_f(1).
+\]
+Rearranging $q_f(1) - q_f(r) - \E[(\langle f \rangle_{r,y} - \langle f \rangle_{1,y})^2] = 2(m_f(r) - q_f(r)) = 2 D_f(r)$ establishes \eqref{eq:D-mse} and the first identity of \eqref{eq:mq-excess-mse}. At $r = 1$, \eqref{eq:D-tower} gives $m_f(1) = q_f(1)$; subtracting $D_f(r) = m_f(r) - q_f(r)$ from the first identity of \eqref{eq:mq-excess-mse} gives the second.
+\end{proof}\uses{eq:tempered-post,eq:mqD-def}
+
+\begin{corollary}[Sharp Nishimori derivative and monotonicity relations]\label{cor:nishimori-derivatives}
+Under the hypotheses of Theorem~\ref{thm:calibration-identity}, the functions $m_f, q_f, D_f$ are real-analytic on $(0,\infty)$ and satisfy:
+\begin{enumerate}
+  \item $D_f(1) = 0$, $q_f'(1) = 2 m_f'(1)$, $D_f'(1) = -m_f'(1) = -\tfrac{1}{2} q_f'(1) = -\E[\langle f \rangle_{1,y}\,\partial_r \langle f \rangle_{1,y}]$, and $q_f''(1) - 2 m_f''(1) = 2\E[(\partial_r \langle f \rangle_{1,y})^2] \ge 0$.
+  \item If $D_f(r) \ge 0$ (that is, $m_f(r) \ge q_f(r)$), then $q_f(r) \le q_f(1)$ and $m_f(r) \le m_f(1)$, with strict inequalities unless $\langle f \rangle_{r,y} = \langle f \rangle_{1,y}$ for all $y \in \mathcal{Y}$.
+  \item Conversely, if $q_f(r) \ge q_f(1)$, then $D_f(r) \le 0$, with strict inequality unless $\langle f \rangle_{r,y} = \langle f \rangle_{1,y}$ for all $y \in \mathcal{Y}$.
+\end{enumerate}
+\end{corollary}\uses{thm:calibration-identity}\ReaderCites{nishimori2002}
+
+\begin{proof}
+Because $\mathcal{S}$ and $\mathcal{Y}$ are finite and $p(y \mid s) > 0$, $\langle f \rangle_{r,y}$ is real-analytic in $r > 0$. Differentiating $q_f(r) - 2m_f(r) + q_f(1) = \E[(\langle f \rangle_{r,y} - \langle f \rangle_{1,y})^2]$ once and twice at $r = 1$ gives $q_f'(1) - 2m_f'(1) = 0$ and $q_f''(1) - 2m_f''(1) = 2\E[(\partial_r \langle f \rangle_{1,y})^2] \ge 0$. Differentiating \eqref{eq:D-tower} at $r = 1$ gives $D_f'(1) = -\E[\langle f \rangle_{1,y}\,\partial_r \langle f \rangle_{1,y}] = -m_f'(1) = -\frac{1}{2} q_f'(1)$. Parts 2 and 3 follow immediately from \eqref{eq:mq-excess-mse} and the non-negativity of $\E[(\langle f \rangle_{r,y} - \langle f \rangle_{1,y})^2]$.
+\end{proof}\uses{thm:calibration-identity,eq:D-tower,eq:mq-excess-mse}
+
+\begin{remark}
+In the $\pm J$ Ising spin glass, part~1 and the qualitative part of part~2 were derived via gauge transformations by Nishimori~\cite{nishimori2002}. Theorem~\ref{thm:calibration-identity} shows that both identities hold for every finite Bayesian model without gauge symmetry and identifies the exact remainder $\E[(\langle f \rangle_{r,y} - \langle f \rangle_{1,y})^2]$ as the excess mean squared error of the tempered posterior mean.
+\end{remark}\ReaderCites{nishimori2002}
+
+\begin{proposition}[Failure for an asymmetric prior on one bit]\label{prop:asymmetric-prior}\evidence{verify_witnesses}
+Let $\mathcal{S} = \{\pm 1\}$ with prior $\pi(+1) = p \in (0,1)$, $\pi(-1) = 1 - p$, and binary symmetric channel $p(y \mid s) = \exp(w y s)/(2\cosh w)$ with $w > 0$ and $y \in \{\pm 1\}$. Let $f(s) = s$. For $p = 9/10$, $w = 1/5$, and $r = 1/5 < 1$, we have $D_f(1/5) < 0$.
+\end{proposition}\uses{sec:identity,thm:calibration-identity}
+
+\begin{proof}
+Set $h_0 := \tfrac{1}{2}\log(p/(1-p)) = \tfrac{1}{2}\log 9 > 0$. By \eqref{eq:tempered-post}, $\langle s \rangle_{r,y} = \tanh(h_0 + r w y)$ for $y \in \{\pm 1\}$. Let $q_w := (1 + e^{-2w})^{-1}$, so $\Prob(y = +1) = p q_w + (1-p)(1-q_w)$ and $\Prob(y = -1) = 1 - \Prob(y = +1)$. By \eqref{eq:D-tower},
+\begin{align*}
+  D_f(r) &= \Prob(y = +1)\tanh(h_0 + rw)\big(\tanh(h_0 + w) - \tanh(h_0 + rw)\big) \\
+         &\quad + \Prob(y = -1)\tanh(h_0 - rw)\big(\tanh(h_0 - w) - \tanh(h_0 - rw)\big).
+\end{align*}
+At $p = 9/10$, $w = 1/5$, $r = 1/5$, we have $h_0 \approx 1.0986$, so both $h_0 + rw$ and $h_0 - rw$ are positive, while the second summand is negative and outweighs the first: direct evaluation gives $D_f(1/5) = -6.3326268\ldots \times 10^{-4} < 0$.
+\end{proof}\uses{thm:calibration-identity,eq:tempered-post,eq:D-tower}

@@ -1,0 +1,262 @@
+% \ReaderSymbol{scope}{spelling}{name}{type}{meaning}{limits}{source label}
+% \ReaderAlias{scope}{spelling}{other spellings, separated by commas}
+% \ReaderUse{new scope}{original scope}{spelling}
+
+% sec:model
+\ReaderSymbol{sec:model}{N}
+  {Stream length}{Positive integer}
+  {Number of real inputs arriving in one pass.}
+  {$N \ge 1$}
+  {def:program}
+\ReaderSymbol{sec:model}{x_t}
+  {Input value}{Real number in $[0,1]$}
+  {The $t$-th input in the stream $x = (x_1,\dots,x_N)$.}
+  {$t \in \{1,\dots,N\}$}
+  {def:program}
+\ReaderSymbol{sec:model}{S_N}
+  {Stream sum}{Real number in $[0,N]$}
+  {Exact sum $S_N = \sum_{t=1}^N x_t$ of the stream.}
+  {}
+  {sec:model}
+\ReaderSymbol{sec:model}{\mathcal{X}}
+  {Input alphabet}{Subset of $[0,1]$}
+  {Allowed set of input values, containing $0$.}
+  {}
+  {def:program}
+\ReaderSymbol{sec:model}{W}
+  {Program width}{Positive integer}
+  {Maximum number of states in any layer $Q_t$, $0 \le t \le N$.}
+  {$W \ge 1$}
+  {def:program}
+\ReaderSymbol{sec:model}{Q_t}
+  {Layer-$t$ state set}{Finite set}
+  {Set of memory states after reading $t$ inputs, with $|Q_0|=1$ and $|Q_t| \le W$.}
+  {$0 \le t \le N$}
+  {def:program}
+\ReaderSymbol{sec:model}{f_t}
+  {Transition map}{Function $Q_{t-1} \times \mathcal{X} \to Q_t$}
+  {Deterministic state transition at step $t$.}
+  {$1 \le t \le N$}
+  {def:program}
+\ReaderSymbol{sec:model}{g}
+  {Output map}{Function $Q_N \to \R$}
+  {Maps final state in $Q_N$ to the estimated sum.}
+  {}
+  {def:program}
+\ReaderSymbol{sec:model}{s_t(x)}
+  {State at time $t$}{Element of $Q_t$}
+  {State reached after reading prefix $(x_1,\dots,x_t)$.}
+  {$0 \le t \le N$}
+  {def:program}
+\ReaderSymbol{sec:model}{A(x)}
+  {Program output}{Real number}
+  {Output $g(s_N(x))$ of deterministic program $A$ on input $x$.}
+  {}
+  {def:program}
+\ReaderSymbol{sec:model}{\delta}
+  {Additive error}{Positive real number}
+  {Worst-case additive error tolerance $|A(x) - S_N| \le \delta$.}
+  {$\delta > 0$}
+  {def:program}
+\ReaderSymbol{sec:model}{\eta}
+  {Error probability}{Real number in $[0,1)$}
+  {Upper bound on per-input failure probability of a randomised program.}
+  {$0 \le \eta < 1$}
+  {def:program}
+\ReaderSymbol{sec:model}{A_r}
+  {Randomised realisation}{Deterministic program}
+  {Deterministic program selected by random seed $r$.}
+  {}
+  {def:program}
+\ReaderSymbol{sec:model}{W^*(N,\delta)}
+  {Optimal deterministic width}{Positive integer}
+  {Least width $W$ of a deterministic one-pass program over $[0,1]$ with error at most $\delta$.}
+  {}
+  {def:program}
+\ReaderSymbol{sec:model}{\delta^*(N,W)}
+  {Optimal deterministic error}{Positive real number}
+  {Infimum of additive errors $\delta$ achievable at width $W$ over $[0,1]$.}
+  {}
+  {def:program}
+
+% sec:deterministic
+\ReaderUse{sec:deterministic}{sec:model}{N}
+\ReaderUse{sec:deterministic}{sec:model}{W}
+\ReaderUse{sec:deterministic}{sec:model}{\delta}
+\ReaderUse{sec:deterministic}{sec:model}{Q_t}
+\ReaderUse{sec:deterministic}{sec:model}{f_t}
+\ReaderUse{sec:deterministic}{sec:model}{g}
+\ReaderUse{sec:deterministic}{sec:model}{W^*(N,\delta)}
+\ReaderUse{sec:deterministic}{sec:model}{\delta^*(N,W)}
+\ReaderSymbol{sec:deterministic}{A_t(s)}
+  {Reachable sum set}{Subset of $[0,t]$}
+  {Set of partial sums $\sum_{i=1}^t x_i$ of prefixes reaching state $s \in Q_t$.}
+  {$0 \le t \le N$}
+  {sec:deterministic}
+\ReaderSymbol{sec:deterministic}{a_t(s)}
+  {Minimum reachable sum}{Real number in $[0,t]$}
+  {Infimum $\inf A_t(s)$ of partial sums reaching $s \in Q_t$.}
+  {}
+  {sec:deterministic}
+\ReaderSymbol{sec:deterministic}{b_t(s)}
+  {Maximum reachable sum}{Real number in $[0,t]$}
+  {Supremum $\sup A_t(s)$ of partial sums reaching $s \in Q_t$.}
+  {}
+  {sec:deterministic}
+\ReaderSymbol{sec:deterministic}{D_t(s)}
+  {State diameter}{Nonnegative real number}
+  {Diameter $b_t(s) - a_t(s) = \diam A_t(s)$ of sums reaching $s \in Q_t$.}
+  {$D_t(s) \le 2\delta$}
+  {sec:deterministic}
+\ReaderSymbol{sec:deterministic}{\delta_{\mathrm{unif}}(N,W)}
+  {Uniform-length error}{Positive real number}
+  {Closed-form error $\frac{N}{2} - \frac{W-1}{2}(1 - (1-1/W)^N)$ of the adaptive-grid program.}
+  {}
+  {thm:det-upper}
+\ReaderSymbol{sec:deterministic}{\psi}
+  {Quadratic-linear convex function}{Function $[0,\infty) \to [0,\infty)$}
+  {$\psi(u) = u^2/2$ on $[0,1]$ and $\psi(u) = u - 1/2$ on $[1,\infty)$.}
+  {}
+  {thm:det-lower-wang}
+
+% sec:randomized
+\ReaderUse{sec:randomized}{sec:model}{N}
+\ReaderUse{sec:randomized}{sec:model}{W}
+\ReaderUse{sec:randomized}{sec:model}{\delta}
+\ReaderUse{sec:randomized}{sec:model}{\eta}
+\ReaderUse{sec:randomized}{sec:model}{Q_t}
+\ReaderUse{sec:randomized}{sec:model}{f_t}
+\ReaderUse{sec:randomized}{sec:model}{g}
+\ReaderSymbol{sec:randomized}{Q(Z; L)}
+  {L\'evy concentration function}{Real number in $[0,1]$}
+  {$\sup_{a \in \R} \PP[Z \in [a, a+L]]$ for real random variable $Z$ and $L > 0$.}
+  {$L > 0$}
+  {thm:kr-imported}
+\ReaderSymbol{sec:randomized}{C_{\mathrm{KR}}}
+  {Kolmogorov--Rogozin constant}{Positive real constant}
+  {Universal absolute constant in Theorem~\ref{thm:kr-imported}.}
+  {}
+  {thm:kr-imported}
+\ReaderSymbol{sec:randomized}{\mathcal{X}_G}
+  {Discrete grid alphabet}{Finite subset of $[0,1]$}
+  {Grid $\{0, 1/(2G), \dots, 1\}$ of $2G+1$ points.}
+  {$G \ge 1$}
+  {sec:randomized}
+\ReaderSymbol{sec:randomized}{\mu_G}
+  {Hard input distribution}{Probability measure on $\mathcal{X}_G^N$}
+  {Distribution of $X_t = c/2 + U_t$ with $c$ uniform on $\{0,1/G,\dots,(G-1)/G\}$ and $U_t$ i.i.d.\ uniform on $\{0,1/(2G),\dots,(G-1)/(2G)\}$.}
+  {}
+  {sec:randomized}
+\ReaderSymbol{sec:randomized}{\alpha}
+  {Margin parameter}{Real number in $(0, 1/2]$}
+  {$\alpha = (1 - 2\eta)/2$ for $\eta \in [0, 1/2)$.}
+  {}
+  {lem:yao-joint}
+\ReaderSymbol{sec:randomized}{v_t(s)}
+  {Zero-padded output}{Real number}
+  {Deterministic output $A(s; 0,\dots,0)$ obtained by appending $N-t$ zeros to state $s \in Q_t$.}
+  {}
+  {lem:yao-joint}
+\ReaderSymbol{sec:randomized}{K(X)}
+  {Good-prefix count}{Integer in $\{0,\dots,N\}$}
+  {Number of times $t \in \{1,\dots,N\}$ with $|v_t(s_t(X)) - S_t| \le \delta$.}
+  {}
+  {lem:yao-joint}
+\ReaderSymbol{sec:randomized}{p_t(s,s';c)}
+  {Transition mass}{Real number in $[0,1]$}
+  {Fraction of points in $\mathcal{I}_c$ transitioning from $s \in Q_{t-1}$ to $s' \in Q_t$.}
+  {}
+  {lem:window-tail}
+\ReaderSymbol{sec:randomized}{P_t}
+  {Path transition mass}{Random variable in $(0,1]$}
+  {Transition mass $p_t(s_{t-1}(X), s_t(X); c)$ along the random trajectory.}
+  {}
+  {lem:window-tail}
+\ReaderSymbol{sec:randomized}{N_0(\eta)}
+  {Minimum stream length}{Positive integer}
+  {Threshold $\lceil 2048 C_{\mathrm{KR}}^2/(9\alpha^3) + 6/\alpha \rceil$ in Theorem~\ref{thm:rand-lower}.}
+  {}
+  {thm:rand-lower}
+
+% sec:products
+\ReaderUse{sec:products}{sec:model}{W}
+\ReaderUse{sec:products}{sec:model}{\eta}
+\ReaderUse{sec:products}{sec:randomized}{C_{\mathrm{KR}}}
+\ReaderUse{sec:products}{sec:randomized}{N_0(\eta)}
+\ReaderUse{sec:products}{sec:randomized}{\alpha}
+\ReaderSymbol{sec:products}{\varepsilon}
+  {Multiplicative error parameter}{Real number in $(0, 1/2)$}
+  {Approximation parameter in $\mathrm{APP}_\varepsilon$.}
+  {$0 < \varepsilon < 1/2$}
+  {sec:products}
+\ReaderSymbol{sec:products}{P_b}
+  {Bounded-bit rational probabilities}{Finite subset of $[0,1] \cap \mathbb{Q}$}
+  {Rational probabilities $r/s \in [0,1]$ with $\gcd(r,s) = 1$ and $\max\{\lceil \log_2 r\rceil, \lceil \log_2 s\rceil\} \le b$, together with $0$.}
+  {$b \ge 1$}
+  {sec:products}
+\ReaderSymbol{sec:products}{n}
+  {Product stream length}{Positive integer}
+  {Maximum length of the probability stream in $\mathrm{APP}_\varepsilon$.}
+  {$n \ge 1$}
+  {sec:products}
+\ReaderSymbol{sec:products}{b}
+  {Bit length}{Positive integer}
+  {Bit-length bound on numerators and denominators in $P_b$.}
+  {$b \ge 1$}
+  {sec:products}
+\ReaderSymbol{sec:products}{\delta_{\log}}
+  {Logarithmic error tolerance}{Real number in $(0,1)$}
+  {$\delta_{\log} = -\log_2(1-\varepsilon) \in (\varepsilon/\ln 2, 2\varepsilon)$.}
+  {}
+  {lem:dyadic-reduction}
+\ReaderSymbol{sec:products}{B}
+  {Effective log-range}{Positive integer}
+  {$B = b - \lceil \log_2(n/(\delta_{\log}\ln 2)) \rceil$.}
+  {$B \ge 1$}
+  {lem:dyadic-reduction}
+\ReaderSymbol{sec:products}{\delta_{\mathrm{eff}}}
+  {Effective additive error}{Positive real number}
+  {$\delta_{\mathrm{eff}} = 3\delta_{\log}/(2B)$ in the black-box reduction.}
+  {}
+  {lem:dyadic-reduction}
+\ReaderSymbol{sec:products}{c_0}
+  {Bit-length excess constant}{Positive real number}
+  {Constant in the hypothesis $b \ge (1+c_0)\lceil \log_2(n/(\delta_{\log}\ln 2)) \rceil$.}
+  {$c_0 > 0$}
+  {thm:app-det}
+
+% sec:intro
+\ReaderUse{sec:intro}{sec:model}{N}
+\ReaderUse{sec:intro}{sec:model}{x_t}
+\ReaderUse{sec:intro}{sec:model}{S_N}
+\ReaderUse{sec:intro}{sec:model}{Q_t}
+\ReaderUse{sec:intro}{sec:model}{W}
+\ReaderUse{sec:intro}{sec:model}{\delta}
+\ReaderUse{sec:intro}{sec:model}{\eta}
+\ReaderUse{sec:intro}{sec:model}{W^*(N,\delta)}
+\ReaderUse{sec:intro}{sec:model}{\delta^*(N,W)}
+\ReaderUse{sec:intro}{sec:deterministic}{\delta_{\mathrm{unif}}(N,W)}
+\ReaderUse{sec:intro}{sec:randomized}{\mu_G}
+\ReaderUse{sec:intro}{sec:randomized}{\alpha}
+\ReaderUse{sec:intro}{sec:randomized}{v_t(s)}
+\ReaderUse{sec:intro}{sec:randomized}{N_0(\eta)}
+\ReaderUse{sec:intro}{sec:products}{\varepsilon}
+\ReaderUse{sec:intro}{sec:products}{P_b}
+\ReaderUse{sec:intro}{sec:products}{n}
+\ReaderUse{sec:intro}{sec:products}{b}
+\ReaderUse{sec:intro}{sec:products}{c_0}
+
+% sec:limits
+\ReaderUse{sec:limits}{sec:model}{N}
+\ReaderUse{sec:limits}{sec:model}{W}
+\ReaderUse{sec:limits}{sec:model}{\delta}
+\ReaderUse{sec:limits}{sec:model}{\eta}
+\ReaderUse{sec:limits}{sec:model}{W^*(N,\delta)}
+\ReaderUse{sec:limits}{sec:model}{\delta^*(N,W)}
+\ReaderUse{sec:limits}{sec:deterministic}{\delta_{\mathrm{unif}}(N,W)}
+\ReaderUse{sec:limits}{sec:products}{\varepsilon}
+\ReaderUse{sec:limits}{sec:products}{n}
+\ReaderUse{sec:limits}{sec:products}{b}
+\ReaderUse{sec:limits}{sec:products}{B}
+\ReaderUse{sec:limits}{sec:products}{\delta_{\log}}
+\ReaderUse{sec:limits}{sec:products}{c_0}

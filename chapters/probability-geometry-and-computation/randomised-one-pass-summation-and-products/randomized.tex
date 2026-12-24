@@ -1,0 +1,296 @@
+\section{Randomised one-pass summation}\label{sec:randomized}\ReaderFocus{thm:rand-lower}
+
+In this section we establish that for $\delta \le 1$ and any error probability
+$\eta \in [0, 1/2)$, the state complexity of randomised one-pass summation
+(with public or private coins, free clock, and end-only correctness) is
+$\Theta_\eta(N^{3/2}/\delta)$, matching stochastic rounding up to a constant
+factor.
+
+\begin{theorem}[Kolmogorov--Rogozin--Esseen inequality]\label{thm:kr-imported}
+For any real random variable $Z$ and $L > 0$, define the L\'evy concentration
+function $Q(Z; L) := \sup_{a \in \R} \PP[Z \in [a, a + L]]$. There exists a
+universal constant $C_{\mathrm{KR}} > 0$ such that for every integer $N \ge 1$,
+all independent real random variables $Y_1,\dots,Y_N$, every $L > 0$, and all
+$L_1,\dots,L_N \in (0, L]$,
+\begin{equation}\label{eq:kr}
+  Q\!\left(\sum_{t=1}^N Y_t;\; L\right)
+  \le C_{\mathrm{KR}}\, L \left(\sum_{t=1}^N L_t^2 \bigl(1 - Q(Y_t; L_t)\bigr)\right)^{-1/2}.
+\end{equation}
+\end{theorem}\uses{sec:randomized}\ReaderCites{Rogozin1961,Esseen1968}
+
+\begin{theorem}[Randomised upper bounds via adaptive stochastic rounding]\label{thm:rand-upper}
+Let $N \ge 1$, $\delta > 0$, and $\eta \in (0, 1)$.
+\begin{enumerate}
+\item There exists a private-coin randomised one-pass program over $[0,1]$ with
+  error probability at most $\eta$ (at every step simultaneously, hence also
+  end-only) and width
+  \[
+    W \le 1 + \left\lceil \sqrt{\frac{N(N+1)(2N+1)\ln(2/\eta)}{12\,\delta^2}} \right\rceil.
+  \]
+\item For $\delta > \sqrt{N/(2\eta)}$, there exists a private-coin randomised
+  one-pass program over $[0,1]$ with error probability at most $\eta$ and width
+  \[
+    W \le 1 + \left\lceil \frac{N^2}{\delta^2 \eta} \right\rceil.
+  \]
+\end{enumerate}
+\end{theorem}\uses{def:program}
+
+\begin{proof}
+For (1), fix $W \ge 2$ and at each layer $t \in \{0,\dots,N\}$ let the $W$
+states represent the uniform grid $g_{t,k} = k t / (W-1)$ for
+$k \in \{0,\dots,W-1\}$, with step $\gamma_t = t/(W-1)$ (and $g_{0,0} = 0$).
+At step $t \ge 1$, from state $k \in Q_{t-1}$ and input $x_t \in [0,1]$, set
+$y = g_{t-1,k} + x_t \in [0,t]$. Let $j = \lfloor y/\gamma_t \rfloor \in \{0,\dots,W-1\}$.
+If $y = t$ (so $j = W-1$), transition deterministically to $W-1$; otherwise
+$y \in [g_{t,j}, g_{t,j+1})$, and transition to $j+1$ with probability
+$(y - g_{t,j})/\gamma_t$ and to $j$ with the complementary probability.
+Let $\hat{S}_t = g_{t,k_t}$ be the represented value after step $t$, and set
+$E_t := \hat{S}_t - (\hat{S}_{t-1} + x_t)$. Conditioned on the history up to
+step $t-1$, we have $\E[E_t \mid \mathcal{F}_{t-1}] = 0$ and
+$E_t \in [-\gamma_t, \gamma_t]$ lies in an interval of length $\gamma_t$
+(namely $[g_{t,j} - y, g_{t,j+1} - y]$). Hence $\hat{S}_t - S_t = \sum_{i=1}^t E_i$ is a bounded-difference martingale.
+Applying Doob's maximal inequality to the nonnegative submartingales
+$\exp(\pm \theta(\hat{S}_t - S_t))$ (maximal Azuma--Hoeffding) and optimising
+over $\theta > 0$ yields
+\[
+  \PP\!\left[\max_{1 \le t \le N} |\hat{S}_t - S_t| > \delta\right]
+  \le 2 \exp\!\left(-\frac{2\delta^2}{\sum_{t=1}^N \gamma_t^2}\right).
+\]
+Since $\sum_{t=1}^N \gamma_t^2 = \frac{N(N+1)(2N+1)}{6(W-1)^2}$, choosing
+$W = 1 + \lceil \sqrt{N(N+1)(2N+1)\ln(2/\eta)/(12\delta^2)} \rceil$ makes the
+right-hand side at most $\eta$.
+
+For (2), set $\gamma := \delta^2 \eta / N$. Since $\delta > \sqrt{N/(2\eta)}$,
+if $\gamma \ge 1$ we round each $x_t \in [0,1]$ independently to $\gamma$ with
+probability $x_t/\gamma$ and to $0$ with probability $1 - x_t/\gamma$, giving
+unclamped increments $\hat{x}_t$ with $\E[\hat{x}_t] = x_t$ and
+$\operatorname{Var}(\hat{x}_t) = x_t(\gamma - x_t) \le \gamma$, so the unclamped
+sum $\hat{S}_N = \sum_{t=1}^N \hat{x}_t$ satisfies
+$\operatorname{Var}(\hat{S}_N) \le N\gamma = \delta^2 \eta$. To bound the state
+count, clamp the running increment count $k_t$ at $M := \lceil N/\gamma \rceil$
+(making state $M$ absorbing), and output $\tilde{S}_N := \min(\hat{S}_N, M\gamma)$.
+Since $S_N \le N \le M\gamma$, clamping can only decrease the error pointwise:
+$|\tilde{S}_N - S_N| \le |\hat{S}_N - S_N|$. By Chebyshev's inequality,
+$\PP[|\tilde{S}_N - S_N| > \delta] \le \PP[|\hat{S}_N - S_N| > \delta] \le \eta$,
+and the state count is $1 + M = 1 + \lceil N/\gamma \rceil = 1 + \lceil N^2/(\delta^2\eta) \rceil$. (If
+$\gamma \in (1/2, 1)$, then $N^2/(\delta^2\eta) > N$, and rounding to $\{0,1\}$
+with $N+1$ states already has variance at most $N/4 \le \delta^2 \eta/2 < \delta^2\eta$.)
+\end{proof}\uses{def:program}
+
+For the matching lower bound, we work over the finite grid alphabet
+$\mathcal{X}_G := \{0, 1/(2G), 2/(2G), \dots, 1\}$ for a large integer $G \ge 1$.
+Define the input distribution $\mu_G$ on $\mathcal{X}_G^N$ as follows: draw
+$c$ uniformly from $\{0, 1/G, \dots, (G-1)/G\}$, draw $U_1,\dots,U_N$
+independently and uniformly from $\{0, 1/(2G), \dots, (G-1)/(2G)\}$, and set
+$X_t := c/2 + U_t \in \mathcal{X}_G$. Let $S_t := \sum_{i=1}^t X_i$.
+
+\begin{lemma}[Joint end-and-prefix Yao reduction]\label{lem:yao-joint}
+Let $N \ge 1$, $\delta > 0$, $\eta \in [0, 1/2)$, and $G \ge 1$. Suppose a
+randomised one-pass program of width $W$ over $\mathcal{X}_G$ satisfies
+\eqref{eq:rand-correct}. Set $\alpha := (1 - 2\eta)/2 > 0$. Then there exists a
+deterministic one-pass program $A$ of width at most $W$ over $\mathcal{X}_G$
+such that, writing $v_t(s) := A(s; 0,\dots,0)$ for the output of $A$ upon
+appending $N - t$ zeros to state $s \in Q_t$, $s_t(X)$ for the state of $A$
+after reading $(X_1,\dots,X_t)$, and
+$K(X) := \sum_{t=1}^N \mathbf{1}\{|v_t(s_t(X)) - S_t| \le \delta\}$, we have
+\begin{equation}\label{eq:yao-joint}
+  \PP_{X \sim \mu_G}\!\bigl[\,|A(X) - S_N| \le \delta \;\text{ and }\; K(X) \ge \alpha N\,\bigr] \ge \alpha.
+\end{equation}
+\end{lemma}\uses{def:program,eq:rand-correct}
+
+\begin{proof}
+Let $A_r$ denote the random deterministic program of width at most $W$. For
+each $r$, $x \in \mathcal{X}_G^N$, and $t \in \{1,\dots,N\}$, let $E_t(r,x)$
+be the event that $|A_r(x_1,\dots,x_t, 0,\dots,0) - \sum_{i=1}^t x_i| \le \delta$.
+Since $(x_1,\dots,x_t,0,\dots,0) \in \mathcal{X}_G^N$, \eqref{eq:rand-correct}
+gives $\PP_r[E_t(r,x)] \ge 1 - \eta$ for every $t \in \{1,\dots,N\}$ and every
+$x \in \mathcal{X}_G^N$. By the union bound,
+$\PP_r[E_N(r,x) \cap E_t(r,x)] \ge 1 - 2\eta$ for all $t$ and $x$. Averaging
+over $t \in \{1,\dots,N\}$ and taking expectation over $X \sim \mu_G$ (a finite
+sum) yields
+\[
+  \E_r\,\E_{X \sim \mu_G}\!\left[\mathbf{1}_{E_N(r,X)} \cdot \frac{1}{N}\sum_{t=1}^N \mathbf{1}_{E_t(r,X)}\right]
+  \ge 1 - 2\eta = 2\alpha.
+\]
+Hence there exists a deterministic realisation $A = A_{r^*}$ of width at most
+$W$ such that $\E_{X \sim \mu_G}[\mathbf{1}_{E_N(X)} \cdot K(X)/N] \ge 2\alpha$,
+where $E_N(X) = \{|A(X) - S_N| \le \delta\}$ and $K(X) = \sum_{t=1}^N \mathbf{1}_{E_t(X)}$
+(because $A$ is deterministic, $A(X_1,\dots,X_t,0,\dots,0) = v_t(s_t(X))$).
+Since $\mathbf{1}_{E_N(X)} K(X)/N \le 1$, splitting according to whether
+$K(X) \ge \alpha N$ gives
+\[
+  2\alpha \le \E[\mathbf{1}_{E_N} \cdot K(X)/N]
+  \le \PP[E_N \cap \{K(X) \ge \alpha N\}] + \alpha,
+\]
+and subtracting $\alpha$ yields \eqref{eq:yao-joint}.
+\end{proof}\uses{def:program,eq:rand-correct,eq:yao-joint}
+
+\begin{lemma}[Window-count tail bound for good transitions]\label{lem:window-tail}
+Let $A$ be a deterministic one-pass program of width at most $W$ over
+$\mathcal{X}_G$, with zero-padded outputs $v_t \colon Q_t \to \R$. For
+$t \in \{1,\dots,N\}$, $s \in Q_{t-1}$, $s' \in Q_t$, and $c$ in the support of
+$\mu_G$, let $\mathcal{I}_c := \{c/2 + u : u \in \{0, 1/(2G), \dots, (G-1)/(2G)\}\}$
+and $p_t(s, s'; c) := |\{x \in \mathcal{I}_c : f_t(s,x) = s'\}|/G$. Write
+$P_t := p_t(s_{t-1}(X), s_t(X); c)$ along the trajectory of $X \sim \mu_G$.
+If $G \ge N/(1 + 2\delta)$, then for every $t \in \{2,\dots,N\}$ and every
+$\lambda > 0$, setting $\tau_t := \lambda(t-1)/(3W(1+2\delta))$,
+\begin{equation}\label{eq:window-tail}
+  \PP_{X \sim \mu_G}\!\bigl[\,|v_t(s_t(X)) - S_t| \le \delta \;\text{ and }\; P_t < \tau_t\,\bigr] \le \lambda.
+\end{equation}
+\end{lemma}\uses{def:program,lem:yao-joint}
+
+\begin{proof}
+For $z \in \R$, let
+$S_{\mathrm{good},t}(z) := \{s' \in Q_t : v_t(s') \in [z - \delta, z + 1 + \delta]\}$
+and $w_t(z) := |S_{\mathrm{good},t}(z)|$. Condition on $(c, X_1,\dots,X_{t-1})$,
+which fixes $s_{t-1} = s_{t-1}(X)$ and $S_{t-1}$. Since $X_t \in \mathcal{I}_c \subseteq [0,1]$,
+whenever $|v_t(s_t(X)) - S_t| \le \delta$ we have
+$v_t(s_t(X)) \in [S_{t-1} - \delta, S_{t-1} + 1 + \delta]$, so
+$s_t(X) \in S_{\mathrm{good},t}(S_{t-1})$. Conditioned on $(c, X_1,\dots,X_{t-1})$,
+$X_t$ is uniform on $\mathcal{I}_c$, so $\PP[s_t(X) = s' \mid c, X_1,\dots,X_{t-1}] = p_t(s_{t-1}, s'; c)$.
+Summing over $s' \in S_{\mathrm{good},t}(S_{t-1})$ with $p_t(s_{t-1}, s'; c) < \tau_t$ gives
+\begin{align*}
+  \PP\bigl[|v_t(s_t(X)) - S_t| \le \delta \text{ and } P_t < \tau_t \mid c, X_1,\dots,X_{t-1}\bigr]
+  &\le \sum_{\substack{s' \in S_{\mathrm{good},t}(S_{t-1}) \\ p_t(s_{t-1},s';c) < \tau_t}} p_t(s_{t-1}, s'; c) \\
+  &\le \tau_t\, w_t(S_{t-1}).
+\end{align*}
+To bound $\E[w_t(S_{t-1})]$, fix $U_1,\dots,U_{t-1}$ and let
+$u = \sum_{i=1}^{t-1} U_i$. As $c$ ranges uniformly over
+$\{0, 1/G, \dots, (G-1)/G\}$, the sum $S_{t-1} = \frac{t-1}{2} c + u$ ranges
+uniformly over an arithmetic progression of $G$ points with step size
+$h = (t-1)/(2G)$. For each $s' \in Q_t$, $v_t(s') \in [S_{t-1} - \delta, S_{t-1} + 1 + \delta]$
+iff $S_{t-1} \in [v_t(s') - 1 - \delta, v_t(s') + \delta]$, an interval of
+length $1 + 2\delta$, which contains at most
+$\lfloor (1+2\delta)/h \rfloor + 1 \le 2G(1+2\delta)/(t-1) + 1$ points of the
+progression. Dividing by $G$ and summing over $|Q_t| \le W$ states gives
+\[
+  \E[w_t(S_{t-1})] \le W\!\left(\frac{2(1+2\delta)}{t-1} + \frac{1}{G}\right)
+  \le \frac{3W(1+2\delta)}{t-1},
+\]
+since $1/G \le (1+2\delta)/N \le (1+2\delta)/(t-1)$. Taking expectation of the
+conditional bound gives $\tau_t \E[w_t(S_{t-1})] \le \lambda$.
+\end{proof}\uses{def:program,eq:window-tail}
+
+\begin{theorem}[Randomised one-pass summation lower bound]\label{thm:rand-lower}
+Let $\eta \in [0, 1/2)$ and set $\alpha := (1 - 2\eta)/2$. Let $C_{\mathrm{KR}}$
+be the universal constant of Theorem~\ref{thm:kr-imported}, and set
+$N_0(\eta) := \lceil 2048\,C_{\mathrm{KR}}^2 / (9\alpha^3) + 6/\alpha \rceil$.
+Then for every integer $N \ge N_0(\eta)$ and every $\delta > 0$, any randomised
+one-pass program (with public or private coins, free clock, and end-only
+correctness) that approximates the sum of $N$ numbers in $[0,1]$ to additive
+error $\delta$ with error probability at most $\eta$ has width
+\begin{equation}\label{eq:rand-lower}
+  W \ge \frac{\alpha^{9/2}}{4096\sqrt{3}\,C_{\mathrm{KR}}} \cdot \frac{N^{3/2}}{\delta(1 + 2\delta)}.
+\end{equation}
+\end{theorem}\uses{def:program,thm:kr-imported,lem:yao-joint,lem:window-tail}\ReaderCites{Rogozin1961,Esseen1968}
+
+\begin{proof}
+Fix $W \ge 1$, $\delta > 0$, and $N \ge N_0(\eta)$. Set $\lambda := \alpha^2/8$
+and $m := \lfloor \alpha N / 2 \rfloor - 1$; since $N \ge 6/\alpha$, we have
+$m \ge \alpha N / 4 \ge 1$. Choose $G := \lceil 12 W(1+2\delta)N / \lambda \rceil$,
+so that $G \ge N/(1+2\delta)$ and $\tau_t := \lambda(t-1)/(3W(1+2\delta)) \ge 4/G$
+for every $t \in \{2,\dots,N\}$.
+
+Apply Lemma~\ref{lem:yao-joint} to obtain a deterministic program $A$ of width
+at most $W$ over $\mathcal{X}_G$ satisfying \eqref{eq:yao-joint}. Let
+$E := \{|A(X) - S_N| \le \delta\}$. For $t \in \{2,\dots,N\}$, let
+$Y_t := \mathbf{1}\{|v_t(s_t(X)) - S_t| \le \delta \text{ and } P_t < \tau_t\}$.
+By Lemma~\ref{lem:window-tail}, $\E[Y_t] \le \lambda$ for each
+$t \in \{2,\dots,N\}$, so $\E[\sum_{t=2}^N Y_t] \le \lambda N$. By Markov's
+inequality,
+\[
+  \PP\!\left[\sum_{t=2}^N Y_t \ge \frac{\alpha}{2} N\right]
+  \le \frac{2\lambda}{\alpha} = \frac{\alpha}{4}.
+\]
+Define
+\[
+  R := \sum_{j=1}^m \min\!\left(\frac{\lambda j}{12 W(1+2\delta)},\; 2\delta\right)^2,
+\]
+and let $\mathcal{G}$ be the event that
+$\sum_{t:\, P_t \ge 4/G} \min(P_t/4, 2\delta)^2 \ge R$. Note that $\mathcal{G}$
+depends only on $(c, \mathbf{s})$, where $\mathbf{s} = (s_0, s_1(X), \dots, s_N(X))$
+is the state trajectory of $A$. Whenever $K(X) \ge \alpha N$ and
+$\sum_{t=2}^N Y_t < \frac{\alpha}{2} N$, at least
+$K(X) - 1 - \sum_{t=2}^N Y_t > \frac{\alpha}{2} N - 1 \ge m$ indices
+$t \in \{2,\dots,N\}$ satisfy $P_t \ge \tau_t \ge 4/G$. Since $t \mapsto \tau_t$
+is strictly increasing in $t$, the sum of $\min(\tau_t/4, 2\delta)^2$ over any
+$m$ indices in $\{2,\dots,N\}$ is at least $R$; hence
+$\{K(X) \ge \alpha N\} \cap \{\sum_{t=2}^N Y_t < \frac{\alpha}{2} N\} \subseteq \mathcal{G}$.
+Combining this with \eqref{eq:yao-joint} gives
+\begin{equation}\label{eq:rand-split}
+  \alpha \le \PP[E \cap \{K(X) \ge \alpha N\}]
+  \le \PP[E \cap \mathcal{G}] + \PP\!\left[\sum_{t=2}^N Y_t \ge \frac{\alpha}{2} N\right]
+  \le \PP[E \cap \mathcal{G}] + \frac{\alpha}{4}.
+\end{equation}
+
+We now bound $\PP[E \mid c, \mathbf{s}]$ on $\mathcal{G}$. Fix $(c, \mathbf{s})$
+with positive probability. Because $A$ is deterministic, the event
+$\{\text{trajectory} = \mathbf{s}\}$ is the Cartesian product
+$\prod_{t=1}^N X_t(s_{t-1}, s_t; c)$, where
+$X_t(s_{t-1}, s_t; c) = \{x \in \mathcal{I}_c : f_t(s_{t-1}, x) = s_t\}$.
+Since $X_1,\dots,X_N$ are conditionally independent and uniform on $\mathcal{I}_c$
+given $c$, conditioned on $(c, \mathbf{s})$ they remain independent, with each
+$X_t$ uniform on $X_t(s_{t-1}, s_t; c)$ (of size $P_t G$). For any $t$ with
+$P_t \ge 4/G$, set $L_t := \min(P_t/4, 2\delta) \in (0, 2\delta]$. Since
+$\mathcal{I}_c$ has spacing $1/(2G)$, any interval of length $L_t$ contains at
+most $\lfloor 2 G L_t \rfloor + 1$ points of $\mathcal{I}_c$, so
+\[
+  Q(X_t \mid c, \mathbf{s};\; L_t)
+  \le \frac{2 G L_t + 1}{P_t G}
+  = \frac{2 L_t}{P_t} + \frac{1}{P_t G}
+  \le \frac{1}{2} + \frac{1}{4} = \frac{3}{4}.
+\]
+Conditioned on $(c, \mathbf{s})$, the output $g(s_N)$ is fixed, so
+$\PP[E \mid c, \mathbf{s}] \le Q(S_N \mid c, \mathbf{s};\; 2\delta)$.
+Applying Theorem~\ref{thm:kr-imported} with $L = 2\delta$ (keeping only the
+summands with $P_t \ge 4/G$, since adding independent variables cannot increase
+$Q$) yields, on $\mathcal{G}$,
+\[
+  \PP[E \mid c, \mathbf{s}]
+  \le C_{\mathrm{KR}} (2\delta) \left(\frac{1}{4}\sum_{t:\, P_t \ge 4/G} L_t^2\right)^{-1/2}
+  \le \frac{4 C_{\mathrm{KR}} \delta}{\sqrt{R}}.
+\]
+Since $\mathcal{G}$ is $(c, \mathbf{s})$-measurable, taking expectation gives
+$\PP[E \cap \mathcal{G}] \le 4 C_{\mathrm{KR}} \delta / \sqrt{R}$. Substituting
+into \eqref{eq:rand-split} yields
+\begin{equation}\label{eq:sqrt-R}
+  \sqrt{R} \le \frac{16\,C_{\mathrm{KR}}\,\delta}{3\alpha}.
+\end{equation}
+
+Finally, we rule out $\frac{\lambda m}{12 W(1+2\delta)} > 2\delta$: if this
+held, then for all $j \in \{\lceil m/2 \rceil, \dots, m\}$ (at least $m/2$
+indices) we would have $\frac{\lambda j}{12 W(1+2\delta)} \ge \delta$, hence
+$R \ge (m/2)\delta^2$ and $\sqrt{R} \ge \delta \sqrt{m/2}$, contradicting
+\eqref{eq:sqrt-R} because $m \ge \alpha N/4 > 512 C_{\mathrm{KR}}^2/(9\alpha^2)$.
+Therefore $\frac{\lambda m}{12 W(1+2\delta)} \le 2\delta$, so
+\[
+  R = \left(\frac{\lambda}{12 W(1+2\delta)}\right)^2 \sum_{j=1}^m j^2
+  \ge \frac{\lambda^2 m^3}{432\,W^2(1+2\delta)^2}.
+\]
+Combining with \eqref{eq:sqrt-R} and substituting $\lambda = \alpha^2/8$ and
+$m \ge \alpha N/4$ gives
+\[
+  W \ge \frac{3\alpha \lambda m^{3/2}}{192\sqrt{3}\,C_{\mathrm{KR}}\,\delta(1+2\delta)}
+  \ge \frac{\alpha^{9/2}}{4096\sqrt{3}\,C_{\mathrm{KR}}} \cdot \frac{N^{3/2}}{\delta(1+2\delta)}.
+\]
+\end{proof}\uses{def:program,thm:kr-imported,lem:yao-joint,lem:window-tail,eq:rand-lower,eq:rand-split,eq:sqrt-R}
+
+\begin{corollary}[Large-$\delta$ block-repetition lower bound]\label{cor:rand-block}
+Let $\eta \in [0, 1/2)$, $\alpha = (1-2\eta)/2$, and let $N_0(\eta)$ be as in
+Theorem~\ref{thm:rand-lower}. For any $\delta \ge 1$ and $N \ge N_0(\eta)\lceil \delta \rceil$,
+any randomised one-pass program of width $W$ with additive error $\delta$ and
+error probability at most $\eta$ satisfies
+\[
+  W \ge \frac{\alpha^{9/2}}{12288\sqrt{3}\,C_{\mathrm{KR}}} \cdot \left\lfloor \frac{N}{\lceil \delta \rceil} \right\rfloor^{3/2}.
+\]
+\end{corollary}\uses{thm:rand-lower}
+
+\begin{proof}
+Set $B := \lceil \delta \rceil \ge 1$ and $M := \lfloor N/B \rfloor \ge N_0(\eta)$.
+Given $y_1,\dots,y_M \in [0,1]$, feed each $y_j$ repeated $B$ times (followed by
+$N - MB$ zeros) into the program, and divide the output by $B$. This yields a
+randomised one-pass program of width $W$ for summing $M$ numbers in $[0,1]$ to
+additive error $\delta' := \delta/B \in (1/2, 1]$ with error probability at most
+$\eta$. Applying Theorem~\ref{thm:rand-lower} and noting
+$\delta'(1+2\delta') \le 3$ gives the stated bound.
+\end{proof}\uses{thm:rand-lower}
