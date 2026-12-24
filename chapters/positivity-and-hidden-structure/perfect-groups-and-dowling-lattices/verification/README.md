@@ -13,4 +13,10 @@ Run from this directory. It takes less than a minute, and the output must equal 
 
     python3 -B check_wreath.py     # check_wreath.txt
 
+# Other lattices
+
+`check_shapes.py` tests the statements of the section on other lattices: affine planes of order 2 to 5, projective planes of order 2 and 3, two lines with a common point, partitions of 4 and 5 elements, and four uniform matroids. For each lattice the characteristic polynomial is computed from the Möbius function, and the matrix of the joins is tested by elimination at rational points inside and outside the stated set. No proof depends on it. It takes less than a second, and the output must equal the stored file and end with `failures 0`.
+
+    python3 -B check_shapes.py     # check_shapes.txt
+
 `runs/RUNS.json` holds the hashes.

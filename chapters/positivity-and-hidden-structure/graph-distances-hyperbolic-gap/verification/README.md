@@ -13,4 +13,16 @@ Command, about two seconds:
 
 - `uv run --no-project --with networkx==3.5 python check_small_graphs.py`; the output must equal `check_small_graphs.txt`
 
+# Four points
+
+`check_four_points.py` checks in exact rational arithmetic, for the section on four points of a metric space:
+
+- the factorisation of the determinant with zero diagonal, at integer values;
+- for all metrics on four points with distances from 1 to 6 and three bases, that one positive eigenvalue never occurs together with a failure of the inequality of strong hyperbolicity;
+- the four free ends at the diamond, for bases just below 4 and at 4.
+
+No proof uses it.
+
+- `python3 -B check_four_points.py` (standard library, a few seconds); the output must equal `check_four_points.txt`
+
 `runs/RUNS.json` holds the hashes.

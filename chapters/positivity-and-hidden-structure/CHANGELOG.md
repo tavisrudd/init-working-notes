@@ -1,5 +1,18 @@
 # Positivity and Hidden Structure: changes
 
+## v0.57.0
+
+Eight chapters have new sections. No released theorem changes its number or wording.
+
+- Chapter graph-distances-hyperbolic-gap: new Section 8 on arbitrary metric spaces: if an exponential of the distance is of hyperbolic type, the space is strongly hyperbolic with the same parameter, and for integer distances the critical base is infinite or less than 4. The conclusion is now Section 9; no released number moves.
+- Chapter ten-oscillators-six-normal-readings: new Section 6 drops the condition of general position from the theorem on the largest number of null lines: exactly one more model appears in each of the two cases. The conclusion is now Section 7; no released number moves.
+- Chapter distance-kernels-wishart-set: new Section 7 on strongly regular graphs without triangles: a gap in the values for which the distance kernel is completely positive, and a graph on 77 vertices where complete positivity is lost and comes back. The limits are now Section 8; no released number moves.
+- Chapter perfect-groups-and-dowling-lattices: new Section 5 on random flats of other geometric lattices, among them affine planes, where the allowed parameters contain an interval, supersolvable lattices and uniform matroids. The conclusion is now Section 6; no released number moves.
+- Chapter three-thresholds-random-matching: new Section 8 on the matrices of powers of the distance for cones over bipartite graphs, for graphs changed by twists, and for 2-trees. The conclusion is now Section 9; no released theorem changes its number or wording.
+- Chapter walls-of-a-simplex-random-matchings: one paragraph on the loss of fairness as a weighted sum of relative entropies. No number moves.
+- Chapter magnitude-of-finite-sets-in-groups: new Section 4 on universal covers of finite graphs, and new Sections 5 and 6 on weights that are not symmetric, with total mass below two and equal to two. The conclusion is now Section 7; no released theorem changes its number or wording.
+- Chapter discrete-balance-model-two-factions: new Section 7 on functions of the correlations that every round keeps. The conclusion is now Section 8; no released theorem changes its number or wording.
+
 ## v0.56.0
 
 Chapter balance-flow-integrable-up-to-four, on the social-balance flow of five or more people: the case n = 6 is completed. The alternating sum of the six pentads is a polynomial first integral that generates the flow, and with the nine dual conductances it forms a complete commuting set on an open dense subset of the connected nonnegative states. No released number moves.
