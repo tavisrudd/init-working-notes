@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.15.0
+
+"Calabi's Metric Comes from an Exponential Family Only up to Dimension Nine" has a new section. It gives sharp bounds for the holomorphic sectional curvature in every dimension from two up. It shows that each of Calabi's positivity conditions of fixed order at the centre still holds in real dimensions just above the real threshold, and again in all large dimensions. It proves without a computer that positivity fails at every scale in all sufficiently large dimensions; for flat immersions and integers from 97 up this is due to Caibăr, Loi and Mossa. The chapter on cubic variance functions now says that nonpositive curvature is not sufficient outside its class. The theorems and proofs published earlier are unchanged.
+
 ## v0.14.0
 
 New chapter: Adding Real Numbers in One Pass Without Random Choices Takes Twice the Memory of the Answer. For N real numbers from [0,1] and an error of at most delta ≤ 1 the memory is 2 log N + log(1/delta) bits up to a constant, so only the term log N is doubled; the upper bound is known in substance from work of Alur et al. on products of probabilities, and machines that make random choices are not treated.

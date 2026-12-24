@@ -2,7 +2,7 @@
 
 Two programs that share no code certify statements about the solution of V^(n−1) V′ = k^(n−1) e^(−G), G′ = V, with V′(0) = 1. Here h is the finite end point of the solution on the imaginary axis, and (H) says that V is holomorphic for |Im k| < h.
 
-Replay everything from this directory. It takes a few minutes and needs g++ on x86-64:
+Replay these certificates from this directory. The curvature section below has its own command. It takes a few minutes and needs g++ on x86-64:
 
 ```
 uv run --no-project --python 3.14 --with python-flint==0.9.0 --with numpy==2.5.5 --with scipy==1.18.1 python replay.py
@@ -46,6 +46,25 @@ Interval arithmetic on doubles with the rounding mode of the processor, written 
 - (n + 2j) b_j = (2j − 1) p_(j−1) − n Σ_{i=1..j−1} b_i b_(j−i).
 
 The following bounds are (E.1) in Appendix E of arXiv:2612.03954 with N = 0. Let ρ = (n + 4)/8. Then Σ|p_j| ρ^j ≤ 4/3 and Σ|b_j| ρ^j ≤ 1/2. Suppose this holds for the partial sums below degree N. The second equation is the coefficient of q^j in (2q d/dq + n)b = qp(1 + b) − nb², so the partial sum of |b_j| ρ^j through degree N is at most ρ(4/3)(3/2)/(n + 2) + n/(4(n + 4)) = 1/2 − n/(2(n + 2)(n + 4)) < 1/2. The first equation then bounds the partial sum of |p_j| ρ^j by 1 + (1/2)(1/2)(4/3) = 4/3. So |p_j| ≤ (4/3)ρ^(−j) and |b_j| ≤ (1/2)ρ^(−j).
+
+## Curvature section: `curvature/`
+
+Four further programs belong to the section on curvature. They do not touch the certificates above. Replay them from `curvature/`, in about a minute:
+
+```
+uv run --no-project --python 3.14 --with python-flint==0.9.0 --with sympy==1.14.0 --with mpmath==1.3.0 --with gmpy2==2.3.2 python replay.py
+```
+
+The last line must be `ALL PASSED`. The saved outputs are in `curvature/expected/`.
+
+| Evidence  | Output             | What it shows                                                                         | Kind                               |
+|-----------|--------------------|---------------------------------------------------------------------------------------|------------------------------------|
+| curvature | `curvature.txt`    | the curvature form, the barriers, and the signs of the polynomials used in the proofs | exact symbolic algebra             |
+| orders    | `orders.txt`       | the least order that fails, for all integers n from 10 to 400 and three larger ones   | certified signs in ball arithmetic |
+| orders    | `orders-exact.txt` | the same at n = 12, 20, 100, 1000, by determinants and another recurrence             | exact rational arithmetic          |
+| height    | `height.txt`       | the root 9.698440312633888... of Im k1(n) = h                                         | floating point, no error bound     |
+
+The outputs `orders.txt`, `orders-exact.txt` and `height.txt` are used in no proof.
 
 ## What is trusted
 
