@@ -1,6 +1,6 @@
 # The lemma on a triangle with slack
 
-One lemma of the chapter, "A triangle with slack", rests on a computation. Three theorems use it and are therefore computer-assisted: "A share for each edge", "The formula with both ratios" and "Where θ is best possible". No other statement of the chapter uses a computation. In particular the theorem "Vizing and Shannon, edge by edge" has a proof by hand.
+One lemma of the chapter, "A triangle with slack", rests on a computation. Three theorems use it and are therefore computer-assisted: "A share for each edge", "The formula with both ratios" and "Where θ is best possible". The corollary "An edge cover for each multigraph" follows from the first of them. No other statement of the chapter uses a computation. In particular the theorem "Vizing and Shannon, edge by edge" has a proof by hand.
 
 | File                 | Content                                                    |
 |----------------------|------------------------------------------------------------|

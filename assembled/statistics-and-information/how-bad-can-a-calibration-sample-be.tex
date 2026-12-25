@@ -1,0 +1,788 @@
+\part{How Bad Can a Calibration Sample Be? A Ceiling in Convex Order for Full Conformal Prediction}\label{part:how-bad-can-a-calibration-sample-be}
+\begingroup
+\begin{abstract}
+Full conformal prediction with $m$ calibration points misses a new point with probability $\alpha=j/(m+1)$. This is an average over calibration samples. Given the sample, the miss probability $M$ is a random variable with mean $\alpha$, and we ask how unevenly it can be distributed. The data are independent with a common law without atoms, and the rule is symmetric and marks exactly $j$ points as missed in each set of $m+1$ points. We prove that $M$ is always below one explicit law in convex order. This law is $1$ with probability $\frac{j-1}m$, $0$ with probability $\frac{m-j}m$, and otherwise uniform on an interval of length $\frac2{m+1}$. The gap is a sum of three explicit nonnegative terms. For one calibration point the statement is a form of Landau's theorem on the scores of tournaments, due to Th\"ornblad. For two calibration points and $\alpha=\frac13$ we determine the least law that is above all miss probabilities. It is discrete, and no rule attains it. For a fixed level and large $m$ there are rules for which $M$ is close to $0$ or $1$ with high probability. For $j=1$ the bound $P(M\ge1-t)\le(1+\frac1m)t$ has the best constant as $t\to0$, for every $m\ge2$. We also show that a rule with coins can always be replaced by one without coins that has the same miss probability for almost every sample, under finitely many laws of the data at once, and we characterise the functions of the sample that are miss probabilities. The ceiling uses independence: it is false for exchangeable data.
+\end{abstract}
+\section{Introduction}\label{sec:how-bad-can-a-calibration-sample-be--intro}\ReaderFocus{thm:how-bad-can-a-calibration-sample-be--ceiling}
+
+Conformal prediction turns any score into a prediction set that misses a new point with a chosen probability $\alpha$, whatever the law of the data is. This guarantee is an average over calibration samples. A user has one sample. Given this sample, the probability of a miss is a number $M$ that may be far from $\alpha$, and over all samples it is a random variable with mean $\alpha$. How bad can it be?
+
+Here is a small example with two calibration points and $\alpha=\frac13$. Take three independent points from the same law without atoms, two for calibration and one new. A rule names one of the three as the one to be missed, without knowing which point is new. So the new point is missed with probability $\frac13$. Consider two rules.
+\begin{itemize}
+\item \emph{A fixed order.} Name the largest of the three points in some fixed order. If the order is that of a uniform variable, then $M=1-\max(y_1,y_2)$ for the calibration points $y_1,y_2$, and $P(M\ge1-t)=t^2$.
+\item \emph{Two halves.} Divide the population into two halves of probability $\frac12$. If one of the three points is alone in its half, name it. If all three are in the same half, name one of them at random. Suppose that the two calibration points are in the same half, which has probability $\frac12$. Then the new point is missed if it lies in the other half, and with probability $\frac13$ if it lies in the same half. So $M=\frac12+\frac12\cdot\frac13=\frac23$. If the calibration points are in different halves, the new point is never alone, and $M=0$.
+\end{itemize}
+Now take ten groups of probability $\frac1{10}$ in place of two halves, and name a point only if the other two share a group without it; otherwise name one at random. The two calibration points are in the same group with probability $\frac1{10}$, and then $M=\frac9{10}+\frac1{10}\cdot\frac13=\frac{14}{15}$. Under the first rule $M\ge\frac{14}{15}$ has probability $\frac1{225}$.
+
+This chapter proves that there is a limit to such effects. For each number $m$ of calibration points and each level $\alpha=j/(m+1)$ there is one explicit law such that $M$ is less spread out than this law, for every rule and every law of the data without atoms. For a user the limit is strong when few points are calibrated or when $j$ is small. For a fixed level and many calibration points it says little more than the mean $\alpha$ does, and we show that not much more is true.
+
+\subsection{The method}\label{sec:how-bad-can-a-calibration-sample-be--rules}
+
+Let $\mathsf X$ be a standard Borel space and $P$ a probability law without atoms on it. In a regression or classification problem a point of $\mathsf X$ is a pair of a feature and a response. Fix integers $m\ge1$ and $1\le j\le m$, and put $\alpha=j/(m+1)$. The $m$ calibration points and the new point are independent with law $P$. All statements about points hold almost everywhere for the relevant power of $P$ unless we say otherwise.
+
+\emph{Full conformal prediction} works as follows \cite{how-bad-can-a-calibration-sample-be--vovk-gammerman-shafer,how-bad-can-a-calibration-sample-be--angelopoulos-barber-bates}. A score measures how strange a point looks among given points; it does not depend on the order in which these points are given. For a calibration sample $y$ and a possible new point $z$, compute the scores of all $m+1$ points of $y\cup\{z\}$ among these points, and mark the $j$ points with the largest scores, where ties are broken by a fixed order of $\mathsf X$. The prediction set consists of all $z$ that are not marked. So the new point is \emph{missed} if it is marked. For a given feature, the prediction set for the response is the corresponding section. All $m+1$ points are treated alike, so the new point is missed with probability $\alpha$.
+
+For our question only the marks matter.
+
+\begin{definition}[Rules and miss function]\label{def:how-bad-can-a-calibration-sample-be--rule}
+A \emph{fractional rule} is a Borel function
+$v\colon\mathsf X^{m+1}\to[0,1]$, written $v(z;y)$ with $z\in\mathsf X$ and
+$y\in\mathsf X^m$, that is symmetric in the $m$ entries of $y$ and satisfies
+\begin{equation}\label{eq:how-bad-can-a-calibration-sample-be--marks}
+\sum_{i=0}^{m}v(x_i;x_{-i})=j
+\end{equation}
+for almost every $x=(x_0,\dots,x_m)$, where $x_{-i}$ is $x$ without $x_i$.
+It is a \emph{rule} if its values are $0$ and $1$. The \emph{miss function} is
+$M_v(y)=\int v(z;y)\,P(\dd z)$, a symmetric function on $\mathsf X^m$.
+\end{definition}\uses{sec:how-bad-can-a-calibration-sample-be--rules}
+
+A rule marks $j$ of each $m+1$ points, and $M_v(y)$ is the probability that a new point is marked, hence missed, given the calibration sample $y$. Every score gives a rule. Conversely, every rule comes from a score, namely from the rule itself: marked points have score $1$ and the others $0$. A fractional rule is a rule that may toss a coin, as in the example of the two halves.
+
+If ties are not broken, at most $j$ points are marked. One can then mark further points, for example the first ones in a fixed order, until there are $j$. This gives a rule whose miss function is at least as large, so upper bounds for large values of the miss probability also hold without breaking ties.
+
+Let $Y=(Y_1,\dots,Y_m)$ have law $P^m$ and let $X=(X_0,\dots,X_m)$ have law $P^{m+1}$. We write $M_v$ also for the random variable $M_v(Y)$, and $M$ if the rule is clear. For a bounded symmetric Borel function $\varphi$ on $\mathsf X^m$, exchangeability gives
+\begin{equation}\label{eq:how-bad-can-a-calibration-sample-be--pairing}
+\E\,\varphi(Y)M_v(Y)=\frac1{m+1}\,
+\E\sum_{i=0}^{m}\varphi(X_{-i})\,v(X_i;X_{-i}).
+\end{equation}
+For $\varphi=1$ this and~\eqref{eq:how-bad-can-a-calibration-sample-be--marks} show that $\E M_v=\alpha$. For a symmetric
+Borel set $A\subset\mathsf X^m$ and $x\in\mathsf X^{m+1}$ let
+\begin{equation}\label{eq:how-bad-can-a-calibration-sample-be--count}
+N_A(x)=\#\{i:0\le i\le m,\ x_{-i}\in A\}
+\end{equation}
+be the number of $m$-subsets of the sample $x$ that belong to $A$. For $\varphi=\mathbf 1_A$ the sum in~\eqref{eq:how-bad-can-a-calibration-sample-be--pairing} is at most $\min(N_A(X),j)$, since the values of $v$ are at most $1$ and have sum $j$. So
+\begin{equation}\label{eq:how-bad-can-a-calibration-sample-be--necessary}
+\E\bigl[M_v(Y);\,Y\in A\bigr]\le\frac{\E\min(N_A(X),j)}{m+1}.
+\end{equation}
+Everything below rests on this inequality.
+
+\begin{remark}[Null sets]\label{rem:how-bad-can-a-calibration-sample-be--null-sets}
+A rule in the sense of Definition~\ref{def:how-bad-can-a-calibration-sample-be--rule} can be changed on a symmetric
+Borel null set, where one marks the $j$ first points of a fixed Borel order of
+$\mathsf X$. Then every set of $m+1$ distinct points has exactly $j$ marked
+points. Hence its miss probability has mean $\alpha$ for \emph{every} law
+without atoms, also for laws that are singular to $P$.
+\end{remark}
+
+\subsection{The ceiling}\label{sec:how-bad-can-a-calibration-sample-be--result}
+
+To compare how much random variables vary we use the convex order. For laws $\mu$, $\nu$ on $[0,1]$ we write $\mu\le_{\mathrm{cx}}\nu$ if
+$\int\phi\,\dd\mu\le\int\phi\,\dd\nu$ for every convex function $\phi$ on $\R$, and we use the same sign for random variables with these laws. Then $\mu$ and $\nu$ have the same mean, and neither the variance of $\mu$ nor its mean excess $\int(x-t)^+\mu(\dd x)$ over a threshold $t$ is larger than that of $\nu$. Conversely, equal means and the inequalities for the functions $(x-t)^+$, $0\le t\le1$, suffice, because a convex function on $[0,1]$ is a limit of sums of an affine function and of nonnegative multiples of these functions. So a law that is above $M$ in convex order bounds the expected value of every convex loss.
+
+For $1\le j\le m$ let $Q_{m,j}$ be a random variable that is
+\begin{equation}\label{eq:how-bad-can-a-calibration-sample-be--ceiling-law}
+1\ \text{w.p. }\tfrac{j-1}m,\qquad
+0\ \text{w.p. }\tfrac{m-j}m,\qquad
+\text{uniform on }\Bigl[\tfrac{m-j}{m+1},\tfrac{m-j+2}{m+1}\Bigr]
+\ \text{w.p. }\tfrac1m ,
+\end{equation}
+where w.p.\ means ``with probability''. Its mean is $\frac{j-1}m+\frac{m-j+1}{m(m+1)}=\frac j{m+1}$. For $m=1$ it is
+uniform on $[0,1]$.
+
+\begin{theorem}[The ceiling]\label{thm:how-bad-can-a-calibration-sample-be--ceiling}
+Let $1\le j\le m$ and let $P$ be a law without atoms. For every fractional rule
+$v$, in particular for every rule that marks $j$ of each $m+1$ points,
+\[
+M_v(Y)\le_{\mathrm{cx}}Q_{m,j}.
+\]
+For $m=1$ the law $Q_{1,1}$ is uniform and is reached. For $m\ge2$ and
+$j\in\{1,m\}$ no rule has $M_v(Y)$ distributed as $Q_{m,j}$.
+\end{theorem}\uses{def:how-bad-can-a-calibration-sample-be--rule,eq:how-bad-can-a-calibration-sample-be--ceiling-law}\ReaderCites{how-bad-can-a-calibration-sample-be--thornblad2016,how-bad-can-a-calibration-sample-be--pikhurko-yang-zhu2026}
+
+The idea is to count. Let $A$ be the set of calibration samples with a large miss probability, and let $a$ be its probability. In a random set of $m+1$ points, let $N$ be the number of $m$-subsets that belong to $A$. By~\eqref{eq:how-bad-can-a-calibration-sample-be--necessary} at most $\min(N,j)$ of them can be used, since there are only $j$ marks. The first two moments of $N$ are known up to one variance, and $\min(N,j)$ lies below a quadratic polynomial in $N$ that agrees with it at $N=0,j,m+1$. This bounds the mean of $M$ on $A$ by a function of $a$ alone, and the bound is that of the law $Q_{m,j}$. The loss at each step can be written down exactly (Proposition~\ref{prop:how-bad-can-a-calibration-sample-be--deficit}).
+
+For $m=1$ the theorem is a form of Landau's theorem on the scores of tournaments, and it is known (Section~\ref{sec:how-bad-can-a-calibration-sample-be--one-point}). For $m=2$ and $\alpha=\frac13$ there is a least law $Q^*$ above all miss probabilities, a little below $Q_{2,1}$ (Section~\ref{sec:how-bad-can-a-calibration-sample-be--two-points}). For large $m$ the law $Q_{m,j}$ is close to a coin that shows $1$ with probability $\alpha$, and there are rules that behave almost like this coin (Section~\ref{sec:how-bad-can-a-calibration-sample-be--large}). In between, Section~\ref{sec:how-bad-can-a-calibration-sample-be--coins} shows that for a given law of the data the coin of a fractional rule can be removed, and Section~\ref{sec:how-bad-can-a-calibration-sample-be--functions} describes all miss functions.
+
+\subsection{Related work}\label{sec:how-bad-can-a-calibration-sample-be--related}
+
+\emph{Coverage given the sample.} In split conformal prediction the score is fixed before the calibration sample is seen. If the scores have a law without atoms, the rule is a fixed order, and $M$ has the law $\mathrm{Beta}(j,m+1-j)$, see \cite[Section~4.1]{how-bad-can-a-calibration-sample-be--angelopoulos-barber-bates}. For full conformal prediction Bian and Barber \cite[Theorem~2]{how-bad-can-a-calibration-sample-be--bian-barber2023} showed that no such concentration holds in general: if the law of the features has no atoms, there is a symmetric algorithm with $P(M\ge1-m^{-2})\ge\alpha-6\sqrt{\log m/m}$. Angelopoulos, Barber and Bates \cite[Theorem~4.3]{how-bad-can-a-calibration-sample-be--angelopoulos-barber-bates} obtain a prediction set of probability zero with probability at least $\alpha-O(\sqrt{\log m/m})$. These theorems give bad rules for large $m$. The ceiling is a bound in the other direction, for every $m$.
+
+That a symmetric method with guaranteed coverage for all exchangeable laws is a full conformal method is \cite[Theorem~9.7]{how-bad-can-a-calibration-sample-be--angelopoulos-barber-bates}, credited there to Vovk, Gammerman and Shafer. So the restriction to such rules loses little.
+
+\emph{Tournaments.} Landau \cite{how-bad-can-a-calibration-sample-be--landau1953} characterised the score sequences of tournaments. Th\"ornblad \cite{how-bad-can-a-calibration-sample-be--thornblad2016} proved the corresponding theorem for limits of tournaments, which is the case $m=1$ here. Aldous and Kolesnik \cite{how-bad-can-a-calibration-sample-be--aldous-kolesnik2018} state the finite theorem for mean scores, due to Moon, as a convex order.
+
+\emph{Extremal graph theory.} The sets $A$ above are $m$-uniform hypergraphs, and the inequalities that we need are of a kind studied there. At the point $a=\frac{j-1}m$ the ceiling contains a bound for Tur\'an densities. According to Pikhurko, Yang and Zhu \cite[(1.1)]{how-bad-can-a-calibration-sample-be--pikhurko-yang-zhu2026} it follows from Sidorenko \cite{how-bad-can-a-calibration-sample-be--sidorenko1982}, and a proof is in Markstr\"om and Thomassen \cite[Corollary~3.9]{how-bad-can-a-calibration-sample-be--markstrom-thomassen2021}. The proof of Markstr\"om and Thomassen has the same step with second moments, for hypergraphs in which no $m+1$ points span more than $j$ edges. For $j=m$ and $m=2$ the inequality is Goodman's \cite{how-bad-can-a-calibration-sample-be--goodman1959}. For $j=m$ and all $m$ one should compare de Caen \cite{how-bad-can-a-calibration-sample-be--decaen1983}. For $m=2$ the sharp bound of Section~\ref{sec:how-bad-can-a-calibration-sample-be--two-points} rests on a known polygon, which Bollob\'as \cite{how-bad-can-a-calibration-sample-be--bollobas1976} placed below the curve of the least densities of triangles; Razborov \cite{how-bad-can-a-calibration-sample-be--razborov2008} determined the curve itself.
+
+\emph{Coins.} Dvoretzky, Wald and Wolfowitz \cite{how-bad-can-a-calibration-sample-be--dvoretzky-wald-wolfowitz1951} removed randomisation from decision procedures for finitely many laws without atoms. Gutmann, Kemperman, Reeds and Shepp \cite{how-bad-can-a-calibration-sample-be--gkrs1991} replaced a density between $0$ and $1$ by one with values $0$ and $1$ and the same marginals. In Section~\ref{sec:how-bad-can-a-calibration-sample-be--coins} there is one more constraint, the number $j$ of marks in each set of $m+1$ points.
+
+In a bounded search we located no earlier source for Theorem~\ref{thm:how-bad-can-a-calibration-sample-be--ceiling} with $m\ge2$ as a statement on all sets $A$ or on the convex order, for the identity of Proposition~\ref{prop:how-bad-can-a-calibration-sample-be--deficit}, for the law $Q^*$, for Theorem~\ref{thm:how-bad-can-a-calibration-sample-be--purification} with its constraint, or for Theorem~\ref{thm:how-bad-can-a-calibration-sample-be--function-landau} with $m\ge2$. The search did not include the works that cite these sources, and it did not cover MathSciNet.\footnote{We have not yet read several of the sources and are still tracking them down. The paper of Sidorenko \cite{how-bad-can-a-calibration-sample-be--sidorenko1982} is the one most likely to contain the inequality behind Theorem~\ref{thm:how-bad-can-a-calibration-sample-be--ceiling} in the form for all sets $A$; we know it only from Pikhurko, Yang and Zhu \cite{how-bad-can-a-calibration-sample-be--pikhurko-yang-zhu2026}. De Caen \cite{how-bad-can-a-calibration-sample-be--decaen1983} may have the case $j=m$; we know only a review of it. We know Gutmann, Kemperman, Reeds and Shepp \cite{how-bad-can-a-calibration-sample-be--gkrs1991} from the abstract, Bollob\'as \cite{how-bad-can-a-calibration-sample-be--bollobas1976} and Razborov \cite{how-bad-can-a-calibration-sample-be--razborov2008} from Pikhurko and Razborov \cite{how-bad-can-a-calibration-sample-be--pikhurko-razborov2017} and other later accounts, and Landau \cite{how-bad-can-a-calibration-sample-be--landau1953} from Th\"ornblad \cite{how-bad-can-a-calibration-sample-be--thornblad2016}. We have not yet seen Goodman \cite{how-bad-can-a-calibration-sample-be--goodman1959}, Dvoretzky, Wald and Wolfowitz \cite{how-bad-can-a-calibration-sample-be--dvoretzky-wald-wolfowitz1951} or the book of Vovk, Gammerman and Shafer \cite{how-bad-can-a-calibration-sample-be--vovk-gammerman-shafer}. If one of them has a result given here, we will correct the credits.}
+\section{One calibration point: Landau's theorem}\label{sec:how-bad-can-a-calibration-sample-be--one-point}\ReaderFocus{cor:how-bad-can-a-calibration-sample-be--one-point}
+
+For $m=j=1$ a rule names one of each two points, so it is a measurable tournament: $w(x,y)\in\{0,1\}$ and
+$w(x,y)+w(y,x)=1$. Its miss function is the score function of the tournament. Let $U$ be a
+uniform variable on $[0,1]$.
+
+\begin{corollary}[One calibration point]\label{cor:how-bad-can-a-calibration-sample-be--one-point}
+Let $m=j=1$ and let $f\colon\mathsf X\to[0,1]$ be a Borel function. There is a
+measurable tournament $w$ with values $0$ and $1$ such that
+$\int w(z;y)\,P(\dd z)=f(y)$ for almost every $y$ if and only if
+$f(Y)\le_{\mathrm{cx}}U$. Hence the laws of the miss probability over all rules
+with one calibration point are exactly the laws on $[0,1]$ that are below the
+uniform law in convex order.
+\end{corollary}\uses{def:how-bad-can-a-calibration-sample-be--rule}\ReaderCites{how-bad-can-a-calibration-sample-be--thornblad2016,how-bad-can-a-calibration-sample-be--aldous-kolesnik2018}
+
+For kernels with values in $[0,1]$ this equivalence, in the form $\int_Bf\ge P(B)^2/2$ for all Borel sets $B$ with equality for $B=\mathsf X$, is
+Th\"ornblad's theorem \cite[Theorem~1.10]{how-bad-can-a-calibration-sample-be--thornblad2016}. What is added here is that values $0$ and $1$
+suffice for every score function, on every space without atoms. We derive the corollary in Section~\ref{sec:how-bad-can-a-calibration-sample-be--functions} from the version for all $m$. Th\"ornblad also proves that the uniform law belongs to one tournament
+limit only \cite[Theorem~1.12]{how-bad-can-a-calibration-sample-be--thornblad2016}, and gives the relation between the second moment and the density of
+cyclic triples, from which one reads off the next statement.
+
+\begin{proposition}[Variance and cycles]\label{prop:how-bad-can-a-calibration-sample-be--cycles}
+Let $m=j=1$, let $w$ be a rule, and let $p_{\circlearrowright}$ be the probability
+that the tournament $w$ on three independent points of law $P$ is a cycle. Then
+$\operatorname{Var}M_w=\frac1{12}-\frac13p_{\circlearrowright}$. The variance takes
+all values in $[0,\frac1{12}]$, the value $\frac1{12}$ exactly for rules without
+cyclic triples, up to null sets.
+\end{proposition}\uses{def:how-bad-can-a-calibration-sample-be--rule}\ReaderCites{how-bad-can-a-calibration-sample-be--thornblad2016}
+
+\begin{proof}
+A tournament on three points is a cycle, or it has exactly one point $y$ such
+that both other points are marked in their pair with $y$. The expected number of
+such points is $3\E M_w^2$, so $1-p_{\circlearrowright}=3\E M_w^2$, and
+$\E M_w=\frac12$. For the range take $f(Y)$ uniform on an interval with centre
+$\frac12$ in Corollary~\ref{cor:how-bad-can-a-calibration-sample-be--one-point}.
+\end{proof}\uses{cor:how-bad-can-a-calibration-sample-be--one-point}
+
+So with one calibration point a fixed order, that is, split conformal prediction, is the worst rule for every convex loss.
+\section{Removing the coins}\label{sec:how-bad-can-a-calibration-sample-be--coins}\ReaderFocus{thm:how-bad-can-a-calibration-sample-be--purification}
+
+A fractional rule may toss a coin for the new point. The next theorem says that a rule without coins can do the same for a given law of the data, and even for finitely many laws at once. For all laws at once this is false, see Remark~\ref{rem:how-bad-can-a-calibration-sample-be--not-all-laws}. Below the law is given, so we may construct rules with coins.
+
+\begin{theorem}[Coins can be removed for finitely many laws]\label{thm:how-bad-can-a-calibration-sample-be--purification}
+Let $P_1,\dots,P_k$ be laws without atoms on $\mathsf X$, let
+$P=(P_1+\dots+P_k)/k$, and let $v$ be a fractional rule for $P$. There is a
+rule $w$, with values $0$ and $1$, such that for each $i=1,\dots,k$
+\[
+\int w(z;y)\,P_i(\dd z)=\int v(z;y)\,P_i(\dd z)
+\qquad\text{for $P^m$-almost every $y\in\mathsf X^m$.}
+\]
+In particular $M_w=M_v$ almost everywhere.
+\end{theorem}\uses{def:how-bad-can-a-calibration-sample-be--rule}\ReaderCites{how-bad-can-a-calibration-sample-be--gkrs1991,how-bad-can-a-calibration-sample-be--dvoretzky-wald-wolfowitz1951}
+
+The proof takes an extreme point of the set of all fractional rules with the given integrals. If it had values other than $0$ and $1$, then two points of some samples would both have such values, since the sum $j$ is an integer. One could then move weight from one to the other in both directions, without changing the integrals.
+
+\begin{proof}
+All standard Borel spaces with a law without atoms are isomorphic, so let
+$\mathsf X=[0,1]$ and let $P$ be Lebesgue measure. Then $P_i$ has a density
+$g_i\le k$. Let $\mathcal V$ be the set of fractional rules $v'$ with
+$\int v'(z;\cdot)g_i(z)\dd z=\int v(z;\cdot)g_i(z)\dd z$ almost everywhere for
+all $i$. All conditions that define $\mathcal V$ are linear and are tested
+against integrable functions, so $\mathcal V$ is a convex and weak* compact
+subset of $L^\infty([0,1]^{m+1})$. It contains $v$. By the Krein--Milman
+theorem it has an extreme point $w$.
+
+Suppose that $w$ is not $\{0,1\}$-valued. By~\eqref{eq:how-bad-can-a-calibration-sample-be--marks} the values
+$w(x_i;x_{-i})$ have an integer sum, so if one of them is not an integer, then
+at least two are not. By symmetry there are $\varepsilon>0$ and a set
+$F\subset[0,1]^{m+1}$ of positive measure on which $w(x_0;x_{-0})$ and
+$w(x_1;x_{-1})$ lie in $[\varepsilon,1-\varepsilon]$.
+
+\emph{A grid inside $F$.} Let $n=k+1$. Take a Lebesgue density point of $F$
+with distinct coordinates and a cube $I_0\times\dots\times I_m$ of side $\ell$
+around it, with disjoint intervals $I_i$, of which $F$ fills more than the
+fraction $1-n^{-2}$. Put $\tau=\ell/n$ and let $I_0'$, $I_1'$ be the first of
+the $n$ subintervals of length $\tau$ of $I_0$, $I_1$. Let $G$ be the set of
+$x\in B=I_0'\times I_1'\times I_2\times\dots\times I_m$ such that all points
+$x^{ab}=(x_0+a\tau,x_1+b\tau,x_2,\dots,x_m)$, $0\le a,b<n$, lie in $F$. The
+translates $B+(a\tau,b\tau,0,\dots,0)$ tile the cube, so $B\setminus G$ has
+measure at most that of the part of the cube outside $F$, which is less than
+$n^{-2}\ell^{m+1}=|B|$. So $G$ has positive measure.
+
+\emph{The perturbation.} For $s\in I_0'$ the $k$ linear equations
+$\sum_{a=0}^{n-1}c_a\,g_i(s+a\tau)=0$ in $n=k+1$ unknowns have a solution
+$c(s)$ with $\max_a|c_a(s)|=1$, and $c$ can be chosen measurably. Let $c'(s)$,
+$s\in I_1'$, solve the same equations on $I_1$. Define $h$ on the cube by
+\[
+h(x^{ab})=\varepsilon\,c_a(x_0)\,c'_b(x_1)\,\mathbf 1_G(x),\qquad x\in B .
+\]
+Then $|h|\le\varepsilon$, $h$ vanishes outside $F$, and $h$ is not zero almost
+everywhere. For each value of the other coordinates and each $i$,
+\begin{equation}\label{eq:how-bad-can-a-calibration-sample-be--zero-marginals}
+\int_{I_0}h\,g_i(x_0)\,\dd x_0=0,\qquad
+\int_{I_1}h\,g_i(x_1)\,\dd x_1=0 .
+\end{equation}
+Indeed the first integral is the integral over $s\in I_0'$ of
+$\varepsilon\,c'_b\mathbf 1_G\sum_a c_a(s)g_i(s+a\tau)$, since $\mathbf 1_G$ does
+not depend on $a$. The second is treated in the same way.
+
+For $x$ in the cube replace $w(x_0;x_{-0})$ by $w(x_0;x_{-0})\pm h(x)$ and
+$w(x_1;x_{-1})$ by $w(x_1;x_{-1})\mp h(x)$, and extend by symmetry in the last
+$m$ variables. This is well defined because the intervals $I_i$ are disjoint.
+The results $w^+$ and $w^-$ have values in $[0,1]$ and satisfy~\eqref{eq:how-bad-can-a-calibration-sample-be--marks}.
+The integral $\int w(z;y)g_i(z)\dd z$ changes only if $y$ is, up to order, in
+$I_1\times I_2\times\dots\times I_m$ or in $I_0\times I_2\times\dots\times I_m$,
+and there the change is $\pm\int h g_i\dd x_0$ or $\mp\int hg_i\dd x_1$, which
+is $0$ by~\eqref{eq:how-bad-can-a-calibration-sample-be--zero-marginals}. So $w^\pm\in\mathcal V$, they are
+different, and $w=(w^++w^-)/2$. This contradicts extremality.
+\end{proof}\uses{def:how-bad-can-a-calibration-sample-be--rule,eq:how-bad-can-a-calibration-sample-be--marks,eq:how-bad-can-a-calibration-sample-be--zero-marginals}
+
+A rule with miss probability $\alpha$ for almost every sample is easy to find if coins are allowed: mark each point with weight $\alpha$. The theorem removes the coins.
+
+\begin{corollary}[Exact coverage for finitely many laws]\label{cor:how-bad-can-a-calibration-sample-be--exact-coverage}
+Let $P_1,\dots,P_k$ be laws without atoms on $\mathsf X$. For all $m\ge1$ and
+$1\le j\le m$ there is a rule that marks exactly $j$ points in every set of $m+1$
+distinct points, without coins, such that for $P^m$-almost every calibration
+sample $y$, with $P=(P_1+\dots+P_k)/k$, a new point with law $P_i$ is missed with
+probability exactly $j/(m+1)$, for each $i$.
+\end{corollary}\uses{def:how-bad-can-a-calibration-sample-be--rule,thm:how-bad-can-a-calibration-sample-be--purification}
+
+\begin{proof}
+Apply Theorem~\ref{thm:how-bad-can-a-calibration-sample-be--purification} to the constant fractional rule
+$v=j/(m+1)$, and then Remark~\ref{rem:how-bad-can-a-calibration-sample-be--null-sets}.
+\end{proof}\uses{thm:how-bad-can-a-calibration-sample-be--purification,rem:how-bad-can-a-calibration-sample-be--null-sets}
+
+So the least possible variance of $M$ is $0$, for each known law. The rule depends on the laws $P_i$, but by Remark~\ref{rem:how-bad-can-a-calibration-sample-be--null-sets} it has mean miss probability $\alpha$ for every law without atoms.
+
+\begin{corollary}[Compact families]\label{cor:how-bad-can-a-calibration-sample-be--compact-families}
+Let $\mathcal P$ be a family of laws without atoms on $\mathsf X$ that is totally
+bounded in total variation, and let $\varepsilon>0$. There is a rule without
+coins such that, for each $Q\in\mathcal P$ and $Q^m$-almost every calibration
+sample, a new point with law $Q$ is missed with probability within $\varepsilon$
+of $j/(m+1)$.
+\end{corollary}\uses{def:how-bad-can-a-calibration-sample-be--rule}
+
+\begin{proof}
+A totally bounded family has a countable dense subset $Q_1,Q_2,\dots$, and each
+$Q\in\mathcal P$ is absolutely continuous with respect to
+$P_*=\sum_i2^{-i}Q_i$. Choose $P_1,\dots,P_{k-1}\in\mathcal P$ such that each
+$Q\in\mathcal P$ satisfies $|Q(B)-P_i(B)|\le\varepsilon$ for some $i<k$ and all
+Borel sets $B$, and put $P_k=P_*$. Apply Corollary~\ref{cor:how-bad-can-a-calibration-sample-be--exact-coverage} to
+$P_1,\dots,P_k$. The exceptional set of samples is null for $P^m$, hence for
+$P_*^m$, hence for each $Q^m$. Outside it, the set of missed points has
+$P_i$-probability $j/(m+1)$.
+\end{proof}\uses{cor:how-bad-can-a-calibration-sample-be--exact-coverage}
+
+\begin{remark}\label{rem:how-bad-can-a-calibration-sample-be--not-all-laws}
+No rule without coins has exact coverage given the sample for all laws $Q$ that have
+a density with respect to $P$. Take countably many bounded and strictly positive densities that
+are dense in the set of all probability densities in $L^1(P)$. If each of them gave
+$\int w(z;y)\,Q(\dd z)=\alpha$ for almost every $y$, then for almost every $y$ this
+would hold for all densities, so $w(\cdot\,;y)=\alpha$ almost everywhere, which is
+neither $0$ nor $1$.
+\end{remark}
+\section{The ceiling and its exact deficit}\label{sec:how-bad-can-a-calibration-sample-be--ceiling}\ReaderFocus{thm:how-bad-can-a-calibration-sample-be--ceiling}
+
+We prove Theorem~\ref{thm:how-bad-can-a-calibration-sample-be--ceiling} from an identity. For a symmetric Borel set $A\subset\mathsf X^m$ let $a=P^m(A)$ and, for
+$u\in\mathsf X^{m-1}$, let $d_A(u)=P\{z:(u,z)\in A\}$, the degree of $u$. For
+$m=1$ it is the constant $a$. For $0\le n\le m+1$ let
+\begin{equation}\label{eq:how-bad-can-a-calibration-sample-be--defect}
+\rho_j(n)=\begin{cases}n(j-n),&n\le j,\\(n-j)(m+1-n),&n\ge j.\end{cases}
+\end{equation}
+So $\rho_j\ge0$, with zeros exactly at $n=0,j,m+1$.
+
+\begin{proposition}[Exact deficit]\label{prop:how-bad-can-a-calibration-sample-be--deficit}
+Let $v$ be a fractional rule and $A\subset\mathsf X^m$ a symmetric Borel set, and
+let $R_A(x)=\sum_iv(x_i;x_{-i})\mathbf 1_A(x_{-i})\le\min(N_A(x),j)$. Then
+\begin{multline}\label{eq:how-bad-can-a-calibration-sample-be--deficit}
+a(m+j-ma)-(m+1)\,\E[M_v;A]\\
+=m\operatorname{Var}\bigl(d_A(Y_1,\dots,Y_{m-1})\bigr)
++\frac{\E\rho_j(N_A(X))}{m+1}
++\E\bigl[\min(N_A(X),j)-R_A(X)\bigr],
+\end{multline}
+and the three terms on the right are nonnegative.
+\end{proposition}\uses{def:how-bad-can-a-calibration-sample-be--rule,eq:how-bad-can-a-calibration-sample-be--count,eq:how-bad-can-a-calibration-sample-be--defect}
+
+\begin{proof}
+For $0\le n\le m+1$,
+\begin{equation}\label{eq:how-bad-can-a-calibration-sample-be--integer-identity}
+\frac{n(m+j+1-n)}{m+1}=\min(n,j)+\frac{\rho_j(n)}{m+1}.
+\end{equation}
+Indeed $n(m+j+1-n)-(m+1)n=n(j-n)$ and
+$n(m+j+1-n)-(m+1)j=(n-j)(m+1-n)$. We have $\E N_A(X)=(m+1)a$. Two different
+sets $X_{-i}$ and $X_{-i'}$ share $m-1$ points, and given these they are
+independent, so $\E N_A(N_A-1)=(m+1)m\,\E d_A^2=(m+1)m(a^2+\operatorname{Var}d_A)$.
+Take the mean of~\eqref{eq:how-bad-can-a-calibration-sample-be--integer-identity} at $n=N_A(X)$. The left side is
+$\frac{(m+j)\E N_A-\E N_A(N_A-1)}{m+1}=(m+j)a-ma^2-m\operatorname{Var}d_A$.
+By~\eqref{eq:how-bad-can-a-calibration-sample-be--pairing}, $(m+1)\E[M_v;A]=\E R_A(X)$. Subtract.
+\end{proof}\uses{eq:how-bad-can-a-calibration-sample-be--pairing,eq:how-bad-can-a-calibration-sample-be--integer-identity}
+
+The three terms are three ways to stay below the ceiling: unequal degrees, sets of $m+1$ points with a number of members of $A$ other than $0$, $j$ and $m+1$, and marks that are not spent on $A$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:how-bad-can-a-calibration-sample-be--ceiling}]
+For $0\le a\le1$ let $\Lambda(a)$ be the integral of the quantile function of
+$Q_{m,j}$ over its upper part of mass $a$. By~\eqref{eq:how-bad-can-a-calibration-sample-be--ceiling-law},
+\begin{equation}\label{eq:how-bad-can-a-calibration-sample-be--lorenz}
+\Lambda(a)=\begin{cases}
+a,&a\le\frac{j-1}m,\\[2pt]
+\dfrac{a(m+j-ma)}{m+1},&\frac{j-1}m\le a\le\frac jm,\\[6pt]
+\dfrac j{m+1},&a\ge\frac jm.
+\end{cases}
+\end{equation}
+The middle formula has derivative $\frac{m+j-2ma}{m+1}$, which decreases linearly
+from $\frac{m-j+2}{m+1}$ to $\frac{m-j}{m+1}$, and it has the right values at both
+ends. For $A$ with $P^m(A)=a$ we have $\E[M_v;A]\le\Lambda(a)$: in the outer
+ranges because $M_v\le1$ and $\E M_v=\frac j{m+1}$, and in the middle range by
+Proposition~\ref{prop:how-bad-can-a-calibration-sample-be--deficit}. With $A=\{M_v>t\}$,
+\[
+\E(M_v-t)^+=\E[M_v;A]-ta\le\sup_{0\le a\le1}(\Lambda(a)-ta)=\E(Q_{m,j}-t)^+ .
+\]
+The means agree, so this is the convex order. For $m=1$ a fixed order gives a uniform miss probability.
+
+Now let $m\ge2$ and $j=1$, and suppose that $M_v(Y)$ has the law $Q_{m,1}$. Choose
+$a\in(0,\frac1m)$ such that $1/a$ is not an integer, and a level set $A$ of $M_v$
+of measure $a$; this exists because $Q_{m,1}$ has no atom except at $0$. Then
+$\E[M_v;A]=\Lambda(a)$, so by Proposition~\ref{prop:how-bad-can-a-calibration-sample-be--deficit} the degree $d_A$ is
+almost everywhere equal to $a$ and $N_A(X)\in\{0,1,m+1\}$ almost surely. This
+contradicts Lemma~\ref{lem:how-bad-can-a-calibration-sample-be--cells} below. For $j=m$ replace $v$ by $1-v$, which is a
+fractional rule with one mark, and note that $1-Q_{m,m}$ has the law of $Q_{m,1}$.
+\end{proof}\proves{thm:how-bad-can-a-calibration-sample-be--ceiling}\uses{prop:how-bad-can-a-calibration-sample-be--deficit,lem:how-bad-can-a-calibration-sample-be--cells,eq:how-bad-can-a-calibration-sample-be--lorenz}
+
+\begin{lemma}[Cells]\label{lem:how-bad-can-a-calibration-sample-be--cells}
+Let $m\ge2$ and let $A\subset\mathsf X^m$ be symmetric, with $d_A=a>0$ almost
+everywhere and $N_A(X)\in\{0,1,m+1\}$ almost surely. Then $1/a$ is an integer. If
+$m=2$, then up to null sets $A$ is the set of pairs that lie in the same cell of a
+partition of $\mathsf X$ into $1/a$ cells of measure $a$.
+\end{lemma}\uses{eq:how-bad-can-a-calibration-sample-be--count}
+
+\begin{proof}
+Let $m=2$ and $D(x)=\{z:(x,z)\in A\}$, a set of measure $a$. Since $N_A$ is never
+$2$, for almost every $(x,y)\in A$ we have $D(x)=D(y)$, and for almost every
+$(x,y)\notin A$ the sets $D(x)$ and $D(y)$ are disjoint, both up to null sets. So
+for an independent sequence $X_1,X_2,\dots$ of law $P$, any two of the sets
+$D(X_i)$ are equal or disjoint, and there are at most $1/a$ different ones. Let
+$C_1,\dots,C_r$ be these. If $ra<1$, then almost surely some later point $X_i$
+lies outside $C_1\cup\dots\cup C_r$. Then $(X_l,X_i)\notin A$ for all $l$ for which
+$D(X_l)$ is one of the first representatives, so $D(X_i)$ is disjoint from all
+$C_1,\dots,C_r$, a contradiction. So $ra=1$. Almost every $x$ lies in one $C_i$,
+and $D(x)=C_i$, because $D(x)$ is not disjoint from $C_i=D(X_l)$ when
+$(X_l,x)\in A$.
+
+Let $m\ge3$. For almost every $x\in\mathsf X$ the set
+$A_x=\{y\in\mathsf X^{m-1}:(x,y)\in A\}$ has constant degree $a$. If
+$x'\in\mathsf X^m$, then $N_A(x,x')=N_{A_x}(x')+\mathbf 1_A(x')$. If this is $0$ or
+$1$, then $N_{A_x}(x')\in\{0,1\}$. If it is $m+1$, then $N_{A_x}(x')=m$. So $A_x$
+satisfies the hypotheses with $m-1$ in place of $m$, and induction applies.
+\end{proof}\uses{eq:how-bad-can-a-calibration-sample-be--count}
+
+For $j=m$ we have $\min(N_A,m)=N_A-\mathbf 1\{N_A=m+1\}$, and the inequality behind the theorem reads $P(N_A(X)=m+1)\ge a\,(ma-m+1)$. For $m=2$ this is Goodman's bound $a(2a-1)$ for triangles \cite{how-bad-can-a-calibration-sample-be--goodman1959}, and for $m\ge3$ it is of the type of the Moon--Moser inequality for hypergraphs \cite{how-bad-can-a-calibration-sample-be--decaen1983}. The case $j=1$ is the case $j=m$ for the complement.
+
+\subsection{What a user learns}\label{sec:how-bad-can-a-calibration-sample-be--user}
+
+\begin{corollary}[Statements for a user]\label{cor:how-bad-can-a-calibration-sample-be--user}
+Let $1\le j\le m$, $\alpha=\frac j{m+1}$, and let $v$ be a fractional rule with
+miss function $M=M_v(Y)$. For $0\le t\le1$:
+\begin{enumerate}
+\item $P(M\ge1-t)\le\frac{j-1}m+\frac{m+1}m\,t$ and
+$P(M\le t)\le\frac{m-j}m+\frac{m+1}m\,t$. In particular the prediction set is null
+with probability at most $\frac{j-1}m$, and everything is covered with probability
+at most $\frac{m-j}m$.
+\item $\operatorname{Var}M\le
+\bigl(1-\frac1m\bigr)\alpha(1-\alpha)+\frac1{3m(m+1)^2}$.
+\item For $r\ge1$ further independent points of law $P$, the probability that all of
+them are missed is at most $\E Q_{m,j}^r$.
+\end{enumerate}
+\end{corollary}\uses{def:how-bad-can-a-calibration-sample-be--rule,eq:how-bad-can-a-calibration-sample-be--ceiling-law}\ReaderCites{how-bad-can-a-calibration-sample-be--pikhurko-yang-zhu2026}
+
+\begin{proof}
+(1) Let $A=\{M\ge1-t\}$ and $a=P^m(A)$. By Proposition~\ref{prop:how-bad-can-a-calibration-sample-be--deficit},
+$(1-t)a\le\E[M;A]\le\frac{a(m+j-ma)}{m+1}$, so $ma\le m+j-(m+1)(1-t)$. The second
+bound is the first one for $1-v$, which has $m+1-j$ marks. (2) By
+Theorem~\ref{thm:how-bad-can-a-calibration-sample-be--ceiling}, $\operatorname{Var}M\le\operatorname{Var}Q_{m,j}$. The
+uniform part in~\eqref{eq:how-bad-can-a-calibration-sample-be--ceiling-law} has mean $1-\alpha$ and variance
+$\frac1{3(m+1)^2}$, so
+$\E Q_{m,j}(1-Q_{m,j})=\frac1m\bigl(\alpha(1-\alpha)-\frac1{3(m+1)^2}\bigr)$, and
+$\operatorname{Var}Q_{m,j}=\alpha(1-\alpha)-\E Q_{m,j}(1-Q_{m,j})$. (3) Given $Y$
+the probability is $M^r$, a convex function of $M$.
+\end{proof}\uses{prop:how-bad-can-a-calibration-sample-be--deficit,thm:how-bad-can-a-calibration-sample-be--ceiling,eq:how-bad-can-a-calibration-sample-be--ceiling-law}
+
+These bounds should be compared with what the mean alone gives. A variable on $[0,1]$ with mean $\alpha$ has variance at most $\alpha(1-\alpha)$, and $P(M\ge1-t)\le\alpha/(1-t)$ by Markov's inequality. For $0\le t<\frac1{m+1}$ the first bound in (1) is smaller than Markov's, and at $t=\frac1{m+1}$ the two agree. For larger $t$, up to $1-\alpha$, Markov's bound is at least as good. So the gain concerns prediction sets that are almost null. It is large when $j$ is small. With $j=1$ the chance of a miss probability of at least $1-t$ is at most $(1+\frac1m)t$, although the mean alone would allow $\frac1{m+1}$, even for $t=0$. For a fixed level and large $m$ the gain is small: the variance bound differs from $\alpha(1-\alpha)$ only by a factor of about $1-\frac1m$. Section~\ref{sec:how-bad-can-a-calibration-sample-be--large} shows that a much better bound is impossible: full conformal prediction can be almost all or nothing. A guarantee close to that of split conformal prediction needs an assumption on the score.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrcccc}
+\toprule
+& & & \multicolumn{2}{c}{standard deviation of $M$} & \multicolumn{2}{c}{$P(M\ge0.999)$, at most}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+$m$ & $j$ & $\alpha$ & fixed order & any rule, at most & Corollary~\ref{cor:how-bad-can-a-calibration-sample-be--user} & Markov\\
+\midrule
+$1$ & $1$ & $1/2$ & $0.289$ & $0.289$ & $0.0020$ & $0.501$\\
+$2$ & $1$ & $1/3$ & $0.236$ & $0.360$ & $0.0015$ & $0.334$\\
+$9$ & $1$ & $0.1$ & $0.090$ & $0.283$ & $0.0011$ & $0.100$\\
+$99$ & $10$ & $0.1$ & $0.030$ & $0.298$ & $0.0919$ & $0.100$\\
+\bottomrule
+\end{tabular}
+\caption{The bounds of Corollary~\ref{cor:how-bad-can-a-calibration-sample-be--user} in four cases. A fixed order is the rule of split conformal prediction, where $M$ has the law $\mathrm{Beta}(j,m+1-j)$.}\label{tab:how-bad-can-a-calibration-sample-be--user}
+\end{table}
+
+\begin{remark}[Atoms, coins and exchangeable data]\label{rem:how-bad-can-a-calibration-sample-be--atoms}
+The bounds in Theorem~\ref{thm:how-bad-can-a-calibration-sample-be--ceiling} and Corollary~\ref{cor:how-bad-can-a-calibration-sample-be--user} hold for every
+law $P$, with or without atoms, if equal points of a sample get equal values of $v$:
+their proofs do not use that $P$ has no atoms. They do use independence. For
+exchangeable data they fail: ten of the twenty triples of a set of six points can be
+chosen such that each four points contain exactly two of them. For $m=3$, $j=2$ and
+data drawn from these six points without repetition this gives a null prediction set
+with probability $\frac12$, above $\frac{j-1}m=\frac13$.
+\end{remark}
+
+Such triples are $\{\infty,i,i+1\}$ and $\{i,i+2,i+4\}$, with $i$ modulo $5$, on the points $\infty,0,1,2,3,4$. Each point lies in five of them and each pair in two, so $10-2\cdot5+2=2$ of them avoid a given pair. In each set of four points one marks the two points whose removal leaves one of the triples.
+
+If a rule $w$ with $j$ marks is given, the sets $y$ with $M_w(y)=1$ form an
+$m$-uniform hypergraph in which no $m+1$ points span more than $j$ edges. The Tur\'an density $\pi(H^m_{j+1})$ of $j+1$ edges on $m+1$
+vertices is the limit, for $n\to\infty$, of the largest share of the $m$-subsets of $n$ points that such a hypergraph can contain. So
+Corollary~\ref{cor:how-bad-can-a-calibration-sample-be--user}(1) at $t=0$ contains the bound
+$\pi(H^m_{j+1})\le\frac{j-1}m$, which follows from work of Sidorenko of 1982 \cite{how-bad-can-a-calibration-sample-be--sidorenko1982} according to
+\cite[(1.1)]{how-bad-can-a-calibration-sample-be--pikhurko-yang-zhu2026}. Conversely, for $j\ge2$ map $\mathsf X$ to the vertices of an $m$-uniform hypergraph in which no $m+1$ vertices span more than $j$ edges, and let $A$ be the set of samples whose images form an edge. A set of $m+1$ points with two equal images has at most two subsets in $A$, so $N_A\le j$ always, and a rule can mark all points $x_i$ with $x_{-i}\in A$. For $m=j=2$ this is Mantel's bound
+$\frac12$. Theorem~\ref{thm:how-bad-can-a-calibration-sample-be--ceiling} places this bound and Landau's theorem in one
+statement. The exact largest probability of a null prediction set is a subject of its own and is not treated here.
+\section{Two calibration points: a least law}\label{sec:how-bad-can-a-calibration-sample-be--two-points}\ReaderFocus{thm:how-bad-can-a-calibration-sample-be--envelope}
+
+For $m=2$ and $j=1$, the level $\frac13$, the ceiling $Q_{2,1}$ can be replaced by the least law that is above all miss probabilities. We begin with the example of the introduction.
+
+\begin{proposition}[Equal cells]\label{prop:how-bad-can-a-calibration-sample-be--two-points}
+Let $m=2$, $j=1$. For every integer $k\ge2$ there is a rule with
+$P(M\ge1-\frac2{3k})=\frac1k$, which is the largest possible value. There is no law
+among the laws of $M_w(Y)$, over all rules $w$, that is above all others in convex
+order.
+\end{proposition}\uses{def:how-bad-can-a-calibration-sample-be--rule}
+
+\begin{proof}
+Divide $\mathsf X$ into $k$ cells of measure $\frac1k$ and let $A$ be the set of
+pairs inside a cell. If two of three points share a cell and the third does not,
+mark the third. Otherwise mark each point with weight $\frac13$. For $y\in A$ this
+gives $M=1-\frac1k+\frac1{3k}=1-\frac2{3k}$. By Theorem~\ref{thm:how-bad-can-a-calibration-sample-be--purification}
+there is a rule with the same miss function. The upper bound is
+Corollary~\ref{cor:how-bad-can-a-calibration-sample-be--user}(1).
+
+For this rule $\E[M;A]=\frac1k(1-\frac2{3k})$, so equality holds in the bound
+$(m+1)\E[M;A]\le a(m+j-ma)$ at $a=\frac1k$. Suppose that some rule $w$ has a law
+above all others. For $a\in\{\frac13,\frac12\}$ the supremum of $\E[M_w;A]$ over
+sets with $P^2(A)=a$ is then at least that of every other rule, because this
+supremum is monotone in convex order, so it is $\frac{a(3-2a)}3$. It is reached at
+sets $A_{1/3}\subset A_{1/2}$ that lie between $\{M_w>t\}$ and $\{M_w\ge t\}$ for
+suitable $t$. By Proposition~\ref{prop:how-bad-can-a-calibration-sample-be--deficit} and Lemma~\ref{lem:how-bad-can-a-calibration-sample-be--cells} they
+belong to partitions into $3$ and $2$ cells of equal measure. Since
+$A_{1/3}\subset A_{1/2}$, each of the $3$ cells lies in one of the $2$ cells, up to
+null sets. So $\frac12$ is a multiple of $\frac13$, a contradiction.
+\end{proof}\uses{thm:how-bad-can-a-calibration-sample-be--purification,cor:how-bad-can-a-calibration-sample-be--user,prop:how-bad-can-a-calibration-sample-be--deficit,lem:how-bad-can-a-calibration-sample-be--cells}
+
+So thirds and halves compete, and there is no single worst rule. The least upper bound of all the laws can nevertheless be computed. Let
+$Q^*$ be the random variable with
+\begin{equation}\label{eq:how-bad-can-a-calibration-sample-be--envelope-law}
+Q^*=1-\frac{2(2k+1)}{3k(k+1)}\quad\text{with probability }\frac1{k(k+1)},
+\qquad k=1,2,3,\dots
+\end{equation}
+Its values are $0,\frac49,\frac{11}{18},\dots$, increasing to $1$.
+
+\begin{theorem}[Sharp envelope for two calibration points]\label{thm:how-bad-can-a-calibration-sample-be--envelope}
+Let $m=2$, $j=1$, and let $P$ be a law without atoms. For every $t\in[0,1]$
+\begin{equation}\label{eq:how-bad-can-a-calibration-sample-be--envelope}
+\sup_w\E(M_w(Y)-t)^+=\E(Q^*-t)^+=\sup_{k\ge1}\Bigl(\frac{1-t}k-\frac2{3k^2}\Bigr),
+\end{equation}
+with the supremum on the left over all rules. So $M_w(Y)\le_{\mathrm{cx}}Q^*$ for every
+rule $w$, and $Q^*$ is the least law in convex order with this property. No rule
+reaches it. In particular $\E M_w^2<\E (Q^*)^2=\frac{4\pi^2}{27}-\frac{11}9=0.2399\ldots$
+For $j=2$ the same holds with $1-Q^*$.
+\end{theorem}\uses{def:how-bad-can-a-calibration-sample-be--rule,eq:how-bad-can-a-calibration-sample-be--envelope-law}
+
+Figure~\ref{fig:how-bad-can-a-calibration-sample-be--envelope} compares $Q^*$ with the ceiling and with a fixed order. The proof reduces the question to finite graphs. There the extremal graphs are complete multipartite with equal classes, and these correspond to the cells.
+
+\begin{proof}
+\emph{The law $Q^*$.} The integral of its quantile function over the upper part of mass
+$\frac1k$ is $\frac1k-\frac2{3k^2}$: the difference of these numbers for $k$ and $k+1$ is
+$\frac1{k(k+1)}\bigl(1-\frac{2(2k+1)}{3k(k+1)}\bigr)$, and they tend to $0$. Between
+these points the integral is linear in the mass, so $\E(Q^*-t)^+$, the supremum over $a$
+of this integral minus $ta$, is the right side of~\eqref{eq:how-bad-can-a-calibration-sample-be--envelope}. The mean is the
+value $\frac13$ at $k=1$.
+
+\emph{Lower bound.} The rule of Proposition~\ref{prop:how-bad-can-a-calibration-sample-be--two-points} with $k$ cells has
+$\E(M-t)^+\ge\E[M-t;A]=\frac1k-\frac2{3k^2}-\frac tk$ for $k\ge2$. For $k=1$ use
+$\E(M-t)^+\ge\frac13-t$.
+
+\emph{Upper bound, reduction to graphs.} The case $t=1$ is trivial, so let $t<1$. Let $w$
+be a rule and $A=\{M_w>t\}$. By~\eqref{eq:how-bad-can-a-calibration-sample-be--necessary},
+$\E(M_w-t)^+\le\frac13P(N_A\ge1)-tP^2(A)$. Take $n$ independent points and
+let $G$ be the graph on them whose edges are the pairs \emph{not} in $A$. The mean over
+the sample of
+\[
+\Phi(G)=\tfrac13\bigl(1-\tau(G)\bigr)-t\bigl(1-\eta(G)\bigr)
+\]
+is $\frac13P(N_A\ge1)-tP^2(A)$, where $\eta$ and $\tau$ are the shares of pairs that are
+edges and of triples that are triangles. So it suffices to bound $\Phi(G)$ for all graphs
+on $n$ vertices, up to an error that tends to $0$ as $n\to\infty$.
+
+\emph{Symmetrisation.} Up to a constant, $\Phi$ is a linear combination of the numbers of
+edges and triangles. Call two vertices twins if they have the same neighbours; twins are
+not adjacent. Two classes $C$, $D$ of twins are completely joined or not joined at all. In
+the second case the contribution $\varphi(u)$ of the edges and triangles at a vertex
+$u\in C\cup D$ does not depend on the edges at the other vertices of $C\cup D$, and no edge
+or triangle contains two vertices of $C\cup D$. So if all vertices of $C$ get the
+neighbours of $D$, then $\Phi$ changes by $|C|(\varphi_D-\varphi_C)$, and in the opposite
+exchange by $|D|(\varphi_C-\varphi_D)$. One of them does not lower $\Phi$, and it lowers
+the number of classes. After finitely many steps all classes are joined, so $G$ is
+complete multipartite.
+
+\emph{Multipartite graphs.} Let the classes have shares $p_1,p_2,\dots$ of the vertices.
+Up to $O(1/n)$ we have $1-\eta=\sum p_i^2$ and $1-\tau=3\sum p_i^2-2\sum p_i^3$, so
+\[
+\Phi(G)=\sum_i\psi(p_i)+O(1/n),\qquad \psi(p)=(1-t)p^2-\tfrac23p^3 .
+\]
+For a fixed number of classes, shares $0$ allowed, let $(p_i)$ be a maximum of
+$\sum\psi(p_i)$ on the simplex. The function $\psi$ is strictly convex on $[0,b]$ and
+strictly concave on $[b,1]$, $b=\frac{1-t}2$. If two shares lay in $(0,b]$, not both equal to
+$b$, moving them apart would raise the sum. Two different shares in $[b,1]$ would be improved by moving them
+together. So there are $k$ equal shares $\frac{1-r}k$ and at most one further share $r$ with
+$0\le r\le\frac{1-r}k$, that is, $0\le r\le r_0=\frac1{k+1}$. Let
+$H(r)=k\psi(\frac{1-r}k)+\psi(r)$. Then
+$H'(r)=\psi'(r)-\psi'(\frac{1-r}k)$ is a polynomial of degree at most $2$, with leading
+coefficient $-2+\frac2{k^2}\le0$ at $r^2$, and $H'(r_0)=0$. If $H'$ has a second root
+$r_1\in[0,r_0)$, then $H'\le0$ on $[0,r_1]$ and $H'\ge0$ on $[r_1,r_0]$. Otherwise $H'$ has
+constant sign on $[0,r_0)$. In both cases the maximum of $H$ on $[0,r_0]$ is at $0$ or at
+$r_0$, where all shares are equal. For $k$ equal shares the value is
+$k\psi(\frac1k)=\frac{1-t}k-\frac2{3k^2}$. This proves~\eqref{eq:how-bad-can-a-calibration-sample-be--envelope}.
+
+\emph{The rest.} A law above all $M_w(Y)$ satisfies $\E(\,\cdot-t)^+\ge\E(Q^*-t)^+$ for all
+$t$ and has the same mean, so it is above $Q^*$. By Proposition~\ref{prop:how-bad-can-a-calibration-sample-be--two-points}
+no rule has the law $Q^*$. Since $x^2$ is strictly convex, the inequality for the second
+moments is strict. With $u_k=\frac1{k(k+1)}$ and $(2k+1)^2=\frac4{u_k}+1$,
+\[
+\E(Q^*)^2=\sum_ku_k-\frac43\sum_k(2k+1)u_k^2+\frac49\sum_k(4u_k^2+u_k^3)
+=1-\frac43+\frac49\Bigl(\frac{4\pi^2}3-12+10-\pi^2\Bigr).
+\]
+For $j=2$ replace $w$ by $1-w$.
+\end{proof}\uses{prop:how-bad-can-a-calibration-sample-be--two-points,eq:how-bad-can-a-calibration-sample-be--necessary,eq:how-bad-can-a-calibration-sample-be--envelope-law}
+
+\begin{figure}[ht]
+\centering
+\ReaderFigure{Three decreasing curves over the interval from 0 to 1. A straight dashed line falls from 1 at 0 to one third at one half and is 0 afterwards. A solid staircase follows this line, with steps that end at one half, one third, one quarter, and so on, and is 0 after one half. A dotted curve, one minus the square root, starts at 1, falls quickly below the others and reaches 0 only at 1.}
+\begin{tikzpicture}[x=9cm,y=4.6cm]
+ \draw[->] (0,0)--(1.06,0) node[right] {$a$};
+ \draw[->] (0,0)--(0,1.1);
+ \foreach \x/\l in {0.2/{\frac15},0.25/{\frac14},0.3333/{\frac13},0.5/{\frac12},1/1} \draw (\x,0.015)--(\x,-0.015) node[below] {$\l$};
+ \foreach \y/\l in {0.3333/{\frac13},0.4444/{\frac49},0.6111/{\frac{11}{18}},1/1} \draw (0.007,\y)--(-0.007,\y) node[left] {$\l$};
+ \draw[dashed] (0,1)--(0.5,0.3333)--(0.5,0);
+ \draw[thick] (0.5,0.0)--(0.5,0.4444)--(0.3333,0.4444)--(0.3333,0.6111)--(0.25,0.6111)--(0.25,0.7)--(0.2,0.7)--(0.2,0.7556)--(0.1667,0.7556)--(0.1667,0.7937)--(0.1429,0.7937)--(0.1429,0.8214)--(0.125,0.8214)--(0.125,0.8426)--(0.1111,0.8426)--(0.1111,0.8593)--(0.1,0.8593)--(0.1,0.8727);
+ \draw[thick] (0.5,0)--(1,0);
+ \draw[dotted,thick,domain=0:1,samples=60,smooth,variable=\s] plot ({\s*\s},{1-\s});
+\end{tikzpicture}
+\caption{Two calibration points, level $\frac13$. The curves show the miss probability that is exceeded with probability $a$: for $Q^*$ (solid, drawn for $a\ge\frac1{10}$), for the ceiling $Q_{2,1}$ (dashed) and for a fixed order (dotted). Each step of $Q^*$ is the mean of the dashed line over the same interval.}\label{fig:how-bad-can-a-calibration-sample-be--envelope}
+\end{figure}
+
+In terms of graphs the upper bound says that the least density of triangles at a given
+density of edges lies above the polygon through the values at the balanced complete
+multipartite graphs. This polygon bound is due to Bollob\'as \cite{how-bad-can-a-calibration-sample-be--bollobas1976}; Razborov \cite{how-bad-can-a-calibration-sample-be--razborov2008} determined the least density of triangles at every density of edges, see \cite{how-bad-can-a-calibration-sample-be--pikhurko-razborov2017}. We include a proof to keep the text self-contained. What we add is the law $Q^*$ and the reading as a convex order.
+\section{How sharp the ceiling is for large samples}\label{sec:how-bad-can-a-calibration-sample-be--large}\ReaderFocus{thm:how-bad-can-a-calibration-sample-be--circular}
+
+For comparison, the order rule for a fixed order, which marks the $j$ largest of
+each $m+1$ points, has $M\sim\mathrm{Beta}(j,m+1-j)$. For $j=1$ it has
+$P(M\ge1-t)=t^m$ and $\E M^2=\frac2{(m+1)(m+2)}$. This section has two kinds of rules that are much worse. The first is almost all or nothing at a fixed level. The second shows that the tail bound of Corollary~\ref{cor:how-bad-can-a-calibration-sample-be--user} for one miss has the right constant.
+
+\subsection{A rule on the circle}\label{sec:how-bad-can-a-calibration-sample-be--circle}
+
+Let $\mathsf X=\R/\Z$ with the uniform law, which is no loss of generality. For a
+set of $m+1$ points let $s$ be the sum of its points in $\R/\Z$. The
+\emph{circular rule} marks the $j$ points $x$ for which the distance
+$(s-x)\bmod1\in[0,1)$ is smallest. This is well defined almost everywhere. The sum
+modulo one is the device of Bian and Barber \cite{how-bad-can-a-calibration-sample-be--bian-barber2023} and, for Tur\'an
+densities, of Sidorenko according to \cite{how-bad-can-a-calibration-sample-be--pikhurko-yang-zhu2026}.
+
+\begin{theorem}[All or nothing]\label{thm:how-bad-can-a-calibration-sample-be--circular}
+Let $1\le j\le m$ and let $M$ be the miss probability of the circular rule. Let
+$\sigma\in[0,1)$ be the sum modulo one of the calibration points.
+\begin{enumerate}
+\item $\sigma$ is uniform and
+$\E\bigl|M-\mathbf 1\{\sigma<\tfrac jm\}\bigr|\le\sqrt{\pi/(2m)}$. Hence
+$\operatorname{Var}M\ge\alpha(1-\alpha)-\sqrt{\pi/(2m)}$ with $\alpha=\frac j{m+1}$.
+\item For $j=1$, $\E M^2=\dfrac{m+3}{2(m+1)(m+2)}$.
+\end{enumerate}
+\end{theorem}\uses{def:how-bad-can-a-calibration-sample-be--rule,sec:how-bad-can-a-calibration-sample-be--circle}\ReaderCites{how-bad-can-a-calibration-sample-be--bian-barber2023,how-bad-can-a-calibration-sample-be--pikhurko-yang-zhu2026}
+
+\begin{proof}
+Let $y_1,\dots,y_m$ be the calibration points and $z$ the new point. The total sum is
+$s=\sigma+z$. The distance for $z$ is $\sigma$, and a point $y_i$ has a smaller
+distance exactly when $(\sigma+z-y_i)\bmod1<\sigma$, that is, when $y_i$ lies on the
+arc $(z,z+\sigma]$. So $z$ is marked if and only if this arc contains at most $j-1$
+calibration points.
+
+(1) The points $u_i=y_i-z$ satisfy $\sum u_i=\sigma-mz$. Given $\sigma$, the vector
+$(y_1,\dots,y_m)$ is uniform on the coset $\{\sum y_i=\sigma\}$ of a subgroup of
+the torus, and $z$ is uniform and independent of it. So $u$ is uniform on the torus
+given $\sigma$, because $mz$ is uniform. Hence
+$\E[M\mid\sigma]=P(B\le j-1)$ with $B$ binomial with parameters $m$ and $\sigma$. By
+Hoeffding's inequality this is at most $e^{-2m(\sigma-j/m)^2}$ for
+$\sigma\ge\frac jm$, and $1-\E[M\mid\sigma]=P(B\ge j)\le e^{-2m(j/m-\sigma)^2}$ for
+$\sigma<\frac jm$. Since $0\le M\le1$, the mean of
+$|M-\mathbf 1\{\sigma<\frac jm\}|$ is at most
+$\int_{\R}e^{-2ms^2}\dd s=\sqrt{\pi/(2m)}$. Finally
+$\alpha(1-\alpha)-\operatorname{Var}M=\E M(1-M)$, and
+$M(1-M)\le|M-b|$ for $b\in\{0,1\}$.
+
+(2) Let $D_1,\dots,D_m$ be the lengths of the arcs between neighbouring calibration
+points, with $\sum D_i=1$. A common rotation of the points by a uniform angle
+$\theta$ does not change the $D_i$ and moves $\sigma$ by $m\theta$. So $\sigma$ is
+uniform and independent of $(D_i)$. The points $z$ whose arc $(z,z+\sigma]$ contains
+no calibration point have measure $M=\sum_i(D_i-\sigma)^+$. For $0\le s,s'$ with
+$s+s'\le1$ we have $P(D_1>s)=(1-s)^{m-1}$ and, for $m\ge2$,
+$P(D_1>s,D_2>s')=(1-s-s')^{m-1}$. So
+\[
+\E\bigl((D_1-\sigma)^+\bigr)^2\big|_{\sigma}
+=\int_\sigma^12(s-\sigma)(1-s)^{m-1}\dd s=\frac{2(1-\sigma)^{m+1}}{m(m+1)},
+\]
+and the mean of $(D_1-\sigma)^+(D_2-\sigma)^+$ given $\sigma$ is
+$\frac{((1-2\sigma)^+)^{m+1}}{m(m+1)}$. With $m$ squares and $m(m-1)$ products,
+\begin{align*}
+\E M^2&=\int_0^1\frac{2(1-s)^{m+1}+(m-1)((1-2s)^+)^{m+1}}{m+1}\dd s\\
+&=\frac{2}{(m+1)(m+2)}+\frac{m-1}{2(m+1)(m+2)}.
+\end{align*}
+For $m=1$ the first term alone is right, and the second is zero.
+\end{proof}\uses{sec:how-bad-can-a-calibration-sample-be--circle}
+
+The first term of $\E M^2$ is the value of the order rule. The second comes from
+pairs of different arcs.
+
+Part (1) and Corollary~\ref{cor:how-bad-can-a-calibration-sample-be--user}(2) together show that, for each fixed level, the largest variance of $M$ is $\alpha(1-\alpha)$ up to a term of order $m^{-1/2}$. The result of Bian and Barber quoted in Section~\ref{sec:how-bad-can-a-calibration-sample-be--related} concerns the probability that $M$ is within $m^{-2}$ of $1$, and has a factor $\sqrt{\log m}$ more. Part (1) measures closeness in the mean, which is a weaker requirement.
+
+\subsection{Rules from affine geometry}\label{sec:how-bad-can-a-calibration-sample-be--affine}
+
+For $j=1$, a set that is almost null needs calibration samples for which almost every new point is the odd one out. Points of an affine space over a finite field have this property: if $m$ points span a hyperplane, then a new point outside the hyperplane is the only one without which the others do not span the space. Pikhurko, Yang and Zhu \cite[Section~3]{how-bad-can-a-calibration-sample-be--pikhurko-yang-zhu2026} use a related device for Tur\'an densities: they take the linear relation of $m$ random vectors over a finite field whose size is proportional to $m$, and they control the number of its zero coefficients. Here we use such relations for rules with one mark.
+
+\begin{theorem}[One miss]\label{thm:how-bad-can-a-calibration-sample-be--one-miss}
+Let $m\ge2$, $j=1$, and let $P$ be a law without atoms.
+\begin{enumerate}
+\item $P(M\ge1-t)\le\frac{m+1}m\,t$ for every rule and $0\le t\le1$. The constant is
+sharp for each $m$: the supremum of the left side over all rules is
+$\frac{m+1}m\,t\,(1+o(1))$ as $t\to0$.
+\item Let $\mathfrak s_m$ be the supremum of $\E M^2$ over all rules. Then
+$m\,\mathfrak s_m\le1$ and
+\begin{equation}\label{eq:how-bad-can-a-calibration-sample-be--kappa}
+\liminf_{m\to\infty}m\,\mathfrak s_m\ge
+\sup_{\lambda>0}\frac{2\bigl(1-(1+\lambda)e^{-\lambda}\bigr)}
+{\lambda\,(1-e^{-2\lambda})}>0.62 .
+\end{equation}
+\end{enumerate}
+\end{theorem}\uses{def:how-bad-can-a-calibration-sample-be--rule}
+
+\begin{proof}
+The upper bounds are Corollary~\ref{cor:how-bad-can-a-calibration-sample-be--user}(1) and
+$\E M^2\le\E M=\frac1{m+1}$.
+
+\emph{Affine relations.} Let $q$ be a prime, $V=\mathbb F_q^{m-1}$. If a finite family
+of points of $V$ spans $V$ affinely and has $m+1$ members, then its affine relations
+$\sum c_ix_i=0$, $\sum c_i=0$ form a line, and we call $i$ a \emph{zero} if $c_i=0$
+for $c\ne0$ on this line. Zeros are the members without which the others do not span
+$V$. Let $S$ be $m$ independent uniform points of $V$ and $E$ the event that $S$
+spans a hyperplane. On $E$ the relations of $S$ again form a line. For a fixed
+$c\ne0$ with $\sum c_i=0$, the event that $c$ is a relation of $S$ and $E$ holds is
+that $m-1$ of the points, all but one with $c_i\ne0$, are affinely independent and
+the last one is determined. So it has probability
+$q^{-(m-1)}\prod_{i=2}^{m-1}(1-q^{-i})$, which does not depend on $c$. Hence, given
+$E$, the relation is uniform among the lines, and
+\begin{equation}\label{eq:how-bad-can-a-calibration-sample-be--hyperplane-probability}
+P(E)=\frac{1-q^{-(m-1)}}{q-1}\prod_{i=2}^{m-1}(1-q^{-i}).
+\end{equation}
+Let $K$ be the number of zeros of $S$ given $E$.
+
+\emph{Proof of (1).} Map $\mathsf X$ to $V$ with uniform image law. For a family of
+$m+1$ points: if its images span $V$ and there is exactly one zero, mark the zero;
+otherwise mark each point with weight $\frac1{m+1}$. Let $S\in E$ with $K=0$, and let
+$H$ be its hyperplane. For a new point $z\notin H$ the images span $V$, the relation
+is that of $S$ with $c_z=0$, so $z$ is the only zero and is marked. For $z\in H$ the
+images do not span $V$. So $M=1-\frac1q+\frac1{q(m+1)}=1-\frac m{(m+1)q}$. By
+Theorem~\ref{thm:how-bad-can-a-calibration-sample-be--purification} a rule has the same miss function. The probability of
+$E\cap\{K=0\}$ is $\frac1q(1+o(1))$ as $q\to\infty$, because
+by~\eqref{eq:how-bad-can-a-calibration-sample-be--hyperplane-probability} $qP(E)\to1$, and a given coordinate of a uniform
+nonzero vector with coordinate sum $0$ vanishes with probability at most $\frac1q$.
+For small $t$ let $q$ be the least prime with $\frac m{(m+1)q}\le t$. The quotient of
+consecutive primes tends to $1$, so $\frac1q=\frac{m+1}m\,t\,(1+o(1))$.
+
+\emph{Proof of (2).} Fix $\lambda>0$ and an integer $L\ge1$, and let $q=q_m$ be primes
+with $m/q\to\lambda$. Map $\mathsf X$ to $V^L\times[0,1]$ with uniform image law, and
+write $x\mapsto(x^{(1)},\dots,x^{(L)},h(x))$. Given $m+1$ points, let $i$ be the least
+level at which the images $x^{(i)}$ span $V$ and have a zero, and mark the zero with
+the smallest height $h$. If there is no such level, mark the point with the largest
+height. This is a rule.
+
+Let $E_i$ be the event that the calibration sample $S$ spans a hyperplane $H$ of $V$ at
+level $i$, and is affinely independent at levels $1,\dots,i-1$. These events are
+disjoint. Let $S\in E_i$, let $K$ be the number of zeros of $S$ at level $i$ and $h_*$
+the least height of such a zero, $h_*=1$ if $K=0$. The new point $z$ is marked if
+(a) $z^{(i)}\notin H$, for then the zeros at level $i$ are $z$ and those of $S$;
+(b) $h(z)<h_*$; and (c) at each level $l<i$ there is no zero. At a level $l<i$ write
+$z^{(l)}=\sum c_xx^{(l)}$ with $\sum_{x\in S}c_x=1$. Then $c$ is uniform among the
+$q^{m-1}$ vectors with sum $1$, and there is no zero if and only if all $c_x$ are
+nonzero. This has probability $\beta=q^{-m}\bigl((q-1)^m-(-1)^m\bigr)\to e^{-\lambda}$.
+All these events are independent given $S$. So
+$M\ge(1-\frac1q)\beta^{i-1}h_*$ on $E_i$. The heights are independent of the images, so
+$\E[h_*^2\mid K]=\frac2{(K+1)(K+2)}$.
+
+The probability of affine independence at one level is
+$\prod_{i=1}^{m-1}(1-q^{-i})\to1$, so $mP(E_i)\to\lambda$
+by~\eqref{eq:how-bad-can-a-calibration-sample-be--hyperplane-probability}. Given $E_i$, $K$ is the number of zero
+coordinates of a uniform nonzero vector in $\mathbb F_q^m$ with sum $0$. For fixed $r$
+its factorial moment of order $r$ tends to $\lim m^rq^{-r}=\lambda^r$, so $K$
+converges in law to a Poisson variable with mean $\lambda$, for which
+$\E\frac2{(K+1)(K+2)}=2\lambda^{-2}e^{-\lambda}(e^\lambda-1-\lambda)$. Together
+\[
+\liminf_{m\to\infty}m\,\E M^2\ge
+\frac{2\bigl(1-(1+\lambda)e^{-\lambda}\bigr)}{\lambda}\sum_{i=1}^{L}e^{-2\lambda(i-1)} .
+\]
+Let $L\to\infty$. At $\lambda=\frac75$ the bound exceeds $0.62$.
+\end{proof}\uses{cor:how-bad-can-a-calibration-sample-be--user,thm:how-bad-can-a-calibration-sample-be--purification,eq:how-bad-can-a-calibration-sample-be--hyperplane-probability}
+
+So with one miss the chance of a miss probability of at least $1-t$ can be of order $t$ for every $m$, where a fixed order gives $t^m$. The largest second moment is of order $\frac1m$, where a fixed order gives order $\frac1{m^2}$.
+\section{Which functions are miss functions}\label{sec:how-bad-can-a-calibration-sample-be--functions}\ReaderFocus{thm:how-bad-can-a-calibration-sample-be--function-landau}
+
+The inequality~\eqref{eq:how-bad-can-a-calibration-sample-be--necessary} holds for every rule and every symmetric set $A$. It is also sufficient. This is the version of Landau's theorem for all $m$: a condition on every set of calibration samples, with the number of marks on the right side.
+
+\begin{theorem}[Landau's theorem for conformal rules]\label{thm:how-bad-can-a-calibration-sample-be--function-landau}
+Let $f\colon\mathsf X^m\to[0,1]$ be a symmetric Borel function. There is a rule
+$w$, with values $0$ and $1$, such that $M_w=f$ almost everywhere, if and only if
+$\E f(Y)=j/(m+1)$ and
+\begin{equation}\label{eq:how-bad-can-a-calibration-sample-be--landau-condition}
+\E\bigl[f(Y);\,Y\in A\bigr]\le\frac{\E\min(N_A(X),j)}{m+1}
+\qquad\text{for every symmetric Borel set }A\subset\mathsf X^m .
+\end{equation}
+\end{theorem}\uses{def:how-bad-can-a-calibration-sample-be--rule,eq:how-bad-can-a-calibration-sample-be--count}\ReaderCites{how-bad-can-a-calibration-sample-be--thornblad2016}
+
+\begin{proof}
+By Theorem~\ref{thm:how-bad-can-a-calibration-sample-be--purification} we may use fractional rules. Necessity is~\eqref{eq:how-bad-can-a-calibration-sample-be--necessary}.
+
+\emph{Sufficiency.} The set $\mathcal V$ of fractional rules is convex and weak*
+compact, and $v\mapsto M_v$ is linear and continuous from the weak* topology of
+$L^\infty(P^{m+1})$ to the weak topology of $L^2(P^m)$. So
+$\mathcal M=\{M_v:v\in\mathcal V\}$ is convex and weakly compact in the space of
+symmetric functions in $L^2(P^m)$. If $f\notin\mathcal M$, then a symmetric
+$\varphi\in L^2(P^m)$ satisfies $\E\varphi f>\sup_{\mathcal M}\E\varphi M$. All
+functions in $\mathcal M$ and $f$ are bounded by $1$, so we may truncate and take
+$\varphi$ bounded. All means equal $j/(m+1)$, so we may add a constant and take
+$\varphi\ge0$.
+
+By~\eqref{eq:how-bad-can-a-calibration-sample-be--pairing} the supremum is $\E\,\Sigma_j(X)/(m+1)$, where
+$\Sigma_j(x)$ is the sum of the $j$ largest of the numbers $\varphi(x_{-i})$: it
+is reached by marking the corresponding points, ties broken by a Borel order.
+With $A_t=\{\varphi>t\}$ we have
+$\Sigma_j(x)=\int_0^\infty\min(N_{A_t}(x),j)\dd t$ and
+$\E\varphi f=\int_0^\infty\E[f;A_t]\dd t$. Integration
+of~\eqref{eq:how-bad-can-a-calibration-sample-be--landau-condition} over $t$ gives
+$\E\varphi f\le\sup_{\mathcal M}\E\varphi M$, a contradiction.
+\end{proof}\uses{thm:how-bad-can-a-calibration-sample-be--purification,eq:how-bad-can-a-calibration-sample-be--pairing,eq:how-bad-can-a-calibration-sample-be--necessary,eq:how-bad-can-a-calibration-sample-be--landau-condition}
+
+For $m=1$ the right side of~\eqref{eq:how-bad-can-a-calibration-sample-be--landau-condition} depends on
+$A$ only through $P(A)$. This is why the theorem then turns into one
+about laws.
+
+\begin{proof}[Proof of Corollary~\ref{cor:how-bad-can-a-calibration-sample-be--one-point}]
+Let $a=P(A)$. Then $N_A(X)\ge1$ has probability $1-(1-a)^2$, so
+condition~\eqref{eq:how-bad-can-a-calibration-sample-be--landau-condition} says $\E[f;A]\le a-a^2/2$, and the condition on the mean says that equality holds for
+$a=1$. If this is so, take $A=\{f>t\}$: then
+$\E(f-t)^+=\E[f;A]-ta\le\sup_a(a-a^2/2-ta)=(1-t)^2/2=\E(U-t)^+$ for
+$0\le t\le1$, and with equal means this is the convex order. Conversely, let
+$f(Y)\le_{\mathrm{cx}}U$. For every $t$,
+$\E[f;A]\le ta+\E(f-t)^+\le ta+(1-t)^2/2$, and $t=1-a$ gives $a-a^2/2$. For the
+last statement, a space without atoms carries a function $f$ with any given law.
+\end{proof}\proves{cor:how-bad-can-a-calibration-sample-be--one-point}\uses{thm:how-bad-can-a-calibration-sample-be--function-landau,eq:how-bad-can-a-calibration-sample-be--landau-condition}
+
+For $m\ge2$ the right side depends on how the samples in $A$ overlap. If $m=2$ and $A$ consists of the pairs inside two halves of the population, then three random points contain a member of $A$ with probability $1$. If $A$ consists of the pairs of points from different halves, this probability is $\frac34$. Both sets have probability $\frac12$.
+\section{Conclusion and limits}\label{sec:how-bad-can-a-calibration-sample-be--conclusion}\ReaderFocus{thm:how-bad-can-a-calibration-sample-be--ceiling}
+
+The coverage guarantee of full conformal prediction is a count: in each set of $m+1$ points, $j$ are missed. The same count limits how unevenly the misses can be distributed over calibration samples. For one calibration point the limit is Landau's theorem. For more points the samples with a large miss probability form a hypergraph, and the limit comes from the number of its edges in a random set of $m+1$ points. It rules out an almost null prediction set with a probability close to $\alpha$ when few points are missed. For a fixed level and a large sample it leaves room for rules that are almost all or nothing, and such rules exist.
+
+The limits are these.
+\begin{itemize}
+\item The calibration points and the new point are independent with the same law. For exchangeable data the ceiling is false, see Remark~\ref{rem:how-bad-can-a-calibration-sample-be--atoms}.
+\item The law of the data has no atoms. The removal of coins in Section~\ref{sec:how-bad-can-a-calibration-sample-be--coins} and all constructions use this. The upper bounds hold with atoms if equal points of a sample are treated alike.
+\item Rules are symmetric in the calibration points, and they mark exactly $j$ points in each set of $m+1$ points. If ties lead to fewer marks, the upper bounds for large values of $M$ remain, as explained in Section~\ref{sec:how-bad-can-a-calibration-sample-be--rules}.
+\item The bad rules are constructed for a known law of the data. They show what the guarantee permits, not what a common score does.
+\item The least law above all miss probabilities is determined for $m=1$ and $m=2$. For $m\ge3$ the law $Q_{m,j}$ is an upper bound, sharp in the senses of Section~\ref{sec:how-bad-can-a-calibration-sample-be--large}.
+\item For $m\ge2$ Theorem~\ref{thm:how-bad-can-a-calibration-sample-be--function-landau} describes the miss functions. It is not a description of their laws.
+\end{itemize}
+\endgroup

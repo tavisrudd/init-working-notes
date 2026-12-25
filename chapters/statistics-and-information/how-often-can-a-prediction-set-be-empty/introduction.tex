@@ -1,0 +1,94 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{thm:empty}
+
+Conformal prediction turns $m$ calibration points into a set that contains a new point with probability at least $1-\alpha$, whatever the law of the data is. The probability is an average over calibration samples. For a given sample the prediction set can be useless: it can even be empty. How often can that happen?
+
+Take $m=2$ calibration points and the level $\alpha=\frac23$, so that at most two of any three points may be missed. Divide the space into two halves of equal probability. If the two calibration points lie in different halves, let the prediction set be empty. If they lie in the same half, let it contain the other half. No three points violate the rule: if exactly two of them share a half, only these two are missed, and if all three do, we let two of them be missed. So the prediction set is empty with probability $\frac12$. Mantel's theorem says that a graph without triangles has at most about half of all possible edges, and it shows that no rule for $m=2$ does better. We prove that this is the general picture: the supremum over all rules of the probability of an empty set is a Tur\'an density. For $m=2$ two halves reach it, but in general no rule needs to reach it.
+
+\subsection{The dictionary}\label{sec:rules}
+
+Let $P$ be a probability law on a standard Borel space $X$. Fix integers $m\ge1$ and $1\le j\le m$, and put $\alpha=j/(m+1)$. The random points $z_1,z_2,\dots$ are independent with law $P$, unless another law is stated. Write $S=(z_1,\dots,z_m)$ for the calibration sample and $T=(z_1,\dots,z_{m+1})$, and let $T-z_i$ be $T$ without its $i$-th point.
+
+\begin{definition}[Rule]\label{def:rule}
+A \emph{rule with $j$ misses} is a measurable function $w\colon X\times X^m\to[0,1]$, written $w(z;S)$ and symmetric in the $m$ points of $S$, with $\sum_{i=1}^{m+1}w(z_i;T-z_i)\le j$ almost surely. Given $T$, the point $z_i$ is \emph{marked}, or missed, with probability $w(z_i;T-z_i)$. The rule is \emph{full} if the sum is $j$ almost surely, and \emph{deterministic} if $w$ takes only the values $0$ and $1$. The \emph{miss probability} of the sample is
+\[ M=M(S)=\int_X w(z;S)\,P(\dd z). \]
+\end{definition}\uses{sec:rules}
+
+Full conformal prediction at level $\alpha$ is of this kind. It starts from a score $s(z;T)$, a number that says how unusual the point $z$ of $T$ is, and that does not depend on the order of $T$. A point $z$ belongs to the prediction set $C(S)$ if its score in $T=(z_1,\dots,z_m,z)$ is at most the $(m+1-j)$-th smallest of the $m+1$ scores in $T$. Put $w(z;S)=1$ if $z$ is outside $C(S)$, and $0$ if not. At most $j$ of the $m+1$ points of $T$ are outside, and exactly $j$ if the scores are different. Conversely, every deterministic rule with $j$ misses comes from a score: give the marked points of $T$ the score $1$ and the others the score $0$. So the suprema below over deterministic rules are suprema over full conformal prediction with symmetric scores. The points $z_i$ stand for whole data points, such as pairs of a feature and a response. Since the $m+1$ positions are exchangeable, $\E M\le\alpha$, with equality for a full rule. The event $M=1$ means that the prediction set is a null set.
+
+\begin{definition}[Tur\'an density]\label{def:turan}
+An \emph{$m$-uniform hypergraph} is a set of vertices together with a family of $m$-element subsets, its edges; for $m=2$ it is a graph. It is \emph{$j$-sparse} if no $m+1$ of its vertices span more than $j$ edges. For $N\ge m+1$ let $\mathrm{ex}_N(m,j)$ be the largest number of edges of a $j$-sparse $m$-uniform hypergraph on $N$ vertices, $\pi_N(m,j)=\mathrm{ex}_N(m,j)/\binom Nm$, and $\pi(m,j)=\lim_{N\to\infty}\pi_N(m,j)$.
+\end{definition}
+
+The limit exists, because $\pi_N$ does not increase with $N$: average over the subsets of $N$ of $N+1$ vertices. This argument is due to Katona, Nemetz and Simonovits \cite{katona-nemetz-simonovits}. In \cite{pikhurko-yang-zhu} the number $\pi(m,j)$ is written $\pi(H^m_{j+1})$, where $H^m_{j+1}$ is the $m$-uniform hypergraph with $m+1$ vertices and $j+1$ edges.
+
+\begin{table}[ht]
+\centering
+\caption{The dictionary. The third column is the example above, $m=j=2$. A vertex of a set $T$ of $m+1$ vertices has to be marked if the other $m$ form an edge.}\label{tab:dictionary}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+prediction & hypergraph & example\\
+\midrule
+data point & vertex & point in one of two halves\\
+calibration sample & set of $m$ vertices & pair of points\\
+empty prediction set & edge & pair in different halves\\
+sample and new point & set of $m+1$ vertices & triple\\
+missed point & marked vertex & the two points in one half\\
+level $\alpha=j/(m+1)$ & at most $j$ edges in $m+1$ vertices & no triangle\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Results}\label{sec:results}
+
+\begin{theorem}[Empty prediction sets and Tur\'an densities]\label{thm:empty}
+Let $m\ge1$, $1\le j\le m$, let the data be independent with a common law $P$ without atoms, and consider all rules with $j$ misses, with or without coins.
+\begin{enumerate}
+\item The supremum of $\PP(M=1)$ over these rules is $\pi(m,j)$. It is the same for deterministic full rules, and also if one asks that every point outside $S$ is missed, not only almost every point.
+\item For every rule, every $0<\varepsilon<1$ and every $N\ge m+1$,
+\begin{equation}\label{eq:almost-empty}
+\PP(M\ge1-\varepsilon)\le\pi_N(m,j)+(m+1)\tbinom N{m+1}\,\varepsilon .
+\end{equation}
+Hence $\sup\PP(M\ge1-\varepsilon)\to\pi(m,j)$ as $\varepsilon\to0$, where the supremum is over all rules.
+\item Let $q$ new points be tested with independent coins. The supremum over all rules of the probability that all of them are missed is $\sup\E M^q$, and it tends to $\pi(m,j)$ as $q\to\infty$. The same holds if the coins are tossed once for all points, provided that each outcome of the coins gives a rule with $j$ misses.
+\end{enumerate}
+The upper bounds hold for every law $P$, with or without atoms.
+\end{theorem}\uses{def:rule,def:turan}
+
+The value does not depend on $P$. It is a supremum, and it need not be reached by a rule. For three calibration points at level $\frac34$ it is the density in Tur\'an's problem on the tetrahedron, which is open: the value is at least $\frac59$, and Tur\'an's conjecture says that it is $\frac59$. Table~\ref{tab:values} lists what is known.
+
+\begin{table}[ht]
+\centering
+\caption{The supremum over all rules of the probability of an empty prediction set, for independent data without atoms. The sources are given in Example~\ref{ex:values}.}\label{tab:values}
+\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+$m$ & $j$ & level & $\sup\PP(M=1)$ & status\\
+\midrule
+$m$ & $1$ & $1/(m+1)$ & $0$ & elementary\\
+$2$ & $2$ & $2/3$ & $1/2$ & Mantel's theorem; reached by two halves\\
+$3$ & $2$ & $1/2$ & between $2/7$ and $0.286889$ & open; $2/7$ is conjectured\\
+$3$ & $3$ & $3/4$ & between $5/9$ and $0.5578$ & open; Tur\'an's tetrahedron\\
+$4$ & $2$ & $2/5$ & $1/4$ & known density; not reached by a rule\\
+$4$ & $4$ & $4/5$ & between $11/16$ and $0.7366$ & open; $11/16$ is conjectured\\
+$6$ & $2$ & $2/7$ & between $9/64$ and $1/6$ & bounds from the literature\\
+$m$ & $m$ & $m/(m+1)$ & between $1-\frac4{m+2}$ and $1-\frac1m$ & no value known for $m\ge3$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For general $m$ and $j$ a known bound says $\pi(m,j)\le(j-1)/m$, which is $\alpha-(1-\alpha)/m$. For example, with $99$ calibration points at level $\frac1{10}$ the prediction set is empty with probability at most $\frac1{11}$. Section~\ref{sec:linear} proves a version for all thresholds, $\PP(M\ge t)\le1-(1+\frac1m)(t-\alpha)$. Two statements have to be kept apart here. The density $\pi(m,j)$ can equal $(j-1)/m$, and it does for $m=4$, $j=2$. But for $m\ge3$ and $j\ge2$ no single rule on a population without atoms has $\PP(M=1)=(j-1)/m$ (Theorem~\ref{thm:not-reached}). So for four calibration points at level $\frac25$ the supremum is exactly $\frac14$, and it is not a maximum. Section~\ref{sec:linear} also shows that the infimum over all rules of the probability of a nonempty set has the order of $1-\alpha$, uniformly in $m$ and $j$.
+
+Section~\ref{sec:two} turns to a finite number of new points, for two calibration points at level $\frac13$. Then two new points are both missed with probability at most $\frac5{21}$, and three with probability at most $\frac{19}{105}$. Both bounds are reached, and only by one rule: divide the space into halves, the halves into halves, and so on, and in each triple mark the point that is separated first.
+
+Another chapter of these notes treats the whole law of the miss probability. Here we ask only how often it is $1$ or close to $1$, and for its second and third moments.
+
+\subsection{Related work}\label{sec:related}
+
+\emph{Conformal prediction.} That full conformal prediction can fail for a fraction of calibration samples close to $\alpha$ is known. Bian and Barber \cite[Theorem~2]{bian-barber} construct, for each law with a feature law without atoms and each $m\ge2$, a symmetric algorithm with $\PP(M\ge1-m^{-2})\ge\alpha-6\sqrt{\log m/m}$. Angelopoulos, Barber and Bates \cite[Theorem~4.3]{angelopoulos-barber-bates} construct a symmetric score with $\PP(M=1)\ge\alpha-O(\sqrt{\log m/m})$. With $\E M\le\alpha$ this gives the asymptotic value $\alpha$ of the supremum for large $m$ at a fixed level. Theorem~\ref{thm:empty} gives the exact value for each $m$ and $j$ in terms of a Tur\'an density.
+
+\emph{Tur\'an densities.} The problem goes back to Tur\'an \cite{turan}, and the case of graphs without triangles to Mantel \cite{mantel}. Each half of the proof of Theorem~\ref{thm:empty} is a standard step there: sampling finitely many points, and the blow-up of a finite hypergraph. Austin \cite[p.~137]{austin} describes the Tur\'an density as the largest edge density of an exchangeable random hypergraph without the forbidden configuration, and notes that this maximum is attained. Sampling from a rule gives such random hypergraphs, but not all of them, and Theorem~\ref{thm:not-reached} shows that the difference matters. The bound $(j-1)/m$ is called well known by Sidorenko \cite{sidorenko-turan}, who refers to Markstr\"om and Thomassen \cite[Corollary~3.9]{markstrom-thomassen}. Pikhurko, Yang and Zhu \cite{pikhurko-yang-zhu} derive it from Sidorenko's paper \cite{sidorenko-forms} of 1982. They also show that it is close to the truth, and we use their estimate as Theorem~\ref{thm:imported-gap}. For $j=2$ and hypergraphs on $N$ vertices Gunderson and Semeraro \cite[Proposition~14]{gunderson-semeraro} prove a bound of this kind by a similar count, and show that equality holds if and only if each set of $m-1$ vertices lies in exactly $N/m$ edges, so that the hypergraph is a design. Belkouche, Boussa\"iri, Lakhlifi and Zaidi \cite[Section~3]{belkouche-et-al} quote this result.
+
+\emph{Two new points.} The inequalities of Section~\ref{sec:two} are proved by Razborov's method of flag algebras \cite{razborov}. For rules that come from binary trees they were known in another form. The first follows from a theorem of Czabarka, Sz\'ekely and Wagner \cite{czabarka-szekely-wagner} on balanced trees with four leaves, and the second from a theorem of Dossou-Olory \cite{dossou-olory} on caterpillars with five leaves; see Remark~\ref{rem:trees}. Brosch and Puges \cite{brosch-puges} developed flag algebras for such trees. Our statement concerns all rules, and says that the trees with equal halves are the only extremal ones. A related problem is the largest sum of squared codegrees in a $3$-uniform hypergraph with forbidden subgraphs, studied by Balogh, Clemen and Lidick\'y \cite{balogh-clemen-lidicky}. There no point of a triple is marked, and for some forbidden families the conjectured extremal constructions are also iterated.
+
+In a bounded search we located no earlier source for the identity of Theorem~\ref{thm:empty}, for Theorem~\ref{thm:not-reached}, or for Theorem~\ref{thm:nested-halving} on rules that do not come from trees. The search did not cover MathSciNet, and it did not follow all works that cite the sources above.\footnote{We have not yet read several of these sources. We know Tur\'an \cite{turan}, Mantel \cite{mantel}, Sidorenko's paper of 1982 \cite{sidorenko-forms}, Katona, Nemetz and Simonovits \cite{katona-nemetz-simonovits}, Markstr\"om and Thomassen \cite{markstrom-thomassen}, Frankl and F\"uredi \cite{frankl-furedi}, the second paper of Gunderson and Semeraro \cite{gunderson-semeraro-switching} and the bound of Jeong et al.\ \cite{jeong-et-al} from the papers that cite them, and Razborov's paper \cite{razborov} from later uses of the method. If one of them has a result given here, we will correct the credits.}

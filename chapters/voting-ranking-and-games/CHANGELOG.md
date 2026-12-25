@@ -1,5 +1,16 @@
 # Voting, Ranking and Games: changes
 
+## v0.70.0
+
+Extended:
+
+- Bounded Deterministic Symmetric Scores with a Distribution-Free Mean Take Finitely Many Values. New Section 6 on several sets chosen from one sample: when their probabilities have a common joint law, and two sets whose probabilities are each uniform for all populations but together show the mass of a given set modulo 1. No released statement or number has changed.
+
+References to other chapters added in:
+
+- With I.I.D. Students and No Surplus Seats, College-Optimal Demand Is Exactly Dirichlet.
+- Distribution-Free Dirichlet Block Coverages: A Counting Test on Samples of Bounded Size.
+
 ## v0.68.0
 
 One new chapter.

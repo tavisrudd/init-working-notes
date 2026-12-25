@@ -1,5 +1,22 @@
 # Statistics and Information: changes
 
+## v0.70.0
+
+Three new chapters.
+
+- How Bad Can a Calibration Sample Be? A Ceiling in Convex Order for Full Conformal Prediction.
+- How Often Can a Prediction Set Be Empty? Conformal Prediction and Turán's Problem.
+- Which Fixed Lists of Permutations Are Valid for Every Statistic? Only Groups, and One Level Decides.
+
+Extended:
+
+- The Price of Pooling Two Exact Observers Depends Only on the Likeliest Values. New Theorem 6.5: the exact loss that a last observer can cause against several bits, for every joint law of the bits that is independent of the question. No released statement or number has changed.
+
+References to other chapters added in:
+
+- Distribution-Free Coverage with Independent Coordinates: Permutation Grids and Latin Hypercubes.
+- A Stationary Wonham Filter Is Reversible Only If Its Signal Is Independent Ladders in Orthogonal Channels.
+
 ## v0.67.0
 
 One new chapter.

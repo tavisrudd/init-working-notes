@@ -1,5 +1,19 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.70.0
+
+One new chapter.
+
+- What a Nearly Exact Reduction of a Markov Chain Preserves.
+
+Extended:
+
+- A Tournament at Every Vertex: Random Matchings from Exponential Scores. New Proposition 6.2: the formula for edge covers cannot be made smaller. No released statement or number has changed.
+
+References to other chapters added in:
+
+- Three Boxes and the Arrow of Time.
+
 ## v0.69.0
 
 One new chapter.

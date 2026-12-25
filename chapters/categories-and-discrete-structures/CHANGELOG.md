@@ -1,5 +1,15 @@
 # Categories, Logic and Discrete Structures: changes
 
+## v0.70.0
+
+Extended:
+
+- Fractional Edge Colourings of Multigraphs: A Share for Each Edge. New section on edge covers: bounds for matchings and for edge covers are equivalent, and each edge of a random edge cover has a bound from the degrees of its two ends. No released statement or number has changed.
+
+References to other chapters added in:
+
+- When a Table Is Split in Two and Rejoined, Double Stars Give the Most False Rows for Their Loss of Information.
+
 ## v0.69.0
 
 Two chapters extended. No released statement or number has changed.

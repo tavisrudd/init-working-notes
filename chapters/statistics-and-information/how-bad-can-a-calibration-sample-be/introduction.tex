@@ -1,0 +1,103 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{thm:ceiling}
+
+Conformal prediction turns any score into a prediction set that misses a new point with a chosen probability $\alpha$, whatever the law of the data is. This guarantee is an average over calibration samples. A user has one sample. Given this sample, the probability of a miss is a number $M$ that may be far from $\alpha$, and over all samples it is a random variable with mean $\alpha$. How bad can it be?
+
+Here is a small example with two calibration points and $\alpha=\frac13$. Take three independent points from the same law without atoms, two for calibration and one new. A rule names one of the three as the one to be missed, without knowing which point is new. So the new point is missed with probability $\frac13$. Consider two rules.
+\begin{itemize}
+\item \emph{A fixed order.} Name the largest of the three points in some fixed order. If the order is that of a uniform variable, then $M=1-\max(y_1,y_2)$ for the calibration points $y_1,y_2$, and $P(M\ge1-t)=t^2$.
+\item \emph{Two halves.} Divide the population into two halves of probability $\frac12$. If one of the three points is alone in its half, name it. If all three are in the same half, name one of them at random. Suppose that the two calibration points are in the same half, which has probability $\frac12$. Then the new point is missed if it lies in the other half, and with probability $\frac13$ if it lies in the same half. So $M=\frac12+\frac12\cdot\frac13=\frac23$. If the calibration points are in different halves, the new point is never alone, and $M=0$.
+\end{itemize}
+Now take ten groups of probability $\frac1{10}$ in place of two halves, and name a point only if the other two share a group without it; otherwise name one at random. The two calibration points are in the same group with probability $\frac1{10}$, and then $M=\frac9{10}+\frac1{10}\cdot\frac13=\frac{14}{15}$. Under the first rule $M\ge\frac{14}{15}$ has probability $\frac1{225}$.
+
+This chapter proves that there is a limit to such effects. For each number $m$ of calibration points and each level $\alpha=j/(m+1)$ there is one explicit law such that $M$ is less spread out than this law, for every rule and every law of the data without atoms. For a user the limit is strong when few points are calibrated or when $j$ is small. For a fixed level and many calibration points it says little more than the mean $\alpha$ does, and we show that not much more is true.
+
+\subsection{The method}\label{sec:rules}
+
+Let $\mathsf X$ be a standard Borel space and $P$ a probability law without atoms on it. In a regression or classification problem a point of $\mathsf X$ is a pair of a feature and a response. Fix integers $m\ge1$ and $1\le j\le m$, and put $\alpha=j/(m+1)$. The $m$ calibration points and the new point are independent with law $P$. All statements about points hold almost everywhere for the relevant power of $P$ unless we say otherwise.
+
+\emph{Full conformal prediction} works as follows \cite{vovk-gammerman-shafer,angelopoulos-barber-bates}. A score measures how strange a point looks among given points; it does not depend on the order in which these points are given. For a calibration sample $y$ and a possible new point $z$, compute the scores of all $m+1$ points of $y\cup\{z\}$ among these points, and mark the $j$ points with the largest scores, where ties are broken by a fixed order of $\mathsf X$. The prediction set consists of all $z$ that are not marked. So the new point is \emph{missed} if it is marked. For a given feature, the prediction set for the response is the corresponding section. All $m+1$ points are treated alike, so the new point is missed with probability $\alpha$.
+
+For our question only the marks matter.
+
+\begin{definition}[Rules and miss function]\label{def:rule}
+A \emph{fractional rule} is a Borel function
+$v\colon\mathsf X^{m+1}\to[0,1]$, written $v(z;y)$ with $z\in\mathsf X$ and
+$y\in\mathsf X^m$, that is symmetric in the $m$ entries of $y$ and satisfies
+\begin{equation}\label{eq:marks}
+\sum_{i=0}^{m}v(x_i;x_{-i})=j
+\end{equation}
+for almost every $x=(x_0,\dots,x_m)$, where $x_{-i}$ is $x$ without $x_i$.
+It is a \emph{rule} if its values are $0$ and $1$. The \emph{miss function} is
+$M_v(y)=\int v(z;y)\,P(\dd z)$, a symmetric function on $\mathsf X^m$.
+\end{definition}\uses{sec:rules}
+
+A rule marks $j$ of each $m+1$ points, and $M_v(y)$ is the probability that a new point is marked, hence missed, given the calibration sample $y$. Every score gives a rule. Conversely, every rule comes from a score, namely from the rule itself: marked points have score $1$ and the others $0$. A fractional rule is a rule that may toss a coin, as in the example of the two halves.
+
+If ties are not broken, at most $j$ points are marked. One can then mark further points, for example the first ones in a fixed order, until there are $j$. This gives a rule whose miss function is at least as large, so upper bounds for large values of the miss probability also hold without breaking ties.
+
+Let $Y=(Y_1,\dots,Y_m)$ have law $P^m$ and let $X=(X_0,\dots,X_m)$ have law $P^{m+1}$. We write $M_v$ also for the random variable $M_v(Y)$, and $M$ if the rule is clear. For a bounded symmetric Borel function $\varphi$ on $\mathsf X^m$, exchangeability gives
+\begin{equation}\label{eq:pairing}
+\E\,\varphi(Y)M_v(Y)=\frac1{m+1}\,
+\E\sum_{i=0}^{m}\varphi(X_{-i})\,v(X_i;X_{-i}).
+\end{equation}
+For $\varphi=1$ this and~\eqref{eq:marks} show that $\E M_v=\alpha$. For a symmetric
+Borel set $A\subset\mathsf X^m$ and $x\in\mathsf X^{m+1}$ let
+\begin{equation}\label{eq:count}
+N_A(x)=\#\{i:0\le i\le m,\ x_{-i}\in A\}
+\end{equation}
+be the number of $m$-subsets of the sample $x$ that belong to $A$. For $\varphi=\mathbf 1_A$ the sum in~\eqref{eq:pairing} is at most $\min(N_A(X),j)$, since the values of $v$ are at most $1$ and have sum $j$. So
+\begin{equation}\label{eq:necessary}
+\E\bigl[M_v(Y);\,Y\in A\bigr]\le\frac{\E\min(N_A(X),j)}{m+1}.
+\end{equation}
+Everything below rests on this inequality.
+
+\begin{remark}[Null sets]\label{rem:null-sets}
+A rule in the sense of Definition~\ref{def:rule} can be changed on a symmetric
+Borel null set, where one marks the $j$ first points of a fixed Borel order of
+$\mathsf X$. Then every set of $m+1$ distinct points has exactly $j$ marked
+points. Hence its miss probability has mean $\alpha$ for \emph{every} law
+without atoms, also for laws that are singular to $P$.
+\end{remark}
+
+\subsection{The ceiling}\label{sec:result}
+
+To compare how much random variables vary we use the convex order. For laws $\mu$, $\nu$ on $[0,1]$ we write $\mu\le_{\mathrm{cx}}\nu$ if
+$\int\phi\,\dd\mu\le\int\phi\,\dd\nu$ for every convex function $\phi$ on $\R$, and we use the same sign for random variables with these laws. Then $\mu$ and $\nu$ have the same mean, and neither the variance of $\mu$ nor its mean excess $\int(x-t)^+\mu(\dd x)$ over a threshold $t$ is larger than that of $\nu$. Conversely, equal means and the inequalities for the functions $(x-t)^+$, $0\le t\le1$, suffice, because a convex function on $[0,1]$ is a limit of sums of an affine function and of nonnegative multiples of these functions. So a law that is above $M$ in convex order bounds the expected value of every convex loss.
+
+For $1\le j\le m$ let $Q_{m,j}$ be a random variable that is
+\begin{equation}\label{eq:ceiling-law}
+1\ \text{w.p. }\tfrac{j-1}m,\qquad
+0\ \text{w.p. }\tfrac{m-j}m,\qquad
+\text{uniform on }\Bigl[\tfrac{m-j}{m+1},\tfrac{m-j+2}{m+1}\Bigr]
+\ \text{w.p. }\tfrac1m ,
+\end{equation}
+where w.p.\ means ``with probability''. Its mean is $\frac{j-1}m+\frac{m-j+1}{m(m+1)}=\frac j{m+1}$. For $m=1$ it is
+uniform on $[0,1]$.
+
+\begin{theorem}[The ceiling]\label{thm:ceiling}
+Let $1\le j\le m$ and let $P$ be a law without atoms. For every fractional rule
+$v$, in particular for every rule that marks $j$ of each $m+1$ points,
+\[
+M_v(Y)\le_{\mathrm{cx}}Q_{m,j}.
+\]
+For $m=1$ the law $Q_{1,1}$ is uniform and is reached. For $m\ge2$ and
+$j\in\{1,m\}$ no rule has $M_v(Y)$ distributed as $Q_{m,j}$.
+\end{theorem}\uses{def:rule,eq:ceiling-law}\ReaderCites{thornblad2016,pikhurko-yang-zhu2026}
+
+The idea is to count. Let $A$ be the set of calibration samples with a large miss probability, and let $a$ be its probability. In a random set of $m+1$ points, let $N$ be the number of $m$-subsets that belong to $A$. By~\eqref{eq:necessary} at most $\min(N,j)$ of them can be used, since there are only $j$ marks. The first two moments of $N$ are known up to one variance, and $\min(N,j)$ lies below a quadratic polynomial in $N$ that agrees with it at $N=0,j,m+1$. This bounds the mean of $M$ on $A$ by a function of $a$ alone, and the bound is that of the law $Q_{m,j}$. The loss at each step can be written down exactly (Proposition~\ref{prop:deficit}).
+
+For $m=1$ the theorem is a form of Landau's theorem on the scores of tournaments, and it is known (Section~\ref{sec:one-point}). For $m=2$ and $\alpha=\frac13$ there is a least law $Q^*$ above all miss probabilities, a little below $Q_{2,1}$ (Section~\ref{sec:two-points}). For large $m$ the law $Q_{m,j}$ is close to a coin that shows $1$ with probability $\alpha$, and there are rules that behave almost like this coin (Section~\ref{sec:large}). In between, Section~\ref{sec:coins} shows that for a given law of the data the coin of a fractional rule can be removed, and Section~\ref{sec:functions} describes all miss functions.
+
+\subsection{Related work}\label{sec:related}
+
+\emph{Coverage given the sample.} In split conformal prediction the score is fixed before the calibration sample is seen. If the scores have a law without atoms, the rule is a fixed order, and $M$ has the law $\mathrm{Beta}(j,m+1-j)$, see \cite[Section~4.1]{angelopoulos-barber-bates}. For full conformal prediction Bian and Barber \cite[Theorem~2]{bian-barber2023} showed that no such concentration holds in general: if the law of the features has no atoms, there is a symmetric algorithm with $P(M\ge1-m^{-2})\ge\alpha-6\sqrt{\log m/m}$. Angelopoulos, Barber and Bates \cite[Theorem~4.3]{angelopoulos-barber-bates} obtain a prediction set of probability zero with probability at least $\alpha-O(\sqrt{\log m/m})$. These theorems give bad rules for large $m$. The ceiling is a bound in the other direction, for every $m$.
+
+That a symmetric method with guaranteed coverage for all exchangeable laws is a full conformal method is \cite[Theorem~9.7]{angelopoulos-barber-bates}, credited there to Vovk, Gammerman and Shafer. So the restriction to such rules loses little.
+
+\emph{Tournaments.} Landau \cite{landau1953} characterised the score sequences of tournaments. Th\"ornblad \cite{thornblad2016} proved the corresponding theorem for limits of tournaments, which is the case $m=1$ here. Aldous and Kolesnik \cite{aldous-kolesnik2018} state the finite theorem for mean scores, due to Moon, as a convex order.
+
+\emph{Extremal graph theory.} The sets $A$ above are $m$-uniform hypergraphs, and the inequalities that we need are of a kind studied there. At the point $a=\frac{j-1}m$ the ceiling contains a bound for Tur\'an densities. According to Pikhurko, Yang and Zhu \cite[(1.1)]{pikhurko-yang-zhu2026} it follows from Sidorenko \cite{sidorenko1982}, and a proof is in Markstr\"om and Thomassen \cite[Corollary~3.9]{markstrom-thomassen2021}. The proof of Markstr\"om and Thomassen has the same step with second moments, for hypergraphs in which no $m+1$ points span more than $j$ edges. For $j=m$ and $m=2$ the inequality is Goodman's \cite{goodman1959}. For $j=m$ and all $m$ one should compare de Caen \cite{decaen1983}. For $m=2$ the sharp bound of Section~\ref{sec:two-points} rests on a known polygon, which Bollob\'as \cite{bollobas1976} placed below the curve of the least densities of triangles; Razborov \cite{razborov2008} determined the curve itself.
+
+\emph{Coins.} Dvoretzky, Wald and Wolfowitz \cite{dvoretzky-wald-wolfowitz1951} removed randomisation from decision procedures for finitely many laws without atoms. Gutmann, Kemperman, Reeds and Shepp \cite{gkrs1991} replaced a density between $0$ and $1$ by one with values $0$ and $1$ and the same marginals. In Section~\ref{sec:coins} there is one more constraint, the number $j$ of marks in each set of $m+1$ points.
+
+In a bounded search we located no earlier source for Theorem~\ref{thm:ceiling} with $m\ge2$ as a statement on all sets $A$ or on the convex order, for the identity of Proposition~\ref{prop:deficit}, for the law $Q^*$, for Theorem~\ref{thm:purification} with its constraint, or for Theorem~\ref{thm:function-landau} with $m\ge2$. The search did not include the works that cite these sources, and it did not cover MathSciNet.\footnote{We have not yet read several of the sources and are still tracking them down. The paper of Sidorenko \cite{sidorenko1982} is the one most likely to contain the inequality behind Theorem~\ref{thm:ceiling} in the form for all sets $A$; we know it only from Pikhurko, Yang and Zhu \cite{pikhurko-yang-zhu2026}. De Caen \cite{decaen1983} may have the case $j=m$; we know only a review of it. We know Gutmann, Kemperman, Reeds and Shepp \cite{gkrs1991} from the abstract, Bollob\'as \cite{bollobas1976} and Razborov \cite{razborov2008} from Pikhurko and Razborov \cite{pikhurko-razborov2017} and other later accounts, and Landau \cite{landau1953} from Th\"ornblad \cite{thornblad2016}. We have not yet seen Goodman \cite{goodman1959}, Dvoretzky, Wald and Wolfowitz \cite{dvoretzky-wald-wolfowitz1951} or the book of Vovk, Gammerman and Shafer \cite{vovk-gammerman-shafer}. If one of them has a result given here, we will correct the credits.}
