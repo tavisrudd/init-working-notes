@@ -1,0 +1,703 @@
+\part{Choosing the Best of k Prediction Scores on Independent Calibration Data Costs at Most a Harmonic Number}\label{part:choosing-the-best-of-k-scores}
+\begingroup
+\begin{abstract}
+A user calibrates $k$ prediction scores on the same $m$ data points and then keeps the one that looks best. How much coverage can this cost? We prove that for independent data with a common law and scores fixed in advance the choice multiplies the probability of missing a new point by at most the harmonic number $H_k=1+\frac12+\dots+\frac1k$, for all $m$ and $k$ and at every common nominal level $j/(m+1)$. The choice may use the calibration data and coins, but not the new point or its covariates, and the coverage is marginal, an average over calibration samples. More exactly, the miss probability is at most $\frac1{m+1}$ times the mean of the largest of $k$ independent Gamma variables of shape $j$. For $j=1$ this is $\frac{H_k}{m+1}$, which is nearly reached when $m$ is much larger than $k$. If the data are only exchangeable, the union bound gives the factor $k$, and at the strictest level this is attained for $k\le m+1$. The proof leaves out one of $m+1$ points: at most one of them can fall between the two largest misses. If $kj\le m+1$, the joint law of the $k$ misses is compared with a Dirichlet law, and there is an exact counterpart for samples from a finite population. At the strictest level we find the exact price for $k\le3$ and for $m=1$, and its order for many scores. The order $\log k/m$ at the strictest level already follows from the known union bound over Beta laws. As a rule for the level the exact constant gains little over that bound when it is integrated: for $m=999$, $k=10$ and a target of $0.1$ the levels are $\frac{85}{1000}$ and $\frac{84}{1000}$.
+\end{abstract}
+\section{Introduction}\label{sec:choosing-the-best-of-k-scores--intro}\ReaderFocus{thm:choosing-the-best-of-k-scores--race-bound}
+
+A conformal prediction set is made from a score, and a user often has several scores to choose from: several models, or one model with several settings. It is tempting to calibrate all of them on the same data and then to keep the one whose prediction sets look best, for example the smallest ones. After such a choice the usual guarantee no longer holds. A score may look best only because its calibration happened to be too optimistic. How much can be lost?
+
+This chapter gives the exact constant for independent data with a common law. If $k$ scores are fixed in advance and calibrated at the same nominal level on the same $m$ points, then whatever choice is made from the calibration data, without looking at the new point, the probability of missing a new point is at most
+\[
+ H_k=1+\tfrac12+\tfrac13+\dots+\tfrac1k
+\]
+times the nominal level, for all $m$ and $k$. For ten scores the factor is $2.93$, for a hundred it is $5.19$. At the strictest level no smaller factor holds for all large $m$, and in one model with a circular response the familiar rule ``take the shortest set'' loses nearly the whole factor when $m$ is much larger than $k$. At more usual levels it is much closer to $1$, and we give the bound for each level. If the data are only exchangeable, the factor can be as large as $k$.
+
+Two scores show both facts. Let the data be real numbers, let the score $f$ be the number itself and the score $-f$ its negative. At the strictest level the prediction set of $f$ is everything up to the largest calibration point, and that of $-f$ is everything from the smallest one on.
+\begin{itemize}
+\item \emph{Independent points without ties.} We may take them uniform on $[0,1]$. The $m$ points cut the interval into $m+1$ spacings. The score $f$ misses a new point with the length of the last spacing, $-f$ with the length of the first. Each has mean $\frac1{m+1}$, the nominal level. The user who always takes the worse of the two gets the larger of two spacings, and its mean is $\frac32\cdot\frac1{m+1}$. Here $\frac32=H_2$.
+\item \emph{Exchangeable points.} Let the data be $m+1$ fixed different numbers in random order, one of them the new point. The user, who sees $m$ of them, knows which one is absent. If it is the largest, the user takes $f$, and if it is the smallest, $-f$. So the miss probability is $\frac2{m+1}$, and the factor is $k=2$.
+\end{itemize}
+
+\subsection{The setting}\label{sec:choosing-the-best-of-k-scores--setting}
+
+Let $\mu$ be a probability law on a measurable space and let $f_1,\dots,f_k$
+be measurable real functions, the scores, fixed in advance. In regression or classification a point $x$ of the space is a pair of a feature and a response, and a large score means that the response looks strange for this feature. Until
+Corollary~\ref{cor:choosing-the-best-of-k-scores--atoms} we assume that each $f_i(X)$, $X\sim\mu$, has a
+law without atoms. Put $r_i(x)=\mu\{f_i>f_i(x)\}$. Then $r_i(X)$ is uniform on
+$[0,1]$. For a finite sample $S$ let $D_i^{n}(S)$ be the $n$-th smallest of the
+numbers $r_i(s)$, $s\in S$, with $D_i^0(S)=0$ and $D_i^n(S)=1$ for $n>|S|$. For
+$1\le n\le|S|$ it is almost surely the $\mu$-mass of the set where $f_i$
+exceeds the $n$-th largest value of $f_i$ on $S$. This is the probability, given $S$, that
+a new point is missed by the prediction set $\{f_i\le \text{that value}\}$,
+whose nominal level is $n/(|S|+1)$. We call $D_i^n(S)$ the \emph{miss} of the score $i$. For one score its mean over all samples is the nominal level. The level with $n=1$ is the \emph{strictest level}.
+
+Fix weights $w_1,\dots,w_k>0$. For a vector $n=(n_1,\dots,n_k)$ of integers
+$n_i\ge0$ put $|n|=\sum_i n_i$ and
+\begin{equation}\label{eq:choosing-the-best-of-k-scores--largest-miss}
+ M_n(S)=\max_{i:\,n_i\ge1}D_i^{n_i}(S)/w_i ,\qquad M_0(S)=0 .
+\end{equation}
+Most readers may take $w_i=1$ and all $n_i$ equal to one number $j$. Then $M_n(S)$ is the largest of the $k$ misses at the level $j/(|S|+1)$.
+Let $e_i$ be the $i$-th unit vector. Throughout, $S$ is a sample of $m\ge0$
+independent points of law $\mu$, $X$ is one more such point, independent of $S$, and
+$Z=S\cup\{X\}$. No independence between the scores is assumed.
+
+\subsection{The bound}\label{sec:choosing-the-best-of-k-scores--result}
+
+Let $\Gamma_1,\dots,\Gamma_k$ be independent, $\Gamma_i$ with the Gamma law of
+shape $n_i$ and rate $1$, and put
+\begin{equation}\label{eq:choosing-the-best-of-k-scores--race-time}
+ Y_n=\max_{i:n_i\ge1}\Gamma_i/w_i,\qquad Y_0=0.
+\end{equation}
+One may think of $k$ clocks that ring at random, independently and at rate $1$ each. Then $\Gamma_i$ is the time at which the clock $i$ has rung $n_i$ times, and $\max_i\Gamma_i$ is the time at which the slowest clock is done.
+
+\begin{theorem}[The best of $k$ scores against a race]\label{thm:choosing-the-best-of-k-scores--race-bound}
+For all $k\ge1$, $m\ge0$, all integers $n_1,\dots,n_k\ge1$, all weights $w_i>0$, all laws
+$\mu$ and all scores without atoms under $\mu$, a sample $S$ of $m$ independent points of law $\mu$ satisfies
+\[
+ (m+1)\,\E\max_iD_i^{n_i}(S)/w_i\;\le\;\E\max_i\Gamma_i/w_i .
+\]
+More generally, for every integer $p\ge0$,
+$\frac{(m+p)!}{m!}\,\E M_n(S)^p\le\E Y_n^p$. If $G$ has the Gamma law of
+shape $m+1$ and rate $1$ and is independent of $S$, this says $\E(GM_n(S))^p\le\E Y_n^p$, and so
+$\E e^{sGM_n(S)}\le\E e^{sY_n}$ for all $s\ge0$. For $n_i=1$ and $w_i=1$,
+\[
+ (m+1)\,\E\max_iD_i^1(S)\le H_k=1+\tfrac12+\dots+\tfrac1k .
+\]
+\end{theorem}\uses{sec:choosing-the-best-of-k-scores--setting,eq:choosing-the-best-of-k-scores--largest-miss,eq:choosing-the-best-of-k-scores--race-time}
+
+The proof is in Section~\ref{sec:choosing-the-best-of-k-scores--race-bound}. For a user it says the following. Scores may now have atoms, that is, ties are allowed.
+
+\begin{corollary}[Choices, coins and atoms]\label{cor:choosing-the-best-of-k-scores--atoms}
+Let $f_1,\dots,f_k$ be any fixed scores, atoms allowed, let $S$ be a sample of $m$ independent points of law $\mu$ and $X$ a new point of law $\mu$, independent of $S$, and
+$1\le n_i\le m$. Let $\hat q_i$ be the $n_i$-th largest value of $f_i$ on $S$. Let
+$I$ be any choice in $\{1,\dots,k\}$ that is a function of $S$ and of coins, where the pair ($S$, coins) is
+independent of the new point $X$. Then
+\[
+ P\bigl(f_I(X)>\hat q_I\bigr)\le\frac1{m+1}\,\E\max_i\Gamma_i .
+\]
+If all $n_i=j$, the right side is at most
+$\bigl(j+\sqrt{2j\log k}+\log k\bigr)/(m+1)$.
+\end{corollary}\uses{thm:choosing-the-best-of-k-scores--race-bound}
+
+\begin{corollary}[The factor at every level]\label{cor:choosing-the-best-of-k-scores--harmonic-factor}
+In Corollary~\ref{cor:choosing-the-best-of-k-scores--atoms} let all $n_i=j$ with $1\le j\le m$. Then
+$P(f_I(X)>\hat q_I)\le H_k\cdot\frac j{m+1}$. That is, the choice multiplies the nominal level by at most $H_k$.
+\end{corollary}\uses{cor:choosing-the-best-of-k-scores--atoms}
+
+\begin{proof}
+Write $\Gamma_i=E_{i1}+\dots+E_{ij}$ with independent exponential variables of mean $1$. Then
+$\max_i\Gamma_i\le\sum_{l=1}^j\max_iE_{il}$, and each of these $j$ maxima has mean $H_k$, by the last display of Theorem~\ref{thm:choosing-the-best-of-k-scores--race-bound} and its proof, or because the maximum of $k$ such variables is a sum of independent exponential variables of means $\frac1k,\frac1{k-1},\dots,1$. Use Corollary~\ref{cor:choosing-the-best-of-k-scores--atoms}.
+\end{proof}\uses{cor:choosing-the-best-of-k-scores--atoms}
+
+\emph{What is guaranteed.} The probability is over the sample $S$, the coins and the new point together: this is marginal coverage. Given $S$, the miss
+$D_I^{n_I}(S)$ may exceed the bound. The choice may use the calibration sample, but not the new point, nor its covariates: choosing
+for each new $x$ the score with the shortest interval at $x$ is outside the theorem and can cost the factor $k$, up to a factor that is close to $1$ when $m$ is much larger than $k$
+(Proposition~\ref{prop:choosing-the-best-of-k-scores--sees-new-point} and the example after it). The scores must be fixed before $S$ is drawn, for instance fitted on other data. It is not enough that the coins alone are independent of $X$. For example, let $f$ and $-f$ be the two scores for uniform points on $[0,1]$, let $U$ be a calibration point, and let the coin be $X+U$ modulo $1$. This coin is independent of $X$, but together with $S$ it reveals $X$. The choice can then miss $X$ whenever it is the largest or the smallest of all $m+1$ points, with probability $\frac2{m+1}$ for $m\ge1$, more than $\frac{H_2}{m+1}$.
+
+\subsection{Which level to use}\label{sec:choosing-the-best-of-k-scores--levels}
+
+Let $\alpha$ be the miss probability that one is ready to accept. Calibrate all $k$ scores at the level $j/(m+1)$, where $j$ is the largest integer with
+\begin{equation}\label{eq:choosing-the-best-of-k-scores--gamma-rule}
+ \E\max(\Gamma_1,\dots,\Gamma_k)\le\alpha(m+1),\qquad\Gamma_i\text{ independent of shape }j .
+\end{equation}
+By Corollary~\ref{cor:choosing-the-best-of-k-scores--atoms} any choice from the calibration sample then has miss probability at most $\alpha$. If $H_k>\alpha(m+1)$, no level is allowed, and the prediction set is the whole space. There are three simpler rules.
+\begin{itemize}
+\item \emph{Closed form.} Replace the mean in~\eqref{eq:choosing-the-best-of-k-scores--gamma-rule} by $j+\sqrt{2j\log k}+\log k$. For a target $\alpha$ this shows that the level goes down by about $\sqrt{2\alpha\log k/m}$.
+\item \emph{Union bound, integrated.} Each miss $D_i^j(S)$ has the Beta law with parameters $j$, $m+1-j$. If $\beta$ has this law, then the largest of the $k$ misses exceeds $b$ with probability at most $\min(1,k\,P(\beta>b))$, so
+\begin{equation}\label{eq:choosing-the-best-of-k-scores--union-integrated}
+ (m+1)\,\E\max_iD_i^j(S)\le(m+1)\int_0^1\min\bigl(1,\,k\,P(\beta>b)\bigr)\,\dd b .
+\end{equation}
+The rule asks that the right side be at most $\alpha(m+1)$. The union bound over Beta laws is used by Liang, Zhou and Sesia \cite[proof of Proposition~A1]{choosing-the-best-of-k-scores--liang-zhou-sesia2023}, who go on with Markov's inequality in place of the integral.
+\item \emph{Union bound on the level.} Take the largest $j$ with $kj\le\alpha(m+1)$. This is the Bonferroni correction. It is valid for all exchangeable data, and even if the choice sees the new point.
+\end{itemize}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}rrrccccc@{}}
+\toprule
+$m$ & $\alpha$ & $k$ & no choice & Gamma mean & integrated union & closed form & Bonferroni\\
+& & & & \eqref{eq:choosing-the-best-of-k-scores--gamma-rule} & \eqref{eq:choosing-the-best-of-k-scores--union-integrated} & &\\
+\midrule
+$199$ & $0.10$ & $2$  & $20$ & $17$ & $16$ & $14$ & $10$\\
+$199$ & $0.10$ & $10$ & $20$ & $13$ & $13$ & $10$ & $2$\\
+$199$ & $0.10$ & $50$ & $20$ & $11$ & $10$ & $8$ & none\\
+\midrule
+$999$ & $0.05$ & $10$ & $50$ & $39$ & $38$ & $35$ & $5$\\
+\midrule
+$999$ & $0.10$ & $2$  & $100$ & $94$ & $92$ & $88$ & $50$\\
+$999$ & $0.10$ & $10$ & $100$ & $85$ & $84$ & $78$ & $10$\\
+$999$ & $0.10$ & $50$ & $100$ & $78$ & $78$ & $72$ & $2$\\
+\bottomrule
+\end{tabular}
+\caption{The largest $j$ for which the level $j/(m+1)$ is safe by each rule, if one of $k$ scores is chosen after calibration on $m$ points and the miss probability is to be at most $\alpha$. Larger is better. ``No choice'' is the usual value $\alpha(m+1)$ for one score fixed in advance. The first three rules for a choice need independent data and a choice that does not see the new point; Bonferroni needs neither.}
+\label{tab:choosing-the-best-of-k-scores--levels}
+\end{table}
+
+\begin{example}[Ten scores]\label{ex:choosing-the-best-of-k-scores--ten-scores}\evidence{levels}
+Let $m=999$, $k=10$ and $\alpha=0.1$, so $\alpha(m+1)=100$. The mean of the largest of ten independent Gamma variables is $99.74$ for shape $85$ and $100.82$ for shape $86$. So~\eqref{eq:choosing-the-best-of-k-scores--gamma-rule} allows the level $\frac{85}{1000}$. The integrated union bound allows $\frac{84}{1000}$, the closed form $\frac{78}{1000}$, and Bonferroni $\frac{10}{1000}$.
+\end{example}\uses{eq:choosing-the-best-of-k-scores--gamma-rule,eq:choosing-the-best-of-k-scores--union-integrated}
+
+Table~\ref{tab:choosing-the-best-of-k-scores--levels} should be read soberly. For independent data both sharp rules are far better than Bonferroni. But against the integrated union bound the Gamma mean gains at most two ranks in the table. So Theorem~\ref{thm:choosing-the-best-of-k-scores--race-bound} gives the exact constant and the law behind it, not a much better method. There is also a simple alternative that needs none of this: choose the score on one half of the calibration points and calibrate it on the other half, as Yang and Kuchibhotla \cite{choosing-the-best-of-k-scores--yang-kuchibhotla2025} propose, see \cite[Section~2]{choosing-the-best-of-k-scores--liang-zhu-barber2026}. Then the usual guarantee holds at the nominal level, for exchangeable data and for any number of scores. The price is that fewer points are left for calibration, and that fewer are used for the choice.
+
+\subsection{Independent or exchangeable data}\label{sec:choosing-the-best-of-k-scores--contrast}
+
+For exchangeable data the union bound is easy. The new point is missed by the score $i$ at the level $j/(m+1)$ only if it is among the $j$ points with the largest scores $f_i$ in $Z$. At most $kj$ of the $m+1$ points are among the first $j$ for some score. So every choice, even one that sees $X$, has miss probability at most $\frac{kj}{m+1}$. At the strictest level and for $k\le m+1$ the value $\frac k{m+1}$ is reached, by a choice that sees $S$ alone (Proposition~\ref{prop:choosing-the-best-of-k-scores--sees-new-point}).
+
+Independence replaces $k$ by $H_k$ here. The reason is that a sample from exchangeable data may tell the user what is still to come, and an independent sample does not. Sampling without replacement lies in between. For a random sample of $m$ from a population of $N$ points the factor at the strictest level is $k$ if $N=m+1$, and the bound of Corollary~\ref{cor:choosing-the-best-of-k-scores--population-price} tends to $H_k$ as $N$ grows.
+
+\subsection{The idea of the proof}\label{sec:choosing-the-best-of-k-scores--idea}
+
+Consider the strictest level. Let $a\ge b$ be the largest and the second largest of the $k$ misses. The gap $a-b$ is the probability that a new point $X$ falls between the two, that is, that the score with the largest miss misses $X$, but would no longer miss it if its set were enlarged until its miss is $b$. Now look at all $m+1$ points of $Z$ and leave out each of them in turn as the new point. At most one of them can fall between the two: the point with the largest score in $Z$ for the one score that has the largest miss on all of $Z$. Since each point is equally likely to be the new one, the mean gap is at most $\frac1{m+1}$. Next remove one of the $k$ scores at random. With probability $\frac1k$ this is the one with the largest miss, and then the maximum drops by the gap. So
+the mean of the largest of $k$ misses exceeds the mean of the largest of $k-1$ of them, averaged over the removed score, by at most $\frac1k\cdot\frac1{m+1}$, and the sum over $k,k-1,\dots,1$ is $\frac{H_k}{m+1}$. For independent exponential clocks the same recursion holds with equality. Lemma~\ref{lem:choosing-the-best-of-k-scores--leave-one-out} is this step for all levels, and Lemma~\ref{lem:choosing-the-best-of-k-scores--race} is the equality for the clocks.
+
+If the levels are not too large, $|n|\le m+1$, more is true. The joint law of the $k$ misses is compared with the law of sums of spacings of $m$ uniform points, a Dirichlet law (Section~\ref{sec:choosing-the-best-of-k-scores--dirichlet-comparison}). The extreme case is that of scores whose top sets are disjoint. Section~\ref{sec:choosing-the-best-of-k-scores--finite-samples} has the exact price for few scores and its order for many. It shows that the price is attained and, for three or more scores, below $H_k$ for every $m\ge1$ (Proposition~\ref{prop:choosing-the-best-of-k-scores--attained}), and it has the example of the shortest arc (Proposition~\ref{prop:choosing-the-best-of-k-scores--smallest-set}). Section~\ref{sec:choosing-the-best-of-k-scores--population} treats finite populations and Poisson samples.
+
+\subsection{Related work}\label{sec:choosing-the-best-of-k-scores--related}
+
+\emph{Choice after calibration.} Yang and Kuchibhotla \cite[Theorem~1]{choosing-the-best-of-k-scores--yang-kuchibhotla2025} study the choice of the smallest of $k$ conformal sets. For independent data they prove that its coverage is at least $(1+\frac1m)(1-\alpha)-\bigl(\sqrt{\tfrac12\log(2k)}+\tfrac13\bigr)/\sqrt m$. They also note that $\log k$ can be replaced by a Vapnik--Chervonenkis dimension when the score is chosen from infinitely many, and in their Section~5 they choose among all linear predictors, or all penalty parameters of ridge regression. This chapter treats finitely many scores only. Zeng, Liu, Jing and Wei \cite{choosing-the-best-of-k-scores--zeng-liu-jing-wei2025} bound the loss from tuning by empirical process theory, with a bound of the same order for finitely many parameters and one for parameters in $\R^d$. Liang, Zhou and Sesia \cite[Proposition~A1]{choosing-the-best-of-k-scores--liang-zhou-sesia2023} use the union bound over Beta laws. They state their bound for exchangeable data, but the Beta law in its proof needs independent data, and for exchangeable data the loss can be the factor $k$ (Section~\ref{sec:choosing-the-best-of-k-scores--contrast}). At the strictest level the integral in~\eqref{eq:choosing-the-best-of-k-scores--union-integrated} is $m+1-m\,k^{-1/m}\le1+\log k$. So the order $\log k/m$ and its leading constant follow from their argument in two lines, and what is added here is the exact constant: $H_k$ is smaller than $1+\log k$ by less than $0.43$. Liang, Zhu and Barber \cite{choosing-the-best-of-k-scores--liang-zhu-barber2026} avoid the loss by a full conformal construction that includes the choice, for exchangeable data and any number of models. Hegazy, Aolaritei, Jordan and Dieuleveut \cite{choosing-the-best-of-k-scores--hegazy2025} show that a choice that is stable in their sense can cost less than the Bonferroni correction $\alpha/k$. All scores here are calibrated at levels fixed in advance. Levels that depend on the data are a different question; for tests see Koning \cite{choosing-the-best-of-k-scores--koning2025}.
+
+\emph{Spacings.} For one score the miss has a Beta law; Vovk \cite{choosing-the-best-of-k-scores--vovk2013} discusses this for the coverage given the calibration sample. The laws of spacings of uniform points, their largest ones, and the representation by exponential variables are classical, see Stevens \cite{choosing-the-best-of-k-scores--stevens1939} and Pyke \cite{choosing-the-best-of-k-scores--pyke1965}. In particular $H_k/(m+1)$ is the mean of the largest of $k$ given spacings. That increasing events are positively correlated for independent variables, which we use for Poisson samples only, is an inequality of Harris \cite{choosing-the-best-of-k-scores--harris1960}.
+
+\emph{Learning theory.} That a classifier without error on $m$ examples, chosen from $k$, has an error probability of order $\log k/m$ is a basic fact of learning theory, see Blumer, Ehrenfeucht, Haussler and Warmuth \cite{choosing-the-best-of-k-scores--blumer1987}. Corollary~\ref{cor:choosing-the-best-of-k-scores--worst-missed-set} gives $H_{k-1}/(m+1)$ for the mean of the worst case, if one of the $k$ classifiers has no error at all.
+
+\emph{This volume.} The chapter ``How Bad Can a Calibration Sample Be?'' treats one symmetric rule and asks how unevenly its miss probability is distributed over calibration samples. The chapter ``\href{https://tavisrudd.github.io/init-working-notes/voting-ranking-and-games.pdf\#nameddest=part.C17}{Distribution-Free Dirichlet Block Coverages}'' determines which rules for labelling points have Dirichlet laws whatever the law of the data is. Here Dirichlet laws appear as the worst case, not as the law of each rule.
+
+In a bounded search we located no earlier source for the exact constant $H_k$ with its form for Gamma variables, or for the comparisons with Dirichlet laws and with the gaps of a random subset.\footnote{We have not yet read several of the sources and are still tracking them down. We know the papers of Harris \cite{choosing-the-best-of-k-scores--harris1960}, Stevens \cite{choosing-the-best-of-k-scores--stevens1939}, Pyke \cite{choosing-the-best-of-k-scores--pyke1965} and Blumer, Ehrenfeucht, Haussler and Warmuth \cite{choosing-the-best-of-k-scores--blumer1987} from later accounts. We have not seen Haussler, Littlestone and Warmuth \cite{choosing-the-best-of-k-scores--haussler1994}, who study prediction from random examples and may have the bound of Corollary~\ref{cor:choosing-the-best-of-k-scores--worst-missed-set}. The book of Montgomery and Vaughan \cite{choosing-the-best-of-k-scores--montgomery-vaughan2006} is cited for the prime number theorem only, and it is unread too. If one of these sources has a result given here, we will correct the credits.}
+\section{Leaving one point out}\label{sec:choosing-the-best-of-k-scores--race-bound}\ReaderFocus{thm:choosing-the-best-of-k-scores--race-bound}
+
+This section proves Theorem~\ref{thm:choosing-the-best-of-k-scores--race-bound} and Corollary~\ref{cor:choosing-the-best-of-k-scores--atoms}. The setting is that of Section~\ref{sec:choosing-the-best-of-k-scores--setting}: the scores have no atoms, $S$ is a sample of $m$ independent points, $X$ is the new point and $Z=S\cup\{X\}$. The lemma compares the largest miss for the demands $n$ with the largest miss when one demand is lowered by one.
+
+\begin{lemma}[Leave one out]\label{lem:choosing-the-best-of-k-scores--leave-one-out}
+Let $\varphi$ be nondecreasing and locally absolutely continuous on
+$[0,\infty)$, and let $\varphi'\ge0$ be a Borel version of its derivative. For
+every $n$ with $n_i\ge1$ for all $i$,
+\[
+ (m+1)\sum_{i=1}^k w_i\,\E\bigl[\varphi(M_n(S))-\varphi(M_{n-e_i}(S))\bigr]
+ \le \E\,\varphi'(M_n(Z)).
+\]
+\end{lemma}\uses{sec:choosing-the-best-of-k-scores--setting,eq:choosing-the-best-of-k-scores--largest-miss}
+
+\begin{proof}
+Fix $i$. For $b>0$ let $A_i(S,b)$ be the event $M_{n-e_i}(S)<b\le M_n(S)$. It
+says that $D_l^{n_l}(S)<w_lb$ for all $l\ne i$ and that
+$D_i^{n_i-1}(S)<w_ib\le D_i^{n_i}(S)$. In particular $w_ib\le1$ on it. Hence
+\[
+ w_i\bigl(\varphi(M_n(S))-\varphi(M_{n-e_i}(S))\bigr)
+ =\int_0^{1/w_i}w_i\varphi'(b)\mathbf 1_{A_i(S,b)}\,\dd b
+ =\E\bigl[\varphi'(b_X)\mathbf 1_{A_i(S,b_X)}\,\big|\,S\bigr],
+\]
+where $b_X=r_i(X)/w_i$, because $r_i(X)$ is uniform on $[0,1]$ and independent of $S$. The points of
+$Z$ are exchangeable, so
+\[
+ (m+1)\sum_i w_i\E\bigl[\varphi(M_n(S))-\varphi(M_{n-e_i}(S))\bigr]
+ =\E\sum_{x\in Z}\sum_i\varphi'(b)\mathbf 1_{A_i(Z\setminus x,\,b)},
+ \qquad b=r_i(x)/w_i .
+\]
+Suppose that the term of the pair $(i,x)$ is not zero, and drop the null event
+that some $r_l$ takes a value twice on $Z$. First,
+$D_i^{n_i-1}(Z\setminus x)<r_i(x)\le1$ forces $n_i\le m+1$. Exactly $n_i-1$
+points of $Z\setminus x$ have an $r_i$ below $r_i(x)$, so $x$ is the $n_i$-th
+point of $Z$ in the order of $r_i$, and $D_i^{n_i}(Z)=r_i(x)=w_ib$. Secondly,
+for $l\ne i$, adding a point does not increase $D_l^{n_l}$, so
+$D_l^{n_l}(Z)\le D_l^{n_l}(Z\setminus x)<w_lb$. Therefore $M_n(Z)=b$, the index
+$i$ is the only one at which the maximum $M_n(Z)$ is reached, and $x$ is
+determined by $i$. So at most one pair contributes, and it contributes
+$\varphi'(M_n(Z))$.
+\end{proof}\uses{sec:choosing-the-best-of-k-scores--setting}
+
+\begin{remark}[The remainder]\label{rem:choosing-the-best-of-k-scores--remainder}
+The proof gives an identity. The difference of the two sides is
+$\E[\varphi'(M_n(Z))\mathbf 1_{\kappa}]$, where $\kappa$ is the event that no pair
+contributes: when the $n_i$-th point $x$ of a maximising score $i$ is removed
+from $Z$, some other score $l$ gets $D_l^{n_l}(Z\setminus x)/w_l\ge M_n(Z)$ (or
+$n_i>m+1$). The loss comes only from points that matter to two scores at once.
+\end{remark}
+
+For the race of the clocks the same relation is an equality. Recall $Y_n$ from~\eqref{eq:choosing-the-best-of-k-scores--race-time}.
+
+\begin{lemma}[The race]\label{lem:choosing-the-best-of-k-scores--race}
+Let $\varphi$ be as in Lemma~\ref{lem:choosing-the-best-of-k-scores--leave-one-out}, with
+$\varphi(x)+\varphi'(x)\le C(1+x^p)$ for some $C,p$. If $n_i\ge1$ for all $i$, then
+$\sum_iw_i\E[\varphi(Y_n)-\varphi(Y_{n-e_i})]=\E\,\varphi'(Y_n)$.
+\end{lemma}\uses{eq:choosing-the-best-of-k-scores--race-time}
+
+\begin{proof}
+Let independent Poisson processes $i=1,\dots,k$ run with rates $w_i$. Then
+$\Gamma_i/w_i$ is the time of the $n_i$-th point of process $i$, and $Y_n$ is the
+time at which all demands are met. Let $W=\sum_iw_i$. The first point of all
+comes at an exponential time of rate $W$ and belongs to process $i$ with
+probability $w_i/W$. So $g_n(t)=\E\varphi(t+Y_n)$ satisfies
+$g_n(t)=\int_t^\infty e^{-W(s-t)}\sum_iw_ig_{n-e_i}(s)\,\dd s$, and therefore
+$g_n'(t)=Wg_n(t)-\sum_iw_ig_{n-e_i}(t)$ for almost every $t$. Since $Y_n$ has a
+continuous density, $g_n'(t)=\E\varphi'(t+Y_n)$ is continuous at $0$ from the right, and so are
+the functions $g_{n-e_i}$. Let $t\to0$.
+\end{proof}\uses{lem:choosing-the-best-of-k-scores--leave-one-out}
+
+\begin{proof}[Proof of Theorem~\ref{thm:choosing-the-best-of-k-scores--race-bound}]
+Write $\mu_p(n,m)=\frac{(m+p)!}{m!}\E M_n(S)^p$, $W=\sum_iw_i$ and $\nu_p(n)=\E Y_n^p$. The claim
+$\mu_p(n,m)\le\nu_p(n)$ holds for $p=0$ and for $n=0$, for all $m$. Let $p\ge1$ and use
+induction on $p$ and then on $|n|$; scores with $n_i=0$ are left out. Lemma~\ref{lem:choosing-the-best-of-k-scores--leave-one-out}
+with $\varphi(x)=x^p$, multiplied by $\frac{(m+p)!}{(m+1)!}$, reads
+\[
+ \sum_iw_i\bigl(\mu_p(n,m)-\mu_p(n-e_i,m)\bigr)\le
+ p\,\tfrac{(m+p)!}{(m+1)!}\,\E M_n(Z)^{p-1}=p\,\mu_{p-1}(n,m+1).
+\]
+With Lemma~\ref{lem:choosing-the-best-of-k-scores--race} and the induction hypothesis,
+$W\mu_p(n,m)\le\sum_iw_i\nu_p(n-e_i)+p\,\nu_{p-1}(n)=W\nu_p(n)$. Since
+$\E G^p=(m+p)!/m!$, the second form follows, and the third by summing the
+exponential series. For $p=1$, $n_i=w_i=1$ the recursion is
+$k\nu(k)=k\nu(k-1)+1$, so $\nu(k)=H_k$.
+\end{proof}\proves{thm:choosing-the-best-of-k-scores--race-bound}\uses{lem:choosing-the-best-of-k-scores--leave-one-out,lem:choosing-the-best-of-k-scores--race}
+
+\begin{proof}[Proof of Corollary~\ref{cor:choosing-the-best-of-k-scores--atoms}]
+Give every point an independent uniform mark and order points by $f_i$ first
+and by the mark second. The rank $r_i$ of a marked point in this order is
+uniform, and all the above applies to it. The set $\{f_i>\hat q_i\}$ is
+contained in the set above the $n_i$-th marked point, so its mass is at most
+$D_i^{n_i}$. Given $S$, the marks and the coins, the probability of a miss is at most
+$D_I^{n_I}\le\max_iD_i^{n_i}$. For the last bound let $0<s<1$. By Jensen's
+inequality $\E\max_i\Gamma_i\le s^{-1}\log\sum_i\E e^{s\Gamma_i}
+=s^{-1}(\log k-j\log(1-s))$, and $-\log(1-s)\le s+\frac{s^2}{2(1-s)}$. So the
+mean is at most $j+\frac{\log k}{s}+\frac{js}{2(1-s)}$. With $u=s/(1-s)$ this is
+$j+\log k+\frac{\log k}u+\frac{ju}2$, and $u=\sqrt{2\log k/j}$ gives the
+claim for $k\ge2$; for $k=1$ the mean is $j$.
+\end{proof}\proves{cor:choosing-the-best-of-k-scores--atoms}\uses{thm:choosing-the-best-of-k-scores--race-bound}
+
+Theorem~\ref{thm:choosing-the-best-of-k-scores--race-bound} also bounds the largest set that the sample misses among $k$ given sets. The sets need not be nested or of equal mass.
+
+\begin{corollary}[The worst set that the sample misses]\label{cor:choosing-the-best-of-k-scores--worst-missed-set}
+Let $C_1,\dots,C_k$ be any fixed measurable sets, of any masses, and let $S$ be a sample of $m\ge0$ independent points of law $\mu$. Then
+$\E\max\{\mu(C_i):S\cap C_i=\emptyset\}\le H_k/(m+1)$, where the maximum over no sets is $0$. In particular, if one of $k$
+fixed classifiers has no error at all, the worst error probability among those without an error on
+$m$ independent examples has mean at most $H_{k-1}/(m+1)$, with $H_0=0$.
+\end{corollary}\uses{sec:choosing-the-best-of-k-scores--setting}
+
+\begin{proof}
+Replace the space by its product with $[0,1]$, with uniform marks, and $C_i$ by $C_i\times[0,1]$. The score
+$f_i(x,u)=u+\mathbf 1_{C_i}(x)$ has no atoms, and its top set of mass $\mu(C_i)$ is $C_i\times[0,1]$ up to a null set. If $S$ misses $C_i$, then
+$D_i^1(S)\ge\mu(C_i)$ almost surely. So the maximum is at most $\max_iD_i^1(S)$. For the second statement let $C_i$ be the error sets of the
+other $k-1$ classifiers.
+\end{proof}\uses{thm:choosing-the-best-of-k-scores--race-bound}
+\section{The Dirichlet law is the worst joint law}\label{sec:choosing-the-best-of-k-scores--dirichlet-comparison}\ReaderFocus{thm:choosing-the-best-of-k-scores--dirichlet-comparison}
+
+The mean of the largest miss is one number. If the demands are not too large, the whole joint law of the misses can be compared with one law. To see it, fix a number for each score and ask whether each miss is below its number. This is a question about $k$ sets, the top sets of the scores, and how many sample points they hold.
+
+Let $C_1,\dots,C_k$ be measurable sets with $\mu(C_i)=b_i\in(0,1)$, $S$ a sample
+of $m$ independent points and $N_i=|S\cap C_i|$. The label of a point $x$ is
+$L(x)=\{i:x\in C_i\}$. The law $\lambda$ of the label determines the joint law of
+the $N_i$. For integers $n_i\ge0$ write $T_n(m)=P(N_i\ge n_i\text{ for all }i)$.
+Conditions with $n_i=0$ are empty.
+
+\begin{definition}[Comparison law]\label{def:choosing-the-best-of-k-scores--comparison-law}
+Let $|n|\le m+1$. Let $m$ independent uniform points cut $[0,1]$ into $m+1$
+spacings, and let $G_1,\dots,G_k$ be the sums of disjoint groups of
+$n_1,\dots,n_k$ of these spacings. So $(G_1,\dots,G_k)$ is a marginal of the
+Dirichlet law with parameters $(n_1,\dots,n_k,m+1-|n|)$. For $|n|=m+1$ the last parameter is $0$, which means that the groups fill $[0,1]$. Put
+$J_n(m)=P(G_i\le b_i\text{ for all }i)$. For $A\subseteq\{1,\dots,k\}$ let
+$b_A=\sum_{i\in A}b_i$ and $Q_A(n,m)=P(G_i>b_i\text{ for all }i\in A)$.
+\end{definition}\uses{sec:choosing-the-best-of-k-scores--dirichlet-comparison}
+
+\begin{lemma}[Tails of groups of spacings]\label{lem:choosing-the-best-of-k-scores--group-tails}
+Let $\sum_{i\in A}n_i\le m+1$. If $b_A\ge1$ and $A\neq\emptyset$, then $Q_A(n,m)=0$. If $b_A<1$, then
+$Q_A(n,m)$ is the probability that $m$ independent points, each falling in cell
+$i\in A$ with probability $b_i$ and in no cell with probability $1-b_A$, leave
+fewer than $n_i$ points in cell $i$ for every $i\in A$. For $b_A\le1$, $J_n(m)$ is the
+probability of at least $n_i$ points in cell $i$ for all $i\in A=\{1,\dots,k\}$.
+\end{lemma}\uses{def:choosing-the-best-of-k-scores--comparison-law}
+
+\begin{proof}
+The first statement holds since $\sum_{i\in A}G_i\le1$. For the second use
+induction on $|A|$. Spacings are exchangeable, so let group $1$ consist of the
+first $n_1$ of them. Then $G_1>b_1$ says that $c<n_1$ points lie in $[0,b_1]$.
+Given this $c$, the other $m-c$ points are independent and uniform on
+$[b_1,1]$. They cut it into $m-c+1$ exchangeable spacings, the first of which
+belongs to a spacing of group 1. The other groups are made of
+$\sum_{A\setminus1}n_i\le m+1-n_1\le m-c$ of the remaining ones. After
+scaling by $1/(1-b_1)$ the induction hypothesis applies with
+$b_i/(1-b_1)$, whose sum over $A\setminus1$ is below $1$. The third statement follows by
+inclusion and exclusion; for $b_A=1$ by continuity in $b$.
+\end{proof}\uses{def:choosing-the-best-of-k-scores--comparison-law}
+
+\begin{lemma}[Uncrossing]\label{lem:choosing-the-best-of-k-scores--uncrossing}
+Let $P\supset Q$ be labels with $|P\setminus Q|\ge2$ and let $i\in P\setminus Q$. Move
+equal masses of the labels $P$ and $Q$ to the labels $P\setminus i$ and
+$Q\cup i$. This keeps all $b_l$, does not increase $T_n(m)$, and lowers
+$\int|L|^2\,\dd\lambda$ if the moved mass is positive. Consequently $T_n(m)$ has, for given $b$, a
+minimiser $\lambda$ with no such pair of labels of positive mass.
+\end{lemma}\uses{sec:choosing-the-best-of-k-scores--dirichlet-comparison}
+
+\begin{proof}
+Condition on all sample points outside the two moved pieces, and on the
+number $h$ of points inside them. The number $B$ of those in the first piece is
+binomial $(h,\frac12)$. Before the move, $i$ gets $B$ of these points; after
+it, $h-B$. In both cases every $l\in Q$ gets $h$, every
+$l\in P\setminus(Q\cup i)$ gets $B$, and all others get $0$. Given the other
+points, the demands become: $B\ge d$ for the elements of $P\setminus(Q\cup i)$, and
+$B\ge d'$, respectively $h-B\ge d'$, for $i$. If $d'\le d$, the first event is
+$B\ge d$ and contains the second. If $d'>d$, the first event is $B\ge d'$, with the
+probability of $h-B\ge d'$, which contains the second event. So the
+probability does not increase. The change of $\int|L|^2$ per unit of
+moved mass is $(|P|-1)^2-|P|^2+(|Q|+1)^2-|Q|^2=2(|Q|+1-|P|)<0$. The set of label laws with the
+given $b$ is compact and $T_n(m)$ is continuous on it. Among its minimisers
+take one with the least $\int|L|^2$.
+\end{proof}\uses{sec:choosing-the-best-of-k-scores--dirichlet-comparison}
+
+\begin{theorem}[Dirichlet comparison]\label{thm:choosing-the-best-of-k-scores--dirichlet-comparison}
+Let $n_i\ge1$ and $\mu(C_i)=b_i\in(0,1)$ for $i=1,\dots,k$, and let $N_i$ be the number of points in $C_i$ for a sample of $m$ independent points of law $\mu$.
+\begin{enumerate}
+\item If $\sum_ib_i\le1$, then $P(N_i\ge n_i\ \forall i)$ is at least its value
+for disjoint sets of the same masses. There is no condition on $m$ and $n$.
+\item If $|n|\le m+1$, then $P(N_i\ge n_i\ \forall i)\ge P(G_i\le b_i\ \forall i)$
+for all $b$, with equality for disjoint sets.
+\end{enumerate}
+\end{theorem}\uses{def:choosing-the-best-of-k-scores--comparison-law}
+
+\begin{proof}
+\emph{First step.} Let the label of the first sample point be $L$, and let
+$\mathbf 1_L$ be its indicator vector. Demands that are met are dropped, so
+$n-\mathbf 1_L$ is read with $0$ in place of $-1$; for $n_i\geq 1$ this never happens. Then
+$T_n(m)=\sum_L\lambda(L)T_{n-\mathbf 1_L}(m-1)$ for $m\ge1$.
+
+\emph{Part 1.} Let $K_n(m)$ be the value for disjoint sets, and use induction on
+$m$. For $m=0$ both sides are $0$. For $m\ge1$ put $f(L)=K_{n-\mathbf 1_L}(m-1)$. This is the
+probability of $\bigcap_{i\in L}E_i'\cap\bigcap_{i\notin L}E_i$, where in the disjoint model
+with $m-1$ points $E_i=\{N_i\ge n_i\}\subseteq E_i'=\{N_i\ge n_i-1\}$. Such a function
+has nonnegative mixed second differences, so
+\begin{equation}\label{eq:choosing-the-best-of-k-scores--supermodular}
+ f(L)\ge f(\emptyset)+\sum_{i\in L}\bigl(f(\{i\})-f(\emptyset)\bigr).
+\end{equation}
+By the induction hypothesis and $\sum_{L\ni i}\lambda(L)=b_i$,
+\[
+ T_n(m)\ge\sum_L\lambda(L)f(L)\ge\Bigl(1-\sum_ib_i\Bigr)f(\emptyset)+\sum_ib_if(\{i\})=K_n(m).
+\]
+
+\emph{Part 2.} If $\sum_ib_i\le1$, part 1 and Lemma~\ref{lem:choosing-the-best-of-k-scores--group-tails} give the
+claim. Let $\sum_ib_i>1$, so $k\ge2$ and $m\ge1$. Use induction on $m$; the
+hypothesis covers all $b$, by part 1. Put $K=\{1,\dots,k\}$.
+
+\emph{Recursion.} For $A\subseteq K$ with $\sum_An_i\le m$,
+\begin{equation}\label{eq:choosing-the-best-of-k-scores--tail-recursion}
+ Q_A(n,m)=(1-b_A)Q_A(n,m-1)+\sum_{i\in A}b_iQ_A(n-e_i,m-1).
+\end{equation}
+For $b_A<1$ this is the first step for disjoint cells. For $b_A\ge1$, $A\ne\emptyset$, all
+terms are $0$. Since $Q_A$ depends only on the $n_i$ with $i\in A$, it can be written as
+$Q_A(n,m)=(1-\sum_Kb_i)Q_A(n,m-1)+\sum_{i\in K}b_iQ_A(n-e_i,m-1)$.
+
+\emph{Case $|n|\le m$.} Put $f(L)=J_{n-\mathbf 1_L}(m-1)$, defined for all $L$. Take the
+groups of $n-\mathbf 1_L$ by leaving out one fixed spacing of group $i$ for each $i\in L$.
+Then $f(L)$ is again the probability of $\bigcap_{L}E_i'\cap\bigcap_{L^c}E_i$ with
+$E_i\subseteq E'_i$, and \eqref{eq:choosing-the-best-of-k-scores--supermodular} holds. Summing
+\eqref{eq:choosing-the-best-of-k-scores--tail-recursion} with signs gives $J_n(m)=(1-\sum_ib_i)f(\emptyset)+\sum_ib_if(\{i\})$.
+As in part 1, $T_n(m)\ge\sum_L\lambda(L)f(L)\ge J_n(m)$.
+
+\emph{Case $|n|=m+1$.} Now $f(L)=J_{n-\mathbf 1_L}(m-1)$ is defined for $L\ne\emptyset$ only.
+Put $\phi=\sum_{A\ne K}(-1)^{|A|}Q_A(n,m-1)$. As $b_K>1$, all terms with $A=K$ vanish by
+Lemma~\ref{lem:choosing-the-best-of-k-scores--group-tails}, so \eqref{eq:choosing-the-best-of-k-scores--tail-recursion} for $A\neq K$ gives
+\[
+ J_n(m)=\Bigl(1-\sum_ib_i\Bigr)\phi+\sum_ib_if(\{i\}).
+\]
+We claim that $\phi\ge f(\{i\})+f(\{l\})-f(\{i,l\})$ for $i\ne l$. Consider
+$\phi-f(\{i\})-f(\{l\})+f(\{i,l\})$ term by term in $A$. Terms with $A\not\ni i$ or $A\not\ni l$ cancel, and so does $A=K$, where
+all four are $0$. If $i,l\in A\ne K$ and $b_A<1$, the term is $(-1)^{|A|}$ times the probability, for
+$m-1$ points and disjoint cells, that cells $i$ and $l$ hold exactly $n_i-1$ and
+$n_l-1$ points and every other cell $r\in A$ fewer than $n_r$. If $b_A\ge1$ it is $0$. If
+$b_i+b_l\ge1$, the sum is $0$. Otherwise the sum is the probability of the first two conditions
+times $\sum_{B\subseteq K\setminus\{i,l\}}(-1)^{|B|}Q'_B$, where $Q'$ belongs to
+$m+1-n_i-n_l$ points, masses $b_r/(1-b_i-b_l)$ and the demands $n_r$, $r\ne i,l$. Their
+sum is $m+1-n_i-n_l$, so the groups exist, and the sum over $B$ is the probability that
+these groups do not exceed their masses. (For $B=K\setminus\{i,l\}$ the term is $0$, as it must be.) So the claim holds.
+
+For nonempty sets $L$ the mixed second differences of $f$ are nonnegative as before. So for
+$|L|\ge2$, $i\in L$ and $l\in L\setminus i$,
+$f(L)-f(L\setminus i)\ge f(\{i,l\})-f(\{l\})\ge f(\{i\})-\phi$. By induction on $|L|$,
+\[
+ f(L)\ge\phi+\sum_{i\in L}\bigl(f(\{i\})-\phi\bigr)\qquad(L\ne\emptyset).
+\]
+Finally let $\lambda$ be the minimiser of Lemma~\ref{lem:choosing-the-best-of-k-scores--uncrossing}. The mean of $|L|$ is
+$\sum_ib_i>1$, so a label with at least two elements has positive mass, and
+therefore $\lambda(\emptyset)=0$. Hence the least value of $T_n(m)$ is at least
+$\sum_{L\ne\emptyset}\lambda(L)f(L)\ge J_n(m)$.
+\end{proof}\uses{def:choosing-the-best-of-k-scores--comparison-law,lem:choosing-the-best-of-k-scores--group-tails,lem:choosing-the-best-of-k-scores--uncrossing}
+
+\begin{corollary}[The worst joint law of the misses]\label{cor:choosing-the-best-of-k-scores--joint-law}
+In the setting of Section~\ref{sec:choosing-the-best-of-k-scores--setting}, for scores without atoms and a sample $S$ of $m$ independent points, let $n_i\ge1$ and $|n|\le m+1$, and let $G_i$ be the sums of disjoint groups of $n_i$ of the $m+1$ spacings of $m$ independent uniform points. Then for
+all $x\in\R^k$
+\[
+ P(D_i^{n_i}(S)\le x_i\ \forall i)\ge P(G_i\le x_i\ \forall i),
+\]
+where both sides have the same marginals, the Beta laws with parameters $n_i$, $m+1-n_i$; for $n_i=m+1$ this is the point $1$.
+Hence $\max_i\psi_i(D_i^{n_i})$ is stochastically at most $\max_i\psi_i(G_i)$ for all nondecreasing
+$\psi_i$. For $n_i=1$ and $k\le m+1$ the largest miss is stochastically at most
+the largest of $k$ given spacings of $m$ uniform points.
+\end{corollary}\uses{thm:choosing-the-best-of-k-scores--dirichlet-comparison}
+
+\begin{proof}
+For $x\in(0,1)^k$ apply Theorem~\ref{thm:choosing-the-best-of-k-scores--dirichlet-comparison} to
+$C_i=\{r_i<x_i\}$: almost surely $D_i^{n_i}\le x_i$ exactly when $N_i\ge n_i$. Coordinates $x_i\ge1$
+drop out, and for some $x_i\le0$ both sides are $0$. For the maximum,
+$\{\psi_i(d)\le t\}$ is an initial interval of $[0,1]$ for each $i$; use continuity of the laws at its end.
+\end{proof}\uses{thm:choosing-the-best-of-k-scores--dirichlet-comparison,sec:choosing-the-best-of-k-scores--setting}
+
+The next corollary says that the bounds of Theorem~\ref{thm:choosing-the-best-of-k-scores--race-bound} are nearly reached when $m$ is large compared with $k$ and $j$. The scores there are orders of a circle with different starting points, so that their top sets are disjoint as long as they are small.
+
+\begin{corollary}[Sharpness]\label{cor:choosing-the-best-of-k-scores--sharpness}
+Let $V$ be the supremum of $(m+1)\E D_I^j(S)$ over all laws, all $k$ scores without atoms and all choices $I$
+made from the sample $S$ of $m$ independent points, and let $kj\le m+1$. Then
+\[
+ 0\le\E\max_{i\le k}\Gamma_i-V\le(m+1)\,k\int_{1/k}^1P(\beta>b)\,\dd b ,
+\]
+with $\Gamma_i$ independent of shape $j$ and $\beta$ of the Beta law $(j,m+1-j)$. For
+$j=1$ the right side is $k(1-1/k)^{m+1}$. On a circle with uniform law and $k$ equally spaced starting
+points, let score $i$ list the points clockwise from the $i$-th. This system satisfies the second inequality with $V$ replaced by its own value.
+\end{corollary}\uses{thm:choosing-the-best-of-k-scores--race-bound,cor:choosing-the-best-of-k-scores--joint-law}
+
+\begin{proof}
+The first inequality is Theorem~\ref{thm:choosing-the-best-of-k-scores--race-bound}. In the circle system the sets
+$\{r_i<b\}$ are arcs of length $b$, disjoint for $b\le1/k$. So $P(M>b)=P(\max_iG_i>b)$ there, and
+$V\ge(m+1)\int_0^{1/k}P(\max_iG_i>b)\,\dd b$. If $G$ is the sum of $m+1$ independent
+exponentials, then the vector $(G\,G_i)_i$ has the law of $(\Gamma_i)_i$ and $G$ is independent of $(G_i)_i$. So
+$(m+1)\E\max_iG_i=\E\max_i\Gamma_i$. For $b>1/k$ use $P(\max_iG_i>b)\le kP(\beta>b)$.
+\end{proof}\uses{thm:choosing-the-best-of-k-scores--race-bound,cor:choosing-the-best-of-k-scores--joint-law}
+
+If $|n|>m+1$, the groups of spacings do not exist, and we do not compare the laws. Some inequalities between the bound for the mean and the comparison of laws remain.
+
+\begin{proposition}[Between means and laws]\label{prop:choosing-the-best-of-k-scores--stop-loss}
+In the setting of Section~\ref{sec:choosing-the-best-of-k-scores--setting}, for scores without atoms and a sample $S$ of $m$ independent points, let $G$ be of the Gamma law with shape $m+1$ and rate $1$, independent of $S$, let $n_i\ge1$, $w_i>0$ and $p\ge0$ an integer
+with $|n|\le m+1+p$. Then $\E(GM_n(S)-t)_+^p\le\E(Y_n-t)_+^p$ for all $t\ge0$, where
+$(x)_+^0=\mathbf 1_{x>0}$. For $p=0$ this says that $GM_n(S)$ is stochastically at most $Y_n$.
+\end{proposition}\uses{thm:choosing-the-best-of-k-scores--race-bound,cor:choosing-the-best-of-k-scores--joint-law}
+
+\begin{proof}
+For $p=0$ use Corollary~\ref{cor:choosing-the-best-of-k-scores--joint-law} given $G$, and the law of $(G\,G_i)_i$ from
+the last proof. Let $p\ge1$ and use induction on $p$ and $|n|$; the case $n=0$ is trivial. Apply
+Lemma~\ref{lem:choosing-the-best-of-k-scores--leave-one-out} to $\varphi(x)=(gx-t)_+^p$, whose derivative is
+$pg(gx-t)_+^{p-1}$, and integrate over $g$ with the density $g^me^{-g}/m!$ of $G$. As
+$g\cdot g^m/m!=(m+1)g^{m+1}/(m+1)!$, the function $\psi_p(n,m)=\E(GM_n(S)-t)_+^p$ satisfies
+$\sum_iw_i(\psi_p(n,m)-\psi_p(n-e_i,m))\le p\,\psi_{p-1}(n,m+1)$. The conditions hold for
+$(n-e_i,m,p)$ and for $(n,m+1,p-1)$. By Lemma~\ref{lem:choosing-the-best-of-k-scores--race} the numbers
+$\E(Y_n-t)_+^p$ satisfy the same relation with equality.
+\end{proof}\uses{lem:choosing-the-best-of-k-scores--leave-one-out,lem:choosing-the-best-of-k-scores--race,cor:choosing-the-best-of-k-scores--joint-law}
+\section{Exact values and many scores}\label{sec:choosing-the-best-of-k-scores--finite-samples}\ReaderFocus{thm:choosing-the-best-of-k-scores--exact-small}
+
+Let $V(m,k)$ be the supremum of $(m+1)\E\max_{i\le k}D_i^1(S)$ over all laws and all
+$k$ scores without atoms, for a sample $S$ of $m\ge0$ independent points. This is the exact price of a choice at the strictest level: the largest factor by which it can multiply the nominal level $\frac1{m+1}$. Theorem~\ref{thm:choosing-the-best-of-k-scores--race-bound} says that $V(m,k)\le H_k$, and by Corollary~\ref{cor:choosing-the-best-of-k-scores--sharpness} the difference is at most $k(1-\frac1k)^{m+1}$ for $k\le m+1$.
+
+\begin{theorem}[Exact values]\label{thm:choosing-the-best-of-k-scores--exact-small}
+For independent points, scores without atoms and the strictest level, for all $m\ge1$ and $k\ge1$,
+\[
+ V(m,1)=1,\qquad V(m,2)=\tfrac32,\qquad V(m,3)=\tfrac{11}6-\tfrac1{2\cdot3^m},\qquad V(1,k)=2-\tfrac1k .
+\]
+All four are attained by the circle system of Corollary~\ref{cor:choosing-the-best-of-k-scores--sharpness}. For $k=2$ the
+scores $f$ and $-f$ attain the value.
+\end{theorem}\uses{sec:choosing-the-best-of-k-scores--finite-samples,cor:choosing-the-best-of-k-scores--sharpness}
+
+\begin{proof}
+Write $U(b)=P(\max_iD_i^1>b)$ and $C_i=\{r_i<b\}$.
+
+$k=1$: the mean of $D_1^1$ is $1/(m+1)$. $k=2$: the bound is $H_2$. For $f$ and $-f$ the sets $C_1,C_2$
+are disjoint for $b\le\frac12$ and cover the space up to a null set for $b>\frac12$, so
+$U(b)=2(1-b)^m-(1-2b)_+^m$, whose integral is $\frac{3}{2(m+1)}$.
+
+$m=1$: $U(b)\le\min(1,k(1-b))$, with integral $1-\frac1{2k}$. In the circle
+system one point misses some arc of length $b$ if and only if $b<1$ and not all arcs contain it; the complements of
+the arcs have mass $1-b$, and they are disjoint for $1-b\le1/k$ and cover the circle for $1-b\ge1/k$. So equality holds.
+
+$k=3$. For $b\le\frac13$, $U(b)\le3(1-b)^m-3(1-2b)^m+(1-3b)^m$ by Theorem~\ref{thm:choosing-the-best-of-k-scores--dirichlet-comparison},
+part 1. For $b\ge\frac23$, $U(b)\le3(1-b)^m$. Let $\frac13<b<\frac23$ and take the
+label law of Lemma~\ref{lem:choosing-the-best-of-k-scores--uncrossing} that maximises $U(b)$. The mean of $|L|$ lies strictly between $1$ and
+$2$. If $\emptyset$ had positive mass, no label would have more than one element and the mean would be at most $1$.
+If $\{1,2,3\}$ had positive mass, all labels would have at least two elements and the mean would be at least $2$. So
+all labels have one or two elements. Let $s_l$ be the mass of $\{l\}$. Then $\sum_ls_l=2-3b$. A sample misses the two sets other than
+$C_l$ exactly when all its labels are $\{l\}$, and it cannot miss all three. So
+\[
+ U(b)=3(1-b)^m-\sum_ls_l^m\le3(1-b)^m-3\Bigl(\frac{2-3b}3\Bigr)^m
+\]
+by convexity. In the circle system the three single labels have equal masses, so all bounds are attained there. Integration gives
+\[
+ (m+1)\int_0^1U=3-\tfrac32\bigl(1-3^{-(m+1)}\bigr)+\tfrac13-3^{-m}=\tfrac{11}6-\tfrac1{2\cdot3^m}.\qedhere
+\]
+\end{proof}\uses{thm:choosing-the-best-of-k-scores--race-bound,thm:choosing-the-best-of-k-scores--dirichlet-comparison,lem:choosing-the-best-of-k-scores--uncrossing}
+
+\begin{proposition}[Attained, but below $H_k$]\label{prop:choosing-the-best-of-k-scores--attained}
+For independent points, scores without atoms and the strictest level, for all $m\ge0$ and $k\ge1$ the supremum $V(m,k)$ is attained. It is attained on every given standard Borel space with a law $\mu$ without atoms, by suitable scores. For $k\ge2$, $V(m,k)\le V(m,k-1)+\frac1k$. Hence for $m\ge1$ and $k\ge3$
+\[
+ V(m,k)\le H_k-\frac1{2\cdot3^m}<H_k .
+\]
+\end{proposition}\uses{sec:choosing-the-best-of-k-scores--finite-samples}
+
+\begin{proof}
+The quantity depends only on the joint law $C$ of $(r_1(X),\dots,r_k(X))$, a law on $[0,1]^k$ with uniform marginals. Conversely each such $C$ occurs: take $\mu=C$ and
+$f_i(x)=-x_i$. The set of these laws is compact in the weak topology, the map $C\mapsto C^{\otimes m}$ is continuous, and $\max_i\min_{s\in S}s_i$ is a bounded
+continuous function on $([0,1]^k)^m$ (for $m=0$ it is the constant $1$). So the supremum is attained.
+If $\mu$ has no atoms and $C$ is a maximising law, there is a measurable map $T$ to $[0,1]^k$ that carries $\mu$ to $C$; take $f_i=-T_i$.
+
+For the inequality apply Lemma~\ref{lem:choosing-the-best-of-k-scores--leave-one-out} with $\varphi(x)=x$ and $n_i=w_i=1$ to $k$ scores that attain $V(m,k)$. It says that
+\[
+ k\,\E\max_{i\le k}D_i^1(S)-\sum_{l=1}^k\E\max_{i\ne l}D_i^1(S)\le\frac1{m+1}.
+\]
+Multiply by $(m+1)/k$. Finally $V(m,3)=\frac{11}6-\frac1{2\cdot3^m}$ by Theorem~\ref{thm:choosing-the-best-of-k-scores--exact-small}; add $\frac14+\dots+\frac1k$.
+\end{proof}\uses{lem:choosing-the-best-of-k-scores--leave-one-out,thm:choosing-the-best-of-k-scores--exact-small}
+
+One might hope that a sensible rule for the choice does better than the worst case. In the following model the usual rule, to take the smallest set, does not.
+
+\begin{proposition}[When size is probability, the smallest set is the worst choice]\label{prop:choosing-the-best-of-k-scores--smallest-set}
+Let the $m\ge1$ calibration points and the new point be independent with the same law, let the response $Y$ be uniform on a circle of length $1$ and independent of the covariates, let $1\le k\le m+1$, and let the score $f_i(x,y)$ be the clockwise distance from the point $i/k$ to $y$, $1\le i\le k$. The
+prediction sets are arcs, with the same length for all $x$. At the level $1/(m+1)$ the choice of the shortest of the $k$ arcs has miss probability at least $\bigl(H_k-k(1-\frac1k)^{m+1}\bigr)/(m+1)$.
+\end{proposition}\uses{sec:choosing-the-best-of-k-scores--setting}
+
+\begin{proof}
+The length of an arc is its probability, so the shortest arc is the one with the largest miss. The scores list the points of the circle in cyclic order from $k$ equally spaced starting points, against the clock. This is the system of Corollary~\ref{cor:choosing-the-best-of-k-scores--sharpness} in a mirror, with $j=1$, and its value is at least the bound given there.
+\end{proof}\uses{cor:choosing-the-best-of-k-scores--sharpness}
+
+\begin{remark}[Size measured by the law]\label{rem:choosing-the-best-of-k-scores--size-is-coverage}
+Let $f_1,\dots,f_k$ be scores as in Section~\ref{sec:choosing-the-best-of-k-scores--setting} and $1\le j\le m$. If the size of a prediction set is measured by $\mu$ itself, the smallest of the $k$ sets $\{f_i\le\hat q_i\}$ is one with the largest miss, for every sample. This is a tautology, since the size is then the coverage. It is not a statement on the usual rule, which compares lengths. Length and probability agree only in special models such as the one above, where the user sees the length and choosing the shortest arc costs nearly the whole factor $H_k$ when $m$ is much larger than $k$.
+\end{remark}
+
+The harmonic number grows without bound in $k$, but $V(m,k)$ is at most $m+1$, since a miss is at most $1$. So for a fixed number of points and many scores another bound takes over. It is the integrated union bound~\eqref{eq:choosing-the-best-of-k-scores--union-integrated}, and finite geometry shows that it has the right order.
+
+\begin{theorem}[Many scores, few points]\label{thm:choosing-the-best-of-k-scores--many-scores}
+For independent points, scores without atoms and the strictest level, for all $m,k\ge1$, $V(m,k)\le m+1-m\,k^{-1/m}$. If $q$ is a prime power and
+$k=(q^{m+1}-1)/(q-1)$ is the number of hyperplanes of the projective space $PG(m,q)$, then
+\[
+ V(m,k)\ge m+1-m\,\frac{q^m-1}{q^{m+1}-1}\ >\ m+1-\frac mq .
+\]
+Hence $m+1-V(m,k)\sim m\,k^{-1/m}$ for fixed $m$ and $k\to\infty$.
+\end{theorem}\uses{sec:choosing-the-best-of-k-scores--finite-samples}\ReaderCites{choosing-the-best-of-k-scores--montgomery-vaughan2006}
+
+\begin{proof}
+A given score has $1-D_i^1<c$ exactly when all $m$ points lie in a set of mass $c$. So
+$P(1-\max_iD_i^1<c)\le\min(1,kc^m)$ and
+$\E(1-\max_iD^1_i)\ge\int_0^{k^{-1/m}}(1-kc^m)\,\dd c=\frac m{m+1}k^{-1/m}$.
+
+For the lower bound let $\mu$ be the law of $(x,u)$, with $x$ uniform among the $k$ points of $PG(m,q)$ and $u$
+uniform on $[0,1]$. A hyperplane $H_i$ has the share $c_0=\frac{q^m-1}{q^{m+1}-1}$ of the points. Choose a score
+$i$ with $r_i(x,u)=1-c_0u$ for $x\in H_i$ and $r_i<1-c_0$ off $H_i$. Any $m$ points lie in a common hyperplane $H_i$, and for this
+$i$, $1-D_i^1=c_0\max_su_s$ with the maximum over the sample. So
+$\E(1-\max_iD_i^1)\le c_0\frac m{m+1}$.
+
+For the asymptotics fix $m$. $V(m,k)$ is nondecreasing in $k$. Let $k_q$ be the number of hyperplanes and $q$ the largest prime with
+$k_q\le k$. The ratio of consecutive primes tends to $1$ by the prime number theorem \cite{choosing-the-best-of-k-scores--montgomery-vaughan2006}, so $k_q\sim k$ and $1/q\sim k^{-1/m}$.
+\end{proof}\uses{sec:choosing-the-best-of-k-scores--finite-samples}
+
+\begin{remark}[The circle is not optimal]\label{rem:choosing-the-best-of-k-scores--circle-not-optimal}\evidence{small-cases}
+For $k=4$, $m=2$ the circle gives $\frac{15}8$. The system in which a random permutation $\pi$ and a uniform $u$ are
+drawn and $C_i=\{i\text{ is among the first }\lfloor kb+u\rfloor\text{ entries of }\pi\}$ gives $\frac{23}{12}$. For $k=7$, $m=2$ the circle gives
+$\frac{100}{49}$, and the Fano plane at least $\frac{15}7$. These are exact computations.
+\end{remark}
+
+So far the choice was made without the new point. The next statement shows what this is worth, and what the independence of the data is worth.
+
+\begin{proposition}[A choice that sees the new point]\label{prop:choosing-the-best-of-k-scores--sees-new-point}
+For a sample $S$ of $m\ge1$ independent points and an independent new point $X$ of the same law, let $I$ depend on $S$ and on $X$. The supremum of $P(r_I(X)<D_I^1(S))$ over all laws, all $k$ scores without atoms and all choices is at most
+$k/(m+1)$, and at least $\frac{k}{m+1}\bigl(1-(1-\frac1k)^{m+1}\bigr)$. If the $m+1$ data are only exchangeable and $k\le m+1$, the value
+$k/(m+1)$ is attained by a choice that sees $S$ alone, for the probability of the event that $f_I(X)>\max_{s\in S}f_I(s)$.
+\end{proposition}\uses{sec:choosing-the-best-of-k-scores--finite-samples}
+
+\begin{proof}
+The new point is missed by some score exactly when it is the top point of $Z$ in some score. There are at most $k$ top points, and $Z$ is
+exchangeable. For the lower bound split the space into $k$ parts of mass $1/k$, and let score $i$ prefer part $i$ to the rest. Occupied parts have different top points, and the
+mean number of occupied parts is $k(1-(1-\frac1k)^{m+1})$. In the exchangeable case take a random order of $m+1$ fixed points whose
+tops in the $k$ scores are different, and choose the score whose top is not in $S$, if there is one.
+\end{proof}\uses{sec:choosing-the-best-of-k-scores--finite-samples}
+
+The lower bound is also reached by the rule that takes the shortest interval at the covariate of the new point. Let the covariate $x$ take the values $1,\dots,k$ with probability $\frac1k$ each, let $y$ be uniform on $[-1,1]$ and independent of $x$, and let $f_i(x,y)=|y|$ for $x=i$ and $f_i(x,y)=|y|-1$ for $x\ne i$. If the new covariate is $i$, then no score gives a shorter interval there than $f_i$: this interval is empty if $S$ has no point with $x=i$, and otherwise it ends at the largest $|y|$ among these points. So the new point is missed exactly when it has the largest $|y|$ among all points of $Z$ with its covariate, and the probability of this is the mean number of occupied values divided by $m+1$, as above.
+
+For $k=2$ the lower bound is not the best one. The scores $f$ and $-f$ have different top points in $Z$ for every $m\ge1$, so a choice that sees $X$ misses it with probability $\frac2{m+1}$.
+\section{Finite populations and Poisson samples}\label{sec:choosing-the-best-of-k-scores--population}\ReaderFocus{thm:choosing-the-best-of-k-scores--population}
+
+A sample drawn without replacement from a finite population is exchangeable but not independent. The comparison of Section~\ref{sec:choosing-the-best-of-k-scores--dirichlet-comparison} has an exact counterpart, in which the spacings are replaced by the gaps of a random subset of a line.
+
+\begin{theorem}[Finite population]\label{thm:choosing-the-best-of-k-scores--population}
+Let $S$ be a uniform random $m$-subset of a set of $N$ points, $1\le m\le N-1$, let $C_1,\dots,C_k$ be subsets with
+$a_i$ points, $1\le n_i\le a_i$ and $\sum_in_i\le m$. Let $g_0,\dots,g_m$ be the numbers of points of a line of $N$ points between
+consecutive points of a random $m$-subset, before the first and after the last, and let $G_i$ be the sums of disjoint groups of
+$n_i$ of them. Then
+\[
+ P(|S\cap C_i|\ge n_i\ \forall i)\ge P(G_i\le a_i-n_i\ \forall i),
+\]
+with equality for disjoint $C_i$.
+\end{theorem}\uses{sec:choosing-the-best-of-k-scores--population}
+
+\begin{proof}
+The vector $(g_0,\dots,g_m)$ is uniform on the vectors of nonnegative integers with sum $N-m$, hence exchangeable.
+Write $J_n(m;N,a)$ for the right side and $Q_A(n,m;N,a)=P(G_i>a_i-n_i\ \forall i\in A)$, both defined when $\sum n_i\le m+1$. Let $a_A=\sum_{i\in A}a_i$.
+
+(i) If $a_A\le N$, then $Q_A$ is the probability that $S$ has fewer than $n_i$ points in cell $i$ for all $i\in A$, for disjoint cells of sizes
+$a_i$. This is proved as Lemma~\ref{lem:choosing-the-best-of-k-scores--group-tails}: with group $1$ first, $G_1>a_1-n_1$ says that fewer than $n_1$ sample points are among
+the first $a_1$ points; given their number $c$, the rest is a random $(m-c)$-subset of the other $N-a_1$ points. (ii) If $A\ne\emptyset$, $\sum_An_i\le m+1$
+and $a_A>N$, then $Q_A=0$, since the event needs $\sum_A(a_i-n_i+1)\le N-m$, that is
+$a_A\le N-m+\sum_An_i-|A|\le N+1-|A|\le N$. In particular equality holds in the theorem for disjoint $C_i$, by inclusion and exclusion.
+
+(iii) If $m\ge2$ and $\sum_An_i\le m$, then
+\[
+ NQ_A(n,m;N,a)=(N-a_A)Q_A(n,m-1;N-1,a)+\sum_{i\in A}a_iQ_A(n-e_i,m-1;N-1,a-e_i).
+\]
+For $a_A\le N$ this is the first draw for disjoint cells; for $a_A=N$ the first coefficient is $0$. For $a_A>N$ all terms are $0$ by (ii),
+used on the right for $m-1$ and $N-1$, since $a_A-1>N-1$ and $\sum_An_i\le(m-1)+1$. As $Q_A$ does not depend on $n_i,a_i$ for $i\notin A$, the same
+formula holds with $a_K$ for $a_A$ and the sum over all $i\in K=\{1,\dots,k\}$.
+
+(iv) \emph{Uncrossing.} Let points $x,y$ have labels $P\supset Q$ with $|P\setminus Q|\ge2$, and move $i\in P\setminus Q$ from $x$ to $y$. If $S$ contains
+both points or neither, the counts do not change. If it contains exactly one, each of the two has conditional probability $\frac12$. Given the rest of $S$, let
+$R$ be the set of demands still open. If one of them exceeds $1$, the event fails before and after. If $i\notin R$ nothing changes. If $i\in R$, the number of good cases among
+the two is $\mathbf 1_{R\subseteq P}$ before and $\mathbf 1_{R\subseteq Q\cup i}$ after, and $Q\cup i\subset P$. So the probability does not
+increase, while $\sum_x|L(x)|^2$ falls. Hence for given $a$ some minimiser of the left side has no such pair of labels.
+
+\emph{Case $a_K\le N$.} If the minimiser of (iv) had a label with two or more elements, some point would have the empty label, as the mean of $|L|$
+is at most $1$. This pair is excluded. So the $C_i$ are disjoint, and (i) and (ii) give the claim.
+
+\emph{Case $a_K>N$.} Use induction on $m$. For $m=1$ we have $k=1$ and the case does not occur. Let $m\ge2$ and take the minimiser of (iv). Some label has two elements,
+so no label is empty. Let $x$ be the first draw and $L\ne\emptyset$ its label. The rest is a random $(m-1)$-subset of $N-1$ points, with the sets
+$C_i\setminus x$ and the demands $n-\mathbf 1_L$, whose sum is at most $m-1$. By the hypothesis, or by the first case, the conditional probability is at least
+$f(L)=J_{n-\mathbf 1_L}(m-1;N-1,a-\mathbf 1_L)$. This function is defined for $L=\emptyset$ too, since $\sum n_i\le m$. The thresholds $a_i-n_i$ in it do not
+depend on $L$. Leaving out one gap of group $i$ for each $i\in L$ shows, as in Theorem~\ref{thm:choosing-the-best-of-k-scores--dirichlet-comparison}, that $f$ has nonnegative mixed second
+differences. So $f(L)\ge f(\emptyset)+\sum_{i\in L}(f(\{i\})-f(\emptyset))$. Average over $x$ with $\sum_x\mathbf 1_{i\in L(x)}=a_i$ and compare with (iii), summed with signs.
+\end{proof}\uses{lem:choosing-the-best-of-k-scores--group-tails,thm:choosing-the-best-of-k-scores--dirichlet-comparison}
+
+For $k$ scores at the strictest level this gives a bound that depends on the size of the population.
+
+\begin{corollary}[Price of the choice in a population]\label{cor:choosing-the-best-of-k-scores--population-price}
+Let $k$ scores order a population of $N$ points without ties, let $S$ be a random $m$-subset and $X$ a random point of the rest, $1\le k\le m\le N-1$. Let
+$D_i$ be the share of the rest that lies above the best point of $S$ in score $i$. Then
+\[
+ \E\max_iD_i\le\frac1{N-m}\sum_{a\ge1}\ \sum_{j=1}^k(-1)^{j-1}\binom kj\binom{N-ja}m\Big/\binom Nm .
+\]
+For $N=m+1$ the right side is $k/(m+1)$, and it is attained. For fixed $m$ and $N\to\infty$ it tends to $H_k/(m+1)$.
+\end{corollary}\uses{thm:choosing-the-best-of-k-scores--population}
+
+\begin{proof}
+Here $\binom rm=0$ for $r<m$, also for negative $r$. Let $C_i$ be the top $a$ points of score $i$. Then $(N-m)D_i\ge a$ exactly when $S$ misses $C_i$. By the theorem with $n_i=1$,
+$P(\max_i(N-m)D_i\ge a)\le P(\max_iG_i\ge a)$ for $1\le a\leq N$, and inclusion and exclusion with (i) and (ii) gives the inner sum. For $N=m+1$ only $a=1$, $j=1$ contributes, and the
+value is $k/(m+1)$; scores with different top points attain it. As $N\to\infty$ the vector $(G_i/(N-m))_i$ tends in law to the spacings of $m$ uniform points and is bounded.
+\end{proof}\uses{thm:choosing-the-best-of-k-scores--population}
+
+The last case is a sample of random size. Here independence of the $k$ misses is the worst case, and this is a direct consequence of an inequality of Harris.
+
+\begin{proposition}[Poisson samples]\label{prop:choosing-the-best-of-k-scores--poisson}
+Let the scores have no atoms under $\mu$, let $S$ be a Poisson process of intensity $t\mu$, $t>0$, and $n_i\ge1$. Let $\Gamma_i$ be independent with the Gamma laws of shape $n_i$ and rate $1$. Then $P(tD_i^{n_i}(S)\le x_i\ \forall i)\ge\prod_iP(\Gamma_i\le x_i)$ for all $x_i\ge0$, so
+$t\max_iD_i^{n_i}(S)/w_i$ is stochastically at most $\max_i\Gamma_i/w_i$.
+\end{proposition}\uses{sec:choosing-the-best-of-k-scores--setting}\ReaderCites{choosing-the-best-of-k-scores--harris1960}
+
+\begin{proof}
+If $x_i\ge t$ the $i$-th condition always holds, as $D_i\le1$. For the other $i$ it is, up to a null event, the event that the set $\{r_i<x_i/t\}$ holds at least $n_i$ points, and it has probability $P(\Gamma_i\le x_i)$. These sets divide the space into at most $2^k$ parts, according to which of them a point belongs to. The numbers of points of $S$ in the parts are independent Poisson variables, and each of the events is increasing in these numbers. By the inequality of Harris \cite{choosing-the-best-of-k-scores--harris1960}, increasing events are positively correlated. For independent real variables this follows by induction on their number. For two bounded nondecreasing functions of one variable it is Chebyshev's inequality. In the step apply this to the last variable, with the others fixed; the means over the last variable are nondecreasing functions of the others. So the probability that all of them hold is at least the product.
+\end{proof}\uses{sec:choosing-the-best-of-k-scores--setting}
+
+\begin{remark}[Fixed and Poisson sample size]\label{rem:choosing-the-best-of-k-scores--poisson-and-fixed}
+For the mean, Theorem~\ref{thm:choosing-the-best-of-k-scores--race-bound} contains a bound for Poisson samples. If $(m+1)\,\E M\le c$ for each fixed size $m$, where $M$ is the largest weighted miss, and $N$ is the Poisson number of points, then $t\,\E M(S)\le c\,\E\frac t{N+1}=c(1-e^{-t})$.
+\end{remark}
+\section{Conclusion and limits}\label{sec:choosing-the-best-of-k-scores--conclusion}\ReaderFocus{thm:choosing-the-best-of-k-scores--race-bound}
+
+Choosing among calibrated scores favours the one whose calibration was luckiest. For independent data this luck is bounded by a race: the largest of the $k$ misses is, in the mean and after scaling by $m+1$, at most the time at which the slowest of $k$ independent clocks is done. At the strictest level this time has mean $H_k$. The proof asks only which of $m+1$ exchangeable points can separate the two largest misses, and at most one can. For exchangeable data there is no such race, and the choice can cost the factor $k$.
+
+The limits are these.
+\begin{itemize}
+\item The calibration points and the new point are independent with the same law. For exchangeable data only the factor $k$ is guaranteed, and it can be reached at the strictest level for $k\le m+1$.
+\item There are finitely many scores, and they and their levels are fixed before the calibration sample is drawn. A score that is fitted on the calibration sample, a parameter chosen from a continuum, and a level chosen after the data are not covered.
+\item The choice may use the calibration sample and coins, where the sample and the coins together are independent of the new point. It may not use the new point or its covariates. By Proposition~\ref{prop:choosing-the-best-of-k-scores--sees-new-point} and the example after it such a choice can cost nearly the factor $k$ when $m$ is much larger than $k$.
+\item The coverage is marginal, an average over calibration samples. It is not a statement on the miss probability given the sample.
+\item The bounds are for the worst law, the worst scores and the worst choice. For scores that are similar to each other the loss can be much smaller.
+\item As a rule for the level, the bound gains little over the integrated union bound~\eqref{eq:choosing-the-best-of-k-scores--union-integrated}, at most two ranks in Table~\ref{tab:choosing-the-best-of-k-scores--levels}. Choosing on one half of the calibration points and calibrating on the other needs no correction.
+\item The comparison of joint laws needs $|n|\le m+1$, and for finite populations $|n|\le m$. The bound for the mean needs no such condition, but it is far from the truth when there are many more scores than points (Theorem~\ref{thm:choosing-the-best-of-k-scores--many-scores}).
+\item The exact price at the strictest level is given for at most three scores and for one calibration point. At the other levels the bound is shown to be nearly reached for $kj\le m+1$, with the error of Corollary~\ref{cor:choosing-the-best-of-k-scores--sharpness}, which is small when $m$ is much larger than $kj$.
+\end{itemize}
+\endgroup

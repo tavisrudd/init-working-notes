@@ -1,0 +1,85 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{thm:two-modes}
+
+Toss a coin for ever, and after each toss write down the last two results. This list has a direction in time. After ``heads, then tails'' the next entry can be ``tails, then tails'', and the opposite order never occurs. Now ask one yes/no question about the last two results, always the same, and keep only the answers. Whatever the question is, the list of answers has the same law when it is read backwards.
+
+\begin{example}[Two successive tosses]\label{ex:two-tosses}
+Let $c_t$, $t\in\Z$, be independent tosses of a coin that shows heads with a fixed probability strictly between $0$ and $1$. The pairs $X_t=(c_{t-1},c_t)$ form a stationary Markov chain with four states.
+\begin{itemize}
+\item \emph{Every yes/no question hides time.} The answers at times that differ by $2$ or more concern different tosses, so they are independent. So the probability that the answer is yes at all times of a given finite set is a product with one factor for each run of consecutive times in the set, and the factor depends only on the length of the run. Reversing time keeps the lengths of the runs. These probabilities determine the law of the answers, by inclusion and exclusion.
+\item \emph{Three answers can show time.} Record $A$ for ``tails, then tails'', $B$ for ``heads, then tails'' and $C$ if the last toss is heads. Then $B$ can be followed by $A$, and $A$ is never followed by $B$.
+\item \emph{A yes/no question about three tosses can show time.} Let the coin be fair, and ask: ``Is the last toss heads, and is exactly one of the two tosses before it heads?'' Four successive answers depend on six tosses. The answers no, no, yes, no come from $6$ of the $64$ results, and no, yes, no, no from $5$ of them. To count, let $H$ and $T$ stand for heads and tails. The answer yes means that the last three tosses are $THH$ or $HTH$. For the first word, the results are $xTTHHy$ with $x,y$ free, and $xxHTHT$ with $x$ free. For the second, they are $TTHHxy$ with $xy\ne TH$, and $xHTHTT$ with $x$ free.
+\end{itemize}
+\end{example}
+
+The first statement is known, since the answers form a stationary one-dependent process with two values \cite{borodin-diaconis-fulman}. This chapter asks what is behind it, for all finite Markov chains, and how much of the arrow of time a yes/no question can show when it does not hide it.
+
+\subsection*{Setting}
+
+Let $V$ be a finite set with $n\ge2$ elements and $P$ an irreducible stochastic matrix on $V$ with stationary law $\pi$, a row vector. Let $(X_t)_{t\in\Z}$ be the stationary chain. Time is discrete. The chain is \emph{driven} if $\pi_iP_{ij}\ne\pi_jP_{ji}$ for some $i,j$, that is, if detailed balance fails. A yes/no question is a set $S\subseteq V$, and the \emph{record} of $S$ is the process $(1_S(X_t))_{t\in\Z}$ of its answers. The record is \emph{reversible} if for every $T\ge1$ the words $(1_S(X_0),\dots,1_S(X_T))$ and $(1_S(X_T),\dots,1_S(X_0))$ have the same law.
+
+The \emph{entropy production rate of the chain} is
+\begin{equation}\label{eq:entropy-production}
+\sigma=\sum_{i,j\in V}\pi_iP_{ij}\log\frac{\pi_iP_{ij}}{\pi_jP_{ji}}
+\end{equation}
+in nats per step, where terms with $\pi_iP_{ij}=0$ count as $0$. It is infinite if some transition never occurs in the opposite direction, as for the two tosses. For the record of $S$ let
+\begin{equation}\label{eq:record-divergence}
+D_T(S)=\mathrm{KL}\bigl(\mathrm{law}(1_S(X_0),\dots,1_S(X_T))\,\big\|\,\mathrm{law}(1_S(X_T),\dots,1_S(X_0))\bigr),
+\end{equation}
+where $\mathrm{KL}$ is the relative entropy in nats. The \emph{entropy production rate of the record} is the limit of $D_T(S)/T$, in nats per step, where it exists. It is $0$ if the record is reversible. By the data processing inequality $D_T(S)\le\sigma T$.
+
+\subsection*{Results}
+
+\begin{quote}
+\emph{A driven chain with at most two relaxation rates hides the arrow of time from every yes/no question. On a ring with an even number of places, six or more, one yes/no question keeps the whole entropy production rate of every nearest-neighbour chain without rests.}
+\end{quote}
+
+The \emph{relaxation rates} of the chain are the eigenvalues of $P$ on the functions $h$ with $\sum_i\pi_ih_i=0$. They are factors per step and can be complex. ``At most two'' means that $P$ satisfies a quadratic equation on these functions, so Jordan blocks are counted. One rate can belong to many independent functions.
+
+\begin{itemize}
+\item \emph{Two relaxation rates.} If $P$ satisfies such a quadratic equation, the record of every $S\subseteq V$ is reversible (Theorem~\ref{thm:two-modes}). All chains with three states satisfy it. For every $n\ge3$ and every positive $\pi$ there are driven examples with all $P_{ij}>0$ (Corollary~\ref{cor:explicit}). The walk that steps by quadratic residues modulo a prime $p\equiv3\pmod4$ is another example (Corollary~\ref{cor:paley}). The entropy production rate of such chains can be finite and as large as we like.
+\item \emph{Even rings.} For every even $n\ge6$ there is a set $S_n\subset\Z/n$ such that for every chain on $\Z/n$ with steps $\pm1$, with arbitrary positive probabilities at each place, $\sigma T-C\le D_T(S_n)\le\sigma T$ (Theorem~\ref{thm:even-cycle}). The constant $C$ depends on the chain, the set does not. So the entropy production rate of the record is that of the chain.
+\item \emph{Three answers.} For $n\ge3$, every driven chain has some division of its states into three boxes, chosen for the chain, whose sequence of boxes is not reversible. With two boxes this fails for some driven chain, for every $n\ge3$ (Corollary~\ref{cor:three-answers}).
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.0]
+\foreach \n/\w/\xs in {6/{1,0,1,0,0,1}/0,8/{1,0,1,0,1,0,0,1}/4.6,10/{1,0,1,0,0,1,1,0,0,1}/9.2}{
+\begin{scope}[xshift=\xs cm]
+\foreach \c [count=\k from 0] in \w {\coordinate (p\k) at ({90-360*\k/\n}:1.35);}
+\pgfmathtruncatemacro{\last}{\n-1}
+\foreach \k in {0,...,\last}{\pgfmathtruncatemacro{\j}{mod(\k+1,\n)}\draw (p\k)--(p\j);}
+\pgfmathtruncatemacro{\first}{ifthenelse(mod(\n,4)==2,3,5)}
+\pgfmathtruncatemacro{\second}{\first+2}
+\foreach \k in {\first,\second,...,\last}{\pgfmathtruncatemacro{\j}{mod(\k+1,\n)}\draw[line width=3pt] (p\k)--(p\j);}
+\foreach \c [count=\k from 0] in \w {
+\ifnum\c=1 \fill (p\k) circle (4pt);\else \draw[fill=white] (p\k) circle (4pt);\fi
+\node at ({90-360*\k/\n}:1.78) {\small$\k$};}
+\node at (0,0) {$n=\n$};
+\end{scope}}
+\end{tikzpicture}
+\caption{The questions of Theorem~\ref{thm:even-cycle} for rings with $6$, $8$ and $10$ places. The answer is yes at the black places. Thick links join neighbours with equal answers.}\label{fig:rings}
+\end{figure}
+
+A reversible record does not mean that the chain is in equilibrium, and it does not mean that the record could come from a chain in equilibrium. Some reversible records exclude detailed balance, within a given class of models \cite{amann-schmiedl-seifert} or in every finite model \cite{dobrynin-stroujkova}. The results concern the direction of time in the record and nothing else.
+
+\subsection*{Is there less in this than it seems?}
+
+Part of the first result is close to known facts. In a stationary record with two answers the words ``yes, no'' and ``no, yes'' are equally frequent, and all words with at most three letters have the same probability as their reversals \cite[Section~III\,A]{arola-fernandez-lacasa}. So a yes/no question can show time only by longer words. The content of Theorem~\ref{thm:two-modes} is that words of all lengths are balanced, for all sets at once, without any symmetry of the chain. Its proof is short.
+The even rings show that longer words can carry everything: the traffic between the two boxes is balanced there too, and still the record loses only a bounded amount of relative entropy.
+
+\subsection*{Relation to earlier work}
+
+\emph{Three states.} Chen \cite{chen} studies chains with three states that are observed through a second alphabet. By his Proposition~3.8, for chains in continuous time, the observed process is reversible if two of the states give the same law of symbols. In particular a yes/no question about a chain with three states has a reversible record; Proposition~4.7 there is the version in discrete time. The proof writes the semigroup in three matrices, which are $I$, $E$ and one more, and the proof of Theorem~\ref{thm:two-modes} does the same for any number of states.
+
+\emph{One-dependent processes.} A stationary process is one-dependent if its parts before and after any single time are independent. Borodin, Diaconis and Fulman \cite[Section~4]{borodin-diaconis-fulman} note, for processes with the values $0$ and $1$, that such a process is invariant under time reversal. This covers the case $P^2=E$ of Theorem~\ref{thm:two-modes}, where $E$ is the matrix with all rows equal to $\pi$, and in particular Example~\ref{ex:two-tosses}.
+
+\emph{Four states.} Dobrynin and Stroujkova \cite{dobrynin-stroujkova} consider a sensor with four states, symmetric under a simultaneous change of both signs, with four free rates in continuous time. They prove that the complete binary record of the sensor is reversible for all positive rates, although the chain can carry a circulating current, and they bound the dissipation that such a record requires. This is a statement about one yes/no question. The uniform ring with four places is among their chains and has three relaxation rates, so Theorem~\ref{thm:two-modes} does not contain their result. Bao, Ohga and Ito \cite{bao-ohga-ito} note that estimators of entropy production built from two given divisions of the uniform ring with four states into two boxes vanish.
+
+\emph{Sceneries.} For walks on cycles and on finite abelian groups, the question of which sets give the same record has been studied as the reconstruction of sceneries, by Howard \cite{howard}, by Matzinger and Lember \cite{matzinger-lember} and by Finucane, Tamuz and Yaari \cite{finucane-tamuz-yaari}. Applied to a set and its mirror image, the theorem in the form of the last paper decides which records are reversible when the eigenvalues of the walk are distinct. Section~\ref{sec:chirality} states this as background.
+
+\emph{Three boxes.} The chapter ``Three Boxes and the Arrow of Time'' of this volume shows that some three boxes always keep more than a fixed positive share of the entropy production rate, if it is positive and finite, with a constant that depends only on $n$. Corollary~\ref{cor:three-answers} says that for two boxes there is no such share, even if the whole record is kept.
+
+\emph{Ion channels.} The records of single ion channels have two values, open and closed, and their direction in time has been used as a test for equilibrium. Four papers on this and related questions are known to us only by abstract or bibliographic record: Steinberg \cite{steinberg}, Fredkin and Rice \cite{fredkin-rice}, Song and Magleby \cite{song-magleby}, and Wagner and Timmer \cite{wagner-timmer}. We cannot say whether they contain reversible records of driven systems.
+
+\emph{What is added.} A bounded search located no earlier source for Theorem~\ref{thm:two-modes} beyond three states and the case $P^2=E$, for Corollaries~\ref{cor:explicit} and~\ref{cor:paley}, or for Theorem~\ref{thm:even-cycle}. Given the four papers above, this is a statement about the search.

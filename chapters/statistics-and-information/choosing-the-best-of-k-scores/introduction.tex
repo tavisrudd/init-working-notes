@@ -1,0 +1,161 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{thm:race-bound}
+
+A conformal prediction set is made from a score, and a user often has several scores to choose from: several models, or one model with several settings. It is tempting to calibrate all of them on the same data and then to keep the one whose prediction sets look best, for example the smallest ones. After such a choice the usual guarantee no longer holds. A score may look best only because its calibration happened to be too optimistic. How much can be lost?
+
+This chapter gives the exact constant for independent data with a common law. If $k$ scores are fixed in advance and calibrated at the same nominal level on the same $m$ points, then whatever choice is made from the calibration data, without looking at the new point, the probability of missing a new point is at most
+\[
+ H_k=1+\tfrac12+\tfrac13+\dots+\tfrac1k
+\]
+times the nominal level, for all $m$ and $k$. For ten scores the factor is $2.93$, for a hundred it is $5.19$. At the strictest level no smaller factor holds for all large $m$, and in one model with a circular response the familiar rule ``take the shortest set'' loses nearly the whole factor when $m$ is much larger than $k$. At more usual levels it is much closer to $1$, and we give the bound for each level. If the data are only exchangeable, the factor can be as large as $k$.
+
+Two scores show both facts. Let the data be real numbers, let the score $f$ be the number itself and the score $-f$ its negative. At the strictest level the prediction set of $f$ is everything up to the largest calibration point, and that of $-f$ is everything from the smallest one on.
+\begin{itemize}
+\item \emph{Independent points without ties.} We may take them uniform on $[0,1]$. The $m$ points cut the interval into $m+1$ spacings. The score $f$ misses a new point with the length of the last spacing, $-f$ with the length of the first. Each has mean $\frac1{m+1}$, the nominal level. The user who always takes the worse of the two gets the larger of two spacings, and its mean is $\frac32\cdot\frac1{m+1}$. Here $\frac32=H_2$.
+\item \emph{Exchangeable points.} Let the data be $m+1$ fixed different numbers in random order, one of them the new point. The user, who sees $m$ of them, knows which one is absent. If it is the largest, the user takes $f$, and if it is the smallest, $-f$. So the miss probability is $\frac2{m+1}$, and the factor is $k=2$.
+\end{itemize}
+
+\subsection{The setting}\label{sec:setting}
+
+Let $\mu$ be a probability law on a measurable space and let $f_1,\dots,f_k$
+be measurable real functions, the scores, fixed in advance. In regression or classification a point $x$ of the space is a pair of a feature and a response, and a large score means that the response looks strange for this feature. Until
+Corollary~\ref{cor:atoms} we assume that each $f_i(X)$, $X\sim\mu$, has a
+law without atoms. Put $r_i(x)=\mu\{f_i>f_i(x)\}$. Then $r_i(X)$ is uniform on
+$[0,1]$. For a finite sample $S$ let $D_i^{n}(S)$ be the $n$-th smallest of the
+numbers $r_i(s)$, $s\in S$, with $D_i^0(S)=0$ and $D_i^n(S)=1$ for $n>|S|$. For
+$1\le n\le|S|$ it is almost surely the $\mu$-mass of the set where $f_i$
+exceeds the $n$-th largest value of $f_i$ on $S$. This is the probability, given $S$, that
+a new point is missed by the prediction set $\{f_i\le \text{that value}\}$,
+whose nominal level is $n/(|S|+1)$. We call $D_i^n(S)$ the \emph{miss} of the score $i$. For one score its mean over all samples is the nominal level. The level with $n=1$ is the \emph{strictest level}.
+
+Fix weights $w_1,\dots,w_k>0$. For a vector $n=(n_1,\dots,n_k)$ of integers
+$n_i\ge0$ put $|n|=\sum_i n_i$ and
+\begin{equation}\label{eq:largest-miss}
+ M_n(S)=\max_{i:\,n_i\ge1}D_i^{n_i}(S)/w_i ,\qquad M_0(S)=0 .
+\end{equation}
+Most readers may take $w_i=1$ and all $n_i$ equal to one number $j$. Then $M_n(S)$ is the largest of the $k$ misses at the level $j/(|S|+1)$.
+Let $e_i$ be the $i$-th unit vector. Throughout, $S$ is a sample of $m\ge0$
+independent points of law $\mu$, $X$ is one more such point, independent of $S$, and
+$Z=S\cup\{X\}$. No independence between the scores is assumed.
+
+\subsection{The bound}\label{sec:result}
+
+Let $\Gamma_1,\dots,\Gamma_k$ be independent, $\Gamma_i$ with the Gamma law of
+shape $n_i$ and rate $1$, and put
+\begin{equation}\label{eq:race-time}
+ Y_n=\max_{i:n_i\ge1}\Gamma_i/w_i,\qquad Y_0=0.
+\end{equation}
+One may think of $k$ clocks that ring at random, independently and at rate $1$ each. Then $\Gamma_i$ is the time at which the clock $i$ has rung $n_i$ times, and $\max_i\Gamma_i$ is the time at which the slowest clock is done.
+
+\begin{theorem}[The best of $k$ scores against a race]\label{thm:race-bound}
+For all $k\ge1$, $m\ge0$, all integers $n_1,\dots,n_k\ge1$, all weights $w_i>0$, all laws
+$\mu$ and all scores without atoms under $\mu$, a sample $S$ of $m$ independent points of law $\mu$ satisfies
+\[
+ (m+1)\,\E\max_iD_i^{n_i}(S)/w_i\;\le\;\E\max_i\Gamma_i/w_i .
+\]
+More generally, for every integer $p\ge0$,
+$\frac{(m+p)!}{m!}\,\E M_n(S)^p\le\E Y_n^p$. If $G$ has the Gamma law of
+shape $m+1$ and rate $1$ and is independent of $S$, this says $\E(GM_n(S))^p\le\E Y_n^p$, and so
+$\E e^{sGM_n(S)}\le\E e^{sY_n}$ for all $s\ge0$. For $n_i=1$ and $w_i=1$,
+\[
+ (m+1)\,\E\max_iD_i^1(S)\le H_k=1+\tfrac12+\dots+\tfrac1k .
+\]
+\end{theorem}\uses{sec:setting,eq:largest-miss,eq:race-time}
+
+The proof is in Section~\ref{sec:race-bound}. For a user it says the following. Scores may now have atoms, that is, ties are allowed.
+
+\begin{corollary}[Choices, coins and atoms]\label{cor:atoms}
+Let $f_1,\dots,f_k$ be any fixed scores, atoms allowed, let $S$ be a sample of $m$ independent points of law $\mu$ and $X$ a new point of law $\mu$, independent of $S$, and
+$1\le n_i\le m$. Let $\hat q_i$ be the $n_i$-th largest value of $f_i$ on $S$. Let
+$I$ be any choice in $\{1,\dots,k\}$ that is a function of $S$ and of coins, where the pair ($S$, coins) is
+independent of the new point $X$. Then
+\[
+ P\bigl(f_I(X)>\hat q_I\bigr)\le\frac1{m+1}\,\E\max_i\Gamma_i .
+\]
+If all $n_i=j$, the right side is at most
+$\bigl(j+\sqrt{2j\log k}+\log k\bigr)/(m+1)$.
+\end{corollary}\uses{thm:race-bound}
+
+\begin{corollary}[The factor at every level]\label{cor:harmonic-factor}
+In Corollary~\ref{cor:atoms} let all $n_i=j$ with $1\le j\le m$. Then
+$P(f_I(X)>\hat q_I)\le H_k\cdot\frac j{m+1}$. That is, the choice multiplies the nominal level by at most $H_k$.
+\end{corollary}\uses{cor:atoms}
+
+\begin{proof}
+Write $\Gamma_i=E_{i1}+\dots+E_{ij}$ with independent exponential variables of mean $1$. Then
+$\max_i\Gamma_i\le\sum_{l=1}^j\max_iE_{il}$, and each of these $j$ maxima has mean $H_k$, by the last display of Theorem~\ref{thm:race-bound} and its proof, or because the maximum of $k$ such variables is a sum of independent exponential variables of means $\frac1k,\frac1{k-1},\dots,1$. Use Corollary~\ref{cor:atoms}.
+\end{proof}\uses{cor:atoms}
+
+\emph{What is guaranteed.} The probability is over the sample $S$, the coins and the new point together: this is marginal coverage. Given $S$, the miss
+$D_I^{n_I}(S)$ may exceed the bound. The choice may use the calibration sample, but not the new point, nor its covariates: choosing
+for each new $x$ the score with the shortest interval at $x$ is outside the theorem and can cost the factor $k$, up to a factor that is close to $1$ when $m$ is much larger than $k$
+(Proposition~\ref{prop:sees-new-point} and the example after it). The scores must be fixed before $S$ is drawn, for instance fitted on other data. It is not enough that the coins alone are independent of $X$. For example, let $f$ and $-f$ be the two scores for uniform points on $[0,1]$, let $U$ be a calibration point, and let the coin be $X+U$ modulo $1$. This coin is independent of $X$, but together with $S$ it reveals $X$. The choice can then miss $X$ whenever it is the largest or the smallest of all $m+1$ points, with probability $\frac2{m+1}$ for $m\ge1$, more than $\frac{H_2}{m+1}$.
+
+\subsection{Which level to use}\label{sec:levels}
+
+Let $\alpha$ be the miss probability that one is ready to accept. Calibrate all $k$ scores at the level $j/(m+1)$, where $j$ is the largest integer with
+\begin{equation}\label{eq:gamma-rule}
+ \E\max(\Gamma_1,\dots,\Gamma_k)\le\alpha(m+1),\qquad\Gamma_i\text{ independent of shape }j .
+\end{equation}
+By Corollary~\ref{cor:atoms} any choice from the calibration sample then has miss probability at most $\alpha$. If $H_k>\alpha(m+1)$, no level is allowed, and the prediction set is the whole space. There are three simpler rules.
+\begin{itemize}
+\item \emph{Closed form.} Replace the mean in~\eqref{eq:gamma-rule} by $j+\sqrt{2j\log k}+\log k$. For a target $\alpha$ this shows that the level goes down by about $\sqrt{2\alpha\log k/m}$.
+\item \emph{Union bound, integrated.} Each miss $D_i^j(S)$ has the Beta law with parameters $j$, $m+1-j$. If $\beta$ has this law, then the largest of the $k$ misses exceeds $b$ with probability at most $\min(1,k\,P(\beta>b))$, so
+\begin{equation}\label{eq:union-integrated}
+ (m+1)\,\E\max_iD_i^j(S)\le(m+1)\int_0^1\min\bigl(1,\,k\,P(\beta>b)\bigr)\,\dd b .
+\end{equation}
+The rule asks that the right side be at most $\alpha(m+1)$. The union bound over Beta laws is used by Liang, Zhou and Sesia \cite[proof of Proposition~A1]{liang-zhou-sesia2023}, who go on with Markov's inequality in place of the integral.
+\item \emph{Union bound on the level.} Take the largest $j$ with $kj\le\alpha(m+1)$. This is the Bonferroni correction. It is valid for all exchangeable data, and even if the choice sees the new point.
+\end{itemize}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}rrrccccc@{}}
+\toprule
+$m$ & $\alpha$ & $k$ & no choice & Gamma mean & integrated union & closed form & Bonferroni\\
+& & & & \eqref{eq:gamma-rule} & \eqref{eq:union-integrated} & &\\
+\midrule
+$199$ & $0.10$ & $2$  & $20$ & $17$ & $16$ & $14$ & $10$\\
+$199$ & $0.10$ & $10$ & $20$ & $13$ & $13$ & $10$ & $2$\\
+$199$ & $0.10$ & $50$ & $20$ & $11$ & $10$ & $8$ & none\\
+\midrule
+$999$ & $0.05$ & $10$ & $50$ & $39$ & $38$ & $35$ & $5$\\
+\midrule
+$999$ & $0.10$ & $2$  & $100$ & $94$ & $92$ & $88$ & $50$\\
+$999$ & $0.10$ & $10$ & $100$ & $85$ & $84$ & $78$ & $10$\\
+$999$ & $0.10$ & $50$ & $100$ & $78$ & $78$ & $72$ & $2$\\
+\bottomrule
+\end{tabular}
+\caption{The largest $j$ for which the level $j/(m+1)$ is safe by each rule, if one of $k$ scores is chosen after calibration on $m$ points and the miss probability is to be at most $\alpha$. Larger is better. ``No choice'' is the usual value $\alpha(m+1)$ for one score fixed in advance. The first three rules for a choice need independent data and a choice that does not see the new point; Bonferroni needs neither.}
+\label{tab:levels}
+\end{table}
+
+\begin{example}[Ten scores]\label{ex:ten-scores}\evidence{levels}
+Let $m=999$, $k=10$ and $\alpha=0.1$, so $\alpha(m+1)=100$. The mean of the largest of ten independent Gamma variables is $99.74$ for shape $85$ and $100.82$ for shape $86$. So~\eqref{eq:gamma-rule} allows the level $\frac{85}{1000}$. The integrated union bound allows $\frac{84}{1000}$, the closed form $\frac{78}{1000}$, and Bonferroni $\frac{10}{1000}$.
+\end{example}\uses{eq:gamma-rule,eq:union-integrated}
+
+Table~\ref{tab:levels} should be read soberly. For independent data both sharp rules are far better than Bonferroni. But against the integrated union bound the Gamma mean gains at most two ranks in the table. So Theorem~\ref{thm:race-bound} gives the exact constant and the law behind it, not a much better method. There is also a simple alternative that needs none of this: choose the score on one half of the calibration points and calibrate it on the other half, as Yang and Kuchibhotla \cite{yang-kuchibhotla2025} propose, see \cite[Section~2]{liang-zhu-barber2026}. Then the usual guarantee holds at the nominal level, for exchangeable data and for any number of scores. The price is that fewer points are left for calibration, and that fewer are used for the choice.
+
+\subsection{Independent or exchangeable data}\label{sec:contrast}
+
+For exchangeable data the union bound is easy. The new point is missed by the score $i$ at the level $j/(m+1)$ only if it is among the $j$ points with the largest scores $f_i$ in $Z$. At most $kj$ of the $m+1$ points are among the first $j$ for some score. So every choice, even one that sees $X$, has miss probability at most $\frac{kj}{m+1}$. At the strictest level and for $k\le m+1$ the value $\frac k{m+1}$ is reached, by a choice that sees $S$ alone (Proposition~\ref{prop:sees-new-point}).
+
+Independence replaces $k$ by $H_k$ here. The reason is that a sample from exchangeable data may tell the user what is still to come, and an independent sample does not. Sampling without replacement lies in between. For a random sample of $m$ from a population of $N$ points the factor at the strictest level is $k$ if $N=m+1$, and the bound of Corollary~\ref{cor:population-price} tends to $H_k$ as $N$ grows.
+
+\subsection{The idea of the proof}\label{sec:idea}
+
+Consider the strictest level. Let $a\ge b$ be the largest and the second largest of the $k$ misses. The gap $a-b$ is the probability that a new point $X$ falls between the two, that is, that the score with the largest miss misses $X$, but would no longer miss it if its set were enlarged until its miss is $b$. Now look at all $m+1$ points of $Z$ and leave out each of them in turn as the new point. At most one of them can fall between the two: the point with the largest score in $Z$ for the one score that has the largest miss on all of $Z$. Since each point is equally likely to be the new one, the mean gap is at most $\frac1{m+1}$. Next remove one of the $k$ scores at random. With probability $\frac1k$ this is the one with the largest miss, and then the maximum drops by the gap. So
+the mean of the largest of $k$ misses exceeds the mean of the largest of $k-1$ of them, averaged over the removed score, by at most $\frac1k\cdot\frac1{m+1}$, and the sum over $k,k-1,\dots,1$ is $\frac{H_k}{m+1}$. For independent exponential clocks the same recursion holds with equality. Lemma~\ref{lem:leave-one-out} is this step for all levels, and Lemma~\ref{lem:race} is the equality for the clocks.
+
+If the levels are not too large, $|n|\le m+1$, more is true. The joint law of the $k$ misses is compared with the law of sums of spacings of $m$ uniform points, a Dirichlet law (Section~\ref{sec:dirichlet-comparison}). The extreme case is that of scores whose top sets are disjoint. Section~\ref{sec:finite-samples} has the exact price for few scores and its order for many. It shows that the price is attained and, for three or more scores, below $H_k$ for every $m\ge1$ (Proposition~\ref{prop:attained}), and it has the example of the shortest arc (Proposition~\ref{prop:smallest-set}). Section~\ref{sec:population} treats finite populations and Poisson samples.
+
+\subsection{Related work}\label{sec:related}
+
+\emph{Choice after calibration.} Yang and Kuchibhotla \cite[Theorem~1]{yang-kuchibhotla2025} study the choice of the smallest of $k$ conformal sets. For independent data they prove that its coverage is at least $(1+\frac1m)(1-\alpha)-\bigl(\sqrt{\tfrac12\log(2k)}+\tfrac13\bigr)/\sqrt m$. They also note that $\log k$ can be replaced by a Vapnik--Chervonenkis dimension when the score is chosen from infinitely many, and in their Section~5 they choose among all linear predictors, or all penalty parameters of ridge regression. This chapter treats finitely many scores only. Zeng, Liu, Jing and Wei \cite{zeng-liu-jing-wei2025} bound the loss from tuning by empirical process theory, with a bound of the same order for finitely many parameters and one for parameters in $\R^d$. Liang, Zhou and Sesia \cite[Proposition~A1]{liang-zhou-sesia2023} use the union bound over Beta laws. They state their bound for exchangeable data, but the Beta law in its proof needs independent data, and for exchangeable data the loss can be the factor $k$ (Section~\ref{sec:contrast}). At the strictest level the integral in~\eqref{eq:union-integrated} is $m+1-m\,k^{-1/m}\le1+\log k$. So the order $\log k/m$ and its leading constant follow from their argument in two lines, and what is added here is the exact constant: $H_k$ is smaller than $1+\log k$ by less than $0.43$. Liang, Zhu and Barber \cite{liang-zhu-barber2026} avoid the loss by a full conformal construction that includes the choice, for exchangeable data and any number of models. Hegazy, Aolaritei, Jordan and Dieuleveut \cite{hegazy2025} show that a choice that is stable in their sense can cost less than the Bonferroni correction $\alpha/k$. All scores here are calibrated at levels fixed in advance. Levels that depend on the data are a different question; for tests see Koning \cite{koning2025}.
+
+\emph{Spacings.} For one score the miss has a Beta law; Vovk \cite{vovk2013} discusses this for the coverage given the calibration sample. The laws of spacings of uniform points, their largest ones, and the representation by exponential variables are classical, see Stevens \cite{stevens1939} and Pyke \cite{pyke1965}. In particular $H_k/(m+1)$ is the mean of the largest of $k$ given spacings. That increasing events are positively correlated for independent variables, which we use for Poisson samples only, is an inequality of Harris \cite{harris1960}.
+
+\emph{Learning theory.} That a classifier without error on $m$ examples, chosen from $k$, has an error probability of order $\log k/m$ is a basic fact of learning theory, see Blumer, Ehrenfeucht, Haussler and Warmuth \cite{blumer1987}. Corollary~\ref{cor:worst-missed-set} gives $H_{k-1}/(m+1)$ for the mean of the worst case, if one of the $k$ classifiers has no error at all.
+
+\emph{This volume.} The chapter ``How Bad Can a Calibration Sample Be?'' treats one symmetric rule and asks how unevenly its miss probability is distributed over calibration samples. The chapter ``Distribution-Free Dirichlet Block Coverages'' determines which rules for labelling points have Dirichlet laws whatever the law of the data is. Here Dirichlet laws appear as the worst case, not as the law of each rule.
+
+In a bounded search we located no earlier source for the exact constant $H_k$ with its form for Gamma variables, or for the comparisons with Dirichlet laws and with the gaps of a random subset.\footnote{We have not yet read several of the sources and are still tracking them down. We know the papers of Harris \cite{harris1960}, Stevens \cite{stevens1939}, Pyke \cite{pyke1965} and Blumer, Ehrenfeucht, Haussler and Warmuth \cite{blumer1987} from later accounts. We have not seen Haussler, Littlestone and Warmuth \cite{haussler1994}, who study prediction from random examples and may have the bound of Corollary~\ref{cor:worst-missed-set}. The book of Montgomery and Vaughan \cite{montgomery-vaughan2006} is cited for the prime number theorem only, and it is unread too. If one of these sources has a result given here, we will correct the credits.}

@@ -1,5 +1,11 @@
 # Statistics and Information: changes
 
+## v0.75.0
+
+One new chapter:
+
+- Choosing the Best of k Prediction Scores on Independent Calibration Data Costs at Most a Harmonic Number.
+
 ## v0.74.0
 
 Extended:

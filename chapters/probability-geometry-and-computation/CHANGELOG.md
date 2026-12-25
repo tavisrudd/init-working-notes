@@ -1,5 +1,19 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.75.0
+
+Two new chapters:
+
+- A Small Defect Can Have a Fixed Price: Making a Nearly Exact Reduction of a Markov Chain Exact and Reversible.
+- Driven Markov Chains That Hide the Arrow of Time from Every Yes/No Question.
+
+References to the new chapters added in:
+
+- What a Nearly Exact Reduction of a Markov Chain Preserves. The price for three blocks, which its limits had called open, is determined in the new chapter.
+- Three Boxes and the Arrow of Time.
+
+No released statement or number has changed.
+
 ## v0.73.0
 
 Extended:
