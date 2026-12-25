@@ -1,5 +1,17 @@
 # Positivity and Hidden Structure: changes
 
+## v0.89.0
+
+One new chapter:
+
+- Triangle-Constrained Copositive Bounds and Parrilo Separations on Rank-Three Strongly Regular Graphs.
+
+Extended:
+
+- Planar Ferromagnetic Ising Models Without Field Are Planar Resistor Networks. New Section 12 on gluing at a single hidden shared vertex (shifted precision matrices with the 1-d/2 correction and negative leaks), the impossibility of any local edge-by-edge matrix rule carrying both Ising parallel and series laws to addition and Schur complement, the uniqueness of q from the Potts parallel and series laws, and the rational additive effective-resistance metric on trees together with the exact n ≤ 3 versus n ≥ 4 threshold for positive row sums of the inverse correlation matrix. The conclusion is now Section 13; no released theorem changes its number or wording.
+
+No released statement has changed. No released number has moved, except that the section on limits of the extended chapter is now Section 13.
+
 ## v0.88.0
 
 One new chapter:
