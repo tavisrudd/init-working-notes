@@ -1,5 +1,13 @@
 # Statistics and Information: changes
 
+## v0.82.0
+
+Extended:
+
+- Cross-Conformal Prediction and CV+ with a Symmetric Training Algorithm Miss with Probability Below Twice the Level. A converse of the design bound: a set of stars that gives the nominal value is a block design with multiplicities, and the smallest such sets are Steiner designs.
+
+No released statement or number has changed.
+
 ## v0.79.0
 
 Cross-references to related chapters and short remarks added in:

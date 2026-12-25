@@ -1,5 +1,13 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.82.0
+
+One new chapter:
+
+- How Often Observers of Independent Classical Sources Can Agree without Communication: The Best Chance for Every Law of the Common Output, up to a Constant Factor.
+
+No released statement or number has changed.
+
 ## v0.81.0
 
 One new chapter:
