@@ -593,10 +593,10 @@ def theorem_table(chapters):
     While all first versions agree, one sentence gives the version. Otherwise a column does.
     """
     versions = {row[2] for _, rows in chapters for row in rows}
-    widths, names = (31, 72, 39), ('Result', 'Statement', 'First version')
+    widths, names = (33, 70, 39), ('Result', 'Statement', 'First version')
     before = ''
     if len(versions) == 1:
-        widths, names = (31, 116), names[:2]
+        widths, names = (33, 114), names[:2]
         before = f'\\noindent Every statement in the table first appeared in {versions.pop()}.\n\n'
     head = f'\\toprule\n{" & ".join(names)}\\\\\n\\midrule\n'
     span = f'\\multicolumn{{{len(names)}}}{{@{{}}p{{148mm}}@{{}}}}'

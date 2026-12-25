@@ -1,0 +1,408 @@
+\part{The Price of Pooling Two Exact Observers Depends Only on the Likeliest Values}\label{part:price-of-pooling-exact-observers}
+\begingroup
+\begin{abstract}
+A record is exact for a question $Q$ if it shows some function of $Q$ with certainty and, given this function, says nothing more about $Q$. Two exact records need not be exact together, as a slightly noisy one-time pad shows. The price of an exact record $A$ is the supremum, over all second exact records $B$, of the information about $Q$ that $A$ and $B$ hold together beyond the functions of $Q$ that they show with certainty. If $A$ is independent of $Q$ and no value of $A$ has probability above $1/q$, where $q\ge2$ is the number of possible answers, the price is the whole entropy of $Q$, and otherwise it is less. This is a theorem of Cavounidis, Furlan and Georgiadis-Harris (arXiv:2506.12416, Theorem 1), and ``only if'' is due to Ho, Chan, Grant and Uduwerelle. The linear programme that gives the price follows from Corollary 2 of the former paper, as its Theorem 4 on decision problems does. We prove that for $A$ independent of $Q$ the price depends on the law of $A$ only through its $q-1$ largest probabilities, and that $q-1$ cannot be lowered for any law of $Q$. The same reduction to $q-1$ values holds for the best expected gain in every decision problem about $Q$ with finitely many actions, if $B$ is independent of $Q$ too. If $A$ shows a function of $Q$, the result on the price holds given each value of this function. We find the price in closed form if $Q$ is uniform, if some value of $A$ has probability at least $1-1/q$, and for $q=2$ and $q=3$; the last case uses a certificate in rational numbers. If all values of $A$ are equally likely, the price is the largest entropy of a function of $Q$ with a given number of values. It is then NP-complete to decide whether the price is the whole entropy of $A$, and an algorithm of Cicalese, Gargano and Vaccaro finds it up to $0.0861$ bits. For several observers of a question with two answers, all independent but the last, the supremum of the loss in the last step is $H(Q)$ times the product of the fair parts $\min\{1,2(1-m_i)\}$, where $m_i$ is the largest probability of a value of the $i$th record.
+\end{abstract}
+\section{Introduction}\label{sec:price-of-pooling-exact-observers--intro}\ReaderFocus{thm:price-of-pooling-exact-observers--largest-cells}
+
+Two people hold records that bear on the same question $Q$. Call a record \emph{exact} if it shows some function of $Q$ with certainty and, once this function is known, says nothing more about $Q$. The owner of an exact record can replace it by that function and loses no information about $Q$. What happens if two owners of exact records put them together?
+
+\subsection*{The one-time pad}
+
+Let $Q$ be a fair bit. The first person holds a fair coin $A$, independent of $Q$. The second holds $B=A+Q$ modulo $2$, except that with a small probability $\varepsilon$ this value is replaced by the result of a new fair coin. Each record alone is independent of $Q$. So each is exact, and the function of $Q$ that it shows is constant. Together the records give $Q$ with error probability $\varepsilon/2$. That is information $\log2-h(\varepsilon/2)$ about $Q$, where $h$ is the binary entropy. But no error is excluded, so the only functions of $Q$ that the pair shows with certainty are still the constant ones. If the two people keep only what they know for certain, they lose almost the whole bit. For $\varepsilon=0$ the pair determines $Q$ and is exact again. The noise can be as small as we like, but it must be there.
+
+The amount that can be lost depends on the first record. If the coin shows $1$ with probability $t\le\frac12$ only, no exact partner can cause a loss of more than $2t\log2$, and this is the best bound (Corollary~\ref{cor:price-of-pooling-exact-observers--two-worlds}). We ask for this number in general: given an exact record $A$, how much can be lost when it is pooled with a second exact record $B$, over all possible $B$? We call it the \emph{price} $V(A,Q)$ of pooling $A$. Exact definitions are in Section~\ref{sec:price-of-pooling-exact-observers--price}.
+
+\subsection*{The answer}
+
+Suppose first that $A$ is independent of $Q$, and that $Q$ has $q\ge2$ possible answers.
+\begin{quote}
+\emph{However many values $A$ has, the price depends on their probabilities only through the $q-1$ largest ones. For no law of $Q$ is a smaller number enough.}
+\end{quote}
+This is Corollary~\ref{cor:price-of-pooling-exact-observers--price-largest}. For a general exact $A$ it holds given each value of the function of $Q$ that $A$ shows, with $q$ the number of answers that are then left. If $A$ and $B$ are both independent of $Q$, the same is true for the best expected gain in any decision problem about $Q$ with finitely many actions (Corollary~\ref{cor:price-of-pooling-exact-observers--decision}).
+
+Table~\ref{tab:price-of-pooling-exact-observers--example} has an example with $q=3$. The second and the third record have the same price, though the third has more entropy, and the price would stay the same if the last quarter were divided into a thousand parts. The second largest probability does count, as the fourth line shows.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lcc@{}}
+\toprule
+probabilities of the values of $A$ & entropy of $A$ & price\\
+\midrule
+$\frac13,\frac13,\frac13$ & $1.585$ & $1.5$\\[2pt]
+$\frac12,\frac14,\frac14$ & $1.5$ & $1.25$\\[2pt]
+$\frac12,\frac14,\frac18,\frac18$ & $1.75$ & $1.25$\\[2pt]
+$\frac12,\frac13,\frac16$ & $1.459$ & $1.219$\\[2pt]
+$\frac12,\frac12$ & $1$ & $1$\\
+\bottomrule
+\end{tabular}
+\caption{A question with three answers of probabilities $\frac12,\frac14,\frac14$, whose entropy is $1.5$ bits, and records $A$ independent of it. Entropy and price are in bits. The prices follow from Theorem~\ref{thm:price-of-pooling-exact-observers--three-worlds}.}\label{tab:price-of-pooling-exact-observers--example}
+\end{table}
+
+The reason is a statement on collisions. The price is found by drawing one value of $A$ for each answer $x$ of $Q$, each with the law of $A$, and coupling these $q$ draws so that coincidences cost as little as possible. If two answers receive the same value of $A$, the pair of records cannot tell them apart. Theorem~\ref{thm:price-of-pooling-exact-observers--largest-cells} says that all coincidences in values other than the $q-1$ likeliest can be avoided at no extra cost, for every monotone cost of coincidences. The proof looks at the dual linear programme: its optimal solution never prefers an unlikely value to a likely one, and there are always enough likely values that are not in use.
+
+For some records the price has a closed form: if $Q$ is uniform, if one value of $A$ has probability at least $1-1/q$, if $q=2$, and if $q=3$ (Section~\ref{sec:price-of-pooling-exact-observers--closed}). If all values of $A$ are equally likely, the price is the largest entropy of a function of $Q$ with a given number of values (Section~\ref{sec:price-of-pooling-exact-observers--fair}). To decide whether it is the whole entropy of $A$ is then the problem of dividing given numbers into parts of equal sum, so no simple formula can be expected, but a known algorithm finds the price up to $0.0861$ bits. Section~\ref{sec:price-of-pooling-exact-observers--several} treats several observers. If $Q$ has two answers and all records but the last are independent of $Q$ and of each other, the price is a product with one factor for each of these records.
+
+\subsection*{Relation to earlier work}
+
+\emph{Secret communication.} For $A$ independent of $Q$ this is the problem of secret communication with side information: $Q$ is a message, $A$ a key, and $B$ a public text that alone says nothing about $Q$. Cavounidis, Furlan and Georgiadis-Harris \cite[Theorem 1]{price-of-pooling-exact-observers--cavounidis-furlan-georgiadis} show that a $B$ independent of $Q$ with which $A$ determines $Q$ exists if and only if $\sum_xP(A=a\mid Q=x)\le1$ for all $a$. This is part (1) of our Theorem~\ref{thm:price-of-pooling-exact-observers--price-ends}, on which records have the largest possible price: those without a value of probability above $1/q$. Their Theorem~4 finds the best $B$ for any decision problem with finitely many actions by a linear programme over random functions. It rests on their Corollary~2, that random functions are enough in the sense of Blackwell, and in the same way this corollary gives \eqref{eq:price-of-pooling-exact-observers--price-lp}, the case of entropy. We claim neither result. For independent $A$, ``only if'' is due to Ho, Chan, Grant and Uduwerelle \cite[Theorem 1]{price-of-pooling-exact-observers--ho-chan-grant-uduwerelle}. According to Cavounidis and others, both directions were proved for square matrices by Iwamoto and Ohta \cite{price-of-pooling-exact-observers--iwamoto-ohta}.
+
+\emph{Functional representations.} That it is enough to consider random functions of $Q$ is also Lemma~1 of Coban, Shkel and Telatar \cite{price-of-pooling-exact-observers--coban-shkel-telatar}, for the opposite end of a similar problem. The perfect privacy of Rassouli and G\"und\"uz \cite{price-of-pooling-exact-observers--rassouli-gunduz} leads to a linear programme over the same polytope of laws with another objective.
+
+\emph{Couplings.} Couplings of equal laws that avoid coincidences are transport problems with a repulsive cost. According to the abstract of Bindini \cite{price-of-pooling-exact-observers--bindini}, a law whose concentration is less than $1/N$ has a coupling of $N$ copies with finite cost, which is a relative of the condition $1/q$ above.
+
+\emph{Entropy of functions.} The results on the largest entropy of a function in Section~\ref{sec:price-of-pooling-exact-observers--fair} are due to Cicalese, Gargano and Vaccaro \cite{price-of-pooling-exact-observers--cicalese-gargano-vaccaro}. The new part there is that this number is a price of pooling.
+
+\emph{What is added.} In a bounded search we located no earlier source for the theorem on the $q-1$ largest probabilities and its corollaries, for the closed values in Section~\ref{sec:price-of-pooling-exact-observers--closed}, or for the results on several observers in Section~\ref{sec:price-of-pooling-exact-observers--several}. The papers of Iwamoto and Ohta, Matsui, Madow, and Bogdanov and others are unread here, and that of Bindini is known to us only from its abstract. Two reports of 2026 on encryption with keys that are not uniform are known to us only from their abstracts: Cheng, Su, Li, Li, Wang and Liang, ``On Optimal Information-Theoretic Security in Symmetric Encryption under Low-Entropy Keys'' (Cryptology ePrint Archive 2026/646), and Su, Cheng and Wang, ``Distribution-Aware Encryption with Optimal Recovery and Semantic Security'' (2026/2192). According to the abstracts they bound what an adversary without the key can guess from a ciphertext that may depend on the message. Here the public text is independent of the message and the owner of the key guesses.
+\section{The price as a linear programme}\label{sec:price-of-pooling-exact-observers--price}\ReaderFocus{thm:price-of-pooling-exact-observers--price-assembly}
+
+All random variables have finitely many values, logarithms are natural and $\phi(s)=s\log s$, $\phi(0)=0$. For random variables $A,Q$ let $A\wedge Q$, their \emph{common part}, be the finest variable that is a function of $A$ and a function of $Q$, up to null events. The \emph{loss} of $A$ against $Q$ is
+\[
+\operatorname{loss}(A,Q)=I(A;Q)-H(A\wedge Q)=I(A;Q\mid A\wedge Q)\ge0 .
+\]
+It is the information about $Q$ that disappears if $A$ is replaced by the common part. We call $A$ \emph{exact} for $Q$ if the loss is $0$, that is, if $A$ and $Q$ are independent given $A\wedge Q$. For an exact $A$ the \emph{price of pooling} is
+\[
+V(A,Q)=\sup\{\operatorname{loss}((A,B),Q): B\text{ exact for }Q\},
+\]
+over all $B$ on extensions of the probability space.
+
+We call the values of $A$ \emph{cells} and those of $Q$ \emph{worlds}. For probability vectors $\alpha=(\alpha_a)$ and $p=(p_x)_{x\in X}$ with positive entries and $|X|=q$, let $\mathcal L(\alpha)$ be the set of laws $\mu$ of a random function $f$ from $X$ to the cells of $\alpha$ such that $\mu(f(x)=a)=\alpha_a$ for all $x$ and $a$. For a function $f$ let $S_a(f)=f^{-1}(a)$, $p(S)=\sum_{x\in S}p_x$ and $H_p(f)=-\sum_a\phi(p(S_a(f)))$, the entropy of $f(Q)$ for $Q$ of law $p$. Put
+\begin{equation}\label{eq:price-of-pooling-exact-observers--price-lp}
+V(\alpha,p)=\max_{\mu\in\mathcal L(\alpha)}\sum_f\mu(f)H_p(f).
+\end{equation}
+
+\begin{theorem}[The price as a linear programme]\label{thm:price-of-pooling-exact-observers--price-assembly}
+Let $A$ be exact for $Q$ and let $C=A\wedge Q$. For a value $c$ of $C$ let $\alpha_c$ and $p_c$ be the laws of $A$ and of $Q$ given $C=c$. Then
+\[
+V(A,Q)=\sum_cP(C=c)\,V(\alpha_c,p_c).
+\]
+The supremum does not change if $B$ is required to be independent of $Q$.
+\end{theorem}\uses{sec:price-of-pooling-exact-observers--price,eq:price-of-pooling-exact-observers--price-lp}\ReaderCites{price-of-pooling-exact-observers--cavounidis-furlan-georgiadis,price-of-pooling-exact-observers--coban-shkel-telatar}
+\begin{proof}
+\emph{Upper bound.} Let $B$ be exact, $D=B\wedge Q$ and $E=(C,D)$. $E$ is a function of $Q$, and it is a function of $(A,B)$, so $H(E)\le H((A,B)\wedge Q)$ and
+\begin{equation}\label{eq:price-of-pooling-exact-observers--cellwise}
+\operatorname{loss}((A,B),Q)\le I(A,B;Q)-H(E)=I(A,B;Q\mid E).
+\end{equation}
+Since $D$ is a function of $Q$, and $A$ and $Q$ are independent given $C$, they are independent given $E=(c,d)$, and $A$ has the law $\alpha_c$. In the same way $B$ and $Q$ are independent given $E$. Let $p_{c,d}$ be the law of $Q$ given $E=(c,d)$. Given $E=(c,d)$ we have $I(A,B;Q)=I(A;Q\mid B)$, and given $B=b$ too, $Q$ still has the law $p_{c,d}$. The conditional law of $A$ is a channel from the values of $Q$ to the cells of $A$. A channel is a mixture of functions, and for a fixed input law the information is convex in the channel. So $I(A;Q\mid B)$ is at most the mean of $H(f(Q))=H_{p_{c,d}}(f)$ over a random function $f$, independent of $Q$, with $P(f(x)=a)=\alpha_c(a)$. Hence $\operatorname{loss}((A,B),Q)\le\sum_{c,d}P(c,d)V(\alpha_c,p_{c,d})$.
+
+Fix $c$. Choose an optimal law for each $p_{c,d}$ and draw the functions independently for the different $d$. The supports of the $p_{c,d}$ partition that of $p_c$, so together they form a random function $f$ with law in $\mathcal L(\alpha_c)$. Conditioning lowers entropy, so $H_{p_c}(f)\ge\sum_dP(d\mid c)H_{p_{c,d}}(f)$, and $\sum_dP(d\mid c)V(\alpha_c,p_{c,d})\le V(\alpha_c,p_c)$.
+
+\emph{Lower bound.} Let $\mu_c$ be optimal for $(\alpha_c,p_c)$ and $0<\varepsilon<1$. For each $c$ let $f_c$ have the law $(1-\varepsilon)\mu_c+\varepsilon\alpha_c^{\otimes X_c}$, where $X_c$ is the support of $p_c$ and the second law makes the values independent with law $\alpha_c$. This law is in $\mathcal L(\alpha_c)$. Draw $(f_c)_c$ independent of $Q$ and put $A'=f_C(Q)$. Then $(A',Q)$ has the law of $(A,Q)$, so we may take $A'=A$. The variable $B=(f_c)_c$ is independent of $Q$, so it is exact. $(A,B)$ determines $C$. Given $C=c$, every constant function has positive probability, and with it all $x\in X_c$ are compatible with one value of $(A,B)$. So $(A,B)\wedge Q=C$. The loss is
+$\sum_cP(c)\,\E H_{p_c}(f_c)\ge(1-\varepsilon)\sum_cP(c)V(\alpha_c,p_c)$.
+\end{proof}\uses{sec:price-of-pooling-exact-observers--price,eq:price-of-pooling-exact-observers--price-lp}
+
+So common parts of $B$ and $Q$ never help, and it is enough to study $V(\alpha,p)$. For independent $A$ and $Q$ the programme \eqref{eq:price-of-pooling-exact-observers--price-lp} is contained in \cite[Corollary 2 and Theorem 4]{price-of-pooling-exact-observers--cavounidis-furlan-georgiadis}. In words: $q$ copies of $A$, one for each world, are coupled so that they collide as cheaply as possible. By linear programming duality
+\begin{equation}\label{eq:price-of-pooling-exact-observers--price-dual}
+V(\alpha,p)=\min\Big\{\sum_{x,a}\alpha_au_x(a):\ \sum_xu_x(f(x))\ge H_p(f)\text{ for all }f\Big\}.
+\end{equation}
+Always
+\begin{equation}\label{eq:price-of-pooling-exact-observers--entropy-bound}
+V(\alpha,p)\le\min\{H(\alpha),H(p)\}:
+\end{equation}
+$H_p(f)\le H(p)$, and $\E H_p(f)\le H(\alpha)$ because $\E p(S_a(f))=\alpha_a$ and entropy is concave.
+
+\begin{definition}[The wheel]\label{def:price-of-pooling-exact-observers--wheel}
+Lay the cells $a$ as disjoint arcs of length $\alpha_a$ on a circle of length $1$. Put the worlds $x\in X$ at the $q$ points $i/q$, rotate them by one uniform random angle, and let $f(x)$ be the arc that contains $x$. The law of $f$ is in $\mathcal L(\alpha)$. An arc of length $\ell$ contains $\lfloor q\ell\rfloor$ or $\lceil q\ell\rceil$ of the points, almost surely.
+\end{definition}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.15]
+\draw[line width=2.4pt] (3:1.5) arc (3:177:1.5);
+\draw[line width=1.2pt,double,double distance=1.2pt] (183:1.5) arc (183:267:1.5);
+\draw[line width=1.2pt,densely dashed] (273:1.5) arc (273:312:1.5);
+\draw[line width=1.2pt,densely dotted] (318:1.5) arc (318:357:1.5);
+\foreach \t in {0,180,270,315} \draw (\t:1.4) -- (\t:1.6);
+\foreach \t/\n in {25/1,145/2,265/3} {\draw[thin] (0,0) -- (\t:1.24); \draw[fill=white] (\t:1.24) circle (0.17); \node at (\t:1.24) {\footnotesize$\n$};}
+\draw[->,thin] (60:0.45) arc (60:200:0.45);
+\node at (90:1.8) {$\frac12$}; \node at (222:1.85) {$\frac14$}; \node at (292:1.85) {$\frac18$}; \node at (337:1.85) {$\frac18$};
+\end{tikzpicture}
+\caption{The wheel for $q=3$ worlds and cells of mass $\frac12,\frac14,\frac18,\frac18$. The three worlds are turned together. In this position worlds $1$ and $2$ collide in the largest cell. No other cell ever holds two worlds.}\label{fig:price-of-pooling-exact-observers--wheel}
+\end{figure}
+
+This device is known as systematic sampling; compare Madow \cite{price-of-pooling-exact-observers--madow}.
+
+\begin{theorem}[Both ends]\label{thm:price-of-pooling-exact-observers--price-ends}
+Let $m=\max_a\alpha_a$ and $h(s)=-\phi(s)-\phi(1-s)$.
+\begin{enumerate}
+\item $V(\alpha,p)=H(p)$ if and only if $m\le1/q$.
+\item $V(\alpha,p)\le(1-m)\sum_xh(p_x)$, with equality if $m\ge1-1/q$.
+\end{enumerate}
+\end{theorem}\uses{sec:price-of-pooling-exact-observers--price,eq:price-of-pooling-exact-observers--price-lp}\ReaderCites{price-of-pooling-exact-observers--cavounidis-furlan-georgiadis,price-of-pooling-exact-observers--ho-chan-grant-uduwerelle}
+\begin{proof}
+(1) If $m\le1/q$, no arc of the wheel contains two worlds, so $f$ is injective almost surely and $H_p(f)=H(p)$. Conversely all $p_x$ are positive, so $H_p(f)<H(p)$ unless $f$ is injective. If $V=H(p)$, an optimal $f$ is almost surely injective. Then the events $f(x)=a$, $x\in X$, are disjoint for each $a$, and $q\alpha_a\le1$.
+
+(2) Let $a_0$ be a cell with $\alpha_{a_0}=m$ and $T=\{x:f(x)\ne a_0\}$. The partition into $X\setminus T$ and the single points of $T$ refines that of $f$. With $g(s)=-\phi(1-s)$ this gives
+\[
+H_p(f)\le g(p(T))-\sum_{x\in T}\phi(p_x)\le\sum_{x\in T}\big(g(p_x)-\phi(p_x)\big)=\sum_{x\in T}h(p_x),
+\]
+since $g$ is concave on $[0,1]$ with $g(0)=0$, hence subadditive. Each $x$ is in $T$ with probability $1-m$. This is the bound. If $|T|\le1$ both inequalities are equalities. If $m\ge1-1/q$, the arcs other than $a_0$ fill an arc of length $1-m\le1/q$, which contains at most one point, so $|T|\le1$ almost surely for the wheel.
+\end{proof}\uses{def:price-of-pooling-exact-observers--wheel,sec:price-of-pooling-exact-observers--price}
+
+Part (1) is Theorem~1 of \cite{price-of-pooling-exact-observers--cavounidis-furlan-georgiadis} for independent $A$ and $Q$; the wheel is a short proof of it. Their theorem also covers records $A$ that depend on $Q$ and need not be exact.
+\section{Only the \texorpdfstring{$q-1$}{q-1} largest cells matter}\label{sec:price-of-pooling-exact-observers--largest}\ReaderFocus{thm:price-of-pooling-exact-observers--largest-cells}
+
+The theorem of this section holds for more general costs than entropy. Let $X$ be a set of $q\ge2$ worlds, and let $\alpha=(\alpha_a)$ be a finite probability vector with entries $\alpha_a\ge0$. The set $\mathcal L(\alpha)$ and the blocks $S_a(f)$ are defined as in Section~\ref{sec:price-of-pooling-exact-observers--price}. A \emph{cost} is a function $K$ on the subsets of $X$ with $K(S)\le K(S')$ for $S\subseteq S'$, and $K(S)=0$ if $|S|\le1$. Put
+\begin{equation}\label{eq:price-of-pooling-exact-observers--cost-lp}
+\kappa(\alpha)=\min_{\mathcal L(\alpha)}\E\sum_aK(S_a(f)).
+\end{equation}
+
+\begin{theorem}[Only the $q-1$ largest cells matter]\label{thm:price-of-pooling-exact-observers--largest-cells}
+For every cost $K$, the number $\kappa(\alpha)$ depends on $\alpha$ only through its $q-1$ largest entries. If $a_1,\dots,a_{q-1}$ are cells with these masses, then $\kappa(\alpha)$ is also the least mean of $\sum_{i<q}K(S_{a_i}(f))$ over $\mathcal L(\alpha)$: collisions in all other cells can be avoided at no cost.
+\end{theorem}\uses{sec:price-of-pooling-exact-observers--largest,eq:price-of-pooling-exact-observers--cost-lp}
+
+The idea of the proof is to charge a small price $\eta$ for each surplus world in a small cell. An exchange of a world in a large cell with one in a small cell then costs nothing. By counting such exchanges we show that the dual solution never prefers a small cell to a large one. So surplus worlds may be moved from small cells to empty large ones, and of these there are always enough.
+
+\begin{proof}
+If $\alpha$ has fewer than $q$ positive entries there is nothing to prove. Drop the cells of mass $0$. Write $1,\dots,q-1$ for the cells $a_i$, call them big, and let $J$ be the set of the other cells, so $\alpha_j\le\alpha_a$ for $j\in J$ and $a<q$. Both minima in the theorem are values of linear programmes that are feasible and bounded for all $\alpha$ and $K$, so for a fixed number of cells they are continuous in $(\alpha,K)$. Hence we may assume that $\alpha_j<\alpha_a$ for all $j\in J$, $a<q$ (move a little mass to the big cells), and that $K(S\setminus\{x\})<K(S)$ whenever $x\in S$, $|S|\ge2$ (add a small multiple of $\max\{0,|S|-1\}$).
+
+Fix $\eta>0$ and consider the costs
+\[
+c_0(f)=\sum_{a<q}K(S_a(f)),\qquad c(f)=c_0(f)+\eta\sum_{j\in J}\max\{0,|S_j(f)|-1\}.
+\]
+Let $\mu\in\mathcal L(\alpha)$ minimise the mean of $c$, and let $u_x(a)$ be an optimal solution of the dual programme: $\sum_xu_x(f(x))\le c(f)$ for all $f$, with equality for $f\in\operatorname{supp}\mu$.
+
+\emph{Step 1: $u_x(j)\le u_x(a)$ for all $x\in X$, $j\in J$ and $a<q$.} Let $\delta$ be the maximum of $u_x(j)-u_x(a)$ over these $x,j,a$, and suppose $\delta>0$. Fix a $j$ for which it is reached and put $\mathcal R=\{(x,a):a<q,\ u_x(j)-u_x(a)=\delta\}\ne\emptyset$ and $\mathcal R_x=\{a:(x,a)\in\mathcal R\}$. Let $f\in\operatorname{supp}\mu$, and let $x$ be a world with $f(x)=a$ and $(x,a)\in\mathcal R$. If we change $f$ to $f'$ then
+\begin{equation}\label{eq:price-of-pooling-exact-observers--change}
+\sum_z\big(u_z(f'(z))-u_z(f(z))\big)\le c(f')-c(f).
+\end{equation}
+\begin{enumerate}[label=(\roman*)]
+\item $S_j(f)\neq\emptyset$. Otherwise move $x$ to $j$. The cost does not rise, and the left side of \eqref{eq:price-of-pooling-exact-observers--change} is $\delta>0$.
+\item $S_a(f)=\{x\}$. Otherwise at most $q-1$ worlds are in big cells, by (i), and two of them share a cell, so some big cell $b$ is empty. Move $x$ to $b$. The cost falls, so $u_x(b)<u_x(a)$ and $u_x(j)-u_x(b)>\delta$, against the choice of $\delta$.
+\item If $y\in S_j(f)$, then $(y,a)\in\mathcal R$. Exchange $x$ and $y$. By (ii) the cost is the same, so $\delta+u_y(a)-u_y(j)\le0$, and $u_y(j)-u_y(a)\ge\delta$.
+\end{enumerate}
+Let $N(f)$ be the number of worlds $x$ with $(x,f(x))\in\mathcal R$. By (ii) they are in different cells. If $N(f)>0$ there is $y\in S_j(f)$ by (i), and $N(f)\le|\mathcal R_y|$ by (iii). So $N(f)\le\sum_{y\in S_j(f)}|\mathcal R_y|$ on $\operatorname{supp}\mu$. Taking means,
+\[
+|\mathcal R|\min_{a<q}\alpha_a\le\sum_{(x,a)\in\mathcal R}\alpha_a\le\alpha_j\sum_y|\mathcal R_y|=\alpha_j|\mathcal R|,
+\]
+which contradicts $\alpha_j<\alpha_a$.
+
+\emph{Step 2: $\sum_xu_x(f(x))\le c_0(f)$ for all $f$.} Let $t=\sum_{j\in J}|S_j(f)|$. If $t=0$ then $c=c_0$. If $t\ge1$, at most $q-t$ of the $q-1$ big cells are occupied, so at least $t-1\ge\sum_j\max\{0,|S_j(f)|-1\}$ are empty. Leave one world in each $S_j(f)\ne\emptyset$ and move the others to different empty big cells. By Step~1 the left side does not fall. For the new function $c$ equals $c_0(f)$.
+
+\emph{Conclusion.} By Step~2 every law in $\mathcal L(\alpha)$ has $\E c_0(f)\ge\sum_{x,a}\alpha_au_x(a)=\E_\mu c(f)\ge\E_\mu c_0(f)$. So $\mu$ minimises the mean of $c_0$, and $\E_\mu c=\E_\mu c_0$, that is, almost surely no two worlds share a cell of $J$. For such $f$ we have $\sum_aK(S_a(f))=c_0(f)$. Hence $\kappa(\alpha)\le\min\E c_0$; the other inequality is clear. Finally $c_0$ does not see how the mass outside the big cells is divided: merging the cells of $J$, or splitting them at random, does not change $c_0$. So $\min\E c_0$ depends only on $\alpha_1,\dots,\alpha_{q-1}$.
+\end{proof}\uses{eq:price-of-pooling-exact-observers--cost-lp,sec:price-of-pooling-exact-observers--largest}
+
+\begin{corollary}[The price of pooling]\label{cor:price-of-pooling-exact-observers--price-largest}
+Let $A$ be an observer that is exact for $Q$ and let $V(A,Q)$ be the supremum of $\operatorname{loss}((A,B),Q)$ over all $B$ exact for $Q$. In a cell of $A\wedge Q$ in which $Q$ has $q$ values with law $p$ and $A$ has the law $\alpha$, the price $V(\alpha,p)$ depends on $\alpha$ only through its $q-1$ largest entries. For no law $p$ with $q\ge2$ positive entries can the number $q-1$ be lowered.
+\end{corollary}\uses{thm:price-of-pooling-exact-observers--largest-cells,thm:price-of-pooling-exact-observers--price-assembly}
+\begin{proof}
+For $q=1$ the price is $0$. Let
+\begin{equation}\label{eq:price-of-pooling-exact-observers--entropy-cost}
+K(S)=\phi(p(S))-\sum_{x\in S}\phi(p_x).
+\end{equation}
+Then $H_p(f)=H(p)-\sum_aK(S_a(f))$. $K$ is $0$ if $|S|\le1$, and $K(S\cup\{x\})-K(S)=\phi(p(S)+p_x)-\phi(p(S))-\phi(p_x)\ge0$ for $x\notin S$, since $\phi$ is convex and $\phi(0)=0$. So $V(\alpha,p)=H(p)-\kappa(\alpha)$, and the first claim is Theorem~\ref{thm:price-of-pooling-exact-observers--largest-cells}.
+
+Let $p$ have $q\ge2$ positive entries, let $x\ne y$ be two worlds of least probability, and let $\alpha$ have $q-1$ entries $(1+\varepsilon_a)/q$ with $\varepsilon_a\ge0$ and $\sum_a\varepsilon_a\le1/q$, all other entries being at most $1/q$. We show
+\begin{equation}\label{eq:price-of-pooling-exact-observers--near-uniform}
+\kappa(\alpha)=K(\{x,y\})\sum_{a<q}\varepsilon_a .
+\end{equation}
+Since $K(\{x,y\})>0$, changing one of the $\varepsilon_a$ from $\varepsilon>0$ to $0$ changes $V$ but not the $q-2$ largest entries, if the others are at least $\varepsilon$.
+
+\emph{Lower bound.} As $\phi$ is convex, $K(S\cup\{z\})-K(S)\ge K(\{w,z\})$ for $w\in S$, $z\notin S$, and $K(\{w,z\})$ increases with $p_w$ and $p_z$. So $K(S)\ge(|S|-1)K(\{x,y\})$ for all $S$. The mean of $|S_a(f)|-1$ is $\varepsilon_a$ for $a<q$; drop the other cells.
+
+\emph{Upper bound.} With probability $\varepsilon_a$ let $f$ map $x$ and $y$ to $a$ and the other $q-2$ worlds onto the other $q-2$ big cells by a uniform random bijection. Merge the small cells into one column. The mass that is still to be assigned forms a $q\times q$ matrix with entries $\frac{1+\varepsilon_b}q-\varepsilon_b$ in the rows $x,y$, $\frac{1+\varepsilon_b}q-\frac1{q-2}\sum_{a\ne b}\varepsilon_a$ in the other rows, and $\frac1q(1-\sum_a\varepsilon_a)$ in the last column. The entries are nonnegative and all row and column sums are $1-\sum_a\varepsilon_a$. By the theorem of Birkhoff and von Neumann the rest is a mixture of bijections, which cost nothing. The world in the last column is sent to one of the small cells, chosen at random in proportion to their masses.
+\end{proof}\uses{thm:price-of-pooling-exact-observers--largest-cells,thm:price-of-pooling-exact-observers--price-assembly,eq:price-of-pooling-exact-observers--price-lp}
+
+Formula \eqref{eq:price-of-pooling-exact-observers--near-uniform} says more. If the $q-1$ largest cells are only slightly above $1/q$, the price falls short of $H(p)$ by $q$ times their total excess over $1/q$, times what it costs to confuse the two least likely worlds.
+
+For fixed $q$ the price is one linear programme of fixed size, with $q$ classes of cells and $q^q$ functions, whatever the number of cells of $A$.
+
+\begin{corollary}[Every decision problem]\label{cor:price-of-pooling-exact-observers--decision}
+Let $Q$ have $q$ values with law $p$, let $A$ be independent of $Q$, let $D$ be a finite set of actions and $v:D\times X\to\R$. The largest expected value $\max_B\E\max_d\E[v(d,Q)\mid A,B]$ over all $B$ independent of $Q$ depends on the law of $A$ only through its $q-1$ largest probabilities.
+\end{corollary}\uses{thm:price-of-pooling-exact-observers--largest-cells}\ReaderCites{price-of-pooling-exact-observers--cavounidis-furlan-georgiadis}
+\begin{proof}
+By Theorem~4 of \cite{price-of-pooling-exact-observers--cavounidis-furlan-georgiadis}, for $A$ independent of $Q$, the largest value is the maximum over $\mathcal L(\alpha)$ of $\E\sum_ag(S_a(f))$ with $g(S)=\max_d\sum_{x\in S}p_xv(d,x)$. The source takes $B$ with finitely many values. For any $B$ independent of $Q$ the bound follows as in Theorem~\ref{thm:price-of-pooling-exact-observers--price-assembly}: given $B=b$ the value is $\sum_a\max_d\sum_xp_xW_b(a\mid x)v(d,x)$, a convex function of the channel $W_b$ from $Q$ to $A$; $W_b$ is a mixture of functions, and the mean of $W_b(a\mid x)$ over $b$ is $\alpha_a$. Let $K(S)=\sum_{x\in S}g(\{x\})-g(S)$. This is $0$ if $|S|\le1$, and it is monotone because $g(S\cup\{x\})\le g(S)+g(\{x\})$. The value is $\sum_xg(\{x\})-\kappa(\alpha)$.
+\end{proof}\uses{thm:price-of-pooling-exact-observers--largest-cells,thm:price-of-pooling-exact-observers--price-assembly}
+\section{Closed values}\label{sec:price-of-pooling-exact-observers--closed}\ReaderFocus{thm:price-of-pooling-exact-observers--three-worlds}
+
+We keep the notation $V(\alpha,p)$, $H_p(f)$, $S_a(f)$, $h$ of Section~\ref{sec:price-of-pooling-exact-observers--price} and the entropy cost $K$ of \eqref{eq:price-of-pooling-exact-observers--entropy-cost}. If the largest cell has mass at least $1-1/q$, the price is $(1-m)\sum_xh(p_x)$ by Theorem~\ref{thm:price-of-pooling-exact-observers--price-ends}.
+
+\begin{corollary}[Two worlds]\label{cor:price-of-pooling-exact-observers--two-worlds}
+If $q=2$ and $m=\max_a\alpha_a$, then $V(\alpha,p)=\min\{1,2(1-m)\}H(p)$.
+\end{corollary}\uses{thm:price-of-pooling-exact-observers--price-ends,sec:price-of-pooling-exact-observers--closed}
+\begin{proof}
+One of $m\le\frac12$, $m\ge1-\frac12$ holds, and $h(p_1)=h(p_2)=H(p)$.
+\end{proof}\uses{thm:price-of-pooling-exact-observers--price-ends}
+
+\begin{theorem}[Equally likely worlds]\label{thm:price-of-pooling-exact-observers--uniform-worlds}
+Let $p$ be uniform on $q$ worlds and let $G$ be the function on $[0,\infty)$ that equals $\phi$ at the integers and is linear between them. Then
+\[
+V(\alpha,p)=\log q-\frac1q\sum_aG(q\alpha_a).
+\]
+A law in $\mathcal L(\alpha)$ is optimal if and only if almost surely $|S_a(f)|\in\{\lfloor q\alpha_a\rfloor,\lceil q\alpha_a\rceil\}$ for all $a$.
+\end{theorem}\uses{sec:price-of-pooling-exact-observers--closed,sec:price-of-pooling-exact-observers--price,eq:price-of-pooling-exact-observers--price-lp}
+\begin{proof}
+With $N_a=|S_a(f)|$ we have $H_p(f)=\log q-\frac1q\sum_a\phi(N_a)$, and $\E N_a=q\alpha_a$. $G$ is convex and equals $\phi$ at integers, so $\E\phi(N_a)=\E G(N_a)\ge G(q\alpha_a)$. As $\phi$ is strictly convex, equality holds exactly if $N_a$ stays in one interval of linearity that contains $q\alpha_a$, for every $a$; if $q\alpha_a$ is an integer this means $N_a=q\alpha_a$. The wheel has this property.
+\end{proof}\uses{def:price-of-pooling-exact-observers--wheel,sec:price-of-pooling-exact-observers--price}
+
+Since $G=0$ on $[0,1]$, only cells of mass above $1/q$ count here. There are at most $q-1$ of them.
+
+\subsection*{Three worlds}
+
+Let $q=3$ and $p_1\ge p_2\ge p_3>0$. Let $m_1\ge m_2$ be the two largest entries of $\alpha$, with $m_2=0$ if there is only one. By Theorem~\ref{thm:price-of-pooling-exact-observers--price-ends} the price is $H(p)$ if $m_1\le\frac13$ and $(1-m_1)\sum_xh(p_x)$ if $m_1\ge\frac23$. Put $c_k=H(p)-h(p_k)$. This is what is lost if the two worlds other than $k$ collide and $k$ does not. We have
+\begin{equation}\label{eq:price-of-pooling-exact-observers--cost-cone}
+0\le c_1\le c_2\le c_3,\qquad c_2+c_3\le H(p).
+\end{equation}
+For the first chain, $h(p_1)\ge h(p_2)\ge h(p_3)$: if $p_1\le\frac12$ this is monotonicity of $h$ on $[0,\frac12]$; otherwise $h(p_1)=h(p_2+p_3)$ and $p_3\le p_2\leq p_2+p_3\le\frac12$. For the last inequality, $K$ is supermodular because $\phi$ is convex, $K$ is $0$ on single points, and $c_2=K(\{1,3\})$, $c_3=K(\{1,2\})$, $H(p)=K(X)$.
+
+\begin{theorem}[The price for three worlds]\label{thm:price-of-pooling-exact-observers--three-worlds}\evidence{three-worlds-cert}
+Let $q=3$, $p_1\ge p_2\ge p_3>0$ and $\frac13\le m_1\le\frac23$. Then
+\[
+V(\alpha,p)=H(p)-R_1c_1-R_2c_2-R_3c_3,\qquad R_3=\max\{0,2m_1-1\},
+\]
+where $R_1,R_2$ are given by the following table. In the first two rows both columns agree.
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}rlll@{}}
+\toprule
+& range of $(m_1,m_2)$ & $(R_1,R_2)$ if $c_2\le2c_1$ & $(R_1,R_2)$ if $c_2\ge2c_1$\\
+\midrule
+1 & $m_1\le\frac12$, $m_2\le\frac13$, $3m_1+2m_2\le2$ & $(3m_1-1,\,0)$ & $(3m_1-1,\,0)$\\
+2 & $m_1\ge\frac12$, $2m_2\le m_1$ & $(1-m_1,\,2m_1-1)$ & $(1-m_1,\,2m_1-1)$\\
+3 & $m_1\le\frac12$, $m_2\le\frac13$, $3m_1+2m_2\ge2$ & $(1-2m_2,\,3m_1+2m_2-2)$ & $(6m_1+2m_2-3,\,0)$\\
+4 & $m_1\le\frac12$, $m_2\ge\frac13$, $3m_1-m_2\le1$ & $(3m_1+3m_2-2,\,0)$ & $(3m_1+3m_2-2,\,0)$\\
+5 & $m_1\le\frac12$, $m_2\ge\frac13$, $3m_1-m_2\ge1$ & $(4m_2-1,\,3m_1-m_2-1)$ & $(6m_1+2m_2-3,\,0)$\\
+6 & $m_1\ge\frac12$, $2m_2\ge m_1$, $m_2\le\frac13$ & $(1-2m_2,\,m_1+2m_2-1)$ & $(1+2m_2-2m_1,\,2m_1-1)$\\
+7 & $m_1\ge\frac12$, $m_2\ge\frac13$ & $(4m_2-1,\,m_1-m_2)$ & $(1+2m_2-2m_1,\,2m_1-1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular the price depends on $\alpha$ only through its two largest entries.
+\end{theorem}\uses{sec:price-of-pooling-exact-observers--closed,eq:price-of-pooling-exact-observers--cost-cone,thm:price-of-pooling-exact-observers--price-ends}
+\begin{proof}
+Write $c_0=H(p)$ for the loss if all three worlds collide. For a function $f$ let $c(f)=H(p)-H_p(f)$, which is $0$ if $f$ is injective, $c_k$ or $c_0$. We have to find the least mean of $c(f)$ over $\mathcal L(\alpha)$. If $c_2=2c_1$, the two columns may differ, but in each row they give the same sum $R_1c_1+R_2c_2$. Call the seven ranges regions; the $R_j$ are affine on each closed region, for each of the two cases. Two finite steps use a list of rational numbers, the \emph{certificate}, which is checked in exact arithmetic.
+
+\emph{Lower bound for the cost.} Fix a case, and let $F(m_1,m_2)=\sum_jR_jc_j$ be the affine function that belongs to one region. We claim that $\E c(f)\ge F(\alpha_{a_1},\alpha_{a_2})$ for every law in $\mathcal L(\alpha)$, where $a_1,a_2$ are cells of mass $m_1,m_2$. It is enough to have a table $w_x(s)$, $x\in X$, $s\in\{a_1,a_2,\text{other}\}$, with $\sum_xw_x(f(x))\le c(f)$ for all $f$ and with column sums $F(1,0)$, $F(0,1)$, $F(0,0)$. Indeed, the mean of the left side is $\alpha_{a_1}F(1,0)+\alpha_{a_2}F(0,1)+(1-\alpha_{a_1}-\alpha_{a_2})F(0,0)=F(\alpha_{a_1},\alpha_{a_2})$. We may lower $c(f)$: replace $c_0$ by $c_2+c_3$, and count two worlds in cells other than $a_1,a_2$ as distinct. Then all conditions are linear in $(c_1,c_2,c_3)$, so tables may be added. The cone $0\le c_1\le c_2\le c_3$ with $c_2\le2c_1$ is generated by $(0,0,1),(1,1,1),(1,2,2)$, the one with $c_2\ge2c_1$ by $(0,0,1),(0,1,1),(1,2,2)$. The certificate lists a rational table for each region and each of these generators.
+
+\emph{Upper bound for the cost: at most six cells.} Now $\frac13\le m_1\le\frac23$. Let $s=\frac15(1-m_1)$, so $s\le\frac2{15}$. By Theorem~\ref{thm:price-of-pooling-exact-observers--largest-cells} the least cost depends only on $(m_1,m_2)$. If $m_2\ge s$, we may therefore assume that $\alpha$ consists of $m_1$, $m_2$ and four entries $\frac14(1-m_1-m_2)\le m_2$. If $m_2<s$, let $\alpha'$ consist of $m_1$ and five entries $s$. Both $(m_1,m_2)$ and $(m_1,s)$ are in region $1$ or $2$, according to $m_1\le\frac12$ or $m_1\ge\frac12$, and there the $R_j$ do not depend on $m_2$. Suppose that some law in $\mathcal L(\alpha')$ has mean cost at most $\sum_kR_kc_k$. Send each world in the second cell of $\alpha'$ to $a_2$ with probability $m_2/s$. Send it otherwise, and every world in the last four cells, to one of the cells of $\alpha$ other than $a_1,a_2$, in proportion to their masses. All these choices are independent. The new law is in $\mathcal L(\alpha)$, and collisions in $a_1$ or $a_2$ occur only where the old function had them. So the mean of $K(S_{a_1})+K(S_{a_2})$ is at most $\sum_kR_kc_k$, and by the second part of Theorem~\ref{thm:price-of-pooling-exact-observers--largest-cells} the least cost for $\alpha$ is too.
+
+\emph{Vertices.} It remains to consider $\alpha=(m_1,\dots,m_6)$ with $m_1\ge\dots\ge m_6\ge0$, sum $1$ and $\frac13\le m_1\le\frac23$, and to find a law in $\mathcal L(\alpha)$ for which the pair of worlds other than $k$ collides alone with probability $R_k$ and all three never collide. Each region cuts out a polytope, on which the $R_j$ are affine. Where two closed regions meet, their numbers $R_j$ agree, for each of the two cases. With $R_3=\max\{0,2m_1-1\}$ continuous this is seen for $(R_1,R_2)$ on each wall. Case $c_2\le2c_1$: on $3m_1+2m_2=2$ both are $(3m_1-1,0)$; on $3m_1-m_2=1$ both are $(4m_2-1,0)$; on $m_1=2m_2$ both are $(1-m_1,2m_1-1)$; on $m_2=\frac13$ rows 1 and 4 give $(3m_1-1,0)$, rows 3 and 5 give $(\frac13,3m_1-\frac43)$, rows 6 and 7 give $(\frac13,m_1-\frac13)$; on $m_1=\frac12$ rows 1 and 2 give $(\frac12,0)$, rows 3 and 6 give $(1-2m_2,2m_2-\frac12)$, rows 5 and 7 give $(4m_2-1,\frac12-m_2)$. Case $c_2\ge2c_1$: on $3m_1+2m_2=2$ and on $3m_1-m_2=1$ the form $6m_1+2m_2-3$ equals $3m_1-1$ and $3m_1+3m_2-2$; on $m_1=\frac12$ rows 3, 5 and rows 6, 7 give $(2m_2,0)$; on $m_1=2m_2$ both are $(1-m_1,2m_1-1)$. Regions that meet only in a point are joined there by a chain of these walls. So the law listed at a vertex serves every region that contains it.
+
+If $\alpha$ is a convex combination of vertices, the same combination of laws for the vertices is a law for $\alpha$ with the numbers $R_j(\alpha)$. So it is enough to have a law at every vertex. All these vertices are among the vertices of the arrangement of the walls $m_1=\frac12$, $m_2=\frac13$, $3m_1+2m_2=2$, $m_1=2m_2$, $3m_1-m_2=1$ and the faces of the polytope. The certificate lists a rational law for each of them, in both cases.
+\end{proof}\uses{sec:price-of-pooling-exact-observers--closed,eq:price-of-pooling-exact-observers--cost-cone,eq:price-of-pooling-exact-observers--price-lp,thm:price-of-pooling-exact-observers--largest-cells}
+
+\begin{corollary}[A biased bit and three worlds]\label{cor:price-of-pooling-exact-observers--bit-three}
+Let $\alpha=(1-t,t)$ with $0<t\le\frac12$, $q=3$ and $p_1\ge p_2\ge p_3>0$. Then
+\[
+V(\alpha,p)=\begin{cases}t\,\big(h(p_1)+h(p_2)+h(p_3)\big)&\text{if }t\le\frac13,\\(1-2t)\big(h(p_2)+h(p_3)\big)+(4t-1)\,h(p_1)&\text{if }t\ge\frac13.\end{cases}
+\]
+\end{corollary}\uses{thm:price-of-pooling-exact-observers--price-ends,sec:price-of-pooling-exact-observers--closed}
+\begin{proof}
+This proof uses no computation. The first line is Theorem~\ref{thm:price-of-pooling-exact-observers--price-ends}. Let $\frac13\le t\le\frac12$ and write $h_k=h(p_k)$, $S=\{x:f(x)=2\}$, where cell $2$ has mass $t$. \emph{Lower bound:} let $S$ be $\{1\}$ with probability $t$, $\{2,3\}$ with probability $3t-1$, and $\{2\}$ and $\{3\}$ with probability $1-2t$ each. These add to $1$, each $x$ is in $S$ with probability $t$, and the mean of $h(p(S))$ is the stated value. \emph{Upper bound:} put $w=h_2+h_3-h_1$, $u_1=2h_1-h_2-h_3$, $u_2=h_1-h_3$, $u_3=h_1-h_2$. We claim $h(p(S))\le w+\sum_{x\in S}u_x$ for all $S$. For $\{1\},\{2\},\{3\},\{2,3\}$ this is an equality. For $\{1,2\}$ the right side is $2h_1-h_3\geq h_3$, for $\{1,3\}$ it is $2h_1-h_2\ge h_2$, for $X$ it is $3h_1-h_2-h_3\ge0$, and for $\emptyset$ it is $w\ge0$, since $h_1=h(p_2+p_3)\le h_2+h_3$ by subadditivity of $h$. The mean of the right side is $w+t(u_1+u_2+u_3)=w+t(4h_1-2h_2-2h_3)$, the stated value.
+\end{proof}\uses{thm:price-of-pooling-exact-observers--price-ends,sec:price-of-pooling-exact-observers--closed}
+
+\begin{remark}[The cells of $A$ cannot be treated one by one]\label{rem:price-of-pooling-exact-observers--not-separate}
+For each cell $a$ one can minimise the mean of $K(S_a(f))$ alone, given that each world lies in $S_a(f)$ with probability $\alpha_a$. The sum of these minima gives an upper bound for the price, which is reached in Theorem~\ref{thm:price-of-pooling-exact-observers--uniform-worlds}. For $\alpha=(\frac12,\frac13,\frac16)$ and $q=3$ the minima are $\frac12c_1,0,0$: worlds $2$ and $3$ collide with probability $\frac12$. By Theorem~\ref{thm:price-of-pooling-exact-observers--three-worlds} the loss is $\frac13c_1+\frac16c_2$ or $\frac23c_1$, so the bound is not reached if $c_1<c_2$, that is, if $p_1>p_2$.
+\end{remark}
+\section{Fair observers and number partitioning}\label{sec:price-of-pooling-exact-observers--fair}\ReaderFocus{thm:price-of-pooling-exact-observers--uniform-observer}
+
+\begin{theorem}[Observers with equally likely cells]\label{thm:price-of-pooling-exact-observers--uniform-observer}
+Let $\alpha$ be uniform on $k$ cells. Then
+\[
+V(\alpha,p)=\max_{f:X\to\{1,\dots,k\}}H_p(f),
+\]
+the largest entropy of a function of $Q$ with at most $k$ values. In particular a fair coin has the price $\max_{S\subseteq X}h(p(S))$.
+\end{theorem}\uses{sec:price-of-pooling-exact-observers--price,eq:price-of-pooling-exact-observers--price-lp}
+\begin{proof}
+A mean is at most the maximum. If $f$ attains the maximum and $U$ is uniform on $\Z/k$, then $f+U$ has uniform values and $H_p(f+U)=H_p(f)$.
+\end{proof}\uses{sec:price-of-pooling-exact-observers--price}
+
+\begin{corollary}[Why there is no closed form]\label{cor:price-of-pooling-exact-observers--hardness}
+Let $p$ be rational and $\alpha$ uniform on $k$ cells. It is NP-complete to decide whether $V(\alpha,p)=\log k$, already for $k=2$, and strongly NP-complete if $k$ is part of the input. On the other hand $V(\alpha,p)$ can be computed in time polynomial in the length of the input up to an additive error below $0.08608$ bits ($0.0597$ nats).
+\end{corollary}\uses{thm:price-of-pooling-exact-observers--uniform-observer}\ReaderCites{price-of-pooling-exact-observers--cicalese-gargano-vaccaro}
+\begin{proof}
+By Theorem~\ref{thm:price-of-pooling-exact-observers--uniform-observer}, $V(\alpha,p)=\log k$ if and only if $X$ splits into $k$ sets of mass $1/k$. This is PARTITION for $k=2$ and contains 3-PARTITION in general. A splitting is a certificate that can be checked in polynomial time. The strong hardness of the maximum in Theorem~\ref{thm:price-of-pooling-exact-observers--uniform-observer} is Lemma~1 of \cite{price-of-pooling-exact-observers--cicalese-gargano-vaccaro}. For $2\le k<q$ the last sentence is Corollary~1 of \cite{price-of-pooling-exact-observers--cicalese-gargano-vaccaro}, stated there for functions with exactly $k$ values. The maximum over functions with at most $k$ values is the same: if a value is not used, some value is taken twice, and splitting it raises the entropy. For $k\ge q$ the value is $H(p)$, and for $k=1$ it is $0$. The error is at most $1-(1+\ln\ln2)/\ln2<0.08608$ bits, which leaves room for rounding the logarithms.
+\end{proof}\uses{thm:price-of-pooling-exact-observers--uniform-observer}
+
+The approximation is explicit. Let $2\le k<q$ and $p_1\ge\dots\ge p_q$. Keep the $i$ largest probabilities and divide the rest equally among $k-i$ values, where $i<k$ is the largest index with $p_i\ge\frac1{k-i}\sum_{j>i}p_j$, or $i=0$ if $p_1<1/k$. By Theorem~1 of \cite{price-of-pooling-exact-observers--cicalese-gargano-vaccaro} the entropy of the resulting law on $k$ values is an upper bound for the price of a fair observer with $k$ cells, and exceeds it by at most $0.08608$ bits.
+\section{Several observers}\label{sec:price-of-pooling-exact-observers--several}\ReaderFocus{thm:price-of-pooling-exact-observers--fair-parts-multiply}
+
+Now let there be $r\ge2$ observers $A_1,\dots,A_r$ such that every pool of fewer than $r$ of them is exact for $Q$. How much can be lost in the last step, when all are pooled?
+
+\begin{theorem}[The weakest observer sets a bound]\label{thm:price-of-pooling-exact-observers--weakest-observer}
+Let $r\ge2$ and suppose that every pool of fewer than $r$ of the observers $A_1,\dots,A_r$ is exact for $Q$. Then
+\[
+\operatorname{loss}((A_1,\dots,A_r),Q)\le\min_iV(A_i,Q)\le\min\{H(Q),H(A_1),\dots,H(A_r)\}.
+\]
+\end{theorem}\uses{sec:price-of-pooling-exact-observers--price,sec:price-of-pooling-exact-observers--several}
+\begin{proof}
+For each $i$, $A_i$ is exact and the pool of all others is an exact $B$ in the definition of $V(A_i,Q)$. The second inequality holds given each value of the common part by \eqref{eq:price-of-pooling-exact-observers--entropy-bound}, and conditional entropies are at most entropies.
+\end{proof}\uses{thm:price-of-pooling-exact-observers--price-assembly,eq:price-of-pooling-exact-observers--entropy-bound,sec:price-of-pooling-exact-observers--price}
+
+So a pool of many exact observers, however rich, is no more exposed to a last one than its poorest member is. Two observers $A_1,A_2$ that are independent fair coins have $V((A_1,A_2),Q)=H(Q)$ if $Q$ is uniform on four worlds. But a $B$ that is exact together with each of them alone makes a loss of at most $\log2$.
+
+\begin{theorem}[Two cases of equality]\label{thm:price-of-pooling-exact-observers--weakest-sharp}
+Let $r\ge3$ and let $A_1,\dots,A_{r-1},Q$ be independent, $q$ the number of values of $Q$ and $X$ the set of these values. Let $W$ be the supremum of $\operatorname{loss}((A_1,\dots,A_r),Q)$ over all $A_r$ for which every smaller pool is exact.
+\begin{enumerate}
+\item If each $A_i$, $i<r$, is uniform on $k$ values, then $W=V(A_1,Q)$, which is the maximum of $H(f(Q))$ over all $f:X\to\{1,\dots,k\}$.
+\item $W=H(Q)$ if and only if $P(A_i=a)\le1/q$ for all $i<r$ and all $a$.
+\end{enumerate}
+\end{theorem}\uses{sec:price-of-pooling-exact-observers--several,sec:price-of-pooling-exact-observers--price}
+\begin{proof}
+$W\leq\min_{i<r}V(A_i,Q)$ by Theorem~\ref{thm:price-of-pooling-exact-observers--weakest-observer}. This gives ``$\le$'' in (1) with Theorem~\ref{thm:price-of-pooling-exact-observers--uniform-observer}, and ``only if'' in (2) with Theorem~\ref{thm:price-of-pooling-exact-observers--price-ends}.
+
+(1) Let the values of $A_i$ be $\Z/k$, let $f:X\to\Z/k$ be optimal and $B=f(Q)-\sum_{i<r}A_i$. A smaller pool that contains $B$ misses some $A_j$, which is uniform and independent of the rest. So $B$ is uniform and independent of $Q$ and the $A_i$ in the pool, and the pool is independent of $Q$. All together determine $f(Q)$ and $I(A_1,\dots,A_{r-1},B;Q)=H(f(Q))$, since the $A_i$ are independent of $Q$ and, given them, $B$ and $f(Q)$ determine each other.
+
+(2) Let all $P(A_i=a)\le1/q$. Let $f_i$ be the wheel of Definition~\ref{def:price-of-pooling-exact-observers--wheel} for $q$ worlds and the law of $A_i$. It is injective. A uniform point of its image has the law of $A_i$. So there is a random set $S_i$ of $q$ values such that $A_i$ is uniform on $S_i$ given $S_i$; choose it given $A_i$ alone, with independent randomness for each $i$. Fix for every set $S$ of $q$ values a bijection $\beta_S:S\to\Z/q$ and a bijection $\gamma:X\to\Z/q$, and put $B=(S_1,\dots,S_{r-1},\ \gamma(Q)-\sum_i\beta_{S_i}(A_i))$. Given the $S_i$, the $\beta_{S_i}(A_i)$ are independent, uniform on $\Z/q$, and independent of $Q$. As in (1), smaller pools are independent of $Q$, and all together determine $Q$, so the information is $H(Q)$.
+
+\emph{Common parts.} In both cases replace $B$, with probability $\varepsilon$ and without any mark, by an independent uniform element of its finite range. Smaller pools stay independent of $Q$. Every value of $(A_1,\dots,A_{r-1},B)$ of the range now occurs with every value of $Q$, so the common part of the full pool with $Q$ is trivial and its loss is $I(A_1,\dots,A_{r-1},B;Q)$. By continuity this tends to $H(f(Q))$ in (1) and to $H(Q)$ in (2) as $\varepsilon\to0$.
+\end{proof}\uses{thm:price-of-pooling-exact-observers--weakest-observer,thm:price-of-pooling-exact-observers--uniform-observer,thm:price-of-pooling-exact-observers--price-ends,def:price-of-pooling-exact-observers--wheel,sec:price-of-pooling-exact-observers--price}
+
+\subsection*{A question with two answers}
+
+If $Q$ has two values, the bound by the weakest observer can be replaced by the exact value.
+
+\begin{theorem}[Fair parts multiply]\label{thm:price-of-pooling-exact-observers--fair-parts-multiply}
+Let $Q$ have two values, both of positive probability, let $r\ge2$ and let $A_1,\dots,A_{r-1},Q$ be independent. Let $m_i$ be the largest probability of a value of $A_i$. The supremum of $\operatorname{loss}((A_1,\dots,A_r),Q)$ over all $A_r$ for which every pool of fewer than $r$ of the observers is exact is
+\[
+H(Q)\prod_{i<r}\min\{1,2(1-m_i)\}.
+\]
+\end{theorem}\uses{sec:price-of-pooling-exact-observers--several,sec:price-of-pooling-exact-observers--price}
+
+We call $w_i=\min\{1,2(1-m_i)\}$ the \emph{fair part} of $A_i$: it is the largest weight with which the law of $A_i$ contains laws that are uniform on two values. Indeed, in a mixture of such laws of total weight $w$ the likeliest value of $A_i$ has mass at most $w/2$, so the others have at least $w/2$, and $w/2\le1-m_i$. That the weight $w_i$ is reached is shown in the proof.
+
+For $r=2$ the theorem is Corollary~\ref{cor:price-of-pooling-exact-observers--two-worlds}. For $r=3$ and two bits with $P(A_i=1)=t_i\le\frac12$ the value is $4t_1t_2H(Q)$, while the bound by the weakest observer alone is $2\min(t_1,t_2)H(Q)$. So that bound is not reached if both bits are biased. If the $m_i$ of all observers but the last are at least some $m>\frac12$, the loss is at most $(2(1-m))^{r-1}H(Q)$: independent biased observers protect each other.
+
+This is not the piling-up lemma, for which secondary accounts name Matsui \cite{price-of-pooling-exact-observers--matsui}. That lemma says that the biases $1-2t_i$ of independent bits multiply when the bits are added modulo $2$. Here the numbers $2t_i$ multiply, because the message of $A_r$ can hide $Q$ from every smaller pool only where all the other observers are fair at once.
+
+\begin{proof}
+Write $A=(A_1,\dots,A_{r-1})$, $B=A_r$, let $0,1$ be the values of $Q$, and $w_i=\min\{1,2(1-m_i)\}$.
+
+\emph{Upper bound.} Let a pool of fewer than $r$ observers have a nontrivial common part with $Q$. This is then $Q$ itself, so the full pool determines $Q$ and has loss $0$. So we may assume that all smaller pools are independent of $Q$. In particular $B$ is, and $\operatorname{loss}\le I(A,B;Q)=I(A;Q\mid B)$. For a value $b$ let $M_x$ be the law of $A$ given $Q=x$, $B=b$, and $\Delta=M_1-M_0$. For each $i<r$ the pool of $B$ and all $A_j$, $j\ne i$, $j<r$, is independent of $Q$, so
+\begin{equation}\label{eq:price-of-pooling-exact-observers--line-sums}
+\sum_{a_i}\Delta(a_1,\dots,a_{r-1})=0\quad\text{for all values of the other coordinates.}
+\end{equation}
+Let $N=\min(M_0,M_1)$ pointwise and $T=\frac12\sum|\Delta|$, the total mass of $M_x-N$. The information between $Q$ and a variable of conditional laws $M_x$ is convex and homogeneous of degree $1$ in $(M_0,M_1)$. For $(N,N)$ it is $0$, and for the pair $M_x-N$, whose supports are disjoint, it is $TH(Q)$. So $I(A;Q\mid B=b)\le TH(Q)$.
+
+Let $L=\{i<r:m_i>\frac12\}$, let $a_i^*$ be the likeliest value of $A_i$, and $E=\{a:a_i\ne a_i^*\text{ for all }i\in L\}$. By \eqref{eq:price-of-pooling-exact-observers--line-sums} the entry of $\Delta$ at $a_i=a_i^*$ is minus the sum over the other values of $a_i$. Applying this once for each $i\in L$ gives $\sum|\Delta|\le2^{|L|}\sum_E|\Delta|\le2^{|L|}(M_0(E)+M_1(E))$. As $A$ is independent of $Q$, the mean of $M_x(E)$ over $B$ is $P(A\in E)=\prod_{i\in L}(1-m_i)$ for each $x$; here we use that $B$ is independent of $Q$. So the mean of $T$ is at most $2^{|L|}\prod_{i\in L}(1-m_i)=\prod_{i<r}w_i$.
+
+\emph{Lower bound.} The law of $A_i$ is $w_i\gamma_i+(1-w_i)\delta_{a_i^*}$, where all probabilities of $\gamma_i$ are at most $\frac12$: if $m_i>\frac12$, then $\gamma_i$ gives $a_i^*$ the probability $(1-m_i)/w_i=\frac12$ and the other values together $\frac12$. (If $w_i=0$ for some $i$, the claimed value is $0$ and there is nothing to prove.) A law with all probabilities at most $\frac12$ is a mixture of uniform laws on sets of two values: lay its values as arcs on a circle of length $1$, take two opposite points at a uniform random angle; they lie in different arcs, and one of them, chosen by a fair coin, has the given law. So there is a random set $S_i$, a function of $A_i$ and private randomness, independent for different $i$, such that given $S_i$ the variable $A_i$ is uniform on $S_i$, where $|S_i|=2$ with probability $w_i$ and $S_i=\{a_i^*\}$ otherwise. For each set $S$ of two values fix a bijection $\beta_S:S\to\Z/2$. Let $B=(S_1,\dots,S_{r-1},Z)$ with $Z=Q+\sum_i\beta_{S_i}(A_i)$ in $\Z/2$ if all $|S_i|=2$, and $Z=*$ otherwise. Given the $S_i$, if all have two elements, any pool that misses one $A_i$ sees $Z$ shifted by a fair bit independent of the rest. So all smaller pools are independent of $Q$. The full pool determines $Q$ if all $|S_i|=2$, and is independent of $Q$ given the $S_i$ otherwise. Hence $I(A,B;Q)=H(Q)\prod w_i$.
+
+With probability $\varepsilon$ replace $B$, without a mark, by an independent uniform element of its finite range. Smaller pools stay independent of $Q$, since the laws of the pool given $Q$ are mixed in the same way for both values of $Q$. All values of $(A,B)$ in the range now occur with both values of $Q$, so the common part is trivial and the loss is $I(A,B;Q)$, which tends to $H(Q)\prod w_i$ as $\varepsilon\to0$.
+\end{proof}\proves{thm:price-of-pooling-exact-observers--fair-parts-multiply}\uses{sec:price-of-pooling-exact-observers--several,eq:price-of-pooling-exact-observers--line-sums}
+
+The message $Z$ is additive secret sharing modulo $2$, applied where all observers are fair. According to a search summary, pairs of laws that agree on every smaller pool are studied as secret sharing of one bit by Bogdanov, Ishai, Viola and Williamson \cite{price-of-pooling-exact-observers--bogdanov-ishai-viola-williamson}.
+
+\begin{remark}[Dependent observers and more worlds]\label{rem:price-of-pooling-exact-observers--dependent}
+The upper bound does not need $A_1,\dots,A_{r-1}$ to be independent of each other. If their pool is independent of $Q$, then for every set $L\subseteq\{1,\dots,r-1\}$ and all values $a_i^*$ the loss is at most $2^{|L|}P(A_i\ne a_i^*\text{ for all }i\in L)\,H(Q)$.
+
+Let $Q$ have any number of values, with probabilities $p_x>0$, let $A_1,\dots,A_{r-1},Q$ be independent, and let every smaller pool be independent of $Q$. Then the loss is at most $\prod_{i<r}w_i\,\sum_xh(p_x)$. To see this, let $Y$ be the full pool and $Q_x$ the indicator of $Q=x$. With $P_x=P(Q=x\mid Y)$ we have
+\[
+\sum_xI(Y;Q_x)-I(Y;Q)=\sum_x\E\Big[(1-P_x)\log\frac{1-P_x}{1-p_x}\Big]\ge0,
+\]
+since $\phi$ is convex and $\E P_x=p_x$ (a term with $p_x=1$ is $0$), and the upper bound in the proof above applies to each $I(Y;Q_x)$. For $r=2$ and more than two worlds this bound is not sharp in general: by Theorem~\ref{thm:price-of-pooling-exact-observers--price-ends} it is twice the price if $m_1\ge1-1/q$ and $m_1<1$.
+\end{remark}
+\section{Conclusion and limits}\label{sec:price-of-pooling-exact-observers--limits}\ReaderFocus{thm:price-of-pooling-exact-observers--largest-cells}
+
+Two exact observers fail together where their records, combined, say more about the answer than the functions of it that they show for certain. The first observer limits this through coincidences: two answers that receive the same value of its record stay confused. Among $q$ answers only the $q-1$ likeliest values force coincidences. How the rest of the record is divided makes no difference. The same holds for any gain that depends on telling answers apart.
+
+The results have the following limits.
+\begin{enumerate}
+\item All variables have finitely many values, and the single records are exact. Nothing is said here about records that are nearly exact.
+\item The price is the worst case over all second observers. It is a supremum, and as the one-time pad shows it need not be attained. The second observer may use private randomness.
+\item The number $q$ counts the answers that are left once the common part of $A$ and $Q$ is known. If $A$ shows a function of $Q$, the theorem holds given each of its values, and the $q-1$ likeliest cells may be different ones each time.
+\item The corollary on decision problems is for $A$ and $B$ independent of $Q$.
+\item The formula for three worlds rests on a finite list of rational numbers that a program checks in exact arithmetic. No other result uses a computation.
+\item The product formula for several observers is for a question with two answers and for $A_1,\dots,A_{r-1}$ independent of each other and of $Q$.
+\end{enumerate}
+The program, the list and the command are in the directory \texttt{verification} of this chapter.
+\endgroup

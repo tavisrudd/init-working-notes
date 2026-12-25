@@ -1,0 +1,47 @@
+\section{Mutual picks}\label{sec:mutual-picks}\ReaderFocus{thm:mutual-picks}
+
+Let $G$ be a graph with weights $w_e>0$ on its edges, finite or infinite, simple, locally finite and without isolated vertices. Put $w_i=\sum_{e\ni i}w_e$. For an edge $e=ij$ write $x=w_e/w_i$ and $y=w_e/w_j$, both in $(0,1]$. These are its \emph{shares} at the two ends. For $0\le v<1$ and $x=1$ we read $v^{x/(1-x)}$ as $0$.
+
+A \emph{pick} is a random choice $\kappa(i)\ni i$ of one edge at each vertex $i$ with $\Pr(\kappa(i)=e)=w_e/w_i$. The edges picked at both ends always form a matching, and the edges picked at least once an edge cover, that is, a set of edges that contains an edge at every vertex.
+
+\begin{theorem}[Mutual picks]\label{thm:mutual-picks}
+Give each edge $e$ of $G$ a uniform variable $V_e$ and each vertex $i$ a uniform variable $\xi_i$, all independent. There is a pick in which $\kappa(i)$ is a function of $\xi_i$ and of the $V_e$, $e\ni i$, only, such that for every edge $e$, with $x,y$ as above,
+\begin{align*}
+\Pr(e\text{ is picked at both ends})&=g(x,y):=\frac{xy(2-x-y)}{1-xy},\\
+\Pr(e\text{ is picked at least once})&=f(x,y):=1-\frac{(1-x)(1-y)}{1-xy},
+\end{align*}
+and $g(1,1)=f(1,1)=1$. So $G$ has a random matching with the edge probabilities $g$, contained in a random edge cover with the edge probabilities $f$.
+\end{theorem}\uses{sec:mutual-picks}
+
+Such a pick is given by the tournaments. Each edge has the score $S_e=w_e\log(1/V_e)$, which both ends see. Each vertex merges its edges in any fixed order, with the means $w_e$, and takes its private draws from $\xi_i$.
+
+\begin{proof}
+Divide the means and scores at the vertex $i$ by $w_i$. By Theorem~\ref{thm:tournament} with the shares $w_e/w_i$ the winner $\kappa(i)$ satisfies $\Pr(\kappa(i)=e\mid V_e)=1-V_e^{x/(1-x)}$, also if $e$ is the only edge at $i$. Let $e=ij$. Apart from $e$, no edge at $i$ is an edge at $j$, since $G$ is simple. So given $V_e$ the picks of $i$ and $j$ are independent. If $x,y<1$, put $\alpha=x/(1-x)$ and $\beta=y/(1-y)$. Then
+\begin{align*}
+\Pr(\kappa(i)=\kappa(j)=e)&=\int_0^1(1-v^\alpha)(1-v^\beta)\dd v\\
+&=1-(1-x)-(1-y)+\frac1{1+\alpha+\beta},\qquad \frac1{1+\alpha+\beta}=\frac{(1-x)(1-y)}{1-xy}.
+\end{align*}
+This equals $g(x,y)$. If $x=1$, then $i$ always picks $e$, and the probability is $y=g(1,y)$; likewise if $y=1$. The probability of at least one pick is $x+y-g(x,y)=f(x,y)$.
+\end{proof}\uses{thm:tournament}
+
+\subsection*{Edges from a stream}
+
+The tournament does not need to know $w_i$, and the order of merging is free. So the edges may arrive one at a time.
+
+\begin{theorem}[Mutual picks from a stream]\label{thm:stream}
+Let the edges $e$ of a simple graph arrive one by one with weights $w_e>0$, each with an independent exponential variable $S_e$ of mean $w_e$. The graph, the weights and the order of arrival are fixed in advance and do not depend on the scores or on the private randomness. Let each vertex $i$ keep three things: a leading edge, a score, and the total weight of its edges so far. When an edge arrives, each of its two ends merges it with its present block, with private randomness. Then at every time and for each edge $e=ij$ that has arrived, with $x=w_e/w_i$ and $y=w_e/w_j$ for the present graph,
+\begin{align*}
+\Pr(e\text{ leads at }i\text{ and at }j)&=\frac{xy(2-x-y)}{1-xy},\\
+\Pr(e\text{ leads at }i\text{ or at }j)&=1-\frac{(1-x)(1-y)}{1-xy},
+\end{align*}
+both $1$ if $x=y=1$. An arrival changes the leading edge only at the two ends of the new edge, and only to the new edge. The edges that lead at both ends are a matching.
+
+The formulas also hold for infinite graphs with countably many edges, arriving in a sequence, in which a vertex may have infinitely many edges, if $w_i<\infty$ for all $i$: then, almost surely, the leading edge at each vertex changes only finitely often, and the formulas hold for the last leading edges.
+\end{theorem}\uses{thm:tournament}
+\begin{proof}
+At every time the leading edges are the pick of Theorem~\ref{thm:mutual-picks} for the graph that has arrived, with the edges at each vertex merged in the order of arrival. This gives the formulas at finite times. When two blocks merge, the leader is one of the two present leaders, which gives the statement on changes.
+
+For the infinite case let $i$ have the edges $e_1,e_2,\dots$ in the order of arrival, and $W_n=w_{e_1}+\dots+w_{e_n}\to w_i<\infty$. The edge $e_n$ takes the lead on arrival with probability $w_{e_n}/W_n$, by (ii) in the proof of Theorem~\ref{thm:tournament}. These numbers have a finite sum, since $W_n\ge w_{e_1}$. By Borel and Cantelli there is almost surely a last leader. The probability that $e$ leads after $n$ steps, given $S_e$, is $1-e^{-S_e/(W_n-w_e)}$ and tends to $1-e^{-S_e/(w_i-w_e)}$, which is therefore the probability that $e$ is the last leader, given $S_e$. Given $S_e$, the leaders at $i$ and $j$ are independent at every time, hence also in the limit, and the integral in the proof of Theorem~\ref{thm:mutual-picks} applies.
+\end{proof}\uses{thm:tournament,thm:mutual-picks}
+
+So one pass over the edges is enough. A vertex can forget every edge that is not its leader, and an edge that has lost the lead at one of its ends never regains it there.

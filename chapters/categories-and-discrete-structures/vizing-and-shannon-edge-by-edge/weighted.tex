@@ -1,0 +1,103 @@
+\section{Weighted graphs and local formulas}\label{sec:weighted}\ReaderFocus{thm:vizing-shannon}
+
+From here on graphs are finite and simple, with a weight $w_e>0$ on each edge, and without isolated vertices. We call them \emph{weighted graphs}. Put $w_i=\sum_{e\ni i}w_e$ for each vertex $i$. An edge $e=ij$ has the two \emph{ratios} $x=w_e/w_i$ and $y=w_e/w_j$, both in $(0,1]$. The ratios of all edges at a vertex $i$, taken at $i$, add up to $1$.
+
+\begin{definition}[Local formula]\label{def:local-formula}
+A \emph{local formula} is a symmetric function $h:(0,1]^2\to[0,1]$ such that every weighted graph has a random matching that contains each edge $e$ with probability $h(x,y)$.
+\end{definition}\uses{sec:weighted}
+
+A symmetric function $h'$ with $0\le h'\le h$ is then a local formula too: remove each edge $e$ from the random matching independently, with the right probability. An example is $xy/(x+y-xy)$. Give the edges independent exponential waiting times with rates $w_e$, and keep $e$ if it comes before all edges that share a vertex with it. Their rates and that of $e$ add up to $w_i+w_j-w_e$, so $e$ is kept with probability $w_e/(w_i+w_j-w_e)=xy/(x+y-xy)$. This formula is known, also for hypergraphs; it is \cite[Theorem 1.4]{bansal-harris}, applied to the line graph. Another chapter of these notes studies rules by which each vertex picks one of its edges. Here we ask which formulas exist, and do not construct the matchings. The tool is the following theorem.
+
+\begin{theorem}[Edmonds]\label{thm:edmonds}
+Let $G$ be a finite simple graph and $z_e\ge0$ for each edge $e$. There is a random matching that contains each edge $e$ with probability $z_e$ if and only if
+\begin{enumerate}
+\item[(a)] $\sum_{e\ni v}z_e\le1$ for each vertex $v$, and
+\item[(b)] $\sum_{e\subseteq U}z_e\le\frac{N-1}2$ for each set $U$ of vertices of odd size $N\ge3$, the sum being over the edges with both ends in $U$.
+\end{enumerate}
+If $G$ is bipartite, \textup{(b)} follows from \textup{(a)}.
+\end{theorem}\uses{sec:weighted}\ReaderCites{edmonds,kelly-postle}
+\begin{proof}
+The first part is Edmonds's description of the matching polytope \cite{edmonds}; see \cite[Theorem 7.2]{kelly-postle}. Let $G$ be bipartite and let $U$ have odd size $N$. One of the two sides contains at most $\frac{N-1}2$ vertices of $U$. Each edge inside $U$ has an end among them, so (a) gives (b).
+\end{proof}
+
+We call (a) the \emph{vertex conditions} and (b) the \emph{odd set conditions}. A matching contains at most $\frac{N-1}2$ edges inside $U$, so (b) is clearly necessary. For bipartite graphs the best formula is the smaller ratio.
+
+\begin{proposition}[Trees and bipartite graphs]\label{prop:bipartite}
+On finite bipartite weighted graphs $\min(x,y)$ is the probability of $e$ in some random matching. No symmetric function that is larger at some point and nowhere smaller has this property, even for stars with subdivided edges only.
+\end{proposition}\uses{sec:weighted}
+\begin{proof}
+At each vertex the values add up to at most $1$, and for bipartite graphs this suffices by Theorem~\ref{thm:edmonds}. For the second claim let $0<y\le x\le1$ and take a centre with total weight $1$ and two edges of weights $y$ and $1-y$ (one edge if $y=1$). At the far end of the first add a pendant edge of weight $y(1-x)/x$, if $x<1$. Then the first edge has the ratios $y$ and $x$. The other edge at the centre ends in a leaf. The values of $\min$ at the centre are $y$ and $1-y$, with sum $1$, so neither can be raised.
+\end{proof}\uses{thm:edmonds}
+
+For a bipartite multigraph this is the share $1/D(e)$. In general the odd sets need more room, and the first way to give it to them is Vizing's.
+
+\begin{theorem}[A formula that is sharp on complete graphs of odd order]\label{thm:vizing-weighted}
+$h_1(x,y)=\dfrac{\min(x,y)}{1+\min(x,y)}$ is a local formula. For $d\ge1$ the largest value at $(\frac1d,\frac1d)$ of any local formula is $\frac1{d+1}$ for even $d$ and $\frac{d+1}{d^2+2d-1}$ for odd $d$.
+\end{theorem}\uses{def:local-formula}\ReaderCites{kelly-postle}
+\begin{proof}
+We use Theorem~\ref{thm:edmonds}. The vertex conditions hold as $h_1\le\min(x,y)$. Let $U$ have odd size $N\ge3$ and let $z_e=\min(x,y)$. Then $\sum_{e\subseteq U}z_e\le\frac12\sum_{e\subseteq U}(x+y)\le\frac N2$. Let $E\le\binom N2$ be the number of edges inside $U$; we may suppose $E\ge1$. The function $\phi(z)=z/(1+z)$ is concave and increasing with $\phi(0)=0$. Then $s\mapsto s\,\phi(\frac N{2s})$ is increasing, and by Jensen's inequality
+\[ \sum_{e\subseteq U}\phi(z_e)\le E\,\phi\Bigl(\frac N{2E}\Bigr)\le\binom N2\,\phi\Bigl(\frac1{N-1}\Bigr)=\frac{N-1}2 . \]
+The second statement is the case $x=y=\frac1d$ of Theorem~\ref{thm:ceiling}, which is proved in Section~\ref{sec:ceiling} without the use of this one.
+\end{proof}\uses{thm:edmonds,thm:ceiling}
+
+This formula is the local fractional theorem of Vizing for multigraphs \cite[Theorem 2.10]{kelly-postle}, with weights in place of multiplicities: $h_1=w_e/(w_e+\max(w_i,w_j))$. The case of equal weights is $1/(1+\max(d_i,d_j))$, where $d_i$ is the number of edges at $i$.
+
+If $t=\min(x,y)$ is larger than $\frac12$, the edge has more than half of the weight at both ends, and $t/(1+t)$ is wasteful. The next theorem replaces $1+t$ by $2-t$ there. This is the main result in its general form.
+
+\begin{theorem}[Vizing and Shannon in one formula]\label{thm:vizing-shannon}
+Let $\psi(t)=\dfrac t{1+\min(t,1-t)}$. Then $\psi(\min(x,y))$ is a local formula, and also with the values $\min(x,y)$ in place of $\psi(\min(x,y))$ wherever $\max(x,y)=1$. If $\varphi\ge\psi$ on $(0,1]$ and $\varphi(\min(x,y))$ is a local formula, then $\varphi=\psi$.
+\end{theorem}\uses{def:local-formula}
+
+The proof is in Section~\ref{sec:proof}. Edges with $\max(x,y)=1$ are the pendant edges, those with an end that has no other edge. The last claim concerns functions of the smaller ratio only. It does not say that $\psi(\min(x,y))$ is maximal among all local formulas.
+
+\begin{proof}[Proof of Theorem~\ref{thm:multigraph}]
+Remove isolated vertices and merge parallel edges to one edge of weight $\mu$. For an edge with $\mu=\mu(e)$ and $D=D(e)$ the smaller ratio is $t=\mu/D$, and
+\[ \frac{\psi(t)}\mu=\frac1{D(1+\min(t,1-t))}=\frac1{D+\min(\mu,D-\mu)} . \]
+Take the random matching of Theorem~\ref{thm:vizing-shannon}, and replace each of its edges by one of the $\mu$ parallel edges, chosen uniformly. This gives the probabilities \eqref{eq:multigraph}. If each edge has probability at least $1/\chi$, the fractional chromatic index is at most $\chi$.
+
+In the triangle two vertices have degree $D$ and the third has degree $2(D-\mu)\le D$, so $D(e)=D$ for all edges. Each edge has the bound $D+\min(\mu,D-\mu)=2D-\mu$. This is the number of edges, of which a matching contains at most one. So $\chi'_{\mathrm f}\ge2D-\mu$.
+\end{proof}\proves{thm:multigraph}\uses{thm:vizing-shannon}
+
+\section{Proof of the formula}\label{sec:proof}
+
+In this section we prove Theorem~\ref{thm:vizing-shannon}. For an edge $e$ with ratios $x,y$ let $t_e=\min(x,y)$, so that $\sum_{e\ni v}t_e\le1$ for every vertex $v$. As $\psi(t)\le t$, the vertex conditions hold for $\psi(t_e)$. The work is in the odd set conditions. The reader who wants only the idea may stop at \eqref{eq:pairs}, which says that the loss of each edge that was set aside pays for the lighter edges that meet it. What follows it is calculus in at most two variables.
+
+\begin{proof}[Proof of Theorem~\ref{thm:vizing-shannon}, first claim]
+Let $U$ have odd size $N\ge3$, and consider the edges inside $U$.
+
+\emph{Heavy pairs.} The edges with $t_e>\frac12$ are pairwise disjoint; call them the heavy pairs $h=1,\dots,k$. Let $t_h=1-s_h$, $0\le s_h<\frac12$, and let $R$ be the set of the other $r=N-2k\ge1$ vertices of $U$; $r$ is odd. On the other, \emph{light} edges $\psi(t)=\phi(t):=t/(1+t)$. A heavy pair contributes $\frac{1-s_h}{1+s_h}=1-F(s_h)$ with $F(s)=\frac{2s}{1+s}$. As $\frac{N-1}2=k+\frac{r-1}2$, we have to show
+\begin{equation}\label{eq:light}
+\sum_{e\text{ light}}\phi(t_e)\ \le\ \frac{r-1}2+\sum_hF(s_h).
+\end{equation}
+
+\emph{The light edges.} Let $a$ be the sum of $t_e$ over the edges inside $R$, $2b_h$ that over the at most $2r$ edges between the pair $h$ and $R$, and $2c_{hh'}$ that over the at most $4$ edges between $h$ and $h'$. The graph is simple, so these are all light edges. Put $c_h=\sum_{h'\ne h}c_{hh'}$. The sum of the vertex conditions $\sum_{e\ni v}t_e\le1$ over the two ends of $h$, and over $R$, gives
+\[ b_h+c_h\le s_h<\tfrac12,\qquad a+\sum_hb_h\le\tfrac r2 . \]
+As $\phi$ is concave and increasing with $\phi(0)=0$, Jensen's inequality for the three kinds of edges bounds the left side of \eqref{eq:light} by
+\[ \lambda(a)+\sum_h\frac{2rb_h}{r+b_h}+\sum_{h<h'}\frac{4c_{hh'}}{2+c_{hh'}},\qquad \lambda(a)=\frac{La}{L+a},\quad L=\binom r2 \quad(\lambda=0\text{ if }r=1). \]
+For $r\ge3$ the function $\lambda$ is concave and increasing with $\lambda(\frac r2)=\frac{r-1}2$ and $\lambda'(\frac r2)=\kappa:=\bigl(\frac{r-1}r\bigr)^2$. So $\lambda(a)$ is at most the value at $\frac r2-\sum_hb_h$ of its tangent at $\frac r2$, that is, $\lambda(a)\le\frac{r-1}2-\kappa\sum_hb_h$. For $r=1$ this holds with $\kappa=0$. Also $\frac{4c}{2+c}\le2c$, the sum of $2c_{hh'}$ over $h<h'$ is $\sum_hc_h$, and $F$ is increasing. So it is enough to prove
+\begin{equation}\label{eq:pairs}
+\sum_h\Bigl(F(b_h+c_h)-\frac{2rb_h}{r+b_h}+\kappa b_h-c_h\Bigr)\ge0 .
+\end{equation}
+
+\emph{Case $r=1$.} Then $\frac{2b}{1+b}=F(b)$, and $F(b+c)-F(b)=\frac{2c}{(1+b)(1+b+c)}\ge\frac43\cdot\frac c{1+b}$, as $b+c\le\frac12$. Hence the sum in \eqref{eq:pairs} is at least
+\[ \sum_{h<h'}c_{hh'}\Bigl(\frac43\Bigl(\frac1{1+b_h}+\frac1{1+b_{h'}}\Bigr)-2\Bigr). \]
+As $b_h+b_{h'}\le\frac r2=\frac12$, by convexity $\frac1{1+b_h}+\frac1{1+b_{h'}}\ge\frac2{1+1/4}=\frac85$, and $\frac43\cdot\frac85>2$.
+
+\emph{Case $r\ge3$.} We show that each term is nonnegative. Let $b=b_h$, $c=c_h$. The term is concave in $c\in[0,\frac12-b]$, so we may take $c=0$ or $c=\frac12-b$.
+
+For $c=0$ and $b>0$, divided by $b$, it is $\frac2{1+b}-\frac{2r}{r+b}+\kappa=\kappa-\frac{2b(r-1)}{(1+b)(r+b)}$. The subtracted function increases with $b$ for $b^2\le r$, so it is at most its value at $b=\frac12$, which is $\frac{4(r-1)}{3(2r+1)}$. This is at most $\kappa$, because $4r^2\le3(r-1)(2r+1)$, that is $2r^2-3r-3\ge0$, for $r\ge3$.
+
+For $c=\frac12-b$ it is
+\[ p(b)=\tfrac23-\tfrac{2rb}{r+b}+\kappa b-\tfrac12+b=\tfrac16-(1-\kappa)b+\tfrac{2b^2}{r+b},\qquad 0\le b\le\tfrac12 . \]
+For $r\ge7$, $(1-\kappa)b\le\frac{2r-1}{2r^2}\le\frac16$. For $r=5$, $p(b)\ge\frac16-\frac9{25}b+\frac4{11}b^2$, and the discriminant $\frac{81}{625}-\frac8{33}$ is negative. For $r=3$, $p(b)=\frac16-\frac59b+\frac{2b^2}{3+b}$ is convex, $p'(\frac12)=-\frac59+\frac{26}{49}<0$, and $p(\frac12)=\frac16-\frac5{18}+\frac17=\frac2{63}>0$. So $p\ge0$ in all cases.
+\end{proof}\proves{thm:vizing-shannon}\uses{thm:edmonds}
+
+\begin{proof}[Proof of Theorem~\ref{thm:vizing-shannon}, other claims]
+The second claim follows from Lemma~\ref{lem:pendant} in the next section, since the new values are at most $\min(x,y)$, so that their sum at each vertex is at most $1$.
+
+For the last claim let $\frac12\le t<1$, and take the triangle with weights $1,\frac{1-t}t,\frac{1-t}t$. The smaller ratios are $t,1-t,1-t$. A matching has at most one edge, so
+\begin{equation}\label{eq:triangle}
+\varphi(t)+2\varphi(1-t)\le1 .
+\end{equation}
+But $\psi(t)+2\psi(1-t)=\frac t{2-t}+\frac{2(1-t)}{2-t}=1$. So $\varphi=\psi$ at $t$ and at $1-t$. Finally $\psi(1)=1$.
+\end{proof}\proves{thm:vizing-shannon}\uses{lem:pendant}

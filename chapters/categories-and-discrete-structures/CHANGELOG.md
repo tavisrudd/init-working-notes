@@ -1,5 +1,12 @@
 # Categories, Logic and Discrete Structures: changes
 
+## v0.67.0
+
+Two new chapters.
+
+- The Fractional Theorems of Vizing and Shannon in One Formula, Edge by Edge.
+- When a Table Is Split in Two and Rejoined, Double Stars Give the Most False Rows for Their Loss of Information.
+
 ## v0.65.0
 
 Credits and remarks on sources corrected or added in:

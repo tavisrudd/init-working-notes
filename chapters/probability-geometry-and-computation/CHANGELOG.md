@@ -1,5 +1,11 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.67.0
+
+One new chapter.
+
+- A Tournament at Every Vertex: Random Matchings from Exponential Scores.
+
 ## v0.63.0
 
 Two new chapters.

@@ -1,0 +1,48 @@
+\section{Hypergraphs}\label{sec:hypergraphs}\ReaderFocus{thm:hypergraph}
+
+In a hypergraph an edge is a finite set of vertices of any size. Two edges can share several vertices, and then the picks at the vertices of an edge are not independent, given its own score. Harris's inequality helps if every pick depends on the scores of the other edges in a monotone way. So we replace the tournament by a monotone rule with the same winning probabilities.
+
+\begin{lemma}[Monotone rules]\label{lem:monotone-rule}
+Let $t_1,\dots,t_d$ be independent and uniform on $\{1,\dots,n\}$. Let $K\in\{1,\dots,d\}$ be random with $A_k(t)=\Pr(K=k\mid t_k=t)$ nonincreasing in $t$ for each $k$. Then there is a rule $K'$ with the same functions $A_k$ for which $\Pr(K'=k\mid t_1,\dots,t_d)$ is nonincreasing in $t_k$ and nondecreasing in each $t_j$, $j\ne k$.
+\end{lemma}\uses{sec:hypergraphs}\ReaderCites{cai-daskalakis-weinberg}
+
+The lemma is known. For finitely many types each feasible reduced form is a mixture of strict hierarchical rules that respect the order of its winning probabilities \cite[Theorem 6]{cai-daskalakis-weinberg}; according to that paper this is implied by the work of Manelli and Vincent \cite{manelli-vincent}. Here is a direct proof.
+
+\begin{proof}
+A \emph{rank rule} is given by nonincreasing functions $\rho_k$ on $\{1,\dots,n\}$. It picks the $k$ with the largest $\rho_k(t_k)$, the smallest such $k$ if there are several. It has the required monotonicity, and so has each mixture of rank rules. There are finitely many rank rules. Let $\mathcal D$ be the convex hull of their vectors $(A_k(t))_{k,t}$. Suppose that the given vector $A$ is not in $\mathcal D$. Then there are numbers $c_k(t)$ with $\langle c,A\rangle>\max_{\mathcal D}\langle c,\cdot\rangle$, where $\langle c,A\rangle=\frac1n\sum_{k,t}c_k(t)A_k(t)$.
+
+Let $C_k(j)=\sum_{t\le j}c_k(t)$ for $0\le j\le n$, let $\bar C_k$ be the least concave majorant of $C_k$ on $\{0,\dots,n\}$, and $\bar c_k(j)=\bar C_k(j)-\bar C_k(j-1)$, which is nonincreasing in $j$. By summation by parts, with $A_k(n+1)=0$,
+\begin{align*}
+\sum_t c_k(t)A_k(t)&=\sum_{j=1}^nC_k(j)\bigl(A_k(j)-A_k(j+1)\bigr)\\
+&\le\sum_{j=1}^n\bar C_k(j)\bigl(A_k(j)-A_k(j+1)\bigr)=\sum_t\bar c_k(t)A_k(t).
+\end{align*}
+Let $D$ be the vector of the rank rule with $\rho_k=\bar c_k$. For any rule with vector $A$, $\langle\bar c,A\rangle=\E\,\bar c_K(t_K)\le\E\max_k\bar c_k(t_k)=\langle\bar c,D\rangle$. If $C_k(j)<\bar C_k(j)$, then $0<j<n$ and $\bar c_k(j)=\bar c_k(j+1)$, so $D_k(j)=D_k(j+1)$. Hence there is equality in the summation by parts for $D$, and
+\[ \langle c,A\rangle\le\langle\bar c,A\rangle\le\langle\bar c,D\rangle=\langle c,D\rangle, \]
+a contradiction.
+\end{proof}
+
+\begin{theorem}[Hypergraphs]\label{thm:hypergraph}
+Let $H$ be a locally finite hypergraph with weights $w_e>0$ on its finite nonempty edges, each vertex in at least one edge; different edges may have the same vertices. Put $w_i=\sum_{e\ni i}w_e$, $x_i=w_e/w_i$ and $\alpha_i=x_i/(1-x_i)\in(0,\infty]$ for $i\in e$. There are a random set $\mathcal M$ of pairwise disjoint edges and a random set $\mathcal C\supseteq\mathcal M$ of edges that covers all vertices with, for every edge $e$,
+\[ \Pr(e\in\mathcal M)=\int_0^1\prod_{i\in e}(1-v^{\alpha_i})\dd v,\qquad \Pr(e\in\mathcal C)=1-\frac1{1+\sum_{i\in e}\alpha_i}. \]
+Here $v^\infty=0$ for $v<1$, and the second number is $1$ if some $\alpha_i=\infty$. In particular, for finite $H$ the sum of the first numbers is at most the largest number of disjoint edges, and the sum of the second is at least the least number of edges that cover all vertices.
+\end{theorem}\uses{sec:hypergraphs}
+\begin{proof}
+\emph{Reduction to finitely many types.} Components are treated independently, so let the set $E$ of edges be countable. Fix $n$. Give each edge $f$ an independent number $t_f$, uniform on $\{1,\dots,n\}$. At a vertex $i$ with at least two edges start from the rule of Theorem~\ref{thm:tournament} with the shares of its edges, and let $t_f$ be the number of the interval of length $1/n$ that contains $V_f$. For $e\ni i$ this gives $A_{i,e}(t)=n\int_{(t-1)/n}^{t/n}(1-v^{\alpha_i})\dd v$, nonincreasing in $t$. Replace the rule by a monotone one with the same $A_{i,e}$ (Lemma~\ref{lem:monotone-rule}), using private randomness at each vertex. A vertex with one edge picks it, and $A_{i,e}=1$.
+
+\emph{Harris's inequality.} Given all $t_f$, the picks at different vertices are independent, and $i$ picks $e$ with a probability $q_{i,e}$ that is nondecreasing in all $t_f$, $f\ne e$. Harris's inequality \cite{harris} says that nonnegative functions of independent variables that are all nondecreasing, or all nonincreasing, have a product whose mean is at least the product of their means. We use it for the $t_f$ with $f\neq e$, given $t_e$. It gives
+\begin{align*}
+\Pr(\text{all }i\in e\text{ pick }e\mid t_e)&=\E\Bigl(\prod_{i\in e}q_{i,e}\,\Big|\,t_e\Bigr)\ge\prod_{i\in e}A_{i,e}(t_e),\\
+\Pr(\text{no }i\in e\text{ picks }e\mid t_e)&\ge\prod_{i\in e}(1-A_{i,e}(t_e)).
+\end{align*}
+
+\emph{The limit.} Let $\mathcal M_n$ be the set of edges picked by all their vertices and $\mathcal C_n$ the set of edges picked at least once. The edges in $\mathcal M_n$ are disjoint, and $\mathcal C_n$ covers all vertices. The step functions $v\mapsto A_{i,e}(\lceil nv\rceil)$ converge to $1-v^{\alpha_i}$ on $(0,1)$. By dominated convergence
+\begin{align*}
+\liminf_{n\to\infty}\Pr(e\in\mathcal M_n)&\ge\int_0^1\prod_{i\in e}(1-v^{\alpha_i})\dd v,\\
+\limsup_{n\to\infty}\Pr(e\in\mathcal C_n)&\le1-\int_0^1\prod_{i\in e} v^{\alpha_i}\dd v=1-\frac1{1+\sum_{i\in e}\alpha_i}.
+\end{align*}
+The laws of $(\mathcal M_n,\mathcal C_n)$ on the compact space $\{0,1\}^E\times\{0,1\}^E$ have a weak limit point $(\mathcal M_\infty,\mathcal C_\infty)$. Disjointness, inclusion, and covering a given vertex are conditions on finitely many coordinates, so they persist, as do the bounds for each $e$. Finally remove edges from $\mathcal M_\infty$ and add edges to $\mathcal C_\infty$, independently with the right probabilities.
+\end{proof}\uses{thm:tournament,lem:monotone-rule}\ReaderCites{harris}
+
+For edges with two vertices these are the numbers $g$ and $f$ of Theorem~\ref{thm:mutual-picks}, now also for graphs with parallel edges. If any two edges have at most one common vertex, there is equality in Harris's step, and Theorem~\ref{thm:tournament} gives $\mathcal M$ and $\mathcal C$ directly: every vertex holds its tournament, $\mathcal M$ consists of the edges that win at all their vertices, and $\mathcal C$ of those that win at least once.
+
+\emph{Comparison with the clocks.} Independent exponential clocks give a random set of disjoint edges with $\Pr(e)\ge(1+\sum_{i\in e}(1/x_i-1))^{-1}$; this is contained in \cite[Theorem 1.4]{bansal-harris}. For an edge with $k$ vertices and all $x_i=1-\varepsilon$ this bound is $1-k\varepsilon+O(\varepsilon^2)$, and the number in Theorem~\ref{thm:hypergraph} is $1-(1+\frac12+\dots+\frac1k)\varepsilon+O(\varepsilon^2)$. Indeed $1/(1+j\alpha)=\varepsilon/j+O(\varepsilon^2)$ for $\alpha=(1-\varepsilon)/\varepsilon$, and $\sum_{j=1}^k(-1)^{j-1}\binom kj\frac1j=\sum_{j=1}^k\frac1j$.

@@ -1,5 +1,11 @@
 # Statistics and Information: changes
 
+## v0.67.0
+
+One new chapter.
+
+- The Price of Pooling Two Exact Observers Depends Only on the Likeliest Values.
+
 ## v0.66.0
 
 One new chapter.

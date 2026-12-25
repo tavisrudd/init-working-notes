@@ -1,0 +1,90 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{ex:five-rows}
+
+Split a table into two overlapping parts, forget the table, and join the parts again wherever they agree on the overlap. All old rows come back, and there may be new ones that were never in the table. If the split loses only a little information, how many false rows can there be?
+
+\begin{example}[Five rows]\label{ex:five-rows}
+A table lists which teacher uses which book in which course. For one course it has teachers $1,2,3$, books $1,2,3$ and five rows: teacher $1$ uses all three books, and book $1$ is used by all three teachers. We store two smaller tables instead, one with course and teacher, one with course and book. Joined on the course, they give all nine pairs of a teacher and a book. So there are four false rows, the pairs $(2,2),(2,3),(3,2),(3,3)$ on the right of Figure~\ref{fig:double-star}.
+
+For a random row of the table, teacher and book are not independent. The two smaller tables lose this dependence. It is measured by the mutual information of teacher and book, here
+\[
+\log5-\tfrac65\log3\approx0.291 .
+\]
+Corollary~\ref{cor:exact-maximum} says that no table with five rows, split into two parts in any way with a loss of at most this amount, has more than four false rows, and that only tables of this shape have four.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.9,semithick,every node/.style={font=\small}]
+\begin{scope}
+\foreach \i in {1,2,3} {
+ \node[circle,draw,fill=white,inner sep=1.6pt] (t\i) at (0,2.4-0.9*\i+0.3) {$\i$};
+ \node[circle,draw,fill=white,inner sep=1.6pt] (b\i) at (2.6,2.4-0.9*\i+0.3) {$\i$};}
+\draw[line width=1.6pt] (t1)--(b1);
+\draw (t1)--(b2); \draw (t1)--(b3); \draw (t2)--(b1); \draw (t3)--(b1);
+\node at (0,2.4) {teachers}; \node at (2.6,2.4) {books};
+\end{scope}
+\begin{scope}[xshift=6.2cm,yshift=-0.35cm,scale=0.75]
+\foreach \x in {0,1,2} \foreach \y in {0,1,2} \draw (\x,\y) rectangle (\x+1,\y+1);
+\foreach \x/\y in {0/2,1/2,2/2,0/1,0/0} \fill (\x+0.5,\y+0.5) circle (4pt);
+\foreach \x/\y in {1/1,2/1,1/0,2/0} \draw (\x+0.5,\y+0.5) circle (4pt);
+\foreach \x in {1,2,3} \node at (\x-0.5,3.35) {$\x$};
+\foreach \y in {1,2,3} \node at (-0.35,3.5-\y) {$\y$};
+\node at (1.5,4) {book}; \node[rotate=90] at (-1,1.5) {teacher};
+\end{scope}
+\end{tikzpicture}
+\caption{The table of Example~\ref{ex:five-rows}. Left: its rows as the edges of a graph. The graph is a double star: the thick edge meets all others. Right: the rows as full dots, the false rows as circles.}\label{fig:double-star}
+\end{figure}
+
+\subsection*{Tables, joins and the loss}
+A finite set of \emph{attributes} is given, each with an infinite set of possible values, so that a table may use as many values as it needs. A \emph{row} assigns a value to every attribute, and a \emph{table} $R$ is a finite nonempty set of rows. We write $N$ for their number. For a set $\Omega$ of attributes, $t[\Omega]$ is the restriction of the row $t$ to $\Omega$, and $R[\Omega]=\{t[\Omega]:t\in R\}$ is the \emph{projection} of the table; equal restrictions are kept once.
+
+\begin{definition}[Join and false rows]\label{def:join}
+Let $\Omega_1,\dots,\Omega_m$ be sets of attributes that together contain all attributes. We call them \emph{bags}. The \emph{join} of the projections of $R$ is
+\[
+\widehat R=R[\Omega_1]\bowtie\dots\bowtie R[\Omega_m]=\bigl\{t:\ t[\Omega_i]\in R[\Omega_i]\ \text{for}\ i=1,\dots,m\bigr\},
+\]
+where $t$ runs over all assignments of values to all attributes. It contains $R$. The elements of $\widehat R$ that are not in $R$ are the \emph{false rows}.
+\end{definition}\uses{sec:intro}
+
+In the literature on databases false rows are called spurious tuples. For two bags, $C=\Omega_1\cap\Omega_2$ is the \emph{separator}, and $\widehat R$ consists of all ways to put together an element of $R[\Omega_1]$ and one of $R[\Omega_2]$ that agree on $C$.
+
+Take a row of $R$ at random, each with probability $1/N$. For a set $\Omega$ of attributes let $H(\Omega)$ be the Shannon entropy of its restriction to $\Omega$, with natural logarithms. So $H$ is $\log N$ for the whole row, and $H(\varnothing)=0$.
+
+\begin{definition}[Loss for two bags]\label{def:loss}
+The \emph{loss} of the split of $R$ into $\Omega_1$ and $\Omega_2$ is the conditional mutual information
+\[
+J=I(\Omega_1;\Omega_2\mid C)=H(\Omega_1)+H(\Omega_2)-H(C)-\log N .
+\]
+\end{definition}\uses{sec:intro,def:join}
+
+This is the information that the two halves of a random row carry about each other when the separator is known. It is also the relative entropy between the uniform law on the rows and the law that has the same marginals on both bags and makes them independent given $C$; so it is what we lose if we keep only the two marginal laws. For several bags the loss is defined in Section~\ref{sec:join-trees}, for the case in which the bags are the vertices of a suitable tree. By a theorem of Lee \cite{lee}, the loss is $0$ if and only if there is no false row.
+
+\subsection*{Results}
+Two columns of a table are a bipartite graph: the values are the vertices and the rows are the edges. A \emph{double star} is a tree with an edge that meets every other edge.
+
+\emph{Two bags.} Let $\sigma$ be the number of false rows, and suppose $\sigma\le(\frac{N-1}2)^2$. Write $\sigma=(S-1)(T-1)$ with real numbers $S\ge T\ge1$ and $S+T=N+1$. Then
+\begin{equation}\label{eq:intro-bound}
+N J\ \ge\ N\log N-S\log S-T\log T ,
+\end{equation}
+and for $\sigma>0$ equality holds if and only if the separator is constant and the rows form a double star (Theorem~\ref{thm:two-bag-loss}, which also treats larger $\sigma$). So for the loss of a double star the largest number of false rows is that of the double star. For every loss $j$ the largest number of false rows is $\varphi(j)N^2$ to first order in $N$, where $\varphi(j)=e(1-e)$ if $j$ is the entropy of a coin with bias $e\le\frac12$, and $\varphi(j)=\frac14$ for $j\ge\log2$. Corollary~\ref{cor:explicit-bound} has an explicit error term for losses below $\log2$. For instance $\varphi(0.1)\approx0.020$. So for a table with a million rows a loss of $0.1$ allows about $2\cdot10^{10}$ false rows. If the loss may grow like $x\log N$ with $0<x\le1$, the constant becomes $(1+x)^2/4$ (Theorem~\ref{thm:large-loss}).
+
+\emph{Many bags.} One may expect the damage to multiply. A small loss $j$ allows one join to reach a share of about $j/\log(1/j)$ of its $N^2$ pairs. A chain of three bags, such as $\{A_1,X\},\{A_2,X,Y\},\{A_3,Y\}$, needs two joins, and two independent errors would suggest the square of this share. This is wrong: the exponent is $1$, not $2$. The largest join is $N^3$ times $j/\log(1/j)$, up to constant factors, for small $j$ and large $N$. A small class of rows, each with its own value in the middle bag, spoils both joins at once. For the $m$ bags of a join tree (Section~\ref{sec:join-trees}) the largest join is, up to factors that depend only on $m$,
+\[
+N^m\Bigl(\frac j{\log(1/j)}\Bigr)^{\mu},
+\]
+where $\mu$ is the largest number of disjoint edges of the tree (Theorem~\ref{thm:exponent}). The upper bound always holds. The lower bound holds if every bag has an attribute that lies in no other bag, and every separator one that lies in no other separator. If the bags have no common attributes at all, the exponent is $m-1$ (Proposition~\ref{prop:empty-separators}).
+
+\emph{Idea of the proof.} For two bags the statement is an inequality for the degrees of a bipartite graph with $n$ edges and parts of given sizes $a$ and $b$. If $a+b\le n+1$, the sum of $d\log d$ over all vertices is at most $S\log S+T\log T$, where $S+T=n+1$ and $ST=ab$ (Theorem~\ref{thm:degree-inequality}). Complete bipartite graphs and double stars both lie on this curve. We delete the vertex of smallest degree on one side and show that the slack in the inequality grows along a path between the two situations. Several values of the separator are then handled by convexity. For many bags we apply the bound for two bags to disjoint edges of the tree. The tables for the lower bound consist of one class of rows for each bag, with small classes at a set of vertices that meets every edge.
+
+\subsection*{Related work}
+\emph{The loss.} That $J$ vanishes if and only if there are no false rows, for every acyclic schema, is due to Lee \cite{lee}, according to \cite{kenig-weinberger,maimon}. Kenig, Mundra, Prasaad, Salimi and Suciu \cite{maimon} use $J$ to find approximate splits. Kenig and Weinberger \cite{kenig-weinberger} show that $J$ is a relative entropy and that
+\begin{equation}\label{eq:kw}
+J\le\log\Bigl(1+\frac\sigma N\Bigr)
+\end{equation}
+for every acyclic schema, with equality for a perfect matching \cite[Lemma 4.1, Example 4.1]{kenig-weinberger}. So they bound the number of false rows from below for a given loss, sharply. They also state the task of finding the largest number, note that no upper bound holds in terms of $J$ alone, and prove one that holds with high probability for random tables. We answer the question about the largest number for a given number $N$ of rows: for two bags at the losses of double stars exactly, and for every fixed loss to first order. With \eqref{eq:intro-bound} and \eqref{eq:kw}, $NJ$ lies between two explicit functions of $N$ and $\sigma$; double stars attain the lower one and perfect matchings the upper one. Entropic bounds for the size of a join are also the subject of Zhao, Deep, Frisk and Koutris \cite{zhao}.
+
+\emph{Degrees.} Every bipartite graph with $n$ edges has $\sum_vd_v\log d_v\le n\log n$, with equality only for complete bipartite graphs. This is a theorem of Cambie, Dong and Mazzamurro \cite[Theorem 1]{cambie-dong-mazzamurro}; see also \cite[Theorem 2]{dong}. For $a+b\le n+1$ Theorem~\ref{thm:degree-inequality} is sharper, since $S\log S+T\log T\le n\log n$ by convexity, strictly for $T>1$. For a table with two columns it is Lee's theorem. One of the two proofs in \cite{cambie-dong-mazzamurro} deletes one line of a tableau, as our induction does. For sums of squares, Ahlswede and Katona \cite{ahlswede-katona} found the maximum over bipartite graphs with given part sizes and number of edges \cite[Theorem 1]{ahlswede-katona}; it is quoted by Zhang and Zhou \cite[Lemma 1]{zhang-zhou}. It implies the bound of Corollary~\ref{cor:powers} for $q=2$, but not the equality case.
+
+\emph{Several bags.} The first bound of Theorem~\ref{thm:matching-bound} is a case of the product bound over an edge cover of Atserias, Grohe and Marx \cite[Lemma 2]{atserias-grohe-marx}.
+
+In a bounded search we located no earlier source for Theorems~\ref{thm:degree-inequality}, \ref{thm:two-bag-loss}, \ref{thm:large-loss} and~\ref{thm:exponent}, for Corollary~\ref{cor:powers} beyond the bound for $q=2$, or for Propositions~\ref{prop:ceiling} and~\ref{prop:empty-separators}. The search did not cover MathSciNet or zbMATH, nor all papers that cite those named here.\footnote{One source is unread: we know the paper of Lee \cite{lee} only from \cite{kenig-weinberger,maimon}. The papers \cite{cambie-dong-mazzamurro} and \cite{zhang-zhou} we read in full and the others in part.}

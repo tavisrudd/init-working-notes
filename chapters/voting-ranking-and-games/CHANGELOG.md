@@ -1,5 +1,12 @@
 # Voting, Ranking and Games: changes
 
+## v0.67.0
+
+Two chapters extended.
+
+- With I.I.D. Students and No Surplus Seats, College-Optimal Demand Is Exactly Dirichlet. The theorem now holds for all colleges that choose in a path-independent way and fill their seats; colleges with rankings are a special case. New: a converse, and bounds for incomplete lists and empty seats.
+- How Many Points, Laws and Moments Decide That Block Coverages Are Dirichlet. New: for two blocks with the parameters (1,m) exactly 2m+1 points decide, so the linear order in m is right; which classes of laws decide; laws with finitely many prescribed means. No earlier statement has changed.
+
 ## v0.66.0
 
 Two new chapters.

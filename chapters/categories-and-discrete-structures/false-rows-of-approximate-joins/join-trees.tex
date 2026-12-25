@@ -1,0 +1,150 @@
+\section{Many bags}\label{sec:join-trees}\ReaderFocus{thm:exponent}
+
+Now the table is split into $m\ge2$ bags. We bound the size of the join by the loss, give tables that show when the bound has the right exponent, and treat two cases that behave differently: bounded losses, and bags without common attributes.
+
+\subsection*{Join trees and the loss}
+\begin{definition}[Join tree, acyclic, separator]\label{def:join-tree}
+Let $m\ge2$ and let $\Omega_1,\dots,\Omega_m$ be bags. A \emph{join tree} is a tree $\mathcal T$ with vertices $1,\dots,m$ such that for each attribute
+the $i$ with this attribute in $\Omega_i$ form a subtree. The bags are \emph{acyclic} if they have a join tree. The edge $e=ik$ of a join tree has the \emph{separator} $\Delta_e=\Omega_i\cap\Omega_k$.
+\end{definition}\uses{def:join}
+
+For example, the bags $\{A_1,X\},\{A_2,X,Y\},\{A_3,Y\}$ have the path $1-2-3$ as a join tree, with separators $\{X\}$ and $\{Y\}$. The bags $\{X,Y\},\{Y,Z\},\{Z,X\}$ have none: every tree on three vertices is a path, and the attribute that the two ends share is missing in the middle.
+
+Let $R$ be a table with $N$ rows, $P$ the uniform law on its rows, and $\mathcal T$ a join tree of the bags. The \emph{loss} is
+\begin{equation}\label{eq:tree-loss}
+J=\sum_iH(\Omega_i)-\sum_eH(\Delta_e)-\log N=D(P\,\|\,Q),\qquad Q(t)=\frac{\prod_iP(t[\Omega_i])}{\prod_eP(t[\Delta_e])}
+\end{equation}
+for $t$ in the join $\widehat R$, where $D$ is relative entropy; see \cite[Theorem 3.2]{kenig-weinberger}. The law $Q$ has the same marginals as $P$ on every bag and is a Markov field on the tree. For $m=2$ this is Definition~\ref{def:loss}. The number of false rows is $|\widehat R|-N$. The \emph{matching number} $\mu(\mathcal T)$ is the largest number of
+pairwise disjoint edges. As a tree is bipartite, it is also the least number of vertices that meet all edges, by K\H{o}nig's theorem.
+
+\begin{lemma}[One edge]\label{lem:one-edge}
+Deleting the edge $e=ik$ splits $\mathcal T$ into two subtrees. Let $L$, $L'$ be the unions of their bags, with $\Omega_i\subseteq L$, $\Omega_k\subseteq L'$. Then $L\cap L'=\Delta_e$, $J_e:=I(L;L'\mid\Delta_e)\le J$, and
+$|R[\Omega_i]\bowtie R[\Omega_k]|\le N+\sigma_e$, where $\sigma_e$ is the number of false rows for the two bags $L$, $L'$.
+\end{lemma}\uses{sec:join-trees,def:join-tree}\ReaderCites{maimon}
+\begin{proof}
+An attribute in $L\cap L'$ lies in bags on both sides, so it lies in $\Omega_i$ and in $\Omega_k$. Under $Q$ the parts $L$ and $L'$ are independent given $\Delta_e$. For such a law,
+$D(P\|Q)=I(L;L'|\Delta_e)+D(P'\|Q)$ with $P'=P(\Delta_e)P(L|\Delta_e)P(L'|\Delta_e)$, because $\log(P'/Q)$ is the sum of a function of $L$ and a function of $L'$, and $P$ and $P'$ agree on $L$ and on $L'$. The last term is not negative. (The inequality is part of Theorem 5.1 of \cite{maimon}.)
+An element of $R[\Omega_i]\bowtie R[\Omega_k]$ comes from two rows $r$, $r'$ that agree on $\Omega_i\cap\Omega_k=\Delta_e=L\cap L'$. So $r[L]$ and $r'[L']$ join, and the result restricts to the given element.
+Hence the restriction from $R[L]\bowtie R[L']$ is onto.
+\end{proof}\uses{sec:join-trees}
+
+\subsection*{An upper bound from disjoint edges}
+\begin{theorem}[Matching bound]\label{thm:matching-bound}
+For every set $M$ of pairwise disjoint edges of the join tree,
+\[
+|\widehat R|\le N^{m-2|M|}\prod_{e\in M}(N+\sigma_e).
+\]
+With $\varepsilon_N=\frac{1+\log(N+1)}N$ and $\varphi$ as in Corollary~\ref{cor:explicit-bound}, if $J+\varepsilon_N\le\log2$ then
+\[
+|\widehat R|\le N^m\Bigl(\bigl(1+\tfrac1N\bigr)^2\varphi(J+\varepsilon_N)\Bigr)^{\mu(\mathcal T)} .
+\]
+\end{theorem}\uses{sec:join-trees,cor:explicit-bound}
+\begin{proof}
+An element of $\widehat R$ is determined by its restrictions to the bags. Group the bags by $M$. The restriction to $\Omega_i\cup\Omega_k$, $ik\in M$, lies in $R[\Omega_i]\bowtie R[\Omega_k]$, which has at most $N+\sigma_e$ elements by Lemma~\ref{lem:one-edge}.
+Each of the other $m-2|M|$ bags has at most $N$ values. The second bound follows from Corollary~\ref{cor:explicit-bound} for the splits into two bags with $J_e\le J$, for a largest matching.
+\end{proof}\uses{lem:one-edge,cor:explicit-bound}
+
+The first bound is the product bound of Atserias, Grohe and Marx \cite[Lemma 2]{atserias-grohe-marx} for the edge cover that consists of the joined pairs in $M$ and the remaining bags. What the loss adds is the size of the joined pairs.
+
+\subsection*{Tables that attain the exponent}
+We say that the bags, with the join tree $\mathcal T$, have \emph{private attributes} if each bag has an attribute that lies in no other bag, and each separator has an attribute that lies in no other separator. For instance, bags $\{A_i\}\cup\{X_e:e\ni i\}$ for any tree.
+
+\begin{proposition}[Classes on a tree]\label{prop:tree-classes}
+Let the bags have private attributes, and let $n_1,\dots,n_m\ge1$ be integers with sum $N$. There is a table with $N$ rows, $|\widehat R|\ge\prod_in_i$ and
+\[
+J=\sum_{ik\in E(\mathcal T)}\Bigl((p_i+p_k)\log(p_i+p_k)-p_i\log p_i-p_k\log p_k\Bigr),\qquad p_i=\frac{n_i}N ,
+\]
+where $E(\mathcal T)$ is the set of edges.
+\end{proposition}\uses{sec:join-trees}
+\begin{proof}
+Let $a_i$ be a private attribute of $\Omega_i$, and $x_e$ one of $\Delta_e$; $x_e$ lies in the two bags at $e$ only. For each $i$ take $n_i$ rows of \emph{class} $i$: the $r$-th has $a_i=r$ ($1\le r\le n_i$), $x_e=0$ for $e\ni i$, $x_e=i$ for all other $e$,
+and $0$ in every other attribute.
+
+\emph{Join.} For any choice of one row of each class, the values on $\Omega_i$ of the row of class $i$ have $x_e=0$ for $e\ni i$. So these $m$ values agree on all separators and form an element of $\widehat R$. Different choices give different elements.
+
+\emph{Loss.} Take a row of class $i$. Its value on $\Omega_i$ has $a_i\ge1$ and belongs to this row only. Let $k\ne i$. Its value on $\Omega_k$ has $a_k=0$, so no row of class $k$ shares it. A class $l\notin\{i,k\}$ does not share it either: $k$ has an edge $e$, and $x_e$ is $0$ or $i$ for class $i$ and $0$ or $l$ for class $l$, not both $0$, since $e\ni k$ has only one other end.
+So the value on $\Omega_k$ has probability $p_i$. The value on $\Delta_e$ is $x_e=0$ if $e=ik$, with probability $p_i+p_k$, and $x_e=i$ otherwise, with probability $p_i$. With $\deg i$ edges at $i$,
+\[
+\frac PQ=\frac{\frac1N\cdot p_i^{m-1-\deg i}\prod_{k\sim i}(p_i+p_k)}{\frac1N\,p_i^{m-1}}=\prod_{k\sim i}\frac{p_i+p_k}{p_i} .
+\]
+The mean of $\log(P/Q)$ is the stated sum.
+\end{proof}\uses{sec:join-trees}
+
+\begin{example}[A chain of three]\label{ex:chain}
+For the bags $\{A_1,X\},\{A_2,X,Y\},\{A_3,Y\}$ let $p_2=\delta$ be small and $p_1=p_3=\frac{1-\delta}2$, with $p_iN$ integers. The join has at least $\frac\delta4(1-\delta)^2N^3$ rows, and $J\le2\delta(1+\log\frac1\delta)$. So the join is as large, in the order of $J$, as if only one of the two joins had gone wrong. The $\delta N$ rows of class $2$ have $X=Y=0$, class $1$ has $X=0$, and class $3$ has $Y=0$. So every row of class $2$ fits together with every row of class $1$ on the one side and with every row of class $3$ on the other.
+\end{example}
+
+\begin{theorem}[Exponent of an acyclic join]\label{thm:exponent}
+Fix a join tree $\mathcal T$ with private attributes, and let $\Phi_{\mathcal T}(j)=\limsup_{N\to\infty}\max\{|\widehat R|/N^m:J\le j\}$ over tables with $N$ rows. There are constants $0<c_m<c_m'$ and $j_m>0$, depending only on $m$, with
+\[
+c_m\Bigl(\frac j{\log(1/j)}\Bigr)^{\mu(\mathcal T)}\le\Phi_{\mathcal T}(j)\le c_m'\Bigl(\frac j{\log(1/j)}\Bigr)^{\mu(\mathcal T)}\qquad(0<j\le j_m).
+\]
+The upper bound holds for all acyclic bags and each of their join trees.
+\end{theorem}\uses{sec:join-trees}
+\begin{proof}
+\emph{Upper bound.} By Theorem~\ref{thm:matching-bound}, $\Phi_{\mathcal T}(j)\le\varphi(j)^{\mu(\mathcal T)}$. If $j=h(e)$ with $e\le\frac12$, then $\varphi(j)\le e$. With $e'=2j/\log(1/j)$ and $j$ small, $h(e')\ge e'\log(1/e')\ge j$, so $e\le e'$.
+
+\emph{Lower bound.} Let $V$ be a set of $\mu=\mu(\mathcal T)$ vertices that meets all edges. As $m\ge2$, $\mu\le m/2$. For $0<\delta\le\frac1{2m}$ let $p_i=\delta$ for $i\in V$ and $p_i=\frac{1-\mu\delta}{m-\mu}\ge\frac1{2m}\ge\delta$ otherwise, and use Proposition~\ref{prop:tree-classes} with integers $n_i=p_iN+O(1)$. Each edge has an end with mass $\delta$; let $x$ be the mass of the other. Its term tends to
+$\delta\log\frac{x+\delta}\delta+x\log(1+\frac\delta x)\le\delta\log\frac1\delta+\delta$. So $J\le(m-1)\delta(1+\log\frac1\delta)+o(1)$, while $|\widehat R|/N^m\ge\delta^\mu(2m)^{-(m-\mu)}-o(1)$. For $\delta=\frac j{2m\log(1/j)}$ and $j$ small, $(m-1)\delta(1+\log\frac1\delta)<j$.
+\end{proof}\uses{thm:matching-bound,prop:tree-classes}
+
+For a star, with one bag in the centre and any number of others around it, $\mu(\mathcal T)=1$. So the exponent is $1$ for any number of joins with one common partner.
+
+\subsection*{The ceiling at bounded loss}
+\begin{proposition}[Ceiling at bounded loss]\label{prop:ceiling}
+Fix $m$ and $j_0$. For all acyclic families of $m$ bags and tables of $N$ rows with $J\le j_0$, $|\widehat R|\le(m^{-m}+o(1))N^m$ as $N\to\infty$. With private attributes, and $m$ dividing $N$, there are tables with $|\widehat R|\ge m^{-m}N^m$ and $J=\frac{2(m-1)}m\log2$.
+\end{proposition}\uses{sec:join-trees}
+\begin{proof}
+Let $\Lambda=\log N$. Call a value of $\Omega_i$ light if at most $\Lambda$ rows have it, and a value of $\Delta_e$ heavy if at least $N/\Lambda$ rows have it.
+Count the elements of $\widehat R$.
+
+(1) \emph{Some separator value is not heavy.} Fix $e=ik$ and a value $c$ held by $n(c)<N/\Lambda$ rows. Then $\Omega_i$ and $\Omega_k$ each have at most $n(c)$ values over $c$, and the other bags at most $N$. So there are at most $\sum_cn(c)^2N^{m-2}\le N^m/\Lambda$ such elements for each $e$.
+
+(2) \emph{Some bag value is not light.} There are at most $N/\Lambda$ such values of $\Omega_i$, so at most $mN^m/\Lambda$ elements.
+
+(3) \emph{The rest} has at most $\prod_i|F_i|$ elements, where $F_i$ is the set of light values of $\Omega_i$ whose separators at $i$ are all heavy.
+Let $p_i$ be the probability that a row has its $\Omega_i$-value in $F_i$. Then $|F_i|\le Np_i$.
+
+Let $i\ne k$ and let a row $t$ have values in $F_i$ and in $F_k$. Root $\mathcal T$ at $i$; then $Q(t)=P(t[\Omega_i])\prod_{l\ne i}P(t[\Omega_l]\mid t[\Delta_l])$, where $\Delta_l$ is the separator from $l$ to its parent. So $Q(t)\le\frac\Lambda N\cdot\frac{\Lambda/N}{1/\Lambda}$ and
+$P(t)/Q(t)\ge N/\Lambda^3$. The negative part of $\log(P/Q)$ has mean at most $\sum_tQ\cdot\frac PQ\log^+\frac QP\le\frac1{\mathrm e}$ under $P$, where $\log^+=\max(\log,0)$. So the probability of such rows is at most $(j_0+\frac1{\mathrm e})/\log(N/\Lambda^3)\to0$. Hence $\sum p_i\le1+o(1)$, and $\prod p_i\le m^{-m}+o(1)$ by the inequality of the means.
+
+The second part is Proposition~\ref{prop:tree-classes} with $p_i=\frac1m$: each of the $m-1$ edges gives $\frac2m\log2$.
+\end{proof}\uses{prop:tree-classes}
+
+For $m=3$ the ceiling is $\frac1{27}N^3$. Two bags have the ceiling $\frac14N^2$, and two independent joins would suggest $\frac1{16}N^3$.
+
+\subsection*{No common attributes}
+If all separators are empty, the join is the product of the $m$ projections. The loss is then the total correlation $\sum_iH(\Omega_i)-\log N$, and the exponent is larger. The proof needs a sharper bound for two bags when both have many values.
+
+\begin{lemma}[Balanced parts are expensive]\label{lem:smaller-part}
+Let bipartite graphs $G_N$ with $N$ edges have $\alpha N$ left and $\alpha'N$ right vertices, none isolated, where $\alpha,\alpha'$ may depend on $N$, and let $\kappa(G_N)\le jN$ with $j$ fixed. Then
+$\kappa(G_N)/N\ge h\bigl(\min(\alpha,\alpha',\frac12)\bigr)-o(1)$ as $N\to\infty$.
+\end{lemma}\uses{eq:block-sum}
+\begin{proof}
+Let $\Lambda=\log N$, and let $(A,B)$ be a uniform random edge, so $\kappa(G_N)/N=I(A;B)$. Call a vertex tiny if its degree is at most $\Lambda$, heavy if it is at least $N/\Lambda^2$, and medium otherwise. The edges with a tiny left end have probability at least $\alpha-\frac1\Lambda$; likewise on the right.
+If neither end is heavy and at least one is tiny, then the degrees $d_A$, $d_B$ of the ends have $d_Ad_B\le N/\Lambda$, and the log density $\log\frac N{d_Ad_B}$ is at least $\log\Lambda$. As in the proof of Proposition~\ref{prop:ceiling} these edges have probability $o(1)$. Edges with two heavy ends number at most $\Lambda^4$.
+
+Pass to a subsequence along which the $3\times3$ law of the types converges and $\alpha$, $\alpha'$ converge. Let $p$ be the smaller of the limit masses of the two sets of tiny vertices. In the limit a tiny end only meets a heavy end, so the two masses have sum at most $1$ and $p\ge\min(\lim\alpha,\lim\alpha')$, $p\le\frac12$. If $p=0$ nothing is to be proved.
+On the side with the larger tiny mass, declare some tiny vertices medium so that both masses tend to $p$; this is possible because each has probability at most $\Lambda/N$, and the statements above on the limit law stay true. By data processing the limit of $I(A;B)$ is at least the mutual information $D(\Pi\|\Pi_1\times\Pi_2)$ of the limit law $\Pi$ on the types $\mathsf t,\mathsf m,\mathsf h$ (tiny, medium, heavy), where $\Pi_1$, $\Pi_2$ are its marginals.
+$\Pi$ is supported on $(\mathsf t,\mathsf h),(\mathsf h,\mathsf t),(\mathsf m,\mathsf h),(\mathsf h,\mathsf m),(\mathsf m,\mathsf m)$. Let $H_1,H_2$ be the probabilities of type $\mathsf h$ on the two sides; $H_1,H_2\ge p>0$. Put $s=\sqrt{H_1/H_2}$ and define $\omega\ge0$ on pairs of types by
+\[
+\omega(\mathsf t,\mathsf h)=\frac s{\sqrt{p(1-p)}},\quad\omega(\mathsf h,\mathsf t)=\frac1{s\sqrt{p(1-p)}},\quad\omega(\mathsf m,\mathsf h)=\omega(\mathsf h,\mathsf m)=\omega(\mathsf m,\mathsf m)=\frac1{1-p},
+\]
+and $0$ elsewhere. The masses of type $\mathsf m$ are $1-p-H_1$ and $1-p-H_2$. So
+\[
+\sum\omega\,\Pi_1\Pi_2=\sqrt{\tfrac p{1-p}}\Bigl(sH_2+\tfrac{H_1}s\Bigr)+\frac{(1-p)^2-H_1H_2}{1-p}=1-\Bigl(\sqrt p-\sqrt{\tfrac{H_1H_2}{1-p}}\Bigr)^2\le1 .
+\]
+By the Gibbs (Donsker--Varadhan) inequality $D(\Pi\|\Pi_1\times\Pi_2)\ge\sum\Pi\log\omega-\log\sum\omega\Pi_1\Pi_2\ge\sum\Pi\log\omega=-p\log(p(1-p))-(1-2p)\log(1-p)=h(p)$. As $h$ increases on $[0,\frac12]$, the claim follows.
+\end{proof}\uses{eq:block-sum,prop:ceiling}
+
+\begin{proposition}[Product of projections]\label{prop:empty-separators}
+Let all bags be nonempty and all separators empty, $m\ge2$, and let $\Phi^\times_m(j)$ be the $\limsup$ of the largest $|\widehat R|/N^m$ with $J\le j$. For small $j$, up to factors that depend only on $m$,
+$\Phi^\times_m(j)$ is $\bigl(j/\log(1/j)\bigr)^{m-1}$.
+\end{proposition}\uses{sec:join-trees}
+\begin{proof}
+\emph{Upper bound.} Let $|R[\Omega_i]|=\alpha_iN$, and let $\alpha_k$ be the largest. For $i\ne k$ the two bags $\Omega_i$ and $\bigcup_{l\ne i}\Omega_l$ have loss at most $J$, since merging bags does not increase it: entropy is subadditive. The second has at least $\alpha_kN\ge\alpha_iN$ values. By Lemma~\ref{lem:smaller-part}, $h(\min(\alpha_i,\frac12))\le j+o(1)$, so $\alpha_i\le e+o(1)$ with $h(e)=j$ when $j<\log2$.
+Hence $|\widehat R|/N^m=\prod\alpha_i\le e^{m-1}+o(1)$, and $e\le2j/\log(1/j)$ for small $j$.
+
+\emph{Lower bound.} Let class $i$ have $p_iN$ rows, the $r$-th with value $r$ in an attribute of $\Omega_i$ and $0$ in all others. The value $0$ of $\Omega_k$ has probability $1-p_k$, so $\frac PQ=\prod_{k\ne i}(1-p_k)^{-1}$ on class $i$ and $J=-\sum_k(1-p_k)\log(1-p_k)$, while $|\widehat R|\ge\prod p_iN$.
+Take $p_i=\delta$ for $i\ge2$ and $p_1=1-(m-1)\delta$. Then $J\le(m-1)\delta\bigl(1+\log\frac1\delta\bigr)$ for small $\delta$, up to $o(1)$ for rounding. Conclude as in Theorem~\ref{thm:exponent}.
+\end{proof}\uses{lem:smaller-part,lem:one-edge,thm:exponent}

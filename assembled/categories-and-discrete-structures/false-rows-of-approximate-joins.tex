@@ -1,0 +1,542 @@
+\part{When a Table Is Split in Two and Rejoined, Double Stars Give the Most False Rows for Their Loss of Information}\label{part:false-rows-of-approximate-joins}
+\begingroup
+\begin{abstract}
+A table with $N$ rows is split into two overlapping parts, and the parts are joined again wherever they agree on the overlap. The join contains the table and possibly $\sigma$ false rows. The loss $J$ of the split is the mutual information of the two parts of a random row, given the overlap. We prove that if $\sigma=(S-1)(T-1)$ with real $S,T\ge1$ and $S+T=N+1$, then $NJ\ge N\log N-S\log S-T\log T$, with equality for $\sigma>0$ only if the overlap is constant and the rows form a double star, a tree with an edge that meets all others. So at the loss of a double star the double star has the most false rows. For every fixed loss we find the largest $\sigma$ to first order in $N$, with an explicit error term below $\log2$, and also for losses that grow like $\log N$. The proof rests on an inequality for bipartite graphs with $n$ edges and parts $a$, $b$ with $a+b\le n+1$: the sum of $d\log d$ over the degrees is at most $S\log S+T\log T$, where $S+T=n+1$ and $ST=ab$, with equality only for complete bipartite graphs and double stars. For $m$ parts with a join tree, the largest join for a small loss $j$ is at most of order $N^m(j/\log(1/j))^\mu$, where $\mu$ is the largest number of disjoint edges of the tree. This order is attained if every part and every overlap along the tree has an attribute of its own. In particular a chain of three such parts has exponent $1$, not $2$. If the parts have no common attributes, the exponent is $m-1$. At any bounded loss the join has at most $(m^{-m}+o(1))N^m$ rows.
+\end{abstract}
+\section{Introduction}\label{sec:false-rows-of-approximate-joins--intro}\ReaderFocus{ex:false-rows-of-approximate-joins--five-rows}
+
+Split a table into two overlapping parts, forget the table, and join the parts again wherever they agree on the overlap. All old rows come back, and there may be new ones that were never in the table. If the split loses only a little information, how many false rows can there be?
+
+\begin{example}[Five rows]\label{ex:false-rows-of-approximate-joins--five-rows}
+A table lists which teacher uses which book in which course. For one course it has teachers $1,2,3$, books $1,2,3$ and five rows: teacher $1$ uses all three books, and book $1$ is used by all three teachers. We store two smaller tables instead, one with course and teacher, one with course and book. Joined on the course, they give all nine pairs of a teacher and a book. So there are four false rows, the pairs $(2,2),(2,3),(3,2),(3,3)$ on the right of Figure~\ref{fig:false-rows-of-approximate-joins--double-star}.
+
+For a random row of the table, teacher and book are not independent. The two smaller tables lose this dependence. It is measured by the mutual information of teacher and book, here
+\[
+\log5-\tfrac65\log3\approx0.291 .
+\]
+Corollary~\ref{cor:false-rows-of-approximate-joins--exact-maximum} says that no table with five rows, split into two parts in any way with a loss of at most this amount, has more than four false rows, and that only tables of this shape have four.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.9,semithick,every node/.style={font=\small}]
+\begin{scope}
+\foreach \i in {1,2,3} {
+ \node[circle,draw,fill=white,inner sep=1.6pt] (t\i) at (0,2.4-0.9*\i+0.3) {$\i$};
+ \node[circle,draw,fill=white,inner sep=1.6pt] (b\i) at (2.6,2.4-0.9*\i+0.3) {$\i$};}
+\draw[line width=1.6pt] (t1)--(b1);
+\draw (t1)--(b2); \draw (t1)--(b3); \draw (t2)--(b1); \draw (t3)--(b1);
+\node at (0,2.4) {teachers}; \node at (2.6,2.4) {books};
+\end{scope}
+\begin{scope}[xshift=6.2cm,yshift=-0.35cm,scale=0.75]
+\foreach \x in {0,1,2} \foreach \y in {0,1,2} \draw (\x,\y) rectangle (\x+1,\y+1);
+\foreach \x/\y in {0/2,1/2,2/2,0/1,0/0} \fill (\x+0.5,\y+0.5) circle (4pt);
+\foreach \x/\y in {1/1,2/1,1/0,2/0} \draw (\x+0.5,\y+0.5) circle (4pt);
+\foreach \x in {1,2,3} \node at (\x-0.5,3.35) {$\x$};
+\foreach \y in {1,2,3} \node at (-0.35,3.5-\y) {$\y$};
+\node at (1.5,4) {book}; \node[rotate=90] at (-1,1.5) {teacher};
+\end{scope}
+\end{tikzpicture}
+\caption{The table of Example~\ref{ex:false-rows-of-approximate-joins--five-rows}. Left: its rows as the edges of a graph. The graph is a double star: the thick edge meets all others. Right: the rows as full dots, the false rows as circles.}\label{fig:false-rows-of-approximate-joins--double-star}
+\end{figure}
+
+\subsection*{Tables, joins and the loss}
+A finite set of \emph{attributes} is given, each with an infinite set of possible values, so that a table may use as many values as it needs. A \emph{row} assigns a value to every attribute, and a \emph{table} $R$ is a finite nonempty set of rows. We write $N$ for their number. For a set $\Omega$ of attributes, $t[\Omega]$ is the restriction of the row $t$ to $\Omega$, and $R[\Omega]=\{t[\Omega]:t\in R\}$ is the \emph{projection} of the table; equal restrictions are kept once.
+
+\begin{definition}[Join and false rows]\label{def:false-rows-of-approximate-joins--join}
+Let $\Omega_1,\dots,\Omega_m$ be sets of attributes that together contain all attributes. We call them \emph{bags}. The \emph{join} of the projections of $R$ is
+\[
+\widehat R=R[\Omega_1]\bowtie\dots\bowtie R[\Omega_m]=\bigl\{t:\ t[\Omega_i]\in R[\Omega_i]\ \text{for}\ i=1,\dots,m\bigr\},
+\]
+where $t$ runs over all assignments of values to all attributes. It contains $R$. The elements of $\widehat R$ that are not in $R$ are the \emph{false rows}.
+\end{definition}\uses{sec:false-rows-of-approximate-joins--intro}
+
+In the literature on databases false rows are called spurious tuples. For two bags, $C=\Omega_1\cap\Omega_2$ is the \emph{separator}, and $\widehat R$ consists of all ways to put together an element of $R[\Omega_1]$ and one of $R[\Omega_2]$ that agree on $C$.
+
+Take a row of $R$ at random, each with probability $1/N$. For a set $\Omega$ of attributes let $H(\Omega)$ be the Shannon entropy of its restriction to $\Omega$, with natural logarithms. So $H$ is $\log N$ for the whole row, and $H(\varnothing)=0$.
+
+\begin{definition}[Loss for two bags]\label{def:false-rows-of-approximate-joins--loss}
+The \emph{loss} of the split of $R$ into $\Omega_1$ and $\Omega_2$ is the conditional mutual information
+\[
+J=I(\Omega_1;\Omega_2\mid C)=H(\Omega_1)+H(\Omega_2)-H(C)-\log N .
+\]
+\end{definition}\uses{sec:false-rows-of-approximate-joins--intro,def:false-rows-of-approximate-joins--join}
+
+This is the information that the two halves of a random row carry about each other when the separator is known. It is also the relative entropy between the uniform law on the rows and the law that has the same marginals on both bags and makes them independent given $C$; so it is what we lose if we keep only the two marginal laws. For several bags the loss is defined in Section~\ref{sec:false-rows-of-approximate-joins--join-trees}, for the case in which the bags are the vertices of a suitable tree. By a theorem of Lee \cite{false-rows-of-approximate-joins--lee}, the loss is $0$ if and only if there is no false row.
+
+\subsection*{Results}
+Two columns of a table are a bipartite graph: the values are the vertices and the rows are the edges. A \emph{double star} is a tree with an edge that meets every other edge.
+
+\emph{Two bags.} Let $\sigma$ be the number of false rows, and suppose $\sigma\le(\frac{N-1}2)^2$. Write $\sigma=(S-1)(T-1)$ with real numbers $S\ge T\ge1$ and $S+T=N+1$. Then
+\begin{equation}\label{eq:false-rows-of-approximate-joins--intro-bound}
+N J\ \ge\ N\log N-S\log S-T\log T ,
+\end{equation}
+and for $\sigma>0$ equality holds if and only if the separator is constant and the rows form a double star (Theorem~\ref{thm:false-rows-of-approximate-joins--two-bag-loss}, which also treats larger $\sigma$). So for the loss of a double star the largest number of false rows is that of the double star. For every loss $j$ the largest number of false rows is $\varphi(j)N^2$ to first order in $N$, where $\varphi(j)=e(1-e)$ if $j$ is the entropy of a coin with bias $e\le\frac12$, and $\varphi(j)=\frac14$ for $j\ge\log2$. Corollary~\ref{cor:false-rows-of-approximate-joins--explicit-bound} has an explicit error term for losses below $\log2$. For instance $\varphi(0.1)\approx0.020$. So for a table with a million rows a loss of $0.1$ allows about $2\cdot10^{10}$ false rows. If the loss may grow like $x\log N$ with $0<x\le1$, the constant becomes $(1+x)^2/4$ (Theorem~\ref{thm:false-rows-of-approximate-joins--large-loss}).
+
+\emph{Many bags.} One may expect the damage to multiply. A small loss $j$ allows one join to reach a share of about $j/\log(1/j)$ of its $N^2$ pairs. A chain of three bags, such as $\{A_1,X\},\{A_2,X,Y\},\{A_3,Y\}$, needs two joins, and two independent errors would suggest the square of this share. This is wrong: the exponent is $1$, not $2$. The largest join is $N^3$ times $j/\log(1/j)$, up to constant factors, for small $j$ and large $N$. A small class of rows, each with its own value in the middle bag, spoils both joins at once. For the $m$ bags of a join tree (Section~\ref{sec:false-rows-of-approximate-joins--join-trees}) the largest join is, up to factors that depend only on $m$,
+\[
+N^m\Bigl(\frac j{\log(1/j)}\Bigr)^{\mu},
+\]
+where $\mu$ is the largest number of disjoint edges of the tree (Theorem~\ref{thm:false-rows-of-approximate-joins--exponent}). The upper bound always holds. The lower bound holds if every bag has an attribute that lies in no other bag, and every separator one that lies in no other separator. If the bags have no common attributes at all, the exponent is $m-1$ (Proposition~\ref{prop:false-rows-of-approximate-joins--empty-separators}).
+
+\emph{Idea of the proof.} For two bags the statement is an inequality for the degrees of a bipartite graph with $n$ edges and parts of given sizes $a$ and $b$. If $a+b\le n+1$, the sum of $d\log d$ over all vertices is at most $S\log S+T\log T$, where $S+T=n+1$ and $ST=ab$ (Theorem~\ref{thm:false-rows-of-approximate-joins--degree-inequality}). Complete bipartite graphs and double stars both lie on this curve. We delete the vertex of smallest degree on one side and show that the slack in the inequality grows along a path between the two situations. Several values of the separator are then handled by convexity. For many bags we apply the bound for two bags to disjoint edges of the tree. The tables for the lower bound consist of one class of rows for each bag, with small classes at a set of vertices that meets every edge.
+
+\subsection*{Related work}
+\emph{The loss.} That $J$ vanishes if and only if there are no false rows, for every acyclic schema, is due to Lee \cite{false-rows-of-approximate-joins--lee}, according to \cite{false-rows-of-approximate-joins--kenig-weinberger,false-rows-of-approximate-joins--maimon}. Kenig, Mundra, Prasaad, Salimi and Suciu \cite{false-rows-of-approximate-joins--maimon} use $J$ to find approximate splits. Kenig and Weinberger \cite{false-rows-of-approximate-joins--kenig-weinberger} show that $J$ is a relative entropy and that
+\begin{equation}\label{eq:false-rows-of-approximate-joins--kw}
+J\le\log\Bigl(1+\frac\sigma N\Bigr)
+\end{equation}
+for every acyclic schema, with equality for a perfect matching \cite[Lemma 4.1, Example 4.1]{false-rows-of-approximate-joins--kenig-weinberger}. So they bound the number of false rows from below for a given loss, sharply. They also state the task of finding the largest number, note that no upper bound holds in terms of $J$ alone, and prove one that holds with high probability for random tables. We answer the question about the largest number for a given number $N$ of rows: for two bags at the losses of double stars exactly, and for every fixed loss to first order. With \eqref{eq:false-rows-of-approximate-joins--intro-bound} and \eqref{eq:false-rows-of-approximate-joins--kw}, $NJ$ lies between two explicit functions of $N$ and $\sigma$; double stars attain the lower one and perfect matchings the upper one. Entropic bounds for the size of a join are also the subject of Zhao, Deep, Frisk and Koutris \cite{false-rows-of-approximate-joins--zhao}.
+
+\emph{Degrees.} Every bipartite graph with $n$ edges has $\sum_vd_v\log d_v\le n\log n$, with equality only for complete bipartite graphs. This is a theorem of Cambie, Dong and Mazzamurro \cite[Theorem 1]{false-rows-of-approximate-joins--cambie-dong-mazzamurro}; see also \cite[Theorem 2]{false-rows-of-approximate-joins--dong}. For $a+b\le n+1$ Theorem~\ref{thm:false-rows-of-approximate-joins--degree-inequality} is sharper, since $S\log S+T\log T\le n\log n$ by convexity, strictly for $T>1$. For a table with two columns it is Lee's theorem. One of the two proofs in \cite{false-rows-of-approximate-joins--cambie-dong-mazzamurro} deletes one line of a tableau, as our induction does. For sums of squares, Ahlswede and Katona \cite{false-rows-of-approximate-joins--ahlswede-katona} found the maximum over bipartite graphs with given part sizes and number of edges \cite[Theorem 1]{false-rows-of-approximate-joins--ahlswede-katona}; it is quoted by Zhang and Zhou \cite[Lemma 1]{false-rows-of-approximate-joins--zhang-zhou}. It implies the bound of Corollary~\ref{cor:false-rows-of-approximate-joins--powers} for $q=2$, but not the equality case.
+
+\emph{Several bags.} The first bound of Theorem~\ref{thm:false-rows-of-approximate-joins--matching-bound} is a case of the product bound over an edge cover of Atserias, Grohe and Marx \cite[Lemma 2]{false-rows-of-approximate-joins--atserias-grohe-marx}.
+
+In a bounded search we located no earlier source for Theorems~\ref{thm:false-rows-of-approximate-joins--degree-inequality}, \ref{thm:false-rows-of-approximate-joins--two-bag-loss}, \ref{thm:false-rows-of-approximate-joins--large-loss} and~\ref{thm:false-rows-of-approximate-joins--exponent}, for Corollary~\ref{cor:false-rows-of-approximate-joins--powers} beyond the bound for $q=2$, or for Propositions~\ref{prop:false-rows-of-approximate-joins--ceiling} and~\ref{prop:false-rows-of-approximate-joins--empty-separators}. The search did not cover MathSciNet or zbMATH, nor all papers that cite those named here.\footnote{One source is unread: we know the paper of Lee \cite{false-rows-of-approximate-joins--lee} only from \cite{false-rows-of-approximate-joins--kenig-weinberger,false-rows-of-approximate-joins--maimon}. The papers \cite{false-rows-of-approximate-joins--cambie-dong-mazzamurro} and \cite{false-rows-of-approximate-joins--zhang-zhou} we read in full and the others in part.}
+\section{Degrees of a bipartite graph with given parts}\label{sec:false-rows-of-approximate-joins--degrees}\ReaderFocus{thm:false-rows-of-approximate-joins--degree-inequality}
+
+This section is about graphs only. It bounds the sum of a convex function over the degrees of a bipartite graph when the number of edges and the sizes of both parts are given. On a first reading one can go from Theorem~\ref{thm:false-rows-of-approximate-joins--degree-inequality} straight to Section~\ref{sec:false-rows-of-approximate-joins--two-bags}.
+
+Graphs are finite, simple and bipartite, with a left and a right part, and have no isolated vertex.
+Let $G$ have $n\ge1$ edges, $a$ left and $b$ right vertices. For a function $f$ on $[1,\infty)$ write
+$\Sigma_f(G)=\sum_v f(d_v)$, the sum over all $a+b$ vertices, where $d_v$ is the degree of $v$. A \emph{double star} is a tree with $a$ left and
+$b$ right vertices that has an edge $xy$ meeting every other edge; so $n=a+b-1$, and $x$, $y$ have
+degrees $b$, $a$. A star is a double star. We use functions with three properties.
+\begin{itemize}
+\item[(F1)] $f(1)=0$, and $f$ is differentiable and strictly convex.
+\item[(F2)] $g(x)=xf'(x)$ is strictly convex.
+\item[(F3)] $f((p+1)d)-f(pd)\ge f(d)+d\,(f(p+1)-f(p))$ for all integers $p,d\ge1$.
+\end{itemize}
+
+\begin{lemma}[Two families]\label{lem:false-rows-of-approximate-joins--two-families}
+The functions $x\log x$ and $x^q-x$ with $q>1$ satisfy \textup{(F1)--(F3)}. For $x\log x$, \textup{(F3)} is an equality.
+\end{lemma}\uses{sec:false-rows-of-approximate-joins--degrees}
+\begin{proof}
+(F1) is clear. In (F2), $g$ is $x+x\log x$ or $qx^q-x$. In (F3) for $x\log x$ both sides equal
+$d\log d+d(p+1)\log(p+1)-dp\log p$. For $x^q-x$ the left side minus the right side is
+$(d^q-d)\bigl((p+1)^q-p^q-1\bigr)\ge0$.
+\end{proof}\uses{sec:false-rows-of-approximate-joins--degrees}
+
+If $a+b\le n+1$ then $4ab\le(n+1)^2$, so there are unique real numbers $S\ge T$ with
+\begin{equation}\label{eq:false-rows-of-approximate-joins--S-T}
+S+T=n+1,\qquad ST=ab,\qquad\text{and then}\qquad (S-1)(T-1)=ab-n .
+\end{equation}
+As $ab\ge n$, both are at least $1$.
+
+\begin{lemma}[Reduction to a staircase]\label{lem:false-rows-of-approximate-joins--staircase}
+Let $f$ satisfy \textup{(F1)} and let $a+b\le n+1$. Among the graphs with $n$ edges and parts $a$, $b$, every graph with the largest
+$\Sigma_f$ has left degrees $\lambda_1=b\ge\lambda_2\ge\dots\ge\lambda_a$ and right degrees equal to the conjugate partition $\lambda^*$.
+\end{lemma}\uses{sec:false-rows-of-approximate-joins--degrees}
+\begin{proof}
+Let $\lambda$, $\mu$ be the left and right degrees of $G$ in decreasing order. We draw $\lambda$ as a diagram with $\lambda_i$ cells in row $i$; the columns have the lengths $\lambda^*_k$. Any $k$ right vertices meet at most
+$\sum_i\min(\lambda_i,k)=\lambda_1^*+\dots+\lambda_k^*$ edges, so $\mu_1+\dots+\mu_k\le\lambda_1^*+\dots+\lambda_k^*$ for all $k$: $\mu$ is \emph{dominated} by $\lambda^*$. We show that if $\mu$ has $b$ parts,
+is dominated by $\lambda^*$ and $\lambda_1=c<b$, then there is $\lambda'$ with $a$ parts, $\lambda'_1=c+1$, $\sum f(\lambda'_i)>\sum f(\lambda_i)$ and $\mu$
+still dominated by $\lambda'^*$.
+
+As $n\ge a+b-1\ge a+c$, some row after the first is longer than $1$, so $a\ge2$ and $j=\lambda_2\ge2$. Take one cell from the last row
+of length $j$ and add it to the first row. All rows stay positive. By strict convexity $f(c+1)-f(c)>f(j)-f(j-1)$, so the sum over rows grows.
+In the conjugate, column $j$ loses a cell and column $c+1$ is new. So the partial sums change only for $j\le k\le c$, where they fall by one.
+For such $k$ the columns $j+1,\dots,c$ of $\lambda$ have height $1$, hence $n-\sum_{i\le k}\lambda^*_i=c-k$, while
+$n-\sum_{i\le k}\mu_i\ge b-k\ge c-k+1$. So $\mu$ is dominated by $\lambda'^*$.
+
+Repeat until $\lambda_1=b$. Then $\lambda^*$ and $\mu$ both have $b$ parts, and Karamata's inequality gives $\sum f(\mu_i)\le\sum f(\lambda_i^*)$,
+strictly if $\mu\ne\lambda^*$. The pair $(\lambda,\lambda^*)$ is the pair of degree sequences of the \emph{Ferrers graph} of $\lambda$, whose left vertices are the rows, whose right vertices are the columns and whose edges are the cells; it has parts $a$ and $b$. So a graph
+whose degrees are not of the stated form is not optimal.
+\end{proof}\uses{sec:false-rows-of-approximate-joins--degrees}
+
+\begin{theorem}[Degree inequality]\label{thm:false-rows-of-approximate-joins--degree-inequality}
+Let $f$ satisfy \textup{(F1)--(F3)}. Let $G$ be a bipartite graph without isolated vertices, with $n$ edges and parts of sizes $a$ and $b$, where
+$a+b\le n+1$. With $S$, $T$ from \eqref{eq:false-rows-of-approximate-joins--S-T},
+\[
+\sum_v f(d_v)\le f(S)+f(T).
+\]
+If equality holds, $G$ is complete bipartite or a double star. Double stars always give equality, and for $f(x)=x\log x$ complete bipartite graphs do too.
+\end{theorem}\uses{sec:false-rows-of-approximate-joins--degrees,eq:false-rows-of-approximate-joins--S-T}
+\begin{proof}
+\emph{Induction.} By Lemma~\ref{lem:false-rows-of-approximate-joins--staircase} we may take a Ferrers graph with rows $b=\lambda_1\ge\dots\ge\lambda_a=d$. We use induction on $a$.
+If $a=1$, then $n=b$, $S=n$, $T=1$ and both sides are $f(n)$. Let $a=p+1\ge2$. Delete the last row. The rest is a Ferrers graph $G'$ with
+$n'=n-d$ edges and parts $p$, $b$; as it contains its first row and column, $p+b\le n'+1$. The last row meets the first $d$ columns, which have
+full height $a$. So
+\begin{equation}\label{eq:false-rows-of-approximate-joins--peel}
+\Sigma_f(G)=\Sigma_f(G')+f(d)+d\,(f(p+1)-f(p)).
+\end{equation}
+Let $X\ge Y$ be the numbers of \eqref{eq:false-rows-of-approximate-joins--S-T} for $G'$: $X+Y=n'+1$, $XY=pb$. Then $S+T=X+Y+d$ and $ST=XY+b$. By induction it is enough that
+\begin{equation}\label{eq:false-rows-of-approximate-joins--step}
+W:=f(S)+f(T)-f(X)-f(Y)-f(d)-d\,(f(p+1)-f(p))\ge0 .
+\end{equation}
+
+\emph{Where $X$ lies.} Put $\beta=b/d\ge1$ and $q(z)=(z-X)(z-Y)=z^2-(n'+1)z+pb$. The first row of $G'$ has $b$ cells and the other $p-1$ have at least $d$, so
+$n'\ge b+(p-1)d$. Hence
+\[
+q(pd)\le p^2d^2-pd\,(b+(p-1)d+1)+pb=p(d-1)(d-b)\le0 ,\qquad q(b)=b\,(b+p-n'-1)\le0 .
+\]
+So $X\ge pd$ and $X\ge b\ge\beta$, that is $X\ge X_0:=\max(pd,\beta)$.
+
+\emph{A path.} Fix $p$, $d$, $\beta$ and let $X$ run over the reals from $X_0$ up to its true value, with $Y=pd\beta/X$ and $S\ge T$ the roots of
+$Q(z)=z^2-(X+Y+d)z+XY+d\beta$. Then $Y\le\min(pd,\beta)\le X$. Also $Q(z)=(z-X)(z-Y)-d(z-\beta)$, so $Q(X)=-d(X-\beta)\le0$ and
+$Q(Y)=d(\beta-Y)\ge0$. The first gives real roots with $T\le X\le S$. The second gives $Y\le T$ or $Y\ge S$. But $Y\ge S$ is impossible, as then $Y=X=S$ and $T=Y+d>S$. So
+\begin{equation}\label{eq:false-rows-of-approximate-joins--both-larger}
+S\ge X,\qquad T\ge Y .
+\end{equation}
+Not both are equalities, since $S+T=X+Y+d$. Since $Y$ decreases along the path and is at least $1$ at its end, all of $X$, $Y$, $S$, $T$ are at least $1$ on the path, where $f$ and $g$ are defined. At $X=X_0$ we have $\{X,Y\}=\{pd,\beta\}$ and $\{S,T\}=\{(p+1)d,\beta\}$, since these have the right sum
+and product. So $W=f((p+1)d)-f(pd)-f(d)-d(f(p+1)-f(p))\ge0$ there, by (F3).
+
+\emph{$W$ increases.} Along the path $ST$ and $XY$ are constant, $X\,\frac{\dd Y}{\dd X}=-Y$ and $X\,\frac{\dd}{\dd X}(S+T)=X-Y$. When $S>T$ and $ST$ is fixed,
+$\dd S/\dd(S+T)=S/(S-T)$ and $\dd T/\dd(S+T)=-T/(S-T)$. With $g(x)=xf'(x)$ this gives, at every point with $S>T$ and $X>Y$,
+\[
+X\,\frac{\dd W}{\dd X}=(X-Y)\left(\frac{g(S)-g(T)}{S-T}-\frac{g(X)-g(Y)}{X-Y}\right)>0,
+\]
+because divided differences of the strictly convex $g$ increase strictly in each argument, and \eqref{eq:false-rows-of-approximate-joins--both-larger} holds with at least one strict inequality.
+For $X>X_0$ we have $X>Y$. If $S=T$ at such a point, then $T^2=(p+1)d\beta$ and $2T=X+Y+d$; this happens for at most
+two values of $X$, and $W$ is continuous. So $W$ increases strictly, and \eqref{eq:false-rows-of-approximate-joins--step} holds, strictly unless $X=X_0$.
+
+\emph{Equality.} Suppose equality holds in the theorem. By Lemma~\ref{lem:false-rows-of-approximate-joins--staircase} the degrees of $G$ are those of a Ferrers graph. If $a=1$, $G$ is a star. Otherwise $X=X_0$.
+If $X=\beta$, then $\beta=X\ge b=d\beta$, so $d=1$ and $X=b$, and $q(b)=0$ gives $n'=b+p-1$. If $X=pd$, then $q(pd)=0$, so $n'=b+(p-1)d$ and $d\in\{1,b\}$.
+For $d=b$ we get $n=ab$ and $G$ is complete bipartite. In the other cases $d=1$ and $n=a+b-1$, so $\lambda=(b,1,\dots,1)$ and $\mu=(a,1,\dots,1)$, and $G$ is a double star.
+Conversely, a double star has $\{S,T\}=\{a,b\}$ and $\Sigma_f=f(a)+f(b)$. For $G=K_{a,b}$, $S=ab$, $T=1$, and with $f=x\log x$ both sides are $ab\log(ab)$.
+\end{proof}\uses{lem:false-rows-of-approximate-joins--staircase,eq:false-rows-of-approximate-joins--S-T,eq:false-rows-of-approximate-joins--peel,eq:false-rows-of-approximate-joins--step,eq:false-rows-of-approximate-joins--both-larger}
+
+\begin{corollary}[Powers]\label{cor:false-rows-of-approximate-joins--powers}
+For $q>1$, and $G$, $S$, $T$ as in Theorem~\ref{thm:false-rows-of-approximate-joins--degree-inequality}, $\sum_v d_v^q\le S^q+T^q+n-1$, with equality if and only if $G$ is a double star.
+\end{corollary}\uses{thm:false-rows-of-approximate-joins--degree-inequality,eq:false-rows-of-approximate-joins--S-T}
+\begin{proof}
+Use $f(x)=x^q-x$, $\sum_v d_v=2n$ and $S+T=n+1$. Double stars give equality. Conversely, let equality hold. If $a=1$, $G$ is a star. Otherwise, by the proof of the theorem, equality needs $X=X_0$ and equality in (F3), where the difference is $(d^q-d)\bigl((p+1)^q-p^q-1\bigr)$. The second factor is positive, so $d=1$, and then that proof shows that $G$ is a double star.
+\end{proof}\uses{thm:false-rows-of-approximate-joins--degree-inequality,lem:false-rows-of-approximate-joins--two-families}
+
+For $q=2$ the bound follows from a theorem of Ahlswede and Katona \cite[Theorem 1]{false-rows-of-approximate-joins--ahlswede-katona}, quoted in \cite[Lemma 1]{false-rows-of-approximate-joins--zhang-zhou}. Let $k$ be the size of the larger part and $n=uk+r$ with $0\le r<k$. By their theorem the largest sum of squares, with isolated vertices allowed, is $uk^2+r^2+r(u+1)^2+(k-r)u^2$. As $ab\le k(n+1-k)$, the bound of the corollary is at least $k^2+(n+1-k)^2+n-1$. This exceeds the largest sum by $(u-1)(k-1)\bigl(k(u-2)+2r\bigr)\ge0$.
+
+If $a+b\ge n+1$, convexity alone gives the exact maximum.
+
+\begin{proposition}[Many vertices]\label{prop:false-rows-of-approximate-joins--many-vertices}
+Let $f$ satisfy \textup{(F1)}. For every bipartite graph with $n$ edges and parts $a$, $b$ without isolated vertices,
+$\sum_vf(d_v)\le f(n+1-a)+f(n+1-b)$. If $a+b\ge n+1$, $a\le n$ and $b\le n$, this is attained: by a double star for $a+b=n+1$, and
+for $a+b\ge n+2$ by two disjoint stars with $n+1-a$ and $n+1-b$ edges, centred on opposite sides, together with $a+b-n-2$ disjoint edges.
+\end{proposition}\uses{sec:false-rows-of-approximate-joins--degrees}
+\begin{proof}
+The $a$ left degrees are at least $1$ with sum $n$. By convexity their sum of $f$ is largest for $(n+1-a,1,\dots,1)$, and $f(1)=0$. The same holds on the right.
+In the second construction there are $(n+1-a)+(n+1-b)+(a+b-n-2)=n$ edges, and $1+(n+1-b)+(a+b-n-2)=a$ left vertices; likewise $b$ on the right.
+\end{proof}\uses{sec:false-rows-of-approximate-joins--degrees}
+\section{Two bags}\label{sec:false-rows-of-approximate-joins--two-bags}\ReaderFocus{thm:false-rows-of-approximate-joins--two-bag-loss}
+
+From here on $f(x)=x\log x$ with $f(0)=0$. Let $R$ be a table with $N\ge1$ rows whose attributes are covered by two bags
+$\Omega_1$, $\Omega_2$, with separator $C=\Omega_1\cap\Omega_2$, loss $J$ and $\sigma$ false rows. We translate the question into graphs, one graph for each value of the separator, and then find the least loss for one graph and for several.
+
+For a value $c$ of $C$ let $G_c$ be the bipartite graph whose edges are the rows with $C=c$, joining their restrictions to $\Omega_1$ and to $\Omega_2$. If $G_c$ has $n_c$ edges and parts $a_c$, $b_c$, then
+\begin{equation}\label{eq:false-rows-of-approximate-joins--block-sum}
+NJ=\sum_c\kappa(G_c),\quad \kappa(G)=f(n)-\sum_vf(d_v),\qquad\sigma=\sum_c\sigma(G_c),\quad\sigma(G)=ab-n .
+\end{equation}
+Indeed the values of $\Omega_1$ are the left vertices of the graphs $G_c$, and a value of degree $d$ has probability $d/N$. So $NH(\Omega_1)=f(N)-\sum f(d_v)$ over all left vertices, likewise for $\Omega_2$, and $NH(C)=f(N)-\sum_cf(n_c)$. The rows of the join with $C=c$ are all $a_cb_c$ pairs.
+Every bipartite graph without isolated vertices occurs. We call $\kappa(G)$ its cost. For real $N\ge1$ and $\sigma\ge0$ put
+\begin{equation}\label{eq:false-rows-of-approximate-joins--K-bar}
+K_N(\sigma)=\begin{cases}f(N)-f(S)-f(T),\quad S+T=N+1,\ (S-1)(T-1)=\sigma,&\sigma\le\bigl(\tfrac{N-1}2\bigr)^2,\\[2pt]
+f(1+2w)-2f(1+w),\quad w=\sqrt\sigma,&\sigma\ge\bigl(\tfrac{N-1}2\bigr)^2 ,\end{cases}
+\end{equation}
+where $S\ge T\ge1$ are real.
+At $\sigma=(\frac{N-1}2)^2$ the two agree. In the second case $K_N(\sigma)=K_{1+2w}(\sigma)$.
+
+\begin{theorem}[Loss of a split into two bags]\label{thm:false-rows-of-approximate-joins--two-bag-loss}
+Let a table with $N$ rows be split into two bags with any common attributes. Then
+\[
+N\,I(\Omega_1;\Omega_2\mid C)\ \ge\ K_N(\sigma).
+\]
+In particular, if $\sigma=(S-1)(T-1)$ with real $S,T\ge1$ and $S+T=N+1$, then
+\begin{equation}\label{eq:false-rows-of-approximate-joins--loss-ST}
+N\,I(\Omega_1;\Omega_2\mid C)\ge N\log N-S\log S-T\log T .
+\end{equation}
+For $\sigma>0$ equality in the first bound holds if and only if $C$ is constant on the table and the rows form a double star.
+\end{theorem}\uses{sec:false-rows-of-approximate-joins--two-bags,eq:false-rows-of-approximate-joins--K-bar}
+
+The proof takes the rest of this section up to Corollary~\ref{cor:false-rows-of-approximate-joins--exact-maximum}. Theorem~\ref{thm:false-rows-of-approximate-joins--degree-inequality} gives the bound for one graph with $a+b\le n+1$. For other graphs Proposition~\ref{prop:false-rows-of-approximate-joins--many-vertices} gives the exact minimum for given $a$ and $b$, and Lemmas~\ref{lem:false-rows-of-approximate-joins--endpoint} and~\ref{lem:false-rows-of-approximate-joins--unequal-parts} serve to compare it with $K_n$. The function $K_N$ is concave in $\sigma$, and this lets us add up over the values of the separator. A first reader may take Proposition~\ref{prop:false-rows-of-approximate-joins--one-block} for granted.
+
+\begin{lemma}[The cost function]\label{lem:false-rows-of-approximate-joins--cost-function}
+$K_N$ is continuous, strictly increasing and concave in $\sigma$, with $K_N(0)=0$. For fixed $\sigma$ it is nonincreasing in $N$, and
+strictly decreasing for $N\ge1+2\sqrt\sigma$ if $\sigma>0$.
+\end{lemma}\uses{eq:false-rows-of-approximate-joins--K-bar}
+\begin{proof}
+In the first case, for fixed $N$, $\dd S/\dd\sigma=-1/(S-T)$ and $\dd T/\dd\sigma=1/(S-T)$, so
+$\partial K_N/\partial\sigma=\frac{\log S-\log T}{S-T}>0$. This is the reciprocal of the logarithmic mean of $S$ and $T$. With $S=\frac{N+1}2(1+u)$ and $T=\frac{N+1}2(1-u)$ that mean is
+$\frac{N+1}2\cdot\frac{2u}{\log((1+u)/(1-u))}=\frac{N+1}2\bigl(\sum_{i\ge0}\frac{u^{2i}}{2i+1}\bigr)^{-1}$, which falls with $u$. When $\sigma$ grows, $S+T$ is fixed and $S-T$ falls, so $u$ falls. So the slope of $K_N$ decreases in $\sigma$, with the value $2/(N+1)$ at the end.
+In the second case the slope is $\frac1w\log\frac{1+2w}{1+w}=\frac1w\log(1+\frac w{1+w})>0$. It is decreasing: with $z=w/(1+w)$ it equals $\frac{\log(1+z)}z(1-z)$. It is at most $\frac1{1+w}$, which is $2/(N+1)$ at $w=\frac{N-1}2$. So $K_N$ is concave.
+
+For fixed $\sigma>0$ and $N>1+2\sqrt\sigma$, put $u=S-1>v=T-1>0$, so $u+v=N-1$ and $uv=\sigma$. Then $\dd u/\dd N=u/(u-v)$, $\dd v/\dd N=-v/(u-v)$ and
+\[
+\frac{\partial K_N}{\partial N}=\log N-\frac{u\log S-v\log T}{u-v}=\log\frac NS-\frac{v\,(\log S-\log T)}{S-T}<\frac vS-\frac vS=0,
+\]
+as $N=S+v$ and $\log S-\log T>(S-T)/S$. For $N\le1+2\sqrt\sigma$ the value does not depend on $N$.
+\end{proof}\uses{eq:false-rows-of-approximate-joins--K-bar}
+
+\begin{lemma}[Endpoint]\label{lem:false-rows-of-approximate-joins--endpoint}
+Let $S\ge2$, $S\ge T\ge1$ and $n=S+T-1$. Then $f\bigl(n-\frac{(S-1)(T-1)}n\bigr)\le f(S)+f(T)$, strictly if $T>1$.
+\end{lemma}\uses{sec:false-rows-of-approximate-joins--two-bags}
+\begin{proof}
+Fix $S$. At $T=1$ both sides are $f(S)$. Let $Z=n-\frac{(S-1)(T-1)}n=S+T-\frac{ST}n$. Then
+\[
+\frac{\partial Z}{\partial T}=1-\frac{S(S-1)}{n^2}=A(T,n):=\frac{(2T-1)n-T(T-1)}{n^2}>0 .
+\]
+Since $1\le Z\le n$, the left side has derivative at most $(1+\log n)A(T,n)$ in $T$. So it is enough to show $M(T,n):=(1+\log n)A(T,n)<1+\log T$ for $T>1$. Here $n\ge2$ and $n\ge2T-1$.
+In $n$,
+\[
+n\,\frac{\partial\log M}{\partial n}=\frac1{1+\log n}+\frac1{1-y}-2,\qquad y=\frac{T(T-1)}{(2T-1)n}\le\frac{T(T-1)}{(2T-1)^2}<\frac14,
+\]
+for $n\ge\max(2,2T-1)$, so it is at most $0.591+1.334-2<0$. So $M$ is largest at $n=\max(2,2T-1)$.
+
+If $T\ge\frac32$, then $n=2T-1\ge2$, $T=\frac{n+1}2$ and $A=\frac34+\frac1{4n^2}$. The claim is $\frac{1+\log n}4\cdot\frac{(n-1)(n+1)}{n^2}>\log\frac{2n}{n+1}$.
+By $\log(1+x)\le\frac{x(2+x)}{2(1+x)}$ with $x=\frac{n-1}{n+1}$, the right side is at most $\frac{(n-1)(3n+1)}{4n(n+1)}$. So it is enough that
+$1+\log n>\frac{n(3n+1)}{(n+1)^2}$. Both sides are $1$ at $n=1$. The derivative of the right side is $\frac{5n+1}{(n+1)^3}$, below $\frac1n$ because $(n+1)^3-n(5n+1)=n^3-2n^2+2n+1>0$.
+
+If $1<T\le\frac32$, then $n=2$ and $M=\gamma(-T^2+5T-2)$ with $\gamma=\frac{1+\log2}4\in(0.4232,0.4234)$. The function $D(T)=1+\log T-M$ has
+$D'(T)=\frac1T-\gamma(5-2T)$, which is convex, and is negative at $1$ and at $\frac32$. So $D(T)\ge D(\frac32)>1.405-0.4234\cdot3.25>0$.
+\end{proof}\uses{sec:false-rows-of-approximate-joins--two-bags}
+
+\begin{lemma}[Unequal parts]\label{lem:false-rows-of-approximate-joins--unequal-parts}
+Let $n\ge1$, $n\le P\le n^2$, and for $\sqrt P\le a\le n$ let $\psi(a)=f(n+1-a)+f(n+1-P/a)$. On every interval $[a_0,n]$ with $a_0\ge\sqrt P$, $\psi$ is at most the larger of
+$\psi(a_0)$ and $\psi(n)$. If $\psi'(a_0)<0$, the maximum is attained only at ends.
+\end{lemma}\uses{sec:false-rows-of-approximate-joins--two-bags}
+\begin{proof}
+Let $k(x)=x\,(1+\log(n+1-x))$ on $[1,n]$. Then $a\,\psi'(a)=k(P/a)-k(a)$. Put $L(s)=\log k(e^s)$, $\ell=\frac12\log P$, $a=e^{\ell+s}$. So $\psi'(a)<0$ iff
+$\Delta(s)=L(\ell+s)-L(\ell-s)>0$. We show that $L''$ is nonincreasing. Then $\Delta''(s)=L''(\ell+s)-L''(\ell-s)\le0$ for $s\ge0$ and $\Delta(0)=0$, so $\Delta$ is concave and
+its sign on $s\ge0$ is first $\ge0$ and then $\le0$. Hence $\psi$ first decreases and then increases, which gives the claims.
+
+Write $V=n+1-x\ge1$ and $q(x)=\frac1{V(1+\log V)}$. Then $L'(s)=1-xq(x)$ at $x=e^s$. As a function of $V$, $F=V(1+\log V)$ has $F'=2+\log V$, $F''=1/V$, and
+$(1/F)''=(2F'^2-FF'')/F^3>0$ since $2(2+\log V)^2>1+\log V$; also $(1/F)'<0$. So $q>0$, $q'>0$, $q''>0$ in $x$. With $\theta=x\frac{\dd}{\dd x}$, which is $\dd/\dd s$,
+$\theta^2(xq)=xq+3x^2q'+x^3q''>0$. So $L'''=-\theta^2(xq)<0$.
+\end{proof}\uses{sec:false-rows-of-approximate-joins--two-bags}
+
+\begin{proposition}[One separator value]\label{prop:false-rows-of-approximate-joins--one-block}
+Let $G$ be a bipartite graph with $n$ edges and no isolated vertices, and let $\sigma=\sigma(G)$. Then $\kappa(G)\ge K_n(\sigma)$.
+Equality holds if and only if $G$ is complete bipartite or a double star.
+\end{proposition}\uses{eq:false-rows-of-approximate-joins--block-sum,eq:false-rows-of-approximate-joins--K-bar}
+\begin{proof}
+Let $a\ge b$ be the parts and $P=ab=\sigma+n$. If $a+b\le n+1$, then $\sigma\le(\frac{n-1}2)^2$ and the claim is Theorem~\ref{thm:false-rows-of-approximate-joins--degree-inequality} with $f=x\log x$.
+Let $a+b\ge n+2$. Then $G$ is neither complete bipartite, as $(a-1)(b-1)\ge0$ gives $ab\ge a+b-1$, nor a double star. By Proposition~\ref{prop:false-rows-of-approximate-joins--many-vertices}, $\kappa(G)\ge f(n)-\psi(a)$ with $\psi$ from Lemma~\ref{lem:false-rows-of-approximate-joins--unequal-parts}.
+We need strict inequality. Note $a,b\le n$, so $b\ge2$ and $n\ge2$.
+
+\emph{Case $\sigma\le(\frac{n-1}2)^2$.} Let $S\ge T$ be as in \eqref{eq:false-rows-of-approximate-joins--K-bar} with $n$ for $N$, so $ST=ab$ and $S+T=n+1<a+b$. Hence $a>S\ge T>b\ge2$, and $n\ge S>2$. Here $\psi(S)=f(T)+f(S)$. As $(1+\log x)/x$ is decreasing on $[1,\infty)$,
+$S(1+\log T)\ge T(1+\log S)$, so $\Delta\ge0$ at $S$ in the notation of the last proof. As $\Delta$ is concave with $\Delta(0)=0$, either $\Delta>0$ on an interval to the right of $S$, or $\Delta\le0$ from $S$ on. In both cases $\psi(a)\le\max(\psi(S),\psi(n))$, and $\psi(a)=\psi(S)$ with $a>S$ is
+possible only if $\psi(n)\ge\psi(S)$: $\psi$ is analytic and not constant, so it does not stay at the value $\psi(S)$. But $\psi(n)=f(n+1-\frac{ST}n)=f\bigl(n-\frac{(S-1)(T-1)}n\bigr)<f(S)+f(T)$ by Lemma~\ref{lem:false-rows-of-approximate-joins--endpoint}. So $\kappa(G)>f(n)-f(S)-f(T)$.
+
+\emph{Case $\sigma>(\frac{n-1}2)^2$.} Then $r=\sqrt P>\frac{n+1}2$. Let $w=\sqrt\sigma=\sqrt{r^2-n}>\frac{n-1}2$. By Lemma~\ref{lem:false-rows-of-approximate-joins--unequal-parts} on $[r,n]$, $f(n)-\psi(a)$ is at least one of
+\[
+E_1=f(n)-2f(n+1-r),\qquad E_2=f(n)-f(n+1-P/n).
+\]
+We show that both exceed $K_n(\sigma)=f(1+2w)-2f(1+w)$, whose derivative in $w$ is $2\log(1+\frac w{1+w})<\frac{2w}{1+w}$.
+
+$E_1$: at $r=\frac{n+1}2$ both sides are equal. In $r$, $E_1$ has derivative $2(1+\log(n+1-r))\ge2$. As $\dd w/\dd r=r/w$, the other side has derivative below $\frac{2r}{1+w}\le2$, because $r^2=w^2+n\le w^2+2w+1$ when $w\ge\frac{n-1}2$.
+
+$E_2$: put $\beta=P/n-1$, so $\sigma=n\beta$, $w=\sqrt{n\beta}$, $E_2=f(n)-f(n-\beta)$ and $\beta\le n-1$. Start at $\beta_0=\frac{(n-1)^2}{4n}$, where $w=\frac{n-1}2$ and $S=T=\frac{n+1}2$. For $n\ge3$, Lemma~\ref{lem:false-rows-of-approximate-joins--endpoint} gives
+$f(n-\beta_0)<2f(\frac{n+1}2)$, so $E_2>K_n$ there. For $n=2$ this is $f(\frac{15}8)<2f(\frac32)$, that is $1.18<1.21$. The derivative of $K_n(n\beta)$ in $\beta$ is below $\frac{2w}{1+w}\cdot\frac n{2w}=\frac n{1+w}$, and that of $E_2$ is
+$1+\log(n-\beta)$. With $x=n-\beta$ it remains to see that $B(x)=(1+\log x)\bigl(1+\sqrt{n(n-x)}\bigr)\ge n$ for $1\le x\le x_0=n-\beta_0$. Both factors are positive and concave, so $\log B$ is concave and it is enough to check the ends. $B(1)\ge n$ because $n(n-1)\ge(n-1)^2$. At $x_0=\frac{(3n-1)(n+1)}{4n}$ the second factor is $\frac{n+1}2$, and
+the claim is $\log x_0\ge\frac{n-1}{n+1}$. As $x_0$ increases with $n$: for $2\le n\le4$, $\log x_0\ge\log\frac{15}8>0.62>\frac35$; for $n\ge4$, $\log x_0\ge\log\frac{55}{16}>1$.
+\end{proof}\uses{thm:false-rows-of-approximate-joins--degree-inequality,prop:false-rows-of-approximate-joins--many-vertices,lem:false-rows-of-approximate-joins--unequal-parts,lem:false-rows-of-approximate-joins--endpoint,eq:false-rows-of-approximate-joins--K-bar}
+
+\begin{proof}[Proof of Theorem~\ref{thm:false-rows-of-approximate-joins--two-bag-loss}]
+Proposition~\ref{prop:false-rows-of-approximate-joins--one-block}, and Lemma~\ref{lem:false-rows-of-approximate-joins--cost-function} with $n_c\le N$, give $\kappa(G_c)\ge K_{n_c}(\sigma_c)\ge K_N(\sigma_c)$ for $\sigma_c=\sigma(G_c)$. As $K_N$ is concave with $K_N(0)=0$, it is subadditive. So
+$NJ=\sum_c\kappa(G_c)\ge\sum_cK_N(\sigma_c)\ge K_N(\sigma)$.
+
+Let equality hold and $\sigma>0$. Take $c$ with $\sigma_c>0$. Then $G_c$ is a double star by Proposition~\ref{prop:false-rows-of-approximate-joins--one-block}, so $\sigma_c\le(\frac{n_c-1}2)^2$, and $K_{n_c}(\sigma_c)=K_N(\sigma_c)$ forces $n_c=N$ by Lemma~\ref{lem:false-rows-of-approximate-joins--cost-function}. So $C$ has one value. The converse is in Theorem~\ref{thm:false-rows-of-approximate-joins--degree-inequality}.
+\end{proof}\proves{thm:false-rows-of-approximate-joins--two-bag-loss}\uses{prop:false-rows-of-approximate-joins--one-block,lem:false-rows-of-approximate-joins--cost-function,thm:false-rows-of-approximate-joins--degree-inequality,eq:false-rows-of-approximate-joins--block-sum}
+
+\begin{corollary}[Exact maximum]\label{cor:false-rows-of-approximate-joins--exact-maximum}
+Let $S,T\ge2$ be integers with $S+T=N+1$, and let $J^*=\log N-\frac{S\log S+T\log T}N$. Among all tables with $N$ rows, two bags and $J\le J^*$, the largest number of false rows is
+$(S-1)(T-1)$. It is attained only by the double star with parts $S$, $T$.
+\end{corollary}\uses{thm:false-rows-of-approximate-joins--two-bag-loss}
+\begin{proof}
+If $J\le J^*$ then $K_N(\sigma)\le NJ^*=K_N((S-1)(T-1))$, and $K_N$ is strictly increasing. The double star has $\sigma=ST-N=(S-1)(T-1)$. If a table attains this number, then $NJ\le NJ^*=K_N(\sigma)$, so equality holds in the theorem.
+\end{proof}\uses{thm:false-rows-of-approximate-joins--two-bag-loss,lem:false-rows-of-approximate-joins--cost-function}
+
+\subsection*{An explicit bound}
+Let $h(e)=-e\log e-(1-e)\log(1-e)$ and define $\varphi\colon[0,\infty)\to[0,\frac14]$ by $\varphi(h(e))=e(1-e)$ for $0\le e\le\frac12$ and $\varphi=\frac14$ on $[\log2,\infty)$.
+Its derivative $\frac{(1-e)-e}{\log(1-e)-\log e}$ on $(0,\log 2)$ is the logarithmic mean of $e$ and $1-e$, so it increases to $\frac12$: $\varphi$ is convex on $[0,\log2]$ and has Lipschitz constant $\frac12$.
+
+\begin{corollary}[Explicit bound]\label{cor:false-rows-of-approximate-joins--explicit-bound}
+Let $\varepsilon_N=\frac{1+\log(N+1)}N$ and $J+\varepsilon_N\le\log2$. For a table with $N$ rows and two bags,
+\[
+N+\sigma\le(N+1)^2\varphi(J+\varepsilon_N),\qquad \sigma\le N^2\varphi(J)+\frac{(N+1)^2}{2N}\,(1+\log(N+1)).
+\]
+Conversely, for each $j>0$ there are tables of $N$ rows with $J\le j$ and $\sigma\ge N^2\varphi(j)-O_j(N)$.
+\end{corollary}\uses{thm:false-rows-of-approximate-joins--two-bag-loss}
+\begin{proof}
+Put $\delta=f(N+1)-f(N)\le1+\log(N+1)$. If $\sigma\ge(\frac{N-1}2)^2$, then $NJ\ge f(N)-2f(\frac{N+1}2)=(N+1)\log2-\delta>N(\log2-\varepsilon_N)$, a contradiction. So \eqref{eq:false-rows-of-approximate-joins--loss-ST} applies, and with $e=T/(N+1)\le\frac12$ it reads
+$(N+1)h(e)\le NJ+\delta$. So $h(e)\le J+\varepsilon_N$ and $N+\sigma=ST=(N+1)^2e(1-e)\le(N+1)^2\varphi(J+\varepsilon_N)$. For the second bound use $\varphi(J+\varepsilon_N)\le\varphi(J)+\varepsilon_N/2$ and $(2N+1)\varphi(J)\le N$ for $N\ge1$, true as $\varphi(J)\le\frac14$.
+
+For the converse take $e\in(0,\frac12]$ with $h(e)=\min(j,\log2)$ and the double star with $T=\lfloor eN\rfloor$ for large $N$. By \eqref{eq:false-rows-of-approximate-joins--loss-ST} with equality, $NJ=(N+1)h(\frac T{N+1})-\delta$ and $\delta>1+\log N$. As $\frac T{N+1}\le e$, $NJ\le(N+1)h(e)-\delta<Nj$ for $N\ge2$. And $\sigma=(N-T)(T-1)\ge N^2e(1-e)-O(N)$.
+\end{proof}\uses{thm:false-rows-of-approximate-joins--two-bag-loss,eq:false-rows-of-approximate-joins--loss-ST}
+\section{Large losses}\label{sec:false-rows-of-approximate-joins--large-losses}\ReaderFocus{thm:false-rows-of-approximate-joins--large-loss}
+
+For a loss below any fixed bound the share $\sigma/N^2$ stays below $\frac14+o(1)$. The loss of a table with $N$ rows and two bags can be as large as $\log N$: if the rows are a perfect matching, the join has all $N^2$ pairs. The next theorem describes what lies between. A matching, whose edges use new values on both sides, takes over in proportion to $J/\log N$.
+
+\begin{theorem}[Large loss]\label{thm:false-rows-of-approximate-joins--large-loss}
+Fix $x\in(0,1]$. The largest number of false rows for tables with $N$ rows, two bags and $J\le x\log N$ is $\bigl(\frac{(1+x)^2}4+o(1)\bigr)N^2$ as $N\to\infty$. It is attained, to this order, by two disjoint stars and a matching with a share $x$ of the rows.
+\end{theorem}\uses{sec:false-rows-of-approximate-joins--two-bags}
+\begin{proof}
+\emph{Upper bound.} For a graph with $n\ge2$ edges and parts $a$, $b$ let $r=\max(0,a+b-n-2)\le n$. If $r>0$, Proposition~\ref{prop:false-rows-of-approximate-joins--many-vertices} gives
+$\kappa\ge f(n)-f(n+1-a)-f(n+1-b)\ge f(n)-(n-r)\log n=r\log n$, because the two arguments have sum $n-r$ and are at most $n$. This also holds for $r=0$. And $\sigma=ab-n\le(\frac{n+r}2+1)^2-n=(\frac{n+r}2)^2+r+1\le(\frac{n+r}2)^2+2n$.
+
+Apply this to the graphs $G_c$, with $r_c$ for $r$. Call $c$ large if $n_c\ge N/\log^2N$. The other values contribute at most $\sum n_c^2\le N^2/\log^2N$ to $\sigma$. Over the large ones, with $\log n_c\ge\log N-2\log\log N$,
+$\sum r_c\le\frac{NJ}{\log N-2\log\log N}\le(x+o(1))N$, and $\sum\sigma_c\le\bigl(\frac{N+\sum r_c}2\bigr)^2+2N$.
+
+\emph{Lower bound.} Take a matching with $r$ edges and two disjoint stars with $X=\frac{N-r}2$ edges, centred on opposite sides. The parts are $r+X+1=\frac{N+r}2+1$, and
+$NJ=r\log N+(N-r)\log\frac{2N}{N-r}\le r\log N+N(\log2+\frac1{\mathrm e})$. Take $r$ the largest integer of the parity of $N$ with $r\le xN-2N/\log N$, for large $N$. Then $J\le x\log N$ and $\sigma\ge(\frac{1+x}2-o(1))^2N^2$.
+\end{proof}\uses{prop:false-rows-of-approximate-joins--many-vertices,eq:false-rows-of-approximate-joins--block-sum}
+
+As $x$ may be taken arbitrarily small, a fixed bound on $J$ gives $\sigma\le(\frac14+o(1))N^2$. Together with Corollary~\ref{cor:false-rows-of-approximate-joins--explicit-bound} this shows that for every fixed $j>0$ the largest number of false rows with $J\le j$ is $(\varphi(j)+o(1))N^2$.
+\section{Many bags}\label{sec:false-rows-of-approximate-joins--join-trees}\ReaderFocus{thm:false-rows-of-approximate-joins--exponent}
+
+Now the table is split into $m\ge2$ bags. We bound the size of the join by the loss, give tables that show when the bound has the right exponent, and treat two cases that behave differently: bounded losses, and bags without common attributes.
+
+\subsection*{Join trees and the loss}
+\begin{definition}[Join tree, acyclic, separator]\label{def:false-rows-of-approximate-joins--join-tree}
+Let $m\ge2$ and let $\Omega_1,\dots,\Omega_m$ be bags. A \emph{join tree} is a tree $\mathcal T$ with vertices $1,\dots,m$ such that for each attribute
+the $i$ with this attribute in $\Omega_i$ form a subtree. The bags are \emph{acyclic} if they have a join tree. The edge $e=ik$ of a join tree has the \emph{separator} $\Delta_e=\Omega_i\cap\Omega_k$.
+\end{definition}\uses{def:false-rows-of-approximate-joins--join}
+
+For example, the bags $\{A_1,X\},\{A_2,X,Y\},\{A_3,Y\}$ have the path $1-2-3$ as a join tree, with separators $\{X\}$ and $\{Y\}$. The bags $\{X,Y\},\{Y,Z\},\{Z,X\}$ have none: every tree on three vertices is a path, and the attribute that the two ends share is missing in the middle.
+
+Let $R$ be a table with $N$ rows, $P$ the uniform law on its rows, and $\mathcal T$ a join tree of the bags. The \emph{loss} is
+\begin{equation}\label{eq:false-rows-of-approximate-joins--tree-loss}
+J=\sum_iH(\Omega_i)-\sum_eH(\Delta_e)-\log N=D(P\,\|\,Q),\qquad Q(t)=\frac{\prod_iP(t[\Omega_i])}{\prod_eP(t[\Delta_e])}
+\end{equation}
+for $t$ in the join $\widehat R$, where $D$ is relative entropy; see \cite[Theorem 3.2]{false-rows-of-approximate-joins--kenig-weinberger}. The law $Q$ has the same marginals as $P$ on every bag and is a Markov field on the tree. For $m=2$ this is Definition~\ref{def:false-rows-of-approximate-joins--loss}. The number of false rows is $|\widehat R|-N$. The \emph{matching number} $\mu(\mathcal T)$ is the largest number of
+pairwise disjoint edges. As a tree is bipartite, it is also the least number of vertices that meet all edges, by K\H{o}nig's theorem.
+
+\begin{lemma}[One edge]\label{lem:false-rows-of-approximate-joins--one-edge}
+Deleting the edge $e=ik$ splits $\mathcal T$ into two subtrees. Let $L$, $L'$ be the unions of their bags, with $\Omega_i\subseteq L$, $\Omega_k\subseteq L'$. Then $L\cap L'=\Delta_e$, $J_e:=I(L;L'\mid\Delta_e)\le J$, and
+$|R[\Omega_i]\bowtie R[\Omega_k]|\le N+\sigma_e$, where $\sigma_e$ is the number of false rows for the two bags $L$, $L'$.
+\end{lemma}\uses{sec:false-rows-of-approximate-joins--join-trees,def:false-rows-of-approximate-joins--join-tree}\ReaderCites{false-rows-of-approximate-joins--maimon}
+\begin{proof}
+An attribute in $L\cap L'$ lies in bags on both sides, so it lies in $\Omega_i$ and in $\Omega_k$. Under $Q$ the parts $L$ and $L'$ are independent given $\Delta_e$. For such a law,
+$D(P\|Q)=I(L;L'|\Delta_e)+D(P'\|Q)$ with $P'=P(\Delta_e)P(L|\Delta_e)P(L'|\Delta_e)$, because $\log(P'/Q)$ is the sum of a function of $L$ and a function of $L'$, and $P$ and $P'$ agree on $L$ and on $L'$. The last term is not negative. (The inequality is part of Theorem 5.1 of \cite{false-rows-of-approximate-joins--maimon}.)
+An element of $R[\Omega_i]\bowtie R[\Omega_k]$ comes from two rows $r$, $r'$ that agree on $\Omega_i\cap\Omega_k=\Delta_e=L\cap L'$. So $r[L]$ and $r'[L']$ join, and the result restricts to the given element.
+Hence the restriction from $R[L]\bowtie R[L']$ is onto.
+\end{proof}\uses{sec:false-rows-of-approximate-joins--join-trees}
+
+\subsection*{An upper bound from disjoint edges}
+\begin{theorem}[Matching bound]\label{thm:false-rows-of-approximate-joins--matching-bound}
+For every set $M$ of pairwise disjoint edges of the join tree,
+\[
+|\widehat R|\le N^{m-2|M|}\prod_{e\in M}(N+\sigma_e).
+\]
+With $\varepsilon_N=\frac{1+\log(N+1)}N$ and $\varphi$ as in Corollary~\ref{cor:false-rows-of-approximate-joins--explicit-bound}, if $J+\varepsilon_N\le\log2$ then
+\[
+|\widehat R|\le N^m\Bigl(\bigl(1+\tfrac1N\bigr)^2\varphi(J+\varepsilon_N)\Bigr)^{\mu(\mathcal T)} .
+\]
+\end{theorem}\uses{sec:false-rows-of-approximate-joins--join-trees,cor:false-rows-of-approximate-joins--explicit-bound}
+\begin{proof}
+An element of $\widehat R$ is determined by its restrictions to the bags. Group the bags by $M$. The restriction to $\Omega_i\cup\Omega_k$, $ik\in M$, lies in $R[\Omega_i]\bowtie R[\Omega_k]$, which has at most $N+\sigma_e$ elements by Lemma~\ref{lem:false-rows-of-approximate-joins--one-edge}.
+Each of the other $m-2|M|$ bags has at most $N$ values. The second bound follows from Corollary~\ref{cor:false-rows-of-approximate-joins--explicit-bound} for the splits into two bags with $J_e\le J$, for a largest matching.
+\end{proof}\uses{lem:false-rows-of-approximate-joins--one-edge,cor:false-rows-of-approximate-joins--explicit-bound}
+
+The first bound is the product bound of Atserias, Grohe and Marx \cite[Lemma 2]{false-rows-of-approximate-joins--atserias-grohe-marx} for the edge cover that consists of the joined pairs in $M$ and the remaining bags. What the loss adds is the size of the joined pairs.
+
+\subsection*{Tables that attain the exponent}
+We say that the bags, with the join tree $\mathcal T$, have \emph{private attributes} if each bag has an attribute that lies in no other bag, and each separator has an attribute that lies in no other separator. For instance, bags $\{A_i\}\cup\{X_e:e\ni i\}$ for any tree.
+
+\begin{proposition}[Classes on a tree]\label{prop:false-rows-of-approximate-joins--tree-classes}
+Let the bags have private attributes, and let $n_1,\dots,n_m\ge1$ be integers with sum $N$. There is a table with $N$ rows, $|\widehat R|\ge\prod_in_i$ and
+\[
+J=\sum_{ik\in E(\mathcal T)}\Bigl((p_i+p_k)\log(p_i+p_k)-p_i\log p_i-p_k\log p_k\Bigr),\qquad p_i=\frac{n_i}N ,
+\]
+where $E(\mathcal T)$ is the set of edges.
+\end{proposition}\uses{sec:false-rows-of-approximate-joins--join-trees}
+\begin{proof}
+Let $a_i$ be a private attribute of $\Omega_i$, and $x_e$ one of $\Delta_e$; $x_e$ lies in the two bags at $e$ only. For each $i$ take $n_i$ rows of \emph{class} $i$: the $r$-th has $a_i=r$ ($1\le r\le n_i$), $x_e=0$ for $e\ni i$, $x_e=i$ for all other $e$,
+and $0$ in every other attribute.
+
+\emph{Join.} For any choice of one row of each class, the values on $\Omega_i$ of the row of class $i$ have $x_e=0$ for $e\ni i$. So these $m$ values agree on all separators and form an element of $\widehat R$. Different choices give different elements.
+
+\emph{Loss.} Take a row of class $i$. Its value on $\Omega_i$ has $a_i\ge1$ and belongs to this row only. Let $k\ne i$. Its value on $\Omega_k$ has $a_k=0$, so no row of class $k$ shares it. A class $l\notin\{i,k\}$ does not share it either: $k$ has an edge $e$, and $x_e$ is $0$ or $i$ for class $i$ and $0$ or $l$ for class $l$, not both $0$, since $e\ni k$ has only one other end.
+So the value on $\Omega_k$ has probability $p_i$. The value on $\Delta_e$ is $x_e=0$ if $e=ik$, with probability $p_i+p_k$, and $x_e=i$ otherwise, with probability $p_i$. With $\deg i$ edges at $i$,
+\[
+\frac PQ=\frac{\frac1N\cdot p_i^{m-1-\deg i}\prod_{k\sim i}(p_i+p_k)}{\frac1N\,p_i^{m-1}}=\prod_{k\sim i}\frac{p_i+p_k}{p_i} .
+\]
+The mean of $\log(P/Q)$ is the stated sum.
+\end{proof}\uses{sec:false-rows-of-approximate-joins--join-trees}
+
+\begin{example}[A chain of three]\label{ex:false-rows-of-approximate-joins--chain}
+For the bags $\{A_1,X\},\{A_2,X,Y\},\{A_3,Y\}$ let $p_2=\delta$ be small and $p_1=p_3=\frac{1-\delta}2$, with $p_iN$ integers. The join has at least $\frac\delta4(1-\delta)^2N^3$ rows, and $J\le2\delta(1+\log\frac1\delta)$. So the join is as large, in the order of $J$, as if only one of the two joins had gone wrong. The $\delta N$ rows of class $2$ have $X=Y=0$, class $1$ has $X=0$, and class $3$ has $Y=0$. So every row of class $2$ fits together with every row of class $1$ on the one side and with every row of class $3$ on the other.
+\end{example}
+
+\begin{theorem}[Exponent of an acyclic join]\label{thm:false-rows-of-approximate-joins--exponent}
+Fix a join tree $\mathcal T$ with private attributes, and let $\Phi_{\mathcal T}(j)=\limsup_{N\to\infty}\max\{|\widehat R|/N^m:J\le j\}$ over tables with $N$ rows. There are constants $0<c_m<c_m'$ and $j_m>0$, depending only on $m$, with
+\[
+c_m\Bigl(\frac j{\log(1/j)}\Bigr)^{\mu(\mathcal T)}\le\Phi_{\mathcal T}(j)\le c_m'\Bigl(\frac j{\log(1/j)}\Bigr)^{\mu(\mathcal T)}\qquad(0<j\le j_m).
+\]
+The upper bound holds for all acyclic bags and each of their join trees.
+\end{theorem}\uses{sec:false-rows-of-approximate-joins--join-trees}
+\begin{proof}
+\emph{Upper bound.} By Theorem~\ref{thm:false-rows-of-approximate-joins--matching-bound}, $\Phi_{\mathcal T}(j)\le\varphi(j)^{\mu(\mathcal T)}$. If $j=h(e)$ with $e\le\frac12$, then $\varphi(j)\le e$. With $e'=2j/\log(1/j)$ and $j$ small, $h(e')\ge e'\log(1/e')\ge j$, so $e\le e'$.
+
+\emph{Lower bound.} Let $V$ be a set of $\mu=\mu(\mathcal T)$ vertices that meets all edges. As $m\ge2$, $\mu\le m/2$. For $0<\delta\le\frac1{2m}$ let $p_i=\delta$ for $i\in V$ and $p_i=\frac{1-\mu\delta}{m-\mu}\ge\frac1{2m}\ge\delta$ otherwise, and use Proposition~\ref{prop:false-rows-of-approximate-joins--tree-classes} with integers $n_i=p_iN+O(1)$. Each edge has an end with mass $\delta$; let $x$ be the mass of the other. Its term tends to
+$\delta\log\frac{x+\delta}\delta+x\log(1+\frac\delta x)\le\delta\log\frac1\delta+\delta$. So $J\le(m-1)\delta(1+\log\frac1\delta)+o(1)$, while $|\widehat R|/N^m\ge\delta^\mu(2m)^{-(m-\mu)}-o(1)$. For $\delta=\frac j{2m\log(1/j)}$ and $j$ small, $(m-1)\delta(1+\log\frac1\delta)<j$.
+\end{proof}\uses{thm:false-rows-of-approximate-joins--matching-bound,prop:false-rows-of-approximate-joins--tree-classes}
+
+For a star, with one bag in the centre and any number of others around it, $\mu(\mathcal T)=1$. So the exponent is $1$ for any number of joins with one common partner.
+
+\subsection*{The ceiling at bounded loss}
+\begin{proposition}[Ceiling at bounded loss]\label{prop:false-rows-of-approximate-joins--ceiling}
+Fix $m$ and $j_0$. For all acyclic families of $m$ bags and tables of $N$ rows with $J\le j_0$, $|\widehat R|\le(m^{-m}+o(1))N^m$ as $N\to\infty$. With private attributes, and $m$ dividing $N$, there are tables with $|\widehat R|\ge m^{-m}N^m$ and $J=\frac{2(m-1)}m\log2$.
+\end{proposition}\uses{sec:false-rows-of-approximate-joins--join-trees}
+\begin{proof}
+Let $\Lambda=\log N$. Call a value of $\Omega_i$ light if at most $\Lambda$ rows have it, and a value of $\Delta_e$ heavy if at least $N/\Lambda$ rows have it.
+Count the elements of $\widehat R$.
+
+(1) \emph{Some separator value is not heavy.} Fix $e=ik$ and a value $c$ held by $n(c)<N/\Lambda$ rows. Then $\Omega_i$ and $\Omega_k$ each have at most $n(c)$ values over $c$, and the other bags at most $N$. So there are at most $\sum_cn(c)^2N^{m-2}\le N^m/\Lambda$ such elements for each $e$.
+
+(2) \emph{Some bag value is not light.} There are at most $N/\Lambda$ such values of $\Omega_i$, so at most $mN^m/\Lambda$ elements.
+
+(3) \emph{The rest} has at most $\prod_i|F_i|$ elements, where $F_i$ is the set of light values of $\Omega_i$ whose separators at $i$ are all heavy.
+Let $p_i$ be the probability that a row has its $\Omega_i$-value in $F_i$. Then $|F_i|\le Np_i$.
+
+Let $i\ne k$ and let a row $t$ have values in $F_i$ and in $F_k$. Root $\mathcal T$ at $i$; then $Q(t)=P(t[\Omega_i])\prod_{l\ne i}P(t[\Omega_l]\mid t[\Delta_l])$, where $\Delta_l$ is the separator from $l$ to its parent. So $Q(t)\le\frac\Lambda N\cdot\frac{\Lambda/N}{1/\Lambda}$ and
+$P(t)/Q(t)\ge N/\Lambda^3$. The negative part of $\log(P/Q)$ has mean at most $\sum_tQ\cdot\frac PQ\log^+\frac QP\le\frac1{\mathrm e}$ under $P$, where $\log^+=\max(\log,0)$. So the probability of such rows is at most $(j_0+\frac1{\mathrm e})/\log(N/\Lambda^3)\to0$. Hence $\sum p_i\le1+o(1)$, and $\prod p_i\le m^{-m}+o(1)$ by the inequality of the means.
+
+The second part is Proposition~\ref{prop:false-rows-of-approximate-joins--tree-classes} with $p_i=\frac1m$: each of the $m-1$ edges gives $\frac2m\log2$.
+\end{proof}\uses{prop:false-rows-of-approximate-joins--tree-classes}
+
+For $m=3$ the ceiling is $\frac1{27}N^3$. Two bags have the ceiling $\frac14N^2$, and two independent joins would suggest $\frac1{16}N^3$.
+
+\subsection*{No common attributes}
+If all separators are empty, the join is the product of the $m$ projections. The loss is then the total correlation $\sum_iH(\Omega_i)-\log N$, and the exponent is larger. The proof needs a sharper bound for two bags when both have many values.
+
+\begin{lemma}[Balanced parts are expensive]\label{lem:false-rows-of-approximate-joins--smaller-part}
+Let bipartite graphs $G_N$ with $N$ edges have $\alpha N$ left and $\alpha'N$ right vertices, none isolated, where $\alpha,\alpha'$ may depend on $N$, and let $\kappa(G_N)\le jN$ with $j$ fixed. Then
+$\kappa(G_N)/N\ge h\bigl(\min(\alpha,\alpha',\frac12)\bigr)-o(1)$ as $N\to\infty$.
+\end{lemma}\uses{eq:false-rows-of-approximate-joins--block-sum}
+\begin{proof}
+Let $\Lambda=\log N$, and let $(A,B)$ be a uniform random edge, so $\kappa(G_N)/N=I(A;B)$. Call a vertex tiny if its degree is at most $\Lambda$, heavy if it is at least $N/\Lambda^2$, and medium otherwise. The edges with a tiny left end have probability at least $\alpha-\frac1\Lambda$; likewise on the right.
+If neither end is heavy and at least one is tiny, then the degrees $d_A$, $d_B$ of the ends have $d_Ad_B\le N/\Lambda$, and the log density $\log\frac N{d_Ad_B}$ is at least $\log\Lambda$. As in the proof of Proposition~\ref{prop:false-rows-of-approximate-joins--ceiling} these edges have probability $o(1)$. Edges with two heavy ends number at most $\Lambda^4$.
+
+Pass to a subsequence along which the $3\times3$ law of the types converges and $\alpha$, $\alpha'$ converge. Let $p$ be the smaller of the limit masses of the two sets of tiny vertices. In the limit a tiny end only meets a heavy end, so the two masses have sum at most $1$ and $p\ge\min(\lim\alpha,\lim\alpha')$, $p\le\frac12$. If $p=0$ nothing is to be proved.
+On the side with the larger tiny mass, declare some tiny vertices medium so that both masses tend to $p$; this is possible because each has probability at most $\Lambda/N$, and the statements above on the limit law stay true. By data processing the limit of $I(A;B)$ is at least the mutual information $D(\Pi\|\Pi_1\times\Pi_2)$ of the limit law $\Pi$ on the types $\mathsf t,\mathsf m,\mathsf h$ (tiny, medium, heavy), where $\Pi_1$, $\Pi_2$ are its marginals.
+$\Pi$ is supported on $(\mathsf t,\mathsf h),(\mathsf h,\mathsf t),(\mathsf m,\mathsf h),(\mathsf h,\mathsf m),(\mathsf m,\mathsf m)$. Let $H_1,H_2$ be the probabilities of type $\mathsf h$ on the two sides; $H_1,H_2\ge p>0$. Put $s=\sqrt{H_1/H_2}$ and define $\omega\ge0$ on pairs of types by
+\[
+\omega(\mathsf t,\mathsf h)=\frac s{\sqrt{p(1-p)}},\quad\omega(\mathsf h,\mathsf t)=\frac1{s\sqrt{p(1-p)}},\quad\omega(\mathsf m,\mathsf h)=\omega(\mathsf h,\mathsf m)=\omega(\mathsf m,\mathsf m)=\frac1{1-p},
+\]
+and $0$ elsewhere. The masses of type $\mathsf m$ are $1-p-H_1$ and $1-p-H_2$. So
+\[
+\sum\omega\,\Pi_1\Pi_2=\sqrt{\tfrac p{1-p}}\Bigl(sH_2+\tfrac{H_1}s\Bigr)+\frac{(1-p)^2-H_1H_2}{1-p}=1-\Bigl(\sqrt p-\sqrt{\tfrac{H_1H_2}{1-p}}\Bigr)^2\le1 .
+\]
+By the Gibbs (Donsker--Varadhan) inequality $D(\Pi\|\Pi_1\times\Pi_2)\ge\sum\Pi\log\omega-\log\sum\omega\Pi_1\Pi_2\ge\sum\Pi\log\omega=-p\log(p(1-p))-(1-2p)\log(1-p)=h(p)$. As $h$ increases on $[0,\frac12]$, the claim follows.
+\end{proof}\uses{eq:false-rows-of-approximate-joins--block-sum,prop:false-rows-of-approximate-joins--ceiling}
+
+\begin{proposition}[Product of projections]\label{prop:false-rows-of-approximate-joins--empty-separators}
+Let all bags be nonempty and all separators empty, $m\ge2$, and let $\Phi^\times_m(j)$ be the $\limsup$ of the largest $|\widehat R|/N^m$ with $J\le j$. For small $j$, up to factors that depend only on $m$,
+$\Phi^\times_m(j)$ is $\bigl(j/\log(1/j)\bigr)^{m-1}$.
+\end{proposition}\uses{sec:false-rows-of-approximate-joins--join-trees}
+\begin{proof}
+\emph{Upper bound.} Let $|R[\Omega_i]|=\alpha_iN$, and let $\alpha_k$ be the largest. For $i\ne k$ the two bags $\Omega_i$ and $\bigcup_{l\ne i}\Omega_l$ have loss at most $J$, since merging bags does not increase it: entropy is subadditive. The second has at least $\alpha_kN\ge\alpha_iN$ values. By Lemma~\ref{lem:false-rows-of-approximate-joins--smaller-part}, $h(\min(\alpha_i,\frac12))\le j+o(1)$, so $\alpha_i\le e+o(1)$ with $h(e)=j$ when $j<\log2$.
+Hence $|\widehat R|/N^m=\prod\alpha_i\le e^{m-1}+o(1)$, and $e\le2j/\log(1/j)$ for small $j$.
+
+\emph{Lower bound.} Let class $i$ have $p_iN$ rows, the $r$-th with value $r$ in an attribute of $\Omega_i$ and $0$ in all others. The value $0$ of $\Omega_k$ has probability $1-p_k$, so $\frac PQ=\prod_{k\ne i}(1-p_k)^{-1}$ on class $i$ and $J=-\sum_k(1-p_k)\log(1-p_k)$, while $|\widehat R|\ge\prod p_iN$.
+Take $p_i=\delta$ for $i\ge2$ and $p_1=1-(m-1)\delta$. Then $J\le(m-1)\delta\bigl(1+\log\frac1\delta\bigr)$ for small $\delta$, up to $o(1)$ for rounding. Conclude as in Theorem~\ref{thm:false-rows-of-approximate-joins--exponent}.
+\end{proof}\uses{lem:false-rows-of-approximate-joins--smaller-part,lem:false-rows-of-approximate-joins--one-edge,thm:false-rows-of-approximate-joins--exponent}
+\section{What is proved, and its limits}\label{sec:false-rows-of-approximate-joins--limits}
+
+When a table is split in two, the false rows that a given loss of information allows are governed by an inequality for the degrees of bipartite graphs, and the extremal tables are double stars: one value on each side is shared by many rows, and one row has both. For many bags one cannot count on the damage to multiply over the joins. In general it multiplies only over disjoint edges of the join tree, because one class of unusual rows can spoil all joins that meet in one bag. This happens if every bag and every separator has a private attribute. For bags without common attributes the damage does multiply over all $m-1$ joins.
+
+\emph{Two bags.} Tables are finite, their rows are distinct and equally likely, and the loss is measured in natural units. The bound $K_N$ holds for every $N$ and $\sigma$. For $\sigma>0$ it is attained only at $\sigma=(S-1)(T-1)$ with integers $S,T\ge2$ and $S+T=N+1$. For other losses the largest number of false rows is known here only to first order in $N$, and the extremal tables can be different. In Corollary~\ref{cor:false-rows-of-approximate-joins--explicit-bound} the danger grows with the table: at a fixed loss the number of false rows for each true one can grow in proportion to $N$.
+
+\emph{Many bags.} Only acyclic families of bags are treated. The constants in Theorem~\ref{thm:false-rows-of-approximate-joins--exponent} depend on $m$ and are not determined. The upper bound holds for all join trees. The lower bound uses the private attributes of bags and of separators, and without them the exponent can be larger: without common attributes it is $m-1$. In Proposition~\ref{prop:false-rows-of-approximate-joins--ceiling} the constant $m^{-m}$ is exact for tables with private attributes, and the stated loss is one at which it is reached; we do not claim that it is the least.
+
+The proofs use no computation.
+\endgroup
