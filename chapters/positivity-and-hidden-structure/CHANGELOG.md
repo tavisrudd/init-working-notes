@@ -1,5 +1,18 @@
 # Positivity and Hidden Structure: changes
 
+## v0.88.0
+
+One new chapter:
+
+- Gluing the Laws of All k-Subsets of n Variables Costs, at Worst, Negative Mass of Order n to the Power k-1 for Fixed k ≥ 2.
+
+Pointers to the new chapter added in:
+
+- Gluing All but One of n Bits Costs, at Worst, Negative Mass of Order the Square Root of n.
+- Compatible Pair Laws on a Cycle of n Finite Variables Have a Signed Joint Law with Negative Mass at Most 1/(n-2).
+
+No released statement or number has changed.
+
 ## v0.87.0
 
 Extended:
