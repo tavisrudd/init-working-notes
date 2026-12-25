@@ -1,0 +1,175 @@
+\section{Quiet Boolean functions and the logarithmic, square-root, and linear regimes}\label{sec:quiet}\ReaderFocus{thm:quiet-trichotomy}
+
+Call a variable $i\in\{1,\dots,n\}$ \emph{relevant} for
+$f\colon\{0,1\}^n\to\{0,1\}$ if its \emph{influence}
+$\operatorname{Inf}_i(f)=2^{-n}\bigl|\{x\in\{0,1\}^n:f(x)\ne f(x\oplus\{i\})\}\bigr|$
+is strictly positive. How small can worst-case causation be when all $n$
+variables are relevant? For modified Halpern--Pearl causation, every sensitive
+coordinate at $x$ forms a singleton block, so the number of variables lying in
+minimal blocks at $x$ is at least the sensitivity $s(f,x)$; writing
+$s(f)=\max_{x} s(f,x)$, Simon's bound~\cite{AmbainisVihrovs2016} gives
+$s(f)\ge\tfrac12\log_2 n-\tfrac12\log_2\log_2 n+\tfrac12$ for $n\ge2$.
+The next theorem shows that this logarithmic order is achieved for general
+functions, both by the number of causes and by $\max_x\rho(f,x)$. For monotone
+functions $\max_x\rho(f,x)$ is at least $\sqrt{n}$, while the number of modified
+causes at $0^n$ is $n$, as the proof of~(b) shows. Under the original
+Halpern--Pearl definition the mean number of causes exceeds $n/2$ for every
+function; part~(c) does not bound the total original responsibility.
+
+\begin{theorem}[Logarithmic, square-root, and linear causation regimes]\label{thm:quiet-trichotomy}\uses{sec:quiet}
+Let $f\colon\{0,1\}^n\to\{0,1\}$ depend on all $n\ge1$ variables.
+\begin{enumerate}
+\item[(a)] \emph{Quiet functions (general).} For every integer $k\ge3$ and
+$q=\lceil\log_2 k\rceil$, there exists a Boolean function depending on all
+$n=2^{k-1}+k+q$ variables such that at every input $x\in\{0,1\}^n$, at most
+$k+q+1=\log_2 n+O(\log\log n)$ variables lie in any minimal sensitive block,
+with exact one-sided responsibility maxima
+\[
+R_1(f)=k+1,\qquad
+R_0(f)=\max\Bigl(k+\frac{q}{2},\;\frac{k}{2}+q+1\Bigr).
+\]
+In particular, $\max_{x}\rho(f,x)=\log_2 n+O(\log\log n)$, and at $k=7$ ($n=74$)
+we have $R_0(f)R_1(f)=68<n$.\evidence{check}
+\item[(b)] \emph{Monotone square-root law.} If $f$ is monotone, then
+$R_0(f)R_1(f)\ge n$, and consequently $\max_{x}\rho(f,x)\ge\sqrt{n}$. When
+$n=m^2$, equality $\rho(f,x)=m$ holds at every input $x\in\{0,1\}^n$ for the
+balanced tribes function $\bigwedge_{u=1}^m\bigvee_{v=1}^m x_{u,v}$.\evidence{check}
+\item[(c)] \emph{Original Halpern--Pearl linear floor.} Under the original
+Halpern--Pearl definition, each relevant variable $i$ is a cause at every input
+if $f$ is not unate in $i$ (neither nondecreasing nor nonincreasing in
+coordinate $i$), and on exactly a $\tfrac12+\tfrac12\operatorname{Inf}_i(f)$
+fraction of inputs if $f$ is unate in $i$. Consequently, the average number of
+original causes over uniform $x\in\{0,1\}^n$ strictly exceeds $n/2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(a)} Partition the $n=2^{k-1}+k+q$ variables into an address vector
+$a=(a_0,\dots,a_{k-1})\in\{0,1\}^k$, a parity-check vector
+$z=(z_1,\dots,z_q)\in\{0,1\}^q$, and one payload bit $y_a\in\{0,1\}$ for each
+$a\in\{0,1\}^k$ of even Hamming weight. Identify each index $j\in\{0,\dots,k-1\}$
+with its $q$-bit binary vector $\beta(j)\in\{0,1\}^q$ (distinct since
+$2^q\ge k$), and define $e(a)=\bigoplus_{j:\,a_j=1}\beta(j)\in\{0,1\}^q$. Set
+\[
+f(a,z,y)=
+\begin{cases}
+0 & \text{if }\operatorname{wt}(a)\text{ is odd},\\
+1 & \text{if }\operatorname{wt}(a)\text{ is even and }z\ne e(a),\\
+y_a & \text{if }\operatorname{wt}(a)\text{ is even and }z=e(a).
+\end{cases}
+\]
+Every variable is relevant: each $y_a$ is pivotal when $z=e(a)$; each $z_i$ is
+pivotal at $(0^k,0^q,0^{2^{k-1}})$ (since $e(0^k)=0^q$ and $y_{0^k}=0$); and
+each $a_j$ is pivotal at $(0^k,0^q,1^{2^{k-1}})$. Notice that if
+$a,a'\in\{0,1\}^k$ are distinct even-weight vectors at Hamming distance $2$,
+differing at coordinates $j\ne l$, then
+$e(a)\oplus e(a')=\beta(j)\oplus\beta(l)\ne0$, so $e(a)\ne e(a')$. We determine
+all minimal sensitive blocks in the three input regimes:
+
+\begin{itemize}
+\item \emph{Case 1: $f(a,z,y)=1$ (hence $\operatorname{wt}(a)$ is even).}
+Flipping any single $a_j$ makes $a$ odd and sets $f=0$, so
+$\{a_0\},\dots,\{a_{k-1}\}$ are singleton blocks (total score $k$). No other
+minimal block may contain any $a_j$, so remaining blocks keep $a$ fixed. If
+$z=e(a)$ (so $y_a=1$), flipping $\{y_a\}$ alone gives $f=0$ while changing $z$
+keeps $f=1$; hence $\{y_a\}$ is the sole remaining block, giving $k+1$ variables
+and total responsibility $k+1$. If $z\ne e(a)$, flipping $f$ to $0$ with $a$
+fixed requires changing $z$ to $e(a)$ and ending with $y_a=0$; letting $D$ be
+the set of check variables $z_i$ whose bit value differs from $e(a)_{i}$
+($1\le|D|\le q$), the unique remaining minimal block is $D$ if $y_a=0$ and
+$D\cup\{y_a\}$ if $y_a=1$. Either way, its size $d$ lies in $\{1,\dots,q+1\}$
+and contributes $d\cdot(1/d)=1$, giving at most $k+q+1$ variables and total
+responsibility $k+1$. Thus $R_1(f)=k+1$.
+
+\item \emph{Case 2: $f(a,z,y)=0$ and $\operatorname{wt}(a)$ is odd.}
+Flipping a single $a_j$ yields the even-weight vector $a\oplus\{j\}$, which
+flips $f$ to $1$ unless both $z=e(a\oplus\{j\})=e(a)\oplus\beta(j)$ and
+$y_{a\oplus\{j\}}=0$. Because the labels $\beta(j)$ are pairwise distinct, at
+most one index $j^*$ satisfies $z=e(a)\oplus\beta(j^*)$. If no such $j^*$ has
+$y_{a\oplus\{j^*\}}=0$, then $\{a_0\},\dots,\{a_{k-1}\}$ are all singleton
+blocks, no other minimal block touches $a$, and without changing $a$'s parity
+$f$ remains $0$; thus there are $k$ variables and total responsibility $k$.
+Otherwise, for the unique bad index $j^*$, every $\{a_l\}$ ($l\ne j^*$) is a
+singleton block (score $k-1$), while any other minimal block must change $a$'s
+parity without touching $l\ne j^*$ and therefore must include $a_{j^*}$. Once
+$a_{j^*}$ is flipped, $f$ becomes $1$ iff at least one $z_i$ ($1\le i\le q$) or
+$y_{a\oplus\{j^*\}}$ is also flipped. Thus the remaining minimal blocks are the
+$q+1$ pairs $\{a_{j^*},z_1\},\dots,\{a_{j^*},z_q\},\{a_{j^*},y_{a\oplus\{j^*\}}\}$,
+giving $(k-1)+(q+2)=k+q+1$ variables and total responsibility
+$(k-1)+(q+2)/2=k+q/2$.
+
+\item \emph{Case 3: $f(a,z,y)=0$ and $\operatorname{wt}(a)$ is even (so
+$z=e(a)$ and $y_a=0$).} Flipping any single $z_i$ makes $z\ne e(a)$ and sets
+$f=1$, and flipping $y_a$ sets $f=1$; hence $\{z_1\},\dots,\{z_q\},\{y_a\}$ are
+singleton blocks (score $q+1$). No other minimal block touches $z$ or $y_a$.
+Keeping $z$ and $y_a$ fixed, changing $a$ to odd weight keeps $f=0$, while
+changing any two coordinates $\{a_j,a_l\}$ ($j\ne l$) gives an even-weight $a'$
+with $e(a')\ne e(a)=z$, setting $f=1$. Every higher even-weight flip of $a$
+contains a pair $\{a_j,a_l\}$, so the remaining minimal blocks are precisely the
+$\binom{k}{2}$ pairs $\{a_j,a_l\}$. Each $a_j$ has least block size $2$, giving
+$k+q+1$ variables and total responsibility $q+1+k/2$.
+\end{itemize}
+
+Combining Cases~2 and~3 yields $R_0(f)=\max(k+q/2,\,k/2+q+1)$, and every input
+uses at most $k+q+1$ variables in minimal blocks. Since $n=2^{k-1}+k+q$, we have
+$k=\log_2 n+1-o(1)$ and $q=\log_2\log_2 n+O(1)$. The bound
+$\log_2 n+O(\log\log n)$ on the number of variables in minimal blocks, and hence
+on $\rho$, holds for suitable functions of every number $n\ge3$ of relevant
+variables. Indeed, fix some of the bits $y_a$ with $a\ne0^k$ to $1$. All other
+variables stay relevant by the inputs named above, and every minimal block of a
+restriction is a minimal block of $f$. This gives every $n$ from $k+q+1$ to
+$2^{k-1}+k+q$. These ranges cover all $n\ge6$, and the least suitable $k$ is
+less than $\log_2 n+2$ if $k\ge4$. For $n\le5$ the bound is trivial. At $k=7$, $q=3$, $n=74$,
+$R_1(f)=8$, and $R_0(f)=17/2$, so $R_0(f)R_1(f)=68<74$.
+
+\emph{(b)} Assume $f$ is monotone and depends on all $n$ variables (so
+$f(0^n)=0$ and $f(1^n)=1$). For every minimal $1$-input $x$ (that is, $f(x)=1$
+and $f(x')=0$ for all $x'<x$), flipping any $1$-coordinate of $x$ changes $f$ to
+$0$, so every $1$-coordinate is a singleton block and $|x|\le\rho(f,x)\le R_1(f)$.
+At the all-zero input $0^n$, the minimal sensitive blocks are precisely the
+supports of minimal $1$-inputs (minterms), each of size at most $R_1(f)$.
+Because every variable $i\in\{1,\dots,n\}$ is relevant and $f$ is monotone, $i$
+lies in at least one minterm (take $x'$ with $f(x')=0<f(x'\oplus\{i\})$ and choose
+a minimal $1$-input below $x'\oplus\{i\}$; it must contain $i$). Hence every
+coordinate $i$ satisfies $k_i(f,0^n)\le R_1(f)$, giving
+\[
+R_0(f)\ge\rho(f,0^n)=\sum_{i=1}^n\frac{1}{k_i(f,0^n)}\ge\frac{n}{R_1(f)},
+\]
+so $R_0(f)R_1(f)\ge n$ and $\max_{x}\rho(f,x)=\max(R_0(f),R_1(f))\ge\sqrt{n}$.
+
+For the balanced tribes function $f(x)=\bigwedge_{u=1}^m\bigvee_{v=1}^m x_{u,v}$
+on $n=m^2$ variables: at any $1$-input $x$, every clause $u$ has $c_u\ge1$ ones,
+so the minimal blocks are the $m$ disjoint sets of $1$-coordinates in each
+clause, contributing $c_u\cdot(1/c_u)=1$ per clause and total $\rho(f,x)=m$. At
+any $0$-input $x$ with $t\ge1$ all-zero clauses, the minimal blocks are the sets
+picking one variable from each of those $t$ clauses (each of size $t$), so the
+$tm$ variables in the zero clauses each have least block size $t$, giving
+$\rho(f,x)=tm\cdot(1/t)=m$.
+
+\emph{(c)} Fix a relevant variable $i\in\{1,\dots,n\}$ and an input
+$x\in\{0,1\}^n$. Under the original Halpern--Pearl definition, $i$ is a cause at
+$x$ iff there exists $T\ni i$ with $f(x\oplus T)\ne f(x)$ and
+$f(x\oplus(T\setminus\{i\}))=f(x)$; setting $w=x\oplus(T\setminus\{i\})$, this
+is equivalent to the existence of $w\in\{0,1\}^n$ with $w_i=x_i$, $f(w)=f(x)$,
+and $f(w\oplus\{i\})\ne f(x)$---a condition depending only on the pair
+$(x_i,f(x))$. Let $S_{\sigma,\tau}$ be the event that there exists a pivotal
+edge for $i$ from a point $w$ with $w_i=\sigma$ and $f(w)=\tau$ (equivalently,
+from $w\oplus\{i\}$ with $(w\oplus\{i\})_{i}=1-\sigma$ and
+$f(w\oplus\{i\})=1-\tau$). Thus $S_{0,0}=S_{1,1}$ and $S_{0,1}=S_{1,0}$.
+\begin{itemize}
+\item If $f$ is not unate in $i$, then both $(0\to1)$ and $(1\to0)$ flips occur
+along coordinate $i$, so both $S_{0,0}=S_{1,1}$ and $S_{0,1}=S_{1,0}$ hold;
+hence $i$ is an original cause at every input $x\in\{0,1\}^n$.
+\item If $f$ is unate in $i$, say nondecreasing in $i$, then $S_{0,0}=S_{1,1}$
+holds while $S_{0,1}=S_{1,0}$ fails. Hence $i$ is an original cause at $x$ iff
+$f(x)=x_i$ (and symmetrically $f(x)=1-x_i$ if $f$ is nonincreasing in $i$).
+Partitioning $\{0,1\}^n$ into $2^{n-1}$ pairs $\{w',w'\oplus\{i\}\}$ (with
+$w'_i=0$): on a non-pivotal pair ($f(w')=f(w'\oplus\{i\})$), exactly one of the
+two inputs satisfies the condition, whereas on a pivotal pair, both inputs
+satisfy it. Since a fraction $\operatorname{Inf}_i(f)>0$ of pairs are pivotal,
+$i$ is an original cause on exactly a $\tfrac12+\tfrac12\operatorname{Inf}_i(f)$
+fraction of inputs.
+\end{itemize}
+Summing over all $n$ relevant variables gives mean original cause count at least
+$\tfrac{n}{2}+\tfrac12\sum_{i=1}^n\operatorname{Inf}_i(f)>n/2$.
+\end{proof}\uses{sec:quiet}

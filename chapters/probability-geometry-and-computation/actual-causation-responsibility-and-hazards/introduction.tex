@@ -1,0 +1,162 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{thm:quiet-trichotomy}
+
+Let $f\colon\{0,1\}^n\to\{0,1\}$ be a Boolean function of $n\ge1$ binary inputs,
+and write $x\oplus T$ for the input obtained from $x\in\{0,1\}^n$ by flipping
+the coordinates in a subset $T\subseteq\{1,\dots,n\}$. A \emph{minimal sensitive
+block} (or simply \emph{block}) of $f$ at $x$ is an inclusion-minimal nonempty
+subset $T\subseteq\{1,\dots,n\}$ such that $f(x\oplus T)\ne f(x)$. In a
+two-layer causal model where $n$ independent endogenous binary inputs (each
+copied from a private exogenous source) determine the single outcome $f(x)$, the
+modified Halpern--Pearl definition of actual causation~\cite{Halpern2015}
+identifies the sets of inputs that are actual causes of the outcome at $x$ precisely with the minimal
+sensitive blocks at $x$ (and the updated Halpern--Pearl definition agrees on
+single-variable causes: variable $i$ is a cause iff $i$ lies in some minimal
+sensitive block). Following Chockler and Halpern~\cite{ChocklerHalpern2004}, the
+\emph{modified degree of responsibility} of coordinate $i\in\{1,\dots,n\}$ at
+$x$ is
+\[
+\operatorname{dr}(f,x,i)=
+\begin{cases}
+1/k_i(f,x) & \text{if }i\text{ lies in some minimal block at }x,\\
+0 & \text{otherwise,}
+\end{cases}
+\]
+where $k_i(f,x)$ is the least cardinality of a minimal sensitive block at $x$
+containing $i$. We write
+\[
+\rho(f,x)=\sum_{i=1}^n\operatorname{dr}(f,x,i)
+\]
+for the \emph{total responsibility} at $x$, $R_0(f)=\max_{f(x)=0}\rho(f,x)$ and
+$R_1(f)=\max_{f(x)=1}\rho(f,x)$ for its one-sided maxima, and
+$\operatorname{bl}(f,i)=2^{-n}\sum_{x\in\{0,1\}^n}\operatorname{dr}(f,x,i)$ for
+the \emph{uniform modified blame} of coordinate $i$ (averaging modified
+responsibility over uniform inputs, specializing Chockler and Halpern's
+epistemic-state blame). Under the \emph{original}
+Halpern--Pearl definition~\cite{ChocklerHalpern2004,Halpern2015}, coordinate
+$i$ is a cause at $x$ iff there exists $T\subseteq\{1,\dots,n\}$ with $i\in T$,
+$f(x\oplus T)\ne f(x)$, and $f(x\oplus(T\setminus\{i\}))=f(x)$, with score
+$\operatorname{dr}_{\mathrm{orig}}(f,x,i)=1/|T|$ for a smallest such $T$
+(and $0$ if none exists), summing to $\rho_{\mathrm{orig}}(f,x)$.
+
+This chapter connects Halpern--Pearl causation and Chockler--Halpern
+responsibility to Boolean function complexity and hazard-free circuit design
+through five self-contained results.
+
+\begin{enumerate}
+\item \emph{Forcing the $1/k$ score, causes times guarantees, and
+original-versus-modified ratios} (Theorem~\ref{thm:local-duality}). At every
+input $x$, total responsibility satisfies $\rho(f,x)\ge\mathrm{bs}^*(f,x)=C^*(f,x)$,
+where $\mathrm{bs}^*(f,x)$ and $C^*(f,x)$ denote fractional block sensitivity
+and fractional certificate complexity; moreover, $g(k)=1/k$ is the pointwise
+least score function whose sum always dominates $\mathrm{bs}^*(f,x)$. Scoring
+minimal certificates (\emph{guarantees}) symmetrically yields a dual total
+$\rho^*(f,x)$ satisfying
+$\rho(f,x)\,\rho^*(f,x)\ge r^2/\bigl(\lfloor(r+1)/2\rfloor\lceil(r+1)/2\rceil\bigr)$
+whenever $r\ge1$ variables lie in minimal blocks at $x$ (sharp for every
+$r\ge1$). Comparing definitions locally, for every variable $i$ either
+$\operatorname{dr}_{\mathrm{orig}}(f,x,i)=\operatorname{dr}(f,x,i)$ or
+$\operatorname{dr}_{\mathrm{orig}}(f,x,i)\le1/3$, and
+$\rho_{\mathrm{orig}}(f,x)/\rho(f,x)\le(n+2)/3$ (sharp for $n=1$ and every $n\ge3$).
+\item \emph{Quiet functions: $\log n$, $\sqrt{n}$, and $n/2$}
+(Theorem~\ref{thm:quiet-trichotomy}). Call variable $i$ \emph{relevant} if
+$f(x)\ne f(x\oplus\{i\})$ for some $x$. For functions depending on all $n$
+variables we bound the worst-case total responsibility and the number of causes,
+which are different quantities: an explicit family of quiet functions on $n=2^{\ell-1}+\ell+\lceil\log_2\ell\rceil$
+variables ($\ell\ge3$) puts at most $\log_2 n+O(\log\log n)$ variables into
+modified causes at every input (matching Simon's $\tfrac12\log_2 n-O(\log\log n)$
+sensitivity floor up to a factor of~$2$); every monotone function satisfies
+$R_0(f)R_1(f)\ge n$ and hence $\max_{x}\rho(f,x)\ge\sqrt{n}$ (attained at every
+input by balanced tribes when $n=m^2$, whereas $R_0(f)R_1(f)<n$ occurs for
+non-monotone functions at $n=74$); and under original Halpern--Pearl causation,
+every relevant variable is a cause on at least a
+$\tfrac12+\tfrac12\operatorname{Inf}_i(f)$ fraction of inputs, forcing mean
+original cause count strictly greater than $n/2$.
+\item \emph{Exact mean floor across four complexity measures}
+(Theorem~\ref{thm:mean-floor}). For any Boolean function $f$ depending on all
+$n\ge1$ variables, any product probability measure on $\{0,1\}^n$ with marginals
+$p_i\in(0,1)$, and any measure $\mu\in\{\rho,\mathrm{bs},\mathrm{bs}^*,C\}$,
+\[
+\E[\mu(f,X)]\ge 1+(n-1)\prod_{i=1}^n\min(p_i,1-p_i),
+\]
+with equality if and only if $f$ differs from a constant at a single point of
+minimum probability mass (giving $1+(n-1)/2^n$ under the uniform measure).
+\item \emph{Exact minimum blame of a relevant variable}
+(Theorem~\ref{thm:min-blame}). Every relevant variable of
+$f\colon\{0,1\}^n\to\{0,1\}$ lies in a minimal sensitive block on at least $n+1$
+inputs and has uniform modified blame at least $(n+3)/2^{n+1}$ (even though its
+influence can be as small as $2/2^n$). Both bounds are attained simultaneously
+for every $n\ge1$ by an explicit family of functions depending on all $n$
+variables.
+\item \emph{Causes in circuits are three-valued hazards}
+(Theorem~\ref{thm:causes-hazards}). Passing from a Boolean function to an
+acyclic binary causal circuit $M$, insert a copy variable on each wire to form
+the wire-refined model $M^\wedge$. At any input $x$, an input set $S$ contains
+a modified Halpern--Pearl cause of the outcome in $M^\wedge$ if and only if
+three-valued Kleene simulation with $S$ set to unknown leaves the outcome
+unknown. Consequently, for gates of bounded fan-in cause containment is
+decidable in linear time, further
+wire subdivision changes no input causes, and $M^\wedge$ assigns no spurious
+input causes beyond the minimal sensitive blocks of the computed function $f$
+if and only if $M$ is hazard-free. Combined with the hazard-free circuit lower
+bounds of Ikenmeyer, Komarath, Lenzen, Lysikov, Mokhov and
+Sreenivasaiah~\cite{IkenmeyerEtAl2018}, any causally faithful circuit over
+fan-in-$2$ $\wedge,\vee$ gates and fan-in-$1$ $\neg$ gates for a monotone
+function $f$ requires size at least its monotone circuit complexity
+$L_+(f)$---superpolynomial for the Boolean permanent (bipartite perfect
+matching) and exponential for a monotone function in $\mathrm{P}$.
+\end{enumerate}
+
+An accompanying exact verification script checks the quiet functions at $n=9$
+and $n=14$, balanced tribes for $m=2,3$, exhaustive minima over all Boolean
+functions on $n\le4$ variables (including $R_0(f)R_1(f)\ge n$), the sharp blame
+family for $n\le7$, the local sharp witnesses, and the wire-refined hazard
+equivalence across random binary circuits.\evidence{check}
+
+\subsection*{Related work}
+
+Chockler and Halpern~\cite{ChocklerHalpern2004} (Definitions~3.1, 3.2 and~3.5)
+introduced degree of responsibility and blame on top of the original
+Halpern--Pearl definition of actual causation; Halpern~\cite{Halpern2015}
+(Definition~2.1, condition~$\mathrm{AC2}(\mathrm{a}^{\mathrm{m}})$) introduced
+the modified definition in which witness variables $W$ are frozen only at their
+actual values. Chockler and Halpern work with the original definition. The use of
+$1/k$ with the modified definition is a convention, for which we claim no
+novelty. It is also used in \HexChapter, which proves the reduction of the
+original, updated and modified definitions to flip sets for independent inputs,
+and the equality $\bigcup\mathcal C(f,x)=\bigcup\mathcal B(f,x)$ in
+Theorem~\ref{thm:local-duality}(b), by the same argument. For a lost Hex board it
+also has an analogue of Theorem~\ref{thm:quiet-trichotomy}(c): given the loss,
+the mean number of original causes is half the number of inputs plus half the
+mean number of singleton blocks.
+Harder, Jantsch, Baier and Dubslaff~\cite{HarderEtAl2023}
+axiomatize importance value functions on Boolean functions, including original
+Chockler--Halpern blame, influence, Shapley and Banzhaf indices, as well as a
+distinct ``modified blame'' $\mathrm{MB}_\rho$ (Section~4.1) that drops the
+pre-flip consistency requirement altogether and therefore differs from Halpern's
+modified causation studied here. In Boolean function complexity, Gilmer, Saks
+and Srinivasan~\cite{GilmerSaksSrinivasan2013} (Sections~2.2, 2.5--2.6) collect
+the local assemblage inequalities
+$s(f,x)\le\mathrm{bs}(f,x)\le\mathrm{bs}^*(f,x)=C^*(f,x)\le C(f,x)$, and
+Ambainis and Vihrovs~\cite{AmbainisVihrovs2016} review Simon's lower bound
+$s(f)\ge\tfrac12\log_2 n-\tfrac12\log_2\log_2 n+\tfrac12$ for functions
+depending on all $n$ variables. For circuits, Ikenmeyer, Komarath, Lenzen,
+Lysikov, Mokhov and Sreenivasaiah~\cite{IkenmeyerEtAl2018} (Definition~1.1,
+Theorem~1.3, Corollaries~1.4 and~1.5) prove that the hazard-free circuit
+complexity $L_u(f)$ of every monotone Boolean function equals its monotone
+circuit complexity $L_+(f)$ (importing Razborov's lower bound for the Boolean
+permanent and Tardos's exponential separation).
+
+Causality and three-valued simulation have met before. Chockler, Grumberg and
+Yadgar~\cite{ChocklerGrumbergYadgar2008} (consulted via Section~5.3 of Yadgar's
+thesis) rank the unknown inputs of a circuit by their degree of responsibility
+for an unknown value in symbolic trajectory evaluation, in order to choose which
+inputs to refine. There the unknown value is the event to be explained.
+Theorem~\ref{thm:causes-hazards} concerns causes of the Boolean value.
+
+In a bounded literature search we located no earlier source proving the forcing
+characterization and causes-times-guarantees bound of
+Theorem~\ref{thm:local-duality}, the quiet functions and the monotone bound of
+Theorem~\ref{thm:quiet-trichotomy}, the exact mean floor
+Theorem~\ref{thm:mean-floor}, the sharp minimum blame Theorem~\ref{thm:min-blame},
+or the exact equivalence between wire-refined modified Halpern--Pearl causes and
+three-valued circuit hazards in Theorem~\ref{thm:causes-hazards}.

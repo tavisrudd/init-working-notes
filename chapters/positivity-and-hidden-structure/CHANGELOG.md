@@ -1,5 +1,17 @@
 # Positivity and Hidden Structure: changes
 
+## v0.84.0
+
+One new chapter:
+
+- Gluing All but One of n Bits Costs, at Worst, Negative Mass of Order the Square Root of n.
+
+A pointer to the new chapter added in:
+
+- Compatible Pair Laws on a Cycle of n Finite Variables Have a Signed Joint Law with Negative Mass at Most 1/(n-2).
+
+No released statement or number has changed.
+
 ## v0.83.0
 
 Extended:

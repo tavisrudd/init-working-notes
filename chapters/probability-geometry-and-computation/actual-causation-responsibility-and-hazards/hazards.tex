@@ -1,0 +1,165 @@
+\section{Causes in circuits are three-valued hazards}\label{sec:hazards}\ReaderFocus{thm:causes-hazards}
+
+We now pass from a Boolean function to a circuit-level causal model. An
+\emph{acyclic binary causal circuit} $M$ consists of a finite directed acyclic
+graph $(U\cup V,E)$ of size $|M|=|U|+|V|+|E|$ with $n$ endogenous input
+vertices $U=\{1,\dots,n\}$ of in-degree $0$ (each copied from a private
+exogenous source), finite internal endogenous vertices $V$, a distinguished
+output vertex $Y\in V$, and for each $v\in V$ a Boolean gate function
+$g_v\colon\{0,1\}^{\operatorname{Pa}(v)}\to\{0,1\}$ of its parent set
+$\operatorname{Pa}(v)$. Given an actual input $x\in\{0,1\}^U$, topological
+evaluation assigns every vertex $v\in U\cup V$ its actual value $v(x)\in\{0,1\}$,
+computing a Boolean function $f_M(x)=Y(x)$.
+
+Define the \emph{wire-refined model} $M^\wedge$ by subdividing every directed
+edge $u\to v$ of $M$ with a fresh endogenous copy variable $e_{u\to v}$ having
+structural equation $e_{u\to v}=u$, and replacing the parent $u$ of $v$ by
+$e_{u\to v}$. Under Halpern's modified definition~\cite{Halpern2015}
+(condition~$\mathrm{AC2}(\mathrm{a}^{\mathrm{m}})$), an input subset
+$S\subseteq U$ \emph{contains a modified cause} of the actual outcome $Y(x)$ in
+$M^\wedge$ if there exist a setting $x'_S\in\{0,1\}^S$ and a set $W$ of
+endogenous variables of $M^\wedge$ disjoint from $S$ (held fixed at their actual values
+$w(x)=(v(x))_{v\in W}$ under $x$; freezing inputs in $U\setminus S$ is
+redundant) such that intervening by $S\leftarrow x'_S$ and $W\leftarrow w(x)$
+changes the output vertex to $1-Y(x)$; $S$ is a \emph{modified cause} if it is
+inclusion-minimal with this property.
+
+On the circuit side, let $\mathbb T=\{0,1,\bot\}$ denote the Kleene
+three-valued domain, where $\bot$ represents an unknown or hazard value. For
+any gate function $g_v\colon\{0,1\}^{\operatorname{Pa}(v)}\to\{0,1\}$, its
+\emph{Kleene hull} (hazard extension)
+$\tilde g_v\colon\mathbb T^{\operatorname{Pa}(v)}\to\mathbb T$ outputs
+$b\in\{0,1\}$ if $g_v(a)=b$ for every Boolean resolution
+$a\in\{0,1\}^{\operatorname{Pa}(v)}$ agreeing with its argument on all
+non-$\bot$ coordinates, and outputs $\bot$ otherwise. Given $x\in\{0,1\}^U$ and
+$S\subseteq U$, \emph{three-valued simulation} sets $\tilde u=\bot$ for
+$u\in S$, $\tilde u=x_u$ for $u\in U\setminus S$, and evaluates
+$\tilde v=\tilde g_v\bigl((\tilde u)_{u\in\operatorname{Pa}(v)}\bigr)$ in
+topological order. Following Ikenmeyer, Komarath, Lenzen, Lysikov, Mokhov and
+Sreenivasaiah~\cite{IkenmeyerEtAl2018} (Definition~1.1), $M$ is
+\emph{hazard-free} if for every $x\in\{0,1\}^U$ and $S\subseteq U$, the
+simulation yields $\tilde Y=\bot$ if and only if $f_M$ is nonconstant on the
+subcube $\{x\oplus T:T\subseteq S\}$.
+
+\begin{theorem}[Wire-refined causes are three-valued hazards]\label{thm:causes-hazards}\uses{sec:hazards,sec:local}
+Let $M$ be an acyclic binary causal circuit computing $f_M\colon\{0,1\}^U\to\{0,1\}$,
+and let $M^\wedge$ be its wire-refined model.
+\begin{enumerate}
+\item[(a)] For every actual input $x\in\{0,1\}^U$ and every input subset
+$S\subseteq U$, $S$ contains a modified Halpern--Pearl cause of $Y(x)$ in
+$M^\wedge$ if and only if three-valued simulation of $M$ with $S$ unknown
+yields $\tilde Y=\bot$.\evidence{check}
+\item[(b)] Consequently, $S\subseteq U$ is a modified cause in $M^\wedge$ if
+and only if $\tilde Y=\bot$ for $S$ while $\tilde Y=Y(x)$ for every
+$S\setminus\{u\}$ ($u\in S$). For bounded fan-in gates, testing cause
+containment takes linear time $O(|M|)$, and testing whether $S$ is a modified
+cause takes $O((|S|+1)|M|)$ time.
+\item[(c)] Further edge subdivision leaves all input causes unchanged:
+$(M^\wedge)^\wedge$ and $M^\wedge$ have the same modified input causes at every
+$x\in\{0,1\}^U$.
+\item[(d)] The modified input causes of $M^\wedge$ coincide with the minimal
+sensitive blocks $\mathcal B(f_M,x)$ for every $x\in\{0,1\}^U$ if and only if
+$M$ is hazard-free. In particular, for any circuit $M$ over fan-in-$2$
+$\wedge,\vee$ gates and fan-in-$1$ $\neg$ gates computing a monotone function
+$f$, if $M^\wedge$ assigns no spurious input causes, then the size of $M$ is at
+least the monotone circuit complexity $L_+(f)$; hence causally faithful
+wire-refined circuits require size $2^{\Omega(\log^2 m)}$ for the $m\times m$
+Boolean permanent (bipartite perfect matching on $m^2$ inputs) and size
+$2^{\Omega(N^{1/3-o(1)})}$ for a monotone function in $\mathrm{P}$ on $N^2$
+inputs.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(a)} Fix $x\in\{0,1\}^U$ and $S\subseteq U$, and write $\tilde v\in\mathbb T$
+for the three-valued simulation value of each vertex $v\in U\cup V$. Note first
+that by induction in topological order, $v(x)$ is always a Boolean resolution of
+$\tilde v$ (meaning $v(x)=\tilde v$ whenever $\tilde v\in\{0,1\}$).
+
+\emph{($\Rightarrow$)} Suppose there exist $x'_S\in\{0,1\}^S$ and an endogenous
+set $W$ in $M^\wedge$ (held at actual values) under which the intervened value
+$v^*$ satisfies $Y^*=1-Y(x)$. We prove by topological induction that $v^*$ is a
+Boolean resolution of $\tilde v$ for every $v\in U\cup V$. For $u\in U\setminus S$,
+$u^*=x_u=\tilde u$; for $u\in S$, $\tilde u=\bot$ allows both bits. For an
+internal vertex $v\in V$, if $v\in W$ then $v^*=v(x)$ is a resolution of
+$\tilde v$. Otherwise, each incoming wire $e_{u\to v}$ carries $u(x)$ (if
+$e_{u\to v}\in W$) or $u^*$ (if $e_{u\to v}\notin W$), and by the induction
+hypothesis both are Boolean resolutions of $\tilde u$. Hence the argument tuple
+supplied to $g_v$ is a Boolean resolution of $(\tilde u)_{u\in\operatorname{Pa}(v)}$,
+so $v^*$ is a Boolean resolution of $\tilde v$. At $v=Y$, both $Y(x)$ and
+$Y^*=1-Y(x)$ are resolutions of $\tilde Y$, forcing $\tilde Y=\bot$.
+
+\emph{($\Leftarrow$)} Suppose $\tilde Y=\bot$, and let
+$\mathcal U=\{v\in U\cup V:\tilde v=\bot\}$ be the set of unknown vertices. We
+flip every input in $S$ (setting $u^*=1-x_u$ for all $u\in S$) and construct a
+frozen set $W$ of wire variables $e_{u\to v}$ so that the intervened evaluation
+satisfies
+\[
+v^*=
+\begin{cases}
+1-v(x) & \text{if }v\in\mathcal U,\\
+v(x) & \text{if }v\notin\mathcal U,
+\end{cases}
+\]
+simultaneously for all $v\in U\cup V$. For inputs, $u\in S$ lies in $\mathcal U$
+and is flipped to $1-x_u$, while $u\in U\setminus S$ lies outside $\mathcal U$
+and stays $x_u$. Proceeding in topological order over $v\in V$:
+\begin{itemize}
+\item If $v\notin\mathcal U$, then $\tilde v=v(x)$, so $g_v$ outputs $v(x)$ on
+every Boolean resolution of $(\tilde u)_{u\in\operatorname{Pa}(v)}$. Leaving
+all incoming wires of $v$ unfrozen supplies a valid resolution of
+$(\tilde u)_{u\in\operatorname{Pa}(v)}$ by the induction hypothesis, so
+$v^*=v(x)$.
+\item If $v\in\mathcal U$, then $\tilde v=\bot$, so by definition of the Kleene
+hull $\tilde g_v$ there exists a Boolean resolution
+$a\in\{0,1\}^{\operatorname{Pa}(v)}$ of $(\tilde u)_{u\in\operatorname{Pa}(v)}$
+such that $g_v(a)=1-v(x)$. For each parent $u\in\operatorname{Pa}(v)$: if
+$u\notin\mathcal U$, then $a_u=u(x)=u^*$ already; if $u\in\mathcal U$, then
+$u^*=1-u(x)$ by the induction hypothesis, so we include $e_{u\to v}$ in $W$
+(freezing it at $u(x)$) whenever $a_u=u(x)$, and leave $e_{u\to v}\notin W$
+(so it carries $u^*=1-u(x)$) whenever $a_u=1-u(x)$. Thus $g_v$ receives $a$ and
+evaluates to $v^*=g_v(a)=1-v(x)$.
+\end{itemize}
+Since $Y\in\mathcal U$, we obtain $Y^*=1-Y(x)$, showing that $S$ contains a
+modified cause in $M^\wedge$.
+
+\emph{(b)} Immediate from~(a) and the minimality requirement of modified
+causation: $S$ is a minimal set containing a cause iff $\tilde Y=\bot$ for $S$
+and $\tilde Y\ne\bot$ (hence $\tilde Y=Y(x)$) for each $S\setminus\{u\}$. Each
+three-valued simulation sorts $M$ topologically and evaluates every gate once
+in $O(|M|)$ time for bounded fan-in.
+
+\emph{(c)} Each copy variable $e_{u\to v}$ computes the identity gate, whose
+Kleene hull is the identity on $\mathbb T$. Hence three-valued simulation of
+$M^\wedge$ produces the same output $\tilde Y$ as simulation of $M$, so by~(a)
+applied to $M^\wedge$, the models $(M^\wedge)^\wedge$ and $M^\wedge$ share the
+exact same modified input causes.
+
+\emph{(d)} For every $x\in\{0,1\}^U$, let
+$\mathcal G_x=\{S\subseteq U:\exists y\in\{x\oplus T:T\subseteq S\}\text{ with }f_M(y)\ne f_M(x)\}$
+and $\mathcal F_x=\{S\subseteq U:\tilde Y=\bot\text{ when }S\text{ is unknown}\}$.
+Both $\mathcal G_x$ and $\mathcal F_x$ are upward-closed, the minimal elements
+of $\mathcal G_x$ are $\mathcal B(f_M,x)$, and by~(a) the minimal elements of
+$\mathcal F_x$ are the modified input causes of $M^\wedge$ at $x$. By
+resolution soundness of three-valued simulation, $\mathcal G_x\subseteq\mathcal F_x$
+always holds; hence having no spurious input causes (meaning every minimal
+element of $\mathcal F_x$ lies in $\mathcal B(f_M,x)$) implies
+$\mathcal F_x\subseteq\mathcal G_x$ and therefore $\mathcal F_x=\mathcal G_x$
+(and conversely), which is the definition of $M$ being hazard-free. Finally, by
+Ikenmeyer, Komarath, Lenzen, Lysikov, Mokhov and
+Sreenivasaiah~\cite{IkenmeyerEtAl2018} (Theorem~1.3 and Corollaries~1.4
+and~1.5), any hazard-free circuit over fan-in-$2$ $\wedge,\vee$ gates and
+fan-in-$1$ $\neg$ gates computing a monotone function $f$ has size at least
+$L_+(f)$, yielding the stated superpolynomial and exponential lower bounds.
+\end{proof}\uses{sec:hazards}
+
+\begin{remark}[Necessity of wire variables]\label{rem:wire-necessity}\uses{thm:causes-hazards}
+Freezing only internal gate vertices (without edge copy variables) does not
+characterize three-valued hazards: if a single unknown gate $u\in\mathcal U$
+feeds two downstream gates that require opposite Boolean resolutions of $u$,
+freezing $u$ locks both wires to $u(x)$, whereas wire variables allow one wire
+to carry $u(x)$ and the other to carry $1-u(x)$. Across $300$ seeded random
+acyclic binary circuits ($10288$ input-subset pairs), wire freezing matches
+three-valued simulation with $0$ disagreements, whereas node-only freezing
+disagrees in $183$ cases.\evidence{check}
+\end{remark}

@@ -1,5 +1,24 @@
 # Statistics and Information: changes
 
+## v0.84.0
+
+Two new chapters:
+
+- A Trace-Symmetric Quantum Experiment on Matrices Never Raises the Inflation of Another Exactly When It Is Two Draws from One Random State.
+- Extra and Negative Patients: Equally Many in Trials with at Most One Arm More than Treatments.
+
+Extended:
+
+- The Price of a Nat: Tracking a Stationary Signal without Back-Action or Joint Motion. New Section 6: how much heat a sensor saves if it may push a reversible Gaussian signal without changing the law of its present value. No earlier statement changes.
+
+Pointers to the new chapters added in:
+
+- How Many Extra Patients Explain the Data?, with credits for the two robustness numbers of quantum resources and a more exact sentence in the conclusion.
+- Two Draws Detect Positivity.
+- The Worst Failure of Joint Tests Is a Shannon Capacity.
+
+No released theorem or number has changed. One example in The Price of a Nat has a new last sentence, which points to the new section.
+
 ## v0.83.0
 
 One new chapter:

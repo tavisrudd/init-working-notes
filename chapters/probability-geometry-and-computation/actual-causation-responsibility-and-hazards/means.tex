@@ -1,0 +1,190 @@
+\section{Exact mean responsibility and minimum blame}\label{sec:means}\ReaderFocus{thm:mean-floor}
+
+Whereas Section~\ref{sec:quiet} studied worst-case maxima over inputs, we now
+establish sharp global lower bounds on average complexity and on the blame of an
+individual relevant variable.
+
+\begin{theorem}[Exact mean floor across four complexity measures]\label{thm:mean-floor}\uses{sec:means,sec:local}
+Let $f\colon\{0,1\}^n\to\{0,1\}$ depend on all $n\ge1$ variables, and let
+$X=(X_1,\dots,X_n)$ have independent Bernoulli coordinates with
+$p_i=\Pr(X_i=1)\in(0,1)$ for $1\le i\le n$. Put
+$W=\prod_{i=1}^n\min(p_i,1-p_i)$. For every local complexity measure
+$\mu\in\{\rho,\mathrm{bs},\mathrm{bs}^*,C\}$,
+\[
+\E[\mu(f,X)]\ge 1+(n-1)W,
+\]
+with equality if and only if $f$ differs from a constant at a single input
+$x^*\in\{0,1\}^n$ satisfying $\Pr(X=x^*)=W$. In particular, under the uniform
+measure ($p_i=1/2$),
+\[
+\E[\mu(f,X)]\ge 1+\frac{n-1}{2^n},
+\]
+with equality if and only if $f$ differs from a constant at exactly one point.\evidence{check}
+\end{theorem}
+
+\begin{proof}
+We verify first that every $\mu\in\{\rho,\mathrm{bs},\mathrm{bs}^*,C\}$
+satisfies three local properties for any Boolean function $f$ and coordinate
+$v\in\{1,\dots,n\}$ (writing $f_{x_v}$ for the $(n-1)$-variable restriction
+obtained by fixing coordinate $v$ to $x_v$, and $x_{-v}$ for the remaining
+$n-1$ coordinates):
+\begin{enumerate}
+\item[(i)] $\mu(f,x)\ge1$ for every $x$ whenever $f$ is nonconstant (and
+$\mu(f,x)=0$ if $f$ is constant): if $B_0\in\mathcal B(f,x)$ has minimum size,
+then every $i\in B_0$ has $k_i(f,x)=|B_0|$, giving $\rho(f,x)\ge1$, while
+$\mathrm{bs}(f,x)\ge1$, $\mathrm{bs}^*(f,x)\ge1$, and $C(f,x)\ge1$ trivially.
+\item[(ii)] $\mu(f,x)\ge\mu(f_{x_v},x_{-v})$ at every input $x$: every minimal
+sensitive block of $f_{x_v}$ at $x_{-v}$ is also a minimal sensitive block of
+$f$ at $x$, so $k_i(f,x)\le k_i(f_{x_v},x_{-v})$ for all $i\ne v$ (giving
+$\rho(f,x)\ge\rho(f_{x_v},x_{-v})$); any disjoint or fractional packing of
+blocks of $f_{x_v}$ remains feasible for $f$ (giving
+$\mathrm{bs}$ and $\mathrm{bs}^*$); and restricting any certificate of $f$ at
+$x$ by deleting $v$ certifies $f_{x_v}$ at $x_{-v}$ (giving $C$).
+\item[(iii)] If $v$ is pivotal at $x$ (that is, $f(x)\ne f(x\oplus\{v\})$),
+then $\mu(f,x)=1+\mu(f_{x_v},x_{-v})$: because $\{v\}$ is a singleton block, no
+other minimal block at $x$ contains $v$, so $\mathcal B(f,x)$ is the disjoint
+union of $\{\{v\}\}$ and $\mathcal B(f_{x_v},x_{-v})$, yielding exact
+additivity for $\rho$, $\mathrm{bs}$, $\mathrm{bs}^*$, and $C$ (every minimal
+certificate at $x$ must contain $v$ together with a minimal certificate of
+$f_{x_v}$ at $x_{-v}$).
+\end{enumerate}
+Notice also that if $f$ differs from a constant $c\in\{0,1\}$ at a single point
+$x^*$ with $\Pr(X=x^*)=W$, then at $x^*$ every coordinate is pivotal so
+$\mu(f,x^*)=n$, whereas at every $x\ne x^*$ the unique minimal block is the
+difference set $\{i:x_i\ne x^*_i\}$ (and any single coordinate where
+$x_i\ne x^*_i$ forms a certificate of size $1$), giving $\mu(f,x)=1$. Hence
+$\E[\mu(f,X)]=1+(n-1)\Pr(X=x^*)=1+(n-1)W$.
+
+We prove the lower bound and equality characterization by induction on $n\ge1$.
+Write $E(f)=\E[\mu(f,X)-1]$. For $n=1$, $f$ depends on $x_1$, so $\mu(f,x)=1$
+at both inputs and $E(f)=0=(1-1)W$, and every nonconstant function of one
+variable differs from a constant at a unique point (choosing a minimum-mass
+point $x^*$ with $\Pr(X=x^*)=W$ and setting $c=1-f(x^*)$ expresses $f$ as
+differing from $c$ solely at $x^*$).
+
+For $n\ge2$, pick any coordinate $v\in\{1,\dots,n\}$ and let $f_0,f_1$ be the
+cofactors on $\{1,\dots,n\}\setminus\{v\}$ obtained by setting $x_v=0$ and
+$x_v=1$. Set $w_v=\min(p_v,1-p_v)\le1/2$, $W'=W/w_v=\prod_{j\ne v}\min(p_j,1-p_j)$,
+and let $D=\{y\in\{0,1\}^{n-1}:f_0(y)\ne f_1(y)\}$ be the set of pivotal pairs
+for $v$. Since $v$ is relevant, $D\ne\emptyset$, and every point $y\in D$ has
+product probability at least $W'$, so $\Pr(X_{-v}\in D)\ge|D|\,W'\ge W'$.
+
+\emph{Case 1: one cofactor is constant.} By symmetry, assume $f_0\equiv c$ is
+constant. Because $f$ depends on all $n$ variables, $f_1$ must depend on all
+$n-1$ variables in $\{1,\dots,n\}\setminus\{v\}$ (so $f_1$ is nonconstant). On
+the half $\{x_v=0\}$, property~(i) gives $\mu(f,x)-1\ge0$ pointwise. On the
+half $\{x_v=1\}$, properties~(ii) and~(iii) give
+\[
+\E\bigl[\mu(f,X)-1\mid X_v=1\bigr]
+\ge E(f_1)+\Pr(X_{-v}\in D)
+\ge (n-2)W'+|D|\,W'
+\ge (n-1)W',
+\]
+using the induction hypothesis on $f_1$. Multiplying by $p_v\ge w_v$ yields
+\[
+E(f)\ge p_v(n-1)W'\ge w_v(n-1)W'=(n-1)W.
+\]
+Equality forces $|D|=1$ (say $D=\{y^*\}$), $\Pr(X_{-v}=y^*)=W'$, and $p_v=w_v$
+(when $n\ge2$). Since $f_0\equiv c$ and $f_1$ disagrees with $f_0$ solely at
+$y^*$, $f$ differs from $c$ solely at $x^*=(y^*,1)$ with
+$\Pr(X=x^*)=p_v W'=W$.
+
+\emph{Case 2: both $f_0$ and $f_1$ are nonconstant.} Let $A,B\subseteq\{1,\dots,n\}\setminus\{v\}$
+be the sets of relevant variables of $f_0$ and $f_1$, of sizes $a,b\ge1$. Since
+every coordinate $j\ne v$ is relevant for $f$, we have $A\cup B=\{1,\dots,n\}\setminus\{v\}$
+and hence $a+b\ge n-1$. Write $W_A=\prod_{j\in A}\min(p_j,1-p_j)\ge W'$ and
+$W_B=\prod_{j\in B}\min(p_j,1-p_j)\ge W'$. By properties~(ii)--(iii) and the
+induction hypothesis applied to $f_0$ on $A$ and $f_1$ on $B$,
+\begin{align*}
+E(f)
+&\ge (1-p_v)\bigl(E(f_0)+\Pr(X_{-v}\in D)\bigr)
+   + p_v\bigl(E(f_1)+\Pr(X_{-v}\in D)\bigr)\\
+&\ge (1-p_v)(a-1)W_A + p_v(b-1)W_B + \Pr(X_{-v}\in D)\\
+&\ge w_v(a-1)W' + w_v(b-1)W' + |D|\,W'\\
+&= \bigl(a+b-2+|D|/w_v\bigr)W.
+\end{align*}
+Because $w_v\le1/2$, we have $|D|/w_v\ge2|D|$. If $a+b\ge n$, then
+$a+b-2+2|D|\ge n-2+2=n>n-1$. If $a+b=n-1$, then $A$ and $B$ are nonempty and
+disjoint, so $f_0$ depends only on $y_A$ and $f_1$ depends only on $y_B$; since
+both are nonconstant, each takes both values $0$ and $1$ at least once, forcing
+$|D|\ge1\cdot1+1\cdot1=2$, whence
+$a+b-2+2|D|\ge(n-1)-2+2\cdot2=(n-1)+2>n-1$. Thus Case~2
+always gives strict inequality $E(f)>(n-1)W$.
+\end{proof}\uses{sec:means}
+
+\begin{theorem}[Exact minimum blame of a relevant variable]\label{thm:min-blame}\uses{sec:means}
+Let $f\colon\{0,1\}^n\to\{0,1\}$ ($n\ge1$) and let $i\in\{1,\dots,n\}$ be a
+relevant variable of $f$.
+\begin{enumerate}
+\item[(a)] Variable $i$ lies in at least one minimal sensitive block on at least
+$n+1$ inputs of $\{0,1\}^n$, and its uniform modified blame satisfies
+\[
+\operatorname{bl}(f,i)\ge\frac{n+3}{2^{n+1}}.
+\]
+\item[(b)] Both bounds are attained simultaneously for every $n\ge1$ by the
+function $f_n\colon\{0,1\}^n\to\{0,1\}$ depending on all $n$ variables defined
+by
+\[
+f_n(x)=1\iff \sum_{j=2}^n x_j\ge2\quad\text{or}\quad(x_1=1\text{ and }x_2=\dots=x_n=0),
+\]
+for which coordinate $1$ has influence $2/2^n$, lies in a minimal block on
+exactly $n+1$ inputs, and has blame $(n+3)/2^{n+1}$.\evidence{check}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(a)} Because $i$ is relevant, there exists $y\in\{0,1\}^n$ with
+$f(y)\ne f(y\oplus\{i\})$. Both $y$ and $y\oplus\{i\}$ have $\{i\}$ as a
+singleton block, contributing $2$ inputs and score $1+1=2$. For each of the
+$n-1$ coordinates $j\in\{1,\dots,n\}\setminus\{i\}$, consider the pair
+$\{y\oplus\{j\},\,y\oplus\{i,j\}\}$:
+\begin{itemize}
+\item If $f(y\oplus\{j\})\ne f(y\oplus\{i,j\})$, then both inputs have $\{i\}$
+as a singleton block, contributing $2$ inputs and score $2$.
+\item If $f(y\oplus\{j\})=f(y\oplus\{i,j\})$, then this common value equals
+either $f(y)$ or $f(y\oplus\{i\})$ (not both). If it equals $f(y)$, then at
+$x=y\oplus\{j\}$ we have $f(x\oplus\{j\})=f(y)=f(x)$ and
+$f(x\oplus\{i\})=f(y\oplus\{i,j\})=f(x)$, whereas
+$f(x\oplus\{i,j\})=f(y\oplus\{i\})\ne f(x)$, so $\{i,j\}$ is a minimal block of
+size $2$ at $y\oplus\{j\}$. Symmetrically, if the common value equals
+$f(y\oplus\{i\})$, then $\{i,j\}$ is a minimal block of size $2$ at
+$y\oplus\{i,j\}$. In either subcase, the pair contributes at least $1$ input
+and score at least $1/2$.
+\end{itemize}
+Because the $n$ pairs $\{y,y\oplus\{i\}\}$ and
+$\{y\oplus\{j\},y\oplus\{i,j\}\}$ ($j\ne i$) are pairwise disjoint, coordinate
+$i$ lies in a minimal block on at least $2+(n-1)=n+1$ inputs, with total score
+at least $2+(n-1)/2=(n+3)/2$, giving $\operatorname{bl}(f,i)\ge(n+3)/2^{n+1}$.
+
+\emph{(b)} For $n=1$ (where the empty sum is $0$ and $x_2=\dots=x_n=0$ holds
+vacuously), $f_1(x_1)=x_1$ has $2=n+1$ inputs with score $1$ and blame
+$1=(1+3)/2^2$. For $n\ge2$, write $w(x)=\sum_{j=2}^n x_j$, and let
+$e_1,e_j\in\{0,1\}^n$ denote the standard basis vectors with a single $1$ in
+coordinate $1$ or $j$, respectively. Every coordinate $j\ge2$ is relevant: for
+$n=2$, $f_2(x)=x_1(1-x_2)$ flips with $x_2$ at $(1,0)$; for $n\ge3$, setting
+one coordinate in $\{2,\dots,n\}\setminus\{j\}$ to $1$ and all others to $0$,
+flipping $x_j$ changes $w(x)$ between $1$ and $2$. For coordinate $1$, we
+evaluate $\operatorname{dr}(f_n,x,1)$ across all inputs:
+\begin{itemize}
+\item At $x=0^n$ ($f_n=0$) and $x=e_1$ ($f_n=1$), flipping coordinate $1$ flips
+$f_n$, so $\{1\}$ is a singleton block (score $1$ at each of these $2$ inputs).
+\item At $x=e_j$ ($j\ge2$, $w(x)=1$, $f_n=0$): flipping $1$ gives $e_1+e_j$
+($f_n=0$), flipping $j$ gives $0^n$ ($f_n=0$), and flipping $\{1,j\}$ gives
+$e_1$ ($f_n=1$). Thus $\{1,j\}$ is a minimal block of size $2$, giving
+$\operatorname{dr}(f_n,e_j,1)=1/2$ at each of these $n-1$ inputs.
+\item At $x=e_1+e_j$ ($j\ge2$, $w(x)=1$, $f_n=0$): flipping $j$ alone gives
+$e_1$ ($f_n=1$), and for $n\ge3$ flipping any $l\notin\{1,j\}$ alone gives
+$w=2$ ($f_n=1$). Hence every coordinate in $\{2,\dots,n\}$ is a singleton
+block, while flipping $1$ alone gives $e_j$ ($f_n=0$). No minimal block can
+contain $1$, so $\operatorname{dr}(f_n,e_1+e_j,1)=0$.
+\item At any $x$ with $w(x)\ge2$ ($f_n=1$): $f_n(x')=0$ requires $w(x')\le1$.
+Any flip set $T$ reaching $f_n(x\oplus T)=0$ must flip at least $w(x)-1\ge1$
+coordinates in $\{j\in\{2,\dots,n\}:x_j=1\}$ from $1$ to $0$, so $T$ contains a
+subset $T'$ of $w(x)-1$ such coordinates with $w(x\oplus T')=w(x)-|T'|=1$ and
+hence $f_n(x\oplus T')=0$. Thus every minimal block at $x$ lies inside
+$\{2,\dots,n\}$, giving $\operatorname{dr}(f_n,x,1)=0$.
+\end{itemize}
+Therefore coordinate $1$ is pivotal only on $\{0^n,e_1\}$ (influence $2/2^n$),
+lies in a minimal block on exactly $2+(n-1)=n+1$ inputs, and has blame
+$(2+(n-1)/2)/2^n=(n+3)/2^{n+1}$.
+\end{proof}\uses{sec:means}

@@ -1,5 +1,19 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.84.0
+
+Three new chapters:
+
+- Every Two-Way Block Law of an Ergodic Record Allows Arbitrarily Small Irreversibility Rates.
+- Stable Belief in Random Credences: Kakeya Ranges, Simplex Volumes, and Default Logic.
+- Actual Causation, Responsibility, and Three-Valued Hazards in Boolean Functions and Circuits.
+
+A pointer to the new chapter on block laws added in:
+
+- Driven Markov Chains That Hide the Arrow of Time from Every Yes/No Question.
+
+No released statement or number has changed.
+
 ## v0.83.0
 
 Extended:
