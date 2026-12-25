@@ -1,5 +1,15 @@
 # Statistics and Information: changes
 
+## v0.66.0
+
+One new chapter.
+
+- Distribution-Free Coverage with Independent Coordinates: Permutation Grids and Latin Hypercubes.
+
+Extended, with two new results:
+
+- A Stationary Wonham Filter Is Reversible Only If Its Signal Is Independent Ladders in Orthogonal Channels. A sensor that satisfies the conditions of the theorem on sensors is the belief itself in shifted coordinates. The entropy production rate of the belief is finite exactly if the belief stays in an exponential family. The short statement of the theorem on sensors now names the hypothesis that the signal differences span the space of the observations; the theorem in the chapter had it.
+
 ## v0.65.0
 
 One new chapter.

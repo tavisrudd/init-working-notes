@@ -1,5 +1,16 @@
 # Voting, Ranking and Games: changes
 
+## v0.66.0
+
+Two new chapters.
+
+- Bounded Deterministic Symmetric Scores with a Distribution-Free Mean Take Finitely Many Values.
+- How Many Points, Laws and Moments Decide That Block Coverages Are Dirichlet.
+
+Credits to Fraser and to Robbins added in:
+
+- Distribution-Free Dirichlet Block Coverages: A Counting Test on Samples of Bounded Size.
+
 ## v0.64.0
 
 One new chapter.
