@@ -1,5 +1,11 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.72.0
+
+A reference to another chapter added in:
+
+- What a Nearly Exact Reduction of a Markov Chain Preserves.
+
 ## v0.71.0
 
 One new chapter.

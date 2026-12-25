@@ -1,5 +1,11 @@
 # Categories, Logic and Discrete Structures: changes
 
+## v0.72.0
+
+One new chapter.
+
+- Labelling Rules with Equal Counts on Sets of Equal Size: Matchings, Steiner Systems and Designs.
+
 ## v0.70.0
 
 Extended:

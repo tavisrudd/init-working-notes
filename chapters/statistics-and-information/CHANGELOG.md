@@ -1,5 +1,16 @@
 # Statistics and Information: changes
 
+## v0.72.0
+
+Credits to earlier chapters of this volume, and references to other chapters, added in:
+
+- Cross-Conformal Prediction and CV+ with a Symmetric Training Algorithm Miss with Probability Below Twice the Level.
+- How Bad Can a Calibration Sample Be? A Ceiling in Convex Order for Full Conformal Prediction.
+- How Often Can a Prediction Set Be Empty? Conformal Prediction and Turán's Problem.
+- The Price of a Nat: Tracking a Stationary Signal without Back-Action or Joint Motion.
+
+No released statement or number has changed.
+
 ## v0.71.0
 
 One new chapter.
