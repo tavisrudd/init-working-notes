@@ -1,5 +1,11 @@
 # Categories, Logic and Discrete Structures: changes
 
+## v0.64.0
+
+One new chapter.
+
+- Stable Colourings of Graphs Can Form Any Finite Lattice.
+
 ## v0.62.0
 
 One new chapter.

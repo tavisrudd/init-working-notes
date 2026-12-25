@@ -1,0 +1,85 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{thm:order}
+
+An algorithm that learns a causal graph from data reads a missing arrow from a conditional independence. It relies on \emph{faithfulness}: every independence in the law of the variables is visible in the graph, as a d-separation. Faithfulness fails when effects along different routes cancel.
+Often one knows something about the effects beforehand. A drug lowers blood pressure, a price lowers demand. Does it help to know the \emph{sign} of every direct effect? One might expect so, since effects of the same sign cannot cancel.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=stealth,every node/.style={circle,draw,inner sep=1.5pt,minimum size=6mm},lab/.style={draw=none,minimum size=0pt,inner sep=2pt}]
+\node (a) at (0,0) {$a$}; \node (b) at (1.6,1.5) {$b$}; \node (c) at (3.2,0) {$c$};
+\draw[->] (a)--(b) node[lab,midway,above left] {$x$};
+\draw[->] (b)--(c) node[lab,midway,above right] {$y$};
+\draw[->] (a)--(c) node[lab,midway,below] {$z$};
+\begin{scope}[xshift=6.3cm]
+\node (a2) at (0,1.5) {$a$}; \node (b2) at (3.2,1.5) {$b$}; \node (c2) at (0,0) {$c$}; \node (d2) at (3.2,0) {$d$};
+\draw[->] (a2)--(c2) node[lab,midway,left] {$x$};
+\draw[->] (b2)--(c2) node[lab,pos=.25,below right] {$y$};
+\draw[->] (a2)--(d2) node[lab,pos=.25,below left] {$z$};
+\draw[->] (b2)--(d2) node[lab,midway,right] {$w$};
+\end{scope}
+\end{tikzpicture}
+\caption{The triangle, with one collider $c$, and the alternating $4$-cycle, with two colliders $c$ and $d$. The letters at the arrows are the coefficients.}\label{fig:two-graphs}
+\end{figure}
+
+\subsection*{Two graphs by hand}
+
+Take linear equations with independent Gaussian noises of variance $1$ and nonzero coefficients.
+
+\emph{The triangle.} Let $X_b=xX_a+\varepsilon_b$ and $X_c=zX_a+yX_b+\varepsilon_c$. No two vertices are separated by any set, so a faithful law has no independence between two variables at all. But
+\begin{equation}\label{eq:triangle}
+\Cov(X_a,X_c)=z+xy,\qquad \Cov(X_a,X_b\mid X_c)\,\Var(X_c)=x-yz .
+\end{equation}
+If $xyz<0$, the direct effect $z$ and the indirect effect $xy$ have opposite signs, and they cancel when $z=-xy$. If $xyz>0$, for instance if all three effects are positive, they add up. But then $x-yz$ can vanish, for instance at $x=\frac14$, $y=z=\frac12$: the dependence of $a$ and $b$ is cancelled by the one that arises from conditioning on their common effect $c$. So for each choice of signs some independence can be hidden, and the product of the signs decides which.
+
+\emph{The $4$-cycle.} Let $X_c=xX_a+yX_b+\varepsilon_c$ and $X_d=zX_a+wX_b+\varepsilon_d$. Then
+\begin{equation}\label{eq:square}
+\Cov(X_c,X_d)=xz+yw,\qquad \Cov(X_a,X_c\mid X_d)\,\Var(X_d)=x(1+w^2)-yzw .
+\end{equation}
+If $xyzw<0$, the first can vanish, although $c$ and $d$ have common causes. The second cannot, since $x$ and $-yzw$ have the same sign. If $xyzw>0$ it is the other way round. For $x=y=z=2$, $w=1$ the variables $X_a,X_c$ are independent given $X_d$, and a search for separating sets deletes the arrow $a\to c$. An odd number of negative signs protects all four arrows for every size of the coefficients (Theorem~\ref{thm:adjacency}), but not the dependence of $c$ and $d$.
+
+\subsection*{The result}
+
+These examples are typical. A \emph{cycle} below is a cycle of the skeleton, the graph without the directions, and a \emph{collider} of a cycle $Z$ is a vertex of $Z$ at which both edges of $Z$ arrive. Let $k(Z)$ be the number of colliders, and $\pi(Z)$ the product of the signs of the edges. Put
+\begin{equation}\label{eq:kappa}
+\kappa(Z)=\begin{cases}k(Z)-1&\text{if }\pi(Z)=(-1)^{k(Z)},\\ k(Z)-2&\text{if }\pi(Z)=(-1)^{k(Z)-1}\text{ and }k(Z)\ge2,\\ 1&\text{if }k(Z)=1\text{ and }\pi(Z)=1.\end{cases}
+\end{equation}
+For the triangle $k=1$, and for the $4$-cycle above $k=2$. In all four sign classes $\kappa$ is the number of conditioning variables in the independence that we found.
+
+\emph{Main theorem} (Theorem~\ref{thm:order}). In a linear Gaussian model on a directed acyclic graph, the signs of the direct effects rule out every hidden independence with at most $m$ conditioning variables if and only if $\kappa(Z)>m$ for every cycle $Z$.
+Here an independence is \emph{hidden} if the graph does not imply it by d-separation, and ``rule out'' means for all sizes of the coefficients and any noise variances. For all orders together, only forests remain (Theorem~\ref{thm:forest}): on a graph with a cycle no pattern of signs guarantees faithfulness.
+Without signs the condition is that every cycle has at least $m+3$ colliders (Corollary~\ref{cor:unsigned-order}). It is the number of colliders that counts, not the length of the cycle.
+
+The other results are as follows.
+\begin{itemize}
+\item \emph{Arrows.} The signs guarantee that adjacent variables are dependent given every set of others, so that no arrow is lost, if and only if on every cycle the arrows alternate in direction and $\pi(Z)=(-1)^{k(Z)-1}$ (Theorem~\ref{thm:adjacency}). They guarantee this together with the corresponding condition for orientations only on forests (Corollary~\ref{cor:two-conditions}). Theorem~\ref{thm:signing} says which graphs have a pattern of signs that protects all arrows.
+\item \emph{Binary variables.} For variables with two values, probabilities strictly between $0$ and $1$, and strictly monotone effects of prescribed signs for all values of the other parents, forests are safe as well, but they are not the only safe graphs. If the skeleton is a single cycle, every such model is faithful exactly when the cycle has at least five colliders, or four and a positive product of signs. We list all independences that can be hidden in the other cases (Theorem~\ref{thm:binary-cycle}).
+\item \emph{One independence at a time.} In the linear Gaussian model with unit noises, to decide from graph and signs whether one given independence can be hidden is NP-hard (Theorem~\ref{thm:hardness}).
+\end{itemize}
+Section~\ref{sec:practice} says what a user of a discovery algorithm with exact tests may conclude. All signs are those of the \emph{coefficients}, the direct effects. Signs of total effects are different information, and we say nothing about them.
+
+\subsection*{Is there a trivial reading?}
+
+Two routes between the same variables can cancel, so a cycle is bad. With free signs this is a complete argument. With fixed signs it is not: routes whose effects agree never cancel, and one has to show that for \emph{every} pattern some conditioning set makes two routes disagree. A collider in the conditioning set reverses the relative sign, and so the count of colliders enters.
+
+\subsection*{Mechanism}
+
+A partial covariance is, up to a positive factor, a sum over certain walks in the graph (Theorem~\ref{thm:walk-expansion}). Each walk has a sign, the product of the signs of its edges times $-1$ for each collider, and a weight that is a sum of squares. So the partial covariance changes sign exactly when two walks that satisfy a matching condition (\emph{admissible} walks) have opposite signs (Theorem~\ref{thm:sign-change}).
+The two arcs of a cycle are two such walks, and conditioning on a collider flips one of them. The converse in Theorem~\ref{thm:order} is topological: if all cycles have many colliders, a small set of variables has too few descendants of colliders to open more than one cycle, and in that cycle the two walks agree.
+
+\subsection*{Relation to earlier work}
+
+\emph{Cancellation and trees.} Uhler, Raskutti, B\"uhlmann and Yu \cite{uhler-et-al-2013} study the geometry of unfaithful Gaussian laws. Their Corollary 4.3 shows that for a tree directed away from a root, with unit noises, each partial covariance that is not forced to vanish is the monomial of the path times $1$ plus a sum of squares. For one orientation of the cycle, and for one family of bipartite graphs, it shows a difference of two terms once the collider is in the conditioning set.
+Becker, Geiger and Meek \cite{becker-geiger-meek-2000} prove that positive binary laws and nondegenerate normal laws that factor according to an undirected tree have no independences beyond separation. Pe\~na \cite{pena-2022} treats linear models whose skeleton is a tree, with colliders and correlated noises: the sign of a partial covariance is the same for all conditioning sets that leave the path open (his Theorem 11; he credits a related theorem to the thesis of Ong \cite{ong-2014}). That the sign is not zero can be read off from his factorisations. So for forests the guarantee is essentially known, and Lemma~\ref{lem:forest} gives a short proof in our notation. Beyond trees he has sufficient conditions \cite{pena-2020}.
+Raskutti and Uhler \cite{raskutti-uhler-2018} use the $4$-cycle with one collider, where an arrow is lost by the cancellation of two paths given the collider. Lin, Uhler, Sturmfels and B\"uhlmann \cite{lin-et-al-2014} observed that many partial covariances are monomials times sums of squares, and their Example 4.8 is the graph of Remark~\ref{rem:simple-paths}.
+
+Wermuth and Cox introduced the term \emph{parametric cancellation} and gave conditions that exclude it \cite{wermuth-cox-1998}; we know this paper only from its abstract. In a later overview they write that path cancellations cannot happen when all variables are coded in the direction of higher risk and the dependences are linear, or accelerated compared to linear ones \cite{wermuth-cox-2015}. For covariances without conditioning this is clear in linear models, since all terms are positive. After conditioning on a collider it need not hold, as \eqref{eq:triangle} shows with three positive coefficients.
+
+\emph{Expansions.} Draisma, Sullivant and Talaska \cite{draisma-sullivant-talaska-2013} expand the minors of a covariance matrix over systems of treks, without cancellation. Drton, Henckel, Hollering and Misra \cite{drton-et-al-2024} use this to say when one extra independence is again graphical. Theorem~\ref{thm:walk-expansion} groups the terms differently, into squares, one for each walk. It is a determinant calculation, for which we claim no priority.
+
+\emph{Weaker forms of faithfulness.} Ramsey, Zhang and Spirtes \cite{ramsey-zhang-spirtes-2006} single out the two conditions for arrows and orientations that we use; see also \cite{zhang-spirtes-2008}. Wien\"obst and Li\'skiewicz \cite{wienobst-liskiewicz-2020} call a graph \emph{$k$-faithful} to a set of independences with at most $k$ conditioning variables if these are exactly its d-separations of such orders. Kocaoglu \cite{kocaoglu-2023} calls a law $k$-faithful if all its independences with at most $k$ conditioning variables are d-separations, and learns graphs under this assumption. Theorem~\ref{thm:order} says when signs guarantee it.
+The ``monotone DAG faithfulness'' that Chickering and Meek \cite{chickering-meek-2003} refute is a different notion: there conditional mutual information increases with the set of active paths.
+
+\emph{Signs.} Qualitative probabilistic networks, introduced by Wellman \cite{wellman-1990}, propagate signs of influences. Closest to ours in subject is the paper of VanderWeele and Robins on signed directed acyclic graphs \cite{vanderweele-robins-2010}. \emph{That paper has not been read for this chapter.} One of its theorems is quoted in \cite{vanderweele-robins-2009}: for monotone effects, $\Cov(X,Y)\ge0$ if all directed paths between $X$ and $Y$ are positive and, for each common cause, its directed paths to $X$ have the same sign as those to $Y$. Lemma~\ref{lem:order-zero} derives such an agreement of signs from a condition on cycles, and in linear models the sign is then strict. The paper \cite{vanderweele-robins-2009} itself gives conditions under which conditional expectations are monotone.
+Theorem~\ref{thm:signing} is an instance of a theorem of Zaslavsky on signed graphs \cite{zaslavsky-1981}.
+
+\emph{What is added.} In a bounded search, which does not cover the unread papers \cite{vanderweele-robins-2010,wermuth-cox-1998}, we have not located an earlier source for the following: that every pattern of signs on a graph with a cycle allows a hidden independence; the exact criterion for conditioning sets of bounded size; the criterion for arrows; the classification for monotone binary models on a cycle; and the hardness of the question for one independence.

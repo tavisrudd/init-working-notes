@@ -1,0 +1,427 @@
+\part{Stable Colourings of Graphs Can Form Any Finite Lattice}\label{part:stable-colourings-any-lattice}
+\begingroup
+\begin{abstract}
+A colouring of the vertices of a graph is stable if vertices of the same colour have, for every colour, the same number of neighbours of that colour. Colour refinement computes the coarsest stable colouring. The set of all stable colourings, ordered by refinement, is a finite lattice. We prove that every finite lattice occurs: a lattice with $N$ elements is the lattice of all stable colourings of a connected simple graph of maximum degree at most $3$ with at most $\frac{45}2N^2$ vertices. The graph is built from one gadget, that of Cai, F\"urer and Immerman, which forbids that exactly two of three pairs of twin vertices receive different colours. Connected graphs of maximum degree $2$ are not enough. For all large $N$ some lattices with $N$ elements need at least a constant times $N^{3/2}/\log N$ vertices in degree $3$. If a tree has more than two stable colourings, at least two of them are maximal below the colouring with all colours different, so trees do not even give a chain of three elements. Connected regular graphs again give all finite lattices, by a random construction without a bound on the number of vertices. For the chain of three elements and for the subsets of a two-element set there are explicit regular graphs with $96$ vertices, certified by computation. As a consequence, the idempotent fractional automorphisms of a graph of maximum degree at most $3$ can form any finite lattice.
+\end{abstract}
+\section{Introduction}\label{sec:stable-colourings-any-lattice--intro}\ReaderFocus{thm:stable-colourings-any-lattice--one-gadget}
+
+Colour refinement is the standard first step in testing whether two graphs are isomorphic. All vertices start with one colour. In each round two vertices of the same colour get different colours if, for some colour, they have different numbers of neighbours of that colour. The procedure stops when nothing changes. The colouring is then \emph{stable}: any two vertices of the same colour have, for every colour, the same number of neighbours of that colour.
+
+The result is the coarsest stable colouring, and there may be finer ones. Giving all vertices different colours is always stable. In Figure~\ref{fig:stable-colourings-any-lattice--octagon} there is exactly one more between the two. The names of the colours do not matter. So a stable colouring is a partition of the vertex set, and the other name in use is \emph{equitable partition}. We ask what the set of all stable colourings of a graph can look like.
+
+\begin{figure}[ht]
+\centering
+\ReaderFigure{An octagon with three chords, drawn three times. First with three colours, given by the degrees 2, 3 and 4. Then with four colours, where opposite vertices agree. Then with eight colours.}
+\begin{tikzpicture}[scale=1.25,
+  every node/.style={circle,draw,inner sep=0pt,minimum size=5mm,font=\footnotesize}]
+\foreach \shift/\cols in {0/{1/white,2/gray!30,1/white,3/gray!70,1/white,2/gray!30,1/white,3/gray!70},
+  3.7/{1/white,2/gray!30,4/white,3/gray!70,1/white,2/gray!30,4/white,3/gray!70},
+  7.4/{1/white,2/white,3/white,4/white,5/white,6/white,7/white,8/white}}{
+  \begin{scope}[xshift=\shift cm]
+  \foreach \c/\f [count=\i from 0] in \cols {\node[fill=\f] (v\i) at ({157.5-45*\i}:1.3) {\c};}
+  \draw (v0)--(v1)--(v2)--(v3)--(v4)--(v5)--(v6)--(v7)--(v0) (v7)--(v1) (v3)--(v5) (v3)--(v7);
+  \end{scope}}
+\end{tikzpicture}
+\caption{The three stable colourings of an octagon with three chords. The numbers are the colours. On the left the colours 1, 2, 3 stand for the degrees 2, 3, 4; this is the result of colour refinement. In the middle opposite vertices have the same colour. Each colouring refines the one before it, and there are no others.}\label{fig:stable-colourings-any-lattice--octagon}
+\end{figure}
+
+\subsection*{The order, and lattices}
+
+Let $P$ and $P'$ be partitions of a set. We write $P\le P'$ if $P'$ refines $P$, that is, if every cell of $P'$ lies in a cell of $P$. So \emph{finer is larger}, and colour refinement finds the least stable colouring. A \emph{lattice} is a partially ordered set in which any two elements $a,b$ have a least upper bound $a\vee b$, their \emph{join}, and a greatest lower bound $a\wedge b$, their \emph{meet}. A finite lattice has a least element $0$ and a greatest element $1$. We say that $a$ \emph{covers} $b$ if $a>b$ and nothing lies strictly between them. Two elements are \emph{incomparable} if neither $a\le b$ nor $b\le a$. A \emph{chain} is a lattice without incomparable elements.
+
+For a finite simple graph $\Gamma$ let $\mathcal E(\Gamma)$ be the set of its stable colourings, that is, of its equitable partitions, with this order. It is a lattice (Section~\ref{sec:stable-colourings-any-lattice--gadget}). The partition into points is its greatest element. Graph theorists often use the opposite order. Turning a finite lattice upside down gives a finite lattice, so the theorems below, which are about all finite lattices, hold for both conventions.
+
+\begin{theorem}[Every finite lattice, in degree three]\label{thm:stable-colourings-any-lattice--one-gadget}
+Every finite lattice $L$ with $N\ge1$ elements is isomorphic to the lattice $\mathcal E(\Gamma)$ of all stable colourings of a finite connected simple graph $\Gamma$ of maximum degree at most $3$ with at most $\frac{45}2N^2$ vertices. More exactly, for $N\ge3$ one can take
+\[N-2+45\,e+22\,c\]
+vertices, where $e$ is the number of unordered pairs of incomparable elements of $L$, and $c$ is the number of pairs of nonzero elements one of which covers the other.
+\end{theorem}\uses{def:stable-colourings-any-lattice--equitable-status}\ReaderCites{stable-colourings-any-lattice--cai-furer-immerman,stable-colourings-any-lattice--arvind-kobler-rattan-verbitsky}
+
+For the chain with $N\ge3$ elements this gives $23(N-2)$ vertices. Degree three is needed: no connected graph of maximum degree two has a chain of three elements (Remark~\ref{rem:stable-colourings-any-lattice--degree-two}).
+
+\emph{Is this easy?} In one reading it is. For $a\in L$ let $Q_a$ be the partition of the set $L$ in which each nonzero $x\le a$ is a cell and all other elements form one cell. Then $a\le b$ if and only if $Q_a\le Q_b$, so the partitions $Q_a$ form a copy of $L$. All of them are stable colourings of the complete graph on $L$. But here the $Q_a$ are selected from among all partitions of $L$, which are all stable for the complete graph. The theorem allows no selection. The graph $\Gamma$ carries no marks or colours given in advance, and \emph{every} stable colouring of it must be one of the wanted $N$. The work lies in excluding the others.
+
+\emph{Idea of the proof.} Each nonzero element $x$ of $L$ is represented by two twin vertices. A stable colouring may give them one colour or two, and we say that $x$ is off or on. The element $a\in L$ corresponds to the colouring in which exactly the $x\le a$ are on. So we need a graph that enforces two rules: if $x$ is on, so is every $y<x$; and if $x$ and $y$ are on, so is $x\vee y$. One gadget with four further vertices does both. It joins three pairs of twins and allows any number of them to be on, except two. It is the gadget of Cai, F\"urer and Immerman \cite{stable-colourings-any-lattice--cai-furer-immerman}. If two of its three pairs are copies of one pair $x$, the rule reads: if $x$ is on, then the third is on. For the second rule two gadgets are used and a new pair $z$ for the unordered pair $\{x,y\}$: one gadget on $x$, $y$ and $z$ says that if $x$ and $y$ are on, then $z$ is on, and a second gadget, with two copies of $z$, says that if $z$ is on, then $x\vee y$ is on. A path with one end of degree one tells the pairs apart. What makes the list complete is that the gadget has no freedom inside: the states of the three pairs determine the colours of its other vertices (Lemma~\ref{lem:stable-colourings-any-lattice--two-of-three}).
+
+\subsection*{Other results}
+
+By counting, some lattices need at least a constant times $N^{3/2}/\log N$ vertices in degree three (Proposition~\ref{prop:stable-colourings-any-lattice--degree-three-lower}). The true exponent is between $3/2$ and $2$. Trees are too simple: they do not even give a chain of three elements (Theorem~\ref{thm:stable-colourings-any-lattice--tree-chain}). Regular graphs give all finite lattices again (Theorem~\ref{thm:stable-colourings-any-lattice--regular}). There colour refinement stops at once, with a single colour, and no vertex can be told from another by its degree. The proof uses randomness and gives no bound for the number of vertices, but for two small lattices we have explicit graphs with $96$ vertices (Proposition~\ref{prop:stable-colourings-any-lattice--regular-96}). In terms of matrices, the idempotent fractional automorphisms of a graph, ordered by $E\le E'$ if $EE'=E$, can form any finite lattice (Proposition~\ref{prop:stable-colourings-any-lattice--idempotents}).
+
+\subsection*{Related work}
+
+\emph{Gadgets.} The gadget in the proof is that of Cai, F\"urer and Immerman \cite{stable-colourings-any-lattice--cai-furer-immerman} for a vertex of degree three. Its use in one direction, with two of the three pairs tied to one pair, is the gadget $\mathrm{Imp}$ of Arvind, K\"obler, Rattan and Verbitsky \cite[proof of Theorem 22]{stable-colourings-any-lattice--arvind-kobler-rattan-verbitsky}. According to Lichter, Ra{\ss}mann and Schweitzer \cite[Section 5]{stable-colourings-any-lattice--lichter-rassmann-schweitzer}, graphs that act as one-way switches for such algorithms were introduced by Grohe \cite{stable-colourings-any-lattice--grohe}. They build others from the gadget of \cite{stable-colourings-any-lattice--cai-furer-immerman}, for the Weisfeiler--Leman algorithm in dimensions at least two. Berkholz, Bonsma and Grohe \cite[Section 4.2]{stable-colourings-any-lattice--berkholz-bonsma-grohe} use the same gadget as a logical ``and'' in their lower bound for the running time of colour refinement. These papers ask what an algorithm computes, so they control the coarsest stable colouring. Here all stable colourings are controlled at the same time.
+
+\emph{Networks.} In the theory of coupled cell networks a stable colouring is a \emph{balanced equivalence relation}, and it describes a pattern of synchrony. That these relations form a lattice is well known there. The lattice is the subject of a paper of Stewart \cite{stable-colourings-any-lattice--stewart}; see also Kamei and Cock \cite[Section 2.3]{stable-colourings-any-lattice--kamei-cock}, who compute it, and Neuberger, Sieben and Swift \cite[Proposition 4.5]{stable-colourings-any-lattice--neuberger-sieben-swift}, who treat all sets of square matrices. For regular networks with simple eigenvalues Kamei and Ruan \cite{stable-colourings-any-lattice--kamei-ruan} describe the lattice as a closed subset of a larger one, and they report that an index introduced by Kamei \cite{stable-colourings-any-lattice--kamei-one} made it possible to enumerate ``all possible lattice structures for a given network size''. In the parts of \cite{stable-colourings-any-lattice--kamei-cock,stable-colourings-any-lattice--neuberger-sieben-swift,stable-colourings-any-lattice--kamei-ruan} that are known to us there is no statement on which lattices occur when the network may be chosen freely.
+
+\emph{Groups and compact graphs.} The orbits of a group of automorphisms form a stable colouring. Tinhofer \cite{stable-colourings-any-lattice--tinhofer-birkhoff,stable-colourings-any-lattice--tinhofer-compact} calls a graph \emph{compact} if every nonnegative matrix with row and column sums $1$ that commutes with its adjacency matrix is a convex combination of automorphisms. By a theorem of Godsil \cite{stable-colourings-any-lattice--godsil}, quoted in \cite[Section 8]{stable-colourings-any-lattice--arvind-kobler-rattan-verbitsky}, a compact graph has no stable colourings other than orbit partitions. Trees and cycles are compact, by Tinhofer. So the lattices of trees and cycles come from groups of automorphisms, and Theorem~\ref{thm:stable-colourings-any-lattice--tree-chain} says that for trees this is a restriction. In Figure~\ref{fig:stable-colourings-any-lattice--octagon} the colouring on the left is not an orbit partition: the only automorphism besides the identity is the half-turn, which gives the colouring in the middle.
+
+\emph{Partition lattices.} Pudl\'ak and T\r uma \cite{stable-colourings-any-lattice--pudlak-tuma} proved that every finite lattice is a sublattice of the lattice of all partitions of a finite set. There some partitions are selected, and both operations are those of partitions. Here nothing is selected, and only the meet is that of partitions: the join in $\mathcal E(\Gamma)$ can be finer than the coarsest common refinement.
+
+In a bounded search we have not located an earlier source for Theorems~\ref{thm:stable-colourings-any-lattice--one-gadget}, \ref{thm:stable-colourings-any-lattice--tree-chain} and~\ref{thm:stable-colourings-any-lattice--regular}. The search covered the works named above as far as they are known to us and a small number of queries on the web. It did not cover MathSciNet, nor the papers that cite these works.\footnote{We have not yet read some of the sources and are still tracking them down. The likeliest places for an earlier result are Stewart \cite{stable-colourings-any-lattice--stewart}, Aguiar and Dias \cite{stable-colourings-any-lattice--aguiar-dias} and the two papers of Kamei \cite{stable-colourings-any-lattice--kamei-one,stable-colourings-any-lattice--kamei-two}, and all four are known to us only by title and from what others say about them. We know Grohe \cite{stable-colourings-any-lattice--grohe} only through \cite{stable-colourings-any-lattice--lichter-rassmann-schweitzer}, and Tinhofer \cite{stable-colourings-any-lattice--tinhofer-birkhoff,stable-colourings-any-lattice--tinhofer-compact}, Godsil \cite{stable-colourings-any-lattice--godsil} and Ramana, Scheinerman and Ullman \cite{stable-colourings-any-lattice--ramana-scheinerman-ullman} only through \cite{stable-colourings-any-lattice--arvind-kobler-rattan-verbitsky}. Pudl\'ak and T\r uma \cite{stable-colourings-any-lattice--pudlak-tuma}, Cai, F\"urer and Immerman \cite{stable-colourings-any-lattice--cai-furer-immerman}, Farahat \cite{stable-colourings-any-lattice--farahat}, Kleitman and Winston \cite{stable-colourings-any-lattice--kleitman-winston}, and the work of Klotz and Lucht reported by Kohonen \cite{stable-colourings-any-lattice--kohonen}, are known to us only from secondary accounts. The other works named here we know in part.}
+\section{One gadget}\label{sec:stable-colourings-any-lattice--gadget}\ReaderFocus{thm:stable-colourings-any-lattice--one-gadget}
+
+\begin{definition}[Equitable partitions, layers, pairs]\label{def:stable-colourings-any-lattice--equitable-status}
+A partition $P$ of the vertex set of a finite simple graph $\Gamma$ is \emph{equitable} if for any two cells $C,C'$ of $P$, equal or not, all vertices of $C$ have the same number of neighbours in $C'$. The set of all equitable partitions, with $P\le P'$ if $P'$ refines $P$, is $\mathcal E(\Gamma)$. A \emph{layer} is a set of vertices that is a union of cells of every equitable partition. A layer with two vertices is a \emph{pair}. A partition \emph{splits} the pair if its two vertices are in different cells.
+\end{definition}\uses{sec:stable-colourings-any-lattice--intro}
+
+Let $V_P$ be the space of the real functions on the vertices that are constant on the cells of $P$, and let $A$ be the adjacency matrix of $\Gamma$. For the indicator function $1_{C'}$ of a cell, $A1_{C'}$ counts the neighbours in $C'$. So
+\begin{equation}\label{eq:stable-colourings-any-lattice--invariant}
+P\text{ is equitable if and only if }AV_P\subseteq V_P .
+\end{equation}
+If $P$ and $P'$ are equitable, let $P\wedge P'$ be their finest common coarsening, whose cells are the classes of the equivalence relation generated by lying in one cell of $P$ or of $P'$. Then $V_{P\wedge P'}=V_P\cap V_{P'}$, so $P\wedge P'$ is equitable. As the partition $d$ into points is equitable as well, any two equitable partitions have a least common upper bound in $\mathcal E(\Gamma)$, the meet of all their common upper bounds. So $\mathcal E(\Gamma)$ is a lattice.
+
+If $X$ is a layer, then the vertices outside $X$ with a neighbour in $X$ form a layer. All vertices of a given degree form a layer. Unions, intersections and differences of layers are layers. These facts follow from the definition, and they let us recognize parts of a graph.
+
+\begin{lemma}[Never exactly two]\label{lem:stable-colourings-any-lattice--two-of-three}
+Let $U^1,U^2,U^3$ be pairs in a graph, $U^s=\{u^s_0,u^s_1\}$. Let $I=\{v_{ij}:i,j\in\{0,1\}\}$ be a layer with four vertices, and let the neighbours of $v_{ij}$ be exactly $u^1_i$, $u^2_j$ and $u^3_{i+j}$, with $i+j$ taken modulo $2$. Let $P$ be an equitable partition. Then the number of split pairs among $U^1,U^2,U^3$ is $0$, $1$ or $3$, and the partition of $I$ is determined:
+\begin{enumerate}
+\item[(0)] if no pair is split, $I$ is a cell;
+\item[(1)] if exactly one pair is split, the cells in $I$ are the two sets of vertices of $I$ with a common neighbour in this pair;
+\item[(3)] if all three are split, the four vertices of $I$ are in different cells.
+\end{enumerate}
+Conversely, for each of these five partitions of $U^1\cup U^2\cup U^3\cup I$, any two vertices of one cell have, for every cell, the same number of neighbours in it along the edges at $I$.
+\end{lemma}\uses{def:stable-colourings-any-lattice--equitable-status}\ReaderCites{stable-colourings-any-lattice--cai-furer-immerman,stable-colourings-any-lattice--arvind-kobler-rattan-verbitsky}
+\begin{proof}
+Any two of the numbers $i,j,i+j$ determine the third, so the three pairs play the same role. If two pairs are split, then all $v_{ij}$ are in different cells. The two vertices of the third pair have different neighbours in $I$, so this pair is split too.
+
+Suppose that $U^2$ is not split. Then $U^2$ is a cell, and $u^2_0,u^2_1$ have equally many neighbours in every cell $C\subseteq I$. So $C$ contains as many $v_{ij}$ with $j=0$ as with $j=1$. If exactly $U^1$ is split, then in addition $i$ is constant on $C$, so $C=\{v_{i0},v_{i1}\}$. If no pair is split, then each of $i$, $j$ and $i+j$ takes both values equally often on $C$. But on any two elements of $I$ one of $i,j,i+j$ is constant. So $C$ has more than two elements, their number is even, and $C=I$.
+
+For the converse, each $v_{ij}$ has one neighbour in each pair. In case (0) each vertex of a pair has two neighbours in the cell $I$. In case (1) the vertices of the split pair are cells themselves, and each vertex of the other two pairs has one neighbour in each of the two cells of $I$. In case (3) all cells are points.
+\end{proof}\uses{def:stable-colourings-any-lattice--equitable-status}
+
+\begin{figure}[ht]
+\centering
+\ReaderFigure{The gadget drawn as a complete graph on four vertices with every edge subdivided. The three pairs are the pairs of opposite edges. Shown in three states: no pair split, one pair split, all pairs split.}
+\begin{tikzpicture}[scale=1.15,
+  inner/.style={circle,draw,inner sep=0pt,minimum size=4.6mm},
+  one/.style={rectangle,draw,inner sep=0pt,minimum size=3.9mm},
+  two/.style={rectangle,rotate=45,draw,inner sep=0pt,minimum size=3.4mm},
+  three/.style={rectangle,draw,inner sep=0pt,minimum width=6.4mm,minimum height=2.4mm}]
+\foreach \shift/\a/\b/\c/\e/\p/\q/\r/\s/\t/\u in {
+   0/white/white/white/white/white/white/white/white/white/white,
+   4.1/white/white/gray!75/gray!75/white/gray!75/white/white/white/white,
+   8.2/white/gray!25/gray!55/gray!95/white/gray!75/white/gray!75/white/gray!75}{
+  \begin{scope}[xshift=\shift cm]
+  \node[inner,fill=\a] (a) at (90:1.75) {};
+  \node[inner,fill=\b] (b) at (210:1.75) {};
+  \node[inner,fill=\c] (c) at (330:1.75) {};
+  \node[inner,fill=\e] (e) at (0,0) {};
+  \node[one,fill=\p] (p) at (150:.875) {};
+  \node[one,fill=\q] (q) at (330:.92) {};
+  \node[two,fill=\r] (r) at (30:.875) {};
+  \node[two,fill=\s] (s) at (210:.92) {};
+  \node[three,fill=\t] (t) at (90:.92) {};
+  \node[three,fill=\u] (u) at (270:.875) {};
+  \draw (a)--(p)--(b)--(u)--(c)--(r)--(a)--(t)--(e)--(s)--(b) (e)--(q)--(c);
+  \end{scope}}
+\end{tikzpicture}
+\caption{The gadget of Lemma~\ref{lem:stable-colourings-any-lattice--two-of-three}. Circles are the four vertices of $I$; squares, diamonds and flat rectangles are the pairs $U^1,U^2,U^3$. Two vertices of the same shape are in one cell if they have the same shade. Left: no pair is split. Middle: only $U^1$ is split. Right: all three are split. With the same picture for $U^2$ or $U^3$ alone there are five states. The state with exactly two split pairs is impossible.}\label{fig:stable-colourings-any-lattice--gadget}
+\end{figure}
+
+The gadget is the complete graph on $I$ with every edge subdivided once, and the three pairs are the three pairs of opposite edges (Figure~\ref{fig:stable-colourings-any-lattice--gadget}).
+
+\begin{proof}[Proof of Theorem~\ref{thm:stable-colourings-any-lattice--one-gadget}]
+For $N\le2$ take the complete graph with $N$ vertices. Let $N\ge3$. Let $G$ be the set of the nonzero elements of $L$, let $E$ be the set of the unordered pairs of incomparable elements, all of which are in $G$, and let
+\[H=G\sqcup\{z_\epsilon:\epsilon\in E\},\qquad M=|H|=N-1+e\ge2 .\]
+
+\emph{Step 1: rules.} A \emph{rule} is a triple of elements of $H$, where repetitions are allowed. We use
+\begin{itemize}
+\item the rule $(x,x,y)$ for all $x,y\in G$ such that $x$ covers $y$;
+\item the rules $(x,y,z_\epsilon)$ and $(z_\epsilon,z_\epsilon,x\vee y)$ for all $\epsilon=\{x,y\}\in E$.
+\end{itemize}
+Call a set $S\subseteq H$ \emph{admissible} if there is no rule of which exactly two entries are in $S$. Here a repeated entry counts twice. So the rule $(p,p,q)$ says: if $p\in S$, then $q\in S$. And $(x,y,z_\epsilon)$ says: if two of its entries are in $S$, so is the third. We claim that the admissible sets are exactly
+\[S_a=\{x\in G:x\le a\}\cup\{z_{\{x,y\}}:x\vee y\le a\}\qquad(a\in L).\]
+Each $S_a$ is admissible: $z_{\{x,y\}}\in S_a$ if and only if $x\vee y\in S_a$, if and only if $x$ and $y$ are both in $S_a$. Conversely let $S$ be admissible. If $x\in S\cap G$ and $y\in G$, $y<x$, then $y\in S$, because there is a chain from $x$ down to $y$ in which each element covers the next. If $x,y\in S\cap G$ are incomparable, then $z_{\{x,y\}}\in S$, and so $x\vee y\in S$. So $S\cap G$ is closed downwards in $G$ and contains the join of any two of its members, as the join of two comparable elements is the larger one. Being finite, it is empty or has a greatest element $a$, namely the join of all of its members. In the first case put $a=0$. In both cases $S\cap G=S_a\cap G$. If $z_\epsilon\in S$ for $\epsilon=\{x,y\}$, then $x\vee y\in S$ and $x\vee y\le a$. If $x\vee y\le a$, then $x,y\in S$, and so $z_\epsilon\in S$. Hence $S=S_a$.
+
+\emph{Step 2: the graph.} Let $p_1,\dots,p_M$ be the elements of $H$. Take a path $s_0,s_1,\dots,s_{M-1}$. For $1\le i<M$ add vertices $t_i,r_i$ and the edges $s_it_i$, $t_ir_i$. Add a vertex $r_M$ and the edge $s_{M-1}r_M$. For $p\in H$ let $m(p)$ be the number of entries $p$ in all rules, with repetitions. It is at least $1$. This is clear for $p=z_\epsilon$ and for the members of the pairs in $E$. If $x\in G$ is comparable with all elements, take $y\in G$ with $y\ne x$, which exists as $|G|\ge2$. If $y>x$, then $x$ is covered by a minimal element of $G$ above $x$; if $y<x$, then $x$ covers a maximal element of $G$ below $x$. In either case $x$ is an entry of a rule.
+
+For $p=p_i$ take two-element sets $D_{p,j}$ and $U_{p,j}$ for $1\le j\le m(p)$, and $W_{p,j}$ for $1\le j<m(p)$. Join $r_i$ to both vertices of $D_{p,1}$. Join $D_{p,j}$ to $U_{p,j}$, $D_{p,j}$ to $W_{p,j}$, and $W_{p,j}$ to $D_{p,j+1}$, each time by two disjoint edges. Finally add for each rule four new vertices, joined as the set $I$ of Lemma~\ref{lem:stable-colourings-any-lattice--two-of-three} to three sets $U_{p,j}$, one for each entry $p$ of the rule. Each $U_{p,j}$ is used once. In particular the two equal entries of a rule $(p,p,q)$ use two different sets $U_{p,j}$. This is the graph $\Gamma$; Figure~\ref{fig:stable-colourings-any-lattice--chain-graph} shows it for the chain of three elements. It is simple and connected, no degree is larger than $3$, and $s_0$ is the only vertex of degree $1$.
+
+\emph{Step 3: layers.} $\{s_0\}$ is a layer, and hence $\{s_1\}$ is one. For $1\le i<M$ the neighbours of $s_i$ other than $s_{i-1}$ are $t_i$, of degree $2$, and one vertex of degree $3$, which is $s_{i+1}$ if $i<M-1$ and $r_M$ if $i=M-1$. So by induction all sets $\{s_i\}$, $\{t_i\}$, $\{r_i\}$ are layers, and so are all $D_{p,1}$. The vertices of $U_{p,j}$ have degree $3$ and those of $W_{p,j}$ degree $2$. If $D_{p,j}$ is a layer, its neighbours outside the layers found before form $U_{p,j}\cup W_{p,j}$, or $U_{p,j}$ if $j=m(p)$. So $U_{p,j}$ and $W_{p,j}$ are layers, and then $D_{p,j+1}$ is. Hence all these sets are pairs in the sense of Definition~\ref{def:stable-colourings-any-lattice--equitable-status}. The neighbours of $U_{p,j}$ outside $D_{p,j}$ are the four vertices of a gadget, so these form a layer.
+
+\emph{Step 4: equitable partitions.} Let $P$ be equitable. If two pairs are joined by two disjoint edges, then $P$ splits both or neither. So for each $p\in H$ either all pairs $D_{p,j},W_{p,j},U_{p,j}$ are split or none is. Let $S(P)$ be the set of all $p$ for which they are split. By Lemma~\ref{lem:stable-colourings-any-lattice--two-of-three} the set $S(P)$ is admissible, and it determines $P$ on every set $I$. All other cells lie in pairs or are single vertices. So $S(P)$ determines $P$.
+
+Conversely let $S$ be admissible. Split the pairs of the $p\in S$ and no others, and take on each set $I$ the partition of Lemma~\ref{lem:stable-colourings-any-lattice--two-of-three}. Every edge of $\Gamma$ is an edge at some $I$, or an edge of one of the matchings between two pairs, or has an end that is a cell $\{s_i\}$, $\{t_i\}$ or $\{r_i\}$ whose neighbours in each layer form the whole layer. In each case the numbers of neighbours are constant on cells. Two cells are joined only by edges of one kind. So the partition is equitable.
+
+By Step 1 there is for each $a\in L$ exactly one equitable partition $P_a$ with $S(P_a)=S_a$, and there are no others. If $a\le b$, then $S_a\subseteq S_b$. By Lemma~\ref{lem:stable-colourings-any-lattice--two-of-three} splitting more pairs refines the partition of each $I$, so $P_a\le P_b$. If $P_a\le P_b$, then $P_b$ splits all pairs that $P_a$ splits, so $S_a\subseteq S_b$. As $a$ is $0$ or the greatest element of $S_a\cap G$, this gives $a\le b$. So $a\mapsto P_a$ is an isomorphism from $L$ onto $\mathcal E(\Gamma)$.
+
+\emph{Step 5: counting.} There are $3M-1$ vertices $s_i,t_i,r_i$. There are $c+2e$ rules, so $\sum_pm(p)=3c+6e$. The pairs of $p$ have $2(3m(p)-1)$ vertices, together $6(3c+6e)-2M$. The sets $I$ have $4(c+2e)$ vertices. The sum is $M-1+22c+44e=N-2+45e+22c$. Each pair of elements of $G$ is counted at most once in $e+c$, so $e+c\le\binom{N-1}2$. Hence the number of vertices is at most $N-2+\frac{45}2(N-1)(N-2)\le\frac{45}2N^2$.
+\end{proof}\proves{thm:stable-colourings-any-lattice--one-gadget}\uses{lem:stable-colourings-any-lattice--two-of-three,def:stable-colourings-any-lattice--equitable-status}
+
+\begin{figure}[ht]
+\centering
+\ReaderFigure{The graph with 23 vertices for the chain of three elements 0, y, x. A path on the left leads to the pairs of x and to the pair of y; on the right one gadget joins two copies of the pair of x to the pair of y.}
+\begin{tikzpicture}[scale=.98,
+  v/.style={circle,draw,fill=white,inner sep=0pt,minimum size=3.4mm},
+  bk/.style={v,fill=gray!80},
+  lab/.style={font=\footnotesize}]
+\node[v,label={[lab]left:$s_0$}] (s0) at (0,1.2) {};
+\node[v,label={[lab]left:$s_1$}] (s1) at (0,0) {};
+\node[v,label={[lab]above:$t_1$}] (t1) at (.8,1.2) {};
+\node[v,label={[lab]above:$r_1$}] (r1) at (1.7,1.2) {};
+\node[v,label={[lab]below:$r_2$}] (r2) at (1.7,-2.0) {};
+\foreach \n/\x/\y in {d1/2.8/1.2,w/4.2/1.2,d2/5.6/1.2,u2/7.0/1.2,u1/3.6/-.35}{
+  \node[v] (\n a) at (\x,\y+.32) {}; \node[v] (\n b) at (\x,\y-.32) {};}
+\node[v] (ea) at (2.8,-1.68) {}; \node[bk] (eb) at (2.8,-2.32) {};
+\node[v] (fa) at (4.2,-1.68) {}; \node[bk] (fb) at (4.2,-2.32) {};
+\node[v] (v00) at (8.6,1.35) {}; \node[bk] (v10) at (8.6,.35) {};
+\node[bk] (v01) at (8.6,-.65) {}; \node[v] (v11) at (8.6,-1.65) {};
+\draw (s0)--(s1)--(t1)--(r1) (s1)--(r2) (r1)--(d1a) (r1)--(d1b) (r2)--(ea) (r2)--(eb)
+ (d1a)--(wa)--(d2a)--(u2a) (d1b)--(wb)--(d2b)--(u2b) (d1a)--(u1a) (d1b)--(u1b) (ea)--(fa) (eb)--(fb);
+\draw (u2a)--(v00) (u2a)--(v10) (u2b)--(v01) (u2b)--(v11);
+\draw (u1a)--(v00) (u1a)--(v01) (u1b)--(v10) (u1b)--(v11);
+\draw (fa)--(v00) (fa)--(v11) (fb)--(v10) (fb)--(v01);
+\node[lab] at (2.8,1.95) {$D_{x,1}$}; \node[lab] at (4.2,1.95) {$W_{x,1}$};
+\node[lab] at (5.6,1.95) {$D_{x,2}$}; \node[lab] at (7.0,1.95) {$U_{x,2}$};
+\node[lab] at (2.95,-.35) {$U_{x,1}$}; \node[lab] at (2.8,-2.75) {$D_{y,1}$}; \node[lab] at (4.2,-2.75) {$U_{y,1}$};
+\node[lab] at (9.1,-.15) {$I$};
+\end{tikzpicture}
+\caption{The graph of the proof for the chain $0<y<x$. It has $23$ vertices, and its only rule is $(x,x,y)$. The shades show the stable colouring $P_y$: the pairs of $y$ are split, those of $x$ are not, and $I$ falls into two cells. Vertices in different layers have different colours even if they have the same shade. In $P_0$ no pair is split and $I$ is one cell. In $P_x$ all $23$ colours are different.}\label{fig:stable-colourings-any-lattice--chain-graph}
+\end{figure}
+
+The rule $(x,y,z_\epsilon)$ also allows $x$ alone, $y$ alone or $z_\epsilon$ alone to be split. The last case is excluded by $(z_\epsilon,z_\epsilon,x\vee y)$, together with the rules that lead from $x\vee y$ down to $x$ and $y$. Table~\ref{tab:stable-colourings-any-lattice--sizes} lists some sizes. For these graphs a program that finds all stable colourings of a graph confirms the numbers of stable colourings and their order (Section~\ref{sec:stable-colourings-any-lattice--limits}).
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Lattice&$N$&$e$&$c$&Vertices\\
+\midrule
+Chain of three&3&0&1&23\\
+Subsets of a set with two elements&4&1&2&91\\
+Pentagon, $0<x<x'<1$ and $0<y<1$&5&2&3&159\\
+Three incomparable elements between $0$ and $1$&5&3&3&204\\
+Four incomparable elements between $0$ and $1$&6&6&4&362\\
+Subsets of a set with three elements&8&9&9&609\\
+\bottomrule
+\end{tabular}
+\caption{Numbers of vertices in Theorem~\ref{thm:stable-colourings-any-lattice--one-gadget}.}\label{tab:stable-colourings-any-lattice--sizes}
+\end{table}
+
+\begin{remark}[Fewer rules]\label{rem:stable-colourings-any-lattice--fewer-pairs}
+The proof does not need all incomparable pairs. An element $y$ is \emph{join-irreducible} if it is not $0$ and not the join of two smaller elements. Let $E'$ be the set of the pairs $\{x,y\}\in E$ such that, for one of the two orders of its members, $y$ is minimal among the elements that are not $\le x$. Such a $y$ is join-irreducible: if $y=y_1\vee y_2$ with $y_1,y_2<y$, then $y_1,y_2\le x$, and $y\le x$. So $|E'|\le N\cdot n_{\mathrm{irr}}$, where $n_{\mathrm{irr}}$ is the number of join-irreducible elements. With $E'$ instead of $E$ the proof goes through with two changes. First, let $S$ be admissible and $a$ a maximal element of $S\cap G$. If some $y'\in S\cap G$ is not $\le a$, take $y\le y'$ minimal among the elements that are not $\le a$. Then $y\in S$, and $y$ is not above $a$, since otherwise $a<y'$. So $\{a,y\}\in E'$, and $a\vee y\in S$ is larger than $a$, a contradiction. Second, if $x$ is incomparable with some $y'$, then a minimal $y\le y'$ with $y\not\le x$ is incomparable with $x$, so $x$ still occurs in a rule. The number of vertices is $N-2+45|E'|+22c$. For the lattice of the subsets of a $k$-set, $N=2^k$, both $|E'|$ and $c$ are at most $k2^{k-1}$, and the number of vertices is at most a constant times $N\log N$. For $k=3$ it is $474$ instead of $609$.
+\end{remark}\uses{thm:stable-colourings-any-lattice--one-gadget}
+
+\begin{remark}[Degree two is not enough]\label{rem:stable-colourings-any-lattice--degree-two}
+A connected graph of maximum degree at most $2$ is a path or a cycle, and $\mathcal E(\Gamma)$ is then never a chain of three elements. For paths this is a case of Theorem~\ref{thm:stable-colourings-any-lattice--tree-chain}. Let $\Gamma$ be the cycle with vertices $i\in\Z/n$, $n\ge3$. The orbits of the reflections $i\mapsto-i$ and $i\mapsto2-i$ form two equitable partitions. In the first $\{0\}$ is a cell and $\{1,-1\}$ is a cell with two elements. In the second $\{1\}$ is a cell and $\{0,2\}$ is a cell with two elements. So neither refines the other.
+\end{remark}\uses{def:stable-colourings-any-lattice--equitable-status}
+\section{Some lattices need many vertices}\label{sec:stable-colourings-any-lattice--lower}\ReaderFocus{prop:stable-colourings-any-lattice--degree-three-lower}
+
+There are many lattices and few graphs of degree three.
+
+\begin{proposition}[A lower bound]\label{prop:stable-colourings-any-lattice--degree-three-lower}
+There is a constant $\kappa>0$ such that for all sufficiently large $N$ some lattice with $N$ elements is not isomorphic to $\mathcal E(\Gamma)$ for any simple graph $\Gamma$ of maximum degree at most $3$ with fewer than $\kappa N^{3/2}/\log N$ vertices, nor for any simple graph $\Gamma$ with fewer than $\kappa N^{3/4}$ vertices.
+\end{proposition}\uses{def:stable-colourings-any-lattice--equitable-status}
+\begin{proof}
+Let $q$ be the largest prime with $2(q^2+q+1)+2\le N$, and put $v=q^2+q+1$. There is a prime between $q$ and $2q$ by Bertrand's postulate, so $v\ge\kappa_1N$ for a constant $\kappa_1>0$. Take the $v$ points and $v$ lines of a projective plane of order $q$. There are $(q+1)v>v^{3/2}$ incident pairs of a point and a line. Choose any set of these pairs. Let a point be smaller than a line if the pair is chosen, and let there be no other relations between points and lines. Two points lie on one common line only, so they have at most one common upper bound among the lines. In the same way two lines have at most one common lower bound among the points. Hence we get a lattice after adding a least and a greatest element. Put a chain of $N-2v-2$ further elements on top. This is a lattice with $N$ elements.
+
+There are at least $2^{v^{3/2}}$ choices, and each isomorphism class arises from at most $N!$ of them. So there are at least $2^{v^{3/2}}/N!$ classes, and the logarithm of this number is at least $\kappa_2N^{3/2}$ for large $N$, with a constant $\kappa_2>0$. A graph of maximum degree at most $3$ on the vertices $1,\dots,n$ is given by a list of at most three neighbours for each vertex, so there are at most $(n+1)^{3n}$ of them. If all lattices with $N$ elements occur for such graphs with at most $n$ vertices, then $(n+1)^{3n+1}\ge2^{v^{3/2}}/N!$, and $(3n+1)\log(n+1)\ge\kappa_2N^{3/2}$. This gives $n\ge\kappa N^{3/2}/\log N$ for a suitable $\kappa$. There are at most $2^{n^2/2}$ simple graphs on $n$ vertices, and in the same way $n^2\ge\kappa_3N^{3/2}$.
+\end{proof}
+
+Counting alone cannot give a larger exponent than $3/2$ here. According to Kohonen \cite[Section 2]{stable-colourings-any-lattice--kohonen}, it follows from work of Klotz and Lucht and of Kleitman and Winston \cite{stable-colourings-any-lattice--kleitman-winston} that the number of all lattices with $N$ elements has lower and upper bounds of the form $C^{N^{3/2}+o(N^{3/2})}$ with constants $C>1$. The upper bound of Theorem~\ref{thm:stable-colourings-any-lattice--one-gadget} is quadratic because of the number $e$ of incomparable pairs. By Remark~\ref{rem:stable-colourings-any-lattice--fewer-pairs} it is smaller for lattices with few join-irreducible elements.
+
+\section{Trees}\label{sec:stable-colourings-any-lattice--trees}\ReaderFocus{thm:stable-colourings-any-lattice--tree-chain}
+
+Trees have maximum degree as large as one likes, and many of them have many stable colourings. But they do not give all lattices. Repeatedly removing all leaves from a finite tree $T$ leaves one vertex or two adjacent vertices, the \emph{centre} of $T$.
+
+\begin{lemma}[Equitable partitions of trees]\label{lem:stable-colourings-any-lattice--tree-siblings}
+Let $T$ be a finite tree and $P$ an equitable partition of $T$.
+\begin{enumerate}
+\item The centre is a union of cells. Vertices in one cell have the same distance from the centre.
+\item Let the centre be one vertex $r$. For a vertex $w$ let $T_w$ be the subtree of $w$ and its descendants, seen from $r$. Let $w\ne w'$ be in one cell. Then $T_w\cong T_{w'}$ as rooted trees, and there are two different vertices $u,u'$ in one cell with the same parent such that $w\in T_u$ and $w'\in T_{u'}$.
+\end{enumerate}
+\end{lemma}\uses{def:stable-colourings-any-lattice--equitable-status}
+\begin{proof}
+(1) The leaves are a union of cells, because they are the vertices of degree $1$. If $T$ has more than two vertices, removing them leaves a tree, and $P$ restricts to an equitable partition of it. After finitely many steps the centre remains. So the centre is a layer, and the vertices at distance $1,2,\dots$ from it form layers.
+
+(2) A vertex other than $r$ has exactly one neighbour nearer to $r$, its parent. The parents of vertices of one cell are in one cell: if the parent of $w$ is in the cell $C$, then all vertices of $C$ are nearer to $r$ than $w$ and $w'$, and $w'$ has one neighbour in $C$. Moreover $w$ and $w'$ have equally many children in each cell. By induction, beginning with the vertices farthest from $r$, vertices in one cell have isomorphic subtrees. Now go up from $w$ and $w'$ at the same time until the first common ancestor. The two vertices just below it are $u$ and $u'$.
+\end{proof}
+
+\begin{theorem}[Trees never give a chain of three]\label{thm:stable-colourings-any-lattice--tree-chain}
+Let $T$ be a finite tree with more than two stable colourings. Then at least two stable colourings are maximal among those that are not the partition into points. So $\mathcal E(T)$ is never a chain with more than two elements.
+\end{theorem}\uses{def:stable-colourings-any-lattice--equitable-status}
+\begin{proof}
+If the centre consists of two vertices, subdivide the edge between them by a new vertex, which is then the centre. The equitable partitions of $T$ correspond to those of the new tree by adding the new vertex as a cell, and the order is the same. So let the centre be one vertex $r$. Let $d$ be the partition into points. Suppose that among the equitable partitions other than $d$ only one is maximal, and call it $c$. We show that $c$ and $d$ are the only equitable partitions.
+
+Let $w\ne w'$ be vertices with the same parent and $\theta\colon T_w\to T_{w'}$ an isomorphism of rooted trees. Let $P_\theta$ be the partition with the cells $\{t,\theta(t)\}$ for $t\in T_w$, and all other vertices alone. These are the orbits of an automorphism of order two, so $P_\theta$ is equitable. It is not $d$, so $P_\theta\le c$.
+
+By Lemma~\ref{lem:stable-colourings-any-lattice--tree-siblings}(2) there are two different vertices $u,u'$ with the same parent in one cell of $c$. Let $w\ne w'$ be any two vertices with the same parent that lie in one cell of some equitable partition. By the lemma there is an isomorphism $\theta\colon T_w\to T_{w'}$. As $c$ refines $P_\theta$, the vertices $u,u'$ are in one cell of $P_\theta$, and $\{u,u'\}=\{t,\theta(t)\}$ for some $t\in T_w$. If $t\ne w$, the parents of $t$ and $\theta(t)$ lie in the disjoint trees $T_w$ and $T_{w'}$. But $u$ and $u'$ have the same parent. So $t=w$ and $\{w,w'\}=\{u,u'\}$. Hence $\{u,u'\}$ is the only pair of vertices with the same parent that lies in a cell of any equitable partition.
+
+Let $R\ne d$ be equitable. By Lemma~\ref{lem:stable-colourings-any-lattice--tree-siblings}(2), of two different vertices in one cell of $R$ one is in $T_u$ and the other in $T_{u'}$, and $u,u'$ are in one cell of $R$. So no cell has three elements. If $t\in T_u$ and $t'\in T_{u'}$ are in one cell, then each child of $t$ is in one cell with a child of $t'$, and conversely. Going down from $u$ and $u'$, we see that every vertex of $T_u$ is in one cell with a vertex of $T_{u'}$. So $R$ has exactly $|T|-|T_u|$ cells. This holds for $c$ as well. As $R\le c$, it follows that $R=c$.
+\end{proof}\uses{lem:stable-colourings-any-lattice--tree-siblings}
+
+\begin{figure}[ht]
+\centering
+\ReaderFigure{A binary tree with seven vertices, twice. The two vertices in the middle row have the same colour. The four leaves are matched in two different ways.}
+\begin{tikzpicture}[scale=1,every node/.style={circle,draw,inner sep=0pt,minimum size=5mm,font=\footnotesize}]
+\foreach \shift/\a/\b/\c/\e/\fa/\fb/\fc/\fe in {0/3/4/3/4/white/gray!65/white/gray!65,6/3/4/4/3/white/gray!65/gray!65/white}{
+  \begin{scope}[xshift=\shift cm]
+  \node[fill=gray!10] (r) at (0,0) {1};
+  \node[fill=gray!35] (u) at (-1.2,-.9) {2}; \node[fill=gray!35] (w) at (1.2,-.9) {2};
+  \node[fill=\fa] (a) at (-1.8,-1.9) {\a}; \node[fill=\fb] (b) at (-.6,-1.9) {\b};
+  \node[fill=\fc] (c) at (.6,-1.9) {\c}; \node[fill=\fe] (e) at (1.8,-1.9) {\e};
+  \draw (r)--(u) (r)--(w) (u)--(a) (u)--(b) (w)--(c) (w)--(e);
+  \end{scope}}
+\end{tikzpicture}
+\caption{Two ways to give the two vertices of the middle row one colour. Neither refines the other, and no stable colouring that refines both gives these two vertices one colour. The numbers are the colours.}\label{fig:stable-colourings-any-lattice--tree}
+\end{figure}
+
+The reason for the difference between trees and general graphs is visible in Figure~\ref{fig:stable-colourings-any-lattice--tree}. To give two vertices of a tree one colour is to match their subtrees, and a matching is an automorphism. The same graph with other matchings has other colourings, incomparable with the first. In the gadget of Section~\ref{sec:stable-colourings-any-lattice--gadget}, on the other hand, a colouring can exist without an automorphism behind it.
+\section{Regular graphs}\label{sec:stable-colourings-any-lattice--regular}\ReaderFocus{thm:stable-colourings-any-lattice--regular}
+
+In a regular graph the partition $o$ with one cell is equitable. Colour refinement stops at once, and no vertex can be marked by its degree. The following two graphs show that the lattice can be small all the same.
+
+\subsection*{Two graphs with 96 vertices}
+
+Write a partition of six objects as a word of six digits, where equal digits mean the same cell. The matrix
+\begin{equation}\label{eq:stable-colourings-any-lattice--small-matrix}
+\begin{pmatrix}2&2&1&3&3&1\\2&2&1&2&2&3\\1&1&3&2&2&3\\3&2&2&1&2&2\\3&2&2&2&2&1\\1&3&3&2&1&2\end{pmatrix}
+\end{equation}
+is symmetric, its row sums are $12$, and, as one checks directly, it maps $V_Q$ into itself for the three partitions $Q$ of the six indices $000000$, $000111$ and the partition into points. Nothing below uses that there are no others. The construction below replaces each index by a block of $16$ vertices and gives a regular graph of degree $6\cdot8+12=60$.
+
+\begin{proposition}[Two explicit regular graphs]\label{prop:stable-colourings-any-lattice--regular-96}\evidence{check_stable_colourings}
+There are connected regular graphs with $96$ vertices, one of degree $60$ and one of degree $61$, such that the lattice of all stable colourings is a chain of three elements for the first, and the lattice of the subsets of a set with two elements for the second. The numbers of colours are $1,2,96$ and $1,2,3,96$.
+\end{proposition}\uses{def:stable-colourings-any-lattice--equitable-status}
+
+A complete search through the partitions of $96$ points is not possible, but there is a short certificate.
+
+\begin{lemma}[A certificate]\label{lem:stable-colourings-any-lattice--certificate}
+Let $\Gamma$ be a finite simple graph with adjacency matrix $A$, and $B$ a partition of its vertices in which every cell has at least two elements. Let $S$ be the sum of the spaces $V_P$ over all equitable $P\le B$, and let $h$ be the characteristic polynomial of $A$ on $S$. Suppose that the characteristic polynomial of $A$ is $gh$, where $g$ is irreducible over $\Q$ and does not divide $h$. Then every equitable partition $P$ of $\Gamma$ either satisfies $P\le B$ or is the partition into points.
+\end{lemma}\uses{def:stable-colourings-any-lattice--equitable-status}
+\begin{proof}
+All spaces $V_P$ are spanned by rational vectors. The kernel $K$ of $g(A)$ is the orthogonal complement of $S$, since $A$ is symmetric and $g,h$ have no common factor. Let $P$ be equitable. Then $V_P$ is invariant under $A$, so it is the sum of $V_P\cap S$ and $V_P\cap K$. As $g$ is irreducible, $K$ has no rational invariant subspaces other than $0$ and $K$. If $V_P\cap K=0$, then $V_P\subseteq S\subseteq V_B$ and $P\le B$. Otherwise $K\subseteq V_P$. If then two vertices $a\ne b$ were in one cell of $P$, the function $1_a-1_b$ would be orthogonal to $V_P$, hence to $K$, and would lie in $S\subseteq V_B$. But it is not constant on the cell of $B$ that contains $a$: its value is $1$ at $a$ and $0$ or $-1$ at the other elements. So $P$ is the partition into points.
+\end{proof}\uses{def:stable-colourings-any-lattice--equitable-status}
+
+\begin{proof}[Proof of Proposition~\ref{prop:stable-colourings-any-lattice--regular-96}]
+The two graphs are stored with the program described in Section~\ref{sec:stable-colourings-any-lattice--limits}. Let $B$ be the partition into the six blocks of $16$ vertices. There are $203$ partitions $P\le B$. Testing them all, the program finds that exactly $000000,000111$ are equitable for the first graph, and exactly $000000,000111,012012$ for the second. So $S$ has dimension $2$ and $4$, respectively. The cofactor $g$ has degree $94$ and $92$. It is irreducible over $\Q$: the degree of a factor over $\Q$ is, for every prime $p$, a sum of degrees of irreducible factors modulo $p$, and the program finds that only $0$ and $\deg g$ have this property for $p=101,103,107$ in the first case and $p=101,103$ in the second. Apply Lemma~\ref{lem:stable-colourings-any-lattice--certificate}.
+\end{proof}\proves{prop:stable-colourings-any-lattice--regular-96}\uses{lem:stable-colourings-any-lattice--certificate}
+
+\subsection*{All finite lattices}
+
+\begin{theorem}[Regular graphs]\label{thm:stable-colourings-any-lattice--regular}
+Every finite lattice is isomorphic to the lattice $\mathcal E(\Gamma)$ of all stable colourings of a finite connected regular simple graph $\Gamma$.
+\end{theorem}\uses{def:stable-colourings-any-lattice--equitable-status}
+
+If $\Gamma$ is regular of degree $D\geq1$ with adjacency matrix $A$, then $\frac1DA$ is the transition matrix of the simple random walk on $\Gamma$, and by \eqref{eq:stable-colourings-any-lattice--invariant} the equitable partitions are the partitions with $\frac1DAV_P\subseteq V_P$. These are the partitions under which the walk stays a Markov chain for every initial distribution.
+
+\emph{Strategy.} We first find a symmetric integer matrix on a small set $X$ whose invariant partitions form $L$. Then each $x\in X$ is replaced by a large block of vertices, with numbers of edges between the blocks that imitate the matrix. Two things remain. The partition into the blocks themselves is not wanted. A change of boundedly many edges destroys it and keeps the coarser ones; the partition into points then takes its place at the top. And no other partition may split a block. This is achieved by random choices that do not disturb the numbers of edges. The first lemma is linear algebra. A reader may accept Lemmas~\ref{lem:stable-colourings-any-lattice--coarse-lumpings} and~\ref{lem:stable-colourings-any-lattice--split-block} at first and go to the end of the section.
+
+\begin{lemma}[Symmetric integer matrices]\label{lem:stable-colourings-any-lattice--integer-matrix}
+Let $L$ be a finite lattice with $k\ge1$ join-irreducible elements. There are a set $X$ with $q=2\cdot3^{k-1}$ elements, a symmetric matrix $n_0$ of positive integers on $X$ with constant row sums, and an isomorphism $a\mapsto Q_a$ from $L$ onto the set of all partitions $Q$ of $X$ with $n_0V_Q\subseteq V_Q$, ordered by $\le$. The partition $Q_1$ is that into points. Moreover there is a nonzero $\tau\in\Z^X$ that is orthogonal to $V_{Q_a}$, for the standard inner product, for all $a\ne1$.
+\end{lemma}\uses{def:stable-colourings-any-lattice--equitable-status}
+\begin{proof}
+Let the join-irreducible elements be $1,\dots,k$. The sets $\{j:j\le a\}$, $a\in L$, form a family $F$ of subsets of $[k]=\{1,\dots,k\}$. Every element of $L$ is the join of the join-irreducible elements below it, so $F$ with inclusion is isomorphic to $L$. It is closed under intersections and contains $\emptyset$ and $[k]$. For $J\subseteq[k]$ let $\operatorname{cl}J$ be the least member of $F$ that contains $J$.
+
+\emph{The space.} Let $X=X_1\times\dots\times X_k$ with $|X_1|=2$ and $|X_j|=3$ for $j\ge2$. Let $Z_j$ be the space of the functions on $X_j$ with sum $0$, and for $J\subseteq[k]$ let $Z_J$ be the span of the functions $\prod_{j\in J}z_j(x_j)$, $z_j\in Z_j$. Then $\R^X$ is the orthogonal sum of the $Z_J$. For $S\in F$ let $V_S$ be the space of the functions of $(x_j)_{j\in S}$. This is $V_Q$ for the partition $Q=Q_S$ by these coordinates. Put $Y_S=\bigoplus_{\operatorname{cl}J=S}Z_J$. As $J\subseteq S$ if and only if $\operatorname{cl}J\subseteq S$,
+\begin{equation}\label{eq:stable-colourings-any-lattice--layers-of-space}
+V_S=\bigoplus_{J\subseteq S}Z_J=\bigoplus_{S'\in F,\;S'\subseteq S}Y_{S'}\qquad(S\in F).
+\end{equation}
+
+\emph{$1$ and $Y_S$ generate the algebra $V_S$.} Since $Z_S\subseteq Y_S\subseteq V_S$, it is enough that the functions in $Z_S$ separate the values of $(x_j)_{j\in S}$, for $S\neq\emptyset$. Let $x,x'\in X$ with $z(x)=z(x')$ for all $z\in Z_S$. The evaluation at $x$ on $Z_S$ is the tensor product of the evaluations $\delta_{x_j}\in Z_j^*$, which are not zero. So $\delta_{x_j}=\gamma_j\delta_{x'_j}$ for $j\in S$ with $\prod_j\gamma_j=1$. If $|X_j|=3$, the three evaluations have sum $0$ and span the plane $Z_j^*$. So no two of them are proportional, and $x_j=x_j'$, $\gamma_j=1$. If $1\in S$ and $x_1\ne x_1'$, then $\gamma_1=-1$, and the product is $-1$, a contradiction. So $x_j=x'_j$ for all $j\in S$.
+
+\emph{Common invariant partitions.} Let $\mathcal C$ be the set of all symmetric operators on $\R^X$ that map each $Y_S$, $S\in F$, into itself. By \eqref{eq:stable-colourings-any-lattice--layers-of-space} they preserve all $V_S$. Conversely let $R$ be a partition such that $V_R$ is invariant under $\mathcal C$. The projections onto the $Y_S$ are in $\mathcal C$, so $V_R$ is the sum of the $V_R\cap Y_S$. If this intersection contains $z\ne0$ and $z'\in Y_S$, then the operator $f\mapsto\langle z,f\rangle z'+\langle z',f\rangle z$ is in $\mathcal C$, and its value at $z$ shows that $z'\in V_R$. So $V_R=\bigoplus_{S\in\mathcal D}Y_S$ for some $\mathcal D\subseteq F$, and $\emptyset\in\mathcal D$ because $V_R$ contains the constants. The space $V_R$ is closed under products. So $V_S\subseteq V_R$ for $S\in\mathcal D$. If $S,S'\in\mathcal D$, then $V_R$ contains all functions of the coordinates in $S\cup S'$, among them $Z_{S\cup S'}\ne0$, which lies in $Y_{S''}$ for $S''=\operatorname{cl}(S\cup S')$. So $S''\in\mathcal D$. Hence $\mathcal D$ has a greatest member $S$, and $V_S\subseteq V_R\subseteq V_S$, that is, $R=Q_S$.
+
+\emph{One matrix.} The members of $\mathcal C$ with $1\mapsto1$ form an affine space $\mathcal C_1$ that is given by rational equations. It contains the matrix with all entries $1/q$. Let $R$ be a partition that is not one of the $Q_S$. Some member of $\mathcal C$ does not preserve $V_R$, and after adding a multiple of the projection onto the constants, which preserves $V_R$, it is in $\mathcal C_1$. So the members of $\mathcal C_1$ that preserve $V_R$ form a proper affine subspace. Finitely many of them do not cover a neighbourhood of the matrix $1/q$. So there is a rational matrix in $\mathcal C_1$ with positive entries that preserves $V_R$ only for the $R=Q_S$. Multiply it by a common denominator to get $n_0$. Finally, $Y_{[k]}$ contains $Z_{[k]}\ne0$, has a rational basis, and is orthogonal to $V_S$ for $S\ne[k]$. Let $\tau$ be a nonzero integer vector in it.
+\end{proof}
+
+\paragraph{Construction.}
+The complete graphs on one and two vertices realize the lattices with one and two elements. Let $L$ have at least three elements. Then $k\ge2$ and $q\ge6$. Take $X$, $n_0$, $\tau$ from Lemma~\ref{lem:stable-colourings-any-lattice--integer-matrix}. Let $\ell\ge4$ be even and large, $\mathbb T=(\Z/\ell)^2$ and $\nu=\ell^2$. The vertex set is $X\times\mathbb T$, and $\{x\}\times\mathbb T$ is the \emph{block} $x$. Let $B$ be the partition into blocks. Join two points of $\mathbb T$ if they differ by $\pm1$ in one coordinate and agree in the other. The edges of this torus fall into four perfect matchings: the horizontal and the vertical ones, each with even or with odd first end. For $x\ne y$ in $X$ choose one of these four matchings, $\mathcal M_{x,y}$, such that for each $x$ all four occur among the $\mathcal M_{x,y}$, $y\ne x$. This is possible since $q-1\ge5$. We regard $\mathcal M_{x,y}$ as a matching of the block $x$ and call its edges the \emph{twin pairs of block $x$ for $y$}. There are $\nu/2$ of them, an even number.
+
+\emph{Special vertices.} Choose disjoint sets $Z^+,Z^-$ of vertices, each with $|\tau(x)|$ elements in block $x$ for all $x$, such that no two elements of $Z^+\cup Z^-$ in one block are adjacent in the torus. Let $\varphi$ be the function with the value $\operatorname{sgn}\tau(x)$ at the vertices of $Z^+$ in block $x$, for all $x$, and $0$ outside $Z^+$. Let $\psi$ be the same for $Z^-$. Put $\Delta=\varphi\psi^{\mathsf T}+\psi\varphi^{\mathsf T}$. This is a symmetric matrix with entries $0,\pm1$ and zero diagonal.
+
+\emph{Edges between blocks $x\ne y$.} Let $\pi$ be a twin pair of block $x$ for $y$ and $\pi'$ a twin pair of block $y$ for $x$. There are two perfect matchings between $\pi$ and $\pi'$, and we take the edges of one of them. The choice is one \emph{coin}. In addition choose $n_0(x,y)$ disjoint perfect matchings between the $\nu/2$ twin pairs of block $x$ and the $\nu/2$ twin pairs of block $y$. If $\pi$ and $\pi'$ are matched by one of them, take all four edges between $\pi$ and $\pi'$; then there is no coin. Choose these matchings such that no two pairs that both contain special vertices are matched. This excludes only boundedly many out of $\nu/2$ disjoint perfect matchings. So each vertex of block $x$ has exactly $\nu/2+n_0(x,y)$ neighbours in block $y$, and conversely.
+
+\emph{Edges inside block $x$.} Proceed in the same way with one of the four matchings of the torus. There is one coin for each two different twin pairs, there is no edge inside a twin pair, and we use $n_0(x,x)+1$ disjoint perfect matchings of the complete graph on the $\nu/2$ twin pairs. Here too no two twin pairs that both contain special vertices are matched by one of these perfect matchings, which again excludes only boundedly many of them. Each vertex has $(\nu/2-1)+n_0(x,x)+1=\nu/2+n_0(x,x)$ neighbours in its own block.
+
+Let $A_0$ be the adjacency matrix obtained so far. If $\pi$ and $\pi'$ contain special vertices $i$ and $j$, we choose their coin such that $A_0(i,j)=0$ if $\Delta(i,j)=1$, and $A_0(i,j)=1$ if $\Delta(i,j)=-1$. A twin pair contains at most one special vertex, so this is possible. These coins and all coins inside blocks are fixed. The other coins, between different blocks, are called \emph{free}, and they are independent and fair. Finally $A=A_0+\Delta$ is the adjacency matrix of a simple graph $\Gamma$.
+
+\begin{lemma}[Partitions coarser than the blocks]\label{lem:stable-colourings-any-lattice--coarse-lumpings}
+$\Gamma$ is regular. For large $\ell$ the equitable partitions $R\le B$ of $\Gamma$ are exactly the partitions $\widehat Q_a$ with the cells $C\times\mathbb T$, $C$ a cell of $Q_a$, for $a\in L$, $a\ne1$.
+\end{lemma}\uses{lem:stable-colourings-any-lattice--integer-matrix}
+\begin{proof}
+The function $1$ is in $V_{Q_a}$ for every $a$, so $\sum_x\tau(x)=0$ and $\Delta1=0$. The row sums of $A_0$ are constant. So $\Gamma$ is regular. Let $a\ne1$ and let $f\in V_{\widehat Q_a}$, regarded as a function on $X$. Its inner products with $\varphi$ and $\psi$ are both $\langle f,\tau\rangle=0$. So $\Delta f=0$, and $Af=A_0f$ is in $V_{\widehat Q_a}$, since $n_0V_{Q_a}\subseteq V_{Q_a}$.
+
+Conversely let $R\le B$ be equitable. Its cells are the sets $C\times\mathbb T$ for the cells $C$ of a partition $Q$ of $X$. A vertex of block $x$ that is not special has $\frac\nu2|C|+\sum_{y\in C}n_0(x,y)$ neighbours in $C\times\mathbb T$. So $n_0V_Q\subseteq V_Q$, and $Q=Q_a$ for some $a$. If $a=1$, then $R=B$. Take $x$ with $\tau(x)\ne0$. A vertex of $Z^+$ in block $x$ has $\operatorname{sgn}(\tau(x))\,\tau(x)=|\tau(x)|$ more neighbours in block $x$ than the vertices of the block that are not special. This is a contradiction.
+\end{proof}
+
+\begin{lemma}[Boundary in the torus]\label{lem:stable-colourings-any-lattice--torus}
+Let $S\subseteq\mathbb T$ and let $\alpha$ be the smaller of $|S|$ and $|\mathbb T\setminus S|$. At least $2\sqrt\alpha$ edges of the torus join $S$ to its complement.
+\end{lemma}\uses{sec:stable-colourings-any-lattice--regular}
+\begin{proof}
+Let $r$ rows and $r'$ columns meet both $S$ and its complement. Each of them contains at least two of the edges in question. So their number $D$ is at least $2(r+r')$. If $r=\ell$ or $r'=\ell$, then $D\ge2\ell\ge2\sqrt\alpha$. Otherwise some row and some column lie in $S$ or in its complement. Every such row meets every such column, so all of them lie in the same one of the two sets. The other set has at most $rr'\le(D/4)^2$ elements, and $D\ge4\sqrt\alpha$.
+\end{proof}
+
+\begin{lemma}[Partitions that split a block]\label{lem:stable-colourings-any-lattice--split-block}
+With probability tending to $1$ as $\ell\to\infty$, the partition into points is the only equitable partition $R$ of $\Gamma$ with $R\not\le B$.
+\end{lemma}\uses{lem:stable-colourings-any-lattice--torus}
+\begin{proof}
+Let $n=q\nu$ be the number of vertices. Constants, among them $\kappa>0$ and those in $O(\cdot)$, depend on $L$, $n_0$ and $\tau$ only, and $\kappa$ may change from line to line. Let $R$ be a partition of the vertices, not into points, with $R\not\le B$. Call a vertex \emph{lonely} if it is a cell of $R$. Let $m\ge2$ be the number of vertices that are not lonely, and $m_x$ the number of those in block $x$. For $x\ne y$ let $\Theta_{y,x}$ be the set of the twin pairs of block $y$ for $x$ whose two vertices are in different cells. We regard its members as the edges of a multigraph whose vertices are the cells of $R$ that meet block $y$. Let $b=O(1)$ bound the number of twin pairs of block $y$ for $x$ that have no free coin with a given twin pair of block $x$ for $y$. There are at most $n_0(x,y)$ that are joined to it by all four edges, and boundedly many with a special vertex.
+
+\emph{Step 1: one pair of blocks.} Let $x\ne y$, $m_x\ge1$ and $\Theta\subseteq\Theta_{y,x}$. We claim
+\begin{equation}\label{eq:stable-colourings-any-lattice--pair-bound}
+\Pr(R\text{ is equitable})\le\beta^{\lceil m_x/24\rceil-\varepsilon},
+\end{equation}
+where $\varepsilon=0$ in cases (a) and (b), and
+\begin{enumerate}
+\item[(a)] $\beta=2^{-(f-1)/2+b}$ if $\Theta$ is a forest with $f$ edges;
+\item[(b)] $\beta=\bigl((D-1)/2-b\bigr)^{-1/2}$ if $\Theta$ has $D$ members, each of them joins one fixed cell $C_0$ to another cell, and $(D-1)/2-b\ge1$;
+\item[(c)] $\beta=\frac12$ and $\varepsilon=O(1)$ if $\Theta\ne\emptyset$; here a negative exponent is replaced by $0$.
+\end{enumerate}
+
+\emph{Choice of vertices.} Choose a representative in each cell $C$ with at least two elements: in block $x$ if $C$ has at least two elements there, and outside block $x$ otherwise. In case (c) fix some $\theta\in\Theta$, and in the second situation choose the representative outside $\theta$ if possible. At least $m_x/2$ of the vertices of block $x$ that are not lonely are not representatives. Choose one of them from each twin pair of block $x$ for $y$ that contains any. These are at least $m_x/4$ vertices. For such a vertex $w$ let $\rho_w$ be the representative of its cell. Join two chosen vertices $w,w'$ if $\rho_w$ is in the twin pair of $w'$. In this graph each vertex sends out at most one edge, so it can be coloured with three colours. So there is a set $J$ of at least $m_x/12$ chosen vertices such that $\rho_w$ is never in the twin pair of another member of $J$.
+
+In cases (a) and (b) divide $\Theta$ into two parts whose sizes differ by at most one. For $w\in J$ the vertex $\rho_w$ is in at most one member of $\Theta$. So there are a part $\Theta'$ and a set $J'\subseteq J$ with $|J'|\ge|J|/2$ such that $\rho_w$ is in no member of $\Theta'$ for $w\in J'$. In case (c) let $\Theta'=\{\theta\}$, and let $J'$ be the set of the $w\in J$ such that $\rho_w\notin\theta$ and there is a free coin between $\theta$ and the twin pair of $w$. If $\rho_w\in\theta$, then by the choice of the representatives the cell of $w$ consists of $w$ and one vertex of $\theta$. This happens for at most two $w$. So $|J'|\ge|J|-2-b$.
+
+\emph{Independent events.} Fix all coins except the free coins between the twin pairs of the $w\in J'$ and the members of $\Theta'$. For $w\in J'$ let $E_w$ be the event that $w$ and $\rho_w$ have equally many neighbours in every cell. If $R$ is equitable, all $E_w$ occur. Suppose first that $\rho_w$ is not the twin of $w$. By the choice of $J$ and $J'$ the neighbours of $\rho_w$ are now fixed. The vector of the numbers of neighbours of $w$ in the cells is a fixed vector plus $\sum_\theta1_{C(\theta)}$. Here $\theta$ runs through the members of $\Theta'$ that have a free coin with the twin pair of $w$, and $C(\theta)$ is one of the two cells that meet $\theta$, chosen by this coin. If $\rho_w$ is the twin of $w$, it is joined to the other vertex of $\theta$ each time. Then $E_w$ prescribes the value of the difference, and hence again that of $\sum_\theta1_{C(\theta)}$. The events $E_w$, $w\in J'$, depend on different coins, so they are independent.
+
+In case (a) different choices give different sums, because the differences of the indicators of the two ends of the edges of a forest are linearly independent. So $\Pr(E_w)\le2^{-(|\Theta'|-b)}$ and $|\Theta'|\ge(f-1)/2$. In case (b) the coordinate of the sum at $C_0$ is a binomial variable with $D'\ge|\Theta'|-b\ge(D-1)/2-b$ fair trials. It takes each value with probability at most $2^{-D'}\binom{D'}{\lfloor D'/2\rfloor}\le D'^{-1/2}$. In case (c) $\Pr(E_w)\le\frac12$. As $|J'|\ge m_x/24$ in cases (a) and (b) and $|J'|\ge m_x/12-O(1)$ in case (c), this proves \eqref{eq:stable-colourings-any-lattice--pair-bound}.
+
+\emph{Step 2: many cells in some block.} Put $\Lambda=\log_2n$, and suppose that at least $\Lambda^2$ cells meet some block $y$. The torus is connected, and it is the union of the matchings $\mathcal M_{y,x}$, $x\ne y$. So the four corresponding multigraphs together connect these cells, and for some $x\ne y$ the set $\Theta_{y,x}$ contains a forest with at least $(\Lambda^2-1)/4$ edges. If $m_x\ge m/\sqrt\Lambda$, then (a) gives $\Pr(R\text{ is equitable})\le2^{-\kappa\Lambda^{3/2}m}$ for large $n$. If not, let $x'$ be a block with $m_{x'}\ge m/q$. For large $n$ we have $x'\ne x$, and block $x$ has at least $\nu-n/\sqrt\Lambda\ge\nu/2$ lonely vertices. They lie in at least $\nu/4$ twin pairs of block $x$ for $x'$. Each of these pairs is an edge with an end at a cell that meets no other twin pair. So they form a forest, and (a), applied to $x'$ and $x$ in place of $x$ and $y$, gives $\Pr(R\text{ is equitable})\le2^{-\kappa\nu m}$. The number of partitions with exactly $m$ vertices that are not lonely is at most $n^mm^m\le2^{2\Lambda m}$. The sum over $m\ge2$ of $2^{2\Lambda m}(2^{-\kappa\Lambda^{3/2}m}+2^{-\kappa\nu m})$ tends to $0$.
+
+\emph{Step 3: few cells in every block.} Now suppose that fewer than $\Lambda^2$ cells meet each block. Then $m_x\ge\nu-\Lambda^2\ge\nu/2$ for all $x$ and large $n$, and there are fewer than $q\Lambda^2$ cells. For each block $x$ choose a cell $C_x$ whose intersection with the block is largest. Let $\zeta$ be the largest number of vertices of a block $x$ outside $C_x$, and let $y$ be a block for which it is attained. As $R\not\le B$, $\zeta\ge1$.
+
+Suppose that $\zeta\le\nu/\Lambda^2$. Some edge of the torus in block $y$ joins vertices in different cells, so $\Theta_{y,x}\ne\emptyset$ for some $x$, and (c) gives the bound $2^{-\kappa\nu}$. A partition is determined by the cells $C_x$, the vertices outside them in each block, and the cells of these vertices. So the number of partitions with given $\zeta$ is at most
+\[\bigl((\zeta+1)(\mathrm e\nu/\zeta)^\zeta(q\Lambda^2)^{\zeta+1}\bigr)^q=2^{O(\nu/\Lambda)} ,\]
+where $\mathrm e$ is Euler's number. The sum over all $\zeta$ of these numbers, times $2^{-\kappa\nu}$, tends to $0$.
+
+Suppose that $\zeta>\nu/\Lambda^2$. Let $S\subseteq\mathbb T$ be the part of block $y$ in $C_y$. Then $|S|\ge\nu/\Lambda^2$, since fewer than $\Lambda^2$ cells meet the block, and $|\mathbb T\setminus S|=\zeta$. By Lemma~\ref{lem:stable-colourings-any-lattice--torus} at least $2\sqrt\nu/\Lambda$ edges of the torus leave $S$. So for some $x$ at least $\frac12\sqrt\nu/\Lambda$ members of $\Theta_{y,x}$ join $C_y$ to other cells. By (b) the probability is, for large $\nu$, at most $(\nu^{-1/5})^{\nu/48}$. There are at most $(q\Lambda^2)^n=2^{O(\nu\log\Lambda)}$ such partitions, and the product tends to $0$, since $\log\nu$ grows faster than $\log\Lambda$.
+
+So the sum over all $R$ of the probabilities that $R$ is equitable tends to $0$.
+\end{proof}\uses{lem:stable-colourings-any-lattice--torus}
+
+\begin{proof}[Proof of Theorem~\ref{thm:stable-colourings-any-lattice--regular}]
+Take $\ell$ large, and choose the coins such that no partition $R\not\le B$ other than the partition $d$ into points is equitable. This is possible by Lemma~\ref{lem:stable-colourings-any-lattice--split-block}. By Lemma~\ref{lem:stable-colourings-any-lattice--coarse-lumpings} the equitable partitions of $\Gamma$ are $d$ and the $\widehat Q_a$ with $a\ne1$. As $d$ refines all others, $1\mapsto d$ and $a\mapsto\widehat Q_a$ for $a\ne1$ define an isomorphism from $L$ onto $\mathcal E(\Gamma)$. If $\Gamma$ were not connected, a component and its complement would form an equitable partition with two cells, because $\Gamma$ is regular. It is not $d$, so it would be coarser than $B$, and there would be two blocks without an edge between them. But any two blocks are joined.
+\end{proof}\proves{thm:stable-colourings-any-lattice--regular}\uses{lem:stable-colourings-any-lattice--integer-matrix,lem:stable-colourings-any-lattice--coarse-lumpings,lem:stable-colourings-any-lattice--split-block}
+
+The proof needs $\log\nu$ to be large compared with $q$, so the graphs are very large, and it does not produce them explicitly. The graphs of Proposition~\ref{prop:stable-colourings-any-lattice--regular-96} come from the same construction with $q=6$ and $\ell=4$. There one choice of the coins was made, and Lemma~\ref{lem:stable-colourings-any-lattice--certificate} replaces the estimates.
+\section{Fractional automorphisms}\label{sec:stable-colourings-any-lattice--fractional}\ReaderFocus{prop:stable-colourings-any-lattice--idempotents}
+
+Colour refinement has a second description by matrices. Let $A$ be the adjacency matrix of a simple graph $\Gamma$ with $n$ vertices. A \emph{fractional automorphism} of $\Gamma$ is a matrix with nonnegative entries and all row and column sums $1$ that commutes with $A$. Among them are the permutation matrices of the automorphisms. The corresponding relaxation of isomorphism, due to Tinhofer \cite{stable-colourings-any-lattice--tinhofer-birkhoff}, holds between two graphs if and only if colour refinement does not distinguish them; see Ramana, Scheinerman and Ullman \cite{stable-colourings-any-lattice--ramana-scheinerman-ullman}. The product of two fractional automorphisms is one, so they form a compact convex semigroup.
+
+\begin{proposition}[Idempotent fractional automorphisms]\label{prop:stable-colourings-any-lattice--idempotents}
+For a partition $P$ of the vertices of $\Gamma$ let $E_P$ be the matrix that replaces a function by its averages over the cells of $P$. Then $P\mapsto E_P$ is a bijection from the equitable partitions of $\Gamma$ onto the idempotent fractional automorphisms, and $P\le P'$ if and only if $E_PE_{P'}=E_P$. So for every finite lattice $L$ there is a connected graph of maximum degree at most $3$ whose idempotent fractional automorphisms, with the order $E\le E'$ if $EE'=E$, form a lattice isomorphic to $L$.
+\end{proposition}\uses{thm:stable-colourings-any-lattice--one-gadget,def:stable-colourings-any-lattice--equitable-status}\ReaderCites{stable-colourings-any-lattice--farahat}
+\begin{proof}
+$E_P$ is the orthogonal projection onto $V_P$, and its row and column sums are $1$. As $A$ is symmetric, $AV_P\subseteq V_P$ if and only if $AE_P=E_PA$. By \eqref{eq:stable-colourings-any-lattice--invariant} $E_P$ is a fractional automorphism if and only if $P$ is equitable. The order statement says that $V_P\subseteq V_{P'}$. The map is injective, since $V_P$ determines $P$.
+
+Let $E$ be an idempotent matrix with nonnegative entries and row and column sums $1$. By convexity of the square, $(Ef)_i^2\le\sum_jE_{ij}f_j^2$, and summing over $i$ gives $\|Ef\|\le\|f\|$. An idempotent matrix of norm at most $1$ is an orthogonal projection. If $Ef=f$, then $|f|=|Ef|\le E|f|$ in every coordinate, and both sides have the same sum. So $E|f|=|f|$. Hence the range of $E$ is a linear space that contains the constants and is closed under absolute values, and so also under minima of two functions. For $f$ in the range, a value $\lambda$ of $f$ and large $t$, the function $\min(1,t|f-\lambda|)$ is the indicator of $\{f\ne\lambda\}$. So the range is spanned by indicators of sets. These sets are closed under complements and, by minima, under intersections. So the range is $V_P$ for a partition $P$, and $E=E_P$. The last statement is Theorem~\ref{thm:stable-colourings-any-lattice--one-gadget}.
+\end{proof}\uses{thm:stable-colourings-any-lattice--one-gadget}
+
+That the idempotent matrices with nonnegative entries and row and column sums $1$ are, up to the order of the coordinates, direct sums of matrices with all entries $1/k$ is known; it is attributed to Farahat \cite{stable-colourings-any-lattice--farahat}. For a compact graph the lattice in the proposition comes from groups of automorphisms, as explained in Section~\ref{sec:stable-colourings-any-lattice--intro}.
+
+\section{What is proved, and what is open}\label{sec:stable-colourings-any-lattice--limits}
+
+Colour refinement returns the coarsest stable colouring in a short time. Theorem~\ref{thm:stable-colourings-any-lattice--one-gadget} says that beyond this one there is no general law for how the stable colourings of a graph are ordered, not even in degree three. Every finite lattice occurs, and a quadratic number of vertices is enough. The reason is that the gadget passes information in one direction and leaves no freedom inside. Where matching colours can always be realized by automorphisms, as in trees, this is not possible, and the lattices are restricted.
+
+\emph{Scope.} The theorems concern the lattice as an abstract ordered set. They do not say which sets of partitions of a given vertex set are the stable colourings of a graph. Stable colourings are those of colour refinement, the one-dimensional case of the Weisfeiler--Leman algorithm; nothing is proved for higher dimensions. In Theorem~\ref{thm:stable-colourings-any-lattice--regular} neither the degree nor the number of vertices is bounded.
+
+\pagebreak[2]\emph{Open problems.} Each of the following would sharpen one of the theorems.\nopagebreak
+\begin{enumerate}
+\item \emph{Planar graphs.} Does every finite lattice occur as $\mathcal E(\Gamma)$ for a planar graph $\Gamma$? The gadget is planar, as Figure~\ref{fig:stable-colourings-any-lattice--gadget} shows, but the two vertices of a pair do not lie on a common face of that drawing, and joining many gadgets as in the proof leads to crossings. The case is not decided.
+\item \emph{Cubic graphs.} Does every finite lattice occur for a graph in which all degrees are $3$? In such a graph all vertices look alike to colour refinement, and Theorem~\ref{thm:stable-colourings-any-lattice--regular} needs large degrees.
+\item \emph{The exponent.} Let $n_3(N)$ be the least number such that every lattice with $N$ elements occurs for a graph of maximum degree at most $3$ with at most $n_3(N)$ vertices. By Theorem~\ref{thm:stable-colourings-any-lattice--one-gadget} and Proposition~\ref{prop:stable-colourings-any-lattice--degree-three-lower}, $\kappa N^{3/2}/\log N\le n_3(N)\le\frac{45}2N^2$ for large $N$. What is the exponent? For lattices with few join-irreducible elements the upper bound is smaller by Remark~\ref{rem:stable-colourings-any-lattice--fewer-pairs}.
+\item \emph{Trees.} Which finite lattices are the lattices of stable colourings of trees?
+\end{enumerate}
+
+\emph{Computation.} Proposition~\ref{prop:stable-colourings-any-lattice--regular-96} and the minimality of the graph in Figure~\ref{fig:stable-colourings-any-lattice--octagon} are the only statements that rest on a computation. The directory \texttt{verification} has one exact program, with the two graphs. The same program lists all stable colourings of the graphs of Theorem~\ref{thm:stable-colourings-any-lattice--one-gadget} in Table~\ref{tab:stable-colourings-any-lattice--sizes} and of the graph in Figure~\ref{fig:stable-colourings-any-lattice--octagon}, and compares them with the text. It also finds that no graph with at most seven vertices has exactly three stable colourings that form a chain, so the graph in Figure~\ref{fig:stable-colourings-any-lattice--octagon} is as small as possible, and it tests Theorem~\ref{thm:stable-colourings-any-lattice--tree-chain} for all trees with three to eight vertices. The method and its completeness are explained at the head of the program, and the command is in \texttt{README.md}.
+\endgroup

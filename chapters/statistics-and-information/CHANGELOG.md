@@ -1,5 +1,12 @@
 # Statistics and Information: changes
 
+## v0.64.0
+
+Two new chapters.
+
+- When Signs of Direct Effects Guarantee Faithfulness.
+- How Many Extra Patients Explain the Data?
+
 ## v0.63.0
 
 Two new chapters.

@@ -1,0 +1,98 @@
+\section{Walks and signs}\label{sec:walks}\ReaderFocus{thm:sign-change}
+
+\subsection*{Setting}
+
+Let $G$ be a finite directed acyclic graph with vertex set $V$. Its \emph{skeleton} is the undirected graph with the same edges; it has no loops and no double edges.
+A \emph{linear Gaussian model} on $G$ is $X_b=\sum_{a\to b}\beta_{ba}X_a+\varepsilon_b$ $(b\in V)$ with independent centred Gaussian noises of variances $\omega_b>0$. Put $C=I-(\beta_{ba})$, with rows and columns indexed by $V$, and $\Omega=\operatorname{diag}(\omega_b)$. Then $\det C=1$, and $X=C^{-1}\varepsilon$ has the precision matrix $J=C^{\mathsf T}\Omega^{-1}C$.
+A \emph{sign pattern} is a function $s$ from the edges to $\{1,-1\}$. Its \emph{orthant} is the set of all $\beta$ with $\sgn\beta_{ba}=s_{ba}$ for every edge, so all coefficients are nonzero.
+
+A \emph{statement} $(i,j\mid K)$ consists of two different vertices $i,j$ and a set $K\subseteq V\setminus\{i,j\}$. Its \emph{order} is $|K|$. It is \emph{d-connected} if $K$ does not d-separate $i$ and $j$, that is, if some path between $i$ and $j$ is \emph{open}: its interior non-colliders are not in $K$, and each of its colliders is in $K$ or has a descendant in $K$. For a given law the statement is a \emph{dependence} if $X_i,X_j$ are not independent given $X_K$. A \emph{hidden independence} is a d-connected statement that is not a dependence.
+A law is \emph{faithful} to $G$ if it has no hidden independence, and \emph{$m$-faithful} if it has none of order at most $m$ \cite{kocaoglu-2023}. It is enough to speak of pairs $i,j$: if two sets of variables are independent given $X_K$, so are all pairs of their members, and sets are d-separated by $K$ if all these pairs are.
+
+\subsection*{The expansion}
+
+\begin{definition}\label{def:walk}
+The \emph{doubled graph} $D(G)$ is the bipartite graph with vertices $x_v,y_v$ $(v\in V)$, an edge $x_vy_v$ for each $v$, and an edge $x_ay_b$ for each edge $a\to b$ of $G$.
+An \emph{$(i,j,K)$-walk} is a path $p$ without repeated vertices in $D(G)$ from $x_i$ to $x_j$ that avoids $x_h$ for all $h\in K$.
+Write $x(p),y(p)\subseteq V$ for the sets of indices of its two kinds of vertices, $T_p=V\setminus y(p)$ and $U_p=V\setminus(K\cup x(p))$. A \emph{collider} of $p$ is a vertex $b$ such that both neighbours of $y_b$ on $p$ are parents of $b$.
+The sign $s(p)$ is $-1$ to the number of colliders of $p$, times the product of the signs of the edges of $G$ used by $p$.
+The walk is \emph{admissible} if $D(G)$ has a matching of $\{x_u:u\in U_p\}$ into $\{y_t:t\in T_p\}$.
+\end{definition}\uses{sec:walks}
+
+Read in $G$, such a walk goes along edges in either direction and uses each edge at most once. It meets each vertex at most twice, once as a collider, through $y_b$ alone, and once otherwise.
+
+\begin{lemma}[Path expansion]\label{lem:path-expansion}
+Let $A$ be a symmetric matrix with finite index set $I$, and $i\neq j$ in $I$. The $(i,j)$ cofactor of $A$ is
+$\sum(-1)^{r}A_{v_0v_1}A_{v_1v_2}\cdots A_{v_{r-1}v_r}\det A_{I\setminus\{v_0,\dots,v_r\}}$, the sum over all sequences of distinct elements $i=v_0,v_1,\dots,v_r=j$ of $I$, $r\ge1$. The empty determinant is $1$.
+\end{lemma}\uses{sec:walks}
+\begin{proof}
+The $(j,i)$ cofactor, which is the same by symmetry, is the coefficient of the entry $A_{ji}$ in the Leibniz expansion of $\det A$, all entries being treated as independent. The permutations that send $j$ to $i$ consist of a cycle $j\to i=v_0\to v_1\to\dots\to v_r=j$, which has length $r+1$ and sign $(-1)^r$, and an arbitrary permutation of the other elements.
+\end{proof}
+
+\begin{theorem}[Walk expansion]\label{thm:walk-expansion}
+Fix a statement $(i,j\mid K)$ and put $W=V\setminus K$. For real matrices $C=(C_{ba})$ with $C_{ba}=0$ unless $a=b$ or $a\to b$, put
+\begin{equation}\label{eq:numerator}
+N(C)=-\sum_{H\subseteq V,\ |H|=|W|-1}\Bigl(\prod_{b\in H}\omega_b^{-1}\Bigr)\det C_{H,\,W\setminus j}\,\det C_{H,\,W\setminus i},
+\end{equation}
+where the columns are ordered as $(i,W\setminus\{i,j\})$ and $(j,W\setminus\{i,j\})$. Suppose that $C_{vv}\ge0$ for all $v$, and let the edges have the signs $s_{ba}=\sgn(-C_{ba})$. Then
+\begin{equation}\label{eq:walk-expansion}
+N(C)=\sum_{p}s(p)\,|C_p|\prod_{b\in y(p)}\omega_b^{-1}\sum_{H}\Bigl(\prod_{b\in H}\omega_b^{-1}\Bigr)\bigl(\det C_{H,U_p}\bigr)^2 ,
+\end{equation}
+where $p$ runs over the $(i,j,K)$-walks, $|C_p|$ is the product of the absolute values of the entries of $C$ at the edges of $p$, and $H$ runs over the subsets of $T_p$ with $|H|=|U_p|$. In the linear Gaussian model with $C=I-(\beta_{ba})$,
+\begin{equation}\label{eq:cov-numerator}
+\Cov(X_i,X_j\mid X_K)\,\det J_{WW}=N(C).
+\end{equation}
+\end{theorem}\uses{sec:walks,def:walk}
+\begin{proof}
+The covariance of $X_W$ given $X_K$ is $(J_{WW})^{-1}$. With $i,j$ placed first, the $(i,j)$ entry of $(J_{WW})^{-1}\det J_{WW}$ is $-\det J_{W\setminus j,\,W\setminus i}$. Since $J=C^{\mathsf T}\Omega^{-1}C$, the Cauchy--Binet formula gives \eqref{eq:numerator} and hence \eqref{eq:cov-numerator}; so far $C$ may be any invertible matrix.
+
+For the first form let $C$ be invertible and consider the symmetric matrix
+\[
+A=\begin{pmatrix}0&(C_{V,W})^{\mathsf T}\\ C_{V,W}&-\Omega\end{pmatrix}
+\]
+with index set $\{x_w:w\in W\}\cup\{y_v:v\in V\}$. For sets $S\subseteq W$, $T\subseteq V$, the Schur complement of $-\Omega_T$ gives
+\[
+\det A_{S\cup T}=(-1)^{|T|}\Bigl(\prod_{b\in T}\omega_b\Bigr)\det\bigl(C_{T,S}^{\mathsf T}\Omega_T^{-1}C_{T,S}\bigr),
+\]
+and the $W$ block of $A^{-1}$ is $(J_{WW})^{-1}$. Apply Lemma~\ref{lem:path-expansion} to $x_i,x_j$. The nonzero entries of $A$ off the diagonal lie at the edges of $D(G)$ that avoid all $x_h$, $h\in K$, so the sequences that contribute are the $(i,j,K)$-walks. A walk with $n$ vertices of type $y$ has $r=2n$ and leaves $S=U_p$, $T=T_p$ with $|T_p|=|V|-n$. Dividing by $\det A=(-1)^{|V|}\prod_{b\in V}\omega_b\det J_{WW}$, its contribution to $\Cov(X_i,X_j\mid X_K)\det J_{WW}$ is
+\[
+(-1)^n\,c(p)\prod_{b\in y(p)}\omega_b^{-1}\,\det\bigl(C_{T_p,U_p}^{\mathsf T}\Omega_{T_p}^{-1}C_{T_p,U_p}\bigr),
+\]
+where $c(p)$ is the product of the entries of $C$ along $p$. By Cauchy--Binet the last determinant is $\sum_H\prod_{b\in H}\omega_b^{-1}(\det C_{H,U_p})^2$. Both sides are polynomials in the entries of $C$, so the identity holds for all $C$.
+Now let $C_{vv}\ge0$. If $d$ of the $2n$ steps of $p$ are edges $x_by_b$, the other $2n-d$ entries have the signs $-s_{ba}$. A vertex $y_b$ on $p$ has two different neighbours, at most one of which is $x_b$. So exactly $n-d$ of the $y_b$ are colliders, and $(-1)^n(-1)^{2n-d}=(-1)^{n-d}$. Hence $(-1)^nc(p)=s(p)|C_p|$.
+\end{proof}\uses{lem:path-expansion,def:walk}
+
+\begin{theorem}[When a partial covariance changes sign]\label{thm:sign-change}
+Let $G$ be a finite directed acyclic graph with sign pattern $s$. Fix noise variances $\omega_b>0$ and a statement $(i,j\mid K)$.
+\begin{enumerate}
+\item For every admissible $(i,j,K)$-walk $p$ there is a point of the orthant at which $\sgn\Cov(X_i,X_j\mid X_K)=s(p)$.
+\item $\Cov(X_i,X_j\mid X_K)$ takes both strict signs on the orthant if and only if there are two admissible $(i,j,K)$-walks of opposite signs. In that case it vanishes at some point of the orthant, and this is a hidden independence.
+\item If all admissible walks have the sign $\sigma$, then $\sigma\Cov(X_i,X_j\mid X_K)\ge0$ on the orthant. It is positive at every point where the columns of $C_{T_p,U_p}$ are linearly independent for some admissible $p$.
+\end{enumerate}
+\end{theorem}\uses{sec:walks,def:walk,thm:walk-expansion}
+\begin{proof}
+By \eqref{eq:cov-numerator} the partial covariance has the sign of $N$. If $p$ is not admissible, all minors $\det C_{H,U_p}$ with $H\subseteq T_p$ vanish identically, because each of their Leibniz terms is a matching. So only admissible walks contribute to \eqref{eq:walk-expansion}. The inner sum over $H$ is positive if and only if $C_{T_p,U_p}$ has rank $|U_p|$. This proves (3).
+
+\emph{Part (1).} The diagonal entries of $C$ are fixed at $1$ and cannot be made small, so we choose the sizes of the other entries by a potential. Let $p$ be admissible, let $M$ be a matching of $\{x_u:u\in U_p\}$ into $\{y_t:t\in T_p\}$, let $Q$ be the set of edges of $D(G)$ in $p$ or $M$, and let $H_0$ be the union of $y(p)$ and the set of $t$ with $y_t$ covered by $M$. Since $|x(p)|=|y(p)|+1$, we have $|H_0|=|W|-1$.
+Put $h_b=1$ for $b\in H_0$ and $h_b=0$ otherwise. For $w\in W$ put $g_w=-h_w$ if $x_wy_w\in Q$ and $g_w=1-h_w$ otherwise. For an edge $a\to b$ of $G$ with $a\in W$ let $n_{ba}=g_a+h_b$ if $x_ay_b\in Q$ and $n_{ba}=g_a+h_b-1$ otherwise; for $a\in K$ let $n_{ba}=0$. Put $n_{ww}=0$. Then for all $w\in W$ and $b$ with $x_wy_b$ an edge of $D(G)$,
+\[
+n_{bw}\le g_w+h_b,\qquad\text{with equality if and only if } x_wy_b\in Q.
+\]
+Now set $\beta_{ba}=s_{ba}\tau^{n_{ba}}$ with $\tau>0$ large. A term of \eqref{eq:numerator} is given by a set $H$ with $|H|=|W|-1$ and two bijections from $W\setminus j$ and $W\setminus i$ onto $H$ along edges of $D(G)$. Its size is a constant times a power of $\tau$ with exponent at most
+\[
+\sum_{w\in W\setminus j}g_w+\sum_{w\in W\setminus i}g_w+2\sum_{b\in H}h_b
+\le \sum_{w\in W\setminus j}g_w+\sum_{w\in W\setminus i}g_w+2|H_0| .
+\]
+Equality forces $H=H_0$ and all edges used to lie in $Q$. The set $Q$ consists of the path $p$ and the edges of $M$, which are pairwise disjoint and disjoint from $p$. So each of the two bijections is unique: it contains $M$, and on $p$ it is the matching that misses $x_j$, respectively $x_i$. Hence exactly one term of $N$ dominates as $\tau\to\infty$.
+Its sign is found by applying \eqref{eq:walk-expansion} to the matrix that keeps only the entries of $C$ in $Q$, which has a nonnegative diagonal. There $p$ is the only path from $x_i$ to $x_j$, so the term is $s(p)|C_p|\prod_{b\in H_0}\omega_b^{-1}\prod_{x_uy_t\in M}C_{tu}^2$. So $N$ has the sign $s(p)$ for large $\tau$.
+
+\emph{Part (2).} If both strict signs occur, part (3) shows that there are admissible walks of both signs. The converse is part (1). The orthant is connected, so the partial covariance then vanishes somewhere in it. As it does not vanish identically, $K$ does not d-separate $i$ and $j$, by the global Markov property \cite{lauritzen-1996}.
+\end{proof}\uses{thm:walk-expansion,def:walk}\ReaderCites{lauritzen-1996}
+
+\begin{remark}[Simple paths are not enough]\label{rem:simple-paths}
+Let $G$ have the edges $a\to b$, $u\to b$, $u\to d$, $b\to d$. The only simple path from $a$ to $b$ is the edge, which lies on no cycle. But with unit noises
+\[
+\Cov(X_a,X_b\mid X_d)\Var(X_d)=\beta_{ba}\bigl(1+\beta_{du}^2+\beta_{db}\beta_{bu}\beta_{du}\bigr),
+\]
+which changes sign when $\beta_{db}\beta_{bu}\beta_{du}<0$. The second walk is $a\to b\leftarrow u\to d\leftarrow b$. It meets $b$ twice. This is Example 4.8 of \cite{lin-et-al-2014}, with other names for the vertices.
+\end{remark}\ReaderCites{lin-et-al-2014}

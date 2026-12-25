@@ -1,0 +1,28 @@
+\section{One independence at a time}\label{sec:hardness}\ReaderFocus{thm:hardness}
+
+Theorem~\ref{thm:order} answers a question about a whole family of statements. For one given statement no such criterion can be expected. The reason is that a hidden independence need not come from a change of sign: by Theorem~\ref{thm:sign-change} several sums of squares may vanish at once.
+
+\begin{lemma}\label{lem:collider-effects}
+Let $G$ be a finite directed acyclic graph, and let $i,j$ be sources whose only child is $c$, with $i\to c\leftarrow j$. Let $K$ be a set of vertices other than $i,j,c$. Take a linear Gaussian model on $G$. Then $X_i$ and $X_j$ are independent given $X_K$ if and only if for every $h\in K$ the total effect of $c$ on $h$, the sum over directed paths from $c$ to $h$ of the products of the coefficients, is zero. Otherwise $\Cov(X_i,X_j\mid X_K)$ has the sign of $-\beta_{ci}\beta_{cj}$.
+\end{lemma}\uses{sec:walks}
+\begin{proof}
+Put $U=\beta_{ci}X_i+\beta_{cj}X_j$ and let $t$ be the vector of the total effects of $c$ on the vertices of $K$. Then $X_K=tU+\zeta$, where $\zeta$ is a combination of the noises of vertices other than $i,j$. So $\zeta$ is independent of $(X_i,X_j)$, and its covariance matrix $\Psi$ is that of $X_K$ given $X_i,X_j$, which is invertible. The precision matrix of $(X_i,X_j)$ given $X_K$ is that of $(X_i,X_j)$, which is diagonal, plus the matrix of the quadratic form $(t^{\mathsf T}\Psi^{-1}t)\,U^2$. Its entry off the diagonal is $\beta_{ci}\beta_{cj}\,t^{\mathsf T}\Psi^{-1}t$. This is zero if and only if $t=0$, and the covariance has the opposite sign.
+\end{proof}
+
+\begin{theorem}[Hardness]\label{thm:hardness}
+The following problem is NP-hard. Given a finite directed acyclic graph with a sign pattern, two vertices $i,j$ and a set $K$, decide whether $X_i,X_j$ are independent given $X_K$ for some coefficients in the orthant and unit noises. It remains NP-hard when $i\to c\leftarrow j$ is the only simple path between $i$ and $j$ in the graph; the partial covariance then takes at most one strict sign on the orthant.
+\end{theorem}\uses{sec:walks}\ReaderCites{schaefer-1978}
+\begin{proof}
+We reduce from Not-All-Equal $3$-Satisfiability, which is NP-complete by a theorem of Schaefer \cite{schaefer-1978}: given clauses of at most three literals, is there an assignment that makes in each clause one literal true and one false? We may assume that each clause contains distinct variables: repeated literals are dropped, and a clause with a variable and its negation is always satisfied and is dropped. A clause left with one literal makes the instance unsolvable. We then output the graph $i\to c\leftarrow j$ with $K=\{c\}$, where the partial covariance is a negative multiple of $\beta_{ci}\beta_{cj}$ and never zero, by Lemma~\ref{lem:forest}.
+
+Otherwise take $i\to c\leftarrow j$. For each variable $\ell$ take vertices $a_\ell,d_\ell,e_\ell,f_\ell$ with the signed edges
+\[
+c\overset{+}{\to}a_\ell,\quad c\overset{+}{\to}d_\ell,\quad d_\ell\overset{-}{\to}a_\ell,\qquad a_\ell\overset{+}{\to}f_\ell,\quad a_\ell\overset{+}{\to}e_\ell,\quad e_\ell\overset{-}{\to}f_\ell,\quad c\overset{+}{\to}f_\ell .
+\]
+For each clause take a vertex $g$ with an edge $a_\ell\to g$ for each variable $\ell$ in it, of sign $+$ or $-$ according to the sign of the literal. The edges at $i$ and $j$ are positive. Let $K$ consist of all $f_\ell$ and all $g$.
+
+The total effect of $c$ on $a_\ell$ is $u_\ell=\beta-\beta'\beta''$ with free positive $\beta,\beta',\beta''$, so $(u_\ell)$ is an arbitrary real vector. The total effect on $f_\ell$ is $\gamma+r_\ell u_\ell$ with $\gamma>0$ free and $r_\ell$ an arbitrary real number; it can be made zero if and only if $u_\ell\ne0$. The total effect on $g$ is $\sum_\ell\pm\delta_\ell u_\ell$ with $\delta_\ell>0$ free. When all $u_\ell\neq0$ it can be made zero if and only if the signed values $\pm u_\ell$ in the clause do not all have the same sign. The coefficients used for different elements of $K$ are different. By Lemma~\ref{lem:collider-effects}, the independence is possible if and only if the instance has a solution, with $\ell$ true when $u_\ell>0$.
+Every path between $i$ and $j$ passes $c$ through its only edges to $i$ and $j$. The last claim follows from Lemma~\ref{lem:collider-effects}, and for $K=\{c\}$ from Lemma~\ref{lem:forest}.
+\end{proof}\uses{lem:collider-effects,lem:forest}
+
+We claim only hardness, and no upper bound on the complexity.

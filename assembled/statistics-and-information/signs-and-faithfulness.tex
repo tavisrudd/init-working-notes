@@ -1,0 +1,604 @@
+\part{When Signs of Direct Effects Guarantee Faithfulness}\label{part:signs-and-faithfulness}
+\begingroup
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\begin{abstract}
+Algorithms that learn causal graphs assume faithfulness: every conditional independence in the law is a d-separation in the graph. It fails when effects along different routes cancel. We ask what the signs of the direct effects can exclude. For a cycle $Z$ of the undirected graph let $k(Z)$ be the number of its colliders, and let $\kappa(Z)$ be $k(Z)-1$ or $k(Z)-2$, according to the product of the signs round $Z$, except that $\kappa(Z)=1$ for one collider and product $1$. We prove that in a linear Gaussian model on a directed acyclic graph the signs of the direct effects rule out every hidden independence with at most $m$ conditioning variables if and only if $\kappa(Z)>m$ for every cycle. For all orders this leaves only forests. Without signs the condition is at least $m+3$ colliders on every cycle. The signs protect every arrow if and only if all cycles alternate in direction and have the product $(-1)^{k(Z)-1}$. For binary variables, with probabilities strictly between 0 and 1 and strictly monotone effects of prescribed signs for all values of the other parents, forests are safe too, but if the skeleton is a single cycle, all such models are faithful exactly when it has at least five colliders, or four and a positive product. To decide whether one given independence can be hidden in the linear Gaussian model with unit noises is NP-hard. The proofs for the linear model write a partial covariance as a sum over signed walks, each weighted by a sum of squares. For forests the guarantee was essentially known.
+\end{abstract}
+\section{Introduction}\label{sec:signs-and-faithfulness--intro}\ReaderFocus{thm:signs-and-faithfulness--order}
+
+An algorithm that learns a causal graph from data reads a missing arrow from a conditional independence. It relies on \emph{faithfulness}: every independence in the law of the variables is visible in the graph, as a d-separation. Faithfulness fails when effects along different routes cancel.
+Often one knows something about the effects beforehand. A drug lowers blood pressure, a price lowers demand. Does it help to know the \emph{sign} of every direct effect? One might expect so, since effects of the same sign cannot cancel.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=stealth,every node/.style={circle,draw,inner sep=1.5pt,minimum size=6mm},lab/.style={draw=none,minimum size=0pt,inner sep=2pt}]
+\node (a) at (0,0) {$a$}; \node (b) at (1.6,1.5) {$b$}; \node (c) at (3.2,0) {$c$};
+\draw[->] (a)--(b) node[lab,midway,above left] {$x$};
+\draw[->] (b)--(c) node[lab,midway,above right] {$y$};
+\draw[->] (a)--(c) node[lab,midway,below] {$z$};
+\begin{scope}[xshift=6.3cm]
+\node (a2) at (0,1.5) {$a$}; \node (b2) at (3.2,1.5) {$b$}; \node (c2) at (0,0) {$c$}; \node (d2) at (3.2,0) {$d$};
+\draw[->] (a2)--(c2) node[lab,midway,left] {$x$};
+\draw[->] (b2)--(c2) node[lab,pos=.25,below right] {$y$};
+\draw[->] (a2)--(d2) node[lab,pos=.25,below left] {$z$};
+\draw[->] (b2)--(d2) node[lab,midway,right] {$w$};
+\end{scope}
+\end{tikzpicture}
+\caption{The triangle, with one collider $c$, and the alternating $4$-cycle, with two colliders $c$ and $d$. The letters at the arrows are the coefficients.}\label{fig:signs-and-faithfulness--two-graphs}
+\end{figure}
+
+\subsection*{Two graphs by hand}
+
+Take linear equations with independent Gaussian noises of variance $1$ and nonzero coefficients.
+
+\emph{The triangle.} Let $X_b=xX_a+\varepsilon_b$ and $X_c=zX_a+yX_b+\varepsilon_c$. No two vertices are separated by any set, so a faithful law has no independence between two variables at all. But
+\begin{equation}\label{eq:signs-and-faithfulness--triangle}
+\Cov(X_a,X_c)=z+xy,\qquad \Cov(X_a,X_b\mid X_c)\,\Var(X_c)=x-yz .
+\end{equation}
+If $xyz<0$, the direct effect $z$ and the indirect effect $xy$ have opposite signs, and they cancel when $z=-xy$. If $xyz>0$, for instance if all three effects are positive, they add up. But then $x-yz$ can vanish, for instance at $x=\frac14$, $y=z=\frac12$: the dependence of $a$ and $b$ is cancelled by the one that arises from conditioning on their common effect $c$. So for each choice of signs some independence can be hidden, and the product of the signs decides which.
+
+\emph{The $4$-cycle.} Let $X_c=xX_a+yX_b+\varepsilon_c$ and $X_d=zX_a+wX_b+\varepsilon_d$. Then
+\begin{equation}\label{eq:signs-and-faithfulness--square}
+\Cov(X_c,X_d)=xz+yw,\qquad \Cov(X_a,X_c\mid X_d)\,\Var(X_d)=x(1+w^2)-yzw .
+\end{equation}
+If $xyzw<0$, the first can vanish, although $c$ and $d$ have common causes. The second cannot, since $x$ and $-yzw$ have the same sign. If $xyzw>0$ it is the other way round. For $x=y=z=2$, $w=1$ the variables $X_a,X_c$ are independent given $X_d$, and a search for separating sets deletes the arrow $a\to c$. An odd number of negative signs protects all four arrows for every size of the coefficients (Theorem~\ref{thm:signs-and-faithfulness--adjacency}), but not the dependence of $c$ and $d$.
+
+\subsection*{The result}
+
+These examples are typical. A \emph{cycle} below is a cycle of the skeleton, the graph without the directions, and a \emph{collider} of a cycle $Z$ is a vertex of $Z$ at which both edges of $Z$ arrive. Let $k(Z)$ be the number of colliders, and $\pi(Z)$ the product of the signs of the edges. Put
+\begin{equation}\label{eq:signs-and-faithfulness--kappa}
+\kappa(Z)=\begin{cases}k(Z)-1&\text{if }\pi(Z)=(-1)^{k(Z)},\\ k(Z)-2&\text{if }\pi(Z)=(-1)^{k(Z)-1}\text{ and }k(Z)\ge2,\\ 1&\text{if }k(Z)=1\text{ and }\pi(Z)=1.\end{cases}
+\end{equation}
+For the triangle $k=1$, and for the $4$-cycle above $k=2$. In all four sign classes $\kappa$ is the number of conditioning variables in the independence that we found.
+
+\emph{Main theorem} (Theorem~\ref{thm:signs-and-faithfulness--order}). In a linear Gaussian model on a directed acyclic graph, the signs of the direct effects rule out every hidden independence with at most $m$ conditioning variables if and only if $\kappa(Z)>m$ for every cycle $Z$.
+Here an independence is \emph{hidden} if the graph does not imply it by d-separation, and ``rule out'' means for all sizes of the coefficients and any noise variances. For all orders together, only forests remain (Theorem~\ref{thm:signs-and-faithfulness--forest}): on a graph with a cycle no pattern of signs guarantees faithfulness.
+Without signs the condition is that every cycle has at least $m+3$ colliders (Corollary~\ref{cor:signs-and-faithfulness--unsigned-order}). It is the number of colliders that counts, not the length of the cycle.
+
+The other results are as follows.
+\begin{itemize}
+\item \emph{Arrows.} The signs guarantee that adjacent variables are dependent given every set of others, so that no arrow is lost, if and only if on every cycle the arrows alternate in direction and $\pi(Z)=(-1)^{k(Z)-1}$ (Theorem~\ref{thm:signs-and-faithfulness--adjacency}). They guarantee this together with the corresponding condition for orientations only on forests (Corollary~\ref{cor:signs-and-faithfulness--two-conditions}). Theorem~\ref{thm:signs-and-faithfulness--signing} says which graphs have a pattern of signs that protects all arrows.
+\item \emph{Binary variables.} For variables with two values, probabilities strictly between $0$ and $1$, and strictly monotone effects of prescribed signs for all values of the other parents, forests are safe as well, but they are not the only safe graphs. If the skeleton is a single cycle, every such model is faithful exactly when the cycle has at least five colliders, or four and a positive product of signs. We list all independences that can be hidden in the other cases (Theorem~\ref{thm:signs-and-faithfulness--binary-cycle}).
+\item \emph{One independence at a time.} In the linear Gaussian model with unit noises, to decide from graph and signs whether one given independence can be hidden is NP-hard (Theorem~\ref{thm:signs-and-faithfulness--hardness}).
+\end{itemize}
+Section~\ref{sec:signs-and-faithfulness--practice} says what a user of a discovery algorithm with exact tests may conclude. All signs are those of the \emph{coefficients}, the direct effects. Signs of total effects are different information, and we say nothing about them.
+
+\subsection*{Is there a trivial reading?}
+
+Two routes between the same variables can cancel, so a cycle is bad. With free signs this is a complete argument. With fixed signs it is not: routes whose effects agree never cancel, and one has to show that for \emph{every} pattern some conditioning set makes two routes disagree. A collider in the conditioning set reverses the relative sign, and so the count of colliders enters.
+
+\subsection*{Mechanism}
+
+A partial covariance is, up to a positive factor, a sum over certain walks in the graph (Theorem~\ref{thm:signs-and-faithfulness--walk-expansion}). Each walk has a sign, the product of the signs of its edges times $-1$ for each collider, and a weight that is a sum of squares. So the partial covariance changes sign exactly when two walks that satisfy a matching condition (\emph{admissible} walks) have opposite signs (Theorem~\ref{thm:signs-and-faithfulness--sign-change}).
+The two arcs of a cycle are two such walks, and conditioning on a collider flips one of them. The converse in Theorem~\ref{thm:signs-and-faithfulness--order} is topological: if all cycles have many colliders, a small set of variables has too few descendants of colliders to open more than one cycle, and in that cycle the two walks agree.
+
+\subsection*{Relation to earlier work}
+
+\emph{Cancellation and trees.} Uhler, Raskutti, B\"uhlmann and Yu \cite{signs-and-faithfulness--uhler-et-al-2013} study the geometry of unfaithful Gaussian laws. Their Corollary 4.3 shows that for a tree directed away from a root, with unit noises, each partial covariance that is not forced to vanish is the monomial of the path times $1$ plus a sum of squares. For one orientation of the cycle, and for one family of bipartite graphs, it shows a difference of two terms once the collider is in the conditioning set.
+Becker, Geiger and Meek \cite{signs-and-faithfulness--becker-geiger-meek-2000} prove that positive binary laws and nondegenerate normal laws that factor according to an undirected tree have no independences beyond separation. Pe\~na \cite{signs-and-faithfulness--pena-2022} treats linear models whose skeleton is a tree, with colliders and correlated noises: the sign of a partial covariance is the same for all conditioning sets that leave the path open (his Theorem 11; he credits a related theorem to the thesis of Ong \cite{signs-and-faithfulness--ong-2014}). That the sign is not zero can be read off from his factorisations. So for forests the guarantee is essentially known, and Lemma~\ref{lem:signs-and-faithfulness--forest} gives a short proof in our notation. Beyond trees he has sufficient conditions \cite{signs-and-faithfulness--pena-2020}.
+Raskutti and Uhler \cite{signs-and-faithfulness--raskutti-uhler-2018} use the $4$-cycle with one collider, where an arrow is lost by the cancellation of two paths given the collider. Lin, Uhler, Sturmfels and B\"uhlmann \cite{signs-and-faithfulness--lin-et-al-2014} observed that many partial covariances are monomials times sums of squares, and their Example 4.8 is the graph of Remark~\ref{rem:signs-and-faithfulness--simple-paths}.
+
+Wermuth and Cox introduced the term \emph{parametric cancellation} and gave conditions that exclude it \cite{signs-and-faithfulness--wermuth-cox-1998}; we know this paper only from its abstract. In a later overview they write that path cancellations cannot happen when all variables are coded in the direction of higher risk and the dependences are linear, or accelerated compared to linear ones \cite{signs-and-faithfulness--wermuth-cox-2015}. For covariances without conditioning this is clear in linear models, since all terms are positive. After conditioning on a collider it need not hold, as \eqref{eq:signs-and-faithfulness--triangle} shows with three positive coefficients.
+
+\emph{Expansions.} Draisma, Sullivant and Talaska \cite{signs-and-faithfulness--draisma-sullivant-talaska-2013} expand the minors of a covariance matrix over systems of treks, without cancellation. Drton, Henckel, Hollering and Misra \cite{signs-and-faithfulness--drton-et-al-2024} use this to say when one extra independence is again graphical. Theorem~\ref{thm:signs-and-faithfulness--walk-expansion} groups the terms differently, into squares, one for each walk. It is a determinant calculation, for which we claim no priority.
+
+\emph{Weaker forms of faithfulness.} Ramsey, Zhang and Spirtes \cite{signs-and-faithfulness--ramsey-zhang-spirtes-2006} single out the two conditions for arrows and orientations that we use; see also \cite{signs-and-faithfulness--zhang-spirtes-2008}. Wien\"obst and Li\'skiewicz \cite{signs-and-faithfulness--wienobst-liskiewicz-2020} call a graph \emph{$k$-faithful} to a set of independences with at most $k$ conditioning variables if these are exactly its d-separations of such orders. Kocaoglu \cite{signs-and-faithfulness--kocaoglu-2023} calls a law $k$-faithful if all its independences with at most $k$ conditioning variables are d-separations, and learns graphs under this assumption. Theorem~\ref{thm:signs-and-faithfulness--order} says when signs guarantee it.
+The ``monotone DAG faithfulness'' that Chickering and Meek \cite{signs-and-faithfulness--chickering-meek-2003} refute is a different notion: there conditional mutual information increases with the set of active paths.
+
+\emph{Signs.} Qualitative probabilistic networks, introduced by Wellman \cite{signs-and-faithfulness--wellman-1990}, propagate signs of influences. Closest to ours in subject is the paper of VanderWeele and Robins on signed directed acyclic graphs \cite{signs-and-faithfulness--vanderweele-robins-2010}. \emph{That paper has not been read for this chapter.} One of its theorems is quoted in \cite{signs-and-faithfulness--vanderweele-robins-2009}: for monotone effects, $\Cov(X,Y)\ge0$ if all directed paths between $X$ and $Y$ are positive and, for each common cause, its directed paths to $X$ have the same sign as those to $Y$. Lemma~\ref{lem:signs-and-faithfulness--order-zero} derives such an agreement of signs from a condition on cycles, and in linear models the sign is then strict. The paper \cite{signs-and-faithfulness--vanderweele-robins-2009} itself gives conditions under which conditional expectations are monotone.
+Theorem~\ref{thm:signs-and-faithfulness--signing} is an instance of a theorem of Zaslavsky on signed graphs \cite{signs-and-faithfulness--zaslavsky-1981}.
+
+\emph{What is added.} In a bounded search, which does not cover the unread papers \cite{signs-and-faithfulness--vanderweele-robins-2010,signs-and-faithfulness--wermuth-cox-1998}, we have not located an earlier source for the following: that every pattern of signs on a graph with a cycle allows a hidden independence; the exact criterion for conditioning sets of bounded size; the criterion for arrows; the classification for monotone binary models on a cycle; and the hardness of the question for one independence.
+\section{Walks and signs}\label{sec:signs-and-faithfulness--walks}\ReaderFocus{thm:signs-and-faithfulness--sign-change}
+
+\subsection*{Setting}
+
+Let $G$ be a finite directed acyclic graph with vertex set $V$. Its \emph{skeleton} is the undirected graph with the same edges; it has no loops and no double edges.
+A \emph{linear Gaussian model} on $G$ is $X_b=\sum_{a\to b}\beta_{ba}X_a+\varepsilon_b$ $(b\in V)$ with independent centred Gaussian noises of variances $\omega_b>0$. Put $C=I-(\beta_{ba})$, with rows and columns indexed by $V$, and $\Omega=\operatorname{diag}(\omega_b)$. Then $\det C=1$, and $X=C^{-1}\varepsilon$ has the precision matrix $J=C^{\mathsf T}\Omega^{-1}C$.
+A \emph{sign pattern} is a function $s$ from the edges to $\{1,-1\}$. Its \emph{orthant} is the set of all $\beta$ with $\sgn\beta_{ba}=s_{ba}$ for every edge, so all coefficients are nonzero.
+
+A \emph{statement} $(i,j\mid K)$ consists of two different vertices $i,j$ and a set $K\subseteq V\setminus\{i,j\}$. Its \emph{order} is $|K|$. It is \emph{d-connected} if $K$ does not d-separate $i$ and $j$, that is, if some path between $i$ and $j$ is \emph{open}: its interior non-colliders are not in $K$, and each of its colliders is in $K$ or has a descendant in $K$. For a given law the statement is a \emph{dependence} if $X_i,X_j$ are not independent given $X_K$. A \emph{hidden independence} is a d-connected statement that is not a dependence.
+A law is \emph{faithful} to $G$ if it has no hidden independence, and \emph{$m$-faithful} if it has none of order at most $m$ \cite{signs-and-faithfulness--kocaoglu-2023}. It is enough to speak of pairs $i,j$: if two sets of variables are independent given $X_K$, so are all pairs of their members, and sets are d-separated by $K$ if all these pairs are.
+
+\subsection*{The expansion}
+
+\begin{definition}\label{def:signs-and-faithfulness--walk}
+The \emph{doubled graph} $D(G)$ is the bipartite graph with vertices $x_v,y_v$ $(v\in V)$, an edge $x_vy_v$ for each $v$, and an edge $x_ay_b$ for each edge $a\to b$ of $G$.
+An \emph{$(i,j,K)$-walk} is a path $p$ without repeated vertices in $D(G)$ from $x_i$ to $x_j$ that avoids $x_h$ for all $h\in K$.
+Write $x(p),y(p)\subseteq V$ for the sets of indices of its two kinds of vertices, $T_p=V\setminus y(p)$ and $U_p=V\setminus(K\cup x(p))$. A \emph{collider} of $p$ is a vertex $b$ such that both neighbours of $y_b$ on $p$ are parents of $b$.
+The sign $s(p)$ is $-1$ to the number of colliders of $p$, times the product of the signs of the edges of $G$ used by $p$.
+The walk is \emph{admissible} if $D(G)$ has a matching of $\{x_u:u\in U_p\}$ into $\{y_t:t\in T_p\}$.
+\end{definition}\uses{sec:signs-and-faithfulness--walks}
+
+Read in $G$, such a walk goes along edges in either direction and uses each edge at most once. It meets each vertex at most twice, once as a collider, through $y_b$ alone, and once otherwise.
+
+\begin{lemma}[Path expansion]\label{lem:signs-and-faithfulness--path-expansion}
+Let $A$ be a symmetric matrix with finite index set $I$, and $i\neq j$ in $I$. The $(i,j)$ cofactor of $A$ is
+$\sum(-1)^{r}A_{v_0v_1}A_{v_1v_2}\cdots A_{v_{r-1}v_r}\det A_{I\setminus\{v_0,\dots,v_r\}}$, the sum over all sequences of distinct elements $i=v_0,v_1,\dots,v_r=j$ of $I$, $r\ge1$. The empty determinant is $1$.
+\end{lemma}\uses{sec:signs-and-faithfulness--walks}
+\begin{proof}
+The $(j,i)$ cofactor, which is the same by symmetry, is the coefficient of the entry $A_{ji}$ in the Leibniz expansion of $\det A$, all entries being treated as independent. The permutations that send $j$ to $i$ consist of a cycle $j\to i=v_0\to v_1\to\dots\to v_r=j$, which has length $r+1$ and sign $(-1)^r$, and an arbitrary permutation of the other elements.
+\end{proof}
+
+\begin{theorem}[Walk expansion]\label{thm:signs-and-faithfulness--walk-expansion}
+Fix a statement $(i,j\mid K)$ and put $W=V\setminus K$. For real matrices $C=(C_{ba})$ with $C_{ba}=0$ unless $a=b$ or $a\to b$, put
+\begin{equation}\label{eq:signs-and-faithfulness--numerator}
+N(C)=-\sum_{H\subseteq V,\ |H|=|W|-1}\Bigl(\prod_{b\in H}\omega_b^{-1}\Bigr)\det C_{H,\,W\setminus j}\,\det C_{H,\,W\setminus i},
+\end{equation}
+where the columns are ordered as $(i,W\setminus\{i,j\})$ and $(j,W\setminus\{i,j\})$. Suppose that $C_{vv}\ge0$ for all $v$, and let the edges have the signs $s_{ba}=\sgn(-C_{ba})$. Then
+\begin{equation}\label{eq:signs-and-faithfulness--walk-expansion}
+N(C)=\sum_{p}s(p)\,|C_p|\prod_{b\in y(p)}\omega_b^{-1}\sum_{H}\Bigl(\prod_{b\in H}\omega_b^{-1}\Bigr)\bigl(\det C_{H,U_p}\bigr)^2 ,
+\end{equation}
+where $p$ runs over the $(i,j,K)$-walks, $|C_p|$ is the product of the absolute values of the entries of $C$ at the edges of $p$, and $H$ runs over the subsets of $T_p$ with $|H|=|U_p|$. In the linear Gaussian model with $C=I-(\beta_{ba})$,
+\begin{equation}\label{eq:signs-and-faithfulness--cov-numerator}
+\Cov(X_i,X_j\mid X_K)\,\det J_{WW}=N(C).
+\end{equation}
+\end{theorem}\uses{sec:signs-and-faithfulness--walks,def:signs-and-faithfulness--walk}
+\begin{proof}
+The covariance of $X_W$ given $X_K$ is $(J_{WW})^{-1}$. With $i,j$ placed first, the $(i,j)$ entry of $(J_{WW})^{-1}\det J_{WW}$ is $-\det J_{W\setminus j,\,W\setminus i}$. Since $J=C^{\mathsf T}\Omega^{-1}C$, the Cauchy--Binet formula gives \eqref{eq:signs-and-faithfulness--numerator} and hence \eqref{eq:signs-and-faithfulness--cov-numerator}; so far $C$ may be any invertible matrix.
+
+For the first form let $C$ be invertible and consider the symmetric matrix
+\[
+A=\begin{pmatrix}0&(C_{V,W})^{\mathsf T}\\ C_{V,W}&-\Omega\end{pmatrix}
+\]
+with index set $\{x_w:w\in W\}\cup\{y_v:v\in V\}$. For sets $S\subseteq W$, $T\subseteq V$, the Schur complement of $-\Omega_T$ gives
+\[
+\det A_{S\cup T}=(-1)^{|T|}\Bigl(\prod_{b\in T}\omega_b\Bigr)\det\bigl(C_{T,S}^{\mathsf T}\Omega_T^{-1}C_{T,S}\bigr),
+\]
+and the $W$ block of $A^{-1}$ is $(J_{WW})^{-1}$. Apply Lemma~\ref{lem:signs-and-faithfulness--path-expansion} to $x_i,x_j$. The nonzero entries of $A$ off the diagonal lie at the edges of $D(G)$ that avoid all $x_h$, $h\in K$, so the sequences that contribute are the $(i,j,K)$-walks. A walk with $n$ vertices of type $y$ has $r=2n$ and leaves $S=U_p$, $T=T_p$ with $|T_p|=|V|-n$. Dividing by $\det A=(-1)^{|V|}\prod_{b\in V}\omega_b\det J_{WW}$, its contribution to $\Cov(X_i,X_j\mid X_K)\det J_{WW}$ is
+\[
+(-1)^n\,c(p)\prod_{b\in y(p)}\omega_b^{-1}\,\det\bigl(C_{T_p,U_p}^{\mathsf T}\Omega_{T_p}^{-1}C_{T_p,U_p}\bigr),
+\]
+where $c(p)$ is the product of the entries of $C$ along $p$. By Cauchy--Binet the last determinant is $\sum_H\prod_{b\in H}\omega_b^{-1}(\det C_{H,U_p})^2$. Both sides are polynomials in the entries of $C$, so the identity holds for all $C$.
+Now let $C_{vv}\ge0$. If $d$ of the $2n$ steps of $p$ are edges $x_by_b$, the other $2n-d$ entries have the signs $-s_{ba}$. A vertex $y_b$ on $p$ has two different neighbours, at most one of which is $x_b$. So exactly $n-d$ of the $y_b$ are colliders, and $(-1)^n(-1)^{2n-d}=(-1)^{n-d}$. Hence $(-1)^nc(p)=s(p)|C_p|$.
+\end{proof}\uses{lem:signs-and-faithfulness--path-expansion,def:signs-and-faithfulness--walk}
+
+\begin{theorem}[When a partial covariance changes sign]\label{thm:signs-and-faithfulness--sign-change}
+Let $G$ be a finite directed acyclic graph with sign pattern $s$. Fix noise variances $\omega_b>0$ and a statement $(i,j\mid K)$.
+\begin{enumerate}
+\item For every admissible $(i,j,K)$-walk $p$ there is a point of the orthant at which $\sgn\Cov(X_i,X_j\mid X_K)=s(p)$.
+\item $\Cov(X_i,X_j\mid X_K)$ takes both strict signs on the orthant if and only if there are two admissible $(i,j,K)$-walks of opposite signs. In that case it vanishes at some point of the orthant, and this is a hidden independence.
+\item If all admissible walks have the sign $\sigma$, then $\sigma\Cov(X_i,X_j\mid X_K)\ge0$ on the orthant. It is positive at every point where the columns of $C_{T_p,U_p}$ are linearly independent for some admissible $p$.
+\end{enumerate}
+\end{theorem}\uses{sec:signs-and-faithfulness--walks,def:signs-and-faithfulness--walk,thm:signs-and-faithfulness--walk-expansion}
+\begin{proof}
+By \eqref{eq:signs-and-faithfulness--cov-numerator} the partial covariance has the sign of $N$. If $p$ is not admissible, all minors $\det C_{H,U_p}$ with $H\subseteq T_p$ vanish identically, because each of their Leibniz terms is a matching. So only admissible walks contribute to \eqref{eq:signs-and-faithfulness--walk-expansion}. The inner sum over $H$ is positive if and only if $C_{T_p,U_p}$ has rank $|U_p|$. This proves (3).
+
+\emph{Part (1).} The diagonal entries of $C$ are fixed at $1$ and cannot be made small, so we choose the sizes of the other entries by a potential. Let $p$ be admissible, let $M$ be a matching of $\{x_u:u\in U_p\}$ into $\{y_t:t\in T_p\}$, let $Q$ be the set of edges of $D(G)$ in $p$ or $M$, and let $H_0$ be the union of $y(p)$ and the set of $t$ with $y_t$ covered by $M$. Since $|x(p)|=|y(p)|+1$, we have $|H_0|=|W|-1$.
+Put $h_b=1$ for $b\in H_0$ and $h_b=0$ otherwise. For $w\in W$ put $g_w=-h_w$ if $x_wy_w\in Q$ and $g_w=1-h_w$ otherwise. For an edge $a\to b$ of $G$ with $a\in W$ let $n_{ba}=g_a+h_b$ if $x_ay_b\in Q$ and $n_{ba}=g_a+h_b-1$ otherwise; for $a\in K$ let $n_{ba}=0$. Put $n_{ww}=0$. Then for all $w\in W$ and $b$ with $x_wy_b$ an edge of $D(G)$,
+\[
+n_{bw}\le g_w+h_b,\qquad\text{with equality if and only if } x_wy_b\in Q.
+\]
+Now set $\beta_{ba}=s_{ba}\tau^{n_{ba}}$ with $\tau>0$ large. A term of \eqref{eq:signs-and-faithfulness--numerator} is given by a set $H$ with $|H|=|W|-1$ and two bijections from $W\setminus j$ and $W\setminus i$ onto $H$ along edges of $D(G)$. Its size is a constant times a power of $\tau$ with exponent at most
+\[
+\sum_{w\in W\setminus j}g_w+\sum_{w\in W\setminus i}g_w+2\sum_{b\in H}h_b
+\le \sum_{w\in W\setminus j}g_w+\sum_{w\in W\setminus i}g_w+2|H_0| .
+\]
+Equality forces $H=H_0$ and all edges used to lie in $Q$. The set $Q$ consists of the path $p$ and the edges of $M$, which are pairwise disjoint and disjoint from $p$. So each of the two bijections is unique: it contains $M$, and on $p$ it is the matching that misses $x_j$, respectively $x_i$. Hence exactly one term of $N$ dominates as $\tau\to\infty$.
+Its sign is found by applying \eqref{eq:signs-and-faithfulness--walk-expansion} to the matrix that keeps only the entries of $C$ in $Q$, which has a nonnegative diagonal. There $p$ is the only path from $x_i$ to $x_j$, so the term is $s(p)|C_p|\prod_{b\in H_0}\omega_b^{-1}\prod_{x_uy_t\in M}C_{tu}^2$. So $N$ has the sign $s(p)$ for large $\tau$.
+
+\emph{Part (2).} If both strict signs occur, part (3) shows that there are admissible walks of both signs. The converse is part (1). The orthant is connected, so the partial covariance then vanishes somewhere in it. As it does not vanish identically, $K$ does not d-separate $i$ and $j$, by the global Markov property \cite{signs-and-faithfulness--lauritzen-1996}.
+\end{proof}\uses{thm:signs-and-faithfulness--walk-expansion,def:signs-and-faithfulness--walk}\ReaderCites{signs-and-faithfulness--lauritzen-1996}
+
+\begin{remark}[Simple paths are not enough]\label{rem:signs-and-faithfulness--simple-paths}
+Let $G$ have the edges $a\to b$, $u\to b$, $u\to d$, $b\to d$. The only simple path from $a$ to $b$ is the edge, which lies on no cycle. But with unit noises
+\[
+\Cov(X_a,X_b\mid X_d)\Var(X_d)=\beta_{ba}\bigl(1+\beta_{du}^2+\beta_{db}\beta_{bu}\beta_{du}\bigr),
+\]
+which changes sign when $\beta_{db}\beta_{bu}\beta_{du}<0$. The second walk is $a\to b\leftarrow u\to d\leftarrow b$. It meets $b$ twice. This is Example 4.8 of \cite{signs-and-faithfulness--lin-et-al-2014}, with other names for the vertices.
+\end{remark}\ReaderCites{signs-and-faithfulness--lin-et-al-2014}
+\section{Cycles hide, forests do not}\label{sec:signs-and-faithfulness--cycles}\ReaderFocus{thm:signs-and-faithfulness--forest}
+
+A \emph{cycle} of $G$ is a simple cycle of the skeleton, of length at least $3$. A \emph{collider} of a cycle $Z$ is a vertex of $Z$ both of whose edges in $Z$ point to it. Write $P(Z)$ for the set of colliders of $Z$, $k(Z)=|P(Z)|$, and $\pi(Z)$ for the product of the signs of the edges of $Z$. Since $G$ is acyclic, $k(Z)\ge1$. The number $\kappa(Z)$ is defined in \eqref{eq:signs-and-faithfulness--kappa}.
+
+\begin{proposition}[The hidden independences of a cycle]\label{prop:signs-and-faithfulness--cycle-statements}
+Let $G$ be a finite directed acyclic graph with a sign pattern, let $i\ne j$ be vertices of a cycle $Z$ of $G$, and $K=P(Z)\setminus\{i,j\}$. Fix any positive noise variances. If $\pi(Z)(-1)^{|K|}=-1$, then $\Cov(X_i,X_j\mid X_K)$ takes both strict signs on the orthant, and $(i,j\mid K)$ is a hidden independence at some point of it.
+The least order $|K|$ of such a statement for the cycle $Z$ is $\kappa(Z)$.
+\end{proposition}\uses{sec:signs-and-faithfulness--cycles,sec:signs-and-faithfulness--walks,eq:signs-and-faithfulness--kappa}
+\begin{proof}
+The two arcs of $Z$ between $i$ and $j$ are $(i,j,K)$-walks. At an interior vertex $v$ of an arc that is not a collider, the arc uses $x_v$ and, if one of its two edges points to $v$, also $y_v$. At an interior collider it uses $y_v$ only, and $v\in K$. An end $i$ or $j$ is used through $y$ as well exactly if the edge at it points to it.
+Both walks $p$ are admissible: a vertex $u\in U_p$ is not in $K$, so it is not a collider of $p$, and it is not in $x(p)$, so $u\notin y(p)$, and $\{x_uy_u:u\in U_p\}$ is the required matching.
+The product of the two signs is $\pi(Z)(-1)^{|K|}=-1$, since every element of $K$ is a collider of exactly one arc. Theorem~\ref{thm:signs-and-faithfulness--sign-change}(2) gives the first claim.
+
+The order is $k(Z)-e$, where $e$ is the number of colliders among $i,j$. If $\pi(Z)=(-1)^{k(Z)}$, then $e=1$, and such pairs exist, for instance a collider and a neighbour of it. If $\pi(Z)=(-1)^{k(Z)-1}$, then $e=2$ gives the least order when $k(Z)\ge2$. When $k(Z)=1$, only $e=0$ is possible; the cycle has at least two vertices that are not colliders, and the order is $1$.
+\end{proof}\uses{thm:signs-and-faithfulness--sign-change,def:signs-and-faithfulness--walk}
+
+No edge outside $Z$ was removed in this argument: Theorem~\ref{thm:signs-and-faithfulness--sign-change} is applied in $G$ itself. Table~\ref{tab:signs-and-faithfulness--kinds} lists the kinds of pairs. Each cycle hides pairs of one parity, and is harmless in the other.
+
+\begin{table}[htb]
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+Sign of the cycle & Pair $i,j$ on $Z$ & Conditioning set $K$ & Order\\
+\midrule
+$\pi(Z)=(-1)^{k}$ & one collider, one not & all other colliders & $k-1$\\
+$\pi(Z)=(-1)^{k-1}$ & two colliders & all other colliders & $k-2$\\
+$\pi(Z)=(-1)^{k-1}$ & no collider & all colliders & $k$\\
+\bottomrule
+\end{tabular}
+\caption{The hidden independences of a cycle with $k=k(Z)$ colliders, by the sign of the cycle.}\label{tab:signs-and-faithfulness--kinds}
+\end{table}
+
+\begin{lemma}[Forests]\label{lem:signs-and-faithfulness--forest}
+Let the skeleton of $G$ be a forest. If $K$ does not d-separate $i$ and $j$, then for all nonzero coefficients and all positive noise variances $\Cov(X_i,X_j\mid X_K)\ne0$. Its sign is the product of the signs of the edges on the path from $i$ to $j$, times $-1$ for each collider of the path.
+\end{lemma}\uses{sec:signs-and-faithfulness--cycles,sec:signs-and-faithfulness--walks}
+\begin{proof}
+A walk in $D(G)$ projects to a walk in the skeleton that uses each edge at most once, because each edge of $G$ gives one edge of $D(G)$. In a forest this is the unique simple path $q$ from $i$ to $j$. So there is at most one $(i,j,K)$-walk $p$. The path $q$ is open given $K$, so its interior non-colliders are not in $K$, and $p$ exists. It has the stated sign. By Theorem~\ref{thm:signs-and-faithfulness--walk-expansion} it remains to show that $C_{T_p,U_p}$ has linearly independent columns.
+
+Suppose that $f\in\R^V$ is nonzero, supported on $U_p$, and $(Cf)_b=0$ for all $b\in T_p$, that is, $f_b=\sum_{a\to b}\beta_{ba}f_a$ for these $b$. Let $c$ be a first vertex with $f_c\ne0$ in a topological order. Then $(Cf)_c=f_c\neq0$, so $c\notin T_p$, that is, $c\in y(p)$, and $c\notin x(p)\cup K$ since $c\in U_p$. So $c$ is a collider of $q$ that is not in $K$. As $q$ is open, there is a directed path from $c$ to some $h\in K$. Both edges of $q$ at $c$ point to $c$, so this path leaves $q$ at $c$ and never returns.
+Let $B$ be the set of vertices joined to $c$ by a path that avoids the other vertices of $q$. All $b\in B\setminus c$ lie in $T_p$, and all their parents lie in $B$. Solving the equations in topological order shows that $f_b$ is $f_c$ times the sum, over the directed paths from $c$ to $b$, of the products of their coefficients. In a forest there is one such path to $h$, so $f_h\ne0$. This contradicts $h\in K$.
+\end{proof}\uses{thm:signs-and-faithfulness--walk-expansion,def:signs-and-faithfulness--walk}
+
+\begin{theorem}[Signs guarantee faithfulness only on forests]\label{thm:signs-and-faithfulness--forest}
+Let $G$ be a finite directed acyclic graph with a sign pattern. The following are equivalent.
+\begin{enumerate}
+\item The skeleton of $G$ is a forest.
+\item For every choice of coefficients in the orthant and every choice of positive noise variances, the law is faithful to $G$.
+\item For some fixed positive noise variances, for instance all equal to $1$, every choice of coefficients in the orthant gives a faithful law.
+\item Every standardised model with these signs is faithful: all $X_v$ have variance $1$, and the noise variances are determined by the coefficients.
+\end{enumerate}
+If the skeleton has a cycle, then for any fixed positive noise variances the set of coefficient vectors in the orthant with an unfaithful law is a nonempty, relatively closed semialgebraic set of dimension exactly $|E|-1$, where $|E|$ is the number of edges.
+\end{theorem}\uses{sec:signs-and-faithfulness--walks,sec:signs-and-faithfulness--cycles}\ReaderCites{signs-and-faithfulness--uhler-et-al-2013,signs-and-faithfulness--becker-geiger-meek-2000,signs-and-faithfulness--pena-2022}
+\begin{proof}
+(1)$\Rightarrow$(2) is Lemma~\ref{lem:signs-and-faithfulness--forest}, and (2)$\Rightarrow$(3) is trivial. If there is a cycle, Proposition~\ref{prop:signs-and-faithfulness--cycle-statements} gives a hidden independence for any fixed noise variances. So (3)$\Rightarrow$(1).
+For (4), replace $X_v$ by $X_v/\sqrt{\Var X_v}$. This multiplies each $\beta_{ba}$ by a positive factor and preserves all conditional independences, and every standardised model arises from itself. So (2)$\Leftrightarrow$(4).
+
+For the dimension, let there be a cycle. The unfaithful set is the union of the zero sets in the orthant of the finitely many polynomials $N$ in $\beta$ that belong to d-connected statements. For unit noises none of them is the zero polynomial: this follows from the expansion without cancellation in \cite{signs-and-faithfulness--draisma-sullivant-talaska-2013}, by \cite{signs-and-faithfulness--drton-et-al-2024}, Corollary 4.4 and Lemma 4.7. The same holds for all other noise variances, because the substitution $X_v=\sqrt{\omega_v}\,Y_v$ turns the noises into unit noises and maps the coefficient vectors by a linear bijection, $\beta_{ba}\mapsto\beta_{ba}\sqrt{\omega_a/\omega_b}$. So the dimension is at most $|E|-1$.
+By Proposition~\ref{prop:signs-and-faithfulness--cycle-statements} one of the polynomials is negative at a point $\beta^-$ of the orthant and positive at a point $\beta^+$, hence also near them. The orthant is convex. So on every segment that is parallel to the one from $\beta^-$ to $\beta^+$ and close to it the polynomial vanishes somewhere. The projection of the zero set along this direction therefore contains an open subset of a hyperplane, and the dimension is at least $|E|-1$.
+\end{proof}\uses{lem:signs-and-faithfulness--forest,prop:signs-and-faithfulness--cycle-statements,thm:signs-and-faithfulness--walk-expansion}\ReaderCites{signs-and-faithfulness--drton-et-al-2024,signs-and-faithfulness--draisma-sullivant-talaska-2013}
+
+If the graph is a single cycle, Proposition~\ref{prop:signs-and-faithfulness--cycle-statements} finds everything.
+
+\begin{proposition}[One cycle]\label{prop:signs-and-faithfulness--one-cycle}
+Let the skeleton of the acyclic graph $G$ be a single cycle, with set $P$ of colliders, and let $\pi$ be the product of the signs of all edges. Fix any positive noise variances. A d-connected statement $(i,j\mid K)$ is a hidden independence at some point of the orthant if and only if $K=P\setminus\{i,j\}$ and $\pi(-1)^{|K|}=-1$.
+\end{proposition}\uses{sec:signs-and-faithfulness--cycles,sec:signs-and-faithfulness--walks}
+\begin{proof}
+An $(i,j,K)$-walk projects to a trail from $i$ to $j$ in the cycle, that is, to a walk without repeated edges. The only such trails are the two arcs, so there are at most two walks. A collider $c$ has no children. So if $c$ is a collider of a walk $p$ and $c\notin K$, then $c\in U_p$, the only neighbour $y_c$ of $x_c$ is not in $T_p$, and $p$ is not admissible.
+As $(i,j\mid K)$ is d-connected, some arc is open. Since colliders have no descendants, its interior colliders are in $K$. So it gives a walk $p$ all of whose colliders are in $K$. Then $U_p\subseteq T_p$, and the choice $H=U_p$ in \eqref{eq:signs-and-faithfulness--walk-expansion} contributes $(\det C_{U_p,U_p})^2=1$ times a positive number.
+If the other arc is not an admissible walk, or has the same sign, the partial covariance has the strict sign $s(p)$ on the whole orthant. If both arcs are admissible, then $K$ contains no non-collider and contains all colliders other than $i,j$, so $K=P\setminus\{i,j\}$, and the product of the two signs is $\pi(-1)^{|K|}$. Proposition~\ref{prop:signs-and-faithfulness--cycle-statements} is the converse.
+\end{proof}\uses{prop:signs-and-faithfulness--cycle-statements,thm:signs-and-faithfulness--walk-expansion}
+\section{Conditioning sets of bounded size}\label{sec:signs-and-faithfulness--order}\ReaderFocus{thm:signs-and-faithfulness--order}
+
+Tests with large conditioning sets are weak, and algorithms avoid them. So the question is what the signs guarantee up to a given order.
+
+\begin{theorem}[What signs guarantee up to order $m$]\label{thm:signs-and-faithfulness--order}
+Let $G$ be a finite directed acyclic graph with a sign pattern, $m\ge0$ an integer, and fix any positive noise variances. The following are equivalent.
+\begin{enumerate}
+\item Every coefficient vector in the orthant gives an $m$-faithful law: every d-connected statement of order at most $m$ is a dependence.
+\item Every cycle $Z$ of $G$ has $\kappa(Z)>m$.
+\end{enumerate}
+More precisely, let $(i,j\mid K)$ be d-connected and let $F$ be the subgraph induced on the ancestors of $\{i,j\}\cup K$, these vertices included. If every cycle $Z$ of $F$ has $\kappa(Z)>|K|$, then $\Cov(X_i,X_j\mid X_K)$ has one strict sign on the whole orthant.
+\end{theorem}\uses{sec:signs-and-faithfulness--cycles,sec:signs-and-faithfulness--walks,eq:signs-and-faithfulness--kappa}\ReaderCites{signs-and-faithfulness--kocaoglu-2023}
+
+For large $m$ condition (2) says that the skeleton is a forest, and we are back at Theorem~\ref{thm:signs-and-faithfulness--forest}. Before the proof we note two consequences.
+
+\begin{corollary}[Without signs]\label{cor:signs-and-faithfulness--unsigned-order}
+Let $G$ be a finite directed acyclic graph and fix positive noise variances. The law is $m$-faithful for \emph{every} vector of nonzero coefficients if and only if every cycle of $G$ has at least $m+3$ colliders.
+\end{corollary}\uses{thm:signs-and-faithfulness--order}
+\begin{proof}
+Apply Theorem~\ref{thm:signs-and-faithfulness--order} to all sign patterns. For a cycle with $k\ge2$ colliders the smaller value of $\kappa$ is $k-2$; for $k=1$ it is $0$. Each value occurs for some pattern.
+\end{proof}\uses{thm:signs-and-faithfulness--order}
+
+\begin{corollary}[Only the cycles with fewest colliders matter]\label{cor:signs-and-faithfulness--fewest}
+Let $G$ have a cycle, and fix a sign pattern and positive noise variances. The least order of a hidden independence somewhere in the orthant is $\min_Z\kappa(Z)$. If the least number $k_0$ of colliders of a cycle is at least $2$, this is $k_0-2$ if some cycle with $k_0$ colliders has $\pi=(-1)^{k_0-1}$, and $k_0-1$ otherwise.\end{corollary}\uses{thm:signs-and-faithfulness--order}
+\begin{proof}
+The first claim is Theorem~\ref{thm:signs-and-faithfulness--order}. If $k(Z)>k_0\geq2$, then $\kappa(Z)\ge k(Z)-2\geq k_0-1$.\end{proof}\uses{thm:signs-and-faithfulness--order}
+
+\subsection*{Few vertices cannot open two cycles}
+
+The proof needs a count of colliders for closed walks. In this subsection $F$ is a finite directed acyclic graph. A \emph{closed walk} is a cyclic sequence of edges of the skeleton, each sharing its end with the start of the next; it may turn back. A \emph{collider visit} is a passage through a vertex in which both edges, possibly the same edge, point to the vertex.
+
+\begin{lemma}\label{lem:signs-and-faithfulness--closed-walks}
+Let $w$ be a closed walk in the skeleton of $F$ with $r$ collider visits. If $w$ is not null-homotopic in the skeleton, then $F$ has a cycle with at most $r$ colliders.
+\end{lemma}\uses{sec:signs-and-faithfulness--order}
+\begin{proof}
+Suppose that $w$ turns back: it passes $f,e,e,g$ with $e$ from $u$ to $v$ and back. Delete $e,e$. If $e$ points to $v$, the visit of $v$ was a collider visit, and at most one new one arises, at $u$. If $e$ points to $u$, a collider visit arises at $u$ only if $f,g$ both point to $u$, and then the two visits of $u$ were collider visits. So the number does not increase. If the walk consists of $e,e$ only, it is null-homotopic. Repeating this we may assume that $w$ is not empty and has no turn back, cyclically.
+
+Choose a closed segment of $w$ from a vertex $v$ to $v$ of least positive length. It is a simple cycle $Z$. If the segment is all of $w$, we are done. Otherwise the colliders of $Z$ other than $v$ are collider visits of $w$. If $v$ is not a collider of $Z$, we are done. If it is, both end edges of the segment point to $v$. If one of the two passages of $w$ through $v$ at the ends of the segment is a collider visit, we are done again. If not, the rest of $w$ is a closed walk that leaves $v$ along an arrow and returns to $v$ against one. So its direction changes on the way, and it has a collider visit in its interior. In all cases $Z$ has at most $r$ colliders.
+\end{proof}
+
+\begin{lemma}\label{lem:signs-and-faithfulness--disjoint-descents}
+Suppose that $F$ has a cycle, let $k_0$ be the least number of colliders of a cycle, and let $Z$ be a cycle with $k_0$ colliders. Then no vertex of $F$ is a descendant of two different colliders of $Z$, where a vertex counts as a descendant of itself.
+\end{lemma}\uses{sec:signs-and-faithfulness--order,sec:signs-and-faithfulness--cycles}
+\begin{proof}
+Suppose that colliders $c\neq c'$ of $Z$ have a common descendant. Then there are directed paths from $c$ and $c'$ to a vertex $t$ that have only $t$ in common; one of them may have length $0$. Let $w_1,w_2$ be the closed walks formed by one arc of $Z$ from $c$ to $c'$ and these two paths. At $c$ and at $c'$ the arc enters, and a path of positive length leaves. So $w_\nu$ has at most $k_\nu+1$ collider visits, $k_\nu$ of them inside the arc and one at $t$, and $k_1+k_2=k_0-2$. The walks are not both null-homotopic, since then $Z$ would be. By Lemma~\ref{lem:signs-and-faithfulness--closed-walks} there is a cycle with at most $k_0-1$ colliders, a contradiction.
+\end{proof}\uses{lem:signs-and-faithfulness--closed-walks}
+
+\begin{lemma}\label{lem:signs-and-faithfulness--one-cycle}
+Let $m\ge1$ and let $S$ be a set of $m+2$ vertices of $F$ such that every vertex of $F$ has a descendant in $S$. If every cycle of $F$ has at least $m+2$ colliders, then $F$ has at most one cycle. If it has one, $Z_0$, then $k(Z_0)=m+2$, and each collider of $Z_0$ has exactly one descendant in $S$, different for different colliders.
+\end{lemma}\uses{sec:signs-and-faithfulness--order,sec:signs-and-faithfulness--cycles}
+\begin{proof}
+Let $F$ have a cycle, and let $Z_0$ be one with the least number $k_0$ of colliders. By Lemma~\ref{lem:signs-and-faithfulness--disjoint-descents} the sets of descendants of its $k_0\geq m+2$ colliders are disjoint, and each meets $S$. So $k_0=m+2$, and each contains exactly one element of $S$. Let $c_t$ be the collider above $t\in S$, and fix directed paths $E_t$ from $c_t$ to $t$.
+
+Let $Z$ be any cycle, and $d_1,\dots,d_k$ its colliders in cyclic order, $k\ge m+2$. Choose $\tau_\nu\in S$ below $d_\nu$ and a directed path $D_\nu$ from $d_\nu$ to $\tau_\nu$. For each $\nu$ (indices mod $k$) let $w_\nu$ be the closed walk
+\[
+c_{\tau_\nu}\xrightarrow{E}\tau_\nu\xleftarrow{D_\nu}d_\nu\overset{Z}{\text{---}}d_{\nu+1}\xrightarrow{D_{\nu+1}}\tau_{\nu+1}\xleftarrow{E}c_{\tau_{\nu+1}}\overset{Z_0}{\text{---}}c_{\tau_\nu}.
+\]
+It contains the arc of $Z$ between consecutive colliders, which has no collider inside, and an arc $\alpha_\nu$ of $Z_0$ with as few colliders inside as possible, at most $m/2$. If $\tau_\nu=\tau_{\nu+1}$, the arc $\alpha_\nu$ is a point; then we cancel the two copies of $E$ and start at $\tau_\nu$. The passages at $c_t$ and $d_\nu$ are not collider visits, as one edge leaves. If $D_\nu$ or $E_t$ has length $0$, the passage there coincides with the one at $\tau_\nu$ or $t$, which we count anyway. So $w_\nu$ has at most $2+m/2$ collider visits, and at most one if $\tau_\nu=\tau_{\nu+1}$. Since $m\geq1$, both numbers are less than $m+2$. By Lemma~\ref{lem:signs-and-faithfulness--closed-walks} every $w_\nu$ is null-homotopic.
+
+Hence the part of $Z$ from $d_\nu$ to $d_{\nu+1}$ is homotopic to the detour through $\tau_\nu$, $\alpha_\nu$ and $\tau_{\nu+1}$. In the product over $\nu$ the paths $D_\nu$ cancel, and $Z$ is freely homotopic to a closed walk in $Z_0$, that is, to a power of $Z_0$. In a graph, freely homotopic closed walks that never turn back are equal up to a cyclic shift. As $Z$ is simple, $Z=Z_0$ as a cycle.
+\end{proof}\uses{lem:signs-and-faithfulness--closed-walks,lem:signs-and-faithfulness--disjoint-descents}
+
+For $m=0$ the count $2+m/2<m+2$ fails, and there may be many cycles. Order zero has its own argument.
+
+\begin{lemma}[Order zero]\label{lem:signs-and-faithfulness--order-zero}
+Let $F$ carry signs such that every cycle with at most two colliders has $\pi=1$. If $i\ne j$ have a common ancestor (a vertex is its own ancestor), then in a linear Gaussian model on $F$ with these signs $\Cov(X_i,X_j)$ has one strict sign on the whole orthant.
+\end{lemma}\uses{sec:signs-and-faithfulness--order,sec:signs-and-faithfulness--walks}
+\begin{proof}
+$\Cov(X_i,X_j)$ is the sum, over the common ancestors $t$, of the noise variance $\omega_t>0$ times the total effects of $t$ on $i$ and on $j$, the sums over directed paths of the products of the coefficients.
+Two directed paths from $a$ to $b$ meet their common vertices in the same order, so between consecutive ones they coincide or form a cycle with one collider. Hence they have the same sign, which we call $\epsilon(a,b)$, and $\epsilon(a,b)\epsilon(b,c)=\epsilon(a,c)$. It remains to show that $\epsilon(t,i)\epsilon(t,j)$ is the same for all common ancestors $t$. If $t$ is an ancestor of $t'$, this holds because $\epsilon$ is multiplicative.
+
+So we may replace $t$ by a common ancestor below it that has directed paths $A$ to $i$ and $B$ to $j$ with only $t$ in common, namely the last common vertex on $B$ of two given paths. Do the same for $t'$, with paths $A'$ to $i$ and $B'$ to $j$. If one of $t,t'$ is an ancestor of the other, we are done. Otherwise let $u$ be the first vertex of $A'$ on $A\cup B$ and $v$ the first vertex of $B'$ on $A\cup B$. Then neither is $t$ or $t'$, and $u\neq v$.
+\begin{itemize}
+\item If $v\in A$, then $v$ is an ancestor of $i$ along $A$ and of $j$ along $B'$, and it lies below $t$ and $t'$. So $t,v,t'$ all give the same product.
+\item If $u\in B$, the same holds for $u$, with $A'$ and $B$.
+\item If $u\in A$ and $v\in B$, the parts of $A,B$ from $t$ and of $A',B'$ from $t'$ up to $u,v$ form a cycle whose colliders are $u$ and $v$. By hypothesis $\epsilon(t,u)\epsilon(t',u)=\epsilon(t,v)\epsilon(t',v)=:\delta$. Then $\epsilon(t',i)=\epsilon(t',u)\epsilon(u,i)=\delta\epsilon(t,i)$ and $\epsilon(t',j)=\epsilon(t',v)\epsilon(v,j)=\delta\epsilon(t,j)$, and the products agree.\qedhere
+\end{itemize}
+\end{proof}
+
+\subsection*{Proof of the theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:signs-and-faithfulness--order}]
+If $\kappa(Z)\le m$ for some cycle, Proposition~\ref{prop:signs-and-faithfulness--cycle-statements} gives a hidden independence of order $\kappa(Z)$ at some point of the orthant. So (1) implies (2). The converse follows from the last claim, because every cycle of $F$ is a cycle of $G$ with the same $\kappa$.
+
+To prove the last claim put $m=|K|$. The law of $X_F$ is the linear Gaussian model on $F$ with the same coefficients and noises, and $(i,j\mid K)$ is d-connected in $F$. So let $G=F$.
+If $m=0$, then $\kappa(Z)>0$ says that every cycle with at most two colliders has $\pi(Z)=1$, and $i,j$ have a common ancestor. Lemma~\ref{lem:signs-and-faithfulness--order-zero} applies.
+
+Let $m\geq1$. A cycle with one collider has $\kappa\leq1$, and otherwise $\kappa(Z)\le k(Z)-1$, so every cycle has at least $m+2$ colliders. If $F$ is a forest, use Lemma~\ref{lem:signs-and-faithfulness--forest}. Otherwise Lemma~\ref{lem:signs-and-faithfulness--one-cycle} with $S=\{i,j\}\cup K$ shows that $F$ has exactly one cycle $Z$, with $k=m+2$ colliders $c_t$, $t\in S$, where $t$ is the only element of $S$ below $c_t$. Moreover $\kappa(Z)>m=k-2$ gives $\pi(Z)=(-1)^k$.
+
+\emph{Two walks of the same sign.} Let $E_t$ be a directed path from $c_t$ to $t$. Its first edge is not in $Z$, and since $Z$ is the only cycle, $E_t$ does not return to $Z$. So $i$ and $j$ are attached to $Z$ at the different vertices $c_i$ and $c_j$, and there are exactly two trails in the skeleton from $i$ to $j$: up $E_i$, along one of the two arcs of $Z$ from $c_i$ to $c_j$, down $E_j$. A walk in $D(F)$ projects to a trail and is determined by it, so there are at most two $(i,j,K)$-walks.
+Each of these trails does give a walk, that is, no $h\in K$ is an end or a non-collider on it. Indeed, $c_h$ is the only collider of $Z$ above $h$. So $h$ is not on $E_i$ or $E_j$. If $h$ were a vertex of $Z$ other than $c_h$, it would not be a collider, hence an ancestor of some collider $c_t$ and of $t$. Then $t$ is below $c_h$, so $t=h$, and $h$ would lie on a directed cycle.
+The interior colliders of the two walks are the $c_h$, $h\in K$, and each lies on exactly one of the arcs; $c_i$ and $c_j$ are not colliders of the walks. So the product of the two signs is $\pi(Z)(-1)^m=(-1)^{k+m}=1$.
+
+\emph{Strictness.} By Theorem~\ref{thm:signs-and-faithfulness--sign-change}(3) it remains to show for one walk $p$ that the columns of $C_{T_p,U_p}$ are independent. Let $f\ne0$ be supported on $U_p$ with $(Cf)_b=0$ for all $b\in T_p$, and let $c$ be a first vertex with $f_c\neq0$ in a topological order. Then $(Cf)_c=f_c\ne0$, so $c\in y(p)$, and $c\notin x(p)\cup K$. So $c$ is a collider $c_h$ of $p$ with $h\in K$, $h\ne c_h$. Let $B$ be the component of $c_h$ in the skeleton of $F$ after removing the edges of $Z$. It is a tree that meets $p$ only in $c_h$. All $b\in B\setminus c_h$ lie in $T_p$ and have their parents in $B$, so $f_b=\sum_{a\to b}\beta_{ba}f_a$ there. Solving in topological order, $f_h$ is $f_{c_h}$ times the product of the coefficients on the only directed path from $c_h$ to $h$. So $f_h\neq0$, against $h\in K$.
+\end{proof}\proves{thm:signs-and-faithfulness--order}\uses{prop:signs-and-faithfulness--cycle-statements,lem:signs-and-faithfulness--forest,lem:signs-and-faithfulness--one-cycle,lem:signs-and-faithfulness--order-zero,thm:signs-and-faithfulness--sign-change}
+
+So for $1\le|K|<\min_Z\kappa(Z)$ the ancestors of a d-connected statement contain at most one cycle. This is why chords, shared vertices and conditioning outside the cycle do no harm.
+\section{Arrows and orientations}\label{sec:signs-and-faithfulness--edges}\ReaderFocus{thm:signs-and-faithfulness--adjacency}
+
+Algorithms that test independences use two consequences of faithfulness \cite{signs-and-faithfulness--ramsey-zhang-spirtes-2006}. A law is \emph{adjacency-faithful} to $G$ if any two adjacent vertices are dependent given every set of other variables. It is \emph{orientation-faithful} if for each triple $a,b,c$ with $a,b$ adjacent, $b,c$ adjacent and $a,c$ not adjacent, $X_a$ and $X_c$ are dependent given $X_K$ for all $K\not\ni a,c$ that contain $b$ if $a\to b\leftarrow c$, and for all $K\not\ni a,b,c$ otherwise. The first finds the arrows, the second directs some of them.
+A cycle is \emph{alternating} if each of its vertices is a source or a sink of the cycle. It then has length $2k(Z)$.
+
+\begin{theorem}[When signs protect every arrow]\label{thm:signs-and-faithfulness--adjacency}
+Let $G$ be a finite directed acyclic graph with a sign pattern, and fix any positive noise variances. Every coefficient vector in the orthant gives an adjacency-faithful law if and only if every cycle $Z$ of $G$ is alternating and has $\pi(Z)=(-1)^{k(Z)-1}$.
+\end{theorem}\uses{sec:signs-and-faithfulness--edges,sec:signs-and-faithfulness--cycles,sec:signs-and-faithfulness--walks}
+\begin{proof}
+If $\pi(Z)=(-1)^{k(Z)}$ for some cycle, use Proposition~\ref{prop:signs-and-faithfulness--cycle-statements} for a collider and a neighbour of it. If $\pi(Z)=(-1)^{k(Z)-1}$ and $Z$ is not alternating, then $Z$ has a vertex $b$ with one incoming edge $a\to b$ and one outgoing edge in $Z$. Neither $a$ nor $b$ is a collider of $Z$, and Proposition~\ref{prop:signs-and-faithfulness--cycle-statements} with $K=P(Z)$ gives a hidden independence of the adjacent vertices $a,b$.
+
+Conversely assume the condition on cycles. Let $a\to b$ be an edge, and $K\subseteq V\setminus\{a,b\}$. Let $p$ be an $(a,b,K)$-walk and $q$ its projection to the skeleton, a trail from $a$ to $b$. We claim that $q$ has no repeated vertex. Otherwise choose a closed part of $q$ from a vertex $v$ to $v$ of least positive length. It is a cycle of $G$. At its two ends the walk $p$ is at $x_v$ and at $y_v$, since $p$ has no repeated vertex. The edge of the cycle at $x_v$ is of the form $x_vy_c$, so it leaves $v$; the edge at $y_v$ is of the form $x_uy_v$, so it enters $v$. So the cycle is not alternating, a contradiction.
+
+Hence $q$ is the edge $a\to b$, or $q$ and this edge form a cycle $Z$. In the second case $Z$ is alternating, $b$ is one of its $k(Z)$ colliders, the other $k(Z)-1$ are the colliders of $p$, and $s(p)=(-1)^{k(Z)-1}\pi(Z)s_{ba}=s_{ba}$. So all walks have the sign $s_{ba}$. For the walk $p=(x_a,y_b,x_b)$ we have $U_p=V\setminus(K\cup\{a,b\})\subseteq T_p$, and $H=U_p$ contributes a positive term to \eqref{eq:signs-and-faithfulness--walk-expansion}. So the partial covariance has the strict sign $s_{ba}$ on the whole orthant.
+\end{proof}\uses{prop:signs-and-faithfulness--cycle-statements,thm:signs-and-faithfulness--walk-expansion,def:signs-and-faithfulness--walk}
+
+The smallest example with a cycle is the $4$-cycle of the introduction with one or three negative signs. A graph with a triangle never qualifies.
+
+\begin{proposition}[Cycles that do not alternate]\label{prop:signs-and-faithfulness--not-alternating}
+Let $Z$ be a cycle of $G$ that is not alternating. For every sign pattern and all positive noise variances, adjacency faithfulness fails at some point of the orthant. If $Z$ has length at least $4$ and no chord, orientation faithfulness fails at some point too.
+\end{proposition}\uses{sec:signs-and-faithfulness--edges,sec:signs-and-faithfulness--cycles}
+\begin{proof}
+The first claim is Theorem~\ref{thm:signs-and-faithfulness--adjacency}. For the second let $k=k(Z)$. If $\pi(Z)=(-1)^{k-1}$, take the neighbours $u,w$ on $Z$ of a collider. They are not colliders, and not adjacent, as $Z$ has no chord. Proposition~\ref{prop:signs-and-faithfulness--cycle-statements} with $K=P(Z)$ gives an independence that violates the condition.
+
+Let $\pi(Z)=(-1)^k$. There is a collider $c$ and a vertex $x\notin P(Z)$ at distance two from it on $Z$. Otherwise steps of length two from a collider would meet colliders only; if the length of $Z$ is odd they meet every vertex, which is impossible, and if it is even $Z$ is alternating. The vertex $b$ between $c$ and $x$ is a neighbour of $c$, so it is not a collider. As $Z$ has no chord, $c$ and $x$ are not adjacent. Take $K=P(Z)\setminus c$, which does not contain $b$. Proposition~\ref{prop:signs-and-faithfulness--cycle-statements} gives a hidden independence of $X_c,X_x$ given $X_K$.
+\end{proof}\uses{thm:signs-and-faithfulness--adjacency,prop:signs-and-faithfulness--cycle-statements}
+
+\begin{corollary}[Arrows and orientations together]\label{cor:signs-and-faithfulness--two-conditions}
+Let $G$ be a finite directed acyclic graph with a sign pattern, and fix positive noise variances. Every coefficient vector in the orthant gives a law that is adjacency-faithful and orientation-faithful if and only if the skeleton of $G$ is a forest.
+\end{corollary}\uses{sec:signs-and-faithfulness--edges}
+\begin{proof}
+On a forest all laws are faithful. If there is a cycle, let $Z$ be a shortest one; it has no chord. If it does not alternate, use Proposition~\ref{prop:signs-and-faithfulness--not-alternating}. An alternating cycle has length at least $4$. If $\pi(Z)=(-1)^{k(Z)}$, adjacency faithfulness fails by Theorem~\ref{thm:signs-and-faithfulness--adjacency}. If $\pi(Z)=(-1)^{k(Z)-1}$, the neighbours of a collider given $P(Z)$ violate orientation faithfulness, as above.
+\end{proof}\uses{thm:signs-and-faithfulness--forest,thm:signs-and-faithfulness--adjacency,prop:signs-and-faithfulness--not-alternating,prop:signs-and-faithfulness--cycle-statements}
+
+Which graphs have some pattern of signs that protects all arrows? The answer is an instance of Zaslavsky's characterisation of the cycles of positive sign in a signed graph \cite{signs-and-faithfulness--zaslavsky-1981}, in the form in which his glossary \cite{signs-and-faithfulness--zaslavsky-glossary} states it: a set of cycles is the set of positive cycles of some signing if and only if every three paths that share only their two ends form an odd number of cycles from the set. Here the set consists of the cycles with an odd number of colliders. We include a proof.
+
+\begin{theorem}[Graphs with a protecting pattern]\label{thm:signs-and-faithfulness--signing}
+Let $G$ be a finite directed acyclic graph, and fix positive noise variances. Some sign pattern on $G$ guarantees adjacency faithfulness if and only if every cycle of $G$ is alternating and no two vertices are joined by three paths of even length that share only their ends.
+\end{theorem}\uses{sec:signs-and-faithfulness--edges,sec:signs-and-faithfulness--cycles}\ReaderCites{signs-and-faithfulness--zaslavsky-1981,signs-and-faithfulness--zaslavsky-glossary}
+\begin{proof}
+By Theorem~\ref{thm:signs-and-faithfulness--adjacency} all cycles must alternate, and we need signs with $\pi(Z)=(-1)^{k(Z)-1}$ for all $Z$. If all cycles alternate, a cycle $Z$ has the even length $2k(Z)$. Let three paths of lengths $l_1,l_2,l_3$ share only their ends. The $l_\nu$ have the same parity. The paths form three cycles. The product of the three numbers $\pi$ is $1$, since each edge is in two of the cycles, and the sum of the three numbers $k(Z)$ is $l_1+l_2+l_3$. So the product of the three numbers $\pi(Z)(-1)^{k(Z)-1}$ is $1$ if the $l_\nu$ are odd and $-1$ if they are even, for every pattern. This proves necessity.
+
+Conversely, take a spanning forest $T$ of the skeleton, give its edges any signs, and choose the sign of every other edge $e$ so that the cycle in $T\cup e$ satisfies the condition. We show that every cycle $Z$ satisfies it, by induction on the number $q$ of its edges outside $T$. The case $q=1$ is the choice made. If $q\ge2$, then $Z\cap T$ has at least two components (single vertices allowed). So $T$ contains a path $Q$ between vertices of two different components that has no inner vertex on $Z$ and no edge in $Z$. Each of the two arcs of $Z$ between its ends contains an edge outside $T$. So each of the two cycles formed by $Q$ and one arc has fewer than $q$ edges outside $T$ and satisfies the condition. The three paths are odd by hypothesis, so $Z$ satisfies it as well, by the product rule above.
+\end{proof}\uses{thm:signs-and-faithfulness--adjacency}
+
+For example, no pattern protects the graph with all six arrows from two sources to three sinks.
+\section{Binary variables with monotone effects}\label{sec:signs-and-faithfulness--binary}\ReaderFocus{thm:signs-and-faithfulness--binary-cycle}
+
+Is the forest theorem special to Gaussian laws? In this section every $X_v$ takes the values $0,1$ and $G$ is a finite directed acyclic graph with a sign pattern $s$. A \emph{monotone binary model} has conditional probabilities $\Pr(X_b=1\mid X_{\mathrm{pa}(b)})$, given the parents of $b$, that lie strictly between $0$ and $1$. For all values of the other parents they are strictly increasing in $X_a$ if $s_{ba}=1$ and strictly decreasing if $s_{ba}=-1$. The effects of the parents may interact.
+Independence given $X_K$ means independence at \emph{every} value of $X_K$; at a single value it can occur more often. Faithfulness, hidden independences and orders are defined as before.
+
+\begin{lemma}\label{lem:signs-and-faithfulness--one-negative}
+Let $g$ be a $2\times2$ matrix with entries in $(0,1)$, strictly monotone in each index, with the same direction for both values of the other index, and let $\eta=1$ if the two directions are equal and $\eta=-1$ if not. Let $\bar g=1-g$ entrywise. Then $\eta\det g$ and $\eta\det\bar g$ are not both nonnegative. In particular $\det g$ and $\det\bar g$ are not both $0$.
+\end{lemma}\uses{sec:signs-and-faithfulness--binary}
+\begin{proof}
+Exchanging the two values of an index changes the sign of $\eta$ and of both determinants. So let $g$ be increasing in both. Put $M=g_{11}$, $q=g_{00}$, $a=g_{10}$, $b=g_{01}$; then $a,b\in(q,M)$. If $a+b\geq M+q$, then $b\ge q+M-a$ and $ab\geq a(q+M-a)=qM+(a-q)(M-a)>qM$. So $\det g\geq0$ implies $a+b<M+q$. The same argument for $\bar g$, whose entries $1-a,1-b$ lie between $1-M$ and $1-q$, shows that $\det\bar g\ge0$ implies $a+b>M+q$.
+\end{proof}
+
+\begin{lemma}\label{lem:signs-and-faithfulness--evidence-below}
+Let $g$ be as in Lemma~\ref{lem:signs-and-faithfulness--one-negative}, and let $(e_0(\ell))_\ell$, $(e_1(\ell))_\ell$ be different probability vectors with positive entries on a finite set. Then $\det(e_0(\ell)\bar g+e_1(\ell)g)\neq0$ for some $\ell$.
+\end{lemma}\uses{sec:signs-and-faithfulness--binary}
+\begin{proof}
+Put $\mu=g_{11}+g_{00}-g_{10}-g_{01}$, $\delta=e_1-e_0$, and let $E$ be the all-ones matrix. Then $e_0\bar g+e_1g=e_0E+\delta g$ and $\det(e_0E+\delta g)=\delta(e_0\mu+\delta\det g)$. The numbers $\delta(\ell)$ sum to $0$ and are not all $0$, so $\delta(\ell)>0>\delta(\ell')$ for some $\ell,\ell'$. If both determinants vanish, then $\mu=-\delta(\ell)\det g/e_0(\ell)=-\delta(\ell')\det g/e_0(\ell')$. The two factors of $\det g$ have opposite signs, so $\det g=0$ and $\mu=0$. With $e_0=1$, $\delta=-1$ the formula gives $\det\bar g=\det g-\mu=0$, against Lemma~\ref{lem:signs-and-faithfulness--one-negative}.
+\end{proof}\uses{lem:signs-and-faithfulness--one-negative}
+
+\begin{theorem}[Binary forests]\label{thm:signs-and-faithfulness--binary-forest}
+Let $G$ be a finite directed acyclic graph with a sign pattern whose skeleton is a forest. Then every monotone binary model with these signs is faithful to $G$.
+\end{theorem}\uses{sec:signs-and-faithfulness--binary}\ReaderCites{signs-and-faithfulness--becker-geiger-meek-2000}
+\begin{proof}
+Let $K$ not d-separate $i$ and $j$, and let $q$ be the path between them. Each vertex $v$ of $q$ carries a \emph{branch}, the vertices joined to $v$ without using other vertices of $q$. The branch without $v$ consists of an upper part, joined to $v$ through further parents of $v$, and a lower part, joined to $v$ through children of $v$. Branches of different vertices are disjoint. For a value $\xi$ of $X_K$ write $\xi_v$ for its part in the branch of $v$.
+
+Sum the joint law over everything outside $q$ and $K$. The result is a product with one factor for each vertex $v$ of $q$. Given the parents of $v$ on $q$, the factor is the probability of the upper values, which does not depend on these parents, times the probability of $X_v$ averaged over the further parents given the upper values, times the probability of the lower values given $X_v$. The averaged probability is still strictly monotone in each parent on $q$.
+So for fixed $\xi$ the matrix $\Pr(X_i=\cdot,X_j=\cdot,X_K=\xi)$ is a product along $q$ of $2\times2$ matrices, because the interior non-colliders of $q$ are not in $K$ and are summed over. An edge $u\to v$ of $q$ with $v$ not a collider of $q$ gives a matrix $\Pr(X_v=\cdot\mid X_u=\cdot,\cdot)$ with a strictly monotone second column, which is invertible. The remaining factors at non-colliders and ends are positive diagonal matrices.
+
+A collider $c$ of $q$ with neighbours $a,b$ on $q$ gives, up to a positive factor, the matrix $e_0\bar g+e_1g$. Here $g(a,b)$ is the averaged probability of $X_c=1$, and $e_x$ is the probability of the lower values given $X_c=x$; if $c\in K$, one of $e_0,e_1$ is replaced by $0$ according to the value of $X_c$. If $c\in K$, the matrix is invertible for one of the two values, by Lemma~\ref{lem:signs-and-faithfulness--one-negative}. Otherwise there is a directed path from $c$ to some $h\in K$ whose vertices strictly between are not in $K$. Along it the probability of each vertex given the previous one, averaged over the further parents, is strictly monotone, because in a forest these parents are independent of the previous vertex. So $\Pr(X_h=1\mid X_c)$ depends on $X_c$, the lower values have different laws under $X_c=0$ and $X_c=1$, and Lemma~\ref{lem:signs-and-faithfulness--evidence-below} gives lower values for which the matrix is invertible.
+The choices for different colliders concern different parts of $\xi$. So for a suitable $\xi$ the whole product is invertible, and $X_i,X_j$ are dependent given $X_K=\xi$.
+\end{proof}\uses{lem:signs-and-faithfulness--one-negative,lem:signs-and-faithfulness--evidence-below}
+
+For trees without colliders the theorem holds for all positive binary laws, without monotonicity \cite{signs-and-faithfulness--becker-geiger-meek-2000}. With colliders this fails, as they remark without printing an example, and some condition such as monotonicity is needed: if $X_a$ is a fair coin and $X_c$ is the parity of $X_a$ and $X_b$ with a small error, then $X_b$ and $X_c$ are independent.
+
+\subsection*{One cycle}
+
+If there are more colliders, the binary model is \emph{safer} than the Gaussian one.
+
+\begin{theorem}[Binary cycles]\label{thm:signs-and-faithfulness--binary-cycle}
+Let the skeleton of the acyclic graph $G$ be a single cycle with set $P$ of colliders, $k=|P|$, and let $\pi$ be the product of all signs. Let $(i,j\mid K)$ be d-connected. Then $X_i$ and $X_j$ are independent given $X_K$ in some monotone binary model with these signs if and only if $K=P\setminus\{i,j\}$, $\pi(-1)^{|K|}=-1$, and each of the two arcs between $i$ and $j$ has at most one collider in its interior.
+Consequently every monotone binary model with these signs is faithful to $G$ if and only if $k\geq5$, or $k=4$ and $\pi=1$.
+\end{theorem}\uses{sec:signs-and-faithfulness--binary,sec:signs-and-faithfulness--cycles}
+
+The first two conditions are those of the Gaussian model (Proposition~\ref{prop:signs-and-faithfulness--one-cycle}); the third is new. So for binary variables ``faithful for all sizes if and only if the skeleton is a forest'' is false. The alternating cycle of length $10$ is safe for every sign pattern, and so is the alternating cycle of length $8$ with a positive product. Table~\ref{tab:signs-and-faithfulness--binary} lists all other cases.
+
+\begin{table}[htb]
+\centering
+\begin{tabular}{@{}c>{\raggedright\arraybackslash}p{56mm}>{\raggedright\arraybackslash}p{74mm}@{}}
+\toprule
+$k$ & $\pi=1$ & $\pi=-1$\\
+\midrule
+$1$ & two non-colliders, given the collider & the collider and a non-collider\\
+$2$ & a collider and a non-collider, given the other collider & both colliders; or two non-colliders on different sides, given both colliders\\
+$3$ & two colliders, given the third & a collider and a non-collider between the other two, given these two\\
+$4$ & none & two opposite colliders, given the other two\\
+$\ge5$ & none & none\\
+\bottomrule
+\end{tabular}
+\caption{All independences that a monotone binary model on a single cycle with $k$ colliders can hide. The colliders cut the cycle into $k$ parts; two non-colliders are on different sides if they lie in different parts.}\label{tab:signs-and-faithfulness--binary}
+\end{table}
+
+\emph{Why the two theories part.} In the Gaussian model the values of the conditioning variables do not matter. In the binary model each value is one more equation. Two conditioned colliders inside one arc give four equations. The effect of the arc is a determinant that factorises over these four values, and the other side of the equation does not, by the next lemma.
+
+\begin{lemma}\label{lem:signs-and-faithfulness--cross-ratio}
+For $\mu,\nu\in\{0,1\}$ let $R(\mu,\nu)=L_\mu N_\nu$, where $L_\mu=(L_\mu(y,v))$ and $N_\nu=(N_\nu(v,z))$ are $2\times 2$ matrices with positive entries. Suppose that for both $y$ the ratio $L_\mu(y,1)/L_\mu(y,0)$ is larger than a constant $\theta$ for $\mu=1$ and smaller for $\mu=0$, and for both $z$ the ratio $N_\nu(1,z)/N_\nu(0,z)$ is larger than a constant $\theta'$ for $\nu=1$ and smaller for $\nu=0$. Let $\Lambda(R)=(a^{\mathsf T}Rb)(a'^{\mathsf T}Rb')$ with nonnegative nonzero vectors $a,b,a',b'$, and let $\lambda\neq0$. Then the four equations $\det R(\mu,\nu)=\lambda \Lambda(R(\mu,\nu))$ do not all hold.
+\end{lemma}\uses{sec:signs-and-faithfulness--binary}
+\begin{proof}
+Since $\det R(\mu,\nu)=\det L_\mu\det N_\nu$, the left sides satisfy $\det R(1,1)\det R(0,0)=\det R(1,0)\det R(0,1)$. We show that $h(\mu,\nu)=a^{\mathsf T}R(\mu,\nu)b$ satisfies $h(1,1)h(0,0)>h(1,0)h(0,1)$. The same holds for the second factor, and all values are positive, so the right sides violate the relation.
+Now $h(\mu,\nu)=l_\mu(0)n_\nu(0)+l_\mu(1)n_\nu(1)$ with $l_\mu=a^{\mathsf T}L_\mu$, $n_\nu=N_\nu b$. Put $x_\mu=l_\mu(1)/l_\mu(0)$, $z_\nu=n_\nu(1)/n_\nu(0)$. As weighted averages of the given ratios, $x_1>\theta>x_0$ and $z_1>\theta'>z_0$. Up to the positive factor $l_\mu(0)n_\nu(0)$, which cancels in the comparison, $h(\mu,\nu)=1+x_\mu z_\nu$, and $(1+x_1z_1)(1+x_0z_0)-(1+x_1z_0)(1+x_0z_1)=(x_1-x_0)(z_1-z_0)>0$.
+\end{proof}
+
+\subsection*{Proof for one cycle}
+
+The proof of Theorem~\ref{thm:signs-and-faithfulness--binary-cycle} has four steps: one open arc; the equation for two open arcs; its sign; and the count of colliders, where Lemma~\ref{lem:signs-and-faithfulness--cross-ratio} enters. A reader may take the equations \eqref{eq:signs-and-faithfulness--case-zero}--\eqref{eq:signs-and-faithfulness--case-two} on trust at first.
+
+\begin{proof}[Proof of Theorem~\ref{thm:signs-and-faithfulness--binary-cycle}]
+Colliders have no children here, so a collider is open only if it is in $K$, and a collider outside $K\cup\{i,j\}$ can be summed out and disappears.
+
+\emph{Only one open arc.} Suppose that $K$ is not $P\setminus\{i,j\}$. Then $K$ contains a non-collider or misses a collider other than $i,j$. That vertex closes one arc, so the other, $\mathcal A$, is open. Fix the value of $X_K$. The closed arc is cut at this vertex, and the piece of it next to $i$ contributes a positive factor that depends on $X_i$ if $i$ is not a collider. If $i$ is a collider, it contributes nonnegative weights, not both zero, for the parent of $i$ on that piece, and averaging over this parent leaves a table for $X_i$ that is strictly monotone in the parent on $\mathcal A$. The same holds at $j$.
+So the matrix $\Pr(X_i=\cdot,X_j=\cdot,X_K)$ is a product of $2\times2$ matrices along $\mathcal A$. Those for edges into non-colliders or ends are invertible, those at sources are positive diagonal, and that at an interior collider $c$ is $g_c$ or $\bar g_c$, according to the value of $X_c$. Here $g_c$ is the table of $\Pr(X_c=1\mid\cdot)$ over its two parents, as in Lemma~\ref{lem:signs-and-faithfulness--one-negative}. For suitable values of the interior colliders all factors are invertible, and $X_i,X_j$ are dependent.
+
+\emph{Both arcs open: notation.} Let $K=P\setminus\{i,j\}$, let $\mathcal A,\mathcal B$ be the arcs, and write $\xi=(\xi_{\mathcal A},\xi_{\mathcal B})$ for the values of $X_K$ inside them. Let $y$ and $z$ be the first and the last non-collider on $\mathcal A$: $y=i$ if $i\notin P$, and otherwise $y$ is the neighbour of $i$ on $\mathcal A$; the same for $z$ and $j$. Let $\mathcal A'$ be the part of $\mathcal A$ from $y$ to $z$. It carries a monotone binary model of its own, in which $y$ or $z$ has its marginal law if its parent is not on $\mathcal A'$. Let $R=R(\xi_{\mathcal A})$ be the $2\times2$ matrix with the entries
+$R_{xx'}=\Pr(X_y=x,X_z=x',\xi_{\mathcal A})$ in this model, where row $x$ is divided by $\Pr(X_y=x)$ if $y=i$ and column $x'$ by $\Pr(X_z=x')$ if $z=j\neq y$.
+These divisions do not depend on $\xi_{\mathcal A}$. If $y=z$, then $R$ is diagonal with a positive diagonal; otherwise all its entries are positive. Let $R'=R'(\xi_{\mathcal B})$ over $(y',z')$ be the same for $\mathcal B$.
+As a product along $\mathcal A'$, $R$ has the determinant sign
+\begin{equation}\label{eq:signs-and-faithfulness--det-sign}
+\sgn\det R(\xi_{\mathcal A})=s(\mathcal A')\prod_{c}\sgn\bigl(\eta_c\det g_c^{\xi_c}\bigr),
+\end{equation}
+where $s(\mathcal A')$ is the product of the signs of the edges of $\mathcal A'$, $c$ runs over the colliders inside $\mathcal A$, $\eta_c$ is the product of the signs of the two edges at $c$, and $g_c^{1}=g_c$, $g_c^0=\bar g_c$. Indeed an edge $u\to v$ to a non-collider gives a matrix whose determinant has the sign of the edge.
+
+\emph{Both arcs open: the equation.} We write the independence for one value $\xi$ as an equation, according to the number of colliders among $i,j$. Let $\Sigma R$ be the sum of the entries of $R$.
+
+(0) $i,j\notin P$. Up to positive factors that depend on $X_i$ or on $X_j$ alone, $\Pr(X_i,X_j,\xi)$ is the entrywise product of $R$ and $R'$. Independence means that the product of the odds ratios is $1$, that is, $R_{11}R_{00}=\rho R_{10}R_{01}$ with $\rho=R'_{10}R'_{01}/(R'_{11}R'_{00})$, or
+\begin{equation}\label{eq:signs-and-faithfulness--case-zero}\det R=(\rho-1)R_{10}R_{01}.\end{equation}
+
+(1) $j\in P$, $i\notin P$ (or exchanged). Then $y=y'=i$, and $X_z,X_{z'}$ are independent given $X_i,\xi$, with laws proportional to the rows of $R$ and $R'$. Let $f(z,z')=\Pr(X_j=1\mid X_z=z,X_{z'}=z')$, and let $\phi_{xz}$ be the mean of $f(z,\cdot)$ given $X_i=x$ and $\xi_{\mathcal B}$. Independence means
+\[
+\frac{R_{00}\phi_{00}+R_{01}\phi_{01}}{R_{00}+R_{01}}=\frac{R_{10}\phi_{10}+R_{11}\phi_{11}}{R_{10}+R_{11}} .
+\]
+With $e_z=\phi_{1z}-\phi_{0z}$ and $d=\phi_{01}-\phi_{00}\ne0$ this is, by expanding,
+\begin{equation}\label{eq:signs-and-faithfulness--case-one}d\,\det R=-(R_{00}+R_{01})(e_0R_{10}+e_1R_{11}).\end{equation}
+Here $d$ has the sign of the edge from $z$ to $j$. The numbers $e_0,e_1$ are both zero if $\det R'=0$, and otherwise both have the sign of $\det R'$ times that of the edge from $z'$ to $j$.
+
+(2) $i,j\in P$. Let $f(y,y')$, $f'(z,z')$ be the conditional probabilities of $X_i=1$ and $X_j=1$. Given $\xi$, the pairs $(X_y,X_z)$ and $(X_{y'},X_{z'})$ are independent, with laws proportional to $R$ and $R'$. Let $\delta,\delta'$ be the increments in $y$ and in $z$ of the means of $f(y,\cdot)$ and $f'(z,\cdot)$ given $\xi_{\mathcal B}$, and put $p_y=f(y,1)-f(y,0)$, $q_z=f'(z,1)-f'(z,0)$. The covariance of $X_i,X_j$ given $\xi$ is the covariance of their means given $(X_y,X_z)$ plus the mean of their covariance given $(X_y,X_z)$, that is,
+\[
+\delta\delta'\,\frac{\det R}{(\Sigma R)^2}+\frac{\det R'}{(\Sigma R')^2}\cdot\frac{\sum_{y,z} R_{yz}\,p_yq_z}{\Sigma R}.
+\]
+So independence means
+\begin{equation}\label{eq:signs-and-faithfulness--case-two}\delta\delta'\det R=-\frac{\det R'}{(\Sigma R')^2}\,(\Sigma R)\sum_{y,z}R_{yz}\,p_yq_z .\end{equation}
+Here $\delta,\delta',p_y,q_z$ are nonzero with the signs of the four edges at $i$ and $j$.
+
+\emph{Parity.} In each case the equation implies that $\det R(\xi_{\mathcal A})$ and $\det R'(\xi_{\mathcal B})$ are both zero or both nonzero, and in the second case that
+\[
+\sgn\det R(\xi_{\mathcal A})\cdot\sgn\det R'(\xi_{\mathcal B})=-\sigma,
+\]
+with $\sigma$ the product of the signs of the edges at those of $i,j$ that are colliders. (In case (0), $\sigma=1$, and $\rho>1$ if and only if $\det R'<0$.) Suppose that the independence holds for all $\xi$. By Lemma~\ref{lem:signs-and-faithfulness--one-negative} some $\xi_{\mathcal A}$ has $\det R\neq0$. So $\det R'\ne0$ for all $\xi_{\mathcal B}$, and then $\det R\neq0$ for all $\xi_{\mathcal A}$, and both signs are constant. Hence for each $c\in K$ the numbers $\eta_c\det g_c$ and $\eta_c\det\bar g_c$ are nonzero with the same sign, and by Lemma~\ref{lem:signs-and-faithfulness--one-negative} both are negative. By \eqref{eq:signs-and-faithfulness--det-sign} we get $(-1)^{|K|}s(\mathcal A')s(\mathcal B')=-\sigma$, that is, $\pi(-1)^{|K|}=-1$.
+
+\emph{At most one collider in each arc.} Suppose that the independence holds for all $\xi$ and that $\mathcal A$ has at least two colliders inside. Let $c_1,c_2$ be consecutive ones, $v$ the source of $G$ between them, and fix the values of all other elements of $K$. Averaging over the vertices between $v$ and $c_1$ gives a probability $\hat g(x,v)$ of $X_{c_1}=1$, given its other parent and $X_v$, that is strictly monotone in $v$ with the same direction for both $x$, since a composition of monotone kernels is monotone; the same holds for $c_2$.
+Then $R=L_\mu N_\nu$, where $\mu,\nu$ are the values of $X_{c_1},X_{c_2}$ up to exchanging $0$ and $1$. Here $L_\mu(y,v)=\sum_xA(y,x)\,\hat g^{\mu}(x,v)\Pr(X_v=v)$ with a nonnegative matrix $A$ without zero rows, and $\hat g^\mu$ is $\hat g$ or $1-\hat g$. The ratio $L_\mu(y,1)/L_\mu(y,0)$ is larger than $\Pr(X_v=1)/\Pr(X_v=0)$ for one value of $\mu$ and smaller for the other, for both $y$. The same holds for $N_\nu$, with the constant $1$. So the hypotheses of Lemma~\ref{lem:signs-and-faithfulness--cross-ratio} on $L_\mu$ and $N_\nu$ hold.
+
+In \eqref{eq:signs-and-faithfulness--case-zero}--\eqref{eq:signs-and-faithfulness--case-two} everything except $R$ depends only on $\xi_{\mathcal B}$, which is fixed, and $\det R'\ne0$ by the parity step. So the right sides, divided by the coefficients on the left, are nonzero constants times one of
+\[
+R_{10}R_{01},\qquad (R_{00}+R_{01})(|e_0|R_{10}+|e_1|R_{11}),\qquad (\Sigma R)\sum_{y,z}R_{yz}|p_y||q_z| .
+\]
+These have the form $\Lambda(R)$ of Lemma~\ref{lem:signs-and-faithfulness--cross-ratio}, which is a contradiction.
+
+\emph{Existence.} Let the three conditions hold. Code the values as $\pm1$ and use the \emph{additive models}
+\begin{equation}\label{eq:signs-and-faithfulness--additive}
+\Pr(X_b=x\mid X_{\mathrm{pa}(b)})=\tfrac12\Bigl(1+x\sum_{a\to b}\beta_{ba}X_a\Bigr),\qquad \sum_{a\to b}|\beta_{ba}|<1\ \text{ for every }b,
+\end{equation}
+with $\beta$ in the orthant. They are monotone binary models with the given signs. The law is invariant under $X\mapsto-X$, so each $X_v$ has mean $0$ and variance $1$. If $u\to v$ is an edge into a non-collider, then $\E[X_v\mid X_u]=\beta_{vu} X_u$ and $\E[X_u\mid X_v]=\beta_{vu} X_v$. So averaging over a part without colliders keeps the form: a collider $c$ has
+$\Pr(X_c=x\mid X_v,X_{v'})=\frac12(1+x(\alpha X_v+\gamma X_{v'}))$ for non-colliders $v,v'$ on its two sides with no other collider between, where $\alpha,\gamma$ are the products of the coefficients on the way.
+
+If $|K|\le1$, use the Gaussian model. If $v\ne b$ is not a descendant of $b$, then $\E[X_bX_v]=\sum_a\beta_{ba}\E[X_aX_v]$. So the covariances are those of the standardised linear Gaussian model with the same $\beta$. If $K=\{h\}$, the invariance gives $\E[X_i\mid X_h=x]=x\,\E[X_iX_h]$ and $\E[X_iX_j\mid X_h=x]=\E[X_iX_j]$, and for both values $x$
+\[
+\Cov(X_i,X_j\mid X_h=x)=\E[X_iX_j]-\E[X_iX_h]\,\E[X_jX_h],
+\]
+which has the sign of the partial covariance of the Gaussian model. Letting one coefficient of one arc tend to $0$ with the rest fixed leaves a path through the other arc, whose sign is given by Lemma~\ref{lem:signs-and-faithfulness--forest}. The two arcs have opposite signs, by the condition on $\pi$. The set of allowed $\beta$ is convex, so the covariance vanishes somewhere in it, for all values of $X_K$ at once. For binary variables covariance zero is independence.
+
+If $|K|\ge2$, each arc has exactly one collider inside. Let $c$ and $c'$ be these colliders, with coefficients $\alpha,\gamma$ and $\alpha',\gamma'$ for the pairs $(X_y,X_z)$ and $(X_{y'},X_{z'})$.
+In case (0) $X_i,X_j$ are independent and uniform, and the odds ratio of $(X_i,X_j)$ given $X_c=x$, without $c'$, is $\frac{1-(\alpha+\gamma)^2}{1-(\alpha-\gamma)^2}$ for both $x$. Given both values the odds ratios multiply. The condition on $\pi$ says that $\alpha\gamma$ and $\alpha'\gamma'$ have opposite signs; with $|\alpha|=|\alpha'|$, $|\gamma|=|\gamma'|$, both small, the two odds ratios are reciprocal.
+In case (1), $\E[X_z\mid X_i,X_c=x]=\frac{x\gamma}{1+x\alpha X_i}=\frac{x\gamma-\alpha\gamma X_i}{1-\alpha^2}$. So $\E[X_j\mid X_i,\xi]$ contains $X_i$ with the coefficient $-\beta_{jz}\frac{\alpha\gamma}{1-\alpha^2}-\beta_{jz'}\frac{\alpha'\gamma'}{1-\alpha'^2}$, whatever $\xi$ is. The condition on $\pi$ says that the two terms have opposite signs, and the sizes of $\beta_{jz},\beta_{jz'}$ are free. So it can be made zero.
+In case (2), $\E[X_yX_z\mid X_c=x]=0$ and $\Cov(X_y,X_z\mid X_c=x)=-\alpha\gamma$ for both $x$. So $\Cov(X_i,X_j\mid\xi)=-\beta_{iy}\beta_{jz}\alpha\gamma-\beta_{iy'}\beta_{jz'}\alpha'\gamma'$, again two terms of opposite signs with free sizes.
+
+\emph{Consequence.} Let $e$ be the number of colliders among $i,j$. A statement as in the theorem has $k-e=|K|\le2$ and $e\leq2$, so $k\leq4$, and $k=4$ needs $e=2$ and $\pi=-1$. Then the two colliders are opposite. For $k\le3$ the conditions $\pi(-1)^{k-e}=-1$ and at most one collider in each arc leave the entries of Table~\ref{tab:signs-and-faithfulness--binary}, and each row has one for each sign.
+\end{proof}\proves{thm:signs-and-faithfulness--binary-cycle}\uses{lem:signs-and-faithfulness--one-negative,lem:signs-and-faithfulness--cross-ratio,lem:signs-and-faithfulness--forest}
+
+It is the number of colliders that counts, not the length of the cycle: a cycle of any length with two colliders is unsafe. For graphs with several cycles, or with a cycle and further edges, we make no claim.
+\section{One independence at a time}\label{sec:signs-and-faithfulness--hardness}\ReaderFocus{thm:signs-and-faithfulness--hardness}
+
+Theorem~\ref{thm:signs-and-faithfulness--order} answers a question about a whole family of statements. For one given statement no such criterion can be expected. The reason is that a hidden independence need not come from a change of sign: by Theorem~\ref{thm:signs-and-faithfulness--sign-change} several sums of squares may vanish at once.
+
+\begin{lemma}\label{lem:signs-and-faithfulness--collider-effects}
+Let $G$ be a finite directed acyclic graph, and let $i,j$ be sources whose only child is $c$, with $i\to c\leftarrow j$. Let $K$ be a set of vertices other than $i,j,c$. Take a linear Gaussian model on $G$. Then $X_i$ and $X_j$ are independent given $X_K$ if and only if for every $h\in K$ the total effect of $c$ on $h$, the sum over directed paths from $c$ to $h$ of the products of the coefficients, is zero. Otherwise $\Cov(X_i,X_j\mid X_K)$ has the sign of $-\beta_{ci}\beta_{cj}$.
+\end{lemma}\uses{sec:signs-and-faithfulness--walks}
+\begin{proof}
+Put $U=\beta_{ci}X_i+\beta_{cj}X_j$ and let $t$ be the vector of the total effects of $c$ on the vertices of $K$. Then $X_K=tU+\zeta$, where $\zeta$ is a combination of the noises of vertices other than $i,j$. So $\zeta$ is independent of $(X_i,X_j)$, and its covariance matrix $\Psi$ is that of $X_K$ given $X_i,X_j$, which is invertible. The precision matrix of $(X_i,X_j)$ given $X_K$ is that of $(X_i,X_j)$, which is diagonal, plus the matrix of the quadratic form $(t^{\mathsf T}\Psi^{-1}t)\,U^2$. Its entry off the diagonal is $\beta_{ci}\beta_{cj}\,t^{\mathsf T}\Psi^{-1}t$. This is zero if and only if $t=0$, and the covariance has the opposite sign.
+\end{proof}
+
+\begin{theorem}[Hardness]\label{thm:signs-and-faithfulness--hardness}
+The following problem is NP-hard. Given a finite directed acyclic graph with a sign pattern, two vertices $i,j$ and a set $K$, decide whether $X_i,X_j$ are independent given $X_K$ for some coefficients in the orthant and unit noises. It remains NP-hard when $i\to c\leftarrow j$ is the only simple path between $i$ and $j$ in the graph; the partial covariance then takes at most one strict sign on the orthant.
+\end{theorem}\uses{sec:signs-and-faithfulness--walks}\ReaderCites{signs-and-faithfulness--schaefer-1978}
+\begin{proof}
+We reduce from Not-All-Equal $3$-Satisfiability, which is NP-complete by a theorem of Schaefer \cite{signs-and-faithfulness--schaefer-1978}: given clauses of at most three literals, is there an assignment that makes in each clause one literal true and one false? We may assume that each clause contains distinct variables: repeated literals are dropped, and a clause with a variable and its negation is always satisfied and is dropped. A clause left with one literal makes the instance unsolvable. We then output the graph $i\to c\leftarrow j$ with $K=\{c\}$, where the partial covariance is a negative multiple of $\beta_{ci}\beta_{cj}$ and never zero, by Lemma~\ref{lem:signs-and-faithfulness--forest}.
+
+Otherwise take $i\to c\leftarrow j$. For each variable $\ell$ take vertices $a_\ell,d_\ell,e_\ell,f_\ell$ with the signed edges
+\[
+c\overset{+}{\to}a_\ell,\quad c\overset{+}{\to}d_\ell,\quad d_\ell\overset{-}{\to}a_\ell,\qquad a_\ell\overset{+}{\to}f_\ell,\quad a_\ell\overset{+}{\to}e_\ell,\quad e_\ell\overset{-}{\to}f_\ell,\quad c\overset{+}{\to}f_\ell .
+\]
+For each clause take a vertex $g$ with an edge $a_\ell\to g$ for each variable $\ell$ in it, of sign $+$ or $-$ according to the sign of the literal. The edges at $i$ and $j$ are positive. Let $K$ consist of all $f_\ell$ and all $g$.
+
+The total effect of $c$ on $a_\ell$ is $u_\ell=\beta-\beta'\beta''$ with free positive $\beta,\beta',\beta''$, so $(u_\ell)$ is an arbitrary real vector. The total effect on $f_\ell$ is $\gamma+r_\ell u_\ell$ with $\gamma>0$ free and $r_\ell$ an arbitrary real number; it can be made zero if and only if $u_\ell\ne0$. The total effect on $g$ is $\sum_\ell\pm\delta_\ell u_\ell$ with $\delta_\ell>0$ free. When all $u_\ell\neq0$ it can be made zero if and only if the signed values $\pm u_\ell$ in the clause do not all have the same sign. The coefficients used for different elements of $K$ are different. By Lemma~\ref{lem:signs-and-faithfulness--collider-effects}, the independence is possible if and only if the instance has a solution, with $\ell$ true when $u_\ell>0$.
+Every path between $i$ and $j$ passes $c$ through its only edges to $i$ and $j$. The last claim follows from Lemma~\ref{lem:signs-and-faithfulness--collider-effects}, and for $K=\{c\}$ from Lemma~\ref{lem:signs-and-faithfulness--forest}.
+\end{proof}\uses{lem:signs-and-faithfulness--collider-effects,lem:signs-and-faithfulness--forest}
+
+We claim only hardness, and no upper bound on the complexity.
+\section{What a user of a discovery algorithm may conclude}\label{sec:signs-and-faithfulness--practice}\ReaderFocus{thm:signs-and-faithfulness--order}
+
+Assume that the tests of independence are exact, that the variables follow a linear Gaussian model on an unknown directed acyclic graph $G$ with nonzero coefficients, and that there are no hidden variables. The signs in question are those of the direct effects. Nothing here is a statement about finite samples. A dependence that is guaranteed not to vanish can be as small as one likes, and a test on data can miss it even when all conditions below hold.
+\begin{enumerate}
+\item \emph{An edge reported after a search over all conditioning sets is an edge of $G$ if the tests are exact,} whatever the signs and the graph. Two vertices that are not adjacent are d-separated by some set, and the search finds the independence. An algorithm that searches fewer sets, such as the PC algorithm, needs in addition that it has not removed another edge wrongly before.
+\item \emph{With exact tests no edge of $G$ is lost,} for all coefficients with the given signs, exactly when every cycle of $G$ alternates and has $\pi(Z)=(-1)^{k(Z)-1}$ (Theorem~\ref{thm:signs-and-faithfulness--adjacency}). Without knowledge of the signs this holds only on forests, since each cycle has a pattern that violates the condition. An edge can be lost although it lies on no cycle itself (Remark~\ref{rem:signs-and-faithfulness--simple-paths}).
+\item \emph{An independence found with $m$ conditioning variables by an exact test is a d-separation in $G$} if all cycles of $G$ have $\kappa(Z)>m$, and without knowledge of the signs if they all have at least $m+3$ colliders (Theorem~\ref{thm:signs-and-faithfulness--order}, Corollary~\ref{cor:signs-and-faithfulness--unsigned-order}). This is the useful case for sparse graphs whose cycles have many colliders. One cycle with a single collider, for instance a triangle, spoils order $0$ or order $1$.
+\item \emph{Signs never guarantee both conditions, for edges and for orientations,} when $G$ has a cycle: some coefficients with these signs violate one of them, even if all tests are exact (Corollary~\ref{cor:signs-and-faithfulness--two-conditions}).
+\end{enumerate}
+The conditions in items 2 to 4 concern the true graph. They can be checked for a proposed graph, but they cannot be read off from the data.
+\section{Conclusion and limits}\label{sec:signs-and-faithfulness--limits}\ReaderFocus{thm:signs-and-faithfulness--order}
+
+Knowing the signs of the direct effects does not remove the cancellations that make a law unfaithful. It decides which of them can occur. Round a cycle the sign selects one parity of pairs, and conditioning on colliders turns the relative sign of the two arcs until some pair is reached. This takes about one conditioning variable for each collider, so cycles with many colliders are harmless for small conditioning sets, and only for these. In the binary model each value of a conditioning variable is one more equation, and there many colliders make a single cycle safe for good.
+
+The results have the following limits.
+\begin{enumerate}
+\item The guarantees say that no dependence vanishes, not that it is large.
+\item The Gaussian theorems are for linear models with independent noises on an acyclic graph. Hidden common causes, correlated noises and feedback are not covered.
+\item The signs are those of the coefficients. A sign pattern has a sign for every edge; if some signs are unknown, all completions have to be considered.
+\item Theorem~\ref{thm:signs-and-faithfulness--order} is about all statements up to a given order, Theorem~\ref{thm:signs-and-faithfulness--adjacency} about all adjacent pairs. We give no criterion for orientation faithfulness alone, and by Theorem~\ref{thm:signs-and-faithfulness--hardness} there is no polynomial-time test for a single statement unless P${}={}$NP.
+\item The binary results are for forests and for graphs whose skeleton is one cycle, with effects that are monotone for all values of the other parents, probabilities strictly between $0$ and $1$, and independence at all values of the conditioning variables. For other graphs we make no claim.
+\end{enumerate}
+No proof uses a computation. The program in \texttt{verification/} confirms, by exact certificates for both signs, Theorems~\ref{thm:signs-and-faithfulness--order} and~\ref{thm:signs-and-faithfulness--adjacency} for unit noises on all graphs with at most five vertices and on the alternating $6$-cycle, and it gives an explicit model for each sign class in the rows $k\le4$ of Table~\ref{tab:signs-and-faithfulness--binary} that has a hidden independence.
+\endgroup

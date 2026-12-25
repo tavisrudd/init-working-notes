@@ -1,5 +1,11 @@
 # Voting, Ranking and Games: changes
 
+## v0.64.0
+
+One new chapter.
+
+- How Long Can Two People Disagree?
+
 ## v0.60.0
 
 The working notes now have one PDF for each part. The numbers of chapters, sections, theorems and equations are unchanged. Tables and figures are numbered within each part.

@@ -1,0 +1,97 @@
+\section{Conditioning sets of bounded size}\label{sec:order}\ReaderFocus{thm:order}
+
+Tests with large conditioning sets are weak, and algorithms avoid them. So the question is what the signs guarantee up to a given order.
+
+\begin{theorem}[What signs guarantee up to order $m$]\label{thm:order}
+Let $G$ be a finite directed acyclic graph with a sign pattern, $m\ge0$ an integer, and fix any positive noise variances. The following are equivalent.
+\begin{enumerate}
+\item Every coefficient vector in the orthant gives an $m$-faithful law: every d-connected statement of order at most $m$ is a dependence.
+\item Every cycle $Z$ of $G$ has $\kappa(Z)>m$.
+\end{enumerate}
+More precisely, let $(i,j\mid K)$ be d-connected and let $F$ be the subgraph induced on the ancestors of $\{i,j\}\cup K$, these vertices included. If every cycle $Z$ of $F$ has $\kappa(Z)>|K|$, then $\Cov(X_i,X_j\mid X_K)$ has one strict sign on the whole orthant.
+\end{theorem}\uses{sec:cycles,sec:walks,eq:kappa}\ReaderCites{kocaoglu-2023}
+
+For large $m$ condition (2) says that the skeleton is a forest, and we are back at Theorem~\ref{thm:forest}. Before the proof we note two consequences.
+
+\begin{corollary}[Without signs]\label{cor:unsigned-order}
+Let $G$ be a finite directed acyclic graph and fix positive noise variances. The law is $m$-faithful for \emph{every} vector of nonzero coefficients if and only if every cycle of $G$ has at least $m+3$ colliders.
+\end{corollary}\uses{thm:order}
+\begin{proof}
+Apply Theorem~\ref{thm:order} to all sign patterns. For a cycle with $k\ge2$ colliders the smaller value of $\kappa$ is $k-2$; for $k=1$ it is $0$. Each value occurs for some pattern.
+\end{proof}\uses{thm:order}
+
+\begin{corollary}[Only the cycles with fewest colliders matter]\label{cor:fewest}
+Let $G$ have a cycle, and fix a sign pattern and positive noise variances. The least order of a hidden independence somewhere in the orthant is $\min_Z\kappa(Z)$. If the least number $k_0$ of colliders of a cycle is at least $2$, this is $k_0-2$ if some cycle with $k_0$ colliders has $\pi=(-1)^{k_0-1}$, and $k_0-1$ otherwise.\end{corollary}\uses{thm:order}
+\begin{proof}
+The first claim is Theorem~\ref{thm:order}. If $k(Z)>k_0\geq2$, then $\kappa(Z)\ge k(Z)-2\geq k_0-1$.\end{proof}\uses{thm:order}
+
+\subsection*{Few vertices cannot open two cycles}
+
+The proof needs a count of colliders for closed walks. In this subsection $F$ is a finite directed acyclic graph. A \emph{closed walk} is a cyclic sequence of edges of the skeleton, each sharing its end with the start of the next; it may turn back. A \emph{collider visit} is a passage through a vertex in which both edges, possibly the same edge, point to the vertex.
+
+\begin{lemma}\label{lem:closed-walks}
+Let $w$ be a closed walk in the skeleton of $F$ with $r$ collider visits. If $w$ is not null-homotopic in the skeleton, then $F$ has a cycle with at most $r$ colliders.
+\end{lemma}\uses{sec:order}
+\begin{proof}
+Suppose that $w$ turns back: it passes $f,e,e,g$ with $e$ from $u$ to $v$ and back. Delete $e,e$. If $e$ points to $v$, the visit of $v$ was a collider visit, and at most one new one arises, at $u$. If $e$ points to $u$, a collider visit arises at $u$ only if $f,g$ both point to $u$, and then the two visits of $u$ were collider visits. So the number does not increase. If the walk consists of $e,e$ only, it is null-homotopic. Repeating this we may assume that $w$ is not empty and has no turn back, cyclically.
+
+Choose a closed segment of $w$ from a vertex $v$ to $v$ of least positive length. It is a simple cycle $Z$. If the segment is all of $w$, we are done. Otherwise the colliders of $Z$ other than $v$ are collider visits of $w$. If $v$ is not a collider of $Z$, we are done. If it is, both end edges of the segment point to $v$. If one of the two passages of $w$ through $v$ at the ends of the segment is a collider visit, we are done again. If not, the rest of $w$ is a closed walk that leaves $v$ along an arrow and returns to $v$ against one. So its direction changes on the way, and it has a collider visit in its interior. In all cases $Z$ has at most $r$ colliders.
+\end{proof}
+
+\begin{lemma}\label{lem:disjoint-descents}
+Suppose that $F$ has a cycle, let $k_0$ be the least number of colliders of a cycle, and let $Z$ be a cycle with $k_0$ colliders. Then no vertex of $F$ is a descendant of two different colliders of $Z$, where a vertex counts as a descendant of itself.
+\end{lemma}\uses{sec:order,sec:cycles}
+\begin{proof}
+Suppose that colliders $c\neq c'$ of $Z$ have a common descendant. Then there are directed paths from $c$ and $c'$ to a vertex $t$ that have only $t$ in common; one of them may have length $0$. Let $w_1,w_2$ be the closed walks formed by one arc of $Z$ from $c$ to $c'$ and these two paths. At $c$ and at $c'$ the arc enters, and a path of positive length leaves. So $w_\nu$ has at most $k_\nu+1$ collider visits, $k_\nu$ of them inside the arc and one at $t$, and $k_1+k_2=k_0-2$. The walks are not both null-homotopic, since then $Z$ would be. By Lemma~\ref{lem:closed-walks} there is a cycle with at most $k_0-1$ colliders, a contradiction.
+\end{proof}\uses{lem:closed-walks}
+
+\begin{lemma}\label{lem:one-cycle}
+Let $m\ge1$ and let $S$ be a set of $m+2$ vertices of $F$ such that every vertex of $F$ has a descendant in $S$. If every cycle of $F$ has at least $m+2$ colliders, then $F$ has at most one cycle. If it has one, $Z_0$, then $k(Z_0)=m+2$, and each collider of $Z_0$ has exactly one descendant in $S$, different for different colliders.
+\end{lemma}\uses{sec:order,sec:cycles}
+\begin{proof}
+Let $F$ have a cycle, and let $Z_0$ be one with the least number $k_0$ of colliders. By Lemma~\ref{lem:disjoint-descents} the sets of descendants of its $k_0\geq m+2$ colliders are disjoint, and each meets $S$. So $k_0=m+2$, and each contains exactly one element of $S$. Let $c_t$ be the collider above $t\in S$, and fix directed paths $E_t$ from $c_t$ to $t$.
+
+Let $Z$ be any cycle, and $d_1,\dots,d_k$ its colliders in cyclic order, $k\ge m+2$. Choose $\tau_\nu\in S$ below $d_\nu$ and a directed path $D_\nu$ from $d_\nu$ to $\tau_\nu$. For each $\nu$ (indices mod $k$) let $w_\nu$ be the closed walk
+\[
+c_{\tau_\nu}\xrightarrow{E}\tau_\nu\xleftarrow{D_\nu}d_\nu\overset{Z}{\text{---}}d_{\nu+1}\xrightarrow{D_{\nu+1}}\tau_{\nu+1}\xleftarrow{E}c_{\tau_{\nu+1}}\overset{Z_0}{\text{---}}c_{\tau_\nu}.
+\]
+It contains the arc of $Z$ between consecutive colliders, which has no collider inside, and an arc $\alpha_\nu$ of $Z_0$ with as few colliders inside as possible, at most $m/2$. If $\tau_\nu=\tau_{\nu+1}$, the arc $\alpha_\nu$ is a point; then we cancel the two copies of $E$ and start at $\tau_\nu$. The passages at $c_t$ and $d_\nu$ are not collider visits, as one edge leaves. If $D_\nu$ or $E_t$ has length $0$, the passage there coincides with the one at $\tau_\nu$ or $t$, which we count anyway. So $w_\nu$ has at most $2+m/2$ collider visits, and at most one if $\tau_\nu=\tau_{\nu+1}$. Since $m\geq1$, both numbers are less than $m+2$. By Lemma~\ref{lem:closed-walks} every $w_\nu$ is null-homotopic.
+
+Hence the part of $Z$ from $d_\nu$ to $d_{\nu+1}$ is homotopic to the detour through $\tau_\nu$, $\alpha_\nu$ and $\tau_{\nu+1}$. In the product over $\nu$ the paths $D_\nu$ cancel, and $Z$ is freely homotopic to a closed walk in $Z_0$, that is, to a power of $Z_0$. In a graph, freely homotopic closed walks that never turn back are equal up to a cyclic shift. As $Z$ is simple, $Z=Z_0$ as a cycle.
+\end{proof}\uses{lem:closed-walks,lem:disjoint-descents}
+
+For $m=0$ the count $2+m/2<m+2$ fails, and there may be many cycles. Order zero has its own argument.
+
+\begin{lemma}[Order zero]\label{lem:order-zero}
+Let $F$ carry signs such that every cycle with at most two colliders has $\pi=1$. If $i\ne j$ have a common ancestor (a vertex is its own ancestor), then in a linear Gaussian model on $F$ with these signs $\Cov(X_i,X_j)$ has one strict sign on the whole orthant.
+\end{lemma}\uses{sec:order,sec:walks}
+\begin{proof}
+$\Cov(X_i,X_j)$ is the sum, over the common ancestors $t$, of the noise variance $\omega_t>0$ times the total effects of $t$ on $i$ and on $j$, the sums over directed paths of the products of the coefficients.
+Two directed paths from $a$ to $b$ meet their common vertices in the same order, so between consecutive ones they coincide or form a cycle with one collider. Hence they have the same sign, which we call $\epsilon(a,b)$, and $\epsilon(a,b)\epsilon(b,c)=\epsilon(a,c)$. It remains to show that $\epsilon(t,i)\epsilon(t,j)$ is the same for all common ancestors $t$. If $t$ is an ancestor of $t'$, this holds because $\epsilon$ is multiplicative.
+
+So we may replace $t$ by a common ancestor below it that has directed paths $A$ to $i$ and $B$ to $j$ with only $t$ in common, namely the last common vertex on $B$ of two given paths. Do the same for $t'$, with paths $A'$ to $i$ and $B'$ to $j$. If one of $t,t'$ is an ancestor of the other, we are done. Otherwise let $u$ be the first vertex of $A'$ on $A\cup B$ and $v$ the first vertex of $B'$ on $A\cup B$. Then neither is $t$ or $t'$, and $u\neq v$.
+\begin{itemize}
+\item If $v\in A$, then $v$ is an ancestor of $i$ along $A$ and of $j$ along $B'$, and it lies below $t$ and $t'$. So $t,v,t'$ all give the same product.
+\item If $u\in B$, the same holds for $u$, with $A'$ and $B$.
+\item If $u\in A$ and $v\in B$, the parts of $A,B$ from $t$ and of $A',B'$ from $t'$ up to $u,v$ form a cycle whose colliders are $u$ and $v$. By hypothesis $\epsilon(t,u)\epsilon(t',u)=\epsilon(t,v)\epsilon(t',v)=:\delta$. Then $\epsilon(t',i)=\epsilon(t',u)\epsilon(u,i)=\delta\epsilon(t,i)$ and $\epsilon(t',j)=\epsilon(t',v)\epsilon(v,j)=\delta\epsilon(t,j)$, and the products agree.\qedhere
+\end{itemize}
+\end{proof}
+
+\subsection*{Proof of the theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:order}]
+If $\kappa(Z)\le m$ for some cycle, Proposition~\ref{prop:cycle-statements} gives a hidden independence of order $\kappa(Z)$ at some point of the orthant. So (1) implies (2). The converse follows from the last claim, because every cycle of $F$ is a cycle of $G$ with the same $\kappa$.
+
+To prove the last claim put $m=|K|$. The law of $X_F$ is the linear Gaussian model on $F$ with the same coefficients and noises, and $(i,j\mid K)$ is d-connected in $F$. So let $G=F$.
+If $m=0$, then $\kappa(Z)>0$ says that every cycle with at most two colliders has $\pi(Z)=1$, and $i,j$ have a common ancestor. Lemma~\ref{lem:order-zero} applies.
+
+Let $m\geq1$. A cycle with one collider has $\kappa\leq1$, and otherwise $\kappa(Z)\le k(Z)-1$, so every cycle has at least $m+2$ colliders. If $F$ is a forest, use Lemma~\ref{lem:forest}. Otherwise Lemma~\ref{lem:one-cycle} with $S=\{i,j\}\cup K$ shows that $F$ has exactly one cycle $Z$, with $k=m+2$ colliders $c_t$, $t\in S$, where $t$ is the only element of $S$ below $c_t$. Moreover $\kappa(Z)>m=k-2$ gives $\pi(Z)=(-1)^k$.
+
+\emph{Two walks of the same sign.} Let $E_t$ be a directed path from $c_t$ to $t$. Its first edge is not in $Z$, and since $Z$ is the only cycle, $E_t$ does not return to $Z$. So $i$ and $j$ are attached to $Z$ at the different vertices $c_i$ and $c_j$, and there are exactly two trails in the skeleton from $i$ to $j$: up $E_i$, along one of the two arcs of $Z$ from $c_i$ to $c_j$, down $E_j$. A walk in $D(F)$ projects to a trail and is determined by it, so there are at most two $(i,j,K)$-walks.
+Each of these trails does give a walk, that is, no $h\in K$ is an end or a non-collider on it. Indeed, $c_h$ is the only collider of $Z$ above $h$. So $h$ is not on $E_i$ or $E_j$. If $h$ were a vertex of $Z$ other than $c_h$, it would not be a collider, hence an ancestor of some collider $c_t$ and of $t$. Then $t$ is below $c_h$, so $t=h$, and $h$ would lie on a directed cycle.
+The interior colliders of the two walks are the $c_h$, $h\in K$, and each lies on exactly one of the arcs; $c_i$ and $c_j$ are not colliders of the walks. So the product of the two signs is $\pi(Z)(-1)^m=(-1)^{k+m}=1$.
+
+\emph{Strictness.} By Theorem~\ref{thm:sign-change}(3) it remains to show for one walk $p$ that the columns of $C_{T_p,U_p}$ are independent. Let $f\ne0$ be supported on $U_p$ with $(Cf)_b=0$ for all $b\in T_p$, and let $c$ be a first vertex with $f_c\neq0$ in a topological order. Then $(Cf)_c=f_c\ne0$, so $c\in y(p)$, and $c\notin x(p)\cup K$. So $c$ is a collider $c_h$ of $p$ with $h\in K$, $h\ne c_h$. Let $B$ be the component of $c_h$ in the skeleton of $F$ after removing the edges of $Z$. It is a tree that meets $p$ only in $c_h$. All $b\in B\setminus c_h$ lie in $T_p$ and have their parents in $B$, so $f_b=\sum_{a\to b}\beta_{ba}f_a$ there. Solving in topological order, $f_h$ is $f_{c_h}$ times the product of the coefficients on the only directed path from $c_h$ to $h$. So $f_h\neq0$, against $h\in K$.
+\end{proof}\proves{thm:order}\uses{prop:cycle-statements,lem:forest,lem:one-cycle,lem:order-zero,thm:sign-change}
+
+So for $1\le|K|<\min_Z\kappa(Z)$ the ancestors of a d-connected statement contain at most one cycle. This is why chords, shared vertices and conditioning outside the cycle do no harm.
