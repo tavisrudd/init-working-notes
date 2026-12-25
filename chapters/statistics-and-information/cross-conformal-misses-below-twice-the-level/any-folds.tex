@@ -1,0 +1,67 @@
+\section{Folds of any sizes, different algorithms and smoothing}\label{sec:any-folds}\ReaderFocus{thm:any-folds}
+
+In practice $K$ need not divide $n$, and the models may differ from fold to fold. A bound below $2\alpha$ remains true.
+
+Let $m_1,\dots,m_K\ge1$ be the fold sizes, not necessarily equal, and $n=m_1+\dots+m_K$. Let $\Lambda$ be a set of $n+1$ elements that index the data. An \emph{arrangement} is a tuple $\omega=(z;S_1,\dots,S_K)$: a point $z\in\Lambda$ and an ordered partition of $\Lambda\setminus\{z\}$ with $|S_k|=m_k$. For each $k$ and each set $\beta\subset\Lambda$ of $m_k+1$ points a \emph{fold score} is a function $s_{k,\beta}\colon\beta\to\R$: the score of the points of $\beta$ under the model trained on $\Lambda\setminus\beta$. It may depend on the number $k$ of the fold, but neither on the order of the training data, nor on which point of $\beta$ is the new one, nor on how the points of $\Lambda\setminus\beta$ are divided among the other folds. Put
+\[
+ G(\omega)=\sum_{k=1}^K\#\{y\in S_k: s_{k,\beta}(y)>s_{k,\beta}(z)\},\qquad
+ H(\omega)=\sum_{k=1}^K\#\{y\in S_k: s_{k,\beta}(y)=s_{k,\beta}(z)\},
+\]
+where $\beta=S_k\cup\{z\}$ in the $k$-th term, and $a=\alpha(n+1)$. The cross-conformal set misses at the level $\alpha$ if $G+H+1\le a$, as before. The \emph{smoothed} set misses if $G+\tau(H+1)\le a$, where $\tau$ is uniform on $[0,1]$ and independent of everything else \cite[(12)]{Barber2021}. If the first set misses, so does the second.
+
+\begin{lemma}[Projections onto the folds]\label{lem:fold-projections}
+Let $\Lambda_0$ be a set of $n$ elements and $(S_1,\dots,S_K)$ a uniformly random ordered partition of it with $|S_k|=m_k\ge1$, $K\ge2$. For a function $f$ of the partition let $E_kf$ be the conditional expectation of $f$ given $S_k$. If $\E f=0$, then $\sum_{k=1}^K\E(E_kf)^2\le2\,\E f^2$.
+\end{lemma}\uses{sec:any-folds}
+
+\begin{proof}
+Let $\Pi=\sum_kE_k$, a symmetric operator. It is to be shown that its eigenvalues on the functions of mean zero are at most $2$. Eigenfunctions with a nonzero eigenvalue lie in the sum of the ranges of the $E_k$, the functions of one fold.
+
+\emph{Reduction to a matrix.} Fix a harmonic function $\varphi$ of degree $j\ge1$ on $\Lambda_0$ and let $f_k=\varphi^+(S_k)$; its mean is zero. If $m_k<j$ then $f_k=0$, and if $m_k>n-j$ then $f_k=0$ by Lemma~\ref{lem:harmonic}(i). Let $\mathcal K$ be the set of $k$ with $j\le m_k\le n-j$; if it is not empty, then $j\le n/2$. For $k\ne l$ in $\mathcal K$, given $S_k$, a $j$-set disjoint from $S_k$ lies in $S_l$ with probability $\binom{m_l}{j}/\binom{n-m_k}{j}$. So Lemma~\ref{lem:harmonic}(i) gives
+\[
+ E_kf_l=(-1)^j\binom{m_l}{j}\binom{n-m_k}{j}^{-1}f_k .
+\]
+Also $E_kf_k=f_k$. If $k\notin\mathcal K$, then $E_kf_l=0$, because it is a multiple of $\sum_{J\cap S_k=\emptyset}\varphi(J)=(-1)^jf_k=0$. Hence $\Pi$ maps the span of the $f_k$ to itself, and its eigenvalues there are among those of the matrix with the diagonal entries $1$ and the entries $(-1)^j\binom{m_l}{j}/\binom{n-m_k}{j}$ off the diagonal, $k,l\in\mathcal K$. Conjugation by a diagonal matrix turns it into
+\[
+ I+(-1)^j(vv^{\mathsf T}-D),\qquad v_k=\sqrt{d_k},\quad d_k=\binom{m_k}{j}\Big/\binom{n-m_k}{j},\quad D=\operatorname{diag}(d_k).
+\]
+By Lemma~\ref{lem:harmonic}(ii) these spans, for all $j$ and $\varphi$, and the constants together span the ranges of the $E_k$. So it is enough to show that the largest eigenvalue of each such matrix is at most $2$.
+
+\emph{Two increasing ratios.} For real $t\ge0$ let $c(t)=t(t-1)\cdots(t-j+1)/j!$ if $t\ge j-1$, and $c(t)=0$ otherwise. This function is convex with $c(0)=0$, so $c(t)/t$ does not decrease, and $c(t)+c(n-t)$ does not increase on $[0,n/2]$. Hence $F(t)=c(t)/(c(t)+c(n-t))$ has $F(t)/t$ not decreasing on $(0,n/2]$. In the same way $B(t)=c(t)/(c(n-t)-c(t))$ has $B(t)/t$ not decreasing on $(0,n/2)$. So $\sum_kF(t_k)\le F(\sum_kt_k)$ for $t_k>0$ with $\sum_kt_k\le n/2$, and the same for $B$ if $\sum_kt_k<n/2$.
+
+\emph{Even $j$.} The claim is $vv^{\mathsf T}\preceq I+D$, which is equivalent to $\sum_kd_k/(1+d_k)\le1$, that is, $\sum_{k\in\mathcal K}F(m_k)\le1$. If all $m_k\le n/2$, then $F(m_k)\le\frac{m_k}{n/2}F(n/2)=m_k/n$, and the sum is at most $1$. If one of them, say $m_1$, is larger than $n/2$, the others add up to at most $n-m_1<n/2$, and the sum is at most $F(m_1)+F(n-m_1)=1$.
+
+\emph{Odd $j$.} The claim is $D-vv^{\mathsf T}\preceq I$. It holds if all $d_k\le1$. Otherwise some $m_k$ with $k\in\mathcal K$, say $m_1$, is larger than $n/2$, and $d_k<1$ for the other $k$. Then $I-D+vv^{\mathsf T}$ is positive definite on the coordinates $k\ne1$, so it is positive semidefinite if its determinant $\prod_k(1-d_k)\bigl(1+\sum_k\frac{d_k}{1-d_k}\bigr)$ is not negative. The product is negative, so the condition is $\sum_{k\ne1}\frac{d_k}{1-d_k}\le\frac{d_1}{d_1-1}-1=\frac1{d_1-1}$. The left side is $\sum_{k\ne1}B(m_k)\le B(n-m_1)$, which equals the right side.
+\end{proof}\uses{lem:harmonic}
+
+\begin{theorem}[Folds of any sizes]\label{thm:any-folds}
+Let $K\ge2$, let the folds have any sizes $m_1,\dots,m_K\ge1$ with sum $n$, and let $0<\alpha<1$. For exchangeable data and all fold scores, which may depend on the number of the fold but not on the order of the training data, and which may have ties, the smoothed cross-conformal set misses the new point with probability at most
+\[
+ \frac{2\alpha(n+1)}{n+2}<2\alpha ,
+\]
+and the cross-conformal set with probability at most $\frac{2\lfloor\alpha(n+1)\rfloor}{n+2}$. The second bound also holds for CV+. The folds are chosen without use of the data, and so is the regression algorithm of each fold; it may differ from fold to fold. An algorithm may use random numbers that are independent of the data. Then either, for each fixed value of these numbers, the fitted model does not depend on the order of the training points; or this holds in law only, and the random numbers of different folds are independent.
+\end{theorem}\uses{sec:any-folds}\ReaderCites{Barber2021}
+
+\begin{proof}
+Condition on the list of the $n+1$ values. Then the arrangement $\omega$ is uniformly distributed. In the first case condition also on the random numbers; the fold scores are then fixed. In the second case the models are independent given $\omega$, and the law of the $k$-th one depends only on $k$ and the set $\beta=S_k\cup\{z\}$. So the joint law of $\omega$ and the fold scores does not change if one model is drawn in advance for each pair $(k,\beta)$, independently of each other and of $\omega$. Condition on these draws; the fold scores are again fixed. Let $x(\omega)\in[0,1]$ be the probability over $\tau$ that the smoothed set misses, and $p=\E x$. If $x>0$, then $G+x(H+1)\le a$.
+
+\emph{The operator.} For a function $f$ of $\omega$ let $E_kf$ be the conditional expectation given $(z,S_k)$, and
+\[
+ (B_kf)(\omega)=\sum_{y\in S_k}\E\bigl[f\mid \text{centre }y,\ k\text{-th fold }(S_k\cup\{z\})\setminus\{y\}\bigr],\qquad B=\sum_kB_k .
+\]
+$B_k+E_k$ is $m_k+1$ times the conditional expectation given the set $S_k\cup\{z\}$, so $B$ is symmetric and $\E fBf\ge-\sum_k\E(E_kf)^2$. Also $B1=n$. If $f(\omega)=g(z)$ with mean zero, then $Bf(\omega)=\sum_{y\ne z}g(y)=-f(\omega)$. So $B$ preserves the space of the functions of $z$ and its orthogonal complement. On the complement $f$ has mean zero for each fixed $z$, and Lemma~\ref{lem:fold-projections} gives $\E fBf\ge-2\,\E f^2$. Together
+\[
+ \E\,xBx\ge np^2-2(\E x^2-p^2).
+\]
+
+\emph{Upper bound.} Let $w_k(z,S)=\E[x\mid z,S_k=S]\in[0,1]$. Then $\E\,xBx$ is the sum over $k$ of the expectation of $\sum_{y\in S_k}w_k(z,S_k)\,w_k(y,(S_k\cup\{z\})\setminus\{y\})$. Given the set $\beta=S_k\cup\{z\}$, the centre $z$ is uniform in it. So one may collect the two orders of each pair in $\beta$. If the score of $y$ is larger than that of $z$, use $2w_k(z,\cdot)w_k(y,\cdot)\le2w_k(z,\cdot)$ and charge it to $z$. If the scores are equal, use $2w_k(z,\cdot)w_k(y,\cdot)\le w_k(z,\cdot)^2+w_k(y,\cdot)^2$ and charge each point with its own square. As $w_k^2\le\E[x^2\mid z,S_k]$, the sum over $k$ is
+\[
+ \E\,xBx\le\E\bigl[2xG+x^2H\bigr]\le\E\bigl[2x(a-x-xH)+x^2H\bigr]\le2ap-2\,\E x^2 .
+\]
+The two bounds give $(n+2)p^2\le2ap$, which is the first claim. The cross-conformal set misses at $a$ if and only if it misses at $\lfloor a\rfloor$, and then the smoothed set misses for every $\tau$ (if $\lfloor a\rfloor=0$ there is no miss). So the second claim follows from the first at the level $\lfloor a\rfloor/(n+1)$. The proof of Lemma~\ref{lem:cv-plus} holds for all fold sizes and for a different algorithm in each fold, which gives the claim on CV+.
+\end{proof}\uses{lem:fold-projections,lem:cv-plus,sec:any-folds}
+
+For equal folds and a symmetric score Theorem~\ref{thm:spectral} is at least as good, since $\frac{2\ell-2+\mu}{n+\mu}\le\frac{2\ell}{n+2}$ for $\mu\le2$ and $2\ell-2\le n$; the left side increases with $\mu$ there.
+
+\begin{remark}[Scores that depend on the number of the fold]\label{rem:fold-number}
+The bound $\frac{2\ell}{n+2}$ is attained for $K=2$, $m_1=m_2=1$, $\ell=1$ if the score may depend on the number of the fold. Let the three points form a cycle; under the first model each point has a larger score than the next one, under the second model a smaller score than the next one. The new point is missed if and only if the first fold holds the next point, so with probability $\frac12$. A score that does not depend on the number of the fold gives at most $\frac13$ there, by Theorem~\ref{thm:spectral}.
+\end{remark}\uses{thm:any-folds}

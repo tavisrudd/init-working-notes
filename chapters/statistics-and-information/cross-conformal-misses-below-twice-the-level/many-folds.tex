@@ -1,0 +1,98 @@
+\section{Independent data and a fixed number of large folds}\label{sec:many-folds}\ReaderFocus{thm:gap-below-two}
+
+In this section the data are independent with a common law, $K$ is fixed and the folds are large. Then the bound of Theorem~\ref{thm:spectral} tends to $2\alpha$. The true worst case is smaller.
+
+\subsection{The factor stays below two}\label{sec:gap}
+
+For $K\ge2$ put
+\begin{equation}\label{eq:gap-constant}
+ c_K=\frac K{2\,(2^K-1)\,\operatorname{lcm}(1,\dots,K)} ,\qquad c_2=\tfrac16,\quad c_3=\tfrac1{28},\quad c_4=\tfrac1{90}.
+\end{equation}
+This constant is tiny: $c_{10}$ is about $2\cdot10^{-6}$. The next theorem settles a question of principle and gives no useful gain for a user.
+
+The idea is to use more folds than the method does. From $2K-1$ folds one gets $\binom{2K-1}K$ experiments that share their training sets. If the factor were almost $2$, then the quantiles of the new point under the models would be determined, up to a small error, by finitely many yes-or-no events. But a quantile is uniformly distributed, and a uniform variable is far from discrete.
+
+\begin{lemma}[An inverse inclusion matrix]\label{lem:inclusion}
+Let $K\ge2$, and let $\mathcal J$ and $\mathcal I$ be the families of $(K-1)$-subsets and of $K$-subsets of $\{1,\dots,2K-1\}$. For numbers $(x_J)_{J\in\mathcal J}$ put $y_I=\sum_{J\subset I}x_J$. Then for all $J\in\mathcal J$
+\[
+ x_J=\sum_{I\in\mathcal I}\gamma_{|J\setminus I|}\,y_I,\qquad \gamma_j=\frac{(-1)^j}{K\binom{K-1}j},\quad 0\le j\le K-1 .
+\]
+Moreover $\sum_I|\gamma_{|J\setminus I|}|=(2^K-1)/K$ for each $J$.
+\end{lemma}\uses{sec:gap}
+
+\begin{proof}
+The coefficient of $x_{J'}$ on the right is $\sum_{I\supset J'}\gamma_{|J\setminus I|}$. Let $j=|J\setminus J'|$ and $I=J'\cup\{i\}$. There are $j$ choices of $i$ in $J\setminus J'$, with $|J\setminus I|=j-1$. The other choices are outside $J\cup J'$, and there are $2K-1-(K-1+j)=K-j$ of them, with $|J\setminus I|=j$. So the coefficient is $j\gamma_{j-1}+(K-j)\gamma_j$. For $j=0$ this is $K\gamma_0=1$. For $j\ge1$ it is zero, because $\gamma_j/\gamma_{j-1}=-\binom{K-1}{j-1}/\binom{K-1}j=-j/(K-j)$. The number of $I\in\mathcal I$ with $|J\setminus I|=j$ is $\binom{K-1}j\binom K{j+1}$, so the last sum is $\frac1K\sum_{j=0}^{K-1}\binom K{j+1}=(2^K-1)/K$.
+\end{proof}
+
+\begin{theorem}[The factor stays below two]\label{thm:gap-below-two}
+Let $K\ge2$, $m\ge1$, $\alpha>0$, $\varepsilon>0$ and $a=\alpha+\varepsilon\le\frac12$. For every law of independent and identically distributed data and every symmetric score, cross-conformal prediction with $K$ folds of $m$ points misses at the nominal level $\alpha$, that is, with $\ell=\lfloor\alpha(Km+1)\rfloor$, with probability at most
+\[
+ (2-c_K)(\alpha+\varepsilon)+Ke^{-2m\varepsilon^2},
+\]
+with $c_K>0$ from~\eqref{eq:gap-constant}. Hence for every fixed $K$ and every $\alpha<\frac12$ the largest miss probability has an upper limit of at most $(2-c_K)\alpha$, strictly less than $2\alpha$, as $m\to\infty$.
+\end{theorem}\uses{def:miss,eq:gap-constant}
+
+\begin{proof}
+\emph{Step 1: quantiles.} If $\ell=0$ there is no miss. Let $W_1,\dots,W_{2K-1}$ be independent folds of $m$ points and $z$, $Z'$ further points, all with the given law, and $\xi$ uniform on $[0,1]$, all independent. For $J\in\mathcal J$ let $s_J$ be the score trained on $\bigcup_{j\in J}W_j$, and
+\begin{align*}
+ V_J&=\Pr\bigl(s_J(Z')\ge s_J(z)\mid s_J,z\bigr),\\
+ U_J&=\Pr\bigl(s_J(Z')>s_J(z)\mid s_J,z\bigr)+\xi\,\Pr\bigl(s_J(Z')=s_J(z)\mid s_J,z\bigr).
+\end{align*}
+Then $U_J\le V_J$, and $U_J$ is uniform on $[0,1]$. Use $W_1,\dots,W_K$ as the folds and $z$ as the new point. Given $z$ and the folds other than $W_k$, the number $N_k$ is binomial with parameters $m$ and $V_J$, $J=\{1,\dots,K\}\setminus\{k\}$. By Hoeffding's inequality $N_k>m(V_J-\varepsilon)$ for all $k$ outside an event of probability at most $Ke^{-2m\varepsilon^2}$. On a miss $\sum_kN_k\le\ell-1\le\alpha(Km+1)-1<\alpha Km$. So, outside that event, a miss implies $\sum_{J\subset I}U_J\le Ka$ with $I=\{1,\dots,K\}$. For $I\in\mathcal I$ let $A_I$ be the event $\sum_{J\subset I}U_J\le Ka$. Its probability $p$ does not depend on $I$, and the miss probability is at most $p+Ke^{-2m\varepsilon^2}$. We show $p\le(2-c_K)a$.
+
+\emph{Step 2: a deficit.} Put $H_J=\max(2a-U_J,0)$ and $D_I=\sum_{J\subset I}H_J-Ka\,\mathbf 1_{A_I}$. On $A_I$ we have $\sum_{J\subset I}H_J\ge2aK-Ka$, so $D_I\ge0$ everywhere. Since $2a\le1$, $\E H_J=2a^2$, and
+\[
+ \E D_I=2Ka^2-Kap=Ka(2a-p).
+\]
+
+\emph{Step 3: nearly discrete values.} By Lemma~\ref{lem:inclusion},
+\[
+ H_J=a\,\theta_J+\sum_I\gamma_{|J\setminus I|}D_I,\qquad \theta_J=\sum_IK\gamma_{|J\setminus I|}\mathbf 1_{A_I}.
+\]
+The numbers $K\gamma_j=\pm1/\binom{K-1}j$ are integer multiples of $1/q$, where $q$ is the least common multiple of the $\binom{K-1}j$, $0\le j\le K-1$; and $q=\operatorname{lcm}(1,\dots,K)/K$ by a known identity for binomial coefficients \cite{Farhi2009}. So $\theta_J\in\frac1q\Z$, and with $\operatorname{dist}$ the distance to a set,
+\[
+ \E\operatorname{dist}\bigl(H_J,\tfrac aq\Z\bigr)\le\sum_I|\gamma_{|J\setminus I|}|\,\E D_I=(2^K-1)\,a\,(2a-p).
+\]
+
+\emph{Step 4: a uniform value is not discrete.} The restriction of the law of $H_J$ to $(0,2a]$ has density $1$. The interval $[0,2a]$ consists of $2q$ intervals of length $a/q$ between neighbouring points of $\frac aq\Z$, and the integral of the distance over each is $\frac14(a/q)^2$. So the left side is $\frac{a^2}{2q}$, and
+\[
+ 2a-p\ge\frac a{2q\,(2^K-1)}=c_K\,a .
+\]
+For the last statement let $m\to\infty$ and then $\varepsilon\to0$.
+\end{proof}\uses{lem:inclusion}
+
+The limit statement also holds for $\alpha=\frac12$. For $a=\frac12+\varepsilon$ one has $\E H_J=2a-\frac12\le2a^2$, and $H_J$ is uniform on $[2a-1,2a]$. So the left side of Step 4 is at least $\frac{a^2}{2q}-\frac{\varepsilon a}q$; let $m\to\infty$ and then $\varepsilon\to0$.
+
+By Lemma~\ref{lem:cv-plus} the theorem holds for CV+ too. For $K=2$ the sharp factor is $\frac32$ \cite[Theorem~10]{Yi2026}.
+
+\subsection{Three folds: at least 27/16}\label{sec:three-folds}
+
+For fixed $K$ Yi has lower bounds from constructions in which the fold p-values are independent given the new point; the numerical value for $K=3$ is $1.427\,\alpha$ for $\alpha\le\frac13$ \cite[Section~6]{Yi2026}. In the next construction any two of the three bits that enter the fold p-values are independent, but their sum is even.
+
+\begin{theorem}[Three folds]\label{thm:three-folds-lower}
+Let $0<\alpha\le\frac13$. There are laws of independent and identically distributed data and symmetric scores such that the miss probability of cross-conformal prediction with three folds of $m$ points at the nominal level $\alpha$ has a lower limit of at least $\frac{27}{16}\alpha$ as $m\to\infty$. The same holds for CV+ intervals.
+\end{theorem}\uses{def:miss}
+
+\begin{proof}
+\emph{Step 1: a family of pairs.} Let $0<a<\alpha$. Choose a random pair $(\psi_0,\psi_1)$ as follows, with $t$ uniform on the given interval:
+\begin{itemize}
+\item with probability $a$: $\psi_1=at$, $\psi_0=a(3-2t)$, $t\in[1,\frac32]$;
+\item with probability $\frac34a$: $\psi_1=at$, $\psi_0=a(3-2t)$, $t\in[0,\frac34]$;
+\item with probability $\frac18a$: $\psi_0=\psi_1=at$, $t\in[\frac34,1]$;
+\item otherwise $\psi_0=\psi_1$ from a law fixed below.
+\end{itemize}
+Let $h$ be a fair bit independent of the pair. In units of $a$, the first three lines give $\psi_h$ the following density with respect to length. The first gives $\frac12$ on $[0,1]$ from $\psi_0$ and $1$ on $[1,\frac32]$ from $\psi_1$. The second gives $\frac12$ on $[0,\frac34]$ from $\psi_1$ and $\frac14$ on $[\frac32,3]$ from $\psi_0$. The third gives $\frac12$ on $[\frac34,1]$. The total is $1$ on $[0,\frac32]$ and $\frac14$ on $[\frac32,3]$. Since $3a\le1$, the last line can be chosen so that $\psi_h$ is uniform on $[0,1]$.
+
+Let $(h_1,h_2,h_3)$ be uniform on the four triples of bits with $h_1+h_2+h_3$ even, independent of the pair. It is $(0,0,0)$ with probability $\frac14$, and otherwise has one $0$ and two $1$. In the second case $\sum_k\psi_{h_k}=3a$ in the first two lines and at most $3a$ in the third. In the first case the sum is $3\psi_0\le3a$ in the first and third lines. So
+\[
+ \Pr\Bigl(\sum_k\psi_{h_k}\le3a\Bigr)\ge a+\tfrac34\cdot\tfrac34a+\tfrac18a=\tfrac{27}{16}\,a .
+\]
+
+\emph{Step 2: the score.} A point is a triple of independent parts: a pair $(\psi_0,\psi_1)$ as above, and uniform vectors $\sigma,\omega\in\{0,1\}^m$. For a training set $T$ let $h(T)\in\{0,1\}^m$ be the sum modulo $2$ of the vectors $\omega$ of its points, and let the score of a point be $s_T=-\psi_{\sigma\cdot h(T)}$, with $\sigma\cdot h$ the inner product modulo $2$. It is symmetric. If $h(T)\ne0$, then $\sigma\cdot h(T)$ is a fair bit for a random point, independent of its pair, so $\psi_{\sigma\cdot h(T)}$ is uniform.
+
+Let $b_j$ be the sum of the vectors $\omega$ of the fold $S_j$ and $h^{(k)}=h(S_{-k})=\sum_{j\ne k}b_j$. Then $h^{(1)}+h^{(2)}+h^{(3)}=0$, and $h^{(1)},h^{(2)}$ are independent and uniform. Let $\sigma$ and $(\psi_0,\psi_1)$ belong to the new point. If $\sigma\ne0$, the bits $h_k=\sigma\cdot h^{(k)}$ have the law of Step 1. Let $\mathcal G$ be the event that all $h^{(k)}\ne0$, $\sigma\ne0$ and $\sum_k\psi_{h_k}\le3a$. Then $\Pr(\mathcal G)\ge\frac{27}{16}a-4\cdot2^{-m}$. Condition on the new point and on all vectors $\omega$, on $\mathcal G$. The pairs and the vectors $\sigma$ of the $3m$ points in the folds are still independent with their original laws. So $N_k$ counts the points of $S_k$ whose value $\psi_{\sigma\cdot h^{(k)}}$ is at most that of the new point, $N_k$ is binomial with parameters $m$ and $\psi_{h_k}$, the three are independent, and the mean of $N=N_1+N_2+N_3$ is at most $3am$. A miss is $N\le\ell-1$, and $\ell-1>\alpha(3m+1)-2$. By Hoeffding's inequality for $3m$ independent indicators the conditional probability of no miss tends to $0$ as $m\to\infty$, uniformly on $\mathcal G$. So the lower limit is at least $\frac{27}{16}a$; let $a\to\alpha$.
+
+\emph{Step 3: regression.} Let the point be the feature, let all responses be $0$, and let the model trained on $T$ predict $\psi_{\sigma\cdot h(T)}-1$. The absolute residuals $1-\psi_{\sigma\cdot h(T)}$ order the points as $s_T$ does. For a point $i$ in $S_k$ the prediction for the new point plus the residual of $i$ is $\psi_{h_k}$ of the new point minus the corresponding value of the point $i$. It is below the response $0$ of the new point for $n-N$ of the points. On a miss $n-N\ge n+1-\ell$, so the upper end of the CV+ interval lies below $0$.
+\end{proof}\uses{def:miss}
+
+The laws in this proof depend on $m$, and the score is built to fail. So the largest miss probability for three large folds is between $\frac{27}{16}\alpha$ and $\bigl(2-\frac1{28}\bigr)\alpha$ in the limit, for $\alpha\le\frac13$.

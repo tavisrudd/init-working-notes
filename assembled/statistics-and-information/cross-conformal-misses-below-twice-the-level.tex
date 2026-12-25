@@ -1,0 +1,566 @@
+\part{Cross-Conformal Prediction and CV+ with a Symmetric Training Algorithm Miss with Probability Below Twice the Level}\label{part:cross-conformal-misses-below-twice-the-level}
+\begingroup
+\begin{abstract}
+$K$-fold cross-conformal prediction and CV+ use each data point for training and for calibration. For general $K$ the known upper bounds for the probability of missing a new point at the nominal level $\alpha$ have the form $2\alpha$ plus a correction term. We prove that this term is not needed. For $n$ data points and a new point that are exchangeable, folds of any sizes and training algorithms that ignore the order of their data, with folds and algorithms chosen without looking at the data, both methods miss with probability at most $\frac{2\ell}{n+2}<2\alpha$, where $\ell=\lfloor\alpha(n+1)\rfloor$ and a tie counts for the candidate value. The algorithm may differ from fold to fold. For equal folds and one algorithm for all folds the bound is $\frac{2\ell-2+\mu}{n+\mu}$ for $\ell\ge1$, with an explicit number $1\le\mu\le2$. This gives a simple rule for the level that guarantees a wanted coverage. For $100$ points, five folds and $\alpha=0.1$ the guaranteed coverage is about $81\%$. The proof bounds the least eigenvalue of a graph on the pairs of a new point and a division into folds. A similar bound holds for the smoothed set. For two folds of $m$ points we determine the largest miss probability over all exchangeable laws and all symmetric scores exactly; it is $\frac{\ell}{m+1}$ up to a parity term. If the folds fit into a block design, such as a projective plane, then nothing is lost at the strictest level $\frac1{n+1}$. For independent data and a fixed number $K$ of folds we show that the worst case for large folds is strictly below $2\alpha$ for $\alpha<\frac12$, which answers a question of Yi, although the difference that we prove is tiny. For three folds and $\alpha\le\frac13$ the factor is at least $\frac{27}{16}$.
+\end{abstract}
+\section{Introduction}\label{sec:cross-conformal-misses-below-twice-the-level--intro}\ReaderFocus{thm:cross-conformal-misses-below-twice-the-level--spectral}
+
+Cross-conformal prediction and the CV+ interval use each data point twice, once to train a model and once to calibrate another. This saves data. The price is the guarantee. With many folds both methods can miss a new point with a probability of nearly $2\alpha$ at the nominal level $\alpha$. For general folds the known upper bounds have the form $2\alpha$ plus a correction term. For a hundred data points in five folds and $\alpha=0.05$ this term is between $0.02$ and $0.08$ in the papers that we compare below. This chapter proves that the correction term is not needed. For exchangeable data and a training algorithm that ignores the order of its data, both methods miss with probability below $2\alpha$, for every number of folds and all fold sizes, equal or not.
+
+\subsection{The method}\label{sec:cross-conformal-misses-below-twice-the-level--method}
+
+Let $Z_1,\dots,Z_n$ be the data and $Z_{n+1}$ the new point, random points of a measurable space $\Omega$. In regression $Z_i=(X_i,Y_i)$ is a pair of a feature and a response. We assume that $Z_1,\dots,Z_{n+1}$ are exchangeable: their joint law does not change if they are permuted. Independent data with a common law are exchangeable.
+
+Divide the data into $K\ge2$ folds $S_1,\dots,S_K$ of $m\ge1$ points, $n=Km$, without looking at their values. For each $k$ a model is trained on the data outside $S_k$. It gives each point a score, and large scores mean that the point looks strange to this model.
+
+\begin{definition}[Symmetric score and miss]\label{def:cross-conformal-misses-below-twice-the-level--miss}
+A \emph{symmetric score} assigns to each finite multiset $T$ of points of $\Omega$, the training data, a measurable function $s_T\colon\Omega\to\R$. So the score depends neither on the order of the training data nor on the number of the fold that was left out. Let $S_{-k}$ be the union of the folds other than $S_k$, and
+\[
+ N_k=\#\{i\in S_k: s_{S_{-k}}(Z_i)\ge s_{S_{-k}}(Z_{n+1})\},\qquad N=N_1+\dots+N_K .
+\]
+The \emph{p-value} of the new point is $(1+N)/(n+1)$. For an integer $\ell\ge0$ the new point is \emph{missed at the level $\ell/(n+1)$} if $N\le\ell-1$.
+\end{definition}\uses{sec:cross-conformal-misses-below-twice-the-level--method}\ReaderCites{cross-conformal-misses-below-twice-the-level--Vovk2015,cross-conformal-misses-below-twice-the-level--Vovk2012}
+
+\emph{The prediction set.} For a feature $x$ the cross-conformal set at the level $\alpha$ consists of all responses $y$ for which the p-value of $(x,y)$ is larger than $\alpha$ \cite{cross-conformal-misses-below-twice-the-level--Vovk2015,cross-conformal-misses-below-twice-the-level--Vovk2012}.
+
+\emph{Rounding.} The response $Y_{n+1}$ is not in the set exactly if $1+N\le\alpha(n+1)$. Since $N$ is an integer, this is a miss at the level $\ell/(n+1)$ with $\ell=\lfloor\alpha(n+1)\rfloor$. So it is enough to study these levels, and for $\ell=0$ there is no miss. We call $\ell=1$ the \emph{strictest level}: the new point is missed if every model finds it stranger than all points of the fold that was left out.
+
+\emph{Ties.} A point with the same score as the new one is counted in $N$. So a tie counts for the candidate value: it makes the set larger. If ties are broken in any way, the numbers $N_k$ do not grow, and a miss remains a miss. So an upper bound for the miss probability may be proved for strict orders. Barber, Cand\`es, Ramdas and Tibshirani \cite{two-draws-detect-positivity--JackknifePlus} use a smoothed form in which ties are counted with a random weight; it misses at least as often, and Section~\ref{sec:cross-conformal-misses-below-twice-the-level--any-folds} treats it.
+
+\emph{CV+.} Let $\hat\mu_k$ be the regression function trained on $S_{-k}$ by an algorithm that ignores the order of its data, that is, the fitted function is the same for every order. For $i\in S_k$ put $\hat\mu_{(i)}=\hat\mu_k$, and let $R_i=|Y_i-\hat\mu_{(i)}(X_i)|$ be the residual. With $\ell=\lfloor\alpha(n+1)\rfloor\ge1$ the CV+ interval \cite{two-draws-detect-positivity--JackknifePlus} goes from the $\ell$-th smallest of the $n$ numbers $\hat\mu_{(i)}(X_{n+1})-R_i$ to the $(n+1-\ell)$-th smallest of the $n$ numbers $\hat\mu_{(i)}(X_{n+1})+R_i$; for $\ell=0$ it is the whole line. The absolute residual is a symmetric score, $s_T(x,y)=|y-\hat\mu_T(x)|$.
+
+\begin{lemma}[CV+ misses less often]\label{lem:cross-conformal-misses-below-twice-the-level--cv-plus}
+If CV+ misses at the level $\alpha$, then cross-conformal prediction with the score $|y-\hat\mu_T(x)|$ misses at the level $\alpha$ for the same data and folds.
+\end{lemma}\uses{def:cross-conformal-misses-below-twice-the-level--miss,sec:cross-conformal-misses-below-twice-the-level--method}\ReaderCites{two-draws-detect-positivity--JackknifePlus,cross-conformal-misses-below-twice-the-level--Yi2026}
+
+\begin{proof}
+If $Y_{n+1}$ is above the upper end, then $\hat\mu_{(i)}(X_{n+1})+R_i<Y_{n+1}$ for at least $n+1-\ell$ indices $i$. For these $i$ the residual $R_i$ is smaller than $|Y_{n+1}-\hat\mu_{(i)}(X_{n+1})|$, so they are not counted in $N$, and $N\le\ell-1$. If $Y_{n+1}$ is below the lower end, then at most $\ell-1$ of the numbers $\hat\mu_{(i)}(X_{n+1})-R_i$ are at most $Y_{n+1}$, and the same holds for the other $n+1-\ell$ indices.
+\end{proof}\uses{def:cross-conformal-misses-below-twice-the-level--miss}
+
+This is in \cite[Appendix~B.2.1]{two-draws-detect-positivity--JackknifePlus} and \cite[Lemma~1]{cross-conformal-misses-below-twice-the-level--Yi2026}. From now on we speak of the cross-conformal set. All upper bounds hold for CV+ too.
+
+\begin{example}[Five points]\label{ex:cross-conformal-misses-below-twice-the-level--five}
+Take $K=2$ folds of $m=2$ points and the strictest level, $\ell=1$, so the nominal level is $\frac15$. The data and the new point are a random arrangement of five different points $1,\dots,5$. A model is trained on two of the points. Suppose that the model trained on
+\[
+ \{1,2\}\text{ or }\{3,4\}\text{ finds }5\text{ strangest},\qquad
+ \{1,3\}\text{ or }\{2,5\}\text{ finds }4,\qquad
+ \{1,4\}\text{ or }\{3,5\}\text{ finds }2,
+\]
+\[
+ \{1,5\}\text{ or }\{2,4\}\text{ finds }3,\qquad
+ \{2,3\}\text{ or }\{4,5\}\text{ finds }1 .
+\]
+Each of the ten pairs occurs once, so this is a symmetric score. There are $15$ equally likely ways to choose the new point and to divide the others into two folds. In five of them, one in each group, both models find the new point strangest. So the miss probability is $\frac5{15}=\frac13$, well above the nominal $\frac15$ and below $\frac25$. By the next theorem no symmetric score does worse here.
+\end{example}\uses{def:cross-conformal-misses-below-twice-the-level--miss}\evidence{small-cases}
+
+\subsection{The bound}\label{sec:cross-conformal-misses-below-twice-the-level--result}
+
+Put
+\begin{equation}\label{eq:cross-conformal-misses-below-twice-the-level--mu}
+ \mu=\frac{Km-2}{(K-1)m-1}\quad\text{for }m\ge2,\qquad \mu=1\quad\text{for }m=1 .
+\end{equation}
+Then $1\le\mu\le\frac K{K-1}\le2$, since $(Km-2)(K-1)\le K((K-1)m-1)$ is the same as $K\ge2$.
+
+\begin{theorem}[Miss probability for every number of folds]\label{thm:cross-conformal-misses-below-twice-the-level--spectral}
+Let $K\ge2$, $m\ge1$, $n=Km$ and $\ell\ge1$ be integers. For $n+1$ exchangeable points and every symmetric score, cross-conformal prediction with $K$ folds of $m$ points misses the new point at the nominal level $\ell/(n+1)$ with probability at most
+\[
+ \frac{2\ell-2+\mu}{n+\mu} ,
+\]
+with $\mu$ from~\eqref{eq:cross-conformal-misses-below-twice-the-level--mu}. The same holds for CV+ with every regression algorithm that ignores the order of its training data.
+\end{theorem}\uses{def:cross-conformal-misses-below-twice-the-level--miss,eq:cross-conformal-misses-below-twice-the-level--mu}
+
+\begin{corollary}[Below twice the level]\label{cor:cross-conformal-misses-below-twice-the-level--two-alpha}
+Let $0<\alpha<1$. For exchangeable data, every symmetric score and all $K\ge2$, $m\ge1$, cross-conformal prediction with $K$ folds of $m$ points at the nominal level $\alpha$ misses with probability less than $2\alpha$. The same holds for CV+ with every regression algorithm that ignores the order of its training data.
+\end{corollary}\uses{thm:cross-conformal-misses-below-twice-the-level--spectral}
+
+\begin{proof}
+Let $\ell=\lfloor\alpha(n+1)\rfloor$. If $\ell=0$ there is no miss. Otherwise the miss probability is at most $\frac{2\alpha(n+1)-2+\mu}{n+\mu}$. This is less than $2\alpha$, because
+\[
+ 2\alpha(n+\mu)-\bigl(2\alpha(n+1)-2+\mu\bigr)=2\alpha(\mu-1)+(2-\mu)>0\qquad(1\le\mu\le2).\qedhere
+\]
+\end{proof}\uses{thm:cross-conformal-misses-below-twice-the-level--spectral}
+
+\begin{corollary}[Which level to use]\label{cor:cross-conformal-misses-below-twice-the-level--safe-level}
+Let $0<\alpha<1$ be the miss probability that one is ready to accept, and let $\ell$ be the largest integer with
+\[
+ 2\ell-2+\mu\le\alpha(n+\mu),\qquad\text{that is,}\qquad \ell=\Bigl\lfloor1+\frac{\alpha(n+\mu)-\mu}2\Bigr\rfloor .
+\]
+If $\ell\ge1$, then for exchangeable data and every symmetric score cross-conformal prediction with $K$ folds of $m$ points at the nominal level $\ell/(n+1)$ covers with probability at least $1-\alpha$. The same holds for CV+ with every regression algorithm that ignores the order of its training data.
+\end{corollary}\uses{thm:cross-conformal-misses-below-twice-the-level--spectral}
+
+\begin{proof}
+For this $\ell$ the bound of Theorem~\ref{thm:cross-conformal-misses-below-twice-the-level--spectral} is at most $\alpha$.
+\end{proof}\uses{thm:cross-conformal-misses-below-twice-the-level--spectral}
+
+At the strictest level the loss is at most the factor $\frac K{K-1}$.
+
+\begin{corollary}[The strictest level]\label{cor:cross-conformal-misses-below-twice-the-level--strictest}
+For exchangeable data, every symmetric score and all $K\ge2$, $m\ge1$, the miss probability at the nominal level $1/(n+1)$ is at most $\mu/(n+\mu)$, which is less than $\frac K{K-1}\cdot\frac1{n+1}$.
+\end{corollary}\uses{thm:cross-conformal-misses-below-twice-the-level--spectral}
+
+\begin{proof}
+This is $\ell=1$. We have $\mu\le\frac K{K-1}$ and $\frac\mu{n+\mu}\le\frac\mu{n+1}$. For $m=1$ the first inequality is strict, for $m\ge2$ the second, because then $\mu>1$.
+\end{proof}\uses{thm:cross-conformal-misses-below-twice-the-level--spectral}
+
+\emph{The hypothesis on the score is needed.} If the score may depend on the number of the fold, the bound of Theorem~\ref{thm:cross-conformal-misses-below-twice-the-level--spectral} can fail: for $K=2$, $m=1$, $\ell=1$ it is $\frac13$, and such a score reaches $\frac12$ (Remark~\ref{rem:cross-conformal-misses-below-twice-the-level--fold-number}). An algorithm may use a random seed that does not depend on the data. If all folds share the seed, then for each value of the seed the fitted model must ignore the order of the data. If only the law of the fitted model ignores the order, as for an algorithm that first shuffles its data, then the folds need independent seeds with the same law; one may then draw a seed for each possible training set in advance.
+
+Theorem~\ref{thm:cross-conformal-misses-below-twice-the-level--any-folds} below allows folds of different sizes, as when $K$ does not divide $n$, a different algorithm for each fold, and smoothing. Its bound $2\ell/(n+2)$ is a little weaker, but it is still below $2\alpha$.
+
+\subsection{Comparison}\label{sec:cross-conformal-misses-below-twice-the-level--comparison}
+
+Table~\ref{tab:cross-conformal-misses-below-twice-the-level--comparison} compares four upper bounds for the miss probability. Barber, Cand\`es, Ramdas and Tibshirani \cite[Theorem~4]{two-draws-detect-positivity--JackknifePlus} prove
+\begin{equation}\label{eq:cross-conformal-misses-below-twice-the-level--barber}
+ 2\alpha+\min\Bigl\{\frac{2(1-1/K)}{n/K+1},\ \frac{1-K/n}{K+1}\Bigr\}.
+\end{equation}
+Gasparin \cite[Remark~A.3]{cross-conformal-misses-below-twice-the-level--Gasparin2026} has, for $n+m$ exchangeable points of which $m-1$ are never observed, the positive part of
+\begin{equation}\label{eq:cross-conformal-misses-below-twice-the-level--gasparin}
+ 2\alpha+\frac{2(1-\alpha)(1-1/m)-1}{K+1}.
+\end{equation}
+For few large folds this is weak, and Gasparin also uses the bound $2\alpha+2(1-\alpha)\frac{K-1}{n+K}$ \cite[(14), (15)]{cross-conformal-misses-below-twice-the-level--Gasparin2026}, which goes back to Vovk, Nouretdinov, Manokhin and Gammerman \cite{cross-conformal-misses-below-twice-the-level--VovkNMG2018}. The table has the smaller one of the two.
+Yi \cite[Theorem~6]{cross-conformal-misses-below-twice-the-level--Yi2026} has, for independent data with a common law and $\alpha\le\frac12$, the smaller one of two numbers that are defined by a minimum and by a maximum over integers.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}rrrccccc@{}}
+\toprule
+$\alpha$ & $n$ & $K$ & Theorem~\ref{thm:cross-conformal-misses-below-twice-the-level--spectral} & Barber et al. & Gasparin & Yi & level for $\alpha$\\
+\midrule
+$0.10$ & $100$  & $5$  & $0.190$ & $0.276$ & $0.269$ & $0.216$ & $5/101$\\
+$0.10$ & $100$  & $10$ & $0.189$ & $0.282$ & $0.256$ & $0.245$ & $5/101$\\
+$0.10$ & $1000$ & $5$  & $0.199$ & $0.208$ & $0.207$ & $0.202$ & $50/1001$\\
+$0.10$ & $1000$ & $10$ & $0.199$ & $0.218$ & $0.216$ & $0.206$ & $50/1001$\\
+\midrule
+$0.05$ & $100$  & $5$  & $0.091$ & $0.176$ & $0.172$ & $0.119$ & $2/101$\\
+$0.05$ & $100$  & $10$ & $0.090$ & $0.182$ & $0.165$ & $0.145$ & $2/101$\\
+$0.05$ & $1000$ & $5$  & $0.099$ & $0.108$ & $0.108$ & $0.102$ & $25/1001$\\
+$0.05$ & $1000$ & $10$ & $0.099$ & $0.118$ & $0.117$ & $0.107$ & $25/1001$\\
+\bottomrule
+\end{tabular}
+\caption{Upper bounds for the probability that $K$-fold cross-conformal prediction with a symmetric score, or CV+ with a symmetric algorithm, misses at the nominal level $\alpha$; smaller is better. The columns are Theorem~\ref{thm:cross-conformal-misses-below-twice-the-level--spectral}, the bound~\eqref{eq:cross-conformal-misses-below-twice-the-level--barber} with the better of its two terms, the better one of~\eqref{eq:cross-conformal-misses-below-twice-the-level--gasparin} and \cite[(14)]{cross-conformal-misses-below-twice-the-level--Gasparin2026}, and Theorem~6 of \cite{cross-conformal-misses-below-twice-the-level--Yi2026}, which is for independent data. The last column is the nominal level at which Corollary~\ref{cor:cross-conformal-misses-below-twice-the-level--safe-level} guarantees a miss probability of at most $\alpha$.}
+\label{tab:cross-conformal-misses-below-twice-the-level--comparison}
+\end{table}
+
+With $100$ data points, five folds and $\alpha=0.1$ the guaranteed coverage is about $81\%$. The best earlier bound in the table gives $78\%$, for independent data. For $1000$ points the gain is small, because then the correction terms are small.
+
+The bound of Theorem~\ref{thm:cross-conformal-misses-below-twice-the-level--spectral} is always smaller than~\eqref{eq:cross-conformal-misses-below-twice-the-level--barber}, which is at least $2\alpha$. For $\alpha\le\frac12$ it is never larger than~\eqref{eq:cross-conformal-misses-below-twice-the-level--gasparin} (Remark~\ref{rem:cross-conformal-misses-below-twice-the-level--gasparin}), and \cite[(14)]{cross-conformal-misses-below-twice-the-level--Gasparin2026} is above $2\alpha$. Yi's bound for independent data can be smaller. For example, for $K=2$, $m=3$, $\ell=2$ it is $\frac49$ against $\frac12$.
+
+For $m=1$ cross-conformal prediction is the leave-one-out method, and CV+ is the jackknife+. Then the bound is $(2\ell-1)/(n+1)$, which is the exact worst case for $\alpha\le\frac12$ by \cite[Theorem~2]{cross-conformal-misses-below-twice-the-level--Yi2026}. For $K=2$ and $m\ge2$ the bound is $\ell/(m+1)$, which is the exact worst case for exchangeable data, up to a parity term (Theorem~\ref{thm:cross-conformal-misses-below-twice-the-level--two-folds-exact}). So one formula contains both ends.
+
+\subsection{The idea of the proof}\label{sec:cross-conformal-misses-below-twice-the-level--idea}
+
+For $m=1$ the known argument is a tournament \cite{two-draws-detect-positivity--JackknifePlus}. Any two of the $n+1$ points are compared by the model trained on all others, and one of the two is stranger. A missed point has at most $\ell-1$ points above it. So among $s$ missed points there are at most $s(\ell-1)$ comparisons, one for each pair, and $\binom s2\le s(\ell-1)$ gives $s\le2\ell-1$.
+
+For larger folds a point is no longer missed or covered by itself: this depends on the folds. We therefore count pairs of a new point and a partition of the other points into folds. Two such pairs are in conflict if one arises from the other by exchanging the new point with a point of one fold and, if one likes, dividing the points of the other folds again. In a conflict the same model compares the two new points. So a set of missed pairs contains few conflicts. On the other hand, a large set of pairs must contain many conflicts. This second step is a statement about the least eigenvalue of a graph, as in the ratio bound of Hoffman, and the eigenvalue comes from the Kneser graph, in which disjoint sets are joined.
+
+The remaining sections ask how much is really lost. Section~\ref{sec:cross-conformal-misses-below-twice-the-level--two-folds} gives the exact worst case for two folds and exchangeable data. In Section~\ref{sec:cross-conformal-misses-below-twice-the-level--designs} the folds fit into a block design, and nothing is lost at the strictest level. Section~\ref{sec:cross-conformal-misses-below-twice-the-level--many-folds} is about independent data and a fixed number of large folds, where the factor $2$ is not reached.
+
+\subsection{Related work}\label{sec:cross-conformal-misses-below-twice-the-level--related}
+
+\emph{Cross-conformal prediction and CV+.} Vovk \cite{cross-conformal-misses-below-twice-the-level--Vovk2015} introduced cross-conformal prediction; the preprint \cite{cross-conformal-misses-below-twice-the-level--Vovk2012} asks for theoretical results on its validity. According to \cite{cross-conformal-misses-below-twice-the-level--Yi2026} the journal version has leave-one-out examples whose error rate exceeds the nominal level. Vovk, Nouretdinov, Manokhin and Gammerman \cite{cross-conformal-misses-below-twice-the-level--VovkNMG2018} proved the coverage $1-2\alpha$ for a modified set. According to \cite[(14)]{two-draws-detect-positivity--JackknifePlus} this gives for the original set the miss probability $2\alpha+2(1-\alpha)\frac{1-1/K}{n/K+1}$ at most. Barber, Cand\`es, Ramdas and Tibshirani \cite{two-draws-detect-positivity--JackknifePlus} introduced the jackknife+ and CV+. They proved that the jackknife+ misses with probability at most $2\alpha$ (Theorem~1), that the factor $2$ cannot be removed there (Theorem~2), and the bound~\eqref{eq:cross-conformal-misses-below-twice-the-level--barber} for $K$ folds (Theorem~4). Angelopoulos, Barber and Bates \cite[Corollary~6.3]{how-bad-can-a-calibration-sample-be--angelopoulos-barber-bates} have the correction term $2(1-\alpha)\min\bigl\{\frac{1-1/K}{n/K+1},\frac{1-K/n}{K+1}\bigr\}$. Its first part is slightly smaller than in~\eqref{eq:cross-conformal-misses-below-twice-the-level--barber}, its second part is larger for $\alpha<\frac12$. The first part holds for every training algorithm, also for one that depends on the order of its data \cite[Theorem~6.1]{how-bad-can-a-calibration-sample-be--angelopoulos-barber-bates}. The results of this chapter do not cover such algorithms.
+
+\emph{The factor two.} Gasparin and Ramdas \cite[(7)]{cross-conformal-misses-below-twice-the-level--GasparinRamdas2025} explain it by a fact on p-values, due to R\"uschendorf \cite{two-draws-detect-positivity--Ruschendorf} and Vovk and Wang \cite{two-draws-detect-positivity--VovkWang}: the mean of arbitrarily dependent p-values is a p-value up to a factor $2$. They also make the modified set of \cite{cross-conformal-misses-below-twice-the-level--VovkNMG2018} smaller and keep its coverage $1-2\alpha$. For the original set with folds of different sizes they prove the miss probability $2\alpha+2(1-\alpha)\frac{1-1/K}{n/K+1}$ at most \cite[Lemma~C.1]{cross-conformal-misses-below-twice-the-level--GasparinRamdas2025}. Corollary~\ref{cor:cross-conformal-misses-below-twice-the-level--two-alpha} and Theorem~\ref{thm:cross-conformal-misses-below-twice-the-level--any-folds} are about the original set and about CV+.
+
+\emph{Gasparin's bound.} Gasparin \cite{cross-conformal-misses-below-twice-the-level--Gasparin2026} derives bounds for $K$ folds by convex order. The bound~\eqref{eq:cross-conformal-misses-below-twice-the-level--gasparin}, of 8 December 2026, is below $2\alpha$ exactly if $m=1$ or $\alpha>\frac{m-2}{2(m-1)}$.
+
+\emph{Yi's results.} Yi \cite{cross-conformal-misses-below-twice-the-level--Yi2026} determines the exact worst case of the jackknife+ for independent data and $\alpha\le\frac12$ (Theorem~2). For general $K$ this paper improves both terms of~\eqref{eq:cross-conformal-misses-below-twice-the-level--barber} and removes the correction term for $K=2$ and for $m\le2$ (Theorem~6 and Corollary~7). For two folds the bound is $\ell/(m+1)$, and the largest miss probability at a fixed $\alpha<\frac12$ tends to $\frac32\alpha$ for large folds (Theorem~10). Yi asks whether for each fixed $K\ge3$ the limit for large folds is strictly below $2\alpha$. Theorem~\ref{thm:cross-conformal-misses-below-twice-the-level--gap-below-two} answers this for $\alpha<\frac12$, the range of Yi's paper: it is.
+
+\emph{Small $K$.} In \cite[Section~3.1]{two-draws-detect-positivity--JackknifePlus} it is said that the worst-case coverage is essentially $1-2\alpha$ when $K$ is much smaller than $n$. As a guarantee this agrees with the results here. For independent data, a fixed $K$ and large folds the worst case is a little better, by \cite{cross-conformal-misses-below-twice-the-level--Yi2026} for $K=2$ and by Theorem~\ref{thm:cross-conformal-misses-below-twice-the-level--gap-below-two} for $K\ge3$. The example in \cite[Section~6.2.3]{how-bad-can-a-calibration-sample-be--angelopoulos-barber-bates}, which shows that the factor $2$ is needed, is for $K=n$.
+
+\emph{Methods.} The bound on the size of a set of vertices by the least eigenvalue is due to Hoffman; Haemers \cite{cross-conformal-misses-below-twice-the-level--Haemers2021} tells its history. The eigenvalues of Kneser graphs are due to Lov\'asz \cite{worst-failure-of-joint-tests--Lovasz1979}; we prove what we need. Section~\ref{sec:cross-conformal-misses-below-twice-the-level--two-folds} uses a theorem of Petersen \cite{cross-conformal-misses-below-twice-the-level--Petersen1891}, with proof, and the Hamilton cycles that M\"utze, Nummenpalo and Walczak \cite{cross-conformal-misses-below-twice-the-level--MNW2021} found in the odd graphs.
+
+In a bounded search we located no earlier source for a bound below $2\alpha$ for the original cross-conformal set or CV+ that holds for every number of folds and every fold size, for the sharpness for two folds and exchangeable data, for the use of block designs, for the answer to Yi's question, or for the factor $\frac{27}{16}$ for three folds. The search did not cover MathSciNet or all works that cite these sources.\footnote{We have not yet read several of the sources. The journal version of Vovk \cite{cross-conformal-misses-below-twice-the-level--Vovk2015} may contain examples with two folds; we know the preprint \cite{cross-conformal-misses-below-twice-the-level--Vovk2012} and what \cite{two-draws-detect-positivity--JackknifePlus} and \cite{cross-conformal-misses-below-twice-the-level--Yi2026} say about it. We know Vovk, Nouretdinov, Manokhin and Gammerman \cite{cross-conformal-misses-below-twice-the-level--VovkNMG2018} from \cite{two-draws-detect-positivity--JackknifePlus}, and R\"uschendorf \cite{two-draws-detect-positivity--Ruschendorf} and Vovk and Wang \cite{two-draws-detect-positivity--VovkWang} from \cite{cross-conformal-misses-below-twice-the-level--GasparinRamdas2025}. We have not yet seen Lov\'asz \cite{worst-failure-of-joint-tests--Lovasz1979}, Haemers \cite{cross-conformal-misses-below-twice-the-level--Haemers2021}, Petersen \cite{cross-conformal-misses-below-twice-the-level--Petersen1891} or the handbook \cite{cross-conformal-misses-below-twice-the-level--ColbournDinitz}, and of Farhi \cite{cross-conformal-misses-below-twice-the-level--Farhi2009} we know the abstract, which states the identity that we use. If one of them has a result given here, we will correct the credits.}
+\section{Proof of the bound}\label{sec:cross-conformal-misses-below-twice-the-level--spectral}\ReaderFocus{thm:cross-conformal-misses-below-twice-the-level--spectral}
+
+Throughout this section $K\ge2$, $m\ge1$, $n=Km$, and $\Lambda$ is a set of $n+1$ elements that index the points.
+
+\subsection{Pairs of a new point and folds}\label{sec:cross-conformal-misses-below-twice-the-level--stars}
+
+\begin{definition}[Stars and conflicts]\label{def:cross-conformal-misses-below-twice-the-level--stars}
+A \emph{star} is a pair $(z,\pi)$ with $z\in\Lambda$, its \emph{centre}, and $\pi$ a partition of $\Lambda\setminus\{z\}$ into $K$ sets of $m$ elements. Its \emph{blocks} are the $K$ sets $S\cup\{z\}$, $S\in\pi$. Two stars with different centres are in \emph{conflict} if they have a common block. Let $\mathcal V$ be the set of stars and $A$ the matrix, indexed by $\mathcal V$, with entry $1$ for two stars in conflict and $0$ otherwise. Let $R$ be the number of partitions of a set of $(K-1)m$ elements into $K-1$ sets of $m$ elements.
+\end{definition}\uses{sec:cross-conformal-misses-below-twice-the-level--spectral}
+
+A star is a new point $z$ with the folds, in no order. A common block of two stars in conflict contains both centres $z$ and $z'$, and a star has only one block that contains both; so there is exactly one common block. The star $(z,\pi)$ is in conflict with $nR$ others: choose $z'\ne z$, which fixes the common block; then choose the other blocks of the second star in $R$ ways. Figure~\ref{fig:cross-conformal-misses-below-twice-the-level--stars} shows two stars in conflict.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.35,pt/.style={circle,fill=black,inner sep=1.3pt},ce/.style={circle,draw=black,fill=white,line width=0.9pt,inner sep=2.2pt}]
+\foreach \s/\c in {0/0,5/1}{
+\begin{scope}[xshift=\s cm]
+\foreach \i in {0,...,6} \coordinate (p\i) at ({115-51.43*\i}:1.25);
+\fill[black!18] (p0)--(p1)--(p2)--cycle;
+\draw[line width=0.8pt] (p0)--(p1)--(p2)--cycle;
+\ifnum\c=0
+\draw (p0)--(p3)--(p4)--cycle; \draw (p0)--(p5)--(p6)--cycle;
+\else
+\draw (p1)--(p3)--(p6)--cycle; \draw (p1)--(p4)--(p5)--cycle;
+\fi
+\foreach \i in {0,...,6} \node[pt] at (p\i) {};
+\node[ce] at (p\c) {};
+\node at (115:1.6) {$z$}; \node at (63.57:1.6) {$z'$};
+\end{scope}}
+\end{tikzpicture}
+\caption{Two stars in conflict, for three folds of two points. The centre is the open circle, the triangles are the blocks. The grey block is common. The model trained on the four points outside it compares $z$ with $z'$ in both stars.}
+\label{fig:cross-conformal-misses-below-twice-the-level--stars}
+\end{figure}
+
+\subsection{The least eigenvalue}\label{sec:cross-conformal-misses-below-twice-the-level--eigenvalue}
+
+We need two standard facts on functions of sets. Let $\Lambda_0$ be a finite set. A function $\varphi$ on the $j$-subsets of $\Lambda_0$ is \emph{harmonic of degree $j$} if $j=0$, or if $j\ge1$ and $\sum_{J\supset I}\varphi(J)=0$ for each set $I$ of $j-1$ elements. In the second case the sum is $0$ for each $I$ with $|I|<j$. For $S\subset\Lambda_0$ put $\varphi^+(S)=\sum_{J\subset S}\varphi(J)$.
+
+\begin{lemma}[Harmonic functions]\label{lem:cross-conformal-misses-below-twice-the-level--harmonic}
+\textup{(i)} If $\varphi$ is harmonic of degree $j$, then $\sum_{J\cap S=\emptyset}\varphi(J)=(-1)^j\varphi^+(S)$ for every $S\subset\Lambda_0$.
+
+\textup{(ii)} Let $0\le m\le|\Lambda_0|$. Every function on the $m$-subsets of $\Lambda_0$ is a sum of functions $\varphi^+$ with $\varphi$ harmonic of degrees $0\le j\le m$.
+\end{lemma}\uses{sec:cross-conformal-misses-below-twice-the-level--eigenvalue}
+
+\begin{proof}
+(i) By inclusion and exclusion the left side is $\sum_{I\subset S,\,|I|\le j}(-1)^{|I|}\sum_{J\supset I}\varphi(J)$. Only the sets $I$ with $|I|=j$ contribute, and then $J=I$.
+
+(ii) Let $V_i$ be the space of all functions $S\mapsto\sum_{J\subset S,\,|J|=i}\psi(J)$ on $m$-sets, for functions $\psi$ on $i$-sets. Then $V_m$ contains all functions, and $V_0$ the constants. By linear algebra $\psi$ is a harmonic function plus a function of the form $J\mapsto\sum_{I\subset J,\,|I|=i-1}\chi(I)$, because the functions of the second kind are the image of the transpose of the map $\psi\mapsto\sum_{J\supset I}\psi(J)$. The second part gives the function $S\mapsto(m-i+1)\sum_{I\subset S}\chi(I)$ in $V_{i-1}$. Now use induction.
+\end{proof}
+
+\begin{lemma}[Least eigenvalue]\label{lem:cross-conformal-misses-below-twice-the-level--least-eigenvalue}
+Every eigenvalue of $A$ is at least $-\mu R$, with $\mu$ from~\eqref{eq:cross-conformal-misses-below-twice-the-level--mu}.
+\end{lemma}\uses{def:cross-conformal-misses-below-twice-the-level--stars,eq:cross-conformal-misses-below-twice-the-level--mu}
+
+\begin{proof}
+For a set $\beta$ of $m+1$ elements and $z\in\beta$ let $\mathbf 1_\beta$ and $\mathbf 1_{\beta,z}$ be the indicator functions on $\mathcal V$ of the stars with block $\beta$, and of those with block $\beta$ and centre $z$. Then
+\[
+ A=\sum_\beta\mathbf 1_\beta\mathbf 1_\beta^{\mathsf T}-Q,\qquad Q=\sum_\beta\sum_{z\in\beta}\mathbf 1_{\beta,z}\mathbf 1_{\beta,z}^{\mathsf T}.
+\]
+
+\emph{Functions of the centre.} If $f(z,\pi)=g(z)$, then $Af(z,\pi)=R\sum_{z'\ne z}g(z')$. So $A$ maps the space $\mathcal C$ of these functions to itself, with the eigenvalues $nR$, for the constants, and $-R$. As $A$ is symmetric, it maps $\mathcal C^\perp$ to itself, and there $\langle f,Af\rangle\ge-\langle f,Qf\rangle$.
+
+\emph{Reduction to a Kneser graph.} Two stars with different centres have the entry $0$ in $Q$. On the stars with a fixed centre $z$ the entry at $(\pi,\pi')$ is the number of common sets of $\pi$ and $\pi'$. So this part of $Q$ is $UU^{\mathsf T}$, where $U(\pi,S)=1$ if $S\in\pi$ and $0$ otherwise, for the $m$-subsets $S$ of $\Lambda\setminus\{z\}$. Its nonzero eigenvalues are those of
+\[
+ U^{\mathsf T}U=R\,I+R'D .
+\]
+Here $D$ is the adjacency matrix of the graph on the $m$-subsets of $\Lambda\setminus\{z\}$ in which disjoint sets are joined, and $R'$ is the number of partitions $\pi$ that contain two given disjoint sets. Counting the pairs of different sets in the partitions that contain a given set gives $R'\binom{Km-m}m=(K-1)R$.
+
+\emph{The eigenvalues of $D$.} Let $\varphi$ be harmonic of degree $j\le m$ on $\Lambda\setminus\{z\}$. A $j$-set disjoint from $S$ lies in $\binom{Km-m-j}{m-j}$ of the $m$-sets disjoint from $S$. So Lemma~\ref{lem:cross-conformal-misses-below-twice-the-level--harmonic}(i) gives
+\[
+ D\varphi^+=(-1)^j\binom{Km-m-j}{m-j}\varphi^+ .
+\]
+By Lemma~\ref{lem:cross-conformal-misses-below-twice-the-level--harmonic}(ii) these functions span everything, so there are no other eigenvalues. Hence the eigenvalues of $U^{\mathsf T}U$ are among
+\[
+ R\Bigl(1+(-1)^j(K-1)\prod_{i=0}^{j-1}\frac{m-i}{Km-m-i}\Bigr),\qquad 0\le j\le m,
+\]
+where $j=0$ belongs to the constants. The factors of the product are at most $1$, and an odd $j$ gives at most $R$. So for $m\ge2$ the largest value with $j\ge1$ is the one for $j=2$. It is $R\bigl(1+\frac{m-1}{(K-1)m-1}\bigr)=\mu R$. For $m=1$ only $j=1$ is left, with the value $0$.
+
+\emph{Conclusion.} The matrix $U$ has constant row sums and constant column sums. So $U$ and $U^{\mathsf T}$ take constants to constants, and functions orthogonal to the constants to such functions. A function $f\in\mathcal C^\perp$ is orthogonal to the constants on the stars with centre $z$, for each $z$. So $\langle f,Qf\rangle\le\mu R\langle f,f\rangle$ on $\mathcal C^\perp$. Since $\mu\ge1$, the eigenvalue $-R$ on $\mathcal C$ is not below $-\mu R$ either.
+\end{proof}\uses{def:cross-conformal-misses-below-twice-the-level--stars,lem:cross-conformal-misses-below-twice-the-level--harmonic}
+
+\subsection{Counting conflicts}\label{sec:cross-conformal-misses-below-twice-the-level--counting}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cross-conformal-misses-below-twice-the-level--spectral}]
+By Lemma~\ref{lem:cross-conformal-misses-below-twice-the-level--cv-plus} it is enough to consider cross-conformal prediction. Condition on the list of the $n+1$ values. By exchangeability the data are then a uniformly random arrangement of this list, which we index by $\Lambda$. The new point and the folds, without their order, form a uniformly random star. For a block $\beta$ the score trained on $\Lambda\setminus\beta$ orders the points of $\beta$. This order is the same for all stars with the block $\beta$, because the score is symmetric. Break ties by a fixed order of $\Lambda$, and let $r_\beta(z)$ be the number of points of $\beta$ above $z$. If the star $(z,\pi)$ is a miss, then $\sum_\beta r_\beta(z)\le\ell-1$, with the sum over its blocks. Let $\mathcal S$ be the set of stars with this property, $x$ its indicator function and $p=|\mathcal S|/|\mathcal V|$. We show that $p$ is at most the bound.
+
+\emph{Few conflicts.} Let $n_{\beta,z}\le R$ be the number of stars in $\mathcal S$ with block $\beta$ and centre $z$. Of two points of $\beta$ one is above the other, so
+\[
+ \langle x,Ax\rangle=2\sum_\beta\sum_{z\in\beta}n_{\beta,z}\sum_{z'\text{ above }z}n_{\beta,z'}\le2R\sum_\beta\sum_{z\in\beta}n_{\beta,z}\,r_\beta(z)\le2R(\ell-1)|\mathcal S| .
+\]
+The last step holds because the double sum is the sum of the numbers $\sum_\beta r_\beta(z)$ over the stars of $\mathcal S$.
+
+\emph{Many conflicts.} Write $x=p+y$ with $y$ orthogonal to the constants, so $\langle y,y\rangle=p(1-p)|\mathcal V|$. All row sums of $A$ are $nR$, so Lemma~\ref{lem:cross-conformal-misses-below-twice-the-level--least-eigenvalue} gives
+\[
+ \langle x,Ax\rangle\ge nRp^2|\mathcal V|-\mu Rp(1-p)|\mathcal V| .
+\]
+
+If $p>0$, divide both inequalities by $Rp|\mathcal V|$. The result is $np-\mu(1-p)\le2(\ell-1)$, which is the claim.
+\end{proof}\proves{thm:cross-conformal-misses-below-twice-the-level--spectral}\uses{lem:cross-conformal-misses-below-twice-the-level--least-eigenvalue,lem:cross-conformal-misses-below-twice-the-level--cv-plus,def:cross-conformal-misses-below-twice-the-level--stars}
+
+\begin{remark}[Comparison with Gasparin's bound]\label{rem:cross-conformal-misses-below-twice-the-level--gasparin}
+For $0<\alpha\le\frac12$ the bound of Theorem~\ref{thm:cross-conformal-misses-below-twice-the-level--spectral} with $\ell=\lfloor\alpha(n+1)\rfloor\ge1$ is at most the bound~\eqref{eq:cross-conformal-misses-below-twice-the-level--gasparin}. Rounding down only makes it smaller, so replace $\ell$ by $\alpha(n+1)$. Then $2\alpha$ minus the bound is $h(\alpha)=\frac{2-\mu+2\alpha(\mu-1)}{n+\mu}$. For~\eqref{eq:cross-conformal-misses-below-twice-the-level--gasparin} the difference is $g(\alpha)=\frac{m-2(1-\alpha)(m-1)}{n+m}$. Both are affine in $\alpha$. For $m=1$ they are equal. For $m\ge2$ we have $g(0)=\frac{2-m}{n+m}\le0\le h(0)$, and $g(\frac12)=\frac1{n+m}\le\frac1{n+\mu}=h(\frac12)$, because $\mu\le2\le m$. So $g\le h$ on $[0,\frac12]$.
+\end{remark}\uses{thm:cross-conformal-misses-below-twice-the-level--spectral,eq:cross-conformal-misses-below-twice-the-level--gasparin}
+\section{Folds of any sizes, different algorithms and smoothing}\label{sec:cross-conformal-misses-below-twice-the-level--any-folds}\ReaderFocus{thm:cross-conformal-misses-below-twice-the-level--any-folds}
+
+In practice $K$ need not divide $n$, and the models may differ from fold to fold. A bound below $2\alpha$ remains true.
+
+Let $m_1,\dots,m_K\ge1$ be the fold sizes, not necessarily equal, and $n=m_1+\dots+m_K$. Let $\Lambda$ be a set of $n+1$ elements that index the data. An \emph{arrangement} is a tuple $\omega=(z;S_1,\dots,S_K)$: a point $z\in\Lambda$ and an ordered partition of $\Lambda\setminus\{z\}$ with $|S_k|=m_k$. For each $k$ and each set $\beta\subset\Lambda$ of $m_k+1$ points a \emph{fold score} is a function $s_{k,\beta}\colon\beta\to\R$: the score of the points of $\beta$ under the model trained on $\Lambda\setminus\beta$. It may depend on the number $k$ of the fold, but neither on the order of the training data, nor on which point of $\beta$ is the new one, nor on how the points of $\Lambda\setminus\beta$ are divided among the other folds. Put
+\[
+ G(\omega)=\sum_{k=1}^K\#\{y\in S_k: s_{k,\beta}(y)>s_{k,\beta}(z)\},\qquad
+ H(\omega)=\sum_{k=1}^K\#\{y\in S_k: s_{k,\beta}(y)=s_{k,\beta}(z)\},
+\]
+where $\beta=S_k\cup\{z\}$ in the $k$-th term, and $a=\alpha(n+1)$. The cross-conformal set misses at the level $\alpha$ if $G+H+1\le a$, as before. The \emph{smoothed} set misses if $G+\tau(H+1)\le a$, where $\tau$ is uniform on $[0,1]$ and independent of everything else \cite[(12)]{two-draws-detect-positivity--JackknifePlus}. If the first set misses, so does the second.
+
+\begin{lemma}[Projections onto the folds]\label{lem:cross-conformal-misses-below-twice-the-level--fold-projections}
+Let $\Lambda_0$ be a set of $n$ elements and $(S_1,\dots,S_K)$ a uniformly random ordered partition of it with $|S_k|=m_k\ge1$, $K\ge2$. For a function $f$ of the partition let $E_kf$ be the conditional expectation of $f$ given $S_k$. If $\E f=0$, then $\sum_{k=1}^K\E(E_kf)^2\le2\,\E f^2$.
+\end{lemma}\uses{sec:cross-conformal-misses-below-twice-the-level--any-folds}
+
+\begin{proof}
+Let $\Pi=\sum_kE_k$, a symmetric operator. It is to be shown that its eigenvalues on the functions of mean zero are at most $2$. Eigenfunctions with a nonzero eigenvalue lie in the sum of the ranges of the $E_k$, the functions of one fold.
+
+\emph{Reduction to a matrix.} Fix a harmonic function $\varphi$ of degree $j\ge1$ on $\Lambda_0$ and let $f_k=\varphi^+(S_k)$; its mean is zero. If $m_k<j$ then $f_k=0$, and if $m_k>n-j$ then $f_k=0$ by Lemma~\ref{lem:cross-conformal-misses-below-twice-the-level--harmonic}(i). Let $\mathcal K$ be the set of $k$ with $j\le m_k\le n-j$; if it is not empty, then $j\le n/2$. For $k\ne l$ in $\mathcal K$, given $S_k$, a $j$-set disjoint from $S_k$ lies in $S_l$ with probability $\binom{m_l}{j}/\binom{n-m_k}{j}$. So Lemma~\ref{lem:cross-conformal-misses-below-twice-the-level--harmonic}(i) gives
+\[
+ E_kf_l=(-1)^j\binom{m_l}{j}\binom{n-m_k}{j}^{-1}f_k .
+\]
+Also $E_kf_k=f_k$. If $k\notin\mathcal K$, then $E_kf_l=0$, because it is a multiple of $\sum_{J\cap S_k=\emptyset}\varphi(J)=(-1)^jf_k=0$. Hence $\Pi$ maps the span of the $f_k$ to itself, and its eigenvalues there are among those of the matrix with the diagonal entries $1$ and the entries $(-1)^j\binom{m_l}{j}/\binom{n-m_k}{j}$ off the diagonal, $k,l\in\mathcal K$. Conjugation by a diagonal matrix turns it into
+\[
+ I+(-1)^j(vv^{\mathsf T}-D),\qquad v_k=\sqrt{d_k},\quad d_k=\binom{m_k}{j}\Big/\binom{n-m_k}{j},\quad D=\operatorname{diag}(d_k).
+\]
+By Lemma~\ref{lem:cross-conformal-misses-below-twice-the-level--harmonic}(ii) these spans, for all $j$ and $\varphi$, and the constants together span the ranges of the $E_k$. So it is enough to show that the largest eigenvalue of each such matrix is at most $2$.
+
+\emph{Two increasing ratios.} For real $t\ge0$ let $c(t)=t(t-1)\cdots(t-j+1)/j!$ if $t\ge j-1$, and $c(t)=0$ otherwise. This function is convex with $c(0)=0$, so $c(t)/t$ does not decrease, and $c(t)+c(n-t)$ does not increase on $[0,n/2]$. Hence $F(t)=c(t)/(c(t)+c(n-t))$ has $F(t)/t$ not decreasing on $(0,n/2]$. In the same way $B(t)=c(t)/(c(n-t)-c(t))$ has $B(t)/t$ not decreasing on $(0,n/2)$. So $\sum_kF(t_k)\le F(\sum_kt_k)$ for $t_k>0$ with $\sum_kt_k\le n/2$, and the same for $B$ if $\sum_kt_k<n/2$.
+
+\emph{Even $j$.} The claim is $vv^{\mathsf T}\preceq I+D$, which is equivalent to $\sum_kd_k/(1+d_k)\le1$, that is, $\sum_{k\in\mathcal K}F(m_k)\le1$. If all $m_k\le n/2$, then $F(m_k)\le\frac{m_k}{n/2}F(n/2)=m_k/n$, and the sum is at most $1$. If one of them, say $m_1$, is larger than $n/2$, the others add up to at most $n-m_1<n/2$, and the sum is at most $F(m_1)+F(n-m_1)=1$.
+
+\emph{Odd $j$.} The claim is $D-vv^{\mathsf T}\preceq I$. It holds if all $d_k\le1$. Otherwise some $m_k$ with $k\in\mathcal K$, say $m_1$, is larger than $n/2$, and $d_k<1$ for the other $k$. Then $I-D+vv^{\mathsf T}$ is positive definite on the coordinates $k\ne1$, so it is positive semidefinite if its determinant $\prod_k(1-d_k)\bigl(1+\sum_k\frac{d_k}{1-d_k}\bigr)$ is not negative. The product is negative, so the condition is $\sum_{k\ne1}\frac{d_k}{1-d_k}\le\frac{d_1}{d_1-1}-1=\frac1{d_1-1}$. The left side is $\sum_{k\ne1}B(m_k)\le B(n-m_1)$, which equals the right side.
+\end{proof}\uses{lem:cross-conformal-misses-below-twice-the-level--harmonic}
+
+\begin{theorem}[Folds of any sizes]\label{thm:cross-conformal-misses-below-twice-the-level--any-folds}
+Let $K\ge2$, let the folds have any sizes $m_1,\dots,m_K\ge1$ with sum $n$, and let $0<\alpha<1$. For exchangeable data and all fold scores, which may depend on the number of the fold but not on the order of the training data, and which may have ties, the smoothed cross-conformal set misses the new point with probability at most
+\[
+ \frac{2\alpha(n+1)}{n+2}<2\alpha ,
+\]
+and the cross-conformal set with probability at most $\frac{2\lfloor\alpha(n+1)\rfloor}{n+2}$. The second bound also holds for CV+. The folds are chosen without use of the data, and so is the regression algorithm of each fold; it may differ from fold to fold. An algorithm may use random numbers that are independent of the data. Then either, for each fixed value of these numbers, the fitted model does not depend on the order of the training points; or this holds in law only, and the random numbers of different folds are independent.
+\end{theorem}\uses{sec:cross-conformal-misses-below-twice-the-level--any-folds}\ReaderCites{two-draws-detect-positivity--JackknifePlus}
+
+\begin{proof}
+Condition on the list of the $n+1$ values. Then the arrangement $\omega$ is uniformly distributed. In the first case condition also on the random numbers; the fold scores are then fixed. In the second case the models are independent given $\omega$, and the law of the $k$-th one depends only on $k$ and the set $\beta=S_k\cup\{z\}$. So the joint law of $\omega$ and the fold scores does not change if one model is drawn in advance for each pair $(k,\beta)$, independently of each other and of $\omega$. Condition on these draws; the fold scores are again fixed. Let $x(\omega)\in[0,1]$ be the probability over $\tau$ that the smoothed set misses, and $p=\E x$. If $x>0$, then $G+x(H+1)\le a$.
+
+\emph{The operator.} For a function $f$ of $\omega$ let $E_kf$ be the conditional expectation given $(z,S_k)$, and
+\[
+ (B_kf)(\omega)=\sum_{y\in S_k}\E\bigl[f\mid \text{centre }y,\ k\text{-th fold }(S_k\cup\{z\})\setminus\{y\}\bigr],\qquad B=\sum_kB_k .
+\]
+$B_k+E_k$ is $m_k+1$ times the conditional expectation given the set $S_k\cup\{z\}$, so $B$ is symmetric and $\E fBf\ge-\sum_k\E(E_kf)^2$. Also $B1=n$. If $f(\omega)=g(z)$ with mean zero, then $Bf(\omega)=\sum_{y\ne z}g(y)=-f(\omega)$. So $B$ preserves the space of the functions of $z$ and its orthogonal complement. On the complement $f$ has mean zero for each fixed $z$, and Lemma~\ref{lem:cross-conformal-misses-below-twice-the-level--fold-projections} gives $\E fBf\ge-2\,\E f^2$. Together
+\[
+ \E\,xBx\ge np^2-2(\E x^2-p^2).
+\]
+
+\emph{Upper bound.} Let $w_k(z,S)=\E[x\mid z,S_k=S]\in[0,1]$. Then $\E\,xBx$ is the sum over $k$ of the expectation of $\sum_{y\in S_k}w_k(z,S_k)\,w_k(y,(S_k\cup\{z\})\setminus\{y\})$. Given the set $\beta=S_k\cup\{z\}$, the centre $z$ is uniform in it. So one may collect the two orders of each pair in $\beta$. If the score of $y$ is larger than that of $z$, use $2w_k(z,\cdot)w_k(y,\cdot)\le2w_k(z,\cdot)$ and charge it to $z$. If the scores are equal, use $2w_k(z,\cdot)w_k(y,\cdot)\le w_k(z,\cdot)^2+w_k(y,\cdot)^2$ and charge each point with its own square. As $w_k^2\le\E[x^2\mid z,S_k]$, the sum over $k$ is
+\[
+ \E\,xBx\le\E\bigl[2xG+x^2H\bigr]\le\E\bigl[2x(a-x-xH)+x^2H\bigr]\le2ap-2\,\E x^2 .
+\]
+The two bounds give $(n+2)p^2\le2ap$, which is the first claim. The cross-conformal set misses at $a$ if and only if it misses at $\lfloor a\rfloor$, and then the smoothed set misses for every $\tau$ (if $\lfloor a\rfloor=0$ there is no miss). So the second claim follows from the first at the level $\lfloor a\rfloor/(n+1)$. The proof of Lemma~\ref{lem:cross-conformal-misses-below-twice-the-level--cv-plus} holds for all fold sizes and for a different algorithm in each fold, which gives the claim on CV+.
+\end{proof}\uses{lem:cross-conformal-misses-below-twice-the-level--fold-projections,lem:cross-conformal-misses-below-twice-the-level--cv-plus,sec:cross-conformal-misses-below-twice-the-level--any-folds}
+
+For equal folds and a symmetric score Theorem~\ref{thm:cross-conformal-misses-below-twice-the-level--spectral} is at least as good, since $\frac{2\ell-2+\mu}{n+\mu}\le\frac{2\ell}{n+2}$ for $\mu\le2$ and $2\ell-2\le n$; the left side increases with $\mu$ there.
+
+\begin{remark}[Scores that depend on the number of the fold]\label{rem:cross-conformal-misses-below-twice-the-level--fold-number}
+The bound $\frac{2\ell}{n+2}$ is attained for $K=2$, $m_1=m_2=1$, $\ell=1$ if the score may depend on the number of the fold. Let the three points form a cycle; under the first model each point has a larger score than the next one, under the second model a smaller score than the next one. The new point is missed if and only if the first fold holds the next point, so with probability $\frac12$. A score that does not depend on the number of the fold gives at most $\frac13$ there, by Theorem~\ref{thm:cross-conformal-misses-below-twice-the-level--spectral}.
+\end{remark}\uses{thm:cross-conformal-misses-below-twice-the-level--any-folds}
+\section{Two folds and exchangeable data: the exact worst case}\label{sec:cross-conformal-misses-below-twice-the-level--two-folds}\ReaderFocus{thm:cross-conformal-misses-below-twice-the-level--two-folds-exact}
+
+For two folds of $m\ge2$ points Theorem~\ref{thm:cross-conformal-misses-below-twice-the-level--spectral} gives $\ell/(m+1)$, a bound that Yi \cite[Corollary~7]{cross-conformal-misses-below-twice-the-level--Yi2026} has for independent data. For exchangeable data it is attained, except for a parity term. The proof turns symmetric scores into numberings of the edges of a graph.
+
+Let $m\ge1$ and let $O_m$ be the \emph{odd graph}: its vertices are the $m$-subsets of $\{1,\dots,2m+1\}$, and disjoint subsets are joined. It is regular of degree $m+1$, with $V=\binom{2m+1}m$ vertices and $E=(m+1)V/2$ edges. The graph $O_1$ is a triangle and $O_2$ is the Petersen graph. An edge $\{A,B\}$ is a pair of folds. It leaves out one point $z(A,B)$, the new one, and at a vertex $A$ the edge is determined by this point.
+
+\begin{lemma}[Scores are numberings of edges]\label{lem:cross-conformal-misses-below-twice-the-level--numbering}
+Let $W(m,\ell)$ be the supremum of the probability of a miss at the level $\ell/(2m+1)$ for two folds of $m$ points, over all exchangeable laws of $2m+1$ points and all symmetric scores. A \emph{numbering} gives, for each vertex $A$ of $O_m$, a bijection $r_A$ from the edges at $A$ to $\{0,\dots,m\}$. Then $W(m,\ell)=M/E$, where $M$ is the largest number, over all numberings, of edges $\{A,B\}$ with
+\[
+ r_A(\{A,B\})+r_B(\{A,B\})\le\ell-1 .
+\]
+The supremum is attained.
+\end{lemma}\uses{def:cross-conformal-misses-below-twice-the-level--miss,sec:cross-conformal-misses-below-twice-the-level--two-folds}
+
+\begin{proof}
+Given the list of the $2m+1$ values, the data are a uniformly random arrangement of this list. Let $A$ and $B$ be the index sets of the two folds. Then $\{A,B\}$ is a uniformly random edge and $z(A,B)$ is the index of the new point. The score trained on $A$ orders the $m+1$ points outside $A$. Break ties in any way, and let $r_A(\{A,B\})$ be the number of points outside $A$ that are above $z(A,B)$. This is a numbering. The number of points of the fold $B$ that count in Definition~\ref{def:cross-conformal-misses-below-twice-the-level--miss} is at least $r_A(\{A,B\})$, and in the same way for $A$ and $r_B$. So the conditional miss probability is at most $M/E$.
+
+Conversely, given a numbering, let the data be a uniformly random arrangement of $2m+1$ different points, and let the score trained on $A$ give a point $z$ outside $A$ the value $-r_A(\{A,B\})$ with $z=z(A,B)$. Then the miss probability is the fraction of edges with sum at most $\ell-1$.
+\end{proof}\uses{def:cross-conformal-misses-below-twice-the-level--miss}
+
+\begin{lemma}[Petersen's theorem on $2$-factors]\label{lem:cross-conformal-misses-below-twice-the-level--petersen}
+The edges of a finite regular graph of even degree $2d$ can be split into $d$ spanning subgraphs that are regular of degree $2$. Each of them can be oriented so that every vertex has one outgoing and one incoming edge.
+\end{lemma}\uses{sec:cross-conformal-misses-below-twice-the-level--two-folds}\ReaderCites{cross-conformal-misses-below-twice-the-level--Petersen1891}
+
+\begin{proof}
+Every component has an Eulerian circuit. Orient the edges along the circuits; each vertex has $d$ outgoing and $d$ incoming edges. Take two copies $v',v''$ of each vertex $v$ and join $v'$ to $w''$ for each oriented edge $vw$. This bipartite graph is regular of degree $d$, so by Hall's theorem it splits into $d$ perfect matchings. A perfect matching is a set of oriented edges with one outgoing and one incoming edge at each vertex.
+\end{proof}
+
+\begin{lemma}[Matchings in the odd graphs]\label{lem:cross-conformal-misses-below-twice-the-level--odd-graphs}
+$V=\binom{2m+1}m$ is odd if and only if $m=2^a-1$ for some $a\ge1$. For $m\ne2$ the graph $O_m$ has a Hamilton cycle. The graph $O_2$ has a perfect matching.
+\end{lemma}\uses{sec:cross-conformal-misses-below-twice-the-level--two-folds}\ReaderCites{cross-conformal-misses-below-twice-the-level--MNW2021}
+
+\begin{proof}
+By Kummer's theorem $V$ is odd if and only if no carry occurs when $m$ and $m+1$ are added in base $2$. If $m$ ends in a zero followed by $t$ ones, $t\ge0$, then $m+1$ ends in a one followed by $t$ zeros, and the digits above these places agree. So there is no carry if and only if there are no ones above, that is, $m=2^t-1$. For $m=1$ the graph is a triangle. For $m\ge3$ the Hamilton cycle is Theorem~1 of \cite{cross-conformal-misses-below-twice-the-level--MNW2021}. A perfect matching of $O_2$ is in Example~\ref{ex:cross-conformal-misses-below-twice-the-level--five}.
+\end{proof}\uses{ex:cross-conformal-misses-below-twice-the-level--five}
+
+\begin{theorem}[Two folds, exact worst case]\label{thm:cross-conformal-misses-below-twice-the-level--two-folds-exact}
+Let $m\ge1$ and $1\le\ell\le m+1$. Over all exchangeable laws of $2m+1$ points and all symmetric scores, the largest miss probability of cross-conformal prediction with two folds of $m$ points at the nominal level $\ell/(2m+1)$ is
+\[
+ W(m,\ell)=\frac{2\lfloor\ell V/2\rfloor}{(m+1)V},\qquad V=\binom{2m+1}m .
+\]
+So $W(m,\ell)=\frac\ell{m+1}$, except when $\ell$ is odd and $m=2^a-1$; then $W(m,\ell)=\frac\ell{m+1}\bigl(1-\frac1{\ell V}\bigr)$. For $\ell\ge m+1$ the largest miss probability is $1$.
+\end{theorem}\uses{def:cross-conformal-misses-below-twice-the-level--miss}\ReaderCites{cross-conformal-misses-below-twice-the-level--MNW2021}
+
+\begin{proof}
+We use Lemma~\ref{lem:cross-conformal-misses-below-twice-the-level--numbering}. \emph{Upper bound.} If the edge $e=\{A,B\}$ is counted in $M$, then $r_A(e)\le\ell-1$ and $r_B(e)\le\ell-1$. Each vertex has exactly $\ell$ edges with a number of at most $\ell-1$. So $2M\le\ell V$.
+
+\emph{Attainment.} It suffices to find $\lfloor\ell V/2\rfloor$ edges and numbers with $r_A(e)+r_B(e)=\ell-1$ on them, such that no number is used twice at a vertex; the unused numbers are then given to the other edges at each vertex in any way. If a subgraph is regular of degree $2$ and oriented as in Lemma~\ref{lem:cross-conformal-misses-below-twice-the-level--petersen}, then for $a\ne\ell-1-a$ we may give each of its edges the number $a$ at its start and $\ell-1-a$ at its end. If $\ell$ is odd, the number $(\ell-1)/2$ may be used at both ends of the edges of a matching. So we need $\lfloor\ell/2\rfloor$ spanning $2$-regular subgraphs and, for odd $\ell$, a matching with $\lfloor V/2\rfloor$ edges, all with disjoint edge sets. They cover $\lfloor\ell/2\rfloor V+\lfloor V/2\rfloor=\lfloor\ell V/2\rfloor$ edges for odd $\ell$, and $\ell V/2$ edges for even $\ell$.
+
+Let $m$ be even. By Lemma~\ref{lem:cross-conformal-misses-below-twice-the-level--odd-graphs} $V$ is even and $O_m$ has a perfect matching: for $m\ge4$ take every second edge of a Hamilton cycle. Remove it. The rest is regular of even degree $m$ and splits into $m/2$ spanning $2$-regular subgraphs; and $\lfloor\ell/2\rfloor\le m/2$, since $\ell\le m+1$.
+
+Let $m$ be odd. If $\ell$ is even, split $O_m$, which has even degree $m+1$, into $(m+1)/2\ge\ell/2$ subgraphs. If $\ell$ is odd, then $\ell\le m$. Remove a Hamilton cycle and split the rest, of degree $m-1$, into $(m-1)/2\ge(\ell-1)/2$ subgraphs. Of the Hamilton cycle take every second edge, $\lfloor V/2\rfloor$ in all.
+
+The second formula follows with Lemma~\ref{lem:cross-conformal-misses-below-twice-the-level--odd-graphs}. We have $W(m,m+1)=1$ because $(m+1)V=2E$ is even, and a larger $\ell$ only adds misses.
+\end{proof}\uses{lem:cross-conformal-misses-below-twice-the-level--numbering,lem:cross-conformal-misses-below-twice-the-level--petersen,lem:cross-conformal-misses-below-twice-the-level--odd-graphs}
+
+The nominal level is multiplied by $\frac{2m+1}{m+1}=2-\frac1{m+1}$. At the nominal level $\frac{m+1}{2m+1}$, just above one half, the prediction set may miss with probability $1$.
+
+\begin{corollary}[How far to lower the level for two folds]\label{cor:cross-conformal-misses-below-twice-the-level--two-fold-level}
+Let $m$ not be of the form $2^a-1$ and let $0<\alpha<1$. For two folds of $m$ points, the largest $\ell\ge0$ for which the miss probability at the level $\ell/(2m+1)$ is at most $\alpha$ for all exchangeable laws of $2m+1$ points and all symmetric scores is $\ell=\lfloor\alpha(m+1)\rfloor$.
+\end{corollary}\uses{thm:cross-conformal-misses-below-twice-the-level--two-folds-exact}
+
+\begin{proof}
+$\ell/(m+1)\le\alpha$ if and only if $\ell\le\alpha(m+1)$.
+\end{proof}\uses{thm:cross-conformal-misses-below-twice-the-level--two-folds-exact}
+
+This is the number that one would use for split conformal prediction with one calibration set of $m$ points. So for these $m$, in the worst case over exchangeable laws, the second fold does not allow a higher level.
+
+The worst laws here are urns: the $2m+1$ points are drawn from $2m+1$ values without replacement, and the score knows the values. Independent data are better. By \cite{cross-conformal-misses-below-twice-the-level--Yi2026} the largest miss probability then tends to $\frac32\alpha$ for large folds, and for $m=3$, $\ell=2$ it is at most $\frac49$, while $W(3,2)=\frac12$.
+\section{Block designs: many small folds}\label{sec:cross-conformal-misses-below-twice-the-level--designs}\ReaderFocus{thm:cross-conformal-misses-below-twice-the-level--design-bound}
+
+If the folds are small and many, they may fit into a block design. Then a tournament argument as for $m=1$ works, and the bound becomes that of the leave-one-out method.
+
+A $2$-$(v,k,1)$ design is a set of $v$ points with a family of $k$-subsets, the \emph{lines}, such that any two points lie in exactly one line. Each point then lies on $(v-1)/(k-1)$ lines.
+
+\begin{theorem}[Design bound]\label{thm:cross-conformal-misses-below-twice-the-level--design-bound}
+Let $K\ge2$, $m\ge1$ and $n=Km$, and suppose that a $2$-$(n+1,m+1,1)$ design exists. Then for every exchangeable law of $n+1$ points, every symmetric score and every $\ell\ge1$, cross-conformal prediction with $K$ folds of $m$ points misses at the nominal level $\ell/(n+1)$ with probability at most
+\[
+ \frac{2\ell-1}{n+1}.
+\]
+At the strictest level the largest miss probability is the nominal value $\frac1{n+1}$, for exchangeable data and for independent data.
+\end{theorem}\uses{def:cross-conformal-misses-below-twice-the-level--miss,sec:cross-conformal-misses-below-twice-the-level--designs}
+
+\begin{proof}
+Put the design on a set $\Lambda$ of $n+1$ indices. Each point $z\in\Lambda$ lies on $n/m=K$ lines. Without $z$ they partition $\Lambda\setminus\{z\}$ into $K$ sets of $m$ points, which we take as the folds for the new point $z$.
+
+Place the $n+1$ data points on $\Lambda$ by a uniformly random bijection, independent of the data. By exchangeability the miss probability of each of these $n+1$ experiments, one for each $z$, is that of the theorem, $p$ say. The model for the fold $\beta\setminus\{z\}$, $\beta$ a line through $z$, is trained on $\Lambda\setminus\beta$, whichever point $z$ of $\beta$ is the new one. So this score orders the points of $\beta$; break ties in any way, and let $r_\beta(z)$ be the number of points of $\beta$ above $z$.
+
+Let $\mathcal M\subset\Lambda$ be the set of missed points and $s=|\mathcal M|$. For $z\in\mathcal M$ the sum of $r_\beta(z)$ over the lines through $z$ is at most $\ell-1$. Each pair of points of $\mathcal M$ lies in one line, and there one of the two is above the other. So $s(s-1)/2\le s(\ell-1)$, and $s\le2\ell-1$. Taking expectations, $(n+1)p=\E s\le2\ell-1$.
+
+For $\ell=1$ this is $\frac1{n+1}$. It is attained by independent real data without atoms and the score $s_T(x)=x$ for all $T$: a miss means that the new point is the largest of $n+1$ points.
+\end{proof}\uses{def:cross-conformal-misses-below-twice-the-level--miss}
+
+For $m=1$ the design is the complete graph and the proof is the tournament argument of \cite{two-draws-detect-positivity--JackknifePlus} in the form of \cite{cross-conformal-misses-below-twice-the-level--Yi2026}.
+
+\begin{corollary}[Folds from designs]\label{cor:cross-conformal-misses-below-twice-the-level--steiner}
+The bound $\frac{2\ell-1}{n+1}$ for all $\ell\ge1$, and the exact value $\frac1{n+1}$ at the strictest level, hold for exchangeable data, every symmetric score and
+\begin{itemize}
+\item $K$ folds of two points for all $K\ge3$ with $K\equiv0$ or $1$ modulo $3$, by Steiner triple systems; $K=3$ is the Fano plane;
+\item $q+1$ folds of $q$ points for every prime power $q$, by projective planes, so $n=q(q+1)$;
+\item $q+1$ folds of $q-1$ points for every prime power $q\ge3$, by affine planes, so $n=q^2-1$.
+\end{itemize}
+For $K=2$ and $m\ge2$ no such design exists.
+\end{corollary}\uses{thm:cross-conformal-misses-below-twice-the-level--design-bound}\ReaderCites{cross-conformal-misses-below-twice-the-level--ColbournDinitz}
+
+\begin{proof}
+Triple systems on $2K+1$ points exist if and only if $2K+1\equiv1,3$ modulo $6$, by Kirkman's theorem \cite{cross-conformal-misses-below-twice-the-level--ColbournDinitz}. The planes of order $q$ over a finite field have $q^2+q+1$ points with lines of $q+1$ points, and $q^2$ points with lines of $q$ points. Let $K=2$ and $m\ge2$. All points would lie on the two lines through a point $z$. The line through $x\ne z$ on one and $y\ne z$ on the other has a third point, which lies on one of the two lines; so two different lines would share two points.
+\end{proof}\uses{thm:cross-conformal-misses-below-twice-the-level--design-bound}
+
+For ten folds of nine points and $\alpha=0.1$ we have $\ell=9$. The projective plane of order $9$ gives the bound $\frac{17}{91}=0.187$, and Theorem~\ref{thm:cross-conformal-misses-below-twice-the-level--spectral} gives $0.188$. So the gain is small in general. It is largest at the strictest level, where for three folds of two points the design gives $\frac17$ and Theorem~\ref{thm:cross-conformal-misses-below-twice-the-level--spectral} gives $\frac2{11}$.
+
+The scope is limited. A design with more than one line has at least as many lines through a point as points on a line, by Fisher's inequality, so $K\ge m+1$. The theorem is about many small folds; it does not reach five or ten folds of fifty points.
+\section{Independent data and a fixed number of large folds}\label{sec:cross-conformal-misses-below-twice-the-level--many-folds}\ReaderFocus{thm:cross-conformal-misses-below-twice-the-level--gap-below-two}
+
+In this section the data are independent with a common law, $K$ is fixed and the folds are large. Then the bound of Theorem~\ref{thm:cross-conformal-misses-below-twice-the-level--spectral} tends to $2\alpha$. The true worst case is smaller.
+
+\subsection{The factor stays below two}\label{sec:cross-conformal-misses-below-twice-the-level--gap}
+
+For $K\ge2$ put
+\begin{equation}\label{eq:cross-conformal-misses-below-twice-the-level--gap-constant}
+ c_K=\frac K{2\,(2^K-1)\,\operatorname{lcm}(1,\dots,K)} ,\qquad c_2=\tfrac16,\quad c_3=\tfrac1{28},\quad c_4=\tfrac1{90}.
+\end{equation}
+This constant is tiny: $c_{10}$ is about $2\cdot10^{-6}$. The next theorem settles a question of principle and gives no useful gain for a user.
+
+The idea is to use more folds than the method does. From $2K-1$ folds one gets $\binom{2K-1}K$ experiments that share their training sets. If the factor were almost $2$, then the quantiles of the new point under the models would be determined, up to a small error, by finitely many yes-or-no events. But a quantile is uniformly distributed, and a uniform variable is far from discrete.
+
+\begin{lemma}[An inverse inclusion matrix]\label{lem:cross-conformal-misses-below-twice-the-level--inclusion}
+Let $K\ge2$, and let $\mathcal J$ and $\mathcal I$ be the families of $(K-1)$-subsets and of $K$-subsets of $\{1,\dots,2K-1\}$. For numbers $(x_J)_{J\in\mathcal J}$ put $y_I=\sum_{J\subset I}x_J$. Then for all $J\in\mathcal J$
+\[
+ x_J=\sum_{I\in\mathcal I}\gamma_{|J\setminus I|}\,y_I,\qquad \gamma_j=\frac{(-1)^j}{K\binom{K-1}j},\quad 0\le j\le K-1 .
+\]
+Moreover $\sum_I|\gamma_{|J\setminus I|}|=(2^K-1)/K$ for each $J$.
+\end{lemma}\uses{sec:cross-conformal-misses-below-twice-the-level--gap}
+
+\begin{proof}
+The coefficient of $x_{J'}$ on the right is $\sum_{I\supset J'}\gamma_{|J\setminus I|}$. Let $j=|J\setminus J'|$ and $I=J'\cup\{i\}$. There are $j$ choices of $i$ in $J\setminus J'$, with $|J\setminus I|=j-1$. The other choices are outside $J\cup J'$, and there are $2K-1-(K-1+j)=K-j$ of them, with $|J\setminus I|=j$. So the coefficient is $j\gamma_{j-1}+(K-j)\gamma_j$. For $j=0$ this is $K\gamma_0=1$. For $j\ge1$ it is zero, because $\gamma_j/\gamma_{j-1}=-\binom{K-1}{j-1}/\binom{K-1}j=-j/(K-j)$. The number of $I\in\mathcal I$ with $|J\setminus I|=j$ is $\binom{K-1}j\binom K{j+1}$, so the last sum is $\frac1K\sum_{j=0}^{K-1}\binom K{j+1}=(2^K-1)/K$.
+\end{proof}
+
+\begin{theorem}[The factor stays below two]\label{thm:cross-conformal-misses-below-twice-the-level--gap-below-two}
+Let $K\ge2$, $m\ge1$, $\alpha>0$, $\varepsilon>0$ and $a=\alpha+\varepsilon\le\frac12$. For every law of independent and identically distributed data and every symmetric score, cross-conformal prediction with $K$ folds of $m$ points misses at the nominal level $\alpha$, that is, with $\ell=\lfloor\alpha(Km+1)\rfloor$, with probability at most
+\[
+ (2-c_K)(\alpha+\varepsilon)+Ke^{-2m\varepsilon^2},
+\]
+with $c_K>0$ from~\eqref{eq:cross-conformal-misses-below-twice-the-level--gap-constant}. Hence for every fixed $K$ and every $\alpha<\frac12$ the largest miss probability has an upper limit of at most $(2-c_K)\alpha$, strictly less than $2\alpha$, as $m\to\infty$.
+\end{theorem}\uses{def:cross-conformal-misses-below-twice-the-level--miss,eq:cross-conformal-misses-below-twice-the-level--gap-constant}
+
+\begin{proof}
+\emph{Step 1: quantiles.} If $\ell=0$ there is no miss. Let $W_1,\dots,W_{2K-1}$ be independent folds of $m$ points and $z$, $Z'$ further points, all with the given law, and $\xi$ uniform on $[0,1]$, all independent. For $J\in\mathcal J$ let $s_J$ be the score trained on $\bigcup_{j\in J}W_j$, and
+\begin{align*}
+ V_J&=\Pr\bigl(s_J(Z')\ge s_J(z)\mid s_J,z\bigr),\\
+ U_J&=\Pr\bigl(s_J(Z')>s_J(z)\mid s_J,z\bigr)+\xi\,\Pr\bigl(s_J(Z')=s_J(z)\mid s_J,z\bigr).
+\end{align*}
+Then $U_J\le V_J$, and $U_J$ is uniform on $[0,1]$. Use $W_1,\dots,W_K$ as the folds and $z$ as the new point. Given $z$ and the folds other than $W_k$, the number $N_k$ is binomial with parameters $m$ and $V_J$, $J=\{1,\dots,K\}\setminus\{k\}$. By Hoeffding's inequality $N_k>m(V_J-\varepsilon)$ for all $k$ outside an event of probability at most $Ke^{-2m\varepsilon^2}$. On a miss $\sum_kN_k\le\ell-1\le\alpha(Km+1)-1<\alpha Km$. So, outside that event, a miss implies $\sum_{J\subset I}U_J\le Ka$ with $I=\{1,\dots,K\}$. For $I\in\mathcal I$ let $A_I$ be the event $\sum_{J\subset I}U_J\le Ka$. Its probability $p$ does not depend on $I$, and the miss probability is at most $p+Ke^{-2m\varepsilon^2}$. We show $p\le(2-c_K)a$.
+
+\emph{Step 2: a deficit.} Put $H_J=\max(2a-U_J,0)$ and $D_I=\sum_{J\subset I}H_J-Ka\,\mathbf 1_{A_I}$. On $A_I$ we have $\sum_{J\subset I}H_J\ge2aK-Ka$, so $D_I\ge0$ everywhere. Since $2a\le1$, $\E H_J=2a^2$, and
+\[
+ \E D_I=2Ka^2-Kap=Ka(2a-p).
+\]
+
+\emph{Step 3: nearly discrete values.} By Lemma~\ref{lem:cross-conformal-misses-below-twice-the-level--inclusion},
+\[
+ H_J=a\,\theta_J+\sum_I\gamma_{|J\setminus I|}D_I,\qquad \theta_J=\sum_IK\gamma_{|J\setminus I|}\mathbf 1_{A_I}.
+\]
+The numbers $K\gamma_j=\pm1/\binom{K-1}j$ are integer multiples of $1/q$, where $q$ is the least common multiple of the $\binom{K-1}j$, $0\le j\le K-1$; and $q=\operatorname{lcm}(1,\dots,K)/K$ by a known identity for binomial coefficients \cite{cross-conformal-misses-below-twice-the-level--Farhi2009}. So $\theta_J\in\frac1q\Z$, and with $\operatorname{dist}$ the distance to a set,
+\[
+ \E\operatorname{dist}\bigl(H_J,\tfrac aq\Z\bigr)\le\sum_I|\gamma_{|J\setminus I|}|\,\E D_I=(2^K-1)\,a\,(2a-p).
+\]
+
+\emph{Step 4: a uniform value is not discrete.} The restriction of the law of $H_J$ to $(0,2a]$ has density $1$. The interval $[0,2a]$ consists of $2q$ intervals of length $a/q$ between neighbouring points of $\frac aq\Z$, and the integral of the distance over each is $\frac14(a/q)^2$. So the left side is $\frac{a^2}{2q}$, and
+\[
+ 2a-p\ge\frac a{2q\,(2^K-1)}=c_K\,a .
+\]
+For the last statement let $m\to\infty$ and then $\varepsilon\to0$.
+\end{proof}\uses{lem:cross-conformal-misses-below-twice-the-level--inclusion}
+
+The limit statement also holds for $\alpha=\frac12$. For $a=\frac12+\varepsilon$ one has $\E H_J=2a-\frac12\le2a^2$, and $H_J$ is uniform on $[2a-1,2a]$. So the left side of Step 4 is at least $\frac{a^2}{2q}-\frac{\varepsilon a}q$; let $m\to\infty$ and then $\varepsilon\to0$.
+
+By Lemma~\ref{lem:cross-conformal-misses-below-twice-the-level--cv-plus} the theorem holds for CV+ too. For $K=2$ the sharp factor is $\frac32$ \cite[Theorem~10]{cross-conformal-misses-below-twice-the-level--Yi2026}.
+
+\subsection{Three folds: at least 27/16}\label{sec:cross-conformal-misses-below-twice-the-level--three-folds}
+
+For fixed $K$ Yi has lower bounds from constructions in which the fold p-values are independent given the new point; the numerical value for $K=3$ is $1.427\,\alpha$ for $\alpha\le\frac13$ \cite[Section~6]{cross-conformal-misses-below-twice-the-level--Yi2026}. In the next construction any two of the three bits that enter the fold p-values are independent, but their sum is even.
+
+\begin{theorem}[Three folds]\label{thm:cross-conformal-misses-below-twice-the-level--three-folds-lower}
+Let $0<\alpha\le\frac13$. There are laws of independent and identically distributed data and symmetric scores such that the miss probability of cross-conformal prediction with three folds of $m$ points at the nominal level $\alpha$ has a lower limit of at least $\frac{27}{16}\alpha$ as $m\to\infty$. The same holds for CV+ intervals.
+\end{theorem}\uses{def:cross-conformal-misses-below-twice-the-level--miss}
+
+\begin{proof}
+\emph{Step 1: a family of pairs.} Let $0<a<\alpha$. Choose a random pair $(\psi_0,\psi_1)$ as follows, with $t$ uniform on the given interval:
+\begin{itemize}
+\item with probability $a$: $\psi_1=at$, $\psi_0=a(3-2t)$, $t\in[1,\frac32]$;
+\item with probability $\frac34a$: $\psi_1=at$, $\psi_0=a(3-2t)$, $t\in[0,\frac34]$;
+\item with probability $\frac18a$: $\psi_0=\psi_1=at$, $t\in[\frac34,1]$;
+\item otherwise $\psi_0=\psi_1$ from a law fixed below.
+\end{itemize}
+Let $h$ be a fair bit independent of the pair. In units of $a$, the first three lines give $\psi_h$ the following density with respect to length. The first gives $\frac12$ on $[0,1]$ from $\psi_0$ and $1$ on $[1,\frac32]$ from $\psi_1$. The second gives $\frac12$ on $[0,\frac34]$ from $\psi_1$ and $\frac14$ on $[\frac32,3]$ from $\psi_0$. The third gives $\frac12$ on $[\frac34,1]$. The total is $1$ on $[0,\frac32]$ and $\frac14$ on $[\frac32,3]$. Since $3a\le1$, the last line can be chosen so that $\psi_h$ is uniform on $[0,1]$.
+
+Let $(h_1,h_2,h_3)$ be uniform on the four triples of bits with $h_1+h_2+h_3$ even, independent of the pair. It is $(0,0,0)$ with probability $\frac14$, and otherwise has one $0$ and two $1$. In the second case $\sum_k\psi_{h_k}=3a$ in the first two lines and at most $3a$ in the third. In the first case the sum is $3\psi_0\le3a$ in the first and third lines. So
+\[
+ \Pr\Bigl(\sum_k\psi_{h_k}\le3a\Bigr)\ge a+\tfrac34\cdot\tfrac34a+\tfrac18a=\tfrac{27}{16}\,a .
+\]
+
+\emph{Step 2: the score.} A point is a triple of independent parts: a pair $(\psi_0,\psi_1)$ as above, and uniform vectors $\sigma,\omega\in\{0,1\}^m$. For a training set $T$ let $h(T)\in\{0,1\}^m$ be the sum modulo $2$ of the vectors $\omega$ of its points, and let the score of a point be $s_T=-\psi_{\sigma\cdot h(T)}$, with $\sigma\cdot h$ the inner product modulo $2$. It is symmetric. If $h(T)\ne0$, then $\sigma\cdot h(T)$ is a fair bit for a random point, independent of its pair, so $\psi_{\sigma\cdot h(T)}$ is uniform.
+
+Let $b_j$ be the sum of the vectors $\omega$ of the fold $S_j$ and $h^{(k)}=h(S_{-k})=\sum_{j\ne k}b_j$. Then $h^{(1)}+h^{(2)}+h^{(3)}=0$, and $h^{(1)},h^{(2)}$ are independent and uniform. Let $\sigma$ and $(\psi_0,\psi_1)$ belong to the new point. If $\sigma\ne0$, the bits $h_k=\sigma\cdot h^{(k)}$ have the law of Step 1. Let $\mathcal G$ be the event that all $h^{(k)}\ne0$, $\sigma\ne0$ and $\sum_k\psi_{h_k}\le3a$. Then $\Pr(\mathcal G)\ge\frac{27}{16}a-4\cdot2^{-m}$. Condition on the new point and on all vectors $\omega$, on $\mathcal G$. The pairs and the vectors $\sigma$ of the $3m$ points in the folds are still independent with their original laws. So $N_k$ counts the points of $S_k$ whose value $\psi_{\sigma\cdot h^{(k)}}$ is at most that of the new point, $N_k$ is binomial with parameters $m$ and $\psi_{h_k}$, the three are independent, and the mean of $N=N_1+N_2+N_3$ is at most $3am$. A miss is $N\le\ell-1$, and $\ell-1>\alpha(3m+1)-2$. By Hoeffding's inequality for $3m$ independent indicators the conditional probability of no miss tends to $0$ as $m\to\infty$, uniformly on $\mathcal G$. So the lower limit is at least $\frac{27}{16}a$; let $a\to\alpha$.
+
+\emph{Step 3: regression.} Let the point be the feature, let all responses be $0$, and let the model trained on $T$ predict $\psi_{\sigma\cdot h(T)}-1$. The absolute residuals $1-\psi_{\sigma\cdot h(T)}$ order the points as $s_T$ does. For a point $i$ in $S_k$ the prediction for the new point plus the residual of $i$ is $\psi_{h_k}$ of the new point minus the corresponding value of the point $i$. It is below the response $0$ of the new point for $n-N$ of the points. On a miss $n-N\ge n+1-\ell$, so the upper end of the CV+ interval lies below $0$.
+\end{proof}\uses{def:cross-conformal-misses-below-twice-the-level--miss}
+
+The laws in this proof depend on $m$, and the score is built to fail. So the largest miss probability for three large folds is between $\frac{27}{16}\alpha$ and $\bigl(2-\frac1{28}\bigr)\alpha$ in the limit, for $\alpha\le\frac13$.
+\section{Conclusion and limits}\label{sec:cross-conformal-misses-below-twice-the-level--conclusion}\ReaderFocus{thm:cross-conformal-misses-below-twice-the-level--spectral}
+
+Cross-conformal prediction and CV+ compare the new point with each data point once, by a model that has seen neither of them. A miss means that the new point wins nearly all comparisons. For the leave-one-out method these comparisons form a tournament, and few players can win nearly always. For larger folds the players are pairs of a new point and a division into folds, and the least eigenvalue of a graph takes the place of the count in the tournament. The eigenvalue enters the bound only through the number $\mu$, which is at most $2$ whatever the folds are, so no correction term is left.
+
+The limits are these.
+\begin{itemize}
+\item The training algorithm ignores the order of its data. An algorithm that processes the data one by one in the given order is not covered, unless each model first puts its data into a new random order, drawn independently of the data and of the other models.
+\item The folds and the algorithm are chosen without looking at the data. Tuning inside the training set of a fold is part of the algorithm and is allowed. Tuning on all data points, folds that are balanced by the response, and a training that is stopped by its error on the fold left out are not covered.
+\item In Theorem~\ref{thm:cross-conformal-misses-below-twice-the-level--spectral} the score does not depend on the number of the fold either, and the folds have equal sizes. Theorem~\ref{thm:cross-conformal-misses-below-twice-the-level--any-folds} is without these two conditions, with the bound $2\ell/(n+2)$.
+\item A tie counts for the candidate value. For the smoothed set only Theorem~\ref{thm:cross-conformal-misses-below-twice-the-level--any-folds} applies.
+\item The bounds are for the worst exchangeable law and the worst score. They do not say how often a given algorithm misses.
+\item The guarantee is an average over the data. It is not a statement on the miss probability given the data.
+\item The bound of Theorem~\ref{thm:cross-conformal-misses-below-twice-the-level--spectral} is shown to be exact for two folds and exchangeable data, up to a parity term, and for the leave-one-out method and $\alpha\le\frac12$. At the strictest level it is not exact when the folds fit into a design with $m\ge2$, and for independent data and a fixed number of large folds it is not exact in the limit.
+\end{itemize}
+\endgroup

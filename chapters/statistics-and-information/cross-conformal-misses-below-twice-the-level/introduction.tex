@@ -1,0 +1,166 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{thm:spectral}
+
+Cross-conformal prediction and the CV+ interval use each data point twice, once to train a model and once to calibrate another. This saves data. The price is the guarantee. With many folds both methods can miss a new point with a probability of nearly $2\alpha$ at the nominal level $\alpha$. For general folds the known upper bounds have the form $2\alpha$ plus a correction term. For a hundred data points in five folds and $\alpha=0.05$ this term is between $0.02$ and $0.08$ in the papers that we compare below. This chapter proves that the correction term is not needed. For exchangeable data and a training algorithm that ignores the order of its data, both methods miss with probability below $2\alpha$, for every number of folds and all fold sizes, equal or not.
+
+\subsection{The method}\label{sec:method}
+
+Let $Z_1,\dots,Z_n$ be the data and $Z_{n+1}$ the new point, random points of a measurable space $\Omega$. In regression $Z_i=(X_i,Y_i)$ is a pair of a feature and a response. We assume that $Z_1,\dots,Z_{n+1}$ are exchangeable: their joint law does not change if they are permuted. Independent data with a common law are exchangeable.
+
+Divide the data into $K\ge2$ folds $S_1,\dots,S_K$ of $m\ge1$ points, $n=Km$, without looking at their values. For each $k$ a model is trained on the data outside $S_k$. It gives each point a score, and large scores mean that the point looks strange to this model.
+
+\begin{definition}[Symmetric score and miss]\label{def:miss}
+A \emph{symmetric score} assigns to each finite multiset $T$ of points of $\Omega$, the training data, a measurable function $s_T\colon\Omega\to\R$. So the score depends neither on the order of the training data nor on the number of the fold that was left out. Let $S_{-k}$ be the union of the folds other than $S_k$, and
+\[
+ N_k=\#\{i\in S_k: s_{S_{-k}}(Z_i)\ge s_{S_{-k}}(Z_{n+1})\},\qquad N=N_1+\dots+N_K .
+\]
+The \emph{p-value} of the new point is $(1+N)/(n+1)$. For an integer $\ell\ge0$ the new point is \emph{missed at the level $\ell/(n+1)$} if $N\le\ell-1$.
+\end{definition}\uses{sec:method}\ReaderCites{Vovk2015,Vovk2012}
+
+\emph{The prediction set.} For a feature $x$ the cross-conformal set at the level $\alpha$ consists of all responses $y$ for which the p-value of $(x,y)$ is larger than $\alpha$ \cite{Vovk2015,Vovk2012}.
+
+\emph{Rounding.} The response $Y_{n+1}$ is not in the set exactly if $1+N\le\alpha(n+1)$. Since $N$ is an integer, this is a miss at the level $\ell/(n+1)$ with $\ell=\lfloor\alpha(n+1)\rfloor$. So it is enough to study these levels, and for $\ell=0$ there is no miss. We call $\ell=1$ the \emph{strictest level}: the new point is missed if every model finds it stranger than all points of the fold that was left out.
+
+\emph{Ties.} A point with the same score as the new one is counted in $N$. So a tie counts for the candidate value: it makes the set larger. If ties are broken in any way, the numbers $N_k$ do not grow, and a miss remains a miss. So an upper bound for the miss probability may be proved for strict orders. Barber, Cand\`es, Ramdas and Tibshirani \cite{Barber2021} use a smoothed form in which ties are counted with a random weight; it misses at least as often, and Section~\ref{sec:any-folds} treats it.
+
+\emph{CV+.} Let $\hat\mu_k$ be the regression function trained on $S_{-k}$ by an algorithm that ignores the order of its data, that is, the fitted function is the same for every order. For $i\in S_k$ put $\hat\mu_{(i)}=\hat\mu_k$, and let $R_i=|Y_i-\hat\mu_{(i)}(X_i)|$ be the residual. With $\ell=\lfloor\alpha(n+1)\rfloor\ge1$ the CV+ interval \cite{Barber2021} goes from the $\ell$-th smallest of the $n$ numbers $\hat\mu_{(i)}(X_{n+1})-R_i$ to the $(n+1-\ell)$-th smallest of the $n$ numbers $\hat\mu_{(i)}(X_{n+1})+R_i$; for $\ell=0$ it is the whole line. The absolute residual is a symmetric score, $s_T(x,y)=|y-\hat\mu_T(x)|$.
+
+\begin{lemma}[CV+ misses less often]\label{lem:cv-plus}
+If CV+ misses at the level $\alpha$, then cross-conformal prediction with the score $|y-\hat\mu_T(x)|$ misses at the level $\alpha$ for the same data and folds.
+\end{lemma}\uses{def:miss,sec:method}\ReaderCites{Barber2021,Yi2026}
+
+\begin{proof}
+If $Y_{n+1}$ is above the upper end, then $\hat\mu_{(i)}(X_{n+1})+R_i<Y_{n+1}$ for at least $n+1-\ell$ indices $i$. For these $i$ the residual $R_i$ is smaller than $|Y_{n+1}-\hat\mu_{(i)}(X_{n+1})|$, so they are not counted in $N$, and $N\le\ell-1$. If $Y_{n+1}$ is below the lower end, then at most $\ell-1$ of the numbers $\hat\mu_{(i)}(X_{n+1})-R_i$ are at most $Y_{n+1}$, and the same holds for the other $n+1-\ell$ indices.
+\end{proof}\uses{def:miss}
+
+This is in \cite[Appendix~B.2.1]{Barber2021} and \cite[Lemma~1]{Yi2026}. From now on we speak of the cross-conformal set. All upper bounds hold for CV+ too.
+
+\begin{example}[Five points]\label{ex:five}
+Take $K=2$ folds of $m=2$ points and the strictest level, $\ell=1$, so the nominal level is $\frac15$. The data and the new point are a random arrangement of five different points $1,\dots,5$. A model is trained on two of the points. Suppose that the model trained on
+\[
+ \{1,2\}\text{ or }\{3,4\}\text{ finds }5\text{ strangest},\qquad
+ \{1,3\}\text{ or }\{2,5\}\text{ finds }4,\qquad
+ \{1,4\}\text{ or }\{3,5\}\text{ finds }2,
+\]
+\[
+ \{1,5\}\text{ or }\{2,4\}\text{ finds }3,\qquad
+ \{2,3\}\text{ or }\{4,5\}\text{ finds }1 .
+\]
+Each of the ten pairs occurs once, so this is a symmetric score. There are $15$ equally likely ways to choose the new point and to divide the others into two folds. In five of them, one in each group, both models find the new point strangest. So the miss probability is $\frac5{15}=\frac13$, well above the nominal $\frac15$ and below $\frac25$. By the next theorem no symmetric score does worse here.
+\end{example}\uses{def:miss}\evidence{small-cases}
+
+\subsection{The bound}\label{sec:result}
+
+Put
+\begin{equation}\label{eq:mu}
+ \mu=\frac{Km-2}{(K-1)m-1}\quad\text{for }m\ge2,\qquad \mu=1\quad\text{for }m=1 .
+\end{equation}
+Then $1\le\mu\le\frac K{K-1}\le2$, since $(Km-2)(K-1)\le K((K-1)m-1)$ is the same as $K\ge2$.
+
+\begin{theorem}[Miss probability for every number of folds]\label{thm:spectral}
+Let $K\ge2$, $m\ge1$, $n=Km$ and $\ell\ge1$ be integers. For $n+1$ exchangeable points and every symmetric score, cross-conformal prediction with $K$ folds of $m$ points misses the new point at the nominal level $\ell/(n+1)$ with probability at most
+\[
+ \frac{2\ell-2+\mu}{n+\mu} ,
+\]
+with $\mu$ from~\eqref{eq:mu}. The same holds for CV+ with every regression algorithm that ignores the order of its training data.
+\end{theorem}\uses{def:miss,eq:mu}
+
+\begin{corollary}[Below twice the level]\label{cor:two-alpha}
+Let $0<\alpha<1$. For exchangeable data, every symmetric score and all $K\ge2$, $m\ge1$, cross-conformal prediction with $K$ folds of $m$ points at the nominal level $\alpha$ misses with probability less than $2\alpha$. The same holds for CV+ with every regression algorithm that ignores the order of its training data.
+\end{corollary}\uses{thm:spectral}
+
+\begin{proof}
+Let $\ell=\lfloor\alpha(n+1)\rfloor$. If $\ell=0$ there is no miss. Otherwise the miss probability is at most $\frac{2\alpha(n+1)-2+\mu}{n+\mu}$. This is less than $2\alpha$, because
+\[
+ 2\alpha(n+\mu)-\bigl(2\alpha(n+1)-2+\mu\bigr)=2\alpha(\mu-1)+(2-\mu)>0\qquad(1\le\mu\le2).\qedhere
+\]
+\end{proof}\uses{thm:spectral}
+
+\begin{corollary}[Which level to use]\label{cor:safe-level}
+Let $0<\alpha<1$ be the miss probability that one is ready to accept, and let $\ell$ be the largest integer with
+\[
+ 2\ell-2+\mu\le\alpha(n+\mu),\qquad\text{that is,}\qquad \ell=\Bigl\lfloor1+\frac{\alpha(n+\mu)-\mu}2\Bigr\rfloor .
+\]
+If $\ell\ge1$, then for exchangeable data and every symmetric score cross-conformal prediction with $K$ folds of $m$ points at the nominal level $\ell/(n+1)$ covers with probability at least $1-\alpha$. The same holds for CV+ with every regression algorithm that ignores the order of its training data.
+\end{corollary}\uses{thm:spectral}
+
+\begin{proof}
+For this $\ell$ the bound of Theorem~\ref{thm:spectral} is at most $\alpha$.
+\end{proof}\uses{thm:spectral}
+
+At the strictest level the loss is at most the factor $\frac K{K-1}$.
+
+\begin{corollary}[The strictest level]\label{cor:strictest}
+For exchangeable data, every symmetric score and all $K\ge2$, $m\ge1$, the miss probability at the nominal level $1/(n+1)$ is at most $\mu/(n+\mu)$, which is less than $\frac K{K-1}\cdot\frac1{n+1}$.
+\end{corollary}\uses{thm:spectral}
+
+\begin{proof}
+This is $\ell=1$. We have $\mu\le\frac K{K-1}$ and $\frac\mu{n+\mu}\le\frac\mu{n+1}$. For $m=1$ the first inequality is strict, for $m\ge2$ the second, because then $\mu>1$.
+\end{proof}\uses{thm:spectral}
+
+\emph{The hypothesis on the score is needed.} If the score may depend on the number of the fold, the bound of Theorem~\ref{thm:spectral} can fail: for $K=2$, $m=1$, $\ell=1$ it is $\frac13$, and such a score reaches $\frac12$ (Remark~\ref{rem:fold-number}). An algorithm may use a random seed that does not depend on the data. If all folds share the seed, then for each value of the seed the fitted model must ignore the order of the data. If only the law of the fitted model ignores the order, as for an algorithm that first shuffles its data, then the folds need independent seeds with the same law; one may then draw a seed for each possible training set in advance.
+
+Theorem~\ref{thm:any-folds} below allows folds of different sizes, as when $K$ does not divide $n$, a different algorithm for each fold, and smoothing. Its bound $2\ell/(n+2)$ is a little weaker, but it is still below $2\alpha$.
+
+\subsection{Comparison}\label{sec:comparison}
+
+Table~\ref{tab:comparison} compares four upper bounds for the miss probability. Barber, Cand\`es, Ramdas and Tibshirani \cite[Theorem~4]{Barber2021} prove
+\begin{equation}\label{eq:barber}
+ 2\alpha+\min\Bigl\{\frac{2(1-1/K)}{n/K+1},\ \frac{1-K/n}{K+1}\Bigr\}.
+\end{equation}
+Gasparin \cite[Remark~A.3]{Gasparin2026} has, for $n+m$ exchangeable points of which $m-1$ are never observed, the positive part of
+\begin{equation}\label{eq:gasparin}
+ 2\alpha+\frac{2(1-\alpha)(1-1/m)-1}{K+1}.
+\end{equation}
+For few large folds this is weak, and Gasparin also uses the bound $2\alpha+2(1-\alpha)\frac{K-1}{n+K}$ \cite[(14), (15)]{Gasparin2026}, which goes back to Vovk, Nouretdinov, Manokhin and Gammerman \cite{VovkNMG2018}. The table has the smaller one of the two.
+Yi \cite[Theorem~6]{Yi2026} has, for independent data with a common law and $\alpha\le\frac12$, the smaller one of two numbers that are defined by a minimum and by a maximum over integers.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}rrrccccc@{}}
+\toprule
+$\alpha$ & $n$ & $K$ & Theorem~\ref{thm:spectral} & Barber et al. & Gasparin & Yi & level for $\alpha$\\
+\midrule
+$0.10$ & $100$  & $5$  & $0.190$ & $0.276$ & $0.269$ & $0.216$ & $5/101$\\
+$0.10$ & $100$  & $10$ & $0.189$ & $0.282$ & $0.256$ & $0.245$ & $5/101$\\
+$0.10$ & $1000$ & $5$  & $0.199$ & $0.208$ & $0.207$ & $0.202$ & $50/1001$\\
+$0.10$ & $1000$ & $10$ & $0.199$ & $0.218$ & $0.216$ & $0.206$ & $50/1001$\\
+\midrule
+$0.05$ & $100$  & $5$  & $0.091$ & $0.176$ & $0.172$ & $0.119$ & $2/101$\\
+$0.05$ & $100$  & $10$ & $0.090$ & $0.182$ & $0.165$ & $0.145$ & $2/101$\\
+$0.05$ & $1000$ & $5$  & $0.099$ & $0.108$ & $0.108$ & $0.102$ & $25/1001$\\
+$0.05$ & $1000$ & $10$ & $0.099$ & $0.118$ & $0.117$ & $0.107$ & $25/1001$\\
+\bottomrule
+\end{tabular}
+\caption{Upper bounds for the probability that $K$-fold cross-conformal prediction with a symmetric score, or CV+ with a symmetric algorithm, misses at the nominal level $\alpha$; smaller is better. The columns are Theorem~\ref{thm:spectral}, the bound~\eqref{eq:barber} with the better of its two terms, the better one of~\eqref{eq:gasparin} and \cite[(14)]{Gasparin2026}, and Theorem~6 of \cite{Yi2026}, which is for independent data. The last column is the nominal level at which Corollary~\ref{cor:safe-level} guarantees a miss probability of at most $\alpha$.}
+\label{tab:comparison}
+\end{table}
+
+With $100$ data points, five folds and $\alpha=0.1$ the guaranteed coverage is about $81\%$. The best earlier bound in the table gives $78\%$, for independent data. For $1000$ points the gain is small, because then the correction terms are small.
+
+The bound of Theorem~\ref{thm:spectral} is always smaller than~\eqref{eq:barber}, which is at least $2\alpha$. For $\alpha\le\frac12$ it is never larger than~\eqref{eq:gasparin} (Remark~\ref{rem:gasparin}), and \cite[(14)]{Gasparin2026} is above $2\alpha$. Yi's bound for independent data can be smaller. For example, for $K=2$, $m=3$, $\ell=2$ it is $\frac49$ against $\frac12$.
+
+For $m=1$ cross-conformal prediction is the leave-one-out method, and CV+ is the jackknife+. Then the bound is $(2\ell-1)/(n+1)$, which is the exact worst case for $\alpha\le\frac12$ by \cite[Theorem~2]{Yi2026}. For $K=2$ and $m\ge2$ the bound is $\ell/(m+1)$, which is the exact worst case for exchangeable data, up to a parity term (Theorem~\ref{thm:two-folds-exact}). So one formula contains both ends.
+
+\subsection{The idea of the proof}\label{sec:idea}
+
+For $m=1$ the known argument is a tournament \cite{Barber2021}. Any two of the $n+1$ points are compared by the model trained on all others, and one of the two is stranger. A missed point has at most $\ell-1$ points above it. So among $s$ missed points there are at most $s(\ell-1)$ comparisons, one for each pair, and $\binom s2\le s(\ell-1)$ gives $s\le2\ell-1$.
+
+For larger folds a point is no longer missed or covered by itself: this depends on the folds. We therefore count pairs of a new point and a partition of the other points into folds. Two such pairs are in conflict if one arises from the other by exchanging the new point with a point of one fold and, if one likes, dividing the points of the other folds again. In a conflict the same model compares the two new points. So a set of missed pairs contains few conflicts. On the other hand, a large set of pairs must contain many conflicts. This second step is a statement about the least eigenvalue of a graph, as in the ratio bound of Hoffman, and the eigenvalue comes from the Kneser graph, in which disjoint sets are joined.
+
+The remaining sections ask how much is really lost. Section~\ref{sec:two-folds} gives the exact worst case for two folds and exchangeable data. In Section~\ref{sec:designs} the folds fit into a block design, and nothing is lost at the strictest level. Section~\ref{sec:many-folds} is about independent data and a fixed number of large folds, where the factor $2$ is not reached.
+
+\subsection{Related work}\label{sec:related}
+
+\emph{Cross-conformal prediction and CV+.} Vovk \cite{Vovk2015} introduced cross-conformal prediction; the preprint \cite{Vovk2012} asks for theoretical results on its validity. According to \cite{Yi2026} the journal version has leave-one-out examples whose error rate exceeds the nominal level. Vovk, Nouretdinov, Manokhin and Gammerman \cite{VovkNMG2018} proved the coverage $1-2\alpha$ for a modified set. According to \cite[(14)]{Barber2021} this gives for the original set the miss probability $2\alpha+2(1-\alpha)\frac{1-1/K}{n/K+1}$ at most. Barber, Cand\`es, Ramdas and Tibshirani \cite{Barber2021} introduced the jackknife+ and CV+. They proved that the jackknife+ misses with probability at most $2\alpha$ (Theorem~1), that the factor $2$ cannot be removed there (Theorem~2), and the bound~\eqref{eq:barber} for $K$ folds (Theorem~4). Angelopoulos, Barber and Bates \cite[Corollary~6.3]{AngelopoulosBB} have the correction term $2(1-\alpha)\min\bigl\{\frac{1-1/K}{n/K+1},\frac{1-K/n}{K+1}\bigr\}$. Its first part is slightly smaller than in~\eqref{eq:barber}, its second part is larger for $\alpha<\frac12$. The first part holds for every training algorithm, also for one that depends on the order of its data \cite[Theorem~6.1]{AngelopoulosBB}. The results of this chapter do not cover such algorithms.
+
+\emph{The factor two.} Gasparin and Ramdas \cite[(7)]{GasparinRamdas2025} explain it by a fact on p-values, due to R\"uschendorf \cite{Ruschendorf1982} and Vovk and Wang \cite{VovkWang2020}: the mean of arbitrarily dependent p-values is a p-value up to a factor $2$. They also make the modified set of \cite{VovkNMG2018} smaller and keep its coverage $1-2\alpha$. For the original set with folds of different sizes they prove the miss probability $2\alpha+2(1-\alpha)\frac{1-1/K}{n/K+1}$ at most \cite[Lemma~C.1]{GasparinRamdas2025}. Corollary~\ref{cor:two-alpha} and Theorem~\ref{thm:any-folds} are about the original set and about CV+.
+
+\emph{Gasparin's bound.} Gasparin \cite{Gasparin2026} derives bounds for $K$ folds by convex order. The bound~\eqref{eq:gasparin}, of 8 December 2026, is below $2\alpha$ exactly if $m=1$ or $\alpha>\frac{m-2}{2(m-1)}$.
+
+\emph{Yi's results.} Yi \cite{Yi2026} determines the exact worst case of the jackknife+ for independent data and $\alpha\le\frac12$ (Theorem~2). For general $K$ this paper improves both terms of~\eqref{eq:barber} and removes the correction term for $K=2$ and for $m\le2$ (Theorem~6 and Corollary~7). For two folds the bound is $\ell/(m+1)$, and the largest miss probability at a fixed $\alpha<\frac12$ tends to $\frac32\alpha$ for large folds (Theorem~10). Yi asks whether for each fixed $K\ge3$ the limit for large folds is strictly below $2\alpha$. Theorem~\ref{thm:gap-below-two} answers this for $\alpha<\frac12$, the range of Yi's paper: it is.
+
+\emph{Small $K$.} In \cite[Section~3.1]{Barber2021} it is said that the worst-case coverage is essentially $1-2\alpha$ when $K$ is much smaller than $n$. As a guarantee this agrees with the results here. For independent data, a fixed $K$ and large folds the worst case is a little better, by \cite{Yi2026} for $K=2$ and by Theorem~\ref{thm:gap-below-two} for $K\ge3$. The example in \cite[Section~6.2.3]{AngelopoulosBB}, which shows that the factor $2$ is needed, is for $K=n$.
+
+\emph{Methods.} The bound on the size of a set of vertices by the least eigenvalue is due to Hoffman; Haemers \cite{Haemers2021} tells its history. The eigenvalues of Kneser graphs are due to Lov\'asz \cite{Lovasz1979}; we prove what we need. Section~\ref{sec:two-folds} uses a theorem of Petersen \cite{Petersen1891}, with proof, and the Hamilton cycles that M\"utze, Nummenpalo and Walczak \cite{MNW2021} found in the odd graphs.
+
+In a bounded search we located no earlier source for a bound below $2\alpha$ for the original cross-conformal set or CV+ that holds for every number of folds and every fold size, for the sharpness for two folds and exchangeable data, for the use of block designs, for the answer to Yi's question, or for the factor $\frac{27}{16}$ for three folds. The search did not cover MathSciNet or all works that cite these sources.\footnote{We have not yet read several of the sources. The journal version of Vovk \cite{Vovk2015} may contain examples with two folds; we know the preprint \cite{Vovk2012} and what \cite{Barber2021} and \cite{Yi2026} say about it. We know Vovk, Nouretdinov, Manokhin and Gammerman \cite{VovkNMG2018} from \cite{Barber2021}, and R\"uschendorf \cite{Ruschendorf1982} and Vovk and Wang \cite{VovkWang2020} from \cite{GasparinRamdas2025}. We have not yet seen Lov\'asz \cite{Lovasz1979}, Haemers \cite{Haemers2021}, Petersen \cite{Petersen1891} or the handbook \cite{ColbournDinitz}, and of Farhi \cite{Farhi2009} we know the abstract, which states the identity that we use. If one of them has a result given here, we will correct the credits.}

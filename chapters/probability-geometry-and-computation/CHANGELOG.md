@@ -1,5 +1,11 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.71.0
+
+One new chapter.
+
+- When Independent Fair Coins Choose Your Friends: Uniform Friend Counts Force a Family Tree.
+
 ## v0.70.0
 
 One new chapter.

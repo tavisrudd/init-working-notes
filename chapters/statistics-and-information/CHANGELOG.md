@@ -1,5 +1,11 @@
 # Statistics and Information: changes
 
+## v0.71.0
+
+One new chapter.
+
+- Cross-Conformal Prediction and CV+ with a Symmetric Training Algorithm Miss with Probability Below Twice the Level.
+
 ## v0.70.0
 
 Three new chapters.
