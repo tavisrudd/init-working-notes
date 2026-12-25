@@ -1,5 +1,18 @@
 # Statistics and Information: changes
 
+## v0.73.0
+
+Extended:
+
+- Cross-Conformal Prediction and CV+ with a Symmetric Training Algorithm Miss with Probability Below Twice the Level. New Section 7: p-values without smoothing may be averaged over several divisions into folds, or over several algorithms, chosen without looking at the data, and the miss probability stays below twice the level; what averaging does not do.
+- How Often Can a Prediction Set Be Empty? Conformal Prediction and Turán's Problem. New Theorem 3.6 and Corollary 3.7: one eigenvalue bound for rules that mark points in blocks, and data that extend to finitely many exchangeable points.
+
+A reference to another chapter added in:
+
+- Which Fixed Lists of Permutations Are Valid for Every Statistic? Only Groups, and One Level Decides.
+
+No released statement or number has changed.
+
 ## v0.72.0
 
 Credits to earlier chapters of this volume, and references to other chapters, added in:

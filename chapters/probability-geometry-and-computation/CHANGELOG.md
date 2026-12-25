@@ -1,5 +1,11 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.73.0
+
+Extended:
+
+- What a Nearly Exact Reduction of a Markov Chain Preserves. New Proposition 6.5: a sharper upper bound for the price of reversible rounding with three or more blocks. No released statement or number has changed.
+
 ## v0.72.0
 
 A reference to another chapter added in:
