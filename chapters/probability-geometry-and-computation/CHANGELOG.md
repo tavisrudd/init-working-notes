@@ -1,5 +1,19 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.80.0
+
+Two new chapters:
+
+- Finite Labelled Trees Decide Which Laws of the Share of a Set Are the Same for All Populations, if Sample Points and One Shared Coin Choose the Set.
+- Commuting Laws and the Flags of a Projective Plane.
+
+References to the new chapter on finite labelled trees added in:
+
+- Uniform Laws on Convex Bodies, Projected to a Line, Are Distribution-Free Coverage Laws for Rules with One Shared Coin.
+- Half of an Unknown Population from a Sample and One Shared Coin: The Least Mean Square Error if the Law of the Share Is the Same for Every Population.
+
+No released statement or number has changed.
+
 ## v0.79.0
 
 One new chapter:
