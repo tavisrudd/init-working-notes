@@ -1,5 +1,18 @@
 # Statistics and Information: changes
 
+## v0.86.0
+
+Extended:
+
+- Choosing the Best of k Prediction Scores on Independent Calibration Data Costs at Most a Harmonic Number. New Section 6: the user may also choose the sample size, at the strictest level and for scores without atoms. It gives, in the limits stated there, the largest mean of the size times the miss and, for stopping times, the largest ratio of the mean miss to the mean of one over the size. No released statement or number has changed, except that the section on limits is now Section 7.
+- "One Random Experiment Gives Exact Samples at Every Temperature, and Its Changes on Cooling Measure the Singularity" has a new Section 9. If the loss has values in [0,1] and is seen only through tosses of coins, rejection that stops at the first head has the least expected number of tosses among samplers that are exact at every measurable loss with values in [0,1], for a reference measure without atoms; the same bound holds among samplers exact at every real analytic loss with values in [0,1] and minimum 0, on a compact connected real analytic manifold without boundary with a smooth positive density, at each such loss that is not constant and has maximum less than 1. No earlier statement changes and no number of a statement moves; "Limits" is now Section 10.
+
+Pointers to the new results added in:
+
+- An Exact Early Claim Fixed in Advance Cannot Improve: The First-Order Price of Stopping Times for Independent Data.
+
+No released statement has changed. No released number has moved, except those of the sections on limits named above.
+
 ## v0.85.0
 
 Two new chapters:

@@ -1,5 +1,18 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.86.0
+
+One new chapter:
+
+- The Same Yes/No Question Can Keep None, Part or All of a Driven Markov Chain's Entropy Production.
+
+Extended:
+
+- Any d-1 Observers Can See Only Coin Tosses While All d See the Arrow of Time. New at the end of Section 4: every assignment of entropy production rates to coalitions that is 0 for the empty coalition and does not fall when the coalition grows occurs, and what yes/no observers can do. No earlier statement changes.
+- The Best Exponential Rate for Turning One Coin or Die into Another, for All Biases at Once. New Section 5: the regions of the chapter are the sublevel sets of the extremal function of the simplex, so that, whenever a uniform exponential tail is possible, the infimum of the possible rates is 2a/(1+a^2), where a is the rate of the best approximation of the output probabilities by polynomials. No earlier statement changes; the conclusion is now Section 6.
+
+No released statement has changed. No released number has moved, except those of the sections on limits named above.
+
 ## v0.84.0
 
 Three new chapters:

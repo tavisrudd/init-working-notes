@@ -1,5 +1,17 @@
 # Categories, Logic and Discrete Structures: changes
 
+## v0.86.0
+
+One new chapter:
+
+- Three Exact Reductions of a Markov Chain That Each Forget a Different One of Three Coordinates Force the Triple If Every State Has at Most Three Successors.
+
+Pointers to the new chapter, and a remark on operators over any field, added in:
+
+- Two Exact Reductions Force Their Common Refinement Exactly When the Graph of Their Cell Intersections Is a Forest or the Refinement Separates All Points.
+
+No released statement or number has changed.
+
 ## v0.79.0
 
 One new chapter:
