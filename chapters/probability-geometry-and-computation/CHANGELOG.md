@@ -1,5 +1,20 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.79.0
+
+One new chapter:
+
+- Any d-1 Observers Can See Only Coin Tosses While All d See the Arrow of Time.
+
+Cross-references to related chapters and short remarks added in:
+
+- With a Free Sample Size, Ranks Alone Give Every Universal Law of the Shares of Finitely Many Blocks.
+- Half of an Unknown Population from a Sample and One Shared Coin: The Least Mean Square Error if the Law of the Share Is the Same for Every Population.
+- The Best Exponential Rate for Turning One Coin or Die into Another, for All Biases at Once.
+- Driven Markov Chains That Hide the Arrow of Time from Every Yes/No Question.
+
+No released statement or number has changed.
+
 ## v0.77.0
 
 Three new chapters:

@@ -1,0 +1,435 @@
+\part{Whole-Number Counts at Every Size Are Whole-Number Combinations of Orders}\label{part:whole-number-counts-at-every-size}
+\begingroup
+\newcommand{\Dir}{\operatorname{Dir}}
+\begin{abstract}
+Choose $m\ge1$ of the balls in a row as dividers and give each of the $m+1$ gaps between them, the ends included, a colour. The number of choices for which $c_i$ of the other balls have the colour $i$, for each $i$, is a product of binomial coefficients that depends on the numbers $p_i$ of gaps with the colour $i$. We call this array the table of an order. The tables for rows of different lengths are linked by the removal of a ball that is not a divider. We prove that every array of nonnegative integers with the same links between consecutive lengths, for all lengths, and with the value $1$ for a row of $m$ balls, is a combination of tables of orders for the same $m$ and one set of colours, with integer coefficients of sum $1$, and that for each $m$ and each number of colours there are finitely many such arrays. Such an array need not come from a rule. The proof is about measures: for real $\sigma>0$ a finite signed measure $\nu\ne0$ on a simplex has only integers among the numbers $\frac{\sigma(\sigma+1)\cdots(\sigma+|c|-1)}{\prod_ic_i!}\int x^c\,\mathrm d\nu$ if and only if $\sigma$ is an integer and $\nu$ is a combination, with integer coefficients, of Dirichlet laws whose parameters are nonnegative integers of sum $\sigma$. We list all arrays for two colours and $m\le4$, and for three colours and $m=4$. For rows of bounded length there are others. For two colours let $L(m)$ be the largest length of a row up to which there is an array that has one red ball in exactly one of the $m+1$ choices in $m+1$ balls and is not the table of the order with one red gap. Then $L(1)=3$, $L(2)=5$, $L(m)=1+\binom{m+1}2$ for $3\le m\le11$, $L(12)=92$, $L(13)=373$, and $L(m)=\infty$ for $m\ge14$. The values for $m\ge3$ are computer-assisted, with certificates.
+\end{abstract}
+\section{Introduction}\label{sec:whole-number-counts-at-every-size--intro}\ReaderFocus{thm:whole-number-counts-at-every-size--integer-tables}
+
+Put balls in a row and choose $m$ of them as dividers. The dividers leave $m+1$ gaps, the two ends included. Give each gap a colour, fixed once and for all, and let every other ball take the colour of its gap. Count the choices of the dividers for which $c_i$ balls have the colour $i$, for each $i$. If $p_i$ of the gaps have the colour $i$, the answer is
+\begin{equation}\label{eq:whole-number-counts-at-every-size--order-table}
+ A_p(c)=\prod_{i=0}^n\binom{p_i-1+c_i}{c_i},\qquad\text{where }\binom{-1+a}{a}\text{ is }1\text{ for }a=0\text{ and }0\text{ for }a\ge1,
+\end{equation}
+because the $c_i$ balls can be distributed over the $p_i$ gaps in this number of ways. We call the array $A_p$ the \emph{table of an order}, or an order for short. It is the table of counts of a rule that labels a point by the number of sample points below it in a linear order.
+
+For $m=2$ dividers, one red gap and two blue ones, a row of four balls has $3,2,1$ choices with $0,1,2$ red balls, and a row of five balls has $4,3,2,1$ choices with $0,1,2,3$ red balls (Table~\ref{tab:whole-number-counts-at-every-size--two-dividers}). These are whole numbers for rows of every length, and the tables for different lengths fit together: to take away a ball that is not a divider leads from the choices for a long row to those for a shorter one. Which other arrays of whole numbers fit together in this way?
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+gaps & $3$ balls & $4$ balls & $5$ balls & $6$ balls\\
+\midrule
+no red & $3,0$ & $6,0,0$ & $10,0,0,0$ & $15,0,0,0,0$\\
+one red & $2,1$ & $3,2,1$ & $4,3,2,1$ & $5,4,3,2,1$\\
+two red & $1,2$ & $1,2,3$ & $1,2,3,4$ & $1,2,3,4,5$\\
+three red & $0,3$ & $0,0,6$ & $0,0,0,10$ & $0,0,0,0,15$\\
+\midrule
+not an order & $2,1$ & $3,2,1$ & $5,0,5,0$ & impossible\\
+\bottomrule
+\end{tabular}
+\caption{Two dividers, so three gaps, each red or blue: the numbers of choices with $0,1,2,\dots$ red balls. The last row fits together up to five balls and cannot be continued.}\label{tab:whole-number-counts-at-every-size--two-dividers}
+\end{table}
+
+\begin{definition}[Integer table systems]\label{def:whole-number-counts-at-every-size--system}
+Let $m,n\ge1$. For $c\in\Z_{\ge0}^{n+1}$ let $|c|=\sum_ic_i$, and let $e_0,\dots,e_n$ be the unit vectors. An \emph{integer table system} of sample size $m$ with the labels $0,\dots,n$ is an array of integers $F(c)\ge0$, $c\in\Z_{\ge0}^{n+1}$, with $F(0)=1$ and
+\begin{equation}\label{eq:whole-number-counts-at-every-size--thinning}
+ (m+|c|+1)\,F(c)=\sum_{i=0}^n(c_i+1)\,F(c+e_i)\qquad\text{for all }c .
+\end{equation}
+\end{definition}
+
+Each $A_p$ with integers $p_i\ge0$ and $|p|=m+1$ is such a system. Both sides of \eqref{eq:whole-number-counts-at-every-size--thinning} count the following pairs in a row of $m+|c|+1$ balls: a ball, and a choice of $m$ dividers among the others that has the counts $c$ if this ball is left out. The left side takes the ball first. On the right side the ball has a colour $i$, and it is one of the $c_i+1$ balls of this colour in the whole row.
+
+\begin{theorem}[Integer tables at every size]\label{thm:whole-number-counts-at-every-size--integer-tables}
+Let $m,n\ge1$. The integer table systems of sample size $m$ with the labels $0,\dots,n$ are exactly the arrays
+\begin{equation}\label{eq:whole-number-counts-at-every-size--system}
+ F=\sum_{p}a_pA_p,
+\end{equation}
+where, for one nonempty set $U\subset\{0,\dots,n\}$, $p$ runs over the integer vectors with $|p|=m+1$, $p_i>0$ for $i\in U$ and $p_i=0$ for $i\notin U$, and where the $a_p$ are integers with $\sum_pa_p=1$ and
+\begin{equation}\label{eq:whole-number-counts-at-every-size--density-sign}
+ \sum_pa_p\prod_{i\in U}\frac{x_i^{p_i-1}}{(p_i-1)!}\ge0\qquad\text{for all real }x_i>0,\ i\in U .
+\end{equation}
+For given $m$ and $n$ there are finitely many.
+\end{theorem}\uses{def:whole-number-counts-at-every-size--system,eq:whole-number-counts-at-every-size--order-table}
+
+So whole-number counts at every size are made from finitely many orders by adding and subtracting whole multiples. For $m\le2$ and two labels only the orders themselves occur. For $m=3$ subtraction is needed: the array
+\begin{equation}\label{eq:whole-number-counts-at-every-size--first-combination}
+ A_{(3,1)}(i,j)-A_{(2,2)}(i,j)+A_{(1,3)}(i,j)=1+\tfrac12\bigl((i-j)^2+i+j\bigr)
+\end{equation}
+consists of positive integers and is not an order.
+
+An integer table system need not come from a rule. A deterministic rule that labels, for each $m$-element sample in a set, the other points of the set has \emph{constant tables} if the counts of labels are the same in all subsets of the same size. By the theorem ``The threshold is finite'' of the chapter ``Labelling Rules with Equal Counts on Sets of Equal Size'' of this volume, a rule with constant tables on an infinite set has the tables of one order, that is, one $a_p$ is $1$ and the others are $0$. Theorem~\ref{thm:whole-number-counts-at-every-size--integer-tables} says what the arithmetic alone allows.
+
+For rows of bounded length there are more arrays. For $m=2$ the numbers $3,2,1$ for four balls also fit together with $5,0,5,0$ for five balls. These cannot be continued to six balls, by the proof of Theorem~\ref{thm:whole-number-counts-at-every-size--arithmetic-threshold} for $m=2$. For two labels and larger $m$ we ask how long an array can last that has one red ball in exactly one of the $m+1$ choices in a row of $m+1$ balls, as the order with one red gap has, and that is not this order. For $m=3,\dots,11$ the last length is $1+\binom{m+1}2$. For $m=12$ it is $92$, for $m=13$ it is $373$, and for every $m\ge14$ there is such an array for all lengths (Theorem~\ref{thm:whole-number-counts-at-every-size--arithmetic-threshold}, computer-assisted). By Theorem~\ref{thm:whole-number-counts-at-every-size--integer-tables} the array that lasts for ever is itself a combination of orders.
+
+\subsection{How the proof goes, and contents}\label{sec:whole-number-counts-at-every-size--contents}
+
+The numbers $F(c)$ are moments of a probability on the simplex, with a weight, and their generating function is an integral over the simplex. We multiply it by a power of $\prod_i(1-z_i)$. The new coefficients are again integers, and an estimate that is uniform on the simplex shows that they tend to $0$. So all but finitely many are $0$, and the product is a polynomial. The generating function is homogeneous, and this leaves only the terms that belong to orders. Section~\ref{sec:whole-number-counts-at-every-size--measures} proves this for all finite signed measures. The proof uses Parseval's identity and the fact that a measure on a compact set is determined by its moments, and no other theorem. In terms of laws, an order $A_p$ belongs to the Dirichlet law with the parameters $p$, which is the limit law of the shares of the colours in long rows.
+
+Section~\ref{sec:whole-number-counts-at-every-size--tables} proves Theorem~\ref{thm:whole-number-counts-at-every-size--integer-tables} and a version with a common denominator. Section~\ref{sec:whole-number-counts-at-every-size--small-lists} lists all systems for two labels and $m\le4$, and for three labels and $m=4$. Section~\ref{sec:whole-number-counts-at-every-size--reach} is about rows of bounded length: for large lengths the finite lists are the beginnings of the infinite ones, and for the arrays with one red ball the exact length is found. Section~\ref{sec:whole-number-counts-at-every-size--large-sizes} shows that it is enough to have whole numbers for all but finitely many counts, and it gives an explicit bound for the $a_p$.
+
+\subsection{Related work}\label{sec:whole-number-counts-at-every-size--related}
+
+\emph{Integer moments.} One case of Theorem~\ref{thm:whole-number-counts-at-every-size--integer-measures} below is known for positive measures. For two labels and total parameter $1$ the theorem says that a finite signed measure on $[0,1]$ has integer moments $\int x^i\,\dd\nu$, $i\ge0$, if and only if it is a combination of the unit masses at $0$ and $1$ with integer coefficients. For positive measures this is an example of Moussa \cite[p.~324, (98)]{whole-number-counts-at-every-size--moussa}. Measures with integer moments are the subject of the Diophantine moment problem of Barnsley, Bessis and Moussa \cite{whole-number-counts-at-every-size--barnsley-bessis-moussa}. According to Moussa \cite[Th\'eor\`eme~1, p.~321]{whole-number-counts-at-every-size--moussa}, who gives a second proof, that paper shows that a positive measure on $[0,A]$ with integer moments is discrete if $A<4$. He adds that for measures of any sign the generating function is rational, by a theorem of Carlson and P\'olya \cite[p.~331]{whole-number-counts-at-every-size--moussa}. His own proof for positive measures uses that a monotone convergent sequence of integers is constant in the end. Ours uses that integers which tend to $0$ are $0$ in the end. A chapter of Bessis \cite{whole-number-counts-at-every-size--bessis} and two later papers, of Vladimirov and Volovich \cite{whole-number-counts-at-every-size--vladimirov-volovich} and of Moussa \cite{whole-number-counts-at-every-size--moussa-ising}, have the same problem in their titles.
+
+\emph{Power series.} A paper of Straube \cite{whole-number-counts-at-every-size--straube} is about power series with integer coefficients in several variables, and Yu \cite{whole-number-counts-at-every-size--yu} gives a necessary and sufficient condition for such a series to be rational if the torus $|z_i|=1$ is on the boundary of its domain of convergence. This may be another way to the polynomial in the proof of Theorem~\ref{thm:whole-number-counts-at-every-size--integer-measures}. The proof here does not need it.
+
+\emph{Rules.} The question comes from the chapter of this volume quoted above. It contains the sequences used in Section~\ref{sec:whole-number-counts-at-every-size--reach} for the lower bounds, and exact thresholds for rules with few sample points.
+
+In a bounded search we located no earlier source for Theorems~\ref{thm:whole-number-counts-at-every-size--integer-tables} and~\ref{thm:whole-number-counts-at-every-size--integer-measures} with the weight in \eqref{eq:whole-number-counts-at-every-size--counts}, for combinations of Dirichlet laws in this connection, for more than two labels, or for the lengths in Theorem~\ref{thm:whole-number-counts-at-every-size--arithmetic-threshold}. The search did not cover MathSciNet or zbMATH.\footnote{Several sources we have not yet seen: the paper of Barnsley, Bessis and Moussa \cite{whole-number-counts-at-every-size--barnsley-bessis-moussa}, the chapter of Bessis \cite{whole-number-counts-at-every-size--bessis}, the papers of Vladimirov and Volovich \cite{whole-number-counts-at-every-size--vladimirov-volovich} and of Straube \cite{whole-number-counts-at-every-size--straube}, and the later paper of Moussa \cite{whole-number-counts-at-every-size--moussa-ising}. If one of them has a weighted version or more of the results given here, we will correct the credits.}
+\section{Measures with whole-number counts}\label{sec:whole-number-counts-at-every-size--measures}\ReaderFocus{thm:whole-number-counts-at-every-size--integer-measures}
+
+Let $n\ge1$ and $\Delta=\{x\in[0,1]^{n+1}:\sum_ix_i=1\}$. For $c\in\Z_{\ge0}^{n+1}$ write $x^c=\prod_ix_i^{c_i}$. For real $\sigma>0$ and a finite signed measure $\nu$ on $\Delta$ put
+\begin{equation}\label{eq:whole-number-counts-at-every-size--counts}
+ F_\nu(c)=\frac{\sigma(\sigma+1)\cdots(\sigma+|c|-1)}{\prod_ic_i!}\int_\Delta x^c\,\dd\nu(x),\qquad c\in\Z_{\ge0}^{n+1}.
+\end{equation}
+So $F_\nu(0)=\nu(\Delta)$. For $p\in\Z_{\ge0}^{n+1}$, $p\ne0$, let $\Dir(p)$ be the Dirichlet law on the face $\{x\in\Delta:x_i=0\text{ if }p_i=0\}$, with the density $\frac{(|p|-1)!}{\prod_{p_i>0}(p_i-1)!}\prod_{p_i>0}x_i^{p_i-1}$ there. If only $p_i$ is positive, it is the unit mass at the $i$-th vertex.
+
+\begin{lemma}[Generating function]\label{lem:whole-number-counts-at-every-size--generating-function}
+For $z\in\C^{n+1}$ with $|z_i|<1$ for all $i$ put $w_i=1-z_i$ and $x\cdot w=\sum_ix_iw_i$. Then
+\[
+ \sum_cF_\nu(c)z^c=\int_\Delta(x\cdot w)^{-\sigma}\,\dd\nu(x),
+\]
+with absolute convergence and the principal branch. If $\sigma$ is an integer and $|p|=\sigma$, then for $\nu=\Dir(p)$ this is $\prod_iw_i^{-p_i}$, and $F_\nu=A_p$, the array in \eqref{eq:whole-number-counts-at-every-size--order-table}.
+\end{lemma}\uses{sec:whole-number-counts-at-every-size--measures,eq:whole-number-counts-at-every-size--order-table}
+
+\begin{proof}
+As $\sum_ix_i=1$, we have $x\cdot w=1-\sum_ix_iz_i$, and $|\sum_ix_iz_i|\le\max_i|z_i|<1$. The binomial series and the multinomial theorem give the formula. For $\Dir(p)$ the moments are $\int x^c\,\dd\Dir(p)=\prod_i\bigl(p_i(p_i+1)\cdots(p_i+c_i-1)\bigr)\big/\bigl(\sigma(\sigma+1)\cdots(\sigma+|c|-1)\bigr)$. So $F_\nu(c)=\prod_i\binom{p_i-1+c_i}{c_i}$, and the sum over $c$ is $\prod_i(1-z_i)^{-p_i}$.
+\end{proof}\uses{sec:whole-number-counts-at-every-size--measures}
+
+The next estimate does not depend on $x$, and this is what makes the proof work.
+
+\begin{lemma}[A bound on the polydisc]\label{lem:whole-number-counts-at-every-size--polydisc-bound}
+Let $n\ge1$, let $w_0,\dots,w_n\in\C$ with $|1-w_i|<1$ for all $i$, and let $x\in\Delta$. Then $\prod_i|w_i|\le2^{n+2}|x\cdot w|$.
+\end{lemma}\uses{sec:whole-number-counts-at-every-size--measures}
+
+\begin{proof}
+From $|1-w_i|<1$ we get $\operatorname{Re}w_i>\frac12|w_i|^2$ and $0<|w_i|<2$. We may assume that $a=|w_0|$ is the smallest of the $|w_i|$, and we put $b=\min_{i\ge1}|w_i|$ and $B=\sum_{i\ge1}x_i|w_i|$. Then
+\[
+ |x\cdot w|\ge\operatorname{Re}(x\cdot w)\ge\tfrac12\sum_{i\ge1}x_i|w_i|^2\ge\tfrac12bB .
+\]
+If $B\ge\frac a4$, this is at least $\frac{ab}8$. If $B<\frac a4$, then $\sum_{i\ge1}x_i\le\frac Bb<\frac14$, so $x_0>\frac34$ and $|x\cdot w|\ge x_0a-B>\frac a2\ge\frac{ab}4$, since $b<2$. In both cases $ab\le8|x\cdot w|$. The other $n-1$ factors are less than $2$.
+\end{proof}\uses{sec:whole-number-counts-at-every-size--measures}
+
+\begin{theorem}[Measures with whole-number counts]\label{thm:whole-number-counts-at-every-size--integer-measures}
+Let $n\ge1$, let $\sigma>0$ be real, and let $\nu\ne0$ be a finite signed measure on $\Delta$. All numbers $F_\nu(c)$, $c\in\Z_{\ge0}^{n+1}$, are integers if and only if $\sigma$ is an integer and
+\begin{equation}\label{eq:whole-number-counts-at-every-size--combination}
+ \nu=\sum_{p\in\Z_{\ge0}^{n+1},\ |p|=\sigma}a_p\Dir(p)\qquad\text{with integers }a_p .
+\end{equation}
+The $a_p$ are unique. For each $R$ there are finitely many such $\nu$ of total variation at most $R$.
+\end{theorem}\uses{sec:whole-number-counts-at-every-size--measures}
+
+\begin{proof}
+``If'' is Lemma~\ref{lem:whole-number-counts-at-every-size--generating-function}. Let all $F_\nu(c)$ be integers, let $K$ be the least integer with $K\ge\sigma$, and let $G$ be the generating function in Lemma~\ref{lem:whole-number-counts-at-every-size--generating-function}. For $x\in\Delta$ let
+\[
+ H_x(z)=\frac{\prod_iw_i^K}{(x\cdot w)^\sigma}=\sum_cb_c(x)z^c .
+\]
+By Lemma~\ref{lem:whole-number-counts-at-every-size--polydisc-bound} we have $|H_x|\le C$ on the polydisc, with $C=2^{(n+2)\sigma+(n+1)(K-\sigma)}$, which does not depend on $x$. By Parseval's identity on the tori $|z_i|=r$, as $r\to1$, $\sum_cb_c(x)^2\le C^2$. So $|b_c(x)|\le C$, and for each $x$ and each $\varepsilon>0$ only finitely many $c$ have $|b_c(x)|>\varepsilon$.
+
+The coefficients of $Q(z)=\prod_i(1-z_i)^KG$ are $b_c=\int_\Delta b_c(x)\,\dd\nu(x)$, where the $b_c(x)$ are polynomials in $x$. By dominated convergence $b_c\to0$ along every enumeration of the $c$. But the $b_c$ are integers, as $\prod_i(1-z_i)^K$ has integer coefficients. So only finitely many are not zero, and $Q$ is a polynomial with integer coefficients, in $z$ and so also in $w=(1-z_0,\dots,1-z_n)$. Hence
+\begin{equation}\label{eq:whole-number-counts-at-every-size--laurent}
+ G=\sum_{p}a_p\prod_iw_i^{-p_i},
+\end{equation}
+a finite sum over vectors $p\in\Z^{n+1}$ with integers $a_p\ne0$.
+
+\emph{Degree.} By its definition $G(tw)=t^{-\sigma}G(w)$ for $w\in(0,1)^{n+1}$ and real $t$ near $1$. The terms with $|p|=d$ are multiplied by $t^{-d}$. So only terms with $|p|=\sigma$ occur. If $\sigma$ is not an integer, $G=0$, so all moments of $\nu$ vanish and $\nu=0$, which was excluded.
+
+\emph{Sign.} We show $p\ge0$ for each term. For $w\in(0,1]^{n+1}$ we have $x\cdot w\ge\min_iw_i$, so $|G(w)|\le\|\nu\|(\min_iw_i)^{-\sigma}$, where $\|\nu\|$ is the total variation. Suppose a term $p$ has a negative entry. For $J=\{j:p_j>0\}$ we have $\sum_{j\in J}p_j\ge\sigma+1$. Put $w_j=\varepsilon s_j$ for $j\in J$ and $w_i=s_i$ for $i\notin J$, with $s\in(0,1]^{n+1}$ and $0<\varepsilon\le1$. Let $e$ be the largest value of $\sum_{j\in J}p'_j$ over all terms $p'$, so $e\ge\sigma+1$. The coefficient of $\varepsilon^{-e}$ in $G$ is a sum of different monomials $\prod_is_i^{-p'_i}$ with coefficients $a_{p'}\ne0$, so it is not $0$ for some $s$. For this $s$ and $\varepsilon\to0$ this contradicts $|G|\le\|\nu\|(\varepsilon\min_is_i)^{-\sigma}$.
+
+So \eqref{eq:whole-number-counts-at-every-size--laurent} is the generating function of $\sum_pa_p\Dir(p)$ by Lemma~\ref{lem:whole-number-counts-at-every-size--generating-function}. A finite signed measure on $\Delta$ is determined by its moments, by the approximation theorem of Weierstrass, and this gives \eqref{eq:whole-number-counts-at-every-size--combination}. The monomials in \eqref{eq:whole-number-counts-at-every-size--laurent} are linearly independent, so the $a_p$ are unique. If $\|\nu\|\le R$, then $|b_c|\le CR$ for all $c$. The degree of $Q$ in $z$ is at most $(n+1)K$. So there are finitely many $Q$.
+\end{proof}\uses{lem:whole-number-counts-at-every-size--generating-function,lem:whole-number-counts-at-every-size--polydisc-bound}
+
+The condition is on the products in \eqref{eq:whole-number-counts-at-every-size--counts} and not on the moments. For example, the uniform law on $[0,1]$, which is $\Dir(1,1)$, has the moments $\frac1{i+1}$, and with $\sigma=2$ all its counts are $1$. No sign of $\nu$ is used. That $\sigma$ is an integer comes only from the homogeneity: for $\sigma=\frac12$ and the unit mass at a vertex the counts are the numbers $\binom{2i}i4^{-i}$ and $0$.
+\section{Tables at every size}\label{sec:whole-number-counts-at-every-size--tables}\ReaderFocus{thm:whole-number-counts-at-every-size--integer-tables}
+
+We return to the systems of Definition~\ref{def:whole-number-counts-at-every-size--system}, and take $\sigma=m+1$ in \eqref{eq:whole-number-counts-at-every-size--counts}.
+
+\begin{lemma}[Tables are counts of a probability]\label{lem:whole-number-counts-at-every-size--limit-law}
+Let $m,n\ge1$. Let $F(c)\ge0$, $c\in\Z_{\ge0}^{n+1}$, be real numbers with $F(0)=1$ and \eqref{eq:whole-number-counts-at-every-size--thinning}. Then there is a probability $\nu$ on $\Delta$ with $F=F_\nu$ for $\sigma=m+1$. Conversely, for every probability $\nu$ on $\Delta$ and $\sigma=m+1$ the array $F_\nu$ is nonnegative and satisfies $F_\nu(0)=1$ and \eqref{eq:whole-number-counts-at-every-size--thinning}.
+\end{lemma}\uses{def:whole-number-counts-at-every-size--system,sec:whole-number-counts-at-every-size--measures}
+
+\begin{proof}
+Put $q_I(c)=F(c)\big/\binom{m+I}m$ for $|c|=I$. As $\binom{m+I+1}m(I+1)=\binom{m+I}m(m+I+1)$, equation \eqref{eq:whole-number-counts-at-every-size--thinning} is
+\begin{equation}\label{eq:whole-number-counts-at-every-size--thinning-law}
+ q_I(c)=\sum_{i=0}^n\frac{c_i+1}{I+1}\,q_{I+1}(c+e_i),\qquad|c|=I,\ I\ge0 .
+\end{equation}
+The sum of $q_I(c)$ over $|c|=I$ does not depend on $I$, because $\sum_i\frac{c_i}{I+1}=1$ for $|c|=I+1$. So the $q_I$ are probabilities. Let $D_I$ have the law $q_I$. By \eqref{eq:whole-number-counts-at-every-size--thinning-law}, repeated, $D_I$ arises from $D_{I'}$, $I'\ge I$, by choosing $I$ of $I'$ labelled points without replacement. Let $\nu$ be a limit law of $D_{I'}/I'$ along a sequence $I'\to\infty$; it exists as $\Delta$ is compact. Choosing $I$ points without replacement or with replacement differs by a probability $O(I^2/I')$. So $q_I(c)=\frac{I!}{\prod_ic_i!}\int x^c\,\dd\nu$, that is, $F=F_\nu$ with $\sigma=m+1$.
+
+Conversely, for a probability $\nu$ the number $F_\nu(c)\big/\binom{m+I}m$ with $|c|=I$ is the probability that $I$ independent points with the random label probabilities $x$ have the counts $c$. To leave out the last point gives \eqref{eq:whole-number-counts-at-every-size--thinning-law}, since given the counts $c+e_i$ it has the label $i$ with probability $\frac{c_i+1}{I+1}$.
+\end{proof}\uses{def:whole-number-counts-at-every-size--system,sec:whole-number-counts-at-every-size--measures}
+
+\begin{proof}[Proof of Theorem~\ref{thm:whole-number-counts-at-every-size--integer-tables}]
+Let $F$ be an integer table system, and $\nu$ the probability of Lemma~\ref{lem:whole-number-counts-at-every-size--limit-law}. By Theorem~\ref{thm:whole-number-counts-at-every-size--integer-measures} $\nu=\sum a_p\Dir(p)$ with integers $a_p$ and $|p|=m+1$. For $U\subset\{0,\dots,n\}$ let $\nu_U$ be the restriction of $\nu$ to the points $x$ with $x_i>0$ exactly for $i\in U$. It is the sum of the $a_p\Dir(p)$ with $p_i>0$ exactly for $i\in U$. Its mass is an integer, and it is not negative. The masses have the sum $1$. So $\nu_U$ has the mass $1$ for one $U$ and is $0$ for the others, and then their $a_p$ are $0$, by uniqueness in Theorem~\ref{thm:whole-number-counts-at-every-size--integer-measures}. The continuous density of $\nu=\nu_U$ is not negative. It is $m!$ times the sum in \eqref{eq:whole-number-counts-at-every-size--density-sign}, which is homogeneous, so \eqref{eq:whole-number-counts-at-every-size--density-sign} for $x\in\Delta$ and for all $x_i>0$ is the same. By Lemma~\ref{lem:whole-number-counts-at-every-size--generating-function} $F=F_\nu$ has the form \eqref{eq:whole-number-counts-at-every-size--system}.
+
+Conversely, for such $a_p$ the measure $\nu=\sum a_p\Dir(p)$ is a probability, and $F_\nu=\sum_pa_pA_p$ has integer entries. By Lemma~\ref{lem:whole-number-counts-at-every-size--limit-law} it is an integer table system. The last statement is in Theorem~\ref{thm:whole-number-counts-at-every-size--integer-measures}, with $R=1$.
+\end{proof}\proves{thm:whole-number-counts-at-every-size--integer-tables}\uses{lem:whole-number-counts-at-every-size--limit-law,lem:whole-number-counts-at-every-size--generating-function,thm:whole-number-counts-at-every-size--integer-measures}
+
+If $U$ has more than $m+1$ elements, there is no $p$. So at most $m+1$ labels occur in one integer table system.
+
+\begin{corollary}[Bounded denominators]\label{cor:whole-number-counts-at-every-size--denominators}
+Let $m,n,d\ge1$ be integers, and let $F(c)\ge0$, $c\in\Z_{\ge0}^{n+1}$, be rational numbers with $F(0)=1$, \eqref{eq:whole-number-counts-at-every-size--thinning}, and $dF(c)\in\Z$ for all $c$. Then $F=\frac1d\sum_pa_pA_p$ with integers $a_p$, where $p$ runs over the integer vectors $p\ge0$ with $|p|=m+1$, and $\sum_pa_p=d$. For given $m,n,d$ there are finitely many such $F$.
+\end{corollary}\uses{def:whole-number-counts-at-every-size--system,eq:whole-number-counts-at-every-size--order-table}
+
+\begin{proof}
+By Lemma~\ref{lem:whole-number-counts-at-every-size--limit-law} $F=F_\nu$ with a probability $\nu$. Apply Theorem~\ref{thm:whole-number-counts-at-every-size--integer-measures} to $d\nu$ and Lemma~\ref{lem:whole-number-counts-at-every-size--generating-function} to the $\Dir(p)$. The value at $c=0$ gives $\sum_pa_p=d$.
+\end{proof}\uses{thm:whole-number-counts-at-every-size--integer-measures,lem:whole-number-counts-at-every-size--limit-law,lem:whole-number-counts-at-every-size--generating-function}
+
+For example, means of finitely many order tables with rational weights are of this kind. Here several sets $U$ can occur at once.
+\section{The lists for few sample points}\label{sec:whole-number-counts-at-every-size--small-lists}\ReaderFocus{prop:whole-number-counts-at-every-size--small-lists}
+
+\subsection{Two labels}\label{sec:whole-number-counts-at-every-size--two-labels}
+
+Let there be two labels, ``marked'' and ``not marked'', and let $m\ge1$. In the introduction the marked points are the red balls. As in the chapter ``Labelling Rules with Equal Counts on Sets of Equal Size'' of this volume, we describe the tables by one sequence. Integers $k_0=1,k_1,k_2,\dots$ \emph{pass on $M$ points}, $M\ge m$, if
+\begin{equation}\label{eq:whole-number-counts-at-every-size--two-table}
+ h_j(M')=\sum_{i=j}^{M'-m}(-1)^{i-j}\binom ijk_i\binom{M'}{m+i}\ge0\qquad(m\le M'\le M,\ 0\le j\le M'-m).
+\end{equation}
+Only $k_0,\dots,k_{M-m}$ enter. For the table of an order $h_j(M)$ is the number of choices of the dividers for which exactly $j$ of the $M-m$ other balls are marked, and $k_i$ is the number of choices in a row of $m+i$ balls for which all $i$ others are marked. The next lemma gives this for all integer table systems.
+
+\begin{lemma}[One size is enough]\label{lem:whole-number-counts-at-every-size--one-size}
+Let $m\ge1$, and let $k_0=1,k_1,k_2,\dots$ be integers. If $M\ge m$ and $h_j(M)\ge0$ for all $j$ with $0\le j\le M-m$, then $k$ passes on $M$ points. The sequence $k$ passes on $M$ points for every $M\ge m$ if and only if $k_i=F(i,0)$, $i\ge0$, for an integer table system $F$ of sample size $m$ with two labels, the marked label first. In this case $h_j(m+I)=F(j,I-j)$ for $0\le j\le I$.
+\end{lemma}\uses{sec:whole-number-counts-at-every-size--two-labels,def:whole-number-counts-at-every-size--system}
+
+\begin{proof}
+Let $I=M-m$. Inversion of \eqref{eq:whole-number-counts-at-every-size--two-table} is $\sum_jh_j(M)\binom ji=k_i\binom M{m+i}$. As $\binom M{m+i}=\binom Mm\binom Ii\big/\binom{m+i}i$ and $k_0=1$, the numbers $h_j(M)/\binom Mm$ have the sum $1$ and
+\begin{equation}\label{eq:whole-number-counts-at-every-size--factorial-moments}
+ \sum_j\frac{h_j(M)}{\binom Mm}\,\frac{\binom ji}{\binom Ii}=\frac{k_i}{\binom{m+i}i},\qquad0\le i\le I .
+\end{equation}
+Thinning, that is, choosing $I'\le I$ of $I$ points of which $j$ are marked, keeps the left side for $i\le I'$, since $\sum_{j'}\binom{j}{j'}\binom{I-j}{I'-j'}\binom{j'}i/\binom I{I'}=\binom ji\binom{I'}i/\binom Ii$. The equations for $i\le I'$ determine the $h_{j}(m+I')$. So $h(m+I')/\binom{m+I'}m$ is the thinning of $h(M)/\binom Mm$. This gives the first statement. It also gives \eqref{eq:whole-number-counts-at-every-size--thinning-law}, and so \eqref{eq:whole-number-counts-at-every-size--thinning}, for $F(j,I-j)=h_j(m+I)$, if $k$ passes on every number of points. Here $F(i,0)=h_i(m+i)=k_i$.
+
+Conversely, let $F$ be an integer table system and $k_i=F(i,0)$, and let $q_I$ be as in the proof of Lemma~\ref{lem:whole-number-counts-at-every-size--limit-law}. By \eqref{eq:whole-number-counts-at-every-size--thinning-law} $q_i$ is the thinning of $q_I$ for $i\le I$, so $\sum_jq_I(j,I-j)\binom ji\big/\binom Ii=q_i(i,0)=k_i\big/\binom{m+i}i$. These equations determine $q_I$, so $h_j(m+I)=F(j,I-j)\ge0$.
+\end{proof}\uses{sec:whole-number-counts-at-every-size--two-labels,lem:whole-number-counts-at-every-size--limit-law}
+
+\begin{corollary}[Sequences that pass at every size]\label{cor:whole-number-counts-at-every-size--two-label-list}
+Let $m\ge1$. A sequence of integers $k_0=1,k_1,k_2,\dots$ passes on $M$ points for every $M\ge m$ if and only if it is $1,0,0,\dots$, or $k_i=\binom{m+i}i$ for all $i$, or
+\begin{equation}\label{eq:whole-number-counts-at-every-size--two-label-sequence}
+ k_i=\sum_{l=1}^ma_l\binom{l-1+i}i,\qquad a_l\in\Z,\quad\sum_la_l=1,\quad\sum_{l=1}^ma_l\binom{m-1}{l-1}u^{l-1}\ge0\text{ for }u\ge0 .
+\end{equation}
+For each $m$ there are finitely many.
+\end{corollary}\uses{sec:whole-number-counts-at-every-size--two-labels}
+
+\begin{proof}
+This is Theorem~\ref{thm:whole-number-counts-at-every-size--integer-tables} for $n=1$ with Lemma~\ref{lem:whole-number-counts-at-every-size--one-size}. The first two sequences belong to the two sets $U$ with one element. For the third kind $p=(l,m+1-l)$, $A_p(i,0)=\binom{l-1+i}i$, and \eqref{eq:whole-number-counts-at-every-size--density-sign} is multiplied by $(m-1)!\,x_1^{1-m}$, with $u=x_0/x_1$.
+\end{proof}\uses{thm:whole-number-counts-at-every-size--integer-tables,lem:whole-number-counts-at-every-size--one-size}
+
+By Lemma~\ref{lem:whole-number-counts-at-every-size--one-size}, applied to the orders, and since \eqref{eq:whole-number-counts-at-every-size--two-table} is linear in $k$, every sequence $k_i=\sum_{l=1}^ma_l\binom{l-1+i}i$ with integers $a_l$ of sum $1$ has
+\begin{equation}\label{eq:whole-number-counts-at-every-size--combinations}
+ h_j(m+I)=\sum_{l=1}^ma_l\binom{l-1+j}j\binom{m-l+I-j}{I-j},\qquad0\le j\le I .
+\end{equation}
+
+\begin{proposition}[The lists for one to four sample points]\label{prop:whole-number-counts-at-every-size--small-lists}
+The sequences \eqref{eq:whole-number-counts-at-every-size--two-label-sequence} are the following.
+\begin{enumerate}
+\item[(1)] $m=1$: $1$. $m=2$: $1$ and $1+i$.
+\item[(2)] $m=3$: $1$, $1+i$, $\binom{i+2}2$, and $1+\binom{i+1}2$, which has $a=(1,-1,1)$ and the density $3(1-2x)^2$.
+\item[(3)] $m=4$: $1$, $1+i$, $\binom{i+2}2$, $\binom{i+3}3$, and two more, with $a=(1,-1,1,0)$ and $a=(0,1,-1,1)$ and the densities $4(1-x)(1-5x+7x^2)$ and $4x(3-9x+7x^2)$.
+\end{enumerate}
+Here $x$ is the share of the marked label, and the density is that of $\sum_la_l\Dir(l,m+1-l)$.
+\end{proposition}\uses{sec:whole-number-counts-at-every-size--two-labels,cor:whole-number-counts-at-every-size--two-label-list}
+
+\begin{proof}
+The leading and the last coefficient of the polynomial are not negative, so $a_1,a_m\ge0$. For $m\le2$ this and $\sum a_l=1$ give the list.
+
+$m=3$: the condition is $a_1+2a_2u+a_3u^2\ge0$ for $u\ge0$, that is, $a_1,a_3\ge0$ and $a_2\ge-\sqrt{a_1a_3}$. So $a_1+a_3-1=-a_2\le\sqrt{a_1a_3}\le\frac{a_1+a_3}2$, and $a_1+a_3\le2$. For $(a_1,a_3)=(2,0),(0,2)$ we would have $a_2=-1<0=-\sqrt{a_1a_3}$. The pairs $(0,0),(1,0),(0,1),(1,1)$ give the four sequences.
+
+$m=4$: let $P(u)=a_1+3a_2u+3a_3u^2+a_4u^3\ge0$ for $u\ge0$. Then $P(1)=a_1+a_4+3(1-a_1-a_4)\ge0$, so $a_1+a_4\le1$. By the symmetry $u\to1/u$ let $a_4=0$ and $a_1\in\{0,1\}$. If $a_1=0$, then $a_2,a_3\ge0$ with the sum $1$. If $a_1=1$, then $a_2=-a_3$, and $1-3a_3u+3a_3u^2\ge0$ for $u\ge0$ holds exactly if $a_3\ge0$ and $9a_3^2\le12a_3$, so $a_3\in\{0,1\}$. The densities follow by expansion.
+\end{proof}\uses{cor:whole-number-counts-at-every-size--two-label-list}
+
+Table~\ref{tab:whole-number-counts-at-every-size--three} gives the complete lists for $m=2$ and $m=3$, with the two sequences that Corollary~\ref{cor:whole-number-counts-at-every-size--two-label-list} lists separately. Only one of the ten is not an order. Its table is \eqref{eq:whole-number-counts-at-every-size--first-combination}.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}clllll@{}}
+\toprule
+$m$ & $k_i$ & first terms & combination & density in the share $x$ of marked points\\
+\midrule
+$2$ & $1,0,0,\dots$ & $1,0,0,0$ & $A_{(0,3)}$ & unit mass at $0$\\
+$2$ & $1$ & $1,1,1,1$ & $A_{(1,2)}$ & $2(1-x)$\\
+$2$ & $1+i$ & $1,2,3,4$ & $A_{(2,1)}$ & $2x$\\
+$2$ & $\binom{i+2}2$ & $1,3,6,10$ & $A_{(3,0)}$ & unit mass at $1$\\
+\midrule
+$3$ & $1,0,0,\dots$ & $1,0,0,0$ & $A_{(0,4)}$ & unit mass at $0$\\
+$3$ & $1$ & $1,1,1,1$ & $A_{(1,3)}$ & $3(1-x)^2$\\
+$3$ & $1+i$ & $1,2,3,4$ & $A_{(2,2)}$ & $6x(1-x)$\\
+$3$ & $\binom{i+2}2$ & $1,3,6,10$ & $A_{(3,1)}$ & $3x^2$\\
+$3$ & $1+\binom{i+1}2$ & $1,2,4,7$ & $A_{(1,3)}-A_{(2,2)}+A_{(3,1)}$ & $3(1-2x)^2$\\
+$3$ & $\binom{i+3}3$ & $1,4,10,20$ & $A_{(4,0)}$ & unit mass at $1$\\
+\bottomrule
+\end{tabular}
+\caption{All sequences that pass at every size for two and three sample points and two labels. The number $k_i$ counts the choices for which all of $i$ other points are marked.}\label{tab:whole-number-counts-at-every-size--three}
+\end{table}
+
+\subsection{Three labels}\label{sec:whole-number-counts-at-every-size--three-labels}
+
+\begin{proposition}[Three labels, four sample points]\label{prop:whole-number-counts-at-every-size--three-labels}
+Let $n=2$ and $m=4$. In Theorem~\ref{thm:whole-number-counts-at-every-size--integer-tables} with $U=\{0,1,2\}$ there are nine integer table systems: the six orders $A_p$ with $p_i\ge1$ for all $i$, and three with the densities $12(x_i-x_j)^2$, $i<j$, for example $A_{(3,1,1)}-A_{(2,2,1)}+A_{(1,3,1)}$. For all $n\ge1$, if $m=n+1$ and $U=\{0,\dots,n\}$, there are only the $n+1$ orders $A_p$ with $p_i\ge1$ for all $i$.
+\end{proposition}\uses{thm:whole-number-counts-at-every-size--integer-tables}
+
+\begin{proof}
+If $m=n+1$, then $p=(1,\dots,1)+e_i$, and the density is a positive multiple of $\sum_ia_ix_i$, where $a_i$ is the coefficient of this $p$. So $a_i\ge0$, and their sum is $1$.
+
+Let $n=2$, $m=4$. Write $a_{ii}$ for the coefficient of $p=(1,1,1)+2e_i$ and $a_{ij}=a_{ji}$ for that of $(1,1,1)+e_i+e_j$. The density is $4!\bigl(\sum_i\frac12a_{ii}x_i^2+\sum_{i<j}a_{ij}x_ix_j\bigr)$. If the last two labels are merged, $\Dir(p_0,p_1,p_2)$ becomes $\Dir(p_0,p_1+p_2)$. So we get a system with two labels, $m=4$, and the coefficients $a_{00}$, $a_{01}+a_{02}$, $a_{11}+a_{12}+a_{22}$ at $\Dir(3,2)$, $\Dir(2,3)$, $\Dir(1,4)$, and $0$ at $\Dir(4,1)$. By Proposition~\ref{prop:whole-number-counts-at-every-size--small-lists} these three numbers are $(1,0,0)$, $(0,1,0)$, $(0,0,1)$ or $(1,-1,1)$. By symmetry the same holds for each label $i$. So $a_{ii}\in\{0,1\}$, and the number $s_i=\sum_{j\ne i}a_{ij}$ is $0$ or $-1$ if $a_{ii}=1$, and $0$ or $1$ if $a_{ii}=0$. Also $a_{ij}\ge0$ if $a_{ii}a_{jj}=0$, by the sign near the edge between the vertices $i$ and $j$. Let $\delta$ be the number of $i$ with $a_{ii}=1$. Then $\sum_{i<j}a_{ij}=1-\delta$.
+
+If $\delta=0$, all $a_{ij}\ge0$ have the sum $1$. If $\delta=1$, all $a_{ij}\ge0$ have the sum $0$. If $\delta=2$, say $a_{00}=a_{11}=1$, then $a_{02},a_{12}\ge0$, and the sum is $-1$, so $a_{01}\le-1$. The form at $x_2=0$ gives $a_{01}\ge-1$. So $a_{01}=-1$, $a_{02}=a_{12}=0$, and the density is $12(x_0-x_1)^2$. If $\delta=3$, then $\sum_is_i=2(1-3)=-4$, but $s_i\ge-1$.
+\end{proof}\uses{thm:whole-number-counts-at-every-size--integer-tables,prop:whole-number-counts-at-every-size--small-lists}
+
+With the smaller sets $U$ there are thirty integer table systems for three labels and $m=4$: the nine, six for each of the three sets $U$ with two labels, by Proposition~\ref{prop:whole-number-counts-at-every-size--small-lists}, and one for each label alone.
+\section{How far the arithmetic reaches on few points}\label{sec:whole-number-counts-at-every-size--reach}\ReaderFocus{thm:whole-number-counts-at-every-size--arithmetic-threshold}
+
+There are two labels in this section, and ``pass'' is defined in \eqref{eq:whole-number-counts-at-every-size--two-table}. A sequence that passes on $M$ points need not pass on $M+1$. We show first that for large $M$ this does not happen any more.
+
+\begin{proposition}[An explicit recurrence]\label{prop:whole-number-counts-at-every-size--recurrence}
+Let $m\ge1$, let $k_0=1,k_1,k_2,\dots$ be integers, and $b_i=\sum_{l=0}^i(-1)^{i-l}\binom{m+1}{i-l}k_l$. For $i\ge1$
+\begin{equation}\label{eq:whole-number-counts-at-every-size--recurrence}
+ b_i=\frac1{i\binom{m+i}m}\sum_{s=1}^{\min(i,m+1)}(-1)^ss\binom{m+1}s\,h_{i-s}(m+i),
+\end{equation}
+with $h_j(m+i)$ from \eqref{eq:whole-number-counts-at-every-size--two-table}. If $k$ passes on $M\ge m$ points, then $b_i=0$ for all $i$ with $i_0<i\le M-m$, where $i_0=(m+1)\binom m{\lfloor m/2\rfloor}$.
+\end{proposition}\uses{sec:whole-number-counts-at-every-size--two-labels}
+
+\begin{proof}
+By \eqref{eq:whole-number-counts-at-every-size--factorial-moments} with $M=m+i$, $k_l=\binom{m+l}l\sum_j\frac{h_j(m+i)}{\binom{m+i}m}\binom jl/\binom il$. So $b_i=\sum_j\frac{h_j(m+i)}{\binom{m+i}m}\psi(j)$ with $\psi(j)=\sum_l(-1)^{i-l}\binom{m+1}{i-l}\binom{m+l}l\binom jl/\binom il$. As $\sum_j\binom ijx^j(1-x)^{i-j}\binom jl/\binom il=x^l$, the polynomial $\sum_j\psi(j)\binom ijx^j(1-x)^{i-j}$ is the coefficient of $z^i$ in
+\[
+ \Bigl(\frac{1-z}{1-xz}\Bigr)^{m+1}=\Bigl(1-\frac{(1-x)z}{1-xz}\Bigr)^{m+1}=1+\sum_{s=1}^{m+1}(-1)^s\binom{m+1}s(1-x)^s\sum_{i\ge s}\binom{i-1}{s-1}x^{i-s}z^i .
+\]
+Here $\binom{i-1}{s-1}=\frac si\binom is$. The polynomials $x^j(1-x)^{i-j}$, $0\le j\le i$, are linearly independent, so $\psi(i-s)=(-1)^s\frac si\binom{m+1}s$ for $1\le s\le\min(i,m+1)$, and $\psi(j)=0$ for the other $j$. This is \eqref{eq:whole-number-counts-at-every-size--recurrence}. If $k$ passes on $M\ge m+i$ points, then the numbers $h_j(m+i)/\binom{m+i}m$ are nonnegative with the sum $1$. So $|b_i|\le\frac1i\max_ss\binom{m+1}s=\frac{i_0}i$, since $s\binom{m+1}s=(m+1)\binom m{s-1}$. For $i>i_0$ the integer $b_i$ is $0$.
+\end{proof}\uses{lem:whole-number-counts-at-every-size--one-size}
+
+\begin{corollary}[On many points the finite list is the infinite one]\label{cor:whole-number-counts-at-every-size--stabilises}
+For each $m\ge1$ there is a number $M_m$ such that for $M\ge M_m$ the integer sequences $k_0=1,k_1,\dots,k_{M-m}$ that pass on $M$ points are exactly the beginnings of the sequences of Corollary~\ref{cor:whole-number-counts-at-every-size--two-label-list}, and different sequences have different beginnings.
+\end{corollary}\uses{sec:whole-number-counts-at-every-size--two-labels,cor:whole-number-counts-at-every-size--two-label-list}
+
+\begin{proof}
+Let $P_M$ be the set of the sequences $k_0,\dots,k_{M-m}$ that pass on $M$ points. It is finite, since $k_i=h_i(m+i)\le\binom{m+i}m$. Leaving out the last entry maps $P_{M+1}$ to $P_M$. For $M\ge m+i_0$ this map is injective, since $b_{M+1-m}=0$ determines $k_{M+1-m}$ from the entries before it. So from some $M$ on the sizes are constant and the maps are bijections, and then each element of $P_M$ is the beginning of exactly one sequence that passes on every number of points.
+\end{proof}\uses{prop:whole-number-counts-at-every-size--recurrence}
+
+The proof gives no value of $M_m$.
+
+\subsection{One marked point}\label{sec:whole-number-counts-at-every-size--one-marked}
+
+Now let $k_1=1$, as for the order $A_{(1,m)}$, whose sequence is $1,1,1,\dots$. How long can another sequence with this beginning pass?
+
+\begin{lemma}[First difference]\label{lem:whole-number-counts-at-every-size--first-difference}
+Let $m\ge1$ and $I\ge2$, and let the integers $k_0,k_1,\dots$ pass on $M=m+I$ points for the sample size $m$, with $k_i=1$ for $i<I$ and $k_I\ne1$. Then $I\le m+1$.
+\end{lemma}\uses{sec:whole-number-counts-at-every-size--two-labels}
+
+\begin{proof}
+If $k_I\ge2$, then $h_{I-1}(M)=\binom M{M-1}-Ik_I\ge0$ gives $2I\le m+I$. Otherwise $k_I=h_I(M)\ge0$ is $0$, and $h_{I-2}(M)=\binom M2-(I-1)M=\frac12(m+I)(m+1-I)\ge0$.
+\end{proof}\uses{sec:whole-number-counts-at-every-size--two-labels}
+
+\begin{theorem}[How far the arithmetic reaches for one marked point]\label{thm:whole-number-counts-at-every-size--arithmetic-threshold}\evidence{windows,last-steps,fourteen}
+For $m\ge1$ let $L(m)$ be the largest number of points on which, for the sample size $m$, a sequence of integers with $k_0=k_1=1$ other than $1,1,1,\dots$ passes; here two sequences are compared up to the last entry that is used. Then
+\begin{gather*}
+ L(1)=3,\qquad L(2)=5,\qquad L(m)=1+\tbinom{m+1}2\quad(3\le m\le11),\\
+ L(12)=92,\qquad L(13)=373,\qquad L(m)=\infty\quad(m\ge14).
+\end{gather*}
+For $m=14$ there is exactly one such sequence that passes on every number of points,
+\begin{equation}\label{eq:whole-number-counts-at-every-size--fourteen}
+ k_i=\sum_{l=0}^8a_l\binom{l+i}i,\qquad a=(3,-7,14,-22,26,-22,13,-5,1).
+\end{equation}
+It begins with $1,1,3,10,31,88,229,550$. The values for $3\le m\le13$ and the statement on $m=14$ are computer-assisted, by searches with certificates that a separate program checks.
+\end{theorem}\uses{sec:whole-number-counts-at-every-size--two-labels}
+
+\begin{proof}
+\emph{$m=1$.} We have $h_0(3)=3-3+k_2\ge0$ and $h_1(3)=3-2k_2\ge0$, so $k_2\in\{0,1\}$, and $1,1,0$ passes on three points. By Lemma~\ref{lem:whole-number-counts-at-every-size--first-difference} a sequence other than $1,1,1,\dots$ that passes on four points has $k_2=0$. By \eqref{eq:whole-number-counts-at-every-size--factorial-moments} an entry $0$ is followed by $0$, as $\binom ji/\binom Ii$ does not increase with $i$. So $k_3=0$, and $h_0(4)=4-6<0$.
+
+\emph{$m=2$.} On five points $h_3=k_3$, $h_2=5k_2-3k_3$, $h_1=10-10k_2+3k_3$ and $h_0=10-10+5k_2-k_3$, and these are not negative for $(k_2,k_3)=(1,0)$. From $h_2,h_1\ge0$ we get $10k_2\le10+3k_3\le10+5k_2$, so $k_2\le2$, and $k_2=2$ would need $\frac{10}3\le k_3\le\frac{10}3$. So on five points $(k_2,k_3)$ is $(0,0)$, $(1,0)$ or $(1,1)$. On six points an entry $0$ is again followed by $0$. The first case has $h_0(6)=15-20<0$ and the second $h_1(6)=20-30<0$. The third is $1,1,1,\dots$ by Lemma~\ref{lem:whole-number-counts-at-every-size--first-difference}.
+
+\emph{$m\ge3$, lower bounds.} The sequence $1+\binom i2$ passes on $1+\binom{m+1}2$ points and not on more, by the theorem ``The sequence $1+\binom i2$'' of the chapter ``Labelling Rules with Equal Counts on Sets of Equal Size''. For $m=12$ the sequence \eqref{eq:whole-number-counts-at-every-size--fourteen} passes on $92$ points and for $m=13$ on $373$. By Lemma~\ref{lem:whole-number-counts-at-every-size--one-size} this is the sign of the explicit sums \eqref{eq:whole-number-counts-at-every-size--combinations} for one size, which are computed with integers. For $m\ge14$ the sequence \eqref{eq:whole-number-counts-at-every-size--fourteen} passes on every number of points, by part (2) of the theorem ``The arithmetic often never stops'' of the same chapter.
+
+\emph{$m\ge3$, upper bounds.} For $3\le m\le11$ a complete search with exact integers finds no sequence other than $1,1,1,\dots$ on $2+\binom{m+1}2$ points. For $m=12$ it finds none on $93$ points. For $m=13$ it finds two on $93$ points. They are the beginnings of $k_i=\sum_{l=0}^8a_l\binom{l+i}i$ with $a=(4,-12,26,-40,44,-34,18,-6,1)$ and with the $a$ of \eqref{eq:whole-number-counts-at-every-size--fourteen}. By \eqref{eq:whole-number-counts-at-every-size--combinations} all $h_j$ are explicit sums. The first passes on $105$ points and the second on $373$. If $v$ is added to the last entry $k_I$, then $h_j(m+I)$ changes by $(-1)^{I-j}\binom Ijv$. For each number of points from $94$ on, two values of $j$ show that only $v=0$ is possible, and on $106$ and $374$ points two values of $j$ exclude every integer $v$. These pairs are stored as a certificate.
+
+\emph{$m=14$.} The search finds three sequences on $107$ points. By Corollary~\ref{cor:whole-number-counts-at-every-size--two-label-list} a sequence with $k_1=1$ that passes at every size has the form \eqref{eq:whole-number-counts-at-every-size--two-label-sequence}, so it is determined by $k_0,\dots,k_{13}$, and so by its beginning on $107$ points. For two of the three the polynomial in \eqref{eq:whole-number-counts-at-every-size--two-label-sequence} has a negative value, at $u=\frac13$ and at $u=5$. The third is \eqref{eq:whole-number-counts-at-every-size--fourteen}.
+
+\emph{The search and its certificate.} Let $N=M-m$. Each node $k_0,\dots,k_{i-1}$ of the search tree has two polynomials $p(d)=\pm\prod_r(d-r)$ of degree $i$, one of each sign, that are not negative on $\{0,\dots,N\}$. With $p=\sum_l\beta_l\binom dl$ the inequality
+\[
+ \sum_jh_j(M)p(j)=\sum_l\beta_lk_l\binom M{m+l}\ge0
+\]
+gives a lower and an upper bound for $k_i$ in terms of the entries before it, and the search follows all integers between them. The branch $1,1,1,\dots$ is left after the index $m+1$, by Lemma~\ref{lem:whole-number-counts-at-every-size--first-difference}. The stored certificate consists of the roots $r$ for each node. The checking program computes the signs on the whole grid and the bounds again, and it tests that the tree is complete.
+\end{proof}\uses{lem:whole-number-counts-at-every-size--first-difference,cor:whole-number-counts-at-every-size--two-label-list,lem:whole-number-counts-at-every-size--one-size}
+
+For $m=12$ and $13$ the formula $1+\binom{m+1}2$ would give $79$ and $92$. There the sequence \eqref{eq:whole-number-counts-at-every-size--fourteen} lasts longer. For these $m$ its polynomial in \eqref{eq:whole-number-counts-at-every-size--two-label-sequence} is still negative for some $u>0$, by Theorem~\ref{thm:whole-number-counts-at-every-size--arithmetic-threshold} and Corollary~\ref{cor:whole-number-counts-at-every-size--two-label-list}, but few points do not show it.
+
+\subsection{Rules with one marked point}\label{sec:whole-number-counts-at-every-size--rules}
+
+Let a deterministic rule mark, for each $m$-element subset $S$ of a finite set, some of the points outside $S$. It has the \emph{type} $(1,m)$ if in each set with $m+1$ points exactly one point is marked by the $m$ others. Let $N(1,m)$ be the largest number of points of a set with such a rule that has constant tables, as defined in the introduction, which are not those of the order $A_{(1,m)}$. By the chapter ``Labelling Rules with Equal Counts on Sets of Equal Size'' $N(1,m)$ is finite, it is at least $2m+1$, and it is $2m+1$ for $m\le4$.
+
+\begin{corollary}[Rules of type $(1,m)$]\label{cor:whole-number-counts-at-every-size--rule-bounds}\evidence{windows,last-steps}
+Let $1\le m\le13$. Let a deterministic rule mark, for each $m$-element subset $S$ of a finite set $X$, some of the points outside $S$, so that subsets of $X$ of equal size have equal counts of marks and in each subset with $m+1$ points exactly one point is marked by the $m$ others. If $X$ has more than $L(m)$ points, with $L(m)$ as in Theorem~\ref{thm:whole-number-counts-at-every-size--arithmetic-threshold}, then the counts are those of the order $A_{(1,m)}$. So $N(1,m)\le1+\binom{m+1}2$ for $3\le m\le11$, $N(1,12)\le92$ and $N(1,13)\le373$. For $m\ge3$ this is computer-assisted.
+\end{corollary}\uses{thm:whole-number-counts-at-every-size--arithmetic-threshold}
+
+\begin{proof}
+For $W\subset X$ with $m+i$ points let $k_i$ be the number of the $S\subset W$ that mark all points of $W\setminus S$. By the lemma ``Bases determine the tables'' of the chapter just quoted these numbers depend only on $i$, and the number of $S$ in a set of $M$ points with exactly $j$ marked points is $h_j(M)$ in \eqref{eq:whole-number-counts-at-every-size--two-table}. So $k$ passes on $|X|$ points, and $k_1=1$. The counts are those of the order exactly if $k$ is $1,1,1,\dots$.
+\end{proof}\uses{thm:whole-number-counts-at-every-size--arithmetic-threshold}
+
+Table~\ref{tab:whole-number-counts-at-every-size--reach} compares the bounds. For $m\le3$ the arithmetic alone gives the exact value of $N(1,m)$. For $m=4$ the chapter just quoted has $N(1,4)=9$, which is better than $11$. For $5\le m\le13$ only a Ramsey number was known as an upper bound. For $m\ge14$ the arithmetic gives no bound.
+
+\begin{table}[ht]
+\centering\small
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}lrrrrrrrrrrrrrc@{}}
+\toprule
+$m$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & $9$ & $10$ & $11$ & $12$ & $13$ & $\ge14$\\
+\midrule
+$L(m)$ & $3$ & $5$ & $7$ & $11$ & $16$ & $22$ & $29$ & $37$ & $46$ & $56$ & $67$ & $92$ & $373$ & $\infty$\\
+$N(1,m)$, at least & $3$ & $5$ & $7$ & $9$ & $11$ & $13$ & $15$ & $17$ & $19$ & $21$ & $23$ & $25$ & $27$ & $2m+1$\\
+$N(1,m)$, at most & $3$ & $5$ & $7$ & $9$ & $16$ & $22$ & $29$ & $37$ & $46$ & $56$ & $67$ & $92$ & $373$ & Ramsey\\
+\bottomrule
+\end{tabular}
+\caption{The last number of points $L(m)$ on which a sequence with $k_1=1$ other than $1,1,1,\dots$ passes, and the known bounds for rules of type $(1,m)$. The values of $L(m)$ for $3\le m\le13$ and the value $N(1,4)=9$ are computer-assisted. ``Ramsey'' stands for a Ramsey number that depends on $m$.}\label{tab:whole-number-counts-at-every-size--reach}
+\end{table}
+\section{Large sizes are enough, and a bound for the coefficients}\label{sec:whole-number-counts-at-every-size--large-sizes}\ReaderFocus{thm:whole-number-counts-at-every-size--large-sizes}
+
+The results of this section add to Theorem~\ref{thm:whole-number-counts-at-every-size--integer-measures}. No other section uses them. We use the notation of Section~\ref{sec:whole-number-counts-at-every-size--measures}.
+
+\begin{theorem}[All but finitely many counts are enough]\label{thm:whole-number-counts-at-every-size--large-sizes}
+Let $n\ge1$, let $\sigma>0$ be real, and let $\nu$ be a finite signed measure on $\Delta$. If $F_\nu(c)$ is an integer for all but finitely many $c\in\Z_{\ge0}^{n+1}$, then $F_\nu(c)$ is an integer for every $c$. In particular, $\nu(\Delta)$ is an integer.
+\end{theorem}\uses{sec:whole-number-counts-at-every-size--measures}
+
+\begin{proof}
+Let $\nu\ne0$. We follow the proof of Theorem~\ref{thm:whole-number-counts-at-every-size--integer-measures}. The number $b_c$ is a combination with integer coefficients of the $F_\nu(c-d)$ with $d\in\{0,\dots,K\}^{n+1}$ and $d\le c$. So $b_c$ is an integer for all but finitely many $c$. As $b_c\to0$, only finitely many $b_c$ are not $0$, and $Q$ is a polynomial, now with real coefficients. The steps on the degree and the sign do not use that the $a_p$ are integers. So $\sigma$ is an integer and $\nu=\sum_pa_p\Dir(p)$ with real $a_p$, where $p$ runs over the integer vectors $p\ge0$ with $|p|=\sigma$.
+
+We show that the $a_p$ are integers. Let $U$ be a nonempty set of labels, and suppose that $a_p$ is an integer for each $p$ whose support $\{i:p_i>0\}$ contains $U$ strictly. Take $c$ with $c_i=0$ for $i\notin U$ and $c_i\ge1$ for $i\in U$. By \eqref{eq:whole-number-counts-at-every-size--order-table} only the $p$ whose support contains $U$ contribute to $F_\nu(c)=\sum_pa_pA_p(c)$. The terms with a larger support are integers. So, if the $c_i$ with $i\in U$ are large,
+\begin{equation}\label{eq:whole-number-counts-at-every-size--support}
+ \sum_{p\text{ with support }U}a_p\prod_{i\in U}\binom{p_i-1+c_i}{p_i-1}
+\end{equation}
+is an integer. A polynomial in several variables whose values at all large integer points are integers has integer values at all integer points, because a repeated difference expresses each value by values at larger points, with integer coefficients. So its coefficients in the basis of the products $\prod_{i\in U}\binom{c_i}{r_i}$ are integers. The products $\prod_{i\in U}\binom{c_i+r_i}{r_i}$ are another basis of the same lattice, since $\binom{c+r}r=\sum_{s\le r}\binom r{s}\binom c{s}$ has the coefficient $1$ at $\binom cr$. So the $a_p$ in \eqref{eq:whole-number-counts-at-every-size--support} are integers. This proves the claim for all $U$, from the set of all labels down to the single labels. By Lemma~\ref{lem:whole-number-counts-at-every-size--generating-function} all $F_\nu(c)$ are integers.
+\end{proof}\uses{thm:whole-number-counts-at-every-size--integer-measures,lem:whole-number-counts-at-every-size--generating-function}
+
+\begin{corollary}[Tables that are whole numbers from some size on]\label{cor:whole-number-counts-at-every-size--large-tables}
+Let $m,n\ge1$, and let $F(c)\ge0$, $c\in\Z_{\ge0}^{n+1}$, be real numbers with $F(0)=1$ and \eqref{eq:whole-number-counts-at-every-size--thinning}. If $F(c)$ is an integer for all but finitely many $c$, then $F$ is an integer table system.
+\end{corollary}\uses{def:whole-number-counts-at-every-size--system}
+
+\begin{proof}
+By Lemma~\ref{lem:whole-number-counts-at-every-size--limit-law} $F=F_\nu$ with a probability $\nu$ and $\sigma=m+1$. Apply Theorem~\ref{thm:whole-number-counts-at-every-size--large-sizes}.
+\end{proof}\uses{lem:whole-number-counts-at-every-size--limit-law,thm:whole-number-counts-at-every-size--large-sizes}
+
+\begin{proposition}[A bound for the coefficients]\label{prop:whole-number-counts-at-every-size--coefficient-bound}
+Let $n\ge1$, let $\sigma\ge1$ be an integer, and let $\nu=\sum_pa_p\Dir(p)$ with integers $a_p$, where $p$ runs over the integer vectors $p\in\Z_{\ge0}^{n+1}$ with $|p|=\sigma$. Then
+\[
+ |a_p|\le2^{(n+2)\sigma}\,\|\nu\|\prod_{i=0}^n\binom{\sigma+1}{p_i}\qquad\text{for all }p,
+\]
+where $\|\nu\|$ is the total variation. In Theorem~\ref{thm:whole-number-counts-at-every-size--integer-tables} this holds with $\sigma=m+1$ and $\|\nu\|=1$.
+\end{proposition}\uses{sec:whole-number-counts-at-every-size--measures}
+
+\begin{proof}
+Now $K=\sigma$, and $Q=\sum_pa_p\prod_iw_i^{\sigma-p_i}$ has a degree of at most $\sigma$ in each $z_i$. In the proof of Theorem~\ref{thm:whole-number-counts-at-every-size--integer-measures} $C=2^{(n+2)\sigma}$, so $|b_c|\le2^{(n+2)\sigma}\|\nu\|$. Put $z_i=1-w_i$ in $Q=\sum_cb_cz^c$. The coefficient of $\prod_iw_i^{\sigma-p_i}$ gives
+\[
+ a_p=\sum_{c\in\{0,\dots,\sigma\}^{n+1}}b_c\prod_i(-1)^{\sigma-p_i}\binom{c_i}{\sigma-p_i} .
+\]
+As $\sum_{r=0}^\sigma\binom r{\sigma-p_i}=\binom{\sigma+1}{\sigma-p_i+1}=\binom{\sigma+1}{p_i}$, the bound follows.
+\end{proof}\uses{thm:whole-number-counts-at-every-size--integer-measures}
+
+So for given $m$ and $n$ the integer table systems are among finitely many explicit candidates. The bound is far from sharp in the lists of Section~\ref{sec:whole-number-counts-at-every-size--small-lists}, where $|a_p|\le1$.
+\section{Conclusion and limits}\label{sec:whole-number-counts-at-every-size--conclusion}\ReaderFocus{thm:whole-number-counts-at-every-size--integer-tables}
+
+Choices of dividers in a row of balls give whole numbers for trivial reasons. The converse is that whole numbers that fit together at every length come from such choices, with signs. What makes this work is that the generating function of the counts, multiplied by $\prod_i(1-z_i)^{m+1}$, has integer coefficients that tend to $0$. On few points the condition is weaker, and how much weaker depends on $m$. An array that begins like the order with one red gap and is not this order lasts at most up to $67$ balls for $m=11$, up to $92$ for $m=12$ and up to $373$ for $m=13$. For $m\ge14$ one of them lasts for ever, and it is a combination of orders.
+
+The limits are these.
+\begin{itemize}
+\item Theorems~\ref{thm:whole-number-counts-at-every-size--integer-tables} and~\ref{thm:whole-number-counts-at-every-size--integer-measures} are about arrays of numbers. An integer table system need not be the table of a deterministic rule, and on infinite sets only the single orders are.
+\item The combinations have coefficients of both signs in general, and the condition \eqref{eq:whole-number-counts-at-every-size--density-sign} must be checked for each. Complete lists are given only for two labels with $m\le4$, for $m=n+1$ with all labels in use, and for three labels with $m=4$.
+\item Corollary~\ref{cor:whole-number-counts-at-every-size--stabilises} says that for many points the finite lists are the beginnings of the infinite ones, but it gives no value of the number of points $M_m$ from which this holds.
+\item Theorem~\ref{thm:whole-number-counts-at-every-size--arithmetic-threshold} is only about two labels and $k_1=1$. For $5\le m\le13$ the bounds of Corollary~\ref{cor:whole-number-counts-at-every-size--rule-bounds} are upper bounds, and nothing is claimed about their being attained by rules.
+\end{itemize}
+
+Theorem~\ref{thm:whole-number-counts-at-every-size--arithmetic-threshold} for $m\ge3$ and Corollary~\ref{cor:whole-number-counts-at-every-size--rule-bounds} for $m\ge3$ are computer-assisted. The searches for $3\le m\le14$ end in certificates, which are stored in the directory \texttt{verification} of this chapter together with the program that made them. One program checks the trees for $3\le m\le13$, a second one the last steps for $m=12$ and $13$, and a third one the case $m=14$. What has to be trusted is these three short programs, and not the search. For $m\ge14$ the theorem also uses the quoted result that the sequence \eqref{eq:whole-number-counts-at-every-size--fourteen} passes at every size, which rests on a short computation in rational arithmetic. All other statements are proved in the text or quoted; a fourth program tests the small tables and lists.
+\endgroup

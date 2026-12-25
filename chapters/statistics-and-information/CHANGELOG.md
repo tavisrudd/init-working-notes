@@ -1,5 +1,20 @@
 # Statistics and Information: changes
 
+## v0.79.0
+
+Cross-references to related chapters and short remarks added in:
+
+- Choosing the Best of k Prediction Scores on Independent Calibration Data Costs at Most a Harmonic Number.
+- How Much One Exact Cooling Run Reveals About a Singularity: Log-Cubed Precision and a Ratio of Beta Functions.
+- Cross-Conformal Prediction and CV+ with a Symmetric Training Algorithm Miss with Probability Below Twice the Level.
+- Only Groups of Permutations Are Valid for All Sums at All Levels, and Swaps Are Wrong by Less than a Factor Two.
+- Exact Randomisation Tests with Balanced Re-Draws and the Existence of Designs.
+- The Worst Failure of Joint Tests Is a Shannon Capacity.
+- Two Draws Detect Positivity.
+- An Exact Early Claim Fixed in Advance Cannot Improve: The First-Order Price of Stopping Times for Independent Data.
+
+No released statement or number has changed.
+
 ## v0.78.0
 
 One new chapter:

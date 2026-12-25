@@ -1,5 +1,17 @@
 # Categories, Logic and Discrete Structures: changes
 
+## v0.79.0
+
+One new chapter:
+
+- Whole-Number Counts at Every Size Are Whole-Number Combinations of Orders.
+
+Cross-references to related chapters and short remarks added in:
+
+- Labelling Rules with Equal Counts on Sets of Equal Size: Matchings, Steiner Systems and Designs.
+
+No released statement or number has changed.
+
 ## v0.78.0
 
 Two new chapters:

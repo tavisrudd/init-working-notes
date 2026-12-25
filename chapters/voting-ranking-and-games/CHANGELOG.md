@@ -1,5 +1,14 @@
 # Voting, Ranking and Games: changes
 
+## v0.79.0
+
+Cross-references to related chapters and short remarks added in:
+
+- With I.I.D. Unit-Demand Buyers and No Ties, Fresh Demand at Highest Sample-Clearing Prices Is Dirichlet.
+- When Can Random Lists Serve Every Good? With I.I.D. Lists in a Poisson Stream, the Time Is a Maximum of Sums of Exponentials.
+
+No released statement or number has changed.
+
 ## v0.77.0
 
 Extended:
