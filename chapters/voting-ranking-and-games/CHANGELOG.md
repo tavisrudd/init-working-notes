@@ -1,5 +1,11 @@
 # Voting, Ranking and Games: changes
 
+## v0.68.0
+
+One new chapter.
+
+- Different Voting Rules Whose Chance of Passage Has the Same Law for Independent Uniform Voter Probabilities.
+
 ## v0.67.0
 
 Two chapters extended.

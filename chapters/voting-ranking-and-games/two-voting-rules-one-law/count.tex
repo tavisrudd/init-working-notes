@@ -1,0 +1,50 @@
+\section{The number of laws}\label{sec:count}\ReaderFocus{thm:law-count}
+
+We keep the model of Section~\ref{sec:model}. Different moments prove that two laws are different, and the three coincidences prove that laws are equal. For at most four voters the two methods meet.
+
+\begin{theorem}[Up to three voters]\label{thm:law-count}\evidence{four_voters}
+Let $d\le3$. Two rules for $d$ voters have the same law of passage if and only if they are equivalent. So there are $3$, $6$ and $22$ laws for $d=1,2,3$.
+\end{theorem}\uses{sec:model}
+
+\begin{proof}[Proof of Theorems~\ref{thm:law-count} and~\ref{thm:four}]
+The program \texttt{four\_voters.py} finds the classes of all $2^{2^d}$ rules by listing complete orbits. For one rule in each class it computes the first seven moments of $\tilde f(u)$ modulo the prime $2^{31}-1$. The power $\tilde f^r$ has degree at most $r\le7$ in each variable. So its integral is a sum over the nodes $0,1,\dots,7$ in each coordinate, with weights whose denominators are not divisible by the prime. Different residues prove different moments, hence different laws. The program finds $3$, $6$, $22$ and $386$ different vectors of residues for $d=1,2,3,4$. For $d\le3$ these are the numbers of classes.
+
+For $d=4$ the program then joins two classes if their laws are equal by Corollary~\ref{cor:not-determined} with $k=1$, by Corollary~\ref{cor:two-pairs} with $k=1$, or by Theorem~\ref{thm:third} for $F$, $G$ or for $1-F$, $1-G$. It goes through all functions $\phi$ and all choices in these statements. The three steps make $12$, $3$ and $1$ new joins, and $402-16=386$ sets of classes remain. So there are at most $386$ laws, and therefore exactly $386$. As there are as many vectors of residues, rules with equal moments up to order seven have the same law.
+\end{proof}\proves{thm:four}\uses{cor:not-determined,cor:two-pairs,thm:third}
+
+If the exchange $f\mapsto1-f$ of the outcome were counted as a symmetry too, there would be $222$ classes of rules for four voters in place of $402$.
+
+Table~\ref{tab:pairs} lists the fifteen laws that belong to more than one class. A rule is written there as a \emph{mask}, a hexadecimal number whose binary digit with the value $2^{x_1+2x_2+4x_3+8x_4}$ is $f(x)$. For example, \texttt{8000} is unanimity and \texttt{fffe} passes unless all say no. Each class is represented by its least mask.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}cll@{\qquad\quad}cll@{}}
+\toprule
+Votes & Classes & Reason & Votes & Classes & Reason\\
+\midrule
+5 & \texttt{0199}, \texttt{01a9} & swap & 8 & \texttt{1796}, \texttt{17ac} & $V,W$\\
+6 & \texttt{03c6}, \texttt{0666} & swap & 9 & \texttt{03df}, \texttt{0777} & swap\\
+6 & \texttt{0693}, \texttt{07b0} & $V,W$ & 9 & \texttt{06f7}, \texttt{07b7} & swap\\
+7 & \texttt{01af}, \texttt{0357} & swap & 9 & \texttt{19f9}, \texttt{19fa} & swap\\
+7 & \texttt{01eb}, \texttt{035b} & swap & 10 & \texttt{1be7}, \texttt{1ff2} & $V,W$\\
+7 & \texttt{03d9}, \texttt{0676} & swap & 10 & \texttt{1efa}, \texttt{1ff1} & swap\\
+8 & \texttt{01ef}, \texttt{035f} & swap & 11 & \texttt{1efe}, \texttt{1ff3} & swap\\
+8 & \texttt{03d7}, \texttt{066f}, \texttt{0677} & swap; $F,G$ & & & \\
+\bottomrule
+\end{tabular}
+\caption{The laws of passage for four voters that belong to more than one class of rules. ``Votes'' is the number of the $16$ votes at which the proposal passes. The reasons are the hidden swap (Corollary~\ref{cor:not-determined}), the vectors $V$ and $W$ (Corollary~\ref{cor:two-pairs}) and the pair $F$, $G$ (Theorem~\ref{thm:third}). The rules of $F$ and $G$ are in the classes \texttt{066f} and \texttt{0677}, and the swap joins \texttt{03d7} to \texttt{0677}. No row has monotone rules in two of its classes.}\label{tab:pairs}
+\end{table}
+
+\begin{proposition}[Five voters]\label{prop:five}\evidence{five_voters}\evidence{identities}
+For five voters there are $1228158$ classes of equivalent rules, and at least $1217405$ and at most $1224966$ laws of passage. The first seven moments do not determine the law: the masks \texttt{7b4d286} and \texttt{7b4d81a}, in which the binary digit with the value $2^{x_1+2x_2+4x_3+8x_4+16x_5}$ is $f(x)$, have the same moments of order $1$ to $7$ and different moments of order $8$.
+\end{proposition}\uses{sec:model}
+
+\begin{proof}
+A rule for five voters is a pair $(g,h)$ of rules for four voters, one for each vote of the last voter. If $v$ is the probability of a yes of the last voter,
+\[
+ \E\bigl(v\tilde h+(1-v)\tilde g\bigr)^r=\frac1{r+1}\sum_{i+j=r}\E\,\tilde g^i\tilde h^j .
+\]
+Up to a symmetry of the first four voters and an exchange for the last one, $g$ is the least mask of its class, and the class of $h$ does not come before that of $g$. The program \texttt{five\_voters.rs} goes through all these pairs. For each it computes the first nine moments of $2\tilde f(u)-1$ modulo the prime $2147483543$ by a Gauss rule with five nodes in each coordinate, which is exact to degree $9$. The denominators are not divisible by the prime. The program stores a hash value of each vector of residues. Different hash values prove different laws, and a collision can only lower the count. There are $1217404$ different values. The masks \texttt{3ddf928} and \texttt{3ddf682} have the same stored value, but different moments of order $11$ modulo the prime. So they add one more law.
+
+The number of classes is found by Burnside's lemma. The program joins classes as in the proof of Theorem~\ref{thm:law-count}, now with $k=2$, and for $F$ and $G$ with a fifth voter, each of whose two votes selects one of $0$, $1$, the rule and its complement. That this keeps laws equal follows as in Corollary~\ref{cor:not-determined}: for a fixed probability of a yes of the fifth voter, the chances of passage of the two rules are the same function of $F$ and of $G$. The three steps make $3116$, $72$ and $4$ new joins, and $1228158-3192=1224966$ sets of classes remain. The program \texttt{identities.py} computes the moments of the masks \texttt{7b4d286} and \texttt{7b4d81a} exactly. Those of order $8$ differ by $\frac1{10001880000}$.
+\end{proof}\uses{cor:not-determined,cor:two-pairs,thm:third}

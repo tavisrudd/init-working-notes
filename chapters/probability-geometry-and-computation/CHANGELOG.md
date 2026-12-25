@@ -1,5 +1,11 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.68.0
+
+One new chapter.
+
+- Uniform Laws on Convex Bodies, Projected to a Line, Are Distribution-Free Coverage Laws for Rules with One Shared Coin.
+
 ## v0.67.0
 
 One new chapter.
