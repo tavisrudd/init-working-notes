@@ -1,5 +1,12 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.63.0
+
+Two new chapters.
+
+- How Many Causes Does a Failure Have? Critical Percolation and the Threshold at Order log L.
+- Three Boxes and the Arrow of Time.
+
 ## v0.60.0
 
 The working notes now have one PDF for each part. The numbers of chapters, sections, theorems and equations are unchanged. Tables and figures are numbered within each part.

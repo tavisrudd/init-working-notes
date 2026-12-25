@@ -1,5 +1,11 @@
 # Positivity and Hidden Structure: changes
 
+## v0.63.0
+
+One new chapter.
+
+- All Correlations Have One Sign in the Steady State of the Asymmetric Exclusion Process with Entry at One End and Exit at the Other.
+
 ## v0.62.0
 
 Three new chapters, one chapter extended.

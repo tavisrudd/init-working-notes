@@ -1,5 +1,12 @@
 # Statistics and Information: changes
 
+## v0.63.0
+
+Two new chapters.
+
+- When Can Two Adaptive Surveys Be Merged?
+- What Experiments Tell about Individuals.
+
 ## v0.62.0
 
 Four new chapters.

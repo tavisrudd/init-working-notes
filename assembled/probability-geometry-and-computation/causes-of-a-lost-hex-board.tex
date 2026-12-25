@@ -1,0 +1,785 @@
+\part{How Many Causes Does a Failure Have? Critical Percolation and the Threshold at Order log L}\label{part:causes-of-a-lost-hex-board}
+\begingroup
+\begin{abstract}
+Fill the cells of a Hex board of side $L$ by fair coins and suppose that one colour fails to connect its two sides. Which cells caused the failure? We compare three definitions of actual cause: but-for causes, the modified definition of Halpern, and the original definition of Halpern and Pearl. A cause has responsibility $1/k$ if $k-1$ is the least number of other cells that must be changed before it decides the outcome. Conditioned on the loss, the expected numbers of causes are $L^{3/4+o(1)}$, of order $L^2b(L)=L^{2-\xi+o(1)}$, and $L^2/2$ up to a lower-order term, where $b(L)$ is the probability of two disjoint arms of one colour and $\xi=0.3566\ldots$ is the backbone exponent; the first exponent is known. The definitions agree, to leading exponent $3/4$, on the expected number of causes of responsibility at least $1/k$ when $k=o(\log L)$. At $k=\theta\log L$ the expected numbers of modified and of original causes exceed $L^{3/4}$ by a power of $L$ for every $\theta>0$, and for $k\ge A\log L$ with a large constant $A$ they also differ from each other by a power of $L$. Whether these two differ for small $\theta$ is open. In the window we give explicit upper bounds for both in terms of a function known from extreme nesting in conformal loop ensembles. The main step shows that two disjoint closed arms can be chosen apart from each other at the cost of a constant factor. On a critical tree the count at every level is, up to polynomial factors in the depth, the volume of a Hamming ball, for the modified and the original definition alike. For a majority vote there is no threshold. The results on boards are for site percolation on the triangular lattice and use known arm estimates.
+\end{abstract}
+\section{Introduction}\label{sec:causes-of-a-lost-hex-board--intro}\ReaderFocus{thm:causes-of-a-lost-hex-board--levels}
+
+Fill a Hex board at random, each cell black or white by the toss of a fair coin. White needs a white path from left to right and does not have one. Which black cells caused the loss, and how much is each to blame? The theory of actual causation offers several
+definitions, usually compared on stories with a handful of events. On a large random board the comparison becomes a matter of counting, and critical percolation does the counting.
+
+\subsection*{A board of nine cells}
+
+Let $\mathbb T$ be the triangular lattice, with sites $ae_1+be_2$, where $a,b\in\Z$, $e_1=1$ and $e_2=e^{\ii\pi/3}$. Two sites are adjacent if their Euclidean distance is $1$; the sites are the centres of the cells of a hexagonal tiling. The \emph{board} is the rhombus
+\[
+\Lambda=\Lambda_L=\{ae_1+be_2:0\le a,b\le L-1\},\qquad L\ge2,
+\]
+with left, right, bottom and top sides $a=0$, $a=L-1$, $b=0$, $b=L-1$. A \emph{configuration} $\omega$ makes each site open (white) or closed (black). A path is a sequence of distinct sites, each adjacent to the next. Put $f(\omega)=1$ if an open path in $\Lambda$ joins the left side to
+the right side, and $f(\omega)=0$ otherwise. The board is \emph{lost} when $f(\omega)=0$. By the Hex theorem this happens exactly when a closed path in $\Lambda$ joins the top to the bottom.
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}{0.47\textwidth}\centering
+\begin{tikzpicture}[scale=0.95]
+\foreach \a/\b/\n in {0/0/,0/1/,1/2/,2/1/}
+ {\draw ({\a+\b/2+0.577*cos(30)},{\b*0.866+0.577*sin(30)}) \foreach \t in {90,150,210,270,330} {-- ({\a+\b/2+0.577*cos(\t)},{\b*0.866+0.577*sin(\t)})} -- cycle;}
+\foreach \a/\b/\n in {0/2/1,1/1/2,1/0/3,2/0/4,2/2/5}
+ {\filldraw[fill=black!25] ({\a+\b/2+0.577*cos(30)},{\b*0.866+0.577*sin(30)}) \foreach \t in {90,150,210,270,330} {-- ({\a+\b/2+0.577*cos(\t)},{\b*0.866+0.577*sin(\t)})} -- cycle;
+  \node at ({\a+\b/2},{\b*0.866}) {$\n$};}
+\node[left] at (-0.35,1.25) {left};
+\node[right] at (3.6,0.55) {right};
+\node[above] at (2,2.35) {top};
+\node[below] at (1,-0.6) {bottom};
+\end{tikzpicture}
+\end{minipage}
+\begin{minipage}{0.5\textwidth}\centering\small
+\begin{tabular}{lccc}
+\toprule
+site & but-for & modified & original\\
+\midrule
+$1$, $2$ & $1$ & $1$ & $1$\\
+$3$, $4$ & no cause & $1/2$ & $1/2$\\
+$5$ & no cause & no cause & $1/3$\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\caption{A lost board of side $3$. Closed sites are shaded and numbered. The table gives the responsibility of each closed site under the three definitions. Open sites are not causes.}\label{fig:causes-of-a-lost-hex-board--board}
+\end{figure}
+\ReaderFigure{Rhombic Hex board of side 3 with five closed cells. In coordinates (a,b): cell 1 is (0,2), cell 2 is (1,1), cell 3 is (1,0), cell 4 is (2,0), cell 5 is (2,2). Beside it a table of responsibilities: cells 1 and 2 have 1 in all senses; cells 3 and 4 have one half in the modified and the original sense; cell 5 has one third in the original sense only.}
+
+On the board of Figure~\ref{fig:causes-of-a-lost-hex-board--board} every closed path from top to bottom uses the sites $1$ and $2$ and then $3$ or $4$. Opening site $1$ alone wins the game, and so does opening site $2$ alone. Neither $3$ nor $4$ has this power, but opening both wins, while opening one of them does not. Site $5$ lies on no closed path from top to bottom. Still, if
+site $1$ were open and the open neighbour of $5$ below it were closed, the state of $5$ would decide the game. Is $5$ a cause of the loss? Here the definitions disagree.
+
+\subsection*{Three definitions}
+
+Let $f:\{0,1\}^V\to\{0,1\}$ be a function of finitely many inputs and $\omega$ the actual input. For $T\subseteq V$ let $\omega^T$ be $\omega$ with the coordinates in $T$ flipped.
+
+\begin{definition}[Causes and responsibility]\label{def:causes-of-a-lost-hex-board--causes}
+A \emph{block} at $\omega$ is an inclusion-minimal set $T$ with $f(\omega^T)\ne f(\omega)$. Let $i\in V$.
+\begin{itemize}[nosep]
+\item $i$ is a \emph{but-for cause} if $\{i\}$ is a block. Its responsibility is $1$.
+\item $i$ is a \emph{modified cause} if it belongs to a block. Its responsibility is $1/k$, with $k$ the least size of a block that contains $i$.
+\item $i$ is an \emph{original cause} if there is a set $T\ni i$ with $f(\omega^T)\ne f(\omega)$ and $f(\omega^{T\setminus\{i\}})=f(\omega)$. Its responsibility is $1/k$, with $k$ the least size of such a set $T$.
+\end{itemize}
+An input that is not a cause has responsibility $0$.
+\end{definition}\uses{sec:causes-of-a-lost-hex-board--intro}\ReaderCites{causes-of-a-lost-hex-board--Halpern2015,causes-of-a-lost-hex-board--ChocklerHalpern2004}
+
+So responsibility $1/k$ means that the input decides the outcome once $k-1$ others have been changed, and that $k-1$ is the least number with this property. In Section~\ref{sec:causes-of-a-lost-hex-board--boards} we check that for a function of independent inputs these are the definitions of Halpern and Pearl in the original version, of Halpern \cite{causes-of-a-lost-hex-board--Halpern2015} in the modified version, and of
+Chockler and Halpern \cite{causes-of-a-lost-hex-board--ChocklerHalpern2004} for the degree of responsibility. The updated version of Halpern and Pearl \cite{causes-of-a-lost-hex-board--HalpernPearl2005} gives the same single causes as the modified one. The number $1/k$ for the modified definition is the convention used in this chapter. Halpern's book \cite{causes-of-a-lost-hex-board--Halpern2016} treats responsibility as well, and we claim no novelty for the convention.
+
+A block is a set $T$ as in the third item. So but-for causes are modified causes, modified causes are original causes, and the responsibility can only grow from the second sense to the third.
+
+\subsection*{Results}
+
+From now on every site is open or closed with probability $\frac12$, independently. This is critical site percolation. The reflection $a\leftrightarrow b$ with exchange of the two states shows that the board is lost with probability exactly $\frac12$. Let $N_{\mathrm{but}},N_{\mathrm{mod}},N_{\mathrm{org}}$ be the numbers of but-for,
+modified and original causes of a lost board, and $R_{\mathrm{but}},R_{\mathrm{mod}},R_{\mathrm{org}}$ the sums of the corresponding responsibilities. On a won board all of them are $0$.
+Let $b(r)$ be the probability that two disjoint closed paths lead from neighbours of a given site to sites at graph distance $r$ from it, inside the ball of radius $r$ and avoiding the site itself. Nolin, Qian, Sun and Zhuang \cite{causes-of-a-lost-hex-board--NQSZ2023} proved that
+\begin{equation}\label{eq:causes-of-a-lost-hex-board--backbone}
+b(r)=r^{-\xi+o(1)},\qquad \xi=0.35666683671288\ldots
+\end{equation}
+We write $A\asymp B$ if $A/B$ lies between two positive constants for all $L\ge2$, and $\log$ is the natural logarithm.
+
+\begin{theorem}[Sizes of the sets of causes]\label{thm:causes-of-a-lost-hex-board--sizes}
+For critical site percolation on the board $\Lambda_L$, conditioned on being lost,
+\begin{align*}
+\E[N_{\mathrm{but}}\mid f=0]&=L^{3/4+o(1)}, & R_{\mathrm{but}}&=N_{\mathrm{but}},\\
+\E[N_{\mathrm{mod}}\mid f=0]&\asymp L^2b(L)=L^{2-\xi+o(1)}, & \E[R_{\mathrm{mod}}\mid f=0]&\asymp L^2b(L)/\log L,\\
+\E[N_{\mathrm{org}}\mid f=0]&=\tfrac12L^2+\tfrac12\E[N_{\mathrm{but}}\mid f=0], & \E[R_{\mathrm{org}}\mid f=0]&\asymp L^2/\log L.
+\end{align*}
+There is $c>0$ such that $P\bigl(N_{\mathrm{mod}}\ge cL^2b(L),\ R_{\mathrm{mod}}\ge cL^2b(L)/\log L\mid f=0\bigr)\ge c$ for all $L\ge2$.
+\end{theorem}\uses{def:causes-of-a-lost-hex-board--causes,eq:causes-of-a-lost-hex-board--backbone}\ReaderCites{causes-of-a-lost-hex-board--NQSZ2023,causes-of-a-lost-hex-board--SmirnovWerner2001,causes-of-a-lost-hex-board--Nolin2008,causes-of-a-lost-hex-board--MorrowZhang2005}
+
+Here $2-\xi=1.6433\ldots$, so the three definitions give sets of three different sizes. The first exponent is known, as we recall below. Now count only causes that carry a given responsibility. For real $k\ge1$ let $N_{\mathrm{mod}}(k)$ and $N_{\mathrm{org}}(k)$ be the numbers of sites whose responsibility, as modified and as original causes, is at least $1/k$. The expectations below are not conditioned;
+conditioning on a lost board doubles them.
+
+\begin{theorem}[Levels of responsibility]\label{thm:causes-of-a-lost-hex-board--levels}
+(a) For every $\eta>0$ there are $\theta>0$ and $L_0$ such that for $L\ge L_0$ and $1\le k\le\theta\log L$
+\[
+\E N_{\mathrm{but}}\le\E N_{\mathrm{mod}}(k)\le\E N_{\mathrm{org}}(k)\le L^{3/4+\eta}.
+\]
+(b) There are $A,c>0$ such that for $L\ge2$ and $k\ge A\log L$
+\[
+\E N_{\mathrm{mod}}(k)\ge cL^2b(L),\qquad \E N_{\mathrm{org}}(k)\ge cL^2 .
+\]
+\end{theorem}\uses{def:causes-of-a-lost-hex-board--causes,thm:causes-of-a-lost-hex-board--sizes}\ReaderCites{causes-of-a-lost-hex-board--SmirnovWerner2001,causes-of-a-lost-hex-board--Nolin2008}
+
+By (a) all three counts are $L^{3/4+o(1)}$ when $k=o(\log L)$. By (b) and Theorem~\ref{thm:causes-of-a-lost-hex-board--sizes} the modified count is of order $L^2b(L)$ and the original count of order $L^2$ when $k\ge A\log L$. So there is no interpolation in powers: at level $k=L^a$ the exponents of these two counts are $2-\xi$ and $2$ for every $a>0$. All of the change happens where $k$ is comparable with $\log L$. The next theorem looks into this window.
+For $\theta\ge0$ let
+\begin{equation}\label{eq:causes-of-a-lost-hex-board--rate}
+J(\theta)=\sup_{0\le\mu<5/48}\Bigl(\mu+\theta\log\bigl(2\cos(\pi\sqrt{1/9+4\mu/3})\bigr)\Bigr).
+\end{equation}
+This function is convex, $J(0)=5/48$, and $J(\theta)>0$ if and only if $\theta<1/(2\sqrt3\,\pi)=0.0918\ldots$ (Section~\ref{sec:causes-of-a-lost-hex-board--window}).
+
+\begin{theorem}[The window $k=\theta\log L$]\label{thm:causes-of-a-lost-hex-board--window}
+(a) For every $\theta>0$ there are $\delta>0$ and $L_0$ with $\E N_{\mathrm{org}}(\theta\log L)\ge\E N_{\mathrm{mod}}(\theta\log L)\ge L^{3/4+\delta}$ for $L\ge L_0$.
+
+(b) For all $\theta,\eta>0$ and all large $L$,
+\[
+\E N_{\mathrm{mod}}(\theta\log L)\le L^{2-\xi-J(\theta)+\eta},\qquad \E N_{\mathrm{org}}(\theta\log L)\le L^{2-2J(\theta/2)+\eta}.
+\]
+So the modified count is below its full size $L^2b(L)$ by a power of $L$ if $\theta<\frac1{2\sqrt3\pi}$, and the original count is below $L^2$ by a power of $L$ if $\theta<\frac1{\sqrt3\pi}$.
+
+(c) In the limit the mean responsibilities obey
+\[
+\limsup_{L\to\infty}\frac{\log L}{L^2}\,\E[R_{\mathrm{org}}\mid f=0]\le\frac{\sqrt3\,\pi}2,\qquad \limsup_{L\to\infty}\frac{\log L\;\E[R_{\mathrm{mod}}\mid f=0]}{\E[N_{\mathrm{mod}}\mid f=0]}\le2\sqrt3\,\pi .
+\]
+\end{theorem}\uses{def:causes-of-a-lost-hex-board--causes,eq:causes-of-a-lost-hex-board--rate,eq:causes-of-a-lost-hex-board--backbone,thm:causes-of-a-lost-hex-board--levels}\ReaderCites{causes-of-a-lost-hex-board--Yao2018,causes-of-a-lost-hex-board--SchrammSheffieldWilson2009,causes-of-a-lost-hex-board--NQSZ2023,causes-of-a-lost-hex-board--Nolin2008,causes-of-a-lost-hex-board--SmirnovWerner2001}
+
+Together, Theorems~\ref{thm:causes-of-a-lost-hex-board--levels} and~\ref{thm:causes-of-a-lost-hex-board--window} say the following. \emph{On a lost critical board the definitions agree, to leading exponent $3/4$, on the expected number of causes of responsibility well above $1/\log L$. For modified and original causes the count starts to grow by a power of $L$ at responsibility of order $1/\log L$. Once responsibility $1/(A\log L)$ is admitted, for a
+large constant $A$, all three definitions differ by powers of $L$.} Whether the modified and the original count differ in between, at $k=\theta\log L$ with $\theta$ small, is open. We know there that both exceed $L^{3/4}$ by a power of $L$, and that this power tends to $0$ as $\theta\to0$. The upper bounds of Theorem~\ref{thm:causes-of-a-lost-hex-board--window}(b) are informative near their thresholds only: for $\theta\to0$ they tend to $1.539\ldots$ and $1.791\ldots$, far above $3/4$.
+
+``Agree'' refers to the exponents of expected numbers, not to the sets. In the window we do not know that exponents exist, and all statements are bounds.
+
+\subsection*{Is the threshold obvious?}
+
+Part of it is. A closed site far from the sides is usually surrounded by order $\log L$ disjoint closed circuits, and a crossing through the site has to open a site on each. So the responsibility of a typical site is at most of order $1/\log L$ under every definition. This is a fact of critical first-passage percolation, and it gives $\E N_{\mathrm{org}}(k)=o(L^2)$ for $k=o(\log L)$. Also, the
+sets of causes are nested, so agreement below the threshold needs only an upper bound for the largest one.
+
+Three things do not follow from this. First, below the threshold the count falls by a power of $L$, down to the exponent of the but-for causes; for $k=o(\log L/\log\log L)$ this is close to known results, as we recall below. Second, order $\log L$ changes are \emph{enough} for a positive proportion of the modified causes, although a block must leave intact two closed paths from the site to the top and the bottom. Third, for modified and original causes growth by a power sets in as soon as $k$ is a fixed multiple of $\log L$, however small.
+Nor is the threshold a consequence of the definitions alone. In a majority vote among $n$ voters the modified and the original definition agree at every level, and the count grows steadily, like $n^{1/2+a}$ at $k=n^a$ for $0\le a\le\frac12$ (Proposition~\ref{prop:causes-of-a-lost-hex-board--majority}). On a critical tree the modified and the original count have the same exponent at every level, and it is an entropy function (Theorem~\ref{thm:causes-of-a-lost-hex-board--tree}).
+
+\subsection*{How the proofs go}
+
+An original cause of responsibility at least $1/k$ is a site at which four arms of alternating states would meet if at most $k-1$ other sites were changed. Four arms require independent events in order $\log L$ disjoint annuli, and $k-1$ changes can spoil only $k-1$ of them. This gives Theorem~\ref{thm:causes-of-a-lost-hex-board--levels}(a) in a few lines.
+
+The main work is the lower bound for modified causes. A closed site is a modified cause exactly when it lies on a closed path from top to bottom \emph{without chords} (Lemma~\ref{lem:causes-of-a-lost-hex-board--chordless}). The estimate \eqref{eq:causes-of-a-lost-hex-board--backbone} provides two disjoint closed arms, but these may touch each other, and then the site is bypassed. In Section~\ref{sec:causes-of-a-lost-hex-board--push} we choose
+a pair of arms that is extremal in a multi-scale order, and show that if the two arms still come close to each other at scale $s$ and distance $D$ from the site, then six arms meet there. This has probability at most $C(s/D)^{2+c}$, while there are only $(D/s)^2$ places. So close encounters are rare, uniformly in $L$, and the number of closed links between the two arms has mean of order $\log L$.
+
+\subsection*{Relation to earlier work}
+
+\emph{The classes of sites.} For bonds the three classes are known in physics under other names. Coniglio and Fierro \cite[Section 3.4]{causes-of-a-lost-hex-board--ConiglioFierro2016} divide the normal bonds of a random superconducting network into ``antired bonds'' or bridges, which create a connection when one of them is replaced by a superconducting bond, ``connecting'' bonds, and
+``dead'' bonds, which carry no current. Apart from accidental cancellation of currents, the antired bonds are the but-for causes of the absence of a connection, and antired and connecting bonds together are the modified causes. They state that the fractal dimension of the antired bonds is $1/\nu$, which is $3/4$ in the plane. For the sites of the triangular lattice
+the exponent $2-\frac54=\frac34$ is in Nolin \cite{causes-of-a-lost-hex-board--Nolin2008}, from the four-arm exponent of Smirnov and Werner \cite{causes-of-a-lost-hex-board--SmirnovWerner2001}. Morrow and Zhang \cite[Theorem 1]{causes-of-a-lost-hex-board--MorrowZhang2005} proved it for this lattice and this board, with odd side $L$: the number of open sites that are pivotal for a crossing has $\tau$th moment $L^{3\tau/4+o(1)}$ for every integer $\tau\ge1$. By the reflection of the board with exchange of states this contains the first line of Theorem~\ref{thm:causes-of-a-lost-hex-board--sizes} for odd $L$, sites near the boundary included. Coniglio and Stanley \cite{causes-of-a-lost-hex-board--ConiglioStanley1984}, cited by Coniglio and Fierro, relate the exponents of the superconducting network to one fractal dimension. We know this
+paper by its abstract only, which does not mention minimal sets of bonds. It may contain more on the connecting bonds.
+
+\emph{Modified causes.} The exponent of $b(r)$ is the backbone exponent, found by Nolin, Qian, Sun and Zhuang \cite{causes-of-a-lost-hex-board--NQSZ2023}; its existence is due to Beffara and Nolin \cite{causes-of-a-lost-hex-board--BeffaraNolin2011}. It gives the upper bound $L^{2-\xi+o(1)}$ at once. The lower bound needs chordless paths, which is the subject of Section~\ref{sec:causes-of-a-lost-hex-board--push}.
+
+\emph{Levels.} Nolin \cite[Proposition 17]{causes-of-a-lost-hex-board--Nolin2008} shows that a fixed number $d$ of defects changes the probability of an arm event in an annulus of radii $n<N$ only by a factor of order $(1+\log(N/n))^d$. So the exponent $3/4$ at each fixed level $k$ is close to a corollary of that result. Bates, Harper, Shen and Sorensen \cite[(4.68)]{causes-of-a-lost-hex-board--BatesHarperShenSorensen2023} observe, for three arms, that Nolin's proof gives the factor $C^d(1+\log(N/n))^d$, and use it with a growing number of defects to bound the length of geodesics in critical first-passage percolation. For four arms the same proof covers $k=o(\log L/\log\log L)$, since the factor is then $L^{o(1)}$. What Theorem~\ref{thm:causes-of-a-lost-hex-board--levels}(a) adds is the range from there up to $\theta\log L$, and for $k>1$ the sites near the boundary.
+
+\emph{First-passage percolation.} The least number of closed sites on a path from a site to distance $L$ is a passage time. That its mean is of order $\log L$ is due to Chayes, Chayes and Durrett \cite{causes-of-a-lost-hex-board--ChayesChayesDurrett1986}. Kesten and Zhang \cite{causes-of-a-lost-hex-board--KestenZhang1997} identified it with a number of disjoint circuits and proved a central limit theorem. Yao \cite{causes-of-a-lost-hex-board--Yao2018} found the constant $1/(2\sqrt3\,\pi)$ on the
+triangular lattice, from the formula of Schramm, Sheffield and Wilson \cite{causes-of-a-lost-hex-board--SchrammSheffieldWilson2009} for conformal loop ensembles. Damron, Lam and Wang \cite{causes-of-a-lost-hex-board--DamronLamWang2017} treat general weights on the square lattice. The factor $1/\log L$ in the upper bounds of Theorem~\ref{thm:causes-of-a-lost-hex-board--sizes} is this fact.
+The function $J$ is not new either. For $\theta\le1/(2\sqrt3\pi)$ it is the function $\gamma_6(\theta)$ of Miller, Watson and Wilson \cite[(1.4), Theorem 1.1]{causes-of-a-lost-hex-board--MillerWatsonWilson2016}: the points that are surrounded by $(\theta+o(1))\log(1/\varepsilon)$ loops of $\mathrm{CLE}_6$ down to scale $\varepsilon$, as $\varepsilon\to0$, form a set of dimension $2-\gamma_6(\theta)$.
+
+\emph{What was searched.} In a bounded search we have not located an earlier source for the following: the identification of the definitions of cause with these classes; the order $L^2b(L)$ of the number of sites on chordless closed paths; the upper bound $L^{3/4+\eta}$ at levels $k$ from the order of $\log L/\log\log L$ up to $\theta\log L$ with $\theta=\theta(\eta)$; the bounds in the window;
+the orders of the total responsibilities; and the counts on the critical tree. The search covered the literature on backbones and pivotal sites, on antired bonds and minimal cuts, on optimal-path cracks, on minimal cut sets in reliability theory, on arms with defects, on critical first-passage percolation and its geodesics, and on cut sets of critical trees. It did not follow all later papers that cite these sources. The contrast with majority is elementary.
+\section{Causes, guarantees and closed paths}\label{sec:causes-of-a-lost-hex-board--boards}\ReaderFocus{lem:causes-of-a-lost-hex-board--chordless}
+
+\begin{lemma}[The definitions of Halpern and Pearl]\label{lem:causes-of-a-lost-hex-board--hp}
+Consider the causal model with independent inputs $i\in V$, one outcome variable that is a function $f$ of them, and nothing in between. The actual causes of the outcome in the modified definition of Halpern are the blocks. A single input is an actual cause in the
+original definition of Halpern and Pearl if and only if it is an original cause in Definition~\ref{def:causes-of-a-lost-hex-board--causes}, and in the updated definition if and only if it is a modified cause. For the original and
+updated definitions the degree of responsibility of Chockler and Halpern is the number given in Definition~\ref{def:causes-of-a-lost-hex-board--causes}.
+\end{lemma}\uses{def:causes-of-a-lost-hex-board--causes}\ReaderCites{causes-of-a-lost-hex-board--Halpern2015,causes-of-a-lost-hex-board--ChocklerHalpern2004}
+
+\begin{proof}
+We use the clauses AC1 to AC3 as printed in \cite[Section 2]{causes-of-a-lost-hex-board--Halpern2015}. The modified definition asks for a minimal set of inputs whose change, with some variables held at their actual values, changes the outcome. Holding inputs at their actual values means not changing them, and holding the outcome is of no use. So the causes are the blocks. In the
+original definition a contingency changes the inputs in a set $W'$. The outcome must be $f(\omega)$ under $W'$ alone and must change when $i$ is changed as well. With $T=W'\cup\{i\}$ this is the condition in Definition~\ref{def:causes-of-a-lost-hex-board--causes}. Resetting further variables to their actual values has no
+effect, since all other inputs keep theirs. In the updated definition the outcome must stay $f(\omega)$ under every subset of $W'$. Then there is a block inside
+$T=W'\cup\{i\}$, and it must contain $i$. Conversely, if $T$ is a block that contains $i$, no subset of $T\setminus\{i\}$ changes $f$. The degree of responsibility \cite[Definition 3.2]{causes-of-a-lost-hex-board--ChocklerHalpern2004} is $1/(k'+1)$, with $k'$ the least number of changed variables in a contingency, hence $1/|T|$ for the least $T$. In the updated case a least $T$ is a block.
+\end{proof}\uses{def:causes-of-a-lost-hex-board--causes}
+
+In the updated definition a set of several inputs can be a cause as well. We count only single inputs.
+
+\begin{lemma}[Causes and guarantees]\label{lem:causes-of-a-lost-hex-board--guarantees}
+Call $S\subseteq V$ a \emph{guarantee} at $\omega$ if every $\omega'$ with $\omega'=\omega$ on $S$ has $f(\omega')=f(\omega)$. An input belongs to a block if and only if it belongs to an inclusion-minimal guarantee.
+\end{lemma}\uses{def:causes-of-a-lost-hex-board--causes}
+
+\begin{proof}
+$S$ is a guarantee if and only if it meets every $T$ with $f(\omega^T)\ne f(\omega)$, that is, every block. So the minimal guarantees are the minimal transversals of the family of blocks, in which no member contains another. If $i$ is in a block $T$, the set $(V\setminus T)\cup\{i\}$ meets every block, since no block is properly inside $T$. A minimal
+transversal inside this set must meet $T$, hence contains $i$. The blocks are in turn the minimal transversals of the minimal guarantees, a standard fact about such families, so the converse is the same argument.
+\end{proof}\uses{def:causes-of-a-lost-hex-board--causes}
+
+The minimal guarantees of a loss are the inclusion-minimal closed paths from top to bottom. Such a path is \emph{chordless}: sites that are not consecutive are not adjacent, only its first site is at the top and only its last site is at the bottom. A chordless path from top to bottom is conversely minimal.
+
+\begin{lemma}[Causes on the board]\label{lem:causes-of-a-lost-hex-board--chordless}
+On a lost board: (a) a site is a modified cause if and only if it lies on a chordless closed path from top to bottom; (b) every closed site is an original cause; (c) no open site is a cause in any sense.
+\end{lemma}\uses{def:causes-of-a-lost-hex-board--causes,lem:causes-of-a-lost-hex-board--guarantees}
+
+\begin{proof}
+(a) is Lemma~\ref{lem:causes-of-a-lost-hex-board--guarantees}. (b) Let $i=ae_1+be_2$ be closed. In the configuration in which the row $\{a'e_1+be_2:0\le a'\le L-1\}$ is open except for $i$ and everything else is closed, opening $i$ creates a crossing, and without $i$ there is none. This configuration is $\omega^{T\setminus\{i\}}$ for some $T\ni i$. (c) Let $i$ be open and $i\in T$. Then $\omega^T$ arises from
+$\omega^{T\setminus\{i\}}$ by closing $i$, which cannot turn $f$ from $0$ to $1$. So $i$ is no original cause, hence no cause in the other senses.
+\end{proof}\uses{lem:causes-of-a-lost-hex-board--guarantees}
+
+\begin{remark}[Small boards]\label{rem:causes-of-a-lost-hex-board--small}\evidence{boards}
+For $L=2$ there are $8$ lost boards, and the mean numbers of but-for, modified and original causes are $\frac32$, $\frac52$ and $\frac{11}4$. The mean total responsibilities in the last two senses are $2$ and $\frac{25}{12}$. For $L=3$ there are $256$ lost boards, with means $\frac{249}{128}$, $\frac{1139}{256}$, $\frac{1401}{256}$ and $\frac{1199}{384}$, $\frac{1651}{480}$. These
+numbers, the table in Figure~\ref{fig:causes-of-a-lost-hex-board--board} and Lemma~\ref{lem:causes-of-a-lost-hex-board--chordless} for $L\le3$ were computed exactly from Definition~\ref{def:causes-of-a-lost-hex-board--causes}. No proof uses them.
+\end{remark}
+
+\begin{remark}[Failure and success]\label{rem:causes-of-a-lost-hex-board--duality}
+The reflection $a\leftrightarrow b$ with exchange of the two states preserves the measure and carries the closed sites on chordless closed paths from top to bottom of a lost board to the open sites on chordless open paths from left to right of a won board. The latter are the modified causes of the win, by Lemma~\ref{lem:causes-of-a-lost-hex-board--guarantees}. So the causes of a loss and of a win have the same law up to reflection.
+For bonds chords play no role. Let a finite plane graph with an added edge $e_0=st$ in the outer face be isomorphic to its plane dual by a map that takes $e_0$ to its dual edge, and open each edge of the graph with probability $\frac12$. By the duality of cycles and bonds, applied to those through $e_0$, the modified causes given that $s$ and $t$ are not connected have the law, up to the isomorphism, of the edges on
+simple open paths from $s$ to $t$ given that they are connected.
+\end{remark}
+\section{Estimates for critical percolation}\label{sec:causes-of-a-lost-hex-board--estimates}\ReaderPartOf{thm:causes-of-a-lost-hex-board--sizes}
+
+\subsection*{Imported results}
+
+All statements in this section are for the triangular lattice $\mathbb T$ with independent fair states. Let $d$ be the graph distance, $B(u,r)=\{v\in\mathbb T:d(u,v)\le r\}$, a hexagon, and $A(u;r,R)=\{v:r<d(u,v)\le R\}$ for real $0\le r<R$. An \emph{arm} in $A(u;r,R)$ is an open path or a closed path in it from distance $\lfloor r\rfloor+1$ to distance
+$\lfloor R\rfloor$ from $u$. Several arms are always disjoint. States of arms are written $\mathsf c$ for closed and $\mathsf o$ for open, and patterns are read in cyclic order round $u$. An arm event for an annulus with $r\ge R$ is regarded as certain. A circuit is a closed or open path whose last site is adjacent to its first, with $u$ inside. In a \emph{half annulus} the sites of
+$A(u;r,R)$ on one side of a lattice line through $u$ are used, and patterns are read from one end to the other. The sites on the line may be included or not; this changes probabilities by bounded factors only. The sources use Euclidean discs or rhombi in place of hexagons. This changes radii by bounded factors, hence probabilities by bounded factors, by quasi-multiplicativity (Theorems~\ref{thm:causes-of-a-lost-hex-board--arms}(a) and~\ref{thm:causes-of-a-lost-hex-board--half}(b)).
+
+\begin{theorem}[Correlation inequalities]\label{thm:causes-of-a-lost-hex-board--correlation}
+Let finitely many independent coins be given. (a) (Harris) Two events that are both increasing, or both decreasing, satisfy $P(X\cap Y)\ge P(X)P(Y)$. For an increasing and a decreasing event the inequality is reversed, and both hold for expectations of products of nonnegative monotone functions. (b) (van den Berg and Kesten, Reimer) $P(X\circ Y)\le P(X)P(Y)$ for all events $X,Y$, where $X\circ Y$ is the event that $X$ and $Y$ occur by disjoint sets of coins. (c) If the coins are fair, $P(X\circ Y)\le P(X\cap\overline Y)$, where $\overline Y$ is the image of $Y$ under
+the flip of all coins.
+\end{theorem}\uses{sec:causes-of-a-lost-hex-board--estimates}\ReaderCites{causes-of-a-lost-hex-board--BeffaraNolin2011}
+
+Parts (b) and (c) are (2.5) and Theorem 3 of \cite{causes-of-a-lost-hex-board--BeffaraNolin2011}, where (c) is drawn from Reimer's proof.
+
+\begin{theorem}[Russo, Seymour and Welsh]\label{thm:causes-of-a-lost-hex-board--rsw}
+For every $k\ge1$ there is $c_k>0$ such that for every $n\ge1$ a parallelogram in $\mathbb T$ with sides $kn$ and $n$ in two lattice directions is crossed in its long direction by a closed path with probability at least $c_k$. The same holds for open paths.
+\end{theorem}\uses{sec:causes-of-a-lost-hex-board--estimates}\ReaderCites{causes-of-a-lost-hex-board--Nolin2008}
+
+This is \cite[Theorem 2]{causes-of-a-lost-hex-board--Nolin2008}, since rhombi are crossed with probability $\frac12$.
+
+\begin{theorem}[Arms in the plane]\label{thm:causes-of-a-lost-hex-board--arms}
+Let $\sigma$ be a pattern of $j\ge1$ arms and $P_\sigma(r,R)$ the probability of arms with this pattern in $A(u;r,R)$. There are $r_0$, depending on $j$, and $C$, depending on $\sigma$, such that the following holds for $r_0\le r<r'<R$.
+\begin{itemize}[nosep]
+\item[(a)] Quasi-multiplicativity: $P_\sigma(r,r')P_\sigma(r',R)\le C\,P_\sigma(r,R)$.
+\item[(b)] Colour exchange: if $\sigma$ and $\sigma'$ have the same length and each contains both states, then $P_\sigma(r,R)\le C'P_{\sigma'}(r,R)$ with $C'$ depending on $\sigma,\sigma'$.
+\item[(c)] Five arms: $P_\sigma(r_0,R)\le CR^{-2}$ if $j=5$ and $\sigma$ contains both states.
+\item[(d)] Separation: if $\sigma$ contains both states, then at the cost of a constant factor in the probability one may require that the arms end in prescribed disjoint intervals of the inner and the outer boundary, of lengths proportional to the radii and in the right cyclic order, and that they have extensions to radii $r/2$ and $2R$ there.
+\item[(e)] Exponents: $P_{\mathsf c}(r_0,R)=R^{-5/48+o(1)}$ as $R\to\infty$. For the pattern $\mathsf{coco}$ the upper and lower limits of $P_\sigma(\rho,K\rho)$ as $\rho\to\infty$ are both $K^{-5/4+o(1)}$ as $K\to\infty$.
+\item[(f)] Backbone: $b(R)=R^{-\xi+o(1)}$ as $R\to\infty$, with $\xi$ as in \eqref{eq:causes-of-a-lost-hex-board--backbone}.
+\end{itemize}
+\end{theorem}\uses{sec:causes-of-a-lost-hex-board--estimates}\ReaderCites{causes-of-a-lost-hex-board--Nolin2008,causes-of-a-lost-hex-board--BeffaraNolin2011,causes-of-a-lost-hex-board--SmirnovWerner2001,causes-of-a-lost-hex-board--LawlerSchrammWerner2002,causes-of-a-lost-hex-board--NQSZ2023}
+
+The sources are: for (a) \cite[Proposition 16]{causes-of-a-lost-hex-board--Nolin2008} and \cite[Section 2.1]{causes-of-a-lost-hex-board--BeffaraNolin2011}, all patterns included; for (b) \cite[Proposition 19]{causes-of-a-lost-hex-board--Nolin2008}; for (c) \cite[Theorem 23]{causes-of-a-lost-hex-board--Nolin2008}; for (d) \cite[Theorem 10, Proposition 11]{causes-of-a-lost-hex-board--Nolin2008}; for (e) \cite{causes-of-a-lost-hex-board--LawlerSchrammWerner2002} and \cite[(9), (15), (16)]{causes-of-a-lost-hex-board--SmirnovWerner2001}; for (f) \cite[Theorem 1.1]{causes-of-a-lost-hex-board--NQSZ2023}.
+
+\begin{theorem}[Arms in a half annulus]\label{thm:causes-of-a-lost-hex-board--half}
+Let $a_j(r,R)$ be the probability of $j$ closed arms in a half annulus of radii $r<R$. (a) Any other pattern of $j$ arms has the same probability up to a constant factor. (b) There is $c=c(j)>0$ with $a_j(r,R)\ge c\,a_j(r,r')a_j(r',R)$ for $R\ge r'\ge r>j$. (c) $a_3(4,R)\le CR^{-2}$ and $a_3(4,R)\ge cR^{-2}$ for $R>4$. (d) For every
+$\varepsilon>0$ there are $r_0$ and $c$ with $a_1(r,R)\ge c(r/R)^{1/3+\varepsilon}$ for $r_0\le r<R$.
+\end{theorem}\uses{sec:causes-of-a-lost-hex-board--estimates}\ReaderCites{causes-of-a-lost-hex-board--SmirnovWerner2001,causes-of-a-lost-hex-board--Nolin2008}
+
+Here (a) is Remark 2, (b) is (4) and (d) is (5) of \cite{causes-of-a-lost-hex-board--SmirnovWerner2001}, and (c) is \cite[Theorem 23]{causes-of-a-lost-hex-board--Nolin2008}, stated there from radius $0$, which changes constants only.
+
+\subsection*{The estimates in the form used below}
+
+A \emph{boundary site} is a site of $\Lambda$ on one of its sides, and $h(y)\ge1$ is the distance from a boundary site $y$ to the nearest corner of $\Lambda$, or $1$ if $y$ is a corner. Let $b(r,R)$ be the probability of two closed arms in $A(u;r,R)$, so that $b(r)=b(0,r)$. Constants $C,c>0$ do not depend on $L$, on sites or on radii and may change from line to line; $c<1$.
+
+\begin{lemma}[Standard estimates]\label{lem:causes-of-a-lost-hex-board--estimates}
+The following hold for all $1\le r<R$.
+\begin{itemize}[nosep]
+\item[(a)] The probability of one closed arm in $A(u;r,R)$ is at most $C(r/R)^c$. For $R\ge 2r$, $R\ge 4$, the annulus contains a closed circuit round $u$ with probability at least $c$.
+\item[(b)] $b(r)b(r',R)\le Cb(R)$ if $r\le r'\le 100r$ and $r'\le R$; and $b(r)\le C(R/r)^{0.7}\,b(R)$.
+\item[(c)] The probability of six arms in $A(u;r,R)$ with pattern $\mathsf{ccocco}$ is at most $C(r/R)^{2+c}$, and so is that of six closed arms.
+\item[(d)] For $\varepsilon>0$ the probability of four alternating arms in $A(u;r,R)$ is at most $C_\varepsilon(r/R)^{5/4-\varepsilon}$.
+\item[(e)] Let $y$ be a boundary site and $h=h(y)$. For $R<h$ the probability of three arms in $\Lambda\cap A(y;r,R)$ with any prescribed states in order is at most $C(r/R)^2$. For all $R\le L/16$ it is at most
+$C\,g_h(r)/g_h(R)$, where $g_h(q)=q^2$ for $q\le h$ and $g_h(q)=h^{2-c}q^{c}$ for $q>h$.
+\item[(f)] Let $K\ge1$. The largest number $M$ of disjoint closed paths in $B(u,Kr)$, each of diameter more than $r$, satisfies $P(M\ge m)\le C_Ke^{-c_Km}$. For $r\ge2^{10}$ the same holds with a random variable $M'\ge M$ that is a function of the states outside $B(u,r/8)$ and in $B(u,2Kr)$.
+\end{itemize}
+\end{lemma}\uses{sec:causes-of-a-lost-hex-board--estimates}
+
+\begin{proof}
+Radii below a constant change constants only. (a) follows from Theorem~\ref{thm:causes-of-a-lost-hex-board--rsw}, Harris's inequality and the independence of disjoint annuli.
+
+(b) The first part is Theorem~\ref{thm:causes-of-a-lost-hex-board--arms}(a) for two closed arms, with $b(r,r')\ge c$. For the second it suffices that $b(r,R)\ge c(r/R)^{0.7}$, by the first part. The half annuli above and below the horizontal line through $u$ are disjoint, so $b(r,R)\ge c\,a_1(r,R)^2\ge c(r/R)^{0.7}$ by Theorem~\ref{thm:causes-of-a-lost-hex-board--half}(d) with $\varepsilon=1/60$.
+
+(c) From the pattern $\mathsf{ccocco}$ remove one closed arm. Five arms $\mathsf{cocco}$ remain. By Reimer's inequality the probability is at most that of these five times that of one arm. The probability of the five is at most $C(r/R)^2$: by (a), (b) and (c) of Theorem~\ref{thm:causes-of-a-lost-hex-board--arms} it is at most
+$CP_\sigma(r_0,R)/P_\sigma(r_0,r)$, and the lower bound $P_\sigma(r_0,r)\ge cr^{-2}$ is also in \cite[Theorem 23]{causes-of-a-lost-hex-board--Nolin2008}. The last arm is bounded by (a). For six closed arms apply Theorem~\ref{thm:causes-of-a-lost-hex-board--correlation}(c) with $X$ the event of five closed arms and $Y$ that of one closed arm. The probability is at most that of five closed arms and an open one. By Theorem~\ref{thm:causes-of-a-lost-hex-board--arms}(b)
+this is comparable with the first case.
+
+(d) By Theorem~\ref{thm:causes-of-a-lost-hex-board--arms}(e) there are $K$ and $\rho_0$ such that the probability for $A(u;\rho,K\rho)$ is at most $K^{-5/4+\varepsilon}$ for all $\rho\ge\rho_0$. Multiply over disjoint annuli.
+
+(e) For $R<h$ the ball $B(y,R)$ meets only one side of $\Lambda$: the distance from $y$ to a site on an adjacent side is at least $h$, for both angles of the board. So $\Lambda\cap A(y;r,R)$ is a half annulus. By Theorem~\ref{thm:causes-of-a-lost-hex-board--half}(a) we may take three closed arms, and then (b) and (c) of that theorem give $a_3(r,R)\le Ca_3(4,R)/a_3(4,r)\le C(r/R)^2$.
+For $r<h\le R$ use this up to radius $h-1$ and one arm from $h$ to $R$, with independence and (a). For $r\ge h$ use one arm.
+
+(f) Let $r\ge2^{10}$. A path of diameter more than $r$ in $B(u,Kr)$ contains a site $v$ with $d(u,v)\ge r/2$. It is not contained in $B(v,r/4)$, which has diameter at most $r/2$. Choose a set of $C_K$ sites $w$ in $B(u,Kr)\setminus B(u,r/2)$ such that every $v$ is within $r/64$ of one of them. Then the path contains a closed arm in
+$A(w;r/64,r/4-r/64)$ for some $w$, and this annulus does not meet $B(u,r/8)$. Let $M'$ be the sum over $w$ of the largest number of disjoint closed arms in these annuli. By Theorem~\ref{thm:causes-of-a-lost-hex-board--correlation}(b) and (a), each term is at least $m$ with probability at most $(1-c)^m$. For $r<2^{10}$ the ball has at most $C_K$ sites.
+\end{proof}\uses{thm:causes-of-a-lost-hex-board--correlation,thm:causes-of-a-lost-hex-board--rsw,thm:causes-of-a-lost-hex-board--arms,thm:causes-of-a-lost-hex-board--half}
+
+\subsection*{Pairs of paths and decoupling}
+
+Call a site $i$ \emph{central} if $d(i,\mathbb T\setminus\Lambda)\ge L/4$. For large $L$ there are at least $cL^2$ central sites.
+
+\begin{definition}[Admissible pairs]\label{def:causes-of-a-lost-hex-board--admissible}
+An \emph{admissible pair} for a central site $i$ is a pair $(P_1,P_2)$ of disjoint closed paths in $\Lambda\setminus\{i\}$, each starting at a neighbour of $i$, with $P_1$ ending on the top side and $P_2$ on the bottom side. Let $E=E(i)$ be the event that one exists. It does not depend on the state of $i$. Put
+\[
+P_1^*=P_1\cup\{ae_1+Le_2:-1\le a\le L\},\qquad P_2^*=P_2\cup\{ae_1-e_2:-1\le a\le L\}.
+\]
+To each path the row of sites just outside its side is added.
+\end{definition}\uses{sec:causes-of-a-lost-hex-board--estimates}
+
+\begin{lemma}[Admissible pairs and decoupling]\label{lem:causes-of-a-lost-hex-board--decoupling}
+Let $i$ be central and $L\ge L_0$. (a) $P(E)\ge cb(L)$. (b) Let $F\ge0$ be a function of the states in a set $U$ of sites. If $U\subset A(i;\rho,100\rho)$ for some $\rho\ge1$, or if $U\cap B(i,L/400)=\varnothing$, then $\E[F\mathbf 1_E]\le Cb(L)\,\E F$. The same holds for $U\subset A(i;\rho,K\rho)$ with a constant that depends on $K$.
+\end{lemma}\uses{def:causes-of-a-lost-hex-board--admissible,lem:causes-of-a-lost-hex-board--estimates}
+
+\begin{proof}
+(a) Consider three events. $X_1$: two closed arms in $A(i;0,L/8)$. $X_2$: two disjoint closed circuits round $i$ in $A(i;L/16,L/8)$. $X_3$: a closed path from $B(i,L/16)$ to the top side in the part of $\Lambda$ strictly above the row of $i$, and one from $B(i,L/16)$ to the bottom side strictly below it.
+Each is increasing in the set of closed sites, $P(X_1)\ge b(L)$, and $P(X_2),P(X_3)\ge c$. By Harris's inequality $P(X_1\cap X_2\cap X_3)\ge cb(L)$. On this event add a vertex $v_+$ joined to the top side and a vertex $v_-$ joined to the bottom side, and consider the graph of the closed sites of $\Lambda\setminus\{i\}$ with
+$v_+$ and $v_-$. By Menger's theorem there are two disjoint paths from neighbours of $i$ to $v_+$ and to $v_-$ unless some vertex $v$ meets all paths from the neighbours of $i$ to $\{v_+,v_-\}$. Delete any $v$. One of the arms of $X_1$, one of the circuits, and one of the paths of $X_3$ with its end $v_+$ or $v_-$ remain. The arm crosses the circuit, and so does the path. So a path remains, and no such
+$v$ exists.
+
+(b) On $E$ there are two closed arms in $A(i;0,\rho)$ and two in $A(i;100\rho,L/8)$, the latter if $100\rho<L/8$. These events and $F$ are independent. By Lemma~\ref{lem:causes-of-a-lost-hex-board--estimates}(b) the expectation is at most $b(\rho)b(100\rho,L/8)\E F\le Cb(L)\E F$. If $100\rho\ge L/8$, or in the second case with $\rho=L/400$, use $b(\rho)\le Cb(L)$.
+\end{proof}\uses{lem:causes-of-a-lost-hex-board--estimates,thm:causes-of-a-lost-hex-board--correlation}
+\section{Pushing two closed paths apart}\label{sec:causes-of-a-lost-hex-board--push}\ReaderPartOf{thm:causes-of-a-lost-hex-board--sizes}
+
+This section contains the main step. Fix a central site $i$ and a configuration in $E(i)$, and put $\kappa=2^{10}$. All scales $s$ and $t$ below are powers of $2$. For a scale $s\ge1$ let $X_s$ be the sublattice $s\mathbb T$. Every site is within distance $s$ of $X_s$.
+
+\begin{definition}[Tight places]\label{def:causes-of-a-lost-hex-board--tight}
+For an admissible pair $P=(P_1,P_2)$ let $\mathcal T_s(P)$ be the set of $z\in X_s$ such that $B(z,4s)$ meets both $P_1^*$ and $P_2^*$. An admissible pair is \emph{minimal} if the sequence $|\mathcal T_1(P)|,|\mathcal T_2(P)|,|\mathcal T_4(P)|,\ldots,|\mathcal T_{2^m}(P)|$,
+with $2^m$ the least power of $2$ above $4L$, is lexicographically least among all admissible pairs.
+\end{definition}\uses{sec:causes-of-a-lost-hex-board--push,def:causes-of-a-lost-hex-board--admissible}
+
+Only finitely many sites of $X_s$ count, so a minimal pair exists on $E$. Choose one by a fixed rule. Small scales have priority: a change of the pair that removes a tight place at scale $s$ and creates new ones only at larger scales is an improvement. This order is what makes the argument work. A path that is shortened to avoid the other one at one place may come close to it elsewhere, and no single quantity such as
+the length or the number of contacts need decrease.
+
+We use the Hex theorem in the following form. A \emph{discrete disc} is a set $\Delta$ of sites whose hexagons have a closed topological disc as union. If its boundary circle is divided into four arcs $\alpha_1,\alpha_2,\alpha_3,\alpha_4$ in cyclic order and every site is black or white, there is a
+black path from a site whose hexagon touches $\alpha_1$ to one that touches $\alpha_3$, or a white path from $\alpha_2$ to $\alpha_4$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.8]
+\begin{scope}
+\draw (0,0) circle (2.6); \draw (0,0) circle (0.55);
+\draw[very thick] (-2.25,1.3) .. controls (-1.2,0.9) and (-0.5,0.5) .. (-0.2,0) .. controls (-0.5,-0.5) and (-1.2,-0.9) .. (-2.25,-1.3);
+\draw[very thick] (2.25,1.3) .. controls (1.2,0.9) and (0.5,0.5) .. (0.2,0) .. controls (0.5,-0.5) and (1.2,-0.9) .. (2.25,-1.3);
+\draw[very thick,dashed] (-1.2,0.86) .. controls (-1.5,0.3) and (-1.5,-0.3) .. (-1.2,-0.86);
+\node at (-1.72,0) {$q$}; \node at (-2.2,0.55) {$O_1$}; \node at (2.1,0) {$O_2$};
+\node at (-0.95,1.25) {$e_1$}; \node at (0.95,1.25) {$e_2$};
+\node at (0,-3) {a shortcut $q$ exists};
+\end{scope}
+\begin{scope}[xshift=7.5cm]
+\draw (0,0) circle (2.6); \draw (0,0) circle (0.55);
+\draw[very thick] (-2.25,1.3) .. controls (-1.2,0.9) and (-0.5,0.5) .. (-0.2,0) .. controls (-0.5,-0.5) and (-1.2,-0.9) .. (-2.25,-1.3);
+\draw[very thick] (2.25,1.3) .. controls (1.2,0.9) and (0.5,0.5) .. (0.2,0) .. controls (0.5,-0.5) and (1.2,-0.9) .. (2.25,-1.3);
+\draw[very thick,dotted] (-0.5,0) -- (-2.6,0); \draw[very thick,dotted] (0.5,0) -- (2.6,0);
+\node at (-0.95,1.25) {$e_1$}; \node at (0.95,1.25) {$e_2$};
+\node at (0,-3) {no shortcut on either side};
+\end{scope}
+\end{tikzpicture}
+\caption{Two closed paths (thick) that meet the small ball $B(z,4s)$. Left: a closed shortcut $q$ (dashed) in $O_1$ removes the tight place. Right: if there is no shortcut on either side, open arms (dotted) block both, and six arms $\mathsf{ccocco}$ leave the small ball.}\label{fig:causes-of-a-lost-hex-board--push}
+\end{figure}
+\ReaderFigure{Two panels. In each, two thick curves enter a large disc from the left and from the right, pass through a small central disc close to each other, and leave on the side where they entered. In the left panel a dashed shortcut joins the two halves of the left curve outside the small disc. In the right panel dotted rays run from the small disc to the left and to the right, between the two halves of each curve.}
+
+\begin{lemma}[Push away from an interior place]\label{lem:causes-of-a-lost-hex-board--push-interior}
+Let $P$ be a minimal pair, $z\in\mathcal T_s(P)$, $D=\min\{d(z,i),d(z,\mathbb T\setminus\Lambda)\}$ and suppose $D\ge\kappa s$. Put $R=D/2$. Then for some $t\in\{4s,8s,16s,\ldots\}$ with $t<2R$ the annulus $A(z;4s,t/16)$ has six arms with pattern $\mathsf{ccocco}$ and the
+annulus $A(z;t,R)$ has six closed arms.
+\end{lemma}\uses{def:causes-of-a-lost-hex-board--tight}
+
+\begin{proof}
+$B(z,R)$ lies in $\Lambda$ and contains neither $i$ nor a neighbour of $i$, nor a site on a side of $\Lambda$. So the ends of $P_1$ and $P_2$ are outside it. Call the maximal subpaths of $P_1$ and $P_2$ in $B(z,R)$ \emph{excursions}. They are disjoint, and both ends of each are at distance $\lfloor R\rfloor$ from $z$. An excursion that meets
+$B(z,r)$ contains two closed arms in $A(z;r,R)$: one before its first visit to $B(z,r)$ and one after its last visit.
+
+\emph{Choice of $t$.} Let $t$ be the least number in $\{4s,8s,\ldots\}$ such that $t\ge R$ or at least three excursions meet $B(z,t)$. Then $t<2R$, and $A(z;t,R)$ has six closed arms or is empty. If $t\le64s$, the annulus $A(z;4s,t/16)$ is empty and we are done. Let $t\ge128s$ and put
+$w=t/16$. At most two excursions meet $B(z,t/2)$, and $t/2<R$. Since $B(z,4s)$ meets $P_1$ and $P_2$, there are exactly two, $e_1\subset P_1$ and $e_2\subset P_2$, and both meet $B(z,4s)$. Hence
+\begin{equation}\label{eq:causes-of-a-lost-hex-board--only-two}
+(P_1\cup P_2)\cap B(z,t/2)\subset e_1\cup e_2 .
+\end{equation}
+
+\emph{The two sides.} Join the centres of consecutive sites of $e_1$ by segments and prolong both ends to the boundary of the union $\Delta$ of the hexagons of $B(z,R)$, through the edges by which $P_1$ enters and leaves. This is a simple arc $\hat e_1$ that meets the boundary circle in its ends only. It cuts $\Delta$ into two sides. The arc $\hat e_2$ is disjoint from it. Let $O_1$ be
+the set of sites of $B(z,R)\setminus e_1$ on the side of $\hat e_1$ that does not contain $\hat e_2$, and define $O_2$ by exchanging the roles. Then $O_1\cap O_2=\varnothing$ and $e_2\cap O_1=\varnothing$. Adjacent sites of $B(z,R)\setminus e_1$ are on the same side of $\hat e_1$, because edges of $\mathbb T$ do not cross.
+
+Let $a$ and $a'$ be the first and the last site of $e_1$ in $B(z,4s)$, and let $e_1^-$, $e_1^+$ be the parts of $e_1$ before $a$ and after $a'$.
+
+\emph{Claim: either $O_1\cap A(z;4s,w)$ has an open arm, or there is a closed path $q$ from $e_1^-$ to $e_1^+$ in $(e_1\setminus B(z,4s))\cup(O_1\cap A(z;4s,w))$.} Colour black the sites of $e_1\setminus B(z,4s)$ and the closed sites of $O_1\cap A(z;4s,w)$, and all other sites of $B(z,R)$ white. Let $\alpha_1$ and
+$\alpha_3$ be the hexagon edges at the two ends of $\hat e_1$, $\alpha_4$ the rest of the boundary circle on the side of $O_1$, and $\alpha_2$ the rest on the other side. Suppose there is a black path from $\alpha_1$ to $\alpha_3$. Its first hexagon may touch $\alpha_1$ in a corner only. It is then at distance $\lfloor R\rfloor$ from $z$, where the only black sites are those of $e_1$, and it is
+adjacent to the first site of $e_1$, which we add to the path. The same is done at the other end. So we get a black path from the first site of $e_1$ to the last, which gives $q$. Otherwise there is a white path from $\alpha_2$ to $\alpha_4$. It starts on $e_1$ or
+on the side opposite to $O_1$. It cannot end on $e_1$, because the hexagons that touch the circle belong to sites at distance $\lfloor R\rfloor$, where $e_1$ is black. So it ends in $O_1$ and has a last site on $e_1$, which is white, hence in $B(z,4s)$. After its last site in $B(z,4s)$ the path runs in
+$O_1$ and reaches distance $\lfloor R\rfloor\ge w$. Its sites in $A(z;4s,w)$ are white, hence open. This proves the claim. It also holds with $e_2,O_2$.
+
+\emph{Open arms on both sides.} If there are open arms in both $O_1$ and $O_2$, then together with the two closed arms of $e_1$ and the two of $e_2$ in $A(z;4s,w)$ we have six arms. The arm in $O_1$ is separated from $e_2$ by the two arms of $e_1$, and the arm in $O_2$ from $e_1$ by the two arms of $e_2$. So the pattern is $\mathsf{ccocco}$, and the lemma holds.
+
+\emph{A side without an open arm.} Suppose now that there is no open arm in $O_1$; the case of $O_2$ is the same with the paths exchanged. We reach a contradiction with the minimality of $P$. Take $q$ from the claim, and let $P_1'$ be a simple path from the first to the last site of $P_1$ inside the union of $P_1$ before $a$, $q$, and $P_1$ after $a'$. By \eqref{eq:causes-of-a-lost-hex-board--only-two}, $q$ is disjoint from $P_2$. So $P'=(P_1',P_2)$ is admissible, and
+$P_1'\setminus P_1\subset O_1\cap B(z,w)$. By \eqref{eq:causes-of-a-lost-hex-board--only-two} and the choice of $a,a',q$, the path $P_1'$ does not meet $B(z,4s)$, and that ball lies in $\Lambda$. So $z\notin\mathcal T_s(P')$.
+
+Let $z'\in\mathcal T_{s'}(P')\setminus\mathcal T_{s'}(P)$. Then $B(z',4s')$ meets $P_1'$ in a site $v\in O_1\cap B(z,w)$, meets $P_2^*$ in a site $v'$ and does not meet $P_1^*$. Join $v$ to $v'$ inside this ball by a path of length at most $8s'$. If $8s'<t/2-w=7t/16$, the path stays in $B(z,t/2)$, which is inside $\Lambda$. It starts in $O_1$ and avoids $e_1$, so $v'\in O_1$.
+But $v'\in P_2\cap B(z,t/2)\subset e_2$, a contradiction. Hence $s'\ge7t/128\ge7s$. So the pair $P'$ has no new tight places at scales up to $s$ and has lost $z$ at scale $s$. This contradicts the minimality of $P$.
+\end{proof}\uses{def:causes-of-a-lost-hex-board--tight}
+
+\begin{lemma}[Push away from the boundary]\label{lem:causes-of-a-lost-hex-board--push-boundary}
+Let $P$ be a minimal pair, $z\in\mathcal T_s(P)$, and suppose $d(z,\mathbb T\setminus\Lambda)<\kappa s$ and $s\le L/\kappa^2$, where $L\ge L_0$. Then there is a boundary site $y$ with $d(y,z)\le\kappa s$ with the following property. Put $\sigma=2\kappa s$. For some $t\in\{\sigma,2\sigma,4\sigma,\ldots\}$ with $t<L/8$, the set $\Lambda\cap A(y;\sigma,t/16)$ has three arms with pattern
+$\mathsf{ccc}$ or $\mathsf{coc}$, and $\Lambda\cap A(y;t,L/16)$ has three closed arms.
+\end{lemma}\uses{def:causes-of-a-lost-hex-board--tight}
+
+\begin{proof}
+If $z\in\Lambda$, a boundary site is within $\kappa s$ of $z$. If $z\notin\Lambda$, then $B(z,4s)$ cannot meet both added rows, so it contains a site of $P_1\cup P_2\subset\Lambda$, and a shortest path to it from $z$ enters $\Lambda$ in a boundary site. In both cases $B(z,4s)\subset B(y,\sigma)$. Put $R=L/16$. Then $B(y,R)$ meets at most one of the top
+and the bottom side, contains at most one corner of $\Lambda$, and does not contain $i$ or its neighbours.
+
+\emph{Both $P_1$ and $P_2$ meet $B(y,\sigma)$.} One of them has both its ends outside $B(y,R)$, and gives two closed arms in $\Lambda\cap A(y;\sigma,R)$. The other one starts outside and gives one. Take $t=\sigma$.
+
+\emph{Only one of them does.} By symmetry let it be $P_2$. Then $B(z,4s)$ meets the row above the top side, so $B(y,R)$ does not meet the bottom side, and both ends of $P_2$ are outside $B(y,R)$. Excursions are now the maximal subpaths of $P_1$ and $P_2$ in $\Lambda\cap B(y,R)$. Let $t\ge\sigma$ be the least number in the list such that $t\ge R$ or at least two
+excursions meet $B(y,t)$. In the second case an excursion of $P_2$ gives two closed arms in $\Lambda\cap A(y;t,R)$ and any further excursion, of $P_1$ or $P_2$, at least one. If $t/16\le\sigma$ we are done. Otherwise $t\ge32\sigma$; put $w=t/16$. Exactly one excursion $e_2\subset P_2$ meets $B(y,t/2)$, and $P_1$ does not meet it.
+
+The set $\Lambda\cap B(y,R)$ is a discrete disc. The part $\alpha$ of its boundary circle that lies on the boundary of $\Lambda$ is one arc, because $B(y,R)$ meets a second side of $\Lambda$ only together with the corner between them. The rest consists of edges between sites at distance $\lfloor R\rfloor$ of $y$ and sites of $\Lambda$ outside the ball.
+The arc $\hat e_2$, defined as before, has both ends on the rest. So $\alpha$ is on one side of it. Let $O$ be the set of sites off $e_2$ on the other side. A boundary site of $\Lambda$ in the ball is not in $O$, since a segment inside its own hexagon joins it to $\alpha$.
+
+As in Lemma~\ref{lem:causes-of-a-lost-hex-board--push-interior}, with $B(y,\sigma)$ in place of $B(z,4s)$ and $O$ in place of $O_1$, either $O\cap A(y;\sigma,w)$ has an open arm, or a closed path in $(e_2\setminus B(y,\sigma))\cup(O\cap A(y;\sigma,w))$ joins the parts of $e_2$ before its first and after its last visit to $B(y,\sigma)$. In the first case this arm lies
+between the two arms of $e_2$, and the pattern is $\mathsf{coc}$. In the second case we get an admissible pair $P'=(P_1,P_2')$ with $P_2'\setminus P_2\subset O\cap B(y,w)$, and $P_2'$ does not meet $B(y,\sigma)$. Since $B(z,4s)$ does not meet the row below the bottom side, $z\notin\mathcal T_s(P')$.
+
+Let $z'\in\mathcal T_{s'}(P')\setminus\mathcal T_{s'}(P)$. Then $B(z',4s')$ contains $v\in O\cap B(y,w)$ and $v'\in P_1^*$ and does not meet $P_2^*$. If $8s'<7t/16$, a path of length at most $8s'$ joins $v$ to $v'$ in $B(z',4s')\cap B(y,t/2)$. It starts in $O$ and avoids $e_2$. To leave $O$ it would have to leave $\Lambda$, and before that visit a boundary site of $\Lambda$, which is not in $O$.
+So $v'\in O\cap B(y,t/2)$ is a site of $\Lambda$, hence of $P_1$; but $P_1$ does not meet $B(y,t/2)$. Hence $s'\ge7t/128>s$, and $P'$ contradicts the minimality of $P$.
+\end{proof}\uses{def:causes-of-a-lost-hex-board--tight,lem:causes-of-a-lost-hex-board--push-interior}
+
+\begin{lemma}[Tight places are rare]\label{lem:causes-of-a-lost-hex-board--rare}
+Let $L\ge L_0$, let $i$ be central, and let $P$ be the chosen minimal pair on $E$. For $z\in X_s$ let $M(z,s)$ be the largest number of disjoint closed paths in $B(z,2s)$ of diameter more than $s/2$, single sites included if $s=1$. Let $\mathcal Z_s$ be the set of $z\in\mathcal T_s(P)$ with $d(z,i)\ge\kappa s$, and put $\mathcal Z_s=\varnothing$ if $s>L/\kappa^2$. Then
+\begin{align}
+\sum_{s}\E\Bigl[\mathbf 1_E\sum_{z\in\mathcal Z_s}(1+M(z,s))\Bigr]&\le C\,b(L)\log L,\label{eq:causes-of-a-lost-hex-board--cost}\\
+P\bigl(E,\ \text{some }z\in\mathcal T_1(P)\text{ has }d(z,i)\ge\rho\bigr)&\le C\,b(L)\bigl(\rho^{-c}+L^{-c}\bigr)\qquad(\rho\ge\kappa).\label{eq:causes-of-a-lost-hex-board--contact}
+\end{align}
+\end{lemma}\uses{def:causes-of-a-lost-hex-board--tight,lem:causes-of-a-lost-hex-board--push-interior,lem:causes-of-a-lost-hex-board--push-boundary,lem:causes-of-a-lost-hex-board--decoupling,lem:causes-of-a-lost-hex-board--estimates}
+
+\begin{proof}
+By Lemma~\ref{lem:causes-of-a-lost-hex-board--estimates}(f), $\E(1+M(z,s))\le C$. The variable $M(z,s)$ is a function of the states in $B(z,2s)$, and all arm events below concern sites outside $B(z,4s)$. For $D\ge\kappa s$ let $Z(z,s)$ be the event in the conclusion of Lemma~\ref{lem:causes-of-a-lost-hex-board--push-interior}. By Lemma~\ref{lem:causes-of-a-lost-hex-board--estimates}(c) and independence of disjoint annuli
+\begin{equation}\label{eq:causes-of-a-lost-hex-board--six}
+P(Z(z,s))\le C\sum_{t}\Bigl(\frac st\Bigr)^{2+c}\Bigl(\frac tD\Bigr)^{2+c}\le C\log\frac{D}{s}\Bigl(\frac sD\Bigr)^{2+c}\le C\Bigl(\frac sD\Bigr)^{2+c'} ,
+\end{equation}
+with $0<c'<c$. We write $c$ for $c'$ again. Three kinds of $z\in\mathcal Z_s$ occur.
+
+\emph{(I) $D=d(z,i)\le d(z,\mathbb T\setminus\Lambda)$, so $D\ge\kappa s$.} The event $Z(z,s)$ and $M(z,s)$ depend on $B(z,D/2)\subset A(i;D/3,2D)$. By Lemma~\ref{lem:causes-of-a-lost-hex-board--decoupling}(b) the expected contribution of $z$ is at most $Cb(L)(s/D)^{2+c}$. There are at most $C(\Delta/s)^2$ sites $z\in X_s$ with $\Delta\le D<2\Delta$. So for given $s$ and dyadic $\Delta\ge\kappa s/2$
+the contribution is at most $Cb(L)(s/\Delta)^c$. The sum over $s$ is at most $Cb(L)$ for each $\Delta$, and there are at most $C\log L$ values of $\Delta$. For $s=1$ and $\Delta\ge\rho/2$ the sum over $\Delta$ is at most $Cb(L)\rho^{-c}$.
+
+\emph{(II) $\kappa s\le D=d(z,\mathbb T\setminus\Lambda)<d(z,i)$.} Let $\Delta\le D<2\Delta$ with $\Delta$ dyadic. If $\Delta\ge L/400$, then $B(z,D/2)$ is disjoint from $B(i,L/800)$, and as in (I), with a changed constant in Lemma~\ref{lem:causes-of-a-lost-hex-board--decoupling}(b), the contribution of these $z$ for given $s$ is at most $Cb(L)(s/L)^c$. If $\Delta<L/400$, choose a boundary site $y$ from a
+fixed set $Y_\Delta$ of boundary sites, one within distance $\Delta$ of each boundary site and at most $C(1+\eta/\Delta)$ of them with $h(y)\le\eta$ for every $\eta\ge1$, such that $d(y,z)\le3\Delta$. Both $P_1$ and $P_2$ meet $B(z,4s)\subset B(y,4\Delta)$, so as in the first case of Lemma~\ref{lem:causes-of-a-lost-hex-board--push-boundary} there are three closed arms in $\Lambda\cap A(y;4\Delta,L/16)$. This event is independent of the states in
+$B(z,D/2)\subset B(y,4\Delta)$, and all sites used are outside $B(i,L/400)$. By Lemma~\ref{lem:causes-of-a-lost-hex-board--decoupling}(b) and Lemma~\ref{lem:causes-of-a-lost-hex-board--estimates}(e) the contribution of $z$ is at most
+$Cb(L)(s/\Delta)^{2+c}g_{h(y)}(\Delta)/g_{h(y)}(L)$. At most $C(\Delta/s)^2$ sites $z$ belong to one $y$. Moreover, for $1\le\Delta\le L$,
+\begin{equation}\label{eq:causes-of-a-lost-hex-board--boundary-sum}
+\sum_{y\in Y_\Delta}\frac{g_{h(y)}(\Delta)}{g_{h(y)}(L)}\le C\Bigl(\frac\Delta L\Bigr)^c .
+\end{equation}
+Indeed the $y$ with $h(y)\le\Delta$ are at most $C$ in number, and each term is $(\Delta/L)^c$. Those with $\eta\le h(y)<2\eta$, $\eta\ge\Delta/2$, are at most $C\eta/\Delta$ in number, and each term is at most $C(\Delta/\eta)^2(\eta/L)^c$; the sum over dyadic $\eta$ of $(\Delta/\eta)(\eta/L)^c$ is at most $C(\Delta/L)^c$, because $c<1$. So the contribution for given $s,\Delta$ is at most
+$Cb(L)(s/\Delta)^c(\Delta/L)^c=Cb(L)(s/L)^c$. The sum over $s\le\Delta/\kappa$ and $\Delta\le L$ is at most $Cb(L)$. For $s=1$ it is at most $Cb(L)L^{-c}\log L$.
+
+\emph{(III) $d(z,\mathbb T\setminus\Lambda)<\kappa s$, $s\le L/\kappa^2$.} By Lemma~\ref{lem:causes-of-a-lost-hex-board--push-boundary}, after moving $y$ to a site of $Y_s$ and changing constants, an event occurs that is independent of $M(z,s)$, depends on sites outside $B(i,L/400)$, and by Lemma~\ref{lem:causes-of-a-lost-hex-board--estimates}(e) has probability at most
+$C\sum_t \frac{g(s)}{g(t)}\frac{g(t)}{g(L)}\le C\log(L/s)\,g(s)/g(L)$ with $g=g_{h(y)}$. A bounded number of $z\in X_s$ belong to one $y\in Y_s$. By \eqref{eq:causes-of-a-lost-hex-board--boundary-sum} the contribution for given $s$ is at most $Cb(L)\log(L/s)(s/L)^c$. The sum over $s$ is at most $Cb(L)$, and for $s=1$ it is at most $Cb(L)L^{-c/2}$.
+
+Adding up gives \eqref{eq:causes-of-a-lost-hex-board--cost}. For \eqref{eq:causes-of-a-lost-hex-board--contact} note that $\rho\ge\kappa$, so that $z\in\mathcal T_1(P)$ with $d(z,i)\ge\rho$ belongs to $\mathcal Z_1$, and take the terms with $s=1$.
+\end{proof}\uses{lem:causes-of-a-lost-hex-board--push-interior,lem:causes-of-a-lost-hex-board--push-boundary,lem:causes-of-a-lost-hex-board--decoupling,lem:causes-of-a-lost-hex-board--estimates}
+\section{The number of causes}\label{sec:causes-of-a-lost-hex-board--sizes}\ReaderPartOf{thm:causes-of-a-lost-hex-board--sizes}
+
+\subsection*{A cause with a cheap block near every site with two arms}
+
+\begin{lemma}[Cheap blocks]\label{lem:causes-of-a-lost-hex-board--cheap}
+There are constants $\rho\in\mathbb N$ and $A,c>0$ such that for $L\ge L_0$ and every central site $i$ the following event $F_i$ has probability at least $cb(L)$: the board is lost, and some $j\in B(i,\rho)$ belongs to a block of size at most $A\log L$.
+\end{lemma}\uses{def:causes-of-a-lost-hex-board--causes,sec:causes-of-a-lost-hex-board--estimates}
+
+\begin{proof}
+On $E=E(i)$ let $P$ be the chosen minimal pair of Section~\ref{sec:causes-of-a-lost-hex-board--push}. Let $\rho\ge\kappa$, and let $E^\circ\subset E$ be the event that no $z\in\mathcal T_1(P)$ has $d(z,i)\ge\rho$. By Lemma~\ref{lem:causes-of-a-lost-hex-board--decoupling}(a) and \eqref{eq:causes-of-a-lost-hex-board--contact} we can fix $\rho$ such that $P(E^\circ)\ge cb(L)$ for $L\ge L_0$. Let $B=B(i,\rho)$, and let $P_1^\circ,P_2^\circ$ be the
+parts of $P_1,P_2$ after their last visits to $B$; each starts next to $B$. Let $P_j^{\circ*}$ be $P_j^\circ$ with the row added to $P_j$ in Definition~\ref{def:causes-of-a-lost-hex-board--admissible}. On $E^\circ$
+\begin{equation}\label{eq:causes-of-a-lost-hex-board--nonadjacent}
+\text{no site of }P_1^{\circ*}\text{ is equal or adjacent to a site of }P_2^{\circ*}:
+\end{equation}
+a site $u$ of the first adjacent to the second would be in $\mathcal T_1(P)$, as $X_1=\mathbb T$, with $d(u,i)>\rho$.
+
+\emph{Step 1: two cheap paths.} Let $\Lambda^+=\{ae_1+be_2:-1\le a,b\le L\}$, let $V_-$ be its sites with $a=-1$, $0\le b\le L-1$, and $V_+$ those with $a=L$, $0\le b\le L-1$. Put $W=P_1^{\circ*}\cup B\cup P_2^{\circ*}$. This is a connected set that contains the rows $b=-1$ and $b=L$, so by planarity no path in $\Lambda^+\setminus W$ joins $V_-$ to $V_+$.
+Let the cost of a path be its number of closed sites in $\Lambda$. Let $m_-$ be the least cost of a path from $V_-$ to a neighbour of $B$ in $\Lambda^+\setminus W$, with $m_-=\infty$ if there is none.
+For finite $k$ with $1\le k\le m_-$ let $S_k$ be the set of closed sites of $\Lambda\setminus W$ that can be reached from $V_-$ in $\Lambda^+\setminus W$ at least cost exactly $k$, that site included, and let $S_0=\varnothing$. Every path from $V_-$ to a neighbour of $B$ in $\Lambda^+\setminus W$ meets $S_k$ for $1\le k\le m_-$, since the least cost grows by at most one at each step
+and grows only at closed sites.
+
+Colour $P_1^{\circ*}\cup P_2^{\circ*}\cup S_k$ black and the rest of $\Lambda^+$ white; in particular $B$ is white. By the Hex theorem there is a white path from the column $a=-1$ to the column $a=L$, or a black path from the row $b=L$ to the row $b=-1$. The corner sites are black, so a white path starts in $V_-$ and ends in $V_+$. It meets $W$, hence $B$, and its part before the first
+visit to $B$ is a path from $V_-$ to a neighbour of $B$ in $\Lambda^+\setminus W$ that avoids $S_k$. For $k=0$ a black path is impossible by \eqref{eq:causes-of-a-lost-hex-board--nonadjacent}. So there is a white one, and $m_-<\infty$. For $1\le k\le m_-$ a white path is impossible. So there is a black one, and by \eqref{eq:causes-of-a-lost-hex-board--nonadjacent} it contains a non-empty path $\zeta_k\subset S_k$
+that leads from a neighbour of $P_1^{\circ*}$ to a neighbour of $P_2^{\circ*}$. The same holds with $V_+$, with cost $m_+$. The paths obtained from $V_-$ and $V_+$ are disjoint, since no site of $\Lambda^+\setminus W$ is reached from both. With $m=m_-+m_+$ we have:
+\begin{enumerate}[nosep]
+\item[(i)] there are paths $\gamma_-$ and $\gamma_+$ in $\Lambda\setminus W$ from the left and from the right side to neighbours of $B$, with $m$ closed sites in all;
+\item[(ii)] there are $m$ disjoint closed paths $\zeta$ in $\Lambda\setminus B$, each from a neighbour of $P_1^{\circ*}$ to a neighbour of $P_2^{\circ*}$.
+\end{enumerate}
+
+\emph{Step 2: $\E[m\mathbf 1_{E^\circ}]\le Cb(L)\log L$.} Take $\zeta$ from (ii), and let $s$ be the least power of $2$ with $s\ge1$ and $\operatorname{diam}\zeta\le s$. Choose $z\in X_s$ within distance $s$ of a site of $\zeta$. Then $\zeta\subset B(z,2s)$, and $B(z,4s)$ meets $P_1^*$ and $P_2^*$, so $z\in\mathcal T_s(P)$. If $z\in\mathcal Z_s$, then $\zeta$ is one of at most $M(z,s)$ disjoint paths,
+and by \eqref{eq:causes-of-a-lost-hex-board--cost} the expected number of these $\zeta$ on $E$ is at most $Cb(L)\log L$. Otherwise $d(z,i)<\kappa s$ or $s>L/\kappa^2$. In both cases $\zeta\subset B(i,\kappa^3s)$, and $\operatorname{diam}\zeta>s/2$ if $s\ge 2$. For fixed $s\ge2^{11}$ the number of these $\zeta$ is at most the variable $M'$ of Lemma~\ref{lem:causes-of-a-lost-hex-board--estimates}(f) with $u=i$, $r=s/2$, $K=2\kappa^3$.
+It depends on the states in $A(i;s/20,C_\kappa s)$, and $\E M'\le C$. By Lemma~\ref{lem:causes-of-a-lost-hex-board--decoupling}(b), $\E[M'\mathbf 1_E]\le Cb(L)$. For $s<2^{11}$ the number is at most a constant, and $P(E)\le Cb(L)$. There are at most $C\log L$ values of $s$.
+
+\emph{Step 3: change inside $B$.} By Step 2 and Markov's inequality there is $A'$ such that $P(E^\circ,m\le A'\log L)\ge cb(L)$. For $\omega$ in this event let $\omega'$ be $\omega$ with all sites of $B$ closed. In $\omega'$ the set $P_1^\circ\cup B\cup P_2^\circ$ is closed and connected and joins the top to the bottom, so the board is lost. Let $T_0$ be the set of closed sites of
+$\gamma_-\cup\gamma_+$. Opening $T_0\cup B$ creates an open crossing. Opening $T_0$ alone does not, since the closed set just named is not touched. Hence a minimal subset $S$ of $T_0\cup B$ whose opening creates a crossing is a block that contains some $j\in B$, and $|S|\le m+|B|\le A\log L$. So $\omega'\in F_i$. The map $\omega\mapsto\omega'$ is at most $2^{|B|}$ to one, so
+$P(F_i)\ge2^{-|B|}cb(L)$.
+\end{proof}\uses{lem:causes-of-a-lost-hex-board--decoupling,lem:causes-of-a-lost-hex-board--rare,lem:causes-of-a-lost-hex-board--estimates,def:causes-of-a-lost-hex-board--tight}
+
+\begin{lemma}[Lower bounds for modified causes]\label{lem:causes-of-a-lost-hex-board--lower}
+There is $c>0$ such that for $L\ge2$, with probability at least $c$, the board is lost and at least $cL^2b(L)$ sites are modified causes of responsibility at least $c/\log L$. On this event $R_{\mathrm{mod}}\ge c^2L^2b(L)/\log L$.
+\end{lemma}\uses{lem:causes-of-a-lost-hex-board--cheap,def:causes-of-a-lost-hex-board--causes}
+
+\begin{proof}
+For each $L<L_0$ there is a lost board with a but-for cause, so all quantities are positive and a constant $c$ exists. Let $L\ge L_0$ and let $Y$ be the number of central $i$ for which $F_i$ occurs. There are at least $cL^2$ central sites, so $\E Y\ge cL^2b(L)$. If $F_i$ occurs, the cause $j\in B(i,\rho)$ lies on a closed path from top to bottom by Lemma~\ref{lem:causes-of-a-lost-hex-board--chordless}, so $A(i;\rho,L/8)$ has two closed arms. For central $i,i'$
+at distance $r\ge10\rho$ this gives two closed arms in each of $A(i;\rho,r/3)$, $A(i';\rho,r/3)$ and $A(i;3r,L/8)$, which are independent. By Lemma~\ref{lem:causes-of-a-lost-hex-board--estimates}(b),
+\[
+P(F_i\cap F_{i'})\le Cb(r)^2\,b(3r,L/8)\le Cb(r)b(L)\le C(L/r)^{0.7}b(L)^2 .
+\]
+For $r<10\rho$ use $P(F_i)\le Cb(L)$. Summing over $i'$ and $i$ gives $\E Y^2\le CL^4b(L)^2+CL^2b(L)\le CL^4b(L)^2$, as $L^2b(L)\ge c$. By the inequality of Paley and Zygmund $P(Y\ge cL^2b(L))\ge c$. A site $j$ serves at most $|B(i,\rho)|$ sites $i$. So on this event at least $cL^2b(L)$ sites are modified causes with responsibility at least $1/(A\log L)$, and the board is lost because $Y>0$.
+\end{proof}\uses{lem:causes-of-a-lost-hex-board--cheap,lem:causes-of-a-lost-hex-board--estimates,lem:causes-of-a-lost-hex-board--chordless}
+
+\subsection*{Upper bounds}
+
+\begin{lemma}[Circuits limit responsibility]\label{lem:causes-of-a-lost-hex-board--circuits}
+Let the board be lost, $i\in\Lambda$ closed, $D=d(i,\mathbb T\setminus\Lambda)$, and let $n_i$ be the largest number of disjoint closed circuits round $i$ in $A(i;0,D-2)$, with $n_i=0$ if $D\le3$. Then the responsibility of $i$ is at most $1/(1+n_i)$ as an original cause, hence also as a modified cause. There are $c,C>0$ with $P(n_i\le c\log D)\le CD^{-c}$.
+\end{lemma}\uses{def:causes-of-a-lost-hex-board--causes,lem:causes-of-a-lost-hex-board--estimates}
+
+\begin{proof}
+Let $T\ni i$ with $f(\omega^T)=1$ and $f(\omega^{T\setminus\{i\}})=0$. An open crossing in $\omega^T$ passes through $i$, and it contains a site of the left side, whose distance from $i$ is at least $D-1$. So it meets each circuit in a site that is closed in $\omega$ and open in $\omega^T$, hence in $T$. So $|T|\ge1+n_i$. A block containing $i$ is such a $T$. The annuli
+$A(i;2^k,2^{k+1})$ with $2\le 2^k<D/4$ are independent and each contains a closed circuit with probability at least $c$, so the last statement follows from the Chernoff bound.
+\end{proof}\uses{lem:causes-of-a-lost-hex-board--estimates}
+
+\begin{lemma}[Upper bounds]\label{lem:causes-of-a-lost-hex-board--upper}
+$\E N_{\mathrm{mod}}\le CL^2b(L)$, $\E R_{\mathrm{mod}}\le CL^2b(L)/\log L$ and $\E R_{\mathrm{org}}\le CL^2/\log L$ for $L\ge2$.
+\end{lemma}\uses{lem:causes-of-a-lost-hex-board--circuits,def:causes-of-a-lost-hex-board--causes}
+
+\begin{proof}
+Let $D=d(i,\mathbb T\setminus\Lambda)$. If $i$ is a modified cause, it lies on a closed path from top to bottom, so there are two disjoint closed paths from neighbours of $i$, or from $i$ itself if it is on a side, to the top and bottom sides, and these are at distance at least $D-1$. So the event $G_i$ of two closed arms in $A(i;0,D-1)$ occurs, and
+$P(G_i)\le Cb(D)$, where the factor allows for the change of radius. The event $G_i$ is increasing in the closed sites and $\{n_i\le c\log D\}$ is decreasing. By Harris's inequality and Lemma~\ref{lem:causes-of-a-lost-hex-board--circuits}
+\[
+\E\Bigl[\frac{\mathbf 1_{G_i}}{1+n_i}\Bigr]\le P(G_i)\Bigl(\frac{C}{\log(D+1)}+CD^{-c}\Bigr)\le\frac{Cb(D)}{\log(D+1)} .
+\]
+At most $4L$ sites have a given $D\le L$. By Lemma~\ref{lem:causes-of-a-lost-hex-board--estimates}(b)
+\[
+\sum_{D=1}^{L}4L\,b(D)\le CL\,b(L)\sum_{D=1}^{L}(L/D)^{0.7}\le CL^2b(L),\qquad \sum_{D=1}^{L}\frac{4L\,b(D)}{\log(D+1)}\le\frac{CL^2b(L)}{\log L}.
+\]
+For $R_{\mathrm{org}}$ replace $G_i$ by the certain event, and $b(D)$ by $1$.
+\end{proof}\uses{lem:causes-of-a-lost-hex-board--circuits,lem:causes-of-a-lost-hex-board--estimates}
+
+\subsection*{Original and but-for causes}
+
+\begin{lemma}[Cheap contingencies]\label{lem:causes-of-a-lost-hex-board--cones}
+There are $A,c>0$ such that for $L\ge L_0$ and every central $i$, with probability at least $c$ the board is lost, $i$ is closed and its responsibility as an original cause is at least $1/(A\log L)$.
+\end{lemma}\uses{def:causes-of-a-lost-hex-board--causes}
+
+\begin{proof}
+For a lattice direction $e$ let $e'$ be the direction obtained by a turn of $60^\circ$ counterclockwise, and let $Q_e$ be the set of sites $i+pe+qe'$ in $\Lambda$ with $p\ge1$, $q\ge0$. For different $e$ these sets are disjoint. Take $e=-e_1$ for the left side, $e_1$ for the right, $e_2$ for the top and $-e_2$ for the bottom: the ray $i+pe$ in $Q_e$ ends on the side in question. Let
+$m_e$ be the least number of closed sites on a path in $Q_e$ from $i+e$ to that side if $e=\pm e_1$, and the least number of open sites if $e=\pm e_2$. Flip these sites on four paths of least cost and also $i$, and let $T$ be the set of flipped sites. In $\omega^T$ there are open paths from neighbours of $i$ to the left and right sides and closed paths to the top and bottom. So
+$f(\omega^T)=1$ if $i$ is open in $\omega^T$, and $f=0$ if $i$ is closed. If $i$ is closed and the board is lost, $T$ shows that the responsibility of $i$ is at least $1/(1+\sum_em_e)$.
+
+As in Step 1 of Lemma~\ref{lem:causes-of-a-lost-hex-board--cheap}, $m_e$ is the number of certain disjoint paths in $Q_e$ of a single state, each of which separates $i+e$ from the side in question in $Q_e$ or contains $i+e$. Such a path contains a site $i+pe$ of the ray, as the ray is a path from $i+e$ to the side. It also has a site next to the rest of the boundary of $Q_e$, namely on the line $p=1$ or on another side of $\Lambda$.
+Since the angle of the sector is $60^\circ$ and $i$ is central, its diameter is at least $c_0p-1$, with $c_0>0$ an absolute constant. So a path with diameter in $(s/2,s]$ is contained in $B(i,Cs)$, and by Lemma~\ref{lem:causes-of-a-lost-hex-board--estimates}(f) the expected number of these is at most $C$. Hence $\E m_e\le C\log L$. Since $P(f=0,\ i\text{ closed})\ge\frac12P(f=0)=\frac14$ by Harris's inequality, Markov's
+inequality finishes the proof.
+\end{proof}\uses{lem:causes-of-a-lost-hex-board--estimates,lem:causes-of-a-lost-hex-board--cheap,thm:causes-of-a-lost-hex-board--correlation}
+
+\begin{lemma}[Exact count of closed sites]\label{lem:causes-of-a-lost-hex-board--exact}
+$\E[N_{\mathrm{org}}\mid f=0]=\frac12L^2+\frac12\E[N_{\mathrm{but}}\mid f=0]$.
+\end{lemma}\uses{def:causes-of-a-lost-hex-board--causes,lem:causes-of-a-lost-hex-board--chordless}
+
+\begin{proof}
+Let $I_i$ be the probability that the state of $i$ decides $f$ given the other states. Then $P(f=0\mid i\text{ closed})-P(f=0\mid i\text{ open})=I_i$, and the two terms have mean $P(f=0)=\frac12$. So $P(f=0,i\text{ closed})=\frac12(\frac12+\frac12I_i)$. Also $P(i\text{ is a but-for cause and }f=0)=\frac12I_i$. Divide by $P(f=0)=\frac12$ and add over $i$, using Lemma~\ref{lem:causes-of-a-lost-hex-board--chordless}.
+\end{proof}\uses{lem:causes-of-a-lost-hex-board--chordless}
+
+\begin{proof}[Proof of Theorem~\ref{thm:causes-of-a-lost-hex-board--sizes}]
+Since $P(f=0)=\frac12$ and all counts vanish on a won board, conditioning doubles expectations. The statements on $N_{\mathrm{mod}}$ and $R_{\mathrm{mod}}$ and the last statement of the theorem are Lemmas~\ref{lem:causes-of-a-lost-hex-board--lower} and~\ref{lem:causes-of-a-lost-hex-board--upper}, with \eqref{eq:causes-of-a-lost-hex-board--backbone}. The identity for $N_{\mathrm{org}}$ is Lemma~\ref{lem:causes-of-a-lost-hex-board--exact}. The bounds for $R_{\mathrm{org}}$ are Lemmas~\ref{lem:causes-of-a-lost-hex-board--cones} and~\ref{lem:causes-of-a-lost-hex-board--upper}; for $L<L_0$ all quantities are between positive constants.
+The upper bound for $N_{\mathrm{but}}$ is Theorem~\ref{thm:causes-of-a-lost-hex-board--levels}(a) with $k=1$, proved in the next section without use of the present one. For the lower bound, four alternating arms from a central site $i$ to distance $L/8$ can be extended to the four sides at the cost of a constant factor, by Theorem~\ref{thm:causes-of-a-lost-hex-board--arms}(d). By (a) and (e) of that theorem $P(i\text{ is a but-for cause})\ge L^{-5/4+o(1)}$. Sum over the central sites.
+\end{proof}\proves{thm:causes-of-a-lost-hex-board--sizes}\uses{lem:causes-of-a-lost-hex-board--lower,lem:causes-of-a-lost-hex-board--upper,lem:causes-of-a-lost-hex-board--exact,lem:causes-of-a-lost-hex-board--cones,thm:causes-of-a-lost-hex-board--levels,thm:causes-of-a-lost-hex-board--arms}
+\section{Bounded levels, and independent layers}\label{sec:causes-of-a-lost-hex-board--levels}\ReaderPartOf{thm:causes-of-a-lost-hex-board--levels}
+
+Theorem~\ref{thm:causes-of-a-lost-hex-board--levels}(a) rests on a simple principle that has nothing to do with the plane.
+
+\begin{proposition}[Many layers]\label{prop:causes-of-a-lost-hex-board--layers}
+Let $f:\{0,1\}^V\to\{0,1\}$, $V$ finite, with a product measure $P$ on the inputs, and $i\in V$. Suppose there are events $E_1,\ldots,E_m$ that depend on disjoint subsets of $V\setminus\{i\}$, such that all of them occur whenever the state of $i$ decides the value of $f$. Let $0<p\le P(E_j)$ for all $j$. Then for every integer $k\ge1$ the probability that $i$ has original responsibility at least $1/k$ is at most
+\[
+\binom m{<k}\,p^{-(k-1)}\prod_{j=1}^mP(E_j),\qquad \binom m{<k}=\sum_{j<k}\binom mj .
+\]
+\end{proposition}\uses{def:causes-of-a-lost-hex-board--causes}
+
+\begin{proof}
+Let $T\ni i$ have size at most $k$, with $f(\omega^T)\ne f(\omega)=f(\omega^{T\setminus\{i\}})$. The state of $i$ decides $f$ in $\omega^T$, so all $E_j$ occur in $\omega^T$. The at most $k-1$ flips off $i$ change the status of at most $k-1$ of them. So in $\omega$ all $E_j$ occur except those of some set of at most $k-1$ indices. Take the union over these sets and use independence.
+\end{proof}\uses{def:causes-of-a-lost-hex-board--causes}
+
+\begin{corollary}[Systems with logarithmically many layers]\label{cor:causes-of-a-lost-hex-board--layers}
+Consider functions $f_n$ on finite sets $V_n$, $n\to\infty$, with product measures. Suppose that every value of every input has positive probability, and that for every $\varepsilon>0$ there are $C_\varepsilon,p_\varepsilon>0$ such that for all large $n$ and all $i\in V_n$ that decide $f_n$ for some values of the other inputs the hypotheses of Proposition~\ref{prop:causes-of-a-lost-hex-board--layers} hold with some $m\le C_\varepsilon\log n$, $p=p_\varepsilon$ and
+\[
+\prod_{j=1}^mP(E_j)\le n^{\varepsilon}\,P(i\text{ is a but-for cause}).
+\]
+Then for $k=o(\log n)$ the expected number of causes of responsibility at least $1/k$, in each of the three senses, is at most $n^{o(1)}$ times the expected number of but-for causes.
+\end{corollary}\uses{prop:causes-of-a-lost-hex-board--layers}
+
+\begin{proof}
+The input $i$ is a but-for cause exactly when its state decides $f$. For fixed $\varepsilon$ the factor $\binom m{<k}p_\varepsilon^{-(k-1)}$ is $n^{o(1)}$ if $m\le C_\varepsilon\log n$ and $k=o(\log n)$. Sum over $i$ and let $\varepsilon\to0$. Original causes include the others, with at least the same responsibility. An input that never decides $f_n$ is not a cause in any sense.
+\end{proof}\uses{prop:causes-of-a-lost-hex-board--layers}
+
+The number of layers must depend on $\varepsilon$. In critical percolation the layers are annuli of a fixed ratio $K$, and each loses a constant factor against the true probability of four arms. For fixed $K$ the product of these factors is a power of $L$. It is at most $L^{\varepsilon}$ if $K$ is large enough.
+
+\begin{proof}[Proof of Theorem~\ref{thm:causes-of-a-lost-hex-board--levels}]
+(a) A but-for cause has responsibility $1$ in all senses, and a block containing $i$ is a set $T$ as in the definition of an original cause. This gives the first two inequalities. Let $0<\varepsilon<1/8$ with $5\varepsilon\le\eta$. By Lemma~\ref{lem:causes-of-a-lost-hex-board--estimates}(d),(e) we can fix an integer $K\ge4$ such that for all $r\ge1$ four alternating arms in $A(u;r,Kr)$ have probability at most
+$K^{-(5/4-\varepsilon)}$, and three arms of prescribed states in $\Lambda\cap A(y;r,Kr)$, for a boundary site $y$ with $h(y)>Kr$, have probability at most $K^{-(2-\varepsilon)}$. All these probabilities are at least some $p_K>0$, by Theorem~\ref{thm:causes-of-a-lost-hex-board--rsw}.
+
+\emph{The layers.} Suppose that the state of $i$ decides whether there is a crossing. Then there are open paths from neighbours of $i$, or from $i$ itself if it is on a side, to the left and right sides and closed paths to the top and bottom, all disjoint and avoiding $i$ otherwise. Let $D=d(i,\mathbb T\setminus\Lambda)$, let $y$ be a boundary site with
+$d(i,y)\le D$, and $h=h(y)$. There are four alternating arms in $A(i;K^{j-1},K^{j})$ for $1\le j\le m_1$, where $m_1$ is the largest integer with $K^{m_1}\le D-1$, or $0$. If $h>2D$, there are also three arms in $\Lambda\cap A(y;2DK^{j-1},2DK^{j})$ for $1\le j\le m_2$, with $m_2$ the largest integer with $2DK^{m_2}<h$: the four paths start in $B(y,2D)$, and those to the three sides that do not
+contain $y$ leave $B(y,h-1)$. Their states in order depend only on the side of $y$. Put $m_2=0$ if $h\le2D$. The $m_1+m_2$ sets are disjoint, since $B(i,D-1)\subset B(y,2D)$, and none contains $i$.
+
+\emph{The bound.} By Proposition~\ref{prop:causes-of-a-lost-hex-board--layers} with $m=m_1+m_2\le m^*:=2\log L/\log K+2$, for $1\le k\le\theta\log L$,
+\[
+\begin{aligned}
+P\bigl(i\text{ has responsibility at least }1/k\bigr)&\le\binom m{<k}p_K^{-k}K^{-(5/4-\varepsilon)m_1-(2-\varepsilon)m_2}\\
+&\le C_KL^{\varepsilon}\,D^{-5/4+\varepsilon}\min\{1,D/h\}^{2-\varepsilon},
+\end{aligned}
+\]
+if $\theta$ is small enough for the fixed $K$. For dyadic $\Delta,\Delta'$ the number of sites $i$ with $\Delta\le D<2\Delta$ and $\Delta'\le h<2\Delta'$ is at most $C\Delta\Delta'$ if $\Delta'\ge\Delta$. The number with $\Delta\le D<2\Delta$ and
+$h<\Delta$ is at most $C\Delta^2$. So the expected number of sites is at most
+\[
+CL^{\varepsilon}\sum_{\Delta\le L}\Delta^{-5/4+\varepsilon}\Bigl(\Delta^2+\sum_{\Delta'\ge\Delta}\Delta\Delta'\Bigl(\frac{\Delta}{\Delta'}\Bigr)^{2-\varepsilon}\Bigr)\le CL^{\varepsilon}\sum_{\Delta\le L}\Delta^{3/4+\varepsilon}\le CL^{3/4+2\varepsilon}\le L^{3/4+\eta}
+\]
+for large $L$. In the inner sum we used that $\sum_{\Delta'\ge\Delta}(\Delta/\Delta')^{1-\varepsilon}\le C$.
+
+(b) The first statement is Lemma~\ref{lem:causes-of-a-lost-hex-board--lower} and the second is Lemma~\ref{lem:causes-of-a-lost-hex-board--cones}, for $L\ge L_0$. For smaller $L$ enlarge $A$ so that $A\log L\ge L^2$; then every cause counts.
+\end{proof}\proves{thm:causes-of-a-lost-hex-board--levels}\uses{prop:causes-of-a-lost-hex-board--layers,lem:causes-of-a-lost-hex-board--estimates,thm:causes-of-a-lost-hex-board--rsw,lem:causes-of-a-lost-hex-board--lower,lem:causes-of-a-lost-hex-board--cones,def:causes-of-a-lost-hex-board--causes}
+\section{Between the two regimes}\label{sec:causes-of-a-lost-hex-board--window}\ReaderPartOf{thm:causes-of-a-lost-hex-board--window}
+
+\subsection*{Strictly more than the but-for causes}
+
+\begin{proof}[Proof of Theorem~\ref{thm:causes-of-a-lost-hex-board--window}(a)]
+The first inequality holds because blocks are sets $T$ as in the definition of an original cause. For the second, the idea is to pay for one annulus of fixed ratio $K$ in each of the $\log L/\log S$ annuli of a much larger ratio $S$. In a cheap annulus we give up the two open arms, which can be bought by a bounded number of flips, and keep only two closed paths in separate half planes. This raises the probability by a power
+of $K$, since $2\cdot\frac13<\frac54$. Fix a central site $i$, and write $\pi_4(r,R)$ for the probability of four alternating arms in $A(i;r,R)$.
+
+\emph{Scales.} Let $K$ be a large constant and $S\ge K^2$ a larger one, both powers of $2$, and $\rho_j=S^j$ for $j_0\le j\le m$, with $j_0$ a constant and $m$ the largest integer with $\rho_{m}\le L/16$. Divide $A(i;\rho_j,\rho_{j+1})$ into the \emph{arm annulus} $A_j=A(i;\rho_j,\rho_{j+1}/K)$ and the \emph{repair annulus} $A'_j=A(i;r,Kr)$,
+$r=\rho_{j+1}/K$. The order of choice is: first $K$, then $S$.
+
+\emph{Arm annuli.} Let $U_j$ be the event that $A_j$ has four alternating arms, separated as in Theorem~\ref{thm:causes-of-a-lost-hex-board--arms}(d): open arms land to the left and to the right, closed arms above and below, with extensions there. Then
+$P(U_j)\ge c_0\,\pi_4(\rho_j,\rho_{j+1}/K)$, where $c_0$ depends on neither $K$ nor $S$. By independence of disjoint annuli and Lemma~\ref{lem:causes-of-a-lost-hex-board--estimates}(d) with $\varepsilon=1/20$,
+\[
+\pi_4(\rho_j,\rho_{j+1})\le\pi_4(\rho_j,\rho_{j+1}/K)\,\pi_4(\rho_{j+1}/K,\rho_{j+1})\le C K^{-6/5}\,\pi_4(\rho_j,\rho_{j+1}/K).
+\]
+
+\emph{Repair annuli: closed corridors.} Let $H_+$ and $H_-$ be the half planes above and below the horizontal strip of half width $r/8$ round the row of $i$. Let $V_j$ be the event that $A'_j\cap H_+$ and $A'_j\cap H_-$ each contain a closed path that connects the closed extension of $U_j$ to that of $U_{j+1}$ in this half plane. By Harris's inequality its probability is at least the product of two one-arm probabilities in half annuli of ratio at most $CK$, times a constant
+from crossings of a bounded number of boxes of bounded shape. By Theorem~\ref{thm:causes-of-a-lost-hex-board--half}(d) with $\varepsilon=1/60$, $P(V_j)\ge c_1K^{-7/10}$ with $c_1$ independent of $K$ and $S$.
+
+\emph{Repair annuli: open corridors.} The rest of $A'_j$ contains two strips of width $r/8$ and length at most $2Kr$, one on the left and one on the right, which end in the landing zones of the open arms. The extensions of the open arms can be chosen inside these strips, near their ends, as crossings in the short direction. Let $m_j$ be the least total number of closed sites on two paths that cross these two strips in the long direction. The least number for one strip is the
+largest number of disjoint closed paths that cross it in the short direction. By Lemma~\ref{lem:causes-of-a-lost-hex-board--estimates}(f) its expectation is at most a constant $M_0=M_0(K)$. So $m_j\le M:=4M_0$ with probability at least $\frac12$. Call this event $V'_j$. It is independent of $V_j$, as the regions are disjoint. Inside the strips it is decreasing in the set of closed sites, and so is the existence of the open extensions there. So
+Harris's inequality allows us to ask for both.
+
+\emph{Gluing.} The events $U_j$, $V_j$, $V'_j$ for different $j$ depend on disjoint sets of sites, apart from the extensions. Taking the extensions in slightly larger annuli, with the corridors ending there, costs constant factors only, by Theorem~\ref{thm:causes-of-a-lost-hex-board--arms}(d). These factors are included in $c_0,c_1$. Inside $B(i,\rho_{j_0})$ prescribe the states of all sites so that $i$ is closed and four alternating paths lead from its neighbours to the extensions; this has a
+probability that depends on $K$ and $S$ only. From radius $\rho_m$ on let two open paths lead to the left and right sides and two closed paths to the top and bottom, again with a probability bounded below. Call the intersection of all these events $W_i$. Then
+\[
+\begin{aligned}
+P(W_i)&\ge c_{K,S}\prod_{j=j_0}^{m-1}\Bigl(\tfrac12c_0c_1K^{-7/10}\pi_4(\rho_j,\rho_{j+1}/K)\Bigr)\\
+&\ge c_{K,S}\prod_{j=j_0}^{m-1}\bigl(c_2K^{1/2}\,\pi_4(\rho_j,\rho_{j+1})\bigr)\ge c_{K,S}\,\bigl(c_2K^{1/2}\bigr)^{m-j_0}\pi_4(1,L/16),
+\end{aligned}
+\]
+with $c_2>0$ independent of $K$ and $S$. Fix $K$ with $c_2K^{1/2}\ge2$.
+
+\emph{The block.} On $W_i$ let $T$ consist of $i$ and of the closed sites on the paths of least cost in the open corridors, so $|T|\le1+Mm$. In $\omega^T$ an open path leads from the left side through $i$ to the right side. The two closed paths from the neighbours of $i$ to the top and the bottom do not enter the strips, so no site of them is in $T$. With $i$ these paths separate the left side from the right side in $\omega$ and in $\omega^{T\setminus\{i\}}$. Hence $f(\omega)=f(\omega^{T\setminus\{i\}})=0$ and
+$f(\omega^T)=1$. All sites of $T$ are closed in $\omega$, so every subset of $T\setminus\{i\}$ leaves the board lost, and a minimal subset of $T$ whose opening gives a crossing contains $i$. The modified responsibility of $i$ is at least $1/(1+Mm)$. As $m\le\log L/\log S$ and $M$ depends on $K$ only, we can fix $S$ such that $1+Mm\le\theta\log L$ for large $L$. Then
+\[
+P\bigl(i\text{ has modified responsibility at least }1/(\theta\log L)\bigr)\ge c\,2^{m}\pi_4(1,L/16)\ge L^{-5/4+\delta'}
+\]
+for some $\delta'>0$ and all large $L$. Sum over the central sites.
+\end{proof}\uses{thm:causes-of-a-lost-hex-board--arms,thm:causes-of-a-lost-hex-board--half,lem:causes-of-a-lost-hex-board--estimates,thm:causes-of-a-lost-hex-board--correlation,def:causes-of-a-lost-hex-board--causes}
+
+The gain $\delta$ from this proof is about $\log2/\log S$, where $\log S$ is a large multiple of $1/\theta$. It is not explicit and tends to $0$ with $\theta$, as it must by Theorem~\ref{thm:causes-of-a-lost-hex-board--levels}(a).
+
+\subsection*{Few circuits}
+
+For $0\le\mu<5/48$ let $G(\mu)=\bigl(2\cos(\pi\sqrt{1/9+4\mu/3})\bigr)^{-1}$. This is an increasing function with $G(0)=1$, $G'(0)=2\sqrt3\,\pi$ and $G(\mu)\to\infty$ as $\mu\to5/48$.
+
+\begin{theorem}[Yao; Schramm, Sheffield and Wilson]\label{thm:causes-of-a-lost-hex-board--yao}
+Let $n(\rho,\rho')$ be the largest number of disjoint closed circuits round $0$ in the Euclidean annulus $\{\rho<|v|\le\rho'\}$ of $\mathbb T$. For fixed $\lambda>1$, as $\rho\to\infty$, $n(\rho,\lambda\rho)$ converges in distribution to the number $N_\lambda$ of loops of $\mathrm{CLE}_6$ in the unit disc that surround $0$ and do not meet $\{|v|<1/\lambda\}$. Let $U_0$ be the disc and $U_n$ the component that contains $0$ of the complement of the $n$th loop round $0$, counted from
+outside. The variables $B_n=\log\mathrm{CR}(U_{n-1})-\log\mathrm{CR}(U_n)$, with $\mathrm{CR}$ the conformal radius seen from $0$, are independent and identically distributed, and $\E e^{\mu B_1}=G(\mu)$ for $0\le\mu<5/48$.
+\end{theorem}\uses{sec:causes-of-a-lost-hex-board--window}\ReaderCites{causes-of-a-lost-hex-board--Yao2018,causes-of-a-lost-hex-board--SchrammSheffieldWilson2009}
+
+The limit is \cite[Propositions 2.4 and 3.1]{causes-of-a-lost-hex-board--Yao2018}, which rests on the full scaling limit of Camia and Newman. There the sites just outside the annulus carry a fixed state; $n(\rho,\rho')$ does not depend on them. The law of the $B_n$ is \cite[Proposition 1, (3) and Theorem 1]{causes-of-a-lost-hex-board--SchrammSheffieldWilson2009} for $\kappa=6$, quoted as \cite[Theorem 2.2]{causes-of-a-lost-hex-board--Yao2018}. So $\log G$ is a cumulant generating function, hence convex, and
+$G'(0)=\E B_1$. For $s\ge0$ let $\mu(s)$ be the solution of $G(\mu)=e^s$. The function $\mu$ is concave with $\mu(0)=0$ and $\mu'(0)=1/(2\sqrt3\,\pi)$, and \eqref{eq:causes-of-a-lost-hex-board--rate} becomes
+\begin{equation}\label{eq:causes-of-a-lost-hex-board--rate-dual}
+J(\theta)=\sup_{s\ge0}\bigl(\mu(s)-\theta s\bigr).
+\end{equation}
+This shows that $J$ is convex, $J(0)=5/48$, and $J(\theta)>0$ exactly for $\theta<\mu'(0)=1/(2\sqrt3\,\pi)$.
+
+\begin{lemma}[Few circuits are unlikely]\label{lem:causes-of-a-lost-hex-board--few-circuits}
+Let $n(R)$ be the largest number of disjoint closed circuits round a site $u$ in $A(u;0,R)$. For $s\ge0$ and $\eta>0$ there is $C$ with $\E e^{-s\,n(R)}\le C R^{-\mu(s)+\eta}$ for all $R\ge1$.
+\end{lemma}\uses{eq:causes-of-a-lost-hex-board--rate-dual}
+
+\begin{proof}
+Let $s>0$, $\mu=\mu(s)$ and $S_n=B_1+\dots+B_n$. With $n=N_\lambda+1$ the $n$th loop comes within $1/\lambda$ of $0$, so $\mathrm{CR}(U_n)\le4/\lambda$ by Koebe's theorem and $S_n\ge\log(\lambda/4)$. Let $\tau$ be the first $n$ with $S_n\ge\log(\lambda/4)$; so $\tau\le N_\lambda+1$. The process $e^{\mu S_n-sn}$ is a positive martingale with mean $1$, hence
+$\E e^{\mu S_\tau-s\tau}\le1$ by Fatou's lemma, and $\E e^{-s\tau}\le(4/\lambda)^{\mu}$. So $\E e^{-sN_\lambda}\le e^s(4/\lambda)^\mu$. Fix $\lambda$, depending on $s$ and $\eta$, such that the right side is less than $\lambda^{-\mu+\eta/2}$. The function $x\mapsto e^{-sx}$ is bounded and continuous on $[0,\infty)$, so by Theorem~\ref{thm:causes-of-a-lost-hex-board--yao} there is $\rho_0$ with $\E e^{-s\,n(\rho,\lambda\rho)}\le\lambda^{-\mu+\eta/2}$ for all $\rho\ge\rho_0$.
+The ball $\{d(u,v)\le R\}$ contains the Euclidean disc of radius $\frac{\sqrt3}2R$. The numbers of circuits in the disjoint annuli of radii
+$\rho_0\lambda^j,\rho_0\lambda^{j+1}$ inside this disc are independent, and their sum is at most $n(R)$. Multiply the bounds.
+\end{proof}\uses{thm:causes-of-a-lost-hex-board--yao}
+
+No large-deviation theorem is imported here. Convergence in law at one fixed ratio $\lambda$ is enough, because only an upper bound is wanted and disjoint annuli are independent.
+
+\subsection*{Upper bounds}
+
+\begin{proof}[Proof of Theorem~\ref{thm:causes-of-a-lost-hex-board--window}(b),(c)]
+Let the board be lost, $D=d(i,\mathbb T\setminus\Lambda)\ge4$, and let $n^{\mathsf c}$ and $n^{\mathsf o}$ be the largest numbers of disjoint closed and of disjoint open circuits round $i$ in $A(i;0,D-2)$. Let $T\ni i$ with $f(\omega^T)=1$, $f(\omega^{T\setminus\{i\}})=0$. In $\omega^T$ open paths lead from $i$ to the left side and closed paths from the neighbours of $i$ to the top side, and both reach distance $D-1$ from $i$. The open
+path meets every closed circuit of $\omega$ in a site of $T$, and the closed path meets every open circuit of $\omega$ in a site of $T$. All these sites are distinct and different from $i$. So
+\begin{equation}\label{eq:causes-of-a-lost-hex-board--both-circuits}
+|T|\ge1+n^{\mathsf c}+n^{\mathsf o}.
+\end{equation}
+
+\emph{Original causes.} The variable $e^{-sn^{\mathsf c}}$ is decreasing and $e^{-sn^{\mathsf o}}$ increasing in the set of closed sites. By Harris's inequality the expectation of the product is at most the product of the expectations. By Lemma~\ref{lem:causes-of-a-lost-hex-board--few-circuits}
+\[
+P\bigl(n^{\mathsf c}+n^{\mathsf o}\le\theta\log L\bigr)\le e^{s\theta\log L}\,\E e^{-sn^{\mathsf c}}\,\E e^{-sn^{\mathsf o}}\le C\,L^{s\theta+\eta}D^{-2\mu(s)}.
+\]
+At most $4L$ sites have a given $D$, and $2\mu(s)<5/24<1$. So the expected number of $i$ with this property is at most $CL^{2-2\mu(s)+s\theta+\eta}$. By \eqref{eq:causes-of-a-lost-hex-board--rate-dual} the supremum of $2\mu(s)-s\theta$ is $2J(\theta/2)$. Choose $s$ close to it.
+
+\emph{Modified causes.} If $i$ is a modified cause, the event $G_i$ of two closed arms from $i$ to distance $D-1$ occurs, and $P(G_i)\le Cb(D)$. It is increasing in the closed sites, so $\E[\mathbf 1_{G_i}e^{-sn^{\mathsf c}}]\le Cb(D)D^{-\mu(s)}L^\eta$ by Harris's inequality. By Lemma~\ref{lem:causes-of-a-lost-hex-board--estimates}(b), $b(D)\le C(L/D)^{0.7}b(L)$, and $0.7+\mu(s)<1$. The sum over $i$ is at most $CL^{2-\mu(s)+s\theta+\eta}b(L)$. Choose $s$ with $\mu(s)-s\theta$ close to $J(\theta)$ and use \eqref{eq:causes-of-a-lost-hex-board--backbone}.
+
+\emph{Mean responsibility.} Let $\varepsilon>0$ and $k=\log L/(\sqrt3\pi+\varepsilon)$. By (b), $\E N_{\mathrm{org}}(k)\le L^{2-\delta}$ for some $\delta>0$ and large $L$. All other original causes have responsibility below $(\sqrt3\pi+\varepsilon)/\log L$, and their expected number given $f=0$ is at most $(\frac12+o(1))L^2$ by Theorem~\ref{thm:causes-of-a-lost-hex-board--sizes}. This gives the first limit. The second follows in the same way from $\E N_{\mathrm{mod}}(\log L/(2\sqrt3\pi+\varepsilon))\le L^{2-\xi-\delta}$ and $\E N_{\mathrm{mod}}\ge cL^2b(L)$.
+\end{proof}\proves{thm:causes-of-a-lost-hex-board--window}\uses{lem:causes-of-a-lost-hex-board--few-circuits,lem:causes-of-a-lost-hex-board--estimates,thm:causes-of-a-lost-hex-board--correlation,thm:causes-of-a-lost-hex-board--sizes,eq:causes-of-a-lost-hex-board--rate-dual,eq:causes-of-a-lost-hex-board--backbone}
+\section{Two other systems}\label{sec:causes-of-a-lost-hex-board--contrasts}\ReaderFocus{thm:causes-of-a-lost-hex-board--tree}
+
+\subsection*{A critical tree}
+
+Let $\beta\ge2$ be an integer. In the rooted tree of depth $n$ in which every vertex of depth less than $n$ has $\beta$ children, each edge is open with probability $1/\beta$, independently, and $f=1$ if an open path joins the root to depth $n$. This is the critical value. Causes, responsibilities and the counts $N$, $R$ and $N(k)$ are defined for edges as for sites, and are $0$ if $f=1$. Let
+$\mathrm{Vol}_\beta(m,r)=\sum_{j=0}^{r}\binom mj(\beta-1)^j$ be the size of a Hamming ball of radius $r$ in the words of length $m$ over $\beta$ letters, and for $0\le x\le1$ let
+\[
+h_\beta(x)=\frac{x\log(\beta-1)-x\log x-(1-x)\log(1-x)}{\log\beta}
+\]
+be the $\beta$-ary entropy function. Constants depend on $\beta$ only.
+
+\begin{theorem}[Causes on a critical tree]\label{thm:causes-of-a-lost-hex-board--tree}
+(a) As $n\to\infty$,
+\[
+\E N_{\mathrm{but}}\to\beta,\qquad \E N_{\mathrm{mod}}\asymp\frac{\beta^n}{n^{2}},\quad \E R_{\mathrm{mod}}\asymp\frac{\beta^n}{n^3},\qquad \E N_{\mathrm{org}}\asymp\beta^n,\quad \E R_{\mathrm{org}}\asymp\frac{\beta^n}{n}.
+\]
+(b) There is $c>0$ such that for all integers $1\le k\le n$
+\[
+\frac c{n^{2}}\,\mathrm{Vol}_\beta(n-1,k-1)\ \le\ \E N_{\mathrm{mod}}(k)\ \le\ \E N_{\mathrm{org}}(k)\ \le\ \beta\,n\,\mathrm{Vol}_\beta(n-1,k-1).
+\]
+Hence for $k/n\to\theta$ both expectations are $\beta^{\,n(h_\beta(\theta)+o(1))}$ if $0\le\theta\le1-1/\beta$, and $\beta^{\,n(1+o(1))}$ if $1-1/\beta\le\theta\le1$.
+\end{theorem}\uses{def:causes-of-a-lost-hex-board--causes,sec:causes-of-a-lost-hex-board--contrasts}
+
+\begin{proof}
+Let $q_l$ be the probability that the root is joined to depth $l$ in the tree of depth $l$. Then $q_0=1$ and $1-q_l=(1-q_{l-1}/\beta)^\beta$. Expanding, $q_l=q_{l-1}-\frac{\beta-1}{2\beta}q_{l-1}^2+O(q_{l-1}^3)$, so $q_l=\frac{2\beta}{(\beta-1)l}\bigl(1+O(\frac{\log l}{l})\bigr)$.
+
+\emph{Which edges are modified causes.} Let $e$ have its lower end at depth $l$. Let $G_e$ be the event that no open path reaches depth $n$ from a vertex above $e$ by an edge that is not on the path from the root through $e$. We claim that $e$ is a modified cause of $f=0$ if and only if $e$ is closed and $G_e$ occurs. Let $e$ belong to a block $S$. It is closed. Opening $S$ gives a connection, which uses $e$, so $S$ contains all closed edges above $e$.
+Opening $S\setminus\{e\}$ gives no connection, which forces $G_e$. Conversely let $e$ be closed and let $G_e$ occur. Let $T$ be the set of closed edges on a path from the root through $e$ to depth $n$. Opening $T$ connects. Opening $T\setminus\{e\}$ does not, by $G_e$. So a block inside $T$ contains $e$. On $G_e$ with $e$ closed, $f=0$. This proves the claim. By independence
+\[
+P(G_e)=\prod_{j=0}^{l-1}\Bigl(1-\frac{q_{n-j-1}}\beta\Bigr)^{\beta-1}=\prod_{l'=n-l+1}^{n}(1-q_{l'})^{(\beta-1)/\beta}.
+\]
+As $n-l\to\infty$, the logarithm is $-\sum_{l'=n-l+1}^n\bigl(\frac2{l'}+O(\frac{\log l'}{l'^2})\bigr)=2\log\frac{n-l}{n}+o(1)$. For all $l\leq n$ the product lies between positive multiples of $((n-l+1)/n)^2$. There are $\beta^l$ edges with lower end at depth $l$, so
+$\E N_{\mathrm{mod}}\asymp\sum_l\beta^l(n-l+1)^2/n^2\asymp\beta^n/n^2$.
+
+\emph{But-for causes.} The edge $e$ is a but-for cause of $f=0$ if and only if in addition the $l-1$ edges above it are open and an open path leads from its lower end to depth $n$. All these events are independent. So
+\[
+\E N_{\mathrm{but}}=\sum_{l=1}^n\beta^l\beta^{-(l-1)}\Bigl(1-\frac1\beta\Bigr)q_{n-l}P(G_e)=(\beta-1)\sum_{j=0}^{n-1}q_{j}\prod_{l'=j+1}^n(1-q_{l'})^{(\beta-1)/\beta}.
+\]
+The terms with $j\to\infty$ are $(1+o(1))\frac{2\beta}{(\beta-1)j}\cdot\frac{j^2}{n^2}$, and the others are $O(n^{-2})$. The limit is $(\beta-1)\cdot\frac{2\beta}{\beta-1}\cdot\frac12=\beta$.
+
+\emph{Original causes and responsibilities.} Every closed edge is an original cause: a contingency can make a path through it open and all other edges closed. As $P(f=0)\to1$ and the events $f=0$ and ``$e$ closed'' are positively correlated, $\E N_{\mathrm{org}}\asymp\beta^n$. Let $a_e$ be the number of closed edges above $e$. A set $T\ni e$ with $f(\omega^T)=1$ and $f(\omega^{T\setminus\{e\}})=0$ makes a path through $e$ open, so
+\begin{equation}\label{eq:causes-of-a-lost-hex-board--tree-cost}
+|T|\ge1+a_e .
+\end{equation}
+A block is contained in a path, so its size is at most $n$. Opening the closed edges on a path through $e$ and closing, at each vertex above $e$, the at most $\beta-1$ other edges below it is a set $T$ with at most $\beta n$ flips. So the least size is between $1+a_e$ and $\beta n$ in both senses. The variable $a_e$ is binomial with parameters $l-1$ and $1-\frac1\beta\ge\frac12$, independent of $G_e$ and
+of the state of $e$, so $\E[1/(1+a_e)]\le C/l$. Hence both total responsibilities are, up to constants, the counts divided by $n$, as the sums over $l$ are dominated by $l$ close to $n$. This proves (a).
+
+\emph{Levels.} By \eqref{eq:causes-of-a-lost-hex-board--tree-cost}
+\[
+\begin{aligned}
+\E N_{\mathrm{org}}(k)&\le\sum_{l=1}^n\beta^l\,P\bigl(\mathrm{Bin}(l-1,1-\tfrac1\beta)\le k-1\bigr)\\
+&=\beta\sum_{l=1}^n\sum_{j\le k-1}\binom{l-1}j(\beta-1)^j\le\beta n\,\mathrm{Vol}_\beta(n-1,k-1).
+\end{aligned}
+\]
+For the lower bound take $l=n$. If $e$ is closed and $G_e$ occurs, then $f=0$, opening $e$ and the $a_e$ closed edges above it creates a connection, and opening the $a_e$ edges alone does not. So $e$ belongs to a block of size at most $1+a_e$. The state of $e$, $G_e$ and $a_e$ are independent, and $P(G_e)\ge cn^{-2}$. Hence
+\[
+\E N_{\mathrm{mod}}(k)\ge\beta^n\bigl(1-\tfrac1\beta\bigr)\frac c{n^2}\,P\bigl(\mathrm{Bin}(n-1,1-\tfrac1\beta)\le k-1\bigr)=\frac{c(\beta-1)}{n^2}\,\mathrm{Vol}_\beta(n-1,k-1).
+\]
+The volume of a Hamming ball of radius $\theta n$ is $\beta^{n(h_\beta(\theta)+o(1))}$ for $\theta\le1-1/\beta$, and $\beta^{n(1+o(1))}$ for larger $\theta$.
+\end{proof}\uses{def:causes-of-a-lost-hex-board--causes}
+
+On the tree the exponent interpolates over the whole range $k=\theta n$, the depth $n$ being the logarithm of the size, and it is the same for modified and for original causes. These two counts differ in powers of $n$ only. In the plane the final exponents $2-\xi$ and $2$ differ. For $\beta=2$ and $n=2$ one finds by hand $\E N_{\mathrm{but}}=\frac{25}{32}$ and $\E N_{\mathrm{mod}}=\frac54$.
+
+\subsection*{A majority vote}
+
+\begin{proposition}[Majority interpolates]\label{prop:causes-of-a-lost-hex-board--majority}
+Let $n$ be odd, and let $f=1$ if and only if at least $(n+1)/2$ of $n$ fair coins show $1$. When $f=0$ let $M$ be $(n+1)/2$ minus the number of ones. Then the causes of the outcome are the coins that show $0$, each with responsibility exactly $1/M$ in the original, updated and modified senses. For $1\le k\le\sqrt n$ the expected number of causes with responsibility at least $1/k$ in any one of these senses, on $f=0$, is between $ck\sqrt n$ and $Ck\sqrt n$.
+\end{proposition}\uses{def:causes-of-a-lost-hex-board--causes}\ReaderCites{causes-of-a-lost-hex-board--ChocklerHalpern2004}
+
+\begin{proof}
+A coin that shows $1$ is no cause, by monotonicity. A set $T$ with $f(\omega^T)=1$ contains at least $M$ zeros of $\omega$, and any $M$ zeros form a block. This gives the responsibilities. The number of zeros is between $n/2$ and $n$, and $P(1\le M\le k)$ is between $ck/\sqrt n$ and $Ck/\sqrt n$ by the local limit theorem.
+\end{proof}\uses{def:causes-of-a-lost-hex-board--causes}
+
+The responsibility $1/M$ is in \cite[Example 3.3]{causes-of-a-lost-hex-board--ChocklerHalpern2004}, for a vote among eleven. Here ``the state of $i$ decides $f$'' is one event, a tie among the others, and does not split into independent layers.
+\section{Conclusion and limits}\label{sec:causes-of-a-lost-hex-board--limits}\ReaderFocus{thm:causes-of-a-lost-hex-board--levels}
+
+Definitions of actual cause were separated by examples in which two or three events compete. On a random board they are separated by a scale. Causes that need far fewer than $\log L$ other changes are, in expected number and to leading exponent, like the but-for causes, whatever the definition. The definitions part over causes that need a number of changes of the order of the number of independent scales of the system. The proof below the threshold suggests where to expect the same: in
+systems in which being decisive is the conjunction of logarithmically many independent local conditions. The tree and the majority vote show two other behaviours.
+
+The results have the following limits.
+\begin{enumerate}[nosep]
+\item The theorems on boards are for site percolation on the triangular lattice, on a board filled by independent fair coins and not by play. They compare expected numbers of causes, up to constants or up to $L^{o(1)}$, and not the sets of causes.
+\item The threshold is an order of magnitude. Inside the window $k=\theta\log L$ only bounds are proved. For modified and original causes it is open whether the exponents exist there, what they are, whether they already differ between the modified and the original definition for small $\theta$, and from which $\theta$ on they equal $2-\xi$ and $2$.
+\item The upper bounds for the mean responsibilities in Theorem~\ref{thm:causes-of-a-lost-hex-board--window}(c) have no matching lower constants.
+\item Other events, such as the absence of an open path from the origin to distance $L$, and sites that are open with a probability other than $\frac12$ are not treated.
+\item The arm estimates of Section~\ref{sec:causes-of-a-lost-hex-board--estimates} and Theorem~\ref{thm:causes-of-a-lost-hex-board--yao} are imported. Some of them rest on the scaling limit of critical percolation, which is known for this lattice.
+\item The input of the causal model is the whole board, with independent sites and no order of events. A model with intermediate variables, such as a sequence of moves, can have other causes.
+\end{enumerate}
+\endgroup

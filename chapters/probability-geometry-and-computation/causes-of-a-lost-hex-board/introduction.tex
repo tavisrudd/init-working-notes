@@ -1,0 +1,159 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{thm:levels}
+
+Fill a Hex board at random, each cell black or white by the toss of a fair coin. White needs a white path from left to right and does not have one. Which black cells caused the loss, and how much is each to blame? The theory of actual causation offers several
+definitions, usually compared on stories with a handful of events. On a large random board the comparison becomes a matter of counting, and critical percolation does the counting.
+
+\subsection*{A board of nine cells}
+
+Let $\mathbb T$ be the triangular lattice, with sites $ae_1+be_2$, where $a,b\in\Z$, $e_1=1$ and $e_2=e^{\ii\pi/3}$. Two sites are adjacent if their Euclidean distance is $1$; the sites are the centres of the cells of a hexagonal tiling. The \emph{board} is the rhombus
+\[
+\Lambda=\Lambda_L=\{ae_1+be_2:0\le a,b\le L-1\},\qquad L\ge2,
+\]
+with left, right, bottom and top sides $a=0$, $a=L-1$, $b=0$, $b=L-1$. A \emph{configuration} $\omega$ makes each site open (white) or closed (black). A path is a sequence of distinct sites, each adjacent to the next. Put $f(\omega)=1$ if an open path in $\Lambda$ joins the left side to
+the right side, and $f(\omega)=0$ otherwise. The board is \emph{lost} when $f(\omega)=0$. By the Hex theorem this happens exactly when a closed path in $\Lambda$ joins the top to the bottom.
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}{0.47\textwidth}\centering
+\begin{tikzpicture}[scale=0.95]
+\foreach \a/\b/\n in {0/0/,0/1/,1/2/,2/1/}
+ {\draw ({\a+\b/2+0.577*cos(30)},{\b*0.866+0.577*sin(30)}) \foreach \t in {90,150,210,270,330} {-- ({\a+\b/2+0.577*cos(\t)},{\b*0.866+0.577*sin(\t)})} -- cycle;}
+\foreach \a/\b/\n in {0/2/1,1/1/2,1/0/3,2/0/4,2/2/5}
+ {\filldraw[fill=black!25] ({\a+\b/2+0.577*cos(30)},{\b*0.866+0.577*sin(30)}) \foreach \t in {90,150,210,270,330} {-- ({\a+\b/2+0.577*cos(\t)},{\b*0.866+0.577*sin(\t)})} -- cycle;
+  \node at ({\a+\b/2},{\b*0.866}) {$\n$};}
+\node[left] at (-0.35,1.25) {left};
+\node[right] at (3.6,0.55) {right};
+\node[above] at (2,2.35) {top};
+\node[below] at (1,-0.6) {bottom};
+\end{tikzpicture}
+\end{minipage}
+\begin{minipage}{0.5\textwidth}\centering\small
+\begin{tabular}{lccc}
+\toprule
+site & but-for & modified & original\\
+\midrule
+$1$, $2$ & $1$ & $1$ & $1$\\
+$3$, $4$ & no cause & $1/2$ & $1/2$\\
+$5$ & no cause & no cause & $1/3$\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\caption{A lost board of side $3$. Closed sites are shaded and numbered. The table gives the responsibility of each closed site under the three definitions. Open sites are not causes.}\label{fig:board}
+\end{figure}
+\ReaderFigure{Rhombic Hex board of side 3 with five closed cells. In coordinates (a,b): cell 1 is (0,2), cell 2 is (1,1), cell 3 is (1,0), cell 4 is (2,0), cell 5 is (2,2). Beside it a table of responsibilities: cells 1 and 2 have 1 in all senses; cells 3 and 4 have one half in the modified and the original sense; cell 5 has one third in the original sense only.}
+
+On the board of Figure~\ref{fig:board} every closed path from top to bottom uses the sites $1$ and $2$ and then $3$ or $4$. Opening site $1$ alone wins the game, and so does opening site $2$ alone. Neither $3$ nor $4$ has this power, but opening both wins, while opening one of them does not. Site $5$ lies on no closed path from top to bottom. Still, if
+site $1$ were open and the open neighbour of $5$ below it were closed, the state of $5$ would decide the game. Is $5$ a cause of the loss? Here the definitions disagree.
+
+\subsection*{Three definitions}
+
+Let $f:\{0,1\}^V\to\{0,1\}$ be a function of finitely many inputs and $\omega$ the actual input. For $T\subseteq V$ let $\omega^T$ be $\omega$ with the coordinates in $T$ flipped.
+
+\begin{definition}[Causes and responsibility]\label{def:causes}
+A \emph{block} at $\omega$ is an inclusion-minimal set $T$ with $f(\omega^T)\ne f(\omega)$. Let $i\in V$.
+\begin{itemize}[nosep]
+\item $i$ is a \emph{but-for cause} if $\{i\}$ is a block. Its responsibility is $1$.
+\item $i$ is a \emph{modified cause} if it belongs to a block. Its responsibility is $1/k$, with $k$ the least size of a block that contains $i$.
+\item $i$ is an \emph{original cause} if there is a set $T\ni i$ with $f(\omega^T)\ne f(\omega)$ and $f(\omega^{T\setminus\{i\}})=f(\omega)$. Its responsibility is $1/k$, with $k$ the least size of such a set $T$.
+\end{itemize}
+An input that is not a cause has responsibility $0$.
+\end{definition}\uses{sec:intro}\ReaderCites{Halpern2015,ChocklerHalpern2004}
+
+So responsibility $1/k$ means that the input decides the outcome once $k-1$ others have been changed, and that $k-1$ is the least number with this property. In Section~\ref{sec:boards} we check that for a function of independent inputs these are the definitions of Halpern and Pearl in the original version, of Halpern \cite{Halpern2015} in the modified version, and of
+Chockler and Halpern \cite{ChocklerHalpern2004} for the degree of responsibility. The updated version of Halpern and Pearl \cite{HalpernPearl2005} gives the same single causes as the modified one. The number $1/k$ for the modified definition is the convention used in this chapter. Halpern's book \cite{Halpern2016} treats responsibility as well, and we claim no novelty for the convention.
+
+A block is a set $T$ as in the third item. So but-for causes are modified causes, modified causes are original causes, and the responsibility can only grow from the second sense to the third.
+
+\subsection*{Results}
+
+From now on every site is open or closed with probability $\frac12$, independently. This is critical site percolation. The reflection $a\leftrightarrow b$ with exchange of the two states shows that the board is lost with probability exactly $\frac12$. Let $N_{\mathrm{but}},N_{\mathrm{mod}},N_{\mathrm{org}}$ be the numbers of but-for,
+modified and original causes of a lost board, and $R_{\mathrm{but}},R_{\mathrm{mod}},R_{\mathrm{org}}$ the sums of the corresponding responsibilities. On a won board all of them are $0$.
+Let $b(r)$ be the probability that two disjoint closed paths lead from neighbours of a given site to sites at graph distance $r$ from it, inside the ball of radius $r$ and avoiding the site itself. Nolin, Qian, Sun and Zhuang \cite{NQSZ2023} proved that
+\begin{equation}\label{eq:backbone}
+b(r)=r^{-\xi+o(1)},\qquad \xi=0.35666683671288\ldots
+\end{equation}
+We write $A\asymp B$ if $A/B$ lies between two positive constants for all $L\ge2$, and $\log$ is the natural logarithm.
+
+\begin{theorem}[Sizes of the sets of causes]\label{thm:sizes}
+For critical site percolation on the board $\Lambda_L$, conditioned on being lost,
+\begin{align*}
+\E[N_{\mathrm{but}}\mid f=0]&=L^{3/4+o(1)}, & R_{\mathrm{but}}&=N_{\mathrm{but}},\\
+\E[N_{\mathrm{mod}}\mid f=0]&\asymp L^2b(L)=L^{2-\xi+o(1)}, & \E[R_{\mathrm{mod}}\mid f=0]&\asymp L^2b(L)/\log L,\\
+\E[N_{\mathrm{org}}\mid f=0]&=\tfrac12L^2+\tfrac12\E[N_{\mathrm{but}}\mid f=0], & \E[R_{\mathrm{org}}\mid f=0]&\asymp L^2/\log L.
+\end{align*}
+There is $c>0$ such that $P\bigl(N_{\mathrm{mod}}\ge cL^2b(L),\ R_{\mathrm{mod}}\ge cL^2b(L)/\log L\mid f=0\bigr)\ge c$ for all $L\ge2$.
+\end{theorem}\uses{def:causes,eq:backbone}\ReaderCites{NQSZ2023,SmirnovWerner2001,Nolin2008,MorrowZhang2005}
+
+Here $2-\xi=1.6433\ldots$, so the three definitions give sets of three different sizes. The first exponent is known, as we recall below. Now count only causes that carry a given responsibility. For real $k\ge1$ let $N_{\mathrm{mod}}(k)$ and $N_{\mathrm{org}}(k)$ be the numbers of sites whose responsibility, as modified and as original causes, is at least $1/k$. The expectations below are not conditioned;
+conditioning on a lost board doubles them.
+
+\begin{theorem}[Levels of responsibility]\label{thm:levels}
+(a) For every $\eta>0$ there are $\theta>0$ and $L_0$ such that for $L\ge L_0$ and $1\le k\le\theta\log L$
+\[
+\E N_{\mathrm{but}}\le\E N_{\mathrm{mod}}(k)\le\E N_{\mathrm{org}}(k)\le L^{3/4+\eta}.
+\]
+(b) There are $A,c>0$ such that for $L\ge2$ and $k\ge A\log L$
+\[
+\E N_{\mathrm{mod}}(k)\ge cL^2b(L),\qquad \E N_{\mathrm{org}}(k)\ge cL^2 .
+\]
+\end{theorem}\uses{def:causes,thm:sizes}\ReaderCites{SmirnovWerner2001,Nolin2008}
+
+By (a) all three counts are $L^{3/4+o(1)}$ when $k=o(\log L)$. By (b) and Theorem~\ref{thm:sizes} the modified count is of order $L^2b(L)$ and the original count of order $L^2$ when $k\ge A\log L$. So there is no interpolation in powers: at level $k=L^a$ the exponents of these two counts are $2-\xi$ and $2$ for every $a>0$. All of the change happens where $k$ is comparable with $\log L$. The next theorem looks into this window.
+For $\theta\ge0$ let
+\begin{equation}\label{eq:rate}
+J(\theta)=\sup_{0\le\mu<5/48}\Bigl(\mu+\theta\log\bigl(2\cos(\pi\sqrt{1/9+4\mu/3})\bigr)\Bigr).
+\end{equation}
+This function is convex, $J(0)=5/48$, and $J(\theta)>0$ if and only if $\theta<1/(2\sqrt3\,\pi)=0.0918\ldots$ (Section~\ref{sec:window}).
+
+\begin{theorem}[The window $k=\theta\log L$]\label{thm:window}
+(a) For every $\theta>0$ there are $\delta>0$ and $L_0$ with $\E N_{\mathrm{org}}(\theta\log L)\ge\E N_{\mathrm{mod}}(\theta\log L)\ge L^{3/4+\delta}$ for $L\ge L_0$.
+
+(b) For all $\theta,\eta>0$ and all large $L$,
+\[
+\E N_{\mathrm{mod}}(\theta\log L)\le L^{2-\xi-J(\theta)+\eta},\qquad \E N_{\mathrm{org}}(\theta\log L)\le L^{2-2J(\theta/2)+\eta}.
+\]
+So the modified count is below its full size $L^2b(L)$ by a power of $L$ if $\theta<\frac1{2\sqrt3\pi}$, and the original count is below $L^2$ by a power of $L$ if $\theta<\frac1{\sqrt3\pi}$.
+
+(c) In the limit the mean responsibilities obey
+\[
+\limsup_{L\to\infty}\frac{\log L}{L^2}\,\E[R_{\mathrm{org}}\mid f=0]\le\frac{\sqrt3\,\pi}2,\qquad \limsup_{L\to\infty}\frac{\log L\;\E[R_{\mathrm{mod}}\mid f=0]}{\E[N_{\mathrm{mod}}\mid f=0]}\le2\sqrt3\,\pi .
+\]
+\end{theorem}\uses{def:causes,eq:rate,eq:backbone,thm:levels}\ReaderCites{Yao2018,SchrammSheffieldWilson2009,NQSZ2023,Nolin2008,SmirnovWerner2001}
+
+Together, Theorems~\ref{thm:levels} and~\ref{thm:window} say the following. \emph{On a lost critical board the definitions agree, to leading exponent $3/4$, on the expected number of causes of responsibility well above $1/\log L$. For modified and original causes the count starts to grow by a power of $L$ at responsibility of order $1/\log L$. Once responsibility $1/(A\log L)$ is admitted, for a
+large constant $A$, all three definitions differ by powers of $L$.} Whether the modified and the original count differ in between, at $k=\theta\log L$ with $\theta$ small, is open. We know there that both exceed $L^{3/4}$ by a power of $L$, and that this power tends to $0$ as $\theta\to0$. The upper bounds of Theorem~\ref{thm:window}(b) are informative near their thresholds only: for $\theta\to0$ they tend to $1.539\ldots$ and $1.791\ldots$, far above $3/4$.
+
+``Agree'' refers to the exponents of expected numbers, not to the sets. In the window we do not know that exponents exist, and all statements are bounds.
+
+\subsection*{Is the threshold obvious?}
+
+Part of it is. A closed site far from the sides is usually surrounded by order $\log L$ disjoint closed circuits, and a crossing through the site has to open a site on each. So the responsibility of a typical site is at most of order $1/\log L$ under every definition. This is a fact of critical first-passage percolation, and it gives $\E N_{\mathrm{org}}(k)=o(L^2)$ for $k=o(\log L)$. Also, the
+sets of causes are nested, so agreement below the threshold needs only an upper bound for the largest one.
+
+Three things do not follow from this. First, below the threshold the count falls by a power of $L$, down to the exponent of the but-for causes; for $k=o(\log L/\log\log L)$ this is close to known results, as we recall below. Second, order $\log L$ changes are \emph{enough} for a positive proportion of the modified causes, although a block must leave intact two closed paths from the site to the top and the bottom. Third, for modified and original causes growth by a power sets in as soon as $k$ is a fixed multiple of $\log L$, however small.
+Nor is the threshold a consequence of the definitions alone. In a majority vote among $n$ voters the modified and the original definition agree at every level, and the count grows steadily, like $n^{1/2+a}$ at $k=n^a$ for $0\le a\le\frac12$ (Proposition~\ref{prop:majority}). On a critical tree the modified and the original count have the same exponent at every level, and it is an entropy function (Theorem~\ref{thm:tree}).
+
+\subsection*{How the proofs go}
+
+An original cause of responsibility at least $1/k$ is a site at which four arms of alternating states would meet if at most $k-1$ other sites were changed. Four arms require independent events in order $\log L$ disjoint annuli, and $k-1$ changes can spoil only $k-1$ of them. This gives Theorem~\ref{thm:levels}(a) in a few lines.
+
+The main work is the lower bound for modified causes. A closed site is a modified cause exactly when it lies on a closed path from top to bottom \emph{without chords} (Lemma~\ref{lem:chordless}). The estimate \eqref{eq:backbone} provides two disjoint closed arms, but these may touch each other, and then the site is bypassed. In Section~\ref{sec:push} we choose
+a pair of arms that is extremal in a multi-scale order, and show that if the two arms still come close to each other at scale $s$ and distance $D$ from the site, then six arms meet there. This has probability at most $C(s/D)^{2+c}$, while there are only $(D/s)^2$ places. So close encounters are rare, uniformly in $L$, and the number of closed links between the two arms has mean of order $\log L$.
+
+\subsection*{Relation to earlier work}
+
+\emph{The classes of sites.} For bonds the three classes are known in physics under other names. Coniglio and Fierro \cite[Section 3.4]{ConiglioFierro2016} divide the normal bonds of a random superconducting network into ``antired bonds'' or bridges, which create a connection when one of them is replaced by a superconducting bond, ``connecting'' bonds, and
+``dead'' bonds, which carry no current. Apart from accidental cancellation of currents, the antired bonds are the but-for causes of the absence of a connection, and antired and connecting bonds together are the modified causes. They state that the fractal dimension of the antired bonds is $1/\nu$, which is $3/4$ in the plane. For the sites of the triangular lattice
+the exponent $2-\frac54=\frac34$ is in Nolin \cite{Nolin2008}, from the four-arm exponent of Smirnov and Werner \cite{SmirnovWerner2001}. Morrow and Zhang \cite[Theorem 1]{MorrowZhang2005} proved it for this lattice and this board, with odd side $L$: the number of open sites that are pivotal for a crossing has $\tau$th moment $L^{3\tau/4+o(1)}$ for every integer $\tau\ge1$. By the reflection of the board with exchange of states this contains the first line of Theorem~\ref{thm:sizes} for odd $L$, sites near the boundary included. Coniglio and Stanley \cite{ConiglioStanley1984}, cited by Coniglio and Fierro, relate the exponents of the superconducting network to one fractal dimension. We know this
+paper by its abstract only, which does not mention minimal sets of bonds. It may contain more on the connecting bonds.
+
+\emph{Modified causes.} The exponent of $b(r)$ is the backbone exponent, found by Nolin, Qian, Sun and Zhuang \cite{NQSZ2023}; its existence is due to Beffara and Nolin \cite{BeffaraNolin2011}. It gives the upper bound $L^{2-\xi+o(1)}$ at once. The lower bound needs chordless paths, which is the subject of Section~\ref{sec:push}.
+
+\emph{Levels.} Nolin \cite[Proposition 17]{Nolin2008} shows that a fixed number $d$ of defects changes the probability of an arm event in an annulus of radii $n<N$ only by a factor of order $(1+\log(N/n))^d$. So the exponent $3/4$ at each fixed level $k$ is close to a corollary of that result. Bates, Harper, Shen and Sorensen \cite[(4.68)]{BatesHarperShenSorensen2023} observe, for three arms, that Nolin's proof gives the factor $C^d(1+\log(N/n))^d$, and use it with a growing number of defects to bound the length of geodesics in critical first-passage percolation. For four arms the same proof covers $k=o(\log L/\log\log L)$, since the factor is then $L^{o(1)}$. What Theorem~\ref{thm:levels}(a) adds is the range from there up to $\theta\log L$, and for $k>1$ the sites near the boundary.
+
+\emph{First-passage percolation.} The least number of closed sites on a path from a site to distance $L$ is a passage time. That its mean is of order $\log L$ is due to Chayes, Chayes and Durrett \cite{ChayesChayesDurrett1986}. Kesten and Zhang \cite{KestenZhang1997} identified it with a number of disjoint circuits and proved a central limit theorem. Yao \cite{Yao2018} found the constant $1/(2\sqrt3\,\pi)$ on the
+triangular lattice, from the formula of Schramm, Sheffield and Wilson \cite{SchrammSheffieldWilson2009} for conformal loop ensembles. Damron, Lam and Wang \cite{DamronLamWang2017} treat general weights on the square lattice. The factor $1/\log L$ in the upper bounds of Theorem~\ref{thm:sizes} is this fact.
+The function $J$ is not new either. For $\theta\le1/(2\sqrt3\pi)$ it is the function $\gamma_6(\theta)$ of Miller, Watson and Wilson \cite[(1.4), Theorem 1.1]{MillerWatsonWilson2016}: the points that are surrounded by $(\theta+o(1))\log(1/\varepsilon)$ loops of $\mathrm{CLE}_6$ down to scale $\varepsilon$, as $\varepsilon\to0$, form a set of dimension $2-\gamma_6(\theta)$.
+
+\emph{What was searched.} In a bounded search we have not located an earlier source for the following: the identification of the definitions of cause with these classes; the order $L^2b(L)$ of the number of sites on chordless closed paths; the upper bound $L^{3/4+\eta}$ at levels $k$ from the order of $\log L/\log\log L$ up to $\theta\log L$ with $\theta=\theta(\eta)$; the bounds in the window;
+the orders of the total responsibilities; and the counts on the critical tree. The search covered the literature on backbones and pivotal sites, on antired bonds and minimal cuts, on optimal-path cracks, on minimal cut sets in reliability theory, on arms with defects, on critical first-passage percolation and its geodesics, and on cut sets of critical trees. It did not follow all later papers that cite these sources. The contrast with majority is elementary.
