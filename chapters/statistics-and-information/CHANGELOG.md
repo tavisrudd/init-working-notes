@@ -1,5 +1,15 @@
 # Statistics and Information: changes
 
+## v0.78.0
+
+One new chapter:
+
+- How Much One Exact Cooling Run Reveals About a Singularity: Log-Cubed Precision and a Ratio of Beta Functions.
+
+Credits to earlier work on convex hulls and extremes, and a pointer to the new chapter, added in the chapter on exact samples at every temperature.
+
+No released statement or number has changed.
+
 ## v0.77.0
 
 

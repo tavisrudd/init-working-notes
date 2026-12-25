@@ -1,5 +1,14 @@
 # Categories, Logic and Discrete Structures: changes
 
+## v0.78.0
+
+Two new chapters:
+
+- Stable Colourings Shared by a Graph and One Reversible Chain Can Form Any Closure System in Any Finite Lattice.
+- Two Exact Reductions Force Their Common Refinement Exactly When the Graph of Their Cell Intersections Is a Forest or the Refinement Separates All Points.
+
+No released statement or number has changed.
+
 ## v0.76.0
 
 Credits to earlier work brought up to date in:
