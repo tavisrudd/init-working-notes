@@ -1,5 +1,25 @@
 # Statistics and Information: changes
 
+## v0.77.0
+
+
+
+## v0.77.0
+
+
+
+## v0.77.0
+
+Three new chapters:
+
+- Leaving Out Re-Draws Near the Data: In Large Samples a Small Error at Usual Levels, a Large One at Strict Levels.
+- Boundary Terms Never Matter Between Two Stationary Gaussian Processes: Finite Moments inside the Spectral Interval.
+- Pooling Several Independent Records: Each Heavy One Costs a Factor, Each Fine One Is Free.
+
+Sharper numbers and pointers in the chapter on fixed lists of permutations, whose bounds for balanced relabellings at the level 5 percent fall from 14.8 to 13.48 percent and from 6.4 to 5.82 percent; pointers to the new chapters in the chapters on entropy production and on the price of pooling.
+
+No released statement or number has changed.
+
 ## v0.76.0
 
 Three new chapters:

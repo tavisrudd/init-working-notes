@@ -1,0 +1,760 @@
+\part{Leaving Out Re-Draws Near the Data: In Large Samples a Small Error at Usual Levels, a Large One at Strict Levels}\label{part:leaving-out-re-draws-near-the-data}
+\begingroup
+\begin{abstract}
+A permutation test compares the data with random rearrangements. We ask what happens if the re-draws near the data are left out. The worst size of the test at a level is the supremum of the probability of rejection over all statistics, fixed in advance, and all exchangeable laws. For the test that uses only the re-draws that move every unit we prove, with computer assistance by exact and interval arithmetic, that the worst size at the $5\%$ level lies between $9.49\%$ and $12.38\%$ for $20$ units, between $6.53\%$ and $8.59\%$ for $50$ and between $5.47\%$ and $6.32\%$ for $200$. The upper bounds also hold for any number of fresh random re-draws of this kind. At a fixed level $\alpha$ the worst size is $\alpha+(1-\alpha+o(1))\frac{\log n}{n\log\log n}$ for $n\to\infty$. If instead the re-draws are kept whose number of units left in place belongs to a fixed set, the error is of this order or smaller, with a constant given by the mean number of units left in place. At strict levels the error is large compared with the level: the smallest possible $p$-value turns up with probability up to $1/n$, however long the list is, and for levels $n^{-a}$, where $0<a<1$ and $1/a$ is not an integer, the error is a staircase of steps $1/n$. For two samples of equal size $m$, re-draws left out by their overlap with the data, and statistics that do not depend on the order inside the samples, the error at a fixed level is at most of order $\sqrt{\log m/m}$ if a fixed share is kept, and of order $\log m/m$ if the mirror images are left out too; the leading constants are determined. If a share $\varphi$ of the re-draws of a full test is left out after looking at the data, the size can rise from $\alpha$ to about $\alpha+\varphi(1-\alpha)$ at any sample size. The test stays valid if everything left out is counted against the data.
+\end{abstract}
+\section{Introduction}\label{sec:leaving-out-re-draws-near-the-data--intro}\ReaderFocus{cor:leaving-out-re-draws-near-the-data--derangement-table}
+
+A permutation test compares the observed value of a statistic with its values after random rearrangements of the data. A rearrangement that leaves most units where they were gives nearly the observed value again. It is tempting to leave such re-draws out and to keep only those that move every unit. What does this do to a test at the $5\%$ level?
+
+Table~\ref{tab:leaving-out-re-draws-near-the-data--five} answers for all re-draws that move every unit, that is, for all permutations without fixed point. The data are exchangeable, so the hypothesis is true, and the \emph{worst size} is the largest probability of a $p$-value of at most $5\%$ over all statistics and all exchangeable laws. It lies between the two percentages.
+
+\begin{table}[!ht]
+\caption{A nominal $5\%$ test that compares the data only with the re-draws that move every unit: bounds for its worst size, in percent, from Corollary~\ref{cor:leaving-out-re-draws-near-the-data--derangement-table}. The numbers of the second row are rounded down, those of the third up. The last row is the number $J$ of places in the statistic that reaches the second row.}\label{tab:leaving-out-re-draws-near-the-data--five}
+\centering\medskip
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+number $n$ of units & $20$ & $30$ & $50$ & $100$ & $200$\\
+\midrule
+worst size at least & $9.49$ & $7.24$ & $6.53$ & $5.93$ & $5.47$\\
+worst size at most & $12.38$ & $10.32$ & $8.59$ & $7.16$ & $6.32$\\
+\midrule
+places $J$ & $2$ & $3$ & $4$ & $6$ & $11$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The table is computer-assisted: the bounds are proved in Section~\ref{sec:leaving-out-re-draws-near-the-data--finite} and evaluated by programs, once in exact fractions and once in interval arithmetic. The statistic behind the second row looks at one unit. If the value of unit $1$ has one of the $J$ lowest ranks among the $n$ values, $T$ is a number in $(0,1)$ that depends on the order of all values like a random label; otherwise $T=0$.
+
+\paragraph{What a user can be told.} Three statements follow from the results below.
+\begin{enumerate}
+\item[(a)] Let the data be exchangeable and the statistic fixed in advance. A permutation test at the $5\%$ level that uses only re-draws that move every unit, all of them or any number of them drawn afresh at random, has true level at most $12.4\%$ with $20$ units, $8.6\%$ with $50$ and $6.4\%$ with $200$. If all of them are used, some statistic reaches $9.5\%$ up to rounding, $6.5\%$ and $5.4\%$.
+\item[(b)] Let the rule that leaves out re-draws be fixed before the data are seen, and let the level be fixed. Then the error vanishes as the sample grows, for the classes of lists in Theorems~\ref{thm:leaving-out-re-draws-near-the-data--class-lists} and~\ref{thm:leaving-out-re-draws-near-the-data--slice}, which keep at least a fixed share of all re-draws and satisfy further conditions, or are the balanced relabellings of two samples. The smallest $p$-values stay unreliable: with the list of all re-draws that move every unit, the smallest possible $p$-value turns up with probability up to $1/n$, however long the list is.
+\item[(c)] If a share $\varphi$ of the re-draws of a full permutation test is left out \emph{after} looking at the data, the true level can rise from $\alpha$ to about $\alpha+\varphi(1-\alpha)$, at any sample size. The test stays valid if everything that is left out is counted against the data.
+\end{enumerate}
+The conditions in (b) are needed. If all even permutations but the identity are left out, half of all permutations are kept, and the worst size is at least $\frac12$ at every level (Proposition~\ref{prop:leaving-out-re-draws-near-the-data--half}).
+
+\paragraph{Setting.} The data are $x\in\R^n$, one value for each \emph{unit} $1,\dots,n$, and $(xs)_i=x_{s(i)}$ for a permutation $s$. A \emph{list} is a set $P$ of $M\ge2$ permutations that contains the identity $e$. It is fixed before the data are seen. The $p$-value of a statistic $T$, a measurable real function, is
+\begin{equation}\label{eq:leaving-out-re-draws-near-the-data--p-value}
+ p_T(x)=\frac1M\#\{s\in P:T(xs)\ge T(x)\} .
+\end{equation}
+The data are counted among their own re-draws, since $e\in P$. The \emph{worst size} $\beta_k(P)$ at the level $k/M$ is the supremum of $\Pr(p_T(X)\le k/M)$ over all statistics $T$ and all exchangeable laws of $X$. For a level $\alpha\in(0,1)$ take $k=\lfloor\alpha M\rfloor$. A permutation without fixed point is a \emph{derangement}; there are $D_n$ of them, about $n!/\mathrm e$. Chapter~A55 of these notes shows that a list has $\beta_k(P)=k/M$ at one level below $1$ only if it is a group. The identity and the derangements are not a group for $n\ge4$, so the question is how large the error is.
+
+\paragraph{Why the error is small at usual levels in large samples, and why not at strict ones.} Let $U$ be the set of the $q\,n!$ arrangements with the largest values of $T$. An arrangement outside $U$ that is wrongly rejected at the level $q$ has fewer than its fair share of re-draws in $U$. For derangements the only large deviation from the fair share comes from single units: if $U$ consists of arrangements in which unit $1$ has a certain value, then a re-draw of such an arrangement that moves unit $1$ leaves $U$. One unit gives an error of order $1/n$. At a fixed level this is small. At levels below $1/n$ it is much more than the level itself. At a fixed level several units can be combined, and the exact error is $(1-\alpha)\frac{\log n}{n\log\log n}$ to leading order (Corollary~\ref{cor:leaving-out-re-draws-near-the-data--fixed-points}); at levels between, the error is a staircase of steps $\frac1n$ (Theorem~\ref{thm:leaving-out-re-draws-near-the-data--staircase}).
+
+\paragraph{Two samples.} For two samples of $m$ values the statistic often depends on the sets only, and re-draws may be left out by the number of units that keep their sample. If a fixed share of all relabellings is kept, the error at a fixed level is at most of order $\sqrt{\log m/m}$, with an exact constant given by the mean overlap (Theorem~\ref{thm:leaving-out-re-draws-near-the-data--sharp-mean}). It falls to order $\frac{\log m}m$ if the mirror images are left out too: with every overlap $i$ also $m-i$ (Corollary~\ref{cor:leaving-out-re-draws-near-the-data--mirror}). These are statements about the limit and give no numbers for a given $m$.
+
+\subsection*{Related work}\label{sec:leaving-out-re-draws-near-the-data--related}
+
+Southworth, Kim and Owen \cite{exact-randomisation-tests-and-designs--SouthworthKimOwen} showed that a restriction to balanced relabellings of two samples can make $p$-values much too small, most of all when the observed value beats all re-draws. They give exact probabilities for two samples of two and simulations for larger samples. Barber and Ramdas \cite{two-draws-detect-positivity--BarberRamdas} treat such restrictions in general. Their Proposition~10 bounds the size for balanced permutations by about twice the level plus a term that depends on how many permutations have all their quotients on the list. It holds for fresh random draws too. For derangements the least eigenvalue gives a bound of the same form, $\frac1n+2\alpha(1-\frac1n)$, in Proposition~\ref{prop:leaving-out-re-draws-near-the-data--fresh-draws}. The bounds by one eigenvalue in Chapters~A25 and~A55 have the factor $1$ in place of $2$, and an error term that tends to $0$ with the eigenvalue. What is added here is a sharper bound from two eigenvalues, Theorem~\ref{thm:leaving-out-re-draws-near-the-data--cut}, and the size of the error to leading order. Adding a multiple of the identity to a matrix, as its proof does, is a standard device, and only its use here is meant.
+
+At the strictest level the question becomes one on sets of permutations of which any two agree somewhere. The bound $(n-1)!$ is a theorem of Deza and Frankl \cite{leaving-out-re-draws-near-the-data--deza-frankl}. Keller, Lifshitz, Minzer and Sheinfeld \cite{leaving-out-re-draws-near-the-data--keller} give an account of later work. The eigenvalues of the derangement graph were studied by Renteln \cite{leaving-out-re-draws-near-the-data--renteln}.
+
+A test with a random starting point is valid for every fixed list: one draws $\sigma_0$ from the list and compares with $x\sigma_0^{-1}s$, $s\in P$ (Ramdas, Barber, Cand\`es and Tibshirani \cite{quantised-ratio-tests--ramdas-permutation}). This does not conflict with the errors found here, which concern re-draws applied to the data directly. In rerandomisation, as in Jerzak and Goldstein \cite{leaving-out-re-draws-near-the-data--jerzak-goldstein}, a criterion on the \emph{single} assignment decides, the experiment itself is run under it, and all accepted assignments have the same comparison set, so the test is valid; here the criterion is on the \emph{pair} of observed and re-drawn assignment, and the comparison sets overlap only in part.
+
+A bounded search located no earlier source for the table, for the error terms at a fixed level or for the staircase, and none for a treatment of tests that leave out re-draws near the observed data. No novelty is claimed for Propositions~\ref{prop:leaving-out-re-draws-near-the-data--dropped} and~\ref{prop:leaving-out-re-draws-near-the-data--half}, which are elementary.
+
+\paragraph{Contents.} Section~\ref{sec:leaving-out-re-draws-near-the-data--finite} proves the bounds behind the table. Section~\ref{sec:leaving-out-re-draws-near-the-data--exact} treats the strictest level. Sections~\ref{sec:leaving-out-re-draws-near-the-data--sums} and~\ref{sec:leaving-out-re-draws-near-the-data--usual} determine the error for large $n$, for derangements and for other lists closed under conjugation. Section~\ref{sec:leaving-out-re-draws-near-the-data--two-samples} is on two samples. Section~\ref{sec:leaving-out-re-draws-near-the-data--chosen} asks what it costs to leave out a share of the re-draws, before or after the data are seen. It can be read on its own.
+\section{Bounds for a given number of units}\label{sec:leaving-out-re-draws-near-the-data--finite}\ReaderFocus{thm:leaving-out-re-draws-near-the-data--cut}
+
+\subsection{From tests to sets}\label{sec:leaving-out-re-draws-near-the-data--sets}
+
+Let $P$ be a list of $M$ elements of a finite group, the identity $e$ among them, and let $H$ be the subgroup that it generates. For $T\colon H\to\R$ and $g\in H$ put $p_T(g)=\frac1M\#\{s\in P:T(gs)\ge T(g)\}$. A set $A\subseteq H$ is \emph{$k$-thin} if every nonempty $B\subseteq A$ has a $g\in B$ with fewer than $k$ elements $s\in P\setminus\{e\}$ such that $gs\in B$.
+
+\begin{lemma}[From tests to sets]\label{lem:leaving-out-re-draws-near-the-data--thin}
+Let $P$ be a list of $M\ge2$ permutations of $n$ units, the identity among them, $H$ the group that it generates, and $1\le k\le M$. Then $\beta_k(P)$ is the largest share of elements $g\in H$ with $p_T(g)\le k/M$, over all functions $T$ on $H$. It is also $|A|/|H|$ for the largest $k$-thin set $A\subseteq H$. Always $\beta_k(P)\ge k/M$.
+\end{lemma}\uses{sec:leaving-out-re-draws-near-the-data--sets,eq:leaving-out-re-draws-near-the-data--p-value}
+\begin{proof}
+This is Lemma~A55.2.4, Lemma~A55.2.2 and Theorem~A55.2.5(i). The reasons are short. An exchangeable law puts equal weight on the arrangements $xg$, $g\in H$, of one data set, and $g\mapsto T(xg)$ is a function on $H$; conversely, for data with different entries every function on $H$ arises from a statistic. If $B$ is a nonempty set of elements with $p_T\le k/M$, then the $g\in B$ with the least $T(g)$ has fewer than $k$ re-draws in $B$. If $A$ is $k$-thin, remove an element with fewer than $k$ re-draws in what is left, again and again, and let $T$ increase along this order and be lowest outside $A$. The last claim is the mean over random orders.
+\end{proof}\uses{sec:leaving-out-re-draws-near-the-data--sets}
+
+We use a more general form of the test. $\Omega$ is a set of $N\ge2$ points, $K$ a matrix on $\Omega$ with entries at least $0$ and row and column sums $1$, and for $T\colon\Omega\to\R$
+\begin{equation}\label{eq:leaving-out-re-draws-near-the-data--weight-above}
+ K_T(v)=\sum_{u\ne v,\ T(u)\ge T(v)}K(v,u).
+\end{equation}
+For a list $P$ of $M=D+1$ permutations take $\Omega=H$ and for $K$ the mean of the right translations by the $D$ elements other than $e$. Then $p_T\le k/M$ is the event $K_T\le q$ with $q=\frac{k-1}D\le\frac kM$.
+
+\subsection{A bound from two eigenvalues}\label{sec:leaving-out-re-draws-near-the-data--two-ends}
+
+Theorem~A55.5.1 bounds the size by the largest absolute value of an eigenvalue. The next theorem uses the least and the largest eigenvalue separately. If one of them is much smaller than the other, the error term is about that of half the eigenvalue.
+
+\begin{theorem}[Two-sided spectral bound]\label{thm:leaving-out-re-draws-near-the-data--cut}
+Let $\Omega$ be a set of $N\ge2$ points and $K$ a symmetric matrix on $\Omega$ with nonnegative entries and row sums $1$. Let all its eigenvalues on the functions of sum $0$ lie in $[-\rho_-,\rho_+]$, where $\rho_-+\rho_+\ge0$. Let $0\le q<1$, let $0<x<1$ be a multiple of $1/N$, and
+\[
+ u=x-q+\tfrac12(\rho_--\rho_+)x,\qquad R=\tfrac12(\rho_-+\rho_+).
+\]
+If $u>0$, then for every $T\colon\Omega\to\R$
+\[
+ \frac{\#\{v:K_T(v)\le q\}}N\le x+\frac{R^2x(1-x)}{u^2+R^2x(1-x)} .
+\]
+\end{theorem}\uses{sec:leaving-out-re-draws-near-the-data--finite,eq:leaving-out-re-draws-near-the-data--weight-above}
+\begin{proof}
+Order $\Omega$ by decreasing $T$, let $U$ be the first $xN$ points, $C=\{v\notin U:K_T(v)\le q\}$ and $c=|C|/N$. We may assume $c>0$. For $v\in C$ all points of $U$ have $T\ge T(v)$, so $(K1_U)(v)\le q$. Write $\langle f,g\rangle=\frac1N\sum fg$, $f=1_C-c$, $g=1_U-x$, and $\sigma=\frac12(\rho_--\rho_+)$. Then
+$\langle f,Kg\rangle=\langle1_C,K1_U\rangle-xc\le(q-x)c$. As $U$ and $C$ are disjoint, $\langle f,g\rangle=-xc$. On the functions of sum $0$ the symmetric matrix $K+\sigma$ has eigenvalues in $[-R,R]$. So
+\[
+ (q-x)c\ge\langle f,Kg\rangle=\langle f,(K+\sigma)g\rangle+\sigma xc\ge-R\sqrt{c(1-c)x(1-x)}+\sigma xc .
+\]
+Hence $uc\le R\sqrt{c(1-c)x(1-x)}$, so $u^2c\le R^2x(1-x)(1-c)$, which bounds $c$. The set $\{K_T\le q\}$ lies in $U\cup C$.
+\end{proof}\uses{eq:leaving-out-re-draws-near-the-data--weight-above}
+
+\begin{proposition}[The bound with a factor two]\label{prop:leaving-out-re-draws-near-the-data--factor-two}
+Let $\Omega$ be a set of $N\ge2$ points and $K$ a symmetric matrix on $\Omega$ with nonnegative entries, zero diagonal and row sums $1$, and let its eigenvalues on the functions of sum $0$ be at least $-\rho_-$, $\rho_-\ge0$. Then for all $T\colon\Omega\to\R$ and $q\ge0$ the share of points with $K_T\le q$ is at most $\frac{2q+\rho_-}{1+\rho_-}$.
+\end{proposition}\uses{sec:leaving-out-re-draws-near-the-data--finite,eq:leaving-out-re-draws-near-the-data--weight-above}
+\begin{proof}
+This is the proof of Proposition~A55.5.2, which uses the least eigenvalue only. Let $A$ be the set of these points and $a>0$ its share. For $u\ne v$ in $A$ the weight $K(u,v)$ is counted in $K_T(u)$ or in $K_T(v)$. With $\langle f,g\rangle=\frac1N\sum fg$ this gives $\langle1_A,K1_A\rangle\le2qa$. Splitting $1_A=a+(1_A-a)$ gives $\langle1_A,K1_A\rangle\ge a^2-\rho_-a(1-a)$. So $a-\rho_-(1-a)\le2q$.
+\end{proof}\uses{eq:leaving-out-re-draws-near-the-data--weight-above}
+
+\subsection{The spectrum of the derangements}\label{sec:leaving-out-re-draws-near-the-data--spectrum}
+
+$S_n$ is the group of all permutations of $n$ units, with $(gs)(i)=g(s(i))$.
+
+\begin{lemma}[Degrees]\label{lem:leaving-out-re-draws-near-the-data--degrees}\evidence{check-table}
+Let $n\ge14$ and let $\mu$ be a partition of $n$ with $n-\mu_1\ge3$ and $n-\mu'_1\ge3$, where $\mu_1$ is the largest part and $\mu_1'$ the number of parts. The irreducible character of $S_n$ that belongs to $\mu$ has degree at least $p(n)=\frac{n(n-1)(n-5)}6$.
+\end{lemma}\uses{sec:leaving-out-re-draws-near-the-data--spectrum}
+\begin{proof}
+For $n=14,15$ this is a computation with the hook formula. Let $n\ge16$. Call partitions as in the lemma deep. By the branching rule the degree $d_\mu$ is the sum of the degrees of the partitions $\mu^-$ obtained by removing a corner.
+
+If $\mu$ has one corner, it is a rectangle with $a$ rows of length $b$, and $a,b\ge2$ because $\mu$ is deep. We may remove two boxes from the last row or two boxes from the last column. This gives two partitions of $n-2$. Since $n-b=(a-1)b\ge\frac n2\ge8$ and likewise for $a$, both are deep, and $d_\mu\ge2p(n-2)\ge p(n)$ for $n\ge16$.
+
+Let $\mu$ have at least two corners. If $n-\mu_1\ge4$ and $n-\mu_1'\ge4$, all $\mu^-$ are deep and $d_\mu\ge2p(n-1)\ge p(n)$. Otherwise we may assume $n-\mu_1=3$, by passing to the conjugate partition. Then $\mu_1>\mu_2$ and $\mu_1'\le4$. Removing the end of the first row gives a deep partition. Another $\mu^-$ is $(n-3,2)$ or $(n-3,1,1)$, of degree $\frac{(n-1)(n-4)}2$ or $\frac{(n-2)(n-3)}2$, and the first is the smaller. So $d_\mu\ge p(n-1)+\frac{(n-1)(n-4)}2=p(n)$.
+\end{proof}
+
+\begin{lemma}[Spectrum of the derangements]\label{lem:leaving-out-re-draws-near-the-data--derangement-spectrum}
+Let $n\ge14$, let $K$ be the mean of the right translations by the $D_n$ derangements on the functions on $S_n$, and $e_n=\binom n2D_{n-2}/D_n$, the mean number of $2$-cycles of a random derangement. On the functions of mean $0$ the eigenvalues of $K$ lie in
+\[
+ \Bigl[-\frac1{n-1},\ \rho_n\Bigr],\qquad\rho_n=\max\Bigl\{\frac{2e_n}{n(n-3)},\frac{2(1-e_n)}{(n-1)(n-2)}\Bigr\},
+\]
+and both ends are eigenvalues. Also $|e_n-\frac12|\le\frac1{nD_{n-2}}$.
+\end{lemma}\uses{sec:leaving-out-re-draws-near-the-data--spectrum}\ReaderCites{leaving-out-re-draws-near-the-data--renteln}
+\begin{proof}
+The eigenvalues are $r_\chi=\E\chi(s)/d_\chi$ for a random derangement $s$ and the irreducible characters $\chi\ne1$ of degree $d_\chi$ (\cite[Section~2]{leaving-out-re-draws-near-the-data--renteln}). Let $\operatorname{fix}$ and $a_2$ be the numbers of fixed points and of $2$-cycles. The characters of $(n-1,1)$, $(n-2,2)$, $(n-2,1,1)$ are $\operatorname{fix}-1$, $\frac12\operatorname{fix}(\operatorname{fix}-3)+a_2$ and
+$\frac12(\operatorname{fix}-1)(\operatorname{fix}-2)-a_2$, of degrees $n-1$, $\frac{n(n-3)}2$, $\frac{(n-1)(n-2)}2$. On derangements their means are $-1$, $e_n$, $1-e_n$. This gives the three numbers in the lemma. From $D_n=(n-1)(D_{n-1}+D_{n-2})$ and $D_{n-1}=(n-1)D_{n-2}+(-1)^{n-1}$ we get $e_n=\frac n2\big/\bigl(n+\frac{(-1)^{n-1}}{D_{n-2}}\bigr)$ and the last claim. In particular $\rho_n\ge0.9/n^2$.
+
+For the products of these characters and of $1$ with the sign $\operatorname{sgn}$ use that $\operatorname{sgn}$ has the sum $(-1)^{n-1}(n-1)$ over all derangements of $n$ points. So the sum of $\operatorname{sgn}\cdot a_2$ is $\binom n2(-1)^{n}(n-3)$, and each of the four means is at most $n^3/D_n$ in absolute value. This is less than $0.9/n^2$ for $n\ge14$.
+
+All other $\chi$ have $d_\chi\ge p(n)$ by Lemma~\ref{lem:leaving-out-re-draws-near-the-data--degrees}. The trace of $K^2$ is $n!/D_n\le2.719$, so $\sum_\chi d_\chi^2r_\chi^2\le2.719$. The characters $1$ and $\operatorname{fix}-1$ contribute $1$ each, and the next two together $e_n^2+(1-e_n)^2\ge\frac12$. So for the others $|r_\chi|\le\frac{\sqrt{0.22}}{p(n)}\le\frac{2.9}{n(n-1)(n-5)}<\frac{0.9}{n^2}$ for $n\ge14$.
+\end{proof}\uses{lem:leaving-out-re-draws-near-the-data--degrees}
+
+That $-\frac1{n-1}$ is the least eigenvalue for all $n\ge4$ is Theorem~7.1 of Renteln \cite{leaving-out-re-draws-near-the-data--renteln}.
+
+\subsection{The table}\label{sec:leaving-out-re-draws-near-the-data--table}
+
+\begin{proposition}[A few places of one unit]\label{prop:leaving-out-re-draws-near-the-data--one-coset}
+Let $P$ be the list of the identity and all $D=D_n$ derangements of $n\ge2$ points, $1\le k\le D+1$. For every integer $1\le J\le n$
+\[
+ \beta_k(P)\ge\frac Jn\min\Bigl\{1,\ \frac k{1+D(J-1)/(n-1)}\Bigr\} .
+\]
+\end{proposition}\uses{sec:leaving-out-re-draws-near-the-data--sets}
+\begin{proof}
+Let $H$ be the group generated by $P$. It is transitive, so $A_0=\{g\in H:g(1)\le J\}$ has share $J/n$. For $g\in A_0$ the derangements $s$ with $gs\in A_0$ are those with $s(1)\in g^{-1}\{1,\dots,J\}\setminus\{1\}$. These are $D'=D(J-1)/(n-1)$, because $s(1)$ takes each value other than $1$ equally often. Put $A_0$ in uniformly random order, and let $A$ be the set of $g\in A_0$ that have fewer than $k$ neighbours $gs\in A_0$, $s\in P\setminus\{e\}$, before them. Each $g$ is in $A$ with probability $\min\{1,k/(D'+1)\}$. In a nonempty $B\subseteq A$ the last element has fewer than $k$ neighbours in $B$. So $A$ is $k$-thin, and by Lemma~\ref{lem:leaving-out-re-draws-near-the-data--thin} $\beta_k(P)\ge|A|/|H|$. Some order does at least as well as the mean.
+\end{proof}\uses{lem:leaving-out-re-draws-near-the-data--thin}
+
+If $g(i)$ is the rank of the value of unit $i$, then $A_0$ says that the value of unit $1$ is among the $J$ lowest, and the order is the random label of the introduction.
+
+\begin{proposition}[Fresh re-draws from a fixed list]\label{prop:leaving-out-re-draws-near-the-data--fresh-draws}
+Let $P\ni e$ be a list of permutations with $D=|P|-1\geq1$, $d\ge1$, and let $s_1,\dots,s_d$ be drawn afresh, independently and uniformly, from $P\setminus\{e\}$, independently of the data $X$, whose law is exchangeable. Let $T$ be a statistic chosen before the draw, $p=\frac1{d+1}(1+\#\{i:T(Xs_i)\ge T(X)\})$ and $1\le k\le d$. Then
+\[
+ \Pr\bigl(p\le\tfrac k{d+1}\bigr)=\E\,F_T(Q),
+\]
+where $F_T(q)$ is the probability that the share of $s\in P\setminus\{e\}$ with $T(Xs)\ge T(X)$ is at most $q$, and $Q$ has the beta law with parameters $k$ and $d-k+1$. So every measurable $b$ with $F_T\le b$ gives $\Pr(p\le\frac k{d+1})\le\E\,b(Q)$. For all derangements of $n\ge4$ points
+\[
+ \Pr\bigl(p\le\alpha\bigr)\le\frac1n+2\alpha\Bigl(1-\frac1n\Bigr)\qquad\text{for all }\alpha\in[0,1]\text{ and all }d .
+\]
+\end{proposition}\uses{sec:leaving-out-re-draws-near-the-data--finite}\ReaderCites{leaving-out-re-draws-near-the-data--renteln,two-draws-detect-positivity--BarberRamdas}
+\begin{proof}
+Given $X$, let $\xi$ be the share. The number of $i$ with $T(Xs_i)\ge T(X)$ is binomial with parameters $d$ and $\xi$, and it is at most $k-1$ with probability $\Pr(Q\ge\xi)$, by the usual relation between binomial and beta laws. So the probability is $\Pr(\xi\le Q)=\E F_T(Q)$. For derangements $F_T(q)\le\frac{2q+\rho}{1+\rho}$ with $\rho=\frac1{n-1}$, by Proposition~\ref{prop:leaving-out-re-draws-near-the-data--factor-two} and Renteln's theorem on the least eigenvalue. This is $\frac1n+2q(1-\frac1n)$, and $\E Q=\frac k{d+1}\leq\alpha$ for $k=\lfloor\alpha(d+1)\rfloor\geq1$. For $k=0$ the probability is $0$, and for $\alpha=1$ the bound is at least $1$.
+\end{proof}\uses{prop:leaving-out-re-draws-near-the-data--factor-two,lem:leaving-out-re-draws-near-the-data--thin}
+
+Barber and Ramdas \cite[Proposition~10]{two-draws-detect-positivity--BarberRamdas} have a bound of this form for balanced permutations, also for fresh draws: $2\alpha(1-\frac1B)+\frac2B$, where $B$ is the largest number of permutations with all quotients balanced. Their proof uses that the quotients in a random family of this kind are uniform on the list. Here the least eigenvalue takes the place of this argument.
+
+\begin{corollary}[Derangements at common levels; computer-assisted]\label{cor:leaving-out-re-draws-near-the-data--derangement-table}\evidence{check-table}
+For the identity and all derangements of $n$ points the worst size over all statistics and all exchangeable laws lies between the following percentages.
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$n$ & level $1\%$ & level $5\%$ & level $10\%$\\
+\midrule
+$20$ & $5.00$ to $6.90$ & $9.49$ to $12.38$ & $14.24$ to $18.30$\\
+$30$ & $3.33$ to $5.11$ & $7.24$ to $10.32$ & $12.88$ to $16.09$\\
+$50$ & $2.00$ to $3.63$ & $6.53$ to $8.59$ & $11.75$ to $14.19$\\
+$100$ & $1.97$ to $2.49$ & $5.93$ to $7.16$ & $10.88$ to $12.56$\\
+$200$ & $1.49$ to $1.87$ & $5.47$ to $6.32$ & $10.44$ to $11.59$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The upper numbers also bound the size of the test with $d$ fresh, independent, uniformly random derangements, for every $d\ge1$, every statistic chosen before the draw and every exchangeable law.
+\end{corollary}\uses{sec:leaving-out-re-draws-near-the-data--table}
+\begin{proof}
+The lower numbers are Proposition~\ref{prop:leaving-out-re-draws-near-the-data--one-coset} with $k=\lfloor\alpha M\rfloor$ and the best $J$. The upper ones are Theorem~\ref{thm:leaving-out-re-draws-near-the-data--cut} with $q=\alpha$, the bounds of Lemma~\ref{lem:leaving-out-re-draws-near-the-data--derangement-spectrum} and one rational $x$ each. For $n=20$ and the level $1\%$ they are Proposition~\ref{prop:leaving-out-re-draws-near-the-data--factor-two}. The numbers are evaluated in exact fractions and rounded outwards.
+
+For fresh draws let $b(q)$ be the least of $1$, the bound of Proposition~\ref{prop:leaving-out-re-draws-near-the-data--factor-two} and the bounds of Theorem~\ref{thm:leaving-out-re-draws-near-the-data--cut} over all $x$, and let $B$ be the upper number at the level $\alpha$. Suppose that a line $L(q)=B+s(q-\alpha)$ with $s\ge0$ satisfies $b\le L$ on $[0,1]$. Then for $k=\lfloor\alpha(d+1)\rfloor\ge1$ Proposition~\ref{prop:leaving-out-re-draws-near-the-data--fresh-draws} bounds the size by $\E L(Q)=L(\frac k{d+1})\le L(\alpha)=B$. For $k=0$ the test never rejects. For $n=20$ and $1\%$ the bound itself is linear. For the other fourteen entries such a line is verified by the program: $b$ and $L$ increase, so on an interval $[q_0,q_1]$ it is enough that $b(q_1)\le L(q_0)$.
+\end{proof}\uses{thm:leaving-out-re-draws-near-the-data--cut,prop:leaving-out-re-draws-near-the-data--factor-two,lem:leaving-out-re-draws-near-the-data--derangement-spectrum,prop:leaving-out-re-draws-near-the-data--one-coset,prop:leaving-out-re-draws-near-the-data--fresh-draws}
+
+The program is described in the folder \texttt{verification}. It checks stored cuts $x$, numbers $J$ and slopes $s$ in exact fractions within seconds; a second program evaluates the same bounds independently in interval arithmetic. The best $J$ at $5\%$ are those of Table~\ref{tab:leaving-out-re-draws-near-the-data--five}. At $n=20$ the lower bound is $9.5\%$ less an amount below $10^{-15}$. Which end of the interval from $9.49\%$ to $12.38\%$ is closer to the truth is not decided here.
+\section{The strictest level}\label{sec:leaving-out-re-draws-near-the-data--exact}\ReaderFocus{thm:leaving-out-re-draws-near-the-data--strictest}
+
+The longer the list, the smaller the smallest $p$-value $1/M$ that it can report. For the $n$ rotations of the units it is $1/n$, and since they form a group, it turns up with probability at most $1/n$. The list of all derangements has a much smaller least $p$-value. The next theorem says that it turns up just as often, for some statistic.
+
+Two permutations $g,h$ \emph{agree} at $i$ if $g(i)=h(i)$, that is, if $g^{-1}h$ fixes $i$. A set $F\subseteq S_n$ is \emph{sharply transitive} if for all $i,j$ exactly one $f\in F$ has $f(i)=j$; such a set has $n$ elements. For $F\subseteq S_n$ write $F^{-1}F=\{f_1^{-1}f_2:f_1,f_2\in F\}$. Any two different elements of a sharply transitive set agree nowhere, so $F^{-1}F$ consists of $e$ and derangements.
+
+\begin{theorem}[Derangements buy nothing at the strictest level]\label{thm:leaving-out-re-draws-near-the-data--strictest}
+Let $n\ge2$, let $F\subseteq S_n$ be sharply transitive, and let $P$ be a list of $M\ge2$ permutations with
+\[
+ F^{-1}F\subseteq P\subseteq\{e\}\cup\{\text{derangements of }n\text{ points}\}.
+\]
+Then $\beta_1(P)=1/n$ and $\beta_k(P)\le k/n$ for all $k$. In particular the $n$ rotations, whose strictest level is $1/n$, and the identity with all derangements, whose strictest level is $1/(D_n+1)$, have the same worst size $1/n$ there.
+\end{theorem}\uses{sec:leaving-out-re-draws-near-the-data--exact}
+\begin{proof}
+Let $H$ be the group generated by $P$, $f_0\in F$ and $F'=f_0^{-1}F\subseteq P\subseteq H$. Let $A\subseteq H$ be $k$-thin and $h\in H$. Two elements $hf_0^{-1}f_1,hf_0^{-1}f_2$ of $hF'$ have quotient $f_1^{-1}f_2\in P$. So in $B=A\cap hF'$ every element $g$ has $|B|-1$ elements $gs\in B$, $s\in P\setminus\{e\}$, and
+thinness gives $|B|\le k$. Averaging over $h$ gives $|A|n\le k|H|$.
+
+For $k=1$ let $A=\{g\in H:g(1)=1\}$. As $F'\subseteq H$ and $F'$ is transitive, $|A|=|H|/n$. If $g,gs\in A$, then $s(1)=1$, so $s\in P$ gives $s=e$. So $A$ is $1$-thin. Use Lemma~\ref{lem:leaving-out-re-draws-near-the-data--thin}.
+\end{proof}\uses{lem:leaving-out-re-draws-near-the-data--thin}
+
+The bound $\beta_k\le k/n$ is a case of Theorem~A55.3.1. For the list of all derangements, $k=1$ is the theorem of Deza and Frankl \cite{leaving-out-re-draws-near-the-data--deza-frankl} that $(n-1)!$ is the largest number of permutations of which any two agree somewhere. By Cameron and Ku, and Larose and Malvenuto, only the sets $\{g:g(i)=j\}$ reach it (both as reported in \cite{leaving-out-re-draws-near-the-data--keller,leaving-out-re-draws-near-the-data--renteln}). So the worst statistics at the strictest level look at one unit only.
+
+\begin{proposition}[Fresh derangements]\label{prop:leaving-out-re-draws-near-the-data--fresh}
+Let $d\ge1$, $n\ge2$, and let $s_1,\dots,s_d$ be random derangements of $n$ points, with any joint law. Let the data $x$ be exchangeable with almost surely different entries, and independent of the $s_i$. For the statistic $T(x)=1$ if $x_1$ is the largest entry, and $T(x)=0$ if not, the $p$-value $\frac1{d+1}(1+\#\{i:T(xs_i)\ge T(x)\})$ is
+$1/(d+1)$ with probability exactly $1/n$.
+\end{proposition}\uses{sec:leaving-out-re-draws-near-the-data--exact}
+\begin{proof}
+Here $(xs)_i=x_{s(i)}$. If $x_1$ is the largest entry, then $(xs_i)_1=x_{s_i(1)}\ne x_1$ for all $i$, so $T(xs_i)=0<T(x)$ and $p=1/(d+1)$. If not, $T(x)=0$ and $p=1$.
+\end{proof}
+
+For $d+1>n$ the probability $1/n$ exceeds the level $1/(d+1)$. For $d+1\le n$ it does not, and the example shows no failure. So with many fresh derangements the smallest $p$-value is not to be trusted, and drawing more of them does not help.
+\section{Large values of sums over a random permutation}\label{sec:leaving-out-re-draws-near-the-data--sums}\ReaderFocus{lem:leaving-out-re-draws-near-the-data--tail}
+
+The error at a fixed level is governed by sums $\sum_ic_{iv(i)}$ of bounded entries over a random permutation $v$. Such a sum can reach the height $\log n/\log\log n$ with probability near $1/n$, as the number of fixed points does. This section, which can be skipped at first, proves the upper bound that is needed, Lemma~\ref{lem:leaving-out-re-draws-near-the-data--tail}.
+
+In this section $v$ is a uniformly random element of $S_n$ and $\log$ is the natural logarithm. For $n\ge16$ put
+\[
+ L_n=\frac{\log n}{\log\log n},\qquad \ell_n=\frac{L_n}n .
+\]
+
+\begin{lemma}[Nonnegative entries]\label{lem:leaving-out-re-draws-near-the-data--permanent}
+Let $b_{ij}\ge0$, $1\le i,j\le n$. Then $\E\prod_i(1+b_{iv(i)})\le\exp\bigl(\frac{\mathrm e}n\sum_{i,j}b_{ij}\bigr)$, where $\mathrm e=\exp(1)$.
+\end{lemma}\uses{sec:leaving-out-re-draws-near-the-data--sums}
+\begin{proof}
+Expand the product. For a set of $r$ rows the expectation of $\prod b_{iv(i)}$ over these rows is $\frac{(n-r)!}{n!}$ times the sum of the products over injective choices of columns. So the left side is at most $\sum_r\frac{(n-r)!}{n!}\frac{(\sum b_{ij})^r}{r!}$. Finally $\log\frac{n!}{(n-r)!}\ge\int_{n-r}^n\log x\,\dd x\ge r\log n-r$.
+\end{proof}
+
+\begin{lemma}[Small entries]\label{lem:leaving-out-re-draws-near-the-data--small-entries}
+Let $n\ge2$, $\delta>0$, let $a_{ij}$ be real with $|a_{ij}|\le\delta$, $\sum_{i,j}a_{ij}=0$ and $\frac1n\sum_{i,j}a_{ij}^2\le V$, and let $S=\sum_ia_{iv(i)}$. Then $\E e^{\theta S}\le e^{13V\theta^2}$ for $0\le\theta\le1/(2\delta)$.
+\end{lemma}\uses{sec:leaving-out-re-draws-near-the-data--sums}
+\begin{proof}
+We may take $V=\frac1n\sum a_{ij}^2>0$. Let $(i,j)$ be a uniformly random pair of different indices, and let $S'$ belong to the permutation with the values at $i$ and $j$ exchanged. Then
+$S-S'=a_{iv(i)}+a_{jv(j)}-a_{iv(j)}-a_{jv(i)}$, and as all entries sum to $0$,
+\[
+ \E[S-S'\mid v]=\frac{2S}n+\frac{2S}{n(n-1)}=\frac{2S}{n-1}.
+\]
+Let $m(\theta)=\E e^{\theta S}$. The pair $(S,S')$ is exchangeable and $|e^x-e^y|\le\frac12|x-y|(e^x+e^y)$, so
+\[
+ m'(\theta)=\tfrac{n-1}2\E(S-S')e^{\theta S}=\tfrac{n-1}4\E(S-S')(e^{\theta S}-e^{\theta S'})\le\tfrac{(n-1)\theta}4\E(S-S')^2e^{\theta S}.
+\]
+Let $Q=\sum_ia_{iv(i)}^2$. Then $\E[(S-S')^2\mid v]\le4\bigl(\frac{2Q}n+\frac{2(nV-Q)}{n(n-1)}\bigr)\le\frac{8Q}n+\frac{8V}{n-1}$. So $m'\le2\theta\,\E(Q+V)e^{\theta S}$.
+For $\kappa=\delta^{-2}$ the entropy inequality gives
+\[
+ \kappa\,\E Qe^{\theta S}\le m\log\E e^{\kappa Q}+\E\theta Se^{\theta S}-m\log m .
+\]
+Here $m\ge1$ since $\E S=0$, and by Lemma~\ref{lem:leaving-out-re-draws-near-the-data--permanent} with $b=e^{\kappa a^2}-1\le2\kappa a^2$, $\log\E e^{\kappa Q}\le2\mathrm e\kappa V$. So $\E Qe^{\theta S}\le2\mathrm eVm+\delta^2\theta m'$ and $m'\le2(2\mathrm e+1)\theta Vm+2\theta^2\delta^2m'$. As
+$2\theta^2\delta^2\le\frac12$, $m'/m\le4(2\mathrm e+1)\theta V$. Integrate; $2(2\mathrm e+1)<13$.
+\end{proof}\uses{lem:leaving-out-re-draws-near-the-data--permanent}
+
+\begin{lemma}[Number of large entries]\label{lem:leaving-out-re-draws-near-the-data--large-entries}
+Let $Z$ be a set of at most $Bn$ cells of an $n\times n$ array and $r\ge0$ an integer. Then $\Pr(\#\{i:(i,v(i))\in Z\}\ge r)\le(\mathrm eB)^r/r!$.
+\end{lemma}\uses{sec:leaving-out-re-draws-near-the-data--sums}
+\begin{proof}
+The probability is at most the mean number of $r$-sets of such $i$, at most $\frac{(Bn)^r}{r!}\frac{(n-r)!}{n!}\le\frac{(Bn)^r}{r!}(\mathrm e/n)^r$.
+\end{proof}
+
+\begin{lemma}[Tails]\label{lem:leaving-out-re-draws-near-the-data--tail}
+Let $a>0$, $b_0\in(0,1]$ and $\varepsilon\in(0,a)$. There is $n_1(a,b_0,\varepsilon)$ such that for $n\ge n_1$ and all real $c_{ij}$ with $\sum_{i,j}c_{ij}=0$, $\frac1n\sum c_{ij}^2\le1$, $|c_{ij}|\le1$ and $c_{ij}\le b$ for some $b\in[b_0,1]$
+\[
+ \Pr\Bigl(\sum_ic_{iv(i)}\ge aL_n\Bigr)\le n^{-(a-\varepsilon)/b}.
+\]
+\end{lemma}\uses{sec:leaving-out-re-draws-near-the-data--sums}
+\begin{proof}
+Let $\lambda=\log\log n$ and $\delta=\lambda^{-2}$, $c'_{ij}=c_{ij}$ if $|c_{ij}|\le\delta$ and $0$ otherwise, $\bar c=n^{-2}\sum c'_{ij}$. Then $n|\bar c|=\frac1n|\sum_{|c_{ij}|>\delta}c_{ij}|\le\frac1{n\delta}\sum c_{ij}^2\le\lambda^2$. The entries $c'_{ij}-\bar c$ satisfy Lemma~\ref{lem:leaving-out-re-draws-near-the-data--small-entries} with
+$2\delta$ and $V=1$. With $\theta=\lambda^2/4$, for large $n$,
+\[
+ \Pr\Bigl(\sum_ic'_{iv(i)}\ge\tfrac\varepsilon2L_n\Bigr)\le\exp\bigl(13\theta^2-\theta(\tfrac\varepsilon2L_n-\lambda^2)\bigr),
+\]
+and $\theta L_n=\frac14\lambda\log n$, so this is smaller than each fixed power of $1/n$. Let $Y$ be the number of $i$ with $c_{iv(i)}>\delta$. There are at most $n\delta^{-2}=n\lambda^4$ such cells. If the sum is at least $aL_n$ and the event above fails, then $bY\ge(a-\frac\varepsilon2)L_n$. Let $r$ be the least integer with $br\ge(a-\frac\varepsilon2)L_n$. By Lemma~\ref{lem:leaving-out-re-draws-near-the-data--large-entries}
+the probability is at most $(\mathrm e\lambda^4)^r/r!$, whose logarithm is $-r\log r+O(r\log\lambda)=-\frac{a-\varepsilon/2}b\log n\,(1+o(1))$, since $\log r=\lambda(1+o(1))$. All $o(1)$ depend on $a,b_0,\varepsilon,n$ only.
+\end{proof}\uses{lem:leaving-out-re-draws-near-the-data--small-entries,lem:leaving-out-re-draws-near-the-data--large-entries}
+\section{Large samples: lists closed under conjugation}\label{sec:leaving-out-re-draws-near-the-data--usual}\ReaderFocus{thm:leaving-out-re-draws-near-the-data--class-lists}
+
+A rule that sorts re-draws by the \emph{number} of units they leave in place, and does not care which, gives a list closed under conjugation. For such lists the error at a fixed level is known to leading order.
+
+A list $P\subseteq S_n$ is \emph{closed under conjugation} if $gsg^{-1}\in P$ for $s\in P$, $g\in S_n$. Then $P=P^{-1}$. Let $\mathcal C=P\setminus\{e\}$, $D=|\mathcal C|=M-1$, and let $\operatorname{fix}(s)$ be the number of fixed points and $\operatorname{sgn}(s)=\pm1$ the sign of $s$. Averages over $\mathcal C$ are written $\E_{\mathcal C}$. For $f\colon S_n\to\R$ put
+\[
+ (Kf)(g)=\frac1D\sum_{s\in\mathcal C}f(gs),\qquad \tau(P)=1-\E_{\mathcal C}\operatorname{fix}.
+\]
+For $T\colon S_n\to\R$ let $K_T(g)$ be the share of $s\in\mathcal C$ with $T(gs)\ge T(g)$; so $p_T(g)\le k/M$ if and only if $K_T(g)\le(k-1)/D$. Norms are $\|f\|^2=\frac1{n!}\sum f^2$, and the \emph{share} of a set is its size divided by $n!$.
+
+\begin{lemma}[Four components]\label{lem:leaving-out-re-draws-near-the-data--components}
+Let $n\ge5$ and let $\mathcal C$ be closed under conjugation, $e\notin\mathcal C$, $|\mathcal C|\ge\kappa n!$ with $\kappa>0$. For $f\colon S_n\to[0,1]$ with mean $\bar f$
+\[
+ Kf=\bar f+\zeta f_{\mathrm s}-\frac{\tau}{n-1}g_f+\frac{\tau'}{n-1}g'_f+E_f,
+\]
+where $\zeta=\E_{\mathcal C}\operatorname{sgn}$, $\tau'=\E_{\mathcal C}\operatorname{sgn}\cdot(\operatorname{fix}-1)$, $\tau=1-\E_{\mathcal C}\operatorname{fix}$, $|f_{\mathrm s}|\le1$, $\|E_f\|\le C_\kappa n^{-2}\|f\|$ with $C_\kappa$ depending on $\kappa$ only,
+\[
+ g_f(v)=\sum_ic_{iv(i)},\qquad c_{ij}=\tfrac{n-1}n\bigl(\E[f(u)\mid u(i)=j]-\bar f\bigr),\qquad g'_f=\operatorname{sgn}\cdot g_{\operatorname{sgn}f},
+\]
+with uniform $u\in S_n$, and in $g_{\operatorname{sgn}f}$ the function $f$ is replaced by $\operatorname{sgn}\cdot f$. The rows and columns of $(c_{ij})$ have sum $0$, $\frac1n\sum c_{ij}^2\le\|f\|^2$ and $-\bar f\le c_{ij}\le1-\bar f$, and similarly for $g_{\operatorname{sgn}f}$, with $|c_{ij}|\le1$.
+\end{lemma}\uses{sec:leaving-out-re-draws-near-the-data--usual}\ReaderCites{leaving-out-re-draws-near-the-data--renteln}
+\begin{proof}
+$K$ commutes with left and right translations. So on the isotypic component of an irreducible character $\chi$ of degree $d_\chi$ in the functions on $S_n$ it is the number $r_\chi=\E_{\mathcal C}\chi/d_\chi$ (Diaconis and Shahshahani; see \cite[Section~2]{leaving-out-re-draws-near-the-data--renteln}). The projection on this component is $f\mapsto d_\chi\E_uf(u)\chi(u^{-1}v)$. The four characters $1$, $\operatorname{sgn}$, $\operatorname{fix}-1$,
+$\operatorname{sgn}(\operatorname{fix}-1)$ give the first four terms: $\sum_i\E[f(u);u(i)=v(i)]=\frac1n\sum_i\E[f\mid u(i)=v(i)]$, so $(n-1)\E_uf(u)(\operatorname{fix}(u^{-1}v)-1)=\sum_ic_{iv(i)}$. The sums of rows are $0$ because $\frac1n\sum_j\E[f\mid u(i)=j]=\bar f$. For $n\ge4$ half of the permutations with $u(i)=j$ are even, so all conditional means of $\operatorname{sgn}f$ lie in $[-\frac12,\frac12]$, and so does its mean. This gives $|c_{ij}|\le1$ for $\operatorname{sgn}f$. A direct count gives $\|g_f\|^2=\frac1{n-1}\sum c_{ij}^2$ for such an array, and a projection does not increase the norm.
+
+The trace of $K^2$ is $n!/D$, so $\sum_\chi d_\chi^2r_\chi^2\le1/\kappa$ and $|r_\chi|\le\kappa^{-1/2}/d_\chi$. It remains to see that there is $c>0$ with $d_\chi\ge cn^2$ for $n\ge5$ and all $\chi$ other than the four. Irreducible characters belong to partitions $\mu$ of $n$, and by the branching rule the restriction of $\chi_\mu$ to $S_{n-1}$ is the sum of the characters of all $\mu^-$ obtained by removing a corner. The four are $(n)$, $(n-1,1)$ and their conjugates; call the
+others \emph{large}. Take $c\le\frac14$ such that the claim holds for $5\le n\le8$, and let $n\ge9$. If a large $\mu$ has at least two corners and some $\mu^-$ is large, then no $\mu^-$ has degree $1$, because $\mu$ is neither $(n-1,1)$ nor its conjugate. So another $\mu^-$ has degree at least $\min\{n-2,c(n-1)^2\}$, and $d_\mu\ge c(n-1)^2+\min\{n-2,c(n-1)^2\}\ge cn^2$. If $\mu$ has at least two corners and no $\mu^-$ is large, then all $\mu^-$ are among
+$(n-2,1)$ and its conjugate, so $\mu$ is $(n-2,2)$, $(n-2,1,1)$ or a conjugate of one of them, and these have a large $\mu^-$, a contradiction. If $\mu$ has one corner it is a rectangle with at least two rows and two columns. Removing two boxes in succession gives two partitions of $n-2$, both large because $n\ge9$, so $d_\mu\ge2c(n-2)^2\ge cn^2$.
+\end{proof}\uses{sec:leaving-out-re-draws-near-the-data--usual}
+
+\begin{theorem}[Exact excess of lists closed under conjugation]\label{thm:leaving-out-re-draws-near-the-data--class-lists}
+Let $\alpha\in(0,1)$ and $\kappa>0$ be fixed. For $n\to\infty$ let $P_n\subseteq S_n$ be lists closed under conjugation with $\mathcal C_n=P_n\setminus\{e\}$, $|\mathcal C_n|\ge\kappa n!$, $\E_{\mathcal C_n}\operatorname{sgn}=o(\ell_n)$ and $\E_{\mathcal C_n}\operatorname{sgn}\cdot\operatorname{fix}=o(1)$. Let $k_n=\lfloor\alpha|P_n|\rfloor$ and $\tau_n=\tau(P_n)$. Then, with $\ell_n=\frac{\log n}{n\log\log n}$,
+\[
+ \beta_{k_n}(P_n)=\alpha+\bigl(\max\{(1-\alpha)\tau_n,\,-\alpha\tau_n\}+o(1)\bigr)\,\ell_n.
+\]
+\end{theorem}\uses{sec:leaving-out-re-draws-near-the-data--usual,lem:leaving-out-re-draws-near-the-data--components,sec:leaving-out-re-draws-near-the-data--sums}
+
+\begin{corollary}[Dropping re-draws by their number of fixed points]\label{cor:leaving-out-re-draws-near-the-data--fixed-points}
+Let $\alpha\in(0,1)$ and let $\mathcal A$ be a nonempty set of integers $\ge0$, both fixed. The list of the identity and all other permutations whose number of fixed points is in $\mathcal A$ has worst size
+\[
+ \alpha+\bigl(\max\{(1-\alpha)\tau,-\alpha\tau\}+o(1)\bigr)\frac{\log n}{n\log\log n},\qquad\tau=1-\E[Y\mid Y\in\mathcal A],
+\]
+at level $\alpha$, where $Y$ is Poisson with mean $1$. For the identity and all derangements $\tau=1$: the worst size is $\alpha+(1-\alpha+o(1))\frac{\log n}{n\log\log n}$. For fewer than $t$ fixed points $\tau=\frac{1/(t-1)!}{\sum_{j<t}1/j!}$.
+\end{corollary}\uses{thm:leaving-out-re-draws-near-the-data--class-lists}
+\begin{proof}
+There are $\binom njD_{n-j}$ permutations with $j$ fixed points, and $\sum\operatorname{sgn}$ over them is $\binom nj(-1)^{n-j-1}(n-j-1)$, for $j<n$. The second is at most $n2^n$ in absolute value, so the two averages with $\operatorname{sgn}$ are at most $n^32^n/(\kappa n!)$. The shares tend to $\Pr(Y=j)$ and the means converge, because $\operatorname{fix}$ has bounded second moments. For $\mathcal A=\{0,\dots,t-1\}$,
+$\E[Y;Y<t]=\Pr(Y<t-1)$.
+\end{proof}\uses{thm:leaving-out-re-draws-near-the-data--class-lists}
+
+In words: leaving out a fixed share of the re-draws in this way costs, at a fixed level, an error of order at most $\frac{\log n}{n\log\log n}$. The constant is never negative, and it depends only on $\alpha$ and on how the mean number of fixed points of the re-draws has changed from its value $1$ for the whole group. If the mean is still $1$, as for the permutations with exactly one fixed point, the error is $o(\ell_n)$. The theorem is for a fixed level and is not uniform in $\alpha$.
+
+The proof has two parts. Above, a set $U$ of share close to $\alpha$ lifts $K1_U$ off its mean by $\frac1n$ times a sum over a random permutation, and Lemma~\ref{lem:leaving-out-re-draws-near-the-data--tail} bounds the tail of such sums. Below, counting how many of a fixed set of units are back at their places reaches this tail.
+
+\begin{proof}[Proof of Theorem~\ref{thm:leaving-out-re-draws-near-the-data--class-lists}, upper bound]
+By Cauchy's inequality $|\tau_n|\le1+\sqrt{2/\kappa}$. As $|\E_{\mathcal C}\operatorname{sgn}|<1$ and $|\mathcal{C}|\geq\kappa n!$ for large $n$, $P_n$ generates $S_n$. Let $\vartheta_n=\max\{(1-\alpha)\tau_n,-\alpha\tau_n\}\ge0$, $\varepsilon\in(0,1)$, $q=(k_n-1)/D\le\alpha$, and note $q\ge\alpha-2/D$. Let $x$ be the least multiple of $1/n!$ with $x\ge q+(\vartheta_n+\varepsilon)\ell_n$. Given $T$, order $S_n$ by decreasing $T$ and let $U$ be the first $xn!$ elements,
+and $C$ the set of $v\notin U$ with $K_T(v)\le q$. For $v\in C$ all elements of $U$ have $T\ge T(v)$, so $(K1_U)(v)\le q$. Apply Lemma~\ref{lem:leaving-out-re-draws-near-the-data--components} to $f=1_U$, $\bar f=x$: for $v\in C$
+\[
+ -(\vartheta_n+\varepsilon)\ell_n\ \ge\ o(\ell_n)-\frac{\tau_n}{n-1}g_f(v)+\frac{o(1)}{n-1}g'_f(v)+E_f(v).
+\]
+So for large $n$ one of three things holds: $|E_f(v)|\ge\frac\varepsilon4\ell_n$, or $|g'_f(v)|\ge4L_n$, or $\tau_ng_f(v)\ge(\vartheta_n+\frac\varepsilon4)L_n$. The first has share at most $16C_\kappa^2n^{-4}/(\varepsilon\ell_n)^2=o(\ell_n)$. The second has share at most $2n^{-3}$ by Lemma~\ref{lem:leaving-out-re-draws-near-the-data--tail} for $\pm c_{ij}$ with $b=1$. In the third, let $\tau_n>0$ first. The entries $c_{ij}$ are at most
+$1-x\le1-\alpha+2/D$. If $\tau_n\le\varepsilon/16$, the sum is at least $4L_n$ and the share is at most $n^{-3}$. Otherwise the sum is at least $a_nL_n$ with $a_n=(1-\alpha)+\varepsilon/(4\tau_n)$, and Lemma~\ref{lem:leaving-out-re-draws-near-the-data--tail} gives $n^{-1-\varepsilon'}$ with $\varepsilon'>0$ depending on $\varepsilon,\alpha,\kappa$ only (use the constant $a=(1-\alpha)+\varepsilon/(4+4\sqrt{2/\kappa})\le a_n$). If $\tau_n<0$, apply this to
+$-c_{ij}\le x\to\alpha$ and $-\tau_n$. So $|C|/n!=o(\ell_n)$ and the share of $\{K_T\le q\}$ is at most $x+o(\ell_n)$, uniformly in $T$.
+\end{proof}\uses{lem:leaving-out-re-draws-near-the-data--components,lem:leaving-out-re-draws-near-the-data--tail}\proves{thm:leaving-out-re-draws-near-the-data--class-lists}
+
+\begin{lemma}[Rounding]\label{lem:leaving-out-re-draws-near-the-data--rounding}
+Let $\Omega$ be a set of $N$ points, each with $D$ out-neighbours, and let $(Kf)(v)$ be the mean of $f$ over the out-neighbours of $v$. Let $f_1,f_2\colon\Omega\to[0,1]$, $f_1+f_2\le1$, and $\delta>0$ with $4(N+1)e^{-2D\delta^2}<1$. There are disjoint sets $A_1,A_2$ with $\{f_j=1\}\subseteq A_j\subseteq\{f_j>0\}$, $\bigl||A_j|/N-\bar f_j\bigr|\le\delta$ and $|K1_{A_j}-Kf_j|\le\delta$ at all points.
+\end{lemma}\uses{sec:leaving-out-re-draws-near-the-data--usual}
+\begin{proof}
+Put each $v$ independently in $A_1$ with probability $f_1(v)$, in $A_2$ with probability $f_2(v)$, or in neither. Hoeffding's inequality bounds the probability that one of the $2N+2$ statements fails by $2e^{-2D\delta^2}$ each.
+\end{proof}
+
+\begin{lemma}[Units that are back at their places]\label{lem:leaving-out-re-draws-near-the-data--coincidences}
+Let $I\subseteq\{1,\dots,n\}$ with $|I|=\iota$, $F(v)=\#\{i\in I:v(i)=i\}$, $s=\iota/n<1$. Let $r\ge1$ be an integer and $n\geq r+2$.
+\begin{enumerate}
+\item $\frac13\binom\iota r\frac{(n-r)!}{n!}\le\Pr(F\ge r)\le s^r/r!$, and if $n\to\infty$, $\iota\to\infty$ and $r^2/\iota\to0$, then $\E[F\mid F\ge r]\le C r$ with an absolute constant $C$ for large $n$.
+\item Let $\phi$ be a function on the integers with values in $[0,1]$ and $f=\phi(F)$. Let $c_{ij}$ belong to $f$ as in Lemma~\ref{lem:leaving-out-re-draws-near-the-data--components}. For every $v$ the sum of $|c_{iv(i)}|$ over all $i$ except those $i\in I$ with $v(i)=i$ is at most $4s$, for $n\ge5$.
+\item If $\phi$ is nondecreasing, $\sum_ic_{iv(i)}\ge-2\,\E[fF]$ for every $v$.
+\end{enumerate}
+\end{lemma}\uses{lem:leaving-out-re-draws-near-the-data--components}
+\begin{proof}
+1. $\Pr(F\ge r)\le\E\binom Fr=\binom\iota r\frac{(n-r)!}{n!}\le s^r/r!$. Given that $r$ chosen points of $I$ are fixed, no other point is fixed with probability $D_{n-r}/(n-r)!\ge\frac13$, and these events are disjoint for different choices. Next $\E[F;F\ge r]\le\sum_{m\ge r}m\,s^m/m!\le \mathrm e\,r\,s^r/r!$ for $s<1$, and $\binom\iota r\frac{(n-r)!}{n!}\ge(1-o(1))s^r/r!$ when $r^2/\iota\to0$.
+
+2. and 3. Fix $i,j$ and let $v'=(j\;v(i))\circ v$, which exchanges the values $j$ and $v(i)$. If $v$ is uniform, $v'$ is uniform on the permutations with $v'(i)=j$. Only the values at $i$ and at $l=v^{-1}(j)$ change. If $(i,j)$ is not of the form $(i,i)$ with $i\in I$, then $F(v')\ne F(v)$ needs $v(i)=i\in I$, or $v(j)=j\in I$, or $v(i)=l\in I$, $v(l)=j$ with $l\neq i,j$. The probability is at most $\frac1n[i\in I]+\frac1n[j\in I]+\frac\iota{n(n-1)}$. As
+$|c_{ij}|\le\Pr(F(v')\ne F(v))$, summing over $i$ with $j=v(i)$ gives at most $\frac{2\iota}n+\frac{\iota}{n-1}\le4s$. For part 3, $F(v')\ge F(v)$ unless $v(i)=i\in I$ or $v(j)=j\in I$, also when $i=j$. So $\E[f\mid u(i)=j]\ge\bar f-\E[f;u(i)=i][i\in I]-\E[f;u(j)=j][j\in I]$. Sum over $i$ with $j=v(i)$; each of the two sums is $\E[fF]$.
+\end{proof}\uses{lem:leaving-out-re-draws-near-the-data--components}
+
+\begin{proof}[Proof of Theorem~\ref{thm:leaving-out-re-draws-near-the-data--class-lists}, lower bound]
+Let $\varepsilon\in(0,1)$ and $B=4+\sqrt{2/\kappa}$. As $|\tau_n|\le1+\sqrt{2/\kappa}$, $B\ge\vartheta_n+3$ for all $n$. By $\beta_k\ge k/M$ (Lemma~\ref{lem:leaving-out-re-draws-near-the-data--thin}) the size is at least $\alpha-1/M$, so for the $n$ with $\vartheta_n<2B\varepsilon$ it is at least $\alpha+(\vartheta_n-2B\varepsilon)\ell_n-1/M$. From now on $n$ runs through the others, for which $\vartheta_n\ge2B\varepsilon$. Let $\tau_n>0$ first, so $\vartheta_n=(1-\alpha)\tau_n$. Fix $s_0\in(0,1)$ with $1-e^{-s_0}<\alpha$, let $|I|=\lfloor s_0n\rfloor$, $r=\lceil(1-\varepsilon)L_n\rceil$, $q$ as before,
+\[
+ w=(\vartheta_n-B\varepsilon)\ell_n,\qquad u=q-\varepsilon\ell_n,
+\]
+so $w\ge B\varepsilon\ell_n>0$. By Lemma~\ref{lem:leaving-out-re-draws-near-the-data--coincidences}, $\Pr(F\ge r)\ge n^{-1+\varepsilon-o(1)}$, which is more than $w$ for large $n$. Put
+\[
+ f_W=\omega1_{F\ge r},\qquad f_U=1_{F\ge1}-f_W+y1_{F=0},
+\]
+with $\omega,y\in[0,1]$ such that the means are $w$ and $u$. Such $y$ exists since $\Pr(F\ge1)\to1-e^{-s_0}<\alpha$. Take $U,W$ from Lemma~\ref{lem:leaving-out-re-draws-near-the-data--rounding} with $\delta=n^{-3}$, and $T=2$ on $U$, $T=1$ on $W$, $T=0$ elsewhere.
+
+\emph{Points of $U$.} $K_T\le K1_U$ there. By Lemma~\ref{lem:leaving-out-re-draws-near-the-data--components}, $K1_U\le u-\frac{\tau_n}{n-1}g_{f_U}+R$, where $R\le\frac\varepsilon2\ell_n$ outside a set $Z$ of share $o(\ell_n)$; this was shown for $1_U$ in the upper bound, and $f_U$ is treated in the same way. For $i\in I$ we have
+$\E[f_W\mid u(i)=i]=\frac n{|I|}\E[f_WF]=\frac{nw}{|I|}\E[F\mid F\ge r]=O(\ell_nr)=o(1)$, so
+$c_{ii}=1-\bar f_U-o(1)=1-\alpha-o(1)$, and by part 2 of Lemma~\ref{lem:leaving-out-re-draws-near-the-data--coincidences}
+\begin{equation}\label{eq:leaving-out-re-draws-near-the-data--coincidence-lift}
+ g_{f_U}(v)\ge(1-\alpha-o(1))F(v)-4\qquad\text{for all }v.
+\end{equation}
+So $K_T\le u+O(1/n)+\frac\varepsilon2\ell_n\le q$ on $U\setminus Z$ for large $n$.
+
+\emph{Points of $W$.} There $F\ge r$ and $K_T\le K1_U+K1_W$. The norm of $K$ on functions orthogonal to $1$ and $\operatorname{sgn}$ is $O(1/n)$, so $\|K1_W-w-\zeta(1_W)_{\mathrm s}\|=O(\sqrt w/n)$ up to terms $O(n^{-3})$. With $|\zeta|=o(\ell_n)$ this gives $K1_W\le w+\varepsilon\ell_n$ outside a set of share $O(w/(n\varepsilon\ell_n)^2)=o(\ell_n)$. By \eqref{eq:leaving-out-re-draws-near-the-data--coincidence-lift}, outside a set of share $o(\ell_n)$,
+\[
+ K_T\le u+w-\tau_n(1-\alpha-o(1))\frac{r}{n-1}+O\bigl(\tfrac1n\bigr)+2\varepsilon\ell_n\le q+\bigl(\vartheta_n-B\varepsilon-(1-\varepsilon)\vartheta_n+2\varepsilon+o(1)\bigr)\ell_n ,
+\]
+which is at most $q$ for large $n$, as $B\ge\vartheta_n+3$. So $K_T\le q$ on a share of at least $u+w-o(\ell_n)\ge\alpha+(\vartheta_n-(B+2)\varepsilon)\ell_n$. Let $\varepsilon\to0$.
+
+If $\tau_n<0$, fix $s_0\in(0,1)$ with $e^{-s_0}>\alpha$ and put $f_W=\omega1_{F\ge r}$ as before and $f_U=y1_{F=0}$. Now $c_{ii}=-\frac{n-1}n\bar f_U$ for $i\in I$, so $g_{f_U}(v)\le-(\alpha-o(1))F(v)+4$, and $-\tau_n>0$. The rest is the same with $\alpha|\tau_n|$ in place of $(1-\alpha)\tau_n$.
+\end{proof}\uses{lem:leaving-out-re-draws-near-the-data--thin,lem:leaving-out-re-draws-near-the-data--components,lem:leaving-out-re-draws-near-the-data--coincidences,lem:leaving-out-re-draws-near-the-data--rounding}\proves{thm:leaving-out-re-draws-near-the-data--class-lists}
+
+\begin{theorem}[Derangements at small levels: a staircase]\label{thm:leaving-out-re-draws-near-the-data--staircase}
+Let $P_n$ be the list of the identity and all derangements of $n$ points, let $n\to\infty$ in parts 1 and 2, $\alpha_n\in(0,1)$ and $k_n=\lfloor\alpha_n|P_n|\rfloor\ge1$.
+\begin{enumerate}
+\item If $\alpha_n=n^{-a+o(1)}$ with $\frac1{r+1}<a<\frac1r$ for an integer $r\ge1$, then $\beta_{k_n}(P_n)=\alpha_n+\dfrac{r+o(1)}n$.
+\item If $\alpha_n\le n^{-1/2-\varepsilon}$ for a fixed $\varepsilon>0$, then $\beta_{k_n}(P_n)\le\alpha_n+\dfrac{1+o(1)}n$.
+\item For every $n\geq2$ and $1\le k\le D_n+1$, $\beta_k(P_n)\ge\frac1n\bigl(1+\lfloor\frac{(k-1)(n-1)}{D_n}\rfloor\bigr)$, or $1$ if this is larger than $1$. For a fixed integer $c\ge0$ and $k_n=1+\lceil cD_n/(n-1)\rceil$, which is a level close to $c/n$, $n\beta_{k_n}(P_n)\to c+1$.
+\end{enumerate}
+\end{theorem}\uses{sec:leaving-out-re-draws-near-the-data--usual,lem:leaving-out-re-draws-near-the-data--components}
+\begin{proof}
+Here $\tau=1$, and $\zeta$ and $\tau'$ are at most $n^32^n/n!$ in absolute value.
+
+\emph{Upper bounds.} In case 2 let $r=1$. Let $\varepsilon'>0$, $q=(k_n-1)/D_n$ and let $x$ be the least multiple of $1/n!$ with $x\ge q+(r+\varepsilon')/n$. Define $U,C$ as in the last upper bound. For $v\in C$, $g_{1_U}(v)\ge(r+\frac{\varepsilon'}2)$ or $|E_{1_U}(v)|\ge\frac{\varepsilon'}{4n}$, for large $n$. The second has share $O(n^{-4}n^2)=o(1/n)$. The array $c_{ij}$ has $c_{ij}<1$ and
+$\frac1n\sum c_{ij}^2\le V:=x$, and $x\leq n^{-a'}$ for some $a'>1/(r+1)$ and large $n$: in case 1 any $a'<a$, in case 2 any $a'<\min(1,\frac12+\varepsilon)$. Split it as in the proof of Lemma~\ref{lem:leaving-out-re-draws-near-the-data--tail}, now with $\delta=(\log n)^{-2}$. The part with $|c_{ij}|\le\delta$ has mean at most $V/\delta\to0$ in absolute value, and by Lemma~\ref{lem:leaving-out-re-draws-near-the-data--small-entries} with $\theta=(\log n)^2/4$ it exceeds $\varepsilon'/2$ with probability at most
+$\exp(13V\theta^2-\theta\varepsilon'/4)=o(1/n)$, since $V\theta\to0$. Otherwise at least $r+1$ entries $c_{iv(i)}$ exceed $\delta$. There are at most $Vn/\delta^2$ such cells, and by Lemma~\ref{lem:leaving-out-re-draws-near-the-data--large-entries} this has probability at most $(\mathrm eV/\delta^2)^{r+1}=n^{-a'(r+1)+o(1)}=o(1/n)$. So the size is at most $x+o(1/n)$.
+
+\emph{Lower bound in case 1.} Let $\varepsilon'\in(0,1)$, $|I|=\lfloor\alpha_nn/2\rfloor$, which tends to infinity, $s=|I|/n$, $w=(r-\varepsilon')/n$, $u=q-\varepsilon'/(4n)$. By Lemma~\ref{lem:leaving-out-re-draws-near-the-data--coincidences}, $\Pr(F\ge r)=n^{-ar+o(1)}$, which is more than $w$ for large $n$. Define $f_W,f_U,U,W,T$ as in the last proof; $y\in[0,1]$ exists because
+$w=o(\Pr(F\ge1))$ and $\Pr(F\ge1)\le s<u$. Now $\E[f_W\mid u(i)=i]=\frac{nw}{|I|}\E[F\mid F\ge r]\to0$ for $i\in I$, and $4s\to0$, so $g_{f_U}(v)\ge(1-o(1))F(v)-o(1)$ for all $v$. On $U$, $K_T\le K1_U\le u+o(1/n)\le q$ outside a set of share $o(1/n)$, where $|E_{f_U}|\geq\varepsilon'/(16n)$.
+On $W$, part 3 of Lemma~\ref{lem:leaving-out-re-draws-near-the-data--coincidences} gives $g_{f_W}\ge-2\E[f_WF]=-2w\E[F\mid F\ge r]\to0$, so $K1_W\le w+o(1/n)+E_{f_W}$, and
+\[
+ K_T\le u+w-\frac{r-o(1)}{n-1}+o\bigl(\tfrac1n\bigr)\le q-\frac{\varepsilon'}{4n}-\frac{\varepsilon'-o(1)}n\le q
+\]
+outside a set of share $o(1/n)$. So the size is at least $u+w-o(1/n)\ge\alpha_n+(r-2\varepsilon'-o(1))/n$.
+
+\emph{Part 3.} Let $T(g)=j$ on $\{g:g(1)=j\}$. For $g$ with $g(1)=j$ and a derangement $s$, $gs(1)=g(s(1))\ne j$, and each other value is taken for the same number $D_n/(n-1)$ of $s$. So $K_T(g)=(n-j)/(n-1)$, and $K_T\le(k-1)/D_n$ for $\lfloor(k-1)(n-1)/D_n\rfloor+1$ values of $j$, if this is at most $n$. For $k_n=1+\lceil cD_n/(n-1)\rceil$ the integer part is $c$ for large $n$, and part 2 with $\alpha_n=k_n/(D_n+1)=(c+o(1))/n$ gives the limit.
+\end{proof}\uses{lem:leaving-out-re-draws-near-the-data--components,lem:leaving-out-re-draws-near-the-data--small-entries,lem:leaving-out-re-draws-near-the-data--large-entries,lem:leaving-out-re-draws-near-the-data--coincidences,lem:leaving-out-re-draws-near-the-data--rounding}
+
+At a level near $n^{-a}$ with $a$ between $\frac12$ and $1$ the error is one step $\frac1n$, for $a$ between $\frac13$ and $\frac12$ it is two steps, and so on. The points $a=\frac1r$ are not covered. Nor are levels that tend to $0$ more slowly than every power of $1/n$: Theorem~\ref{thm:leaving-out-re-draws-near-the-data--class-lists} is for fixed levels only.
+\section{Two samples of equal size}\label{sec:leaving-out-re-draws-near-the-data--two-samples}\ReaderFocus{thm:leaving-out-re-draws-near-the-data--sharp-mean}
+
+Two samples of $m$ values each are compared by a statistic that does not depend on the order inside the samples. Only the set $W$ of the ranks of the first sample matters. Re-draws may now be left out according to the number of units that stay in the first sample. The error is found to leading order for every such rule that keeps a fixed share of the relabellings.
+
+\subsection{Lists given by the overlap}\label{sec:leaving-out-re-draws-near-the-data--overlap}
+
+Let $m\ge2$ and let $\Omega$ be the set of the $N=\binom{2m}m$ subsets of $\{1,\dots,2m\}$ with $m$ elements. $W$ is uniform on $\Omega$ if the $2m$ values are exchangeable and different. A \emph{two-sample list} is given by a nonempty set $\mathcal A\subseteq\{0,\dots,m-1\}$ of allowed overlaps: $W$ is compared with itself and with the $D=\sum_{i\in\mathcal A}\binom mi^2$ sets $W'$ with $|W\cap W'|\in\mathcal A$. If $\mathcal A=\{m/2\}$, $m$ even, the relabellings are \emph{balanced}. Let $(Kf)(W)$ be the mean of $f(W')$ over these $W'$, $M=D+1$, and define $K_T$ by \eqref{eq:leaving-out-re-draws-near-the-data--weight-above}: it is the share of the $W'$ with $T(W')\ge T(W)$. The test rejects at level $\alpha$ if $K_T(W)\le q$, $q=(k-1)/D$, $k=\lfloor\alpha M\rfloor$. The \emph{worst size} $\beta(\alpha)$ is the largest share of such $W$, over all $T\colon\Omega\to\R$. It bounds the size for all exchangeable laws and all statistics that do not depend on the order inside the samples, and $\beta(\alpha)\ge k/M$ (Lemma~A55.2.4 and Theorem~A55.2.3, whose proofs apply to lists on $\Omega$).
+
+By the proof of Lemma~A55.5.5, the functions on $\Omega$ are the orthogonal sum of $V_0,\dots,V_m$, where $V_0\oplus\dots\oplus V_j$ is spanned by the functions $W\mapsto[Z\subseteq W]$ with $|Z|\le j$, and $K$ is a number $\lambda_j$ on $V_j$; here $[\,\cdot\,]$ is $1$ if a statement is true and $0$ if not. Let $P_j$ be the projection on $V_j$ and
+$\rho_3=\max_{j\ge3}|\lambda_j|$, with $\rho_3=0$ for $m=2$. Put $y_i=1$ if $i\in W$ and $y_i=-1$ if not. Norms are $\|f\|^2=\frac1N\sum f^2$. $\Phi$ and $\phi$ are the distribution function and density of the standard normal law. For an overlap $i$ put
+\[
+ h(i)=\frac{i-m/2}{\sigma_m},\qquad\sigma_m^2=\frac{m^2}{4(2m-1)},
+\]
+so that $h(|W\cap S|)$ has mean $0$ and variance $1$ for a fixed $S\in\Omega$. $\E_{\mathcal A}$ is the mean over the sets on the list of a fixed $W$ other than $W$, so $\E_{\mathcal A}h=\frac1D\sum_{i\in\mathcal A}\binom mi^2h(i)$.
+
+\begin{lemma}[Two eigenvalues]\label{lem:leaving-out-re-draws-near-the-data--two-eigenvalues}
+For $m\ge2$, $\lambda_1=\dfrac{\E_{\mathcal A}h}{\sqrt{2m-1}}$ and $\lambda_2=\dfrac{\E_{\mathcal A}h^2-1}{2m-2}$.
+\end{lemma}\uses{sec:leaving-out-re-draws-near-the-data--overlap}
+\begin{proof}
+For $S\in\Omega$ the function $h_S(W)=h(|W\cap S|)$ is linear in the $[i\in W]$ with mean $0$, so it is in $V_1$. The function $h_S^2-1$ has degree $2$ and mean $0$. Taking complements $W\to W^{\mathsf c}$ changes the sign of all $y_i$. $V_1$ consists of odd functions for this map and $h_S^2-1$ is even, so $h_S^2-1\in V_2$. At $W=S$ we have $h_S=\frac{m/2}{\sigma_m}=\sqrt{2m-1}$. Apply $K$ and evaluate at $S$: the sets $W'$ on the list of $S$ have $|W'\cap S|\in\mathcal A$, so $\lambda_1\sqrt{2m-1}=\E_{\mathcal A}h$ and $\lambda_2(2m-2)=\E_{\mathcal A}h^2-1$.
+\end{proof}\uses{sec:leaving-out-re-draws-near-the-data--overlap}
+
+So the list acts through the mean and the variance of the overlap, up to eigenvalues of smaller order. This is the counterpart of $\tau$ in Section~\ref{sec:leaving-out-re-draws-near-the-data--usual}.
+
+\begin{lemma}[Functions of degree one and two]\label{lem:leaving-out-re-draws-near-the-data--quadratic}
+Let $m\ge2$ and $f\colon\Omega\to\R$.
+\begin{enumerate}
+\item $P_1f=\sum_ia_iy_i$ with $\sum a_i=0$ and $\|P_1f\|^2=\frac{2m}{2m-1}\sum a_i^2$.
+\item $P_2f=\sum_{i<j}b_{ij}y_iy_j$ with a symmetric matrix $b$ with zero diagonal and row sums $0$, and $\sum_{i<j}b_{ij}^2\le\|P_2f\|^2$. For every symmetric matrix $\Gamma$ of size $2m$ with zero diagonal
+\begin{equation}\label{eq:leaving-out-re-draws-near-the-data--slice-pairing}
+ \E\,(P_2f)\sum_{i<j}\Gamma_{ij}y_iy_j=\gamma_m\sum_{i<j}b_{ij}\Gamma_{ij},\qquad \gamma_m=1+\tfrac2{2m-1}+\tfrac3{(2m-1)(2m-3)}.
+\end{equation}
+\end{enumerate}
+\end{lemma}\uses{sec:leaving-out-re-draws-near-the-data--overlap}
+\begin{proof}
+1. $V_1$ consists of the linear functions of $y$ of mean $0$, and since $\sum y_i=0$ a constant may be added to all $a_i$. From $\E y_iy_j=-\frac1{2m-1}$ for $i\ne j$ the norm follows.
+
+2. Let $b$ be as described. Multiply out $\sum_{i<j}b_{ij}y_iy_j\sum_{k<l}\Gamma_{kl}y_ky_l$. Let $\Sigma=\sum_{i<j}b_{ij}\Gamma_{ij}$. The products $b_{ij}\Gamma_{ij}$ sum to $\Sigma$. Products with exactly one common index sum to $-2\Sigma$, because the rows of $b$ have sum $0$. All products together sum to $0$, so those with disjoint pairs sum to $\Sigma$. With
+$\E y_1y_2y_3y_4=\frac3{(2m-1)(2m-3)}$ this gives \eqref{eq:leaving-out-re-draws-near-the-data--slice-pairing} for the function $\sum b_{ij}y_iy_j$ in place of $P_2f$. In particular its squared norm is $\gamma_m\sum_{i<j}b_{ij}^2$, so the map from $b$ to functions is injective. These functions have degree at most $2$, mean $0$, as $\sum_{i<j}b_{ij}=0$, and are orthogonal to all $y_i$ by the symmetry $y\to-y$. So they lie in $V_2$. The matrices $b$ form a space of dimension $\binom{2m}2-2m=\dim V_2$. So every $P_2f$ has this form, and $\gamma_m\ge1$.
+\end{proof}\uses{sec:leaving-out-re-draws-near-the-data--overlap}
+
+\subsection{A bound for all levels}\label{sec:leaving-out-re-draws-near-the-data--all-levels}
+
+\begin{lemma}[Tails on the slice]\label{lem:leaving-out-re-draws-near-the-data--slice-tails}
+Let $m\ge2$, $f\colon\Omega\to[0,1]$. Then $|P_1f|\ge2\sqrt{\log m}$ on a share of at most $4m^{-3/2}$, and if $m\geq3$, $|P_2f|\ge6\log m$ on a share of at most $2m^{-3/2}$.
+\end{lemma}\uses{sec:leaving-out-re-draws-near-the-data--overlap}\ReaderCites{coverage-with-independent-coordinates--odonnell}
+\begin{proof}
+Use Lemma~\ref{lem:leaving-out-re-draws-near-the-data--quadratic}; there $\sum a_i^2\le1$ and $\sum_{i<j}b_{ij}^2\le1$, as $\|f\|\le1$. A vector of $2m$ independent fair signs has sum $0$ with probability $N4^{-m}\ge\frac1{2\sqrt m}$, and is then uniform on $\Omega$. So the first share is at most
+$2\sqrt m\,\Pr(|\sum a_iy_i|\ge t)\le4\sqrt m\,e^{-t^2/2}$ by Hoeffding's inequality, with independent signs and $t=2\sqrt{\log m}$. For independent signs the polynomial $\sum_{i<j}b_{ij}y_iy_j$ has norm at most $1$, and \cite[Theorem~9.23]{coverage-with-independent-coordinates--odonnell} gives $\Pr(|\cdot|\ge t)\le e^{-t/\mathrm e}$ for $t\ge2\mathrm e$. The second share is at most $2\sqrt m\,e^{-t/\mathrm e}$, with
+$t=6\log m\ge2\mathrm e$ and $6/\mathrm e>2$.
+\end{proof}\uses{lem:leaving-out-re-draws-near-the-data--quadratic}
+
+\begin{theorem}[Two-sample lists, all levels]\label{thm:leaving-out-re-draws-near-the-data--slice}
+Let $B\ge1$. There are constants $C$ and $m_0$, depending on $B$ only, such that for $m\ge m_0$ and every two-sample list with $|\lambda_2|\le B/m$ and $\rho_3\le Bm^{-3/2}$, at every level $\alpha\in[0,1]$
+\[
+ \beta(\alpha)\le\alpha+C\Bigl(|\lambda_1|\sqrt{\log m}+\frac{\log m}m\Bigr).
+\]
+The hypotheses hold in two cases.
+\begin{enumerate}
+\item $D\ge\kappa N$ for a fixed $\kappa>0$, with $B$ depending on $\kappa$. Then $|\lambda_1|\le(\kappa(2m-1))^{-1/2}$, so $\beta(\alpha)\le\alpha+C_\kappa\sqrt{\log m/m}$.
+\item Balanced relabellings, $m$ even and $\mathcal A=\{m/2\}$. Then $\lambda_1=0$ and $\beta(\alpha)\le\alpha+C\,\frac{\log m}m$.
+\end{enumerate}
+\end{theorem}\uses{sec:leaving-out-re-draws-near-the-data--overlap}
+\begin{proof}
+Let $q=(k-1)/D\le\alpha$, $\eta=A(|\lambda_1|\sqrt{\log m}+\frac{\log m}m)$ with $A=6+18B$, and let $x$ be the least multiple of $1/N$ with $x\ge q+\eta$; we may assume $x<1$. Order $\Omega$ by decreasing $T$, let $U$ be the first $xN$ points and $C'$ the set of $W\notin U$ with $K_T(W)\le q$. On $C'$, $K1_U\le q$, so
+$|\lambda_1P_11_U|+|\lambda_2P_21_U|+|\sum_{j\ge3}\lambda_jP_j1_U|\ge\eta$. One of the terms is at least $\eta/3$. For the first and second this has share $O(m^{-3/2})$ by Lemma~\ref{lem:leaving-out-re-draws-near-the-data--slice-tails}. For the third it has share at most $9\rho_3^2/\eta^2\le9B^2m^{-3}m^2=O(1/m)$. So the size is at most $q+\eta+O(1/m)$.
+
+Case 1. The trace of $K^2$ is $N/D\le1/\kappa$, so $\lambda_j^2\dim V_j\le1/\kappa$, with $\dim V_j=\binom{2m}j-\binom{2m}{j-1}$. This is $2m-1$ for $j=1$, at least $m^2/2$ for $j=2$ and $m\geq3$, and at least $cm^3$ for $3\le j\le m$ and large $m$, because $\binom{2m}j-\binom{2m}{j-1}=\frac{2m+1-2j}{2m+1}\binom{2m+1}j\geq\frac{1}{2m+1}\binom{2m+1}{4}$ for $4\le j\le m$. Case 2. By Lemma~A55.5.5 $\lambda_j=0$ for odd $j$,
+$|\lambda_2|=\frac1{2(m-1)}$ and $|\lambda_{2i}|=\binom{2i}i\binom{m-2i}{m/2-i}\big/\bigl(\binom m{m/2}\binom mi\bigr)\le\binom mi^{-1}$ for $i\geq2$, since $\binom{2i}{i}\binom{m-2i}{m/2-i}\leq\binom{m}{m/2}$. This is at most $\binom m2^{-1}$ for $2\le i\le m/2$, $i\leq m-2$, and $m\ge4$.
+\end{proof}\uses{lem:leaving-out-re-draws-near-the-data--slice-tails}
+
+The constants $C$ are not computed. For balanced relabellings the order $\frac{\log m}m$ replaces the exponent $\frac23$ of Theorem~A55.5.6.
+
+\subsection{The exact leading term at a fixed level}\label{sec:leaving-out-re-draws-near-the-data--sharp}
+
+The order $\frac{\log m}m$ is right, and so is $\sqrt{\log m/m}$ for lists whose overlap is not centred. The constants come from the normal law: the set $U$ of the arrangements with the largest values of $T$ can shift the mean of a standard normal variable $G$ by at most $\phi(z)$, and that of $G^2$ by at most $2z\phi(z)$.
+
+For $\alpha\in(0,1)$ put
+\[
+ z=\Phi^{-1}(1-\alpha),\qquad z_+=\Phi^{-1}\bigl(1-\tfrac\alpha2\bigr),\qquad z_-=\Phi^{-1}\bigl(\tfrac{1+\alpha}2\bigr),\qquad\kappa_\pm=2z_\pm\phi(z_\pm) .
+\]
+If $G$ is standard normal and $0\le f\le1$ is a random variable with $\E f=\alpha$, then
+\begin{equation}\label{eq:leaving-out-re-draws-near-the-data--normal-shift}
+ \E fG\le\phi(z),\qquad \E f(G^2-1)\le\kappa_+,\qquad \E f(1-G^2)\le\kappa_- :
+\end{equation}
+the best $f$ are the indicators of $G\ge z$, $|G|\ge z_+$ and $|G|\le z_-$, and $\int_{|t|\ge z_+}(t^2-1)\phi(t)\dd t=2z_+\phi(z_+)$, $\int_{|t|\le z_-}(1-t^2)\phi(t)\dd t=2z_-\phi(z_-)$.
+
+\begin{theorem}[Sharp excess for lists that are not balanced in the mean]\label{thm:leaving-out-re-draws-near-the-data--sharp-mean}
+Let $B\ge1$ and $\alpha\in(0,1)$ be fixed. For $m\to\infty$ let two-sample lists be given with $|\lambda_1|\le Bm^{-1/2}$, $|\lambda_2|\le B/m$, $\rho_3\le Bm^{-3/2}$ and $D\ge m^8$. Then, with $z=\Phi^{-1}(1-\alpha)$,
+\[
+ \beta(\alpha)=\alpha+\phi(z)\,|\E_{\mathcal A}h|\,\sqrt{\frac{\log m}{2m}}+o\Bigl(\sqrt{\frac{\log m}m}\Bigr) .
+\]
+This covers all lists that keep a fixed share of the relabellings. If only the $W'$ with $h(|W\cap W'|)\le\zeta$ are kept, for a fixed real $\zeta$, then $\E_{\mathcal A}h\to-\phi(\zeta)/\Phi(\zeta)$.
+\end{theorem}\uses{sec:leaving-out-re-draws-near-the-data--sharp,lem:leaving-out-re-draws-near-the-data--two-eigenvalues}
+
+\begin{theorem}[Sharp excess for lists that are balanced in the mean]\label{thm:leaving-out-re-draws-near-the-data--sharp-centred}
+Let $B\ge1$ and $\alpha\in(0,1)$ be fixed. For $m\to\infty$ let two-sample lists be given with $\E_{\mathcal A}h=0$, $|\lambda_2|\le B/m$, $\rho_3\le Bm^{-3/2}$ and $D\ge m^8$. Then
+\[
+ \beta(\alpha)=\alpha+\Bigl(\kappa\,\bigl|\E_{\mathcal A}h^2-1\bigr|+o(1)\Bigr)\frac{\log m}{2m},\qquad
+ \kappa=\begin{cases}2z_+\phi(z_+)&\text{if }\E_{\mathcal A}h^2\le1,\\2z_-\phi(z_-)&\text{if }\E_{\mathcal A}h^2>1.\end{cases}
+\]
+In particular balanced relabellings, $m$ even, have
+\[
+ \beta(\alpha)=\alpha+\bigl(z_+\phi(z_+)+o(1)\bigr)\frac{\log m}m,\qquad z_+=\Phi^{-1}\bigl(1-\tfrac\alpha2\bigr) .
+\]
+\end{theorem}\uses{sec:leaving-out-re-draws-near-the-data--sharp,lem:leaving-out-re-draws-near-the-data--two-eigenvalues}
+
+The two theorems are statements about the limit. The remainder is not controlled, so they give no number for a given $m$. For a given $m$ use Theorem~\ref{thm:leaving-out-re-draws-near-the-data--cut} with the eigenvalues of the list.
+
+\begin{corollary}[Leave out the mirror images too]\label{cor:leaving-out-re-draws-near-the-data--mirror}
+Let a list keep a fixed share of all relabellings, and let $\mathcal A\subseteq\{1,\dots,m-1\}$ contain $m-i$ with every $i$. Then the excess of the worst size at a fixed level is $O(\frac{\log m}m)$, while for a list that keeps a fixed share and has $|\E_{\mathcal A}h|\ge\varepsilon>0$ it is at least $c\sqrt{\log m/m}$ for $m\ge m_0$, with $c>0$ depending on $\varepsilon$ and $\alpha$ only and $m_0$ also on the share.
+\end{corollary}\uses{thm:leaving-out-re-draws-near-the-data--sharp-mean,thm:leaving-out-re-draws-near-the-data--sharp-centred}
+\begin{proof}
+For such $\mathcal A$ the mean of $h$ is $0$, as $h(m-i)=-h(i)$ and $\binom m{m-i}=\binom mi$. The hypotheses on $\lambda_2$ and $\rho_3$ hold by case 1 of Theorem~\ref{thm:leaving-out-re-draws-near-the-data--slice}.
+\end{proof}\uses{thm:leaving-out-re-draws-near-the-data--sharp-mean,thm:leaving-out-re-draws-near-the-data--sharp-centred,thm:leaving-out-re-draws-near-the-data--slice}
+
+So a rule that leaves out re-draws with too many units in their old sample should leave out those with too few as well, if it is fixed in advance, the level is fixed and the samples are large.
+
+\subsection{Proof of the two theorems}\label{sec:leaving-out-re-draws-near-the-data--sharp-proof}
+
+\begin{lemma}[Exponential moments without loss]\label{lem:leaving-out-re-draws-near-the-data--slice-mgf}
+Let $a\in\R^{2m}$, $\|a\|\le s$ and $a\cdot y=\sum a_iy_i$. If $s^2\le\frac m2$, then $\E e^{a\cdot y}\le3e^{s^2/2}$. If $t\ge0$ and $t^2\le\frac{ms^2}2$, then $\Pr(a\cdot y\ge t)\le3e^{-t^2/(2s^2)}$.
+\end{lemma}\uses{sec:leaving-out-re-draws-near-the-data--sharp}
+\begin{proof}
+Let $y$ first be a vector of independent fair signs with sum $Y$. Then $\E[e^{a\cdot y};Y=0]=\prod\cosh a_i\cdot\Pr^*(Y=0)$, where under $\Pr^*$ the signs are independent with means $\tanh a_i$ and variances $v_i=1-\tanh^2a_i\ge1-a_i^2$. Their sum is $V\ge2m-\frac m2$. The characteristic function of the $i$-th sign has squared modulus $1-v_i\sin^2\vartheta$. As $Y$ is even,
+\[
+ \Pr^*(Y=0)\le\frac1\pi\int_{-\pi/2}^{\pi/2}e^{-\frac V2\sin^2\vartheta}\dd\vartheta\le\frac1\pi\int_{-\infty}^\infty e^{-2V\vartheta^2/\pi^2}\dd\vartheta=\sqrt{\frac\pi{2V}}\le\sqrt{\frac\pi{3m}} .
+\]
+Also $\Pr(Y=0)=N4^{-m}\ge\frac1{2\sqrt m}$ and $\prod\cosh a_i\le e^{s^2/2}$. Given $Y=0$ the vector is that of a uniform $W$, and $2\sqrt{\pi/3}<3$. For the second part apply the first to $\theta a$ with $\theta=t/s^2$.
+\end{proof}
+
+\begin{lemma}[Spread-out linear functions are normal]\label{lem:leaving-out-re-draws-near-the-data--slice-clt}
+Let $m\to\infty$ and let $a^{(m)}\in\R^{2m}$ with $\|a^{(m)}\|=1$, $\max_i|a^{(m)}_i|\to0$ and $m^{-1/2}\sum_ia^{(m)}_i\to0$. Then $a^{(m)}\cdot y$ converges in law to a standard normal variable, and all moments converge.
+\end{lemma}\uses{sec:leaving-out-re-draws-near-the-data--sharp}
+\begin{proof}
+Fix $\theta\in\R$ and use the notation of the last proof for $\theta a^{(m)}$. Then $\prod\cosh(\theta a_i)\to e^{\theta^2/2}$. The variances satisfy $V=2m-O(1)$, and the mean of $Y$ under $\Pr^*$ is $\sum\tanh(\theta a_i)=\theta\sum a_i+O(\sum|a_i|^3)=o(\sqrt m)$. By the inversion formula, with the bound $e^{-\frac V2\sin^2\vartheta}$ and dominated convergence after $\vartheta\to\vartheta/\sqrt m$, $\sqrt m\Pr^*(Y=0)$ and $\sqrt m\Pr(Y=0)$ have the same limit $1/\sqrt\pi$. So $\E e^{\theta a\cdot y}\to e^{\theta^2/2}$ for each $\theta$, which gives both claims.
+\end{proof}\uses{lem:leaving-out-re-draws-near-the-data--slice-mgf}
+
+\begin{lemma}[Tails of the two projections]\label{lem:leaving-out-re-draws-near-the-data--sharp-tails}
+Let $\alpha\in(0,1)$ and $\varepsilon>0$. There are $\varepsilon'>0$, $\eta>0$ and $m_0$ such that for all $m\ge m_0$ and all $f\colon\Omega\to[0,1]$ with $|\E f-\alpha|\le\eta$
+\begin{enumerate}
+\item $\Pr\bigl(|P_1f|\ge(\phi(z)+\varepsilon)\sqrt{\log m}\bigr)\le m^{-1/2-\varepsilon'}$;
+\item $\Pr\bigl(P_2f\ge(\kappa_++\varepsilon)\log m\bigr)\le m^{-1-\varepsilon'}$ and $\Pr\bigl(-P_2f\ge(\kappa_-+\varepsilon)\log m\bigr)\le m^{-1-\varepsilon'}$.
+\end{enumerate}
+\end{lemma}\uses{sec:leaving-out-re-draws-near-the-data--sharp}\ReaderCites{leaving-out-re-draws-near-the-data--rudelson-vershynin}
+\begin{proof}
+All limits are for $m\to\infty$ and then $\eta\to0$. It is enough to consider sequences $f=f_m$ with $\E f_m\to\alpha$, and to find $\varepsilon'$ and $m_0$ from quantities that do not depend on the sequence; otherwise a sequence of counterexamples would contradict what follows.
+
+\emph{Part 1.} By Lemma~\ref{lem:leaving-out-re-draws-near-the-data--quadratic}, $P_1f=a\cdot y$ with $\sum a_i=0$ and $\frac{2m}{2m-1}\|a\|^2=\|P_1f\|^2\le1$. Let $\delta\in(0,1)$, $J=\{i:|a_i|>\delta\}$, so $|J|\le\delta^{-2}$, and let $b$ be $a$ outside $J$ and $0$ on $J$. Then $|(a-b)\cdot y|\le\sum_J|a_i|\le\frac1\delta$. Let $s=\|b\|$. If $s>\varepsilon/4$, let $e=b/s$. Its entries are at most $4\delta/\varepsilon$, and $|\sum e_i|=\frac1s|\sum_Ja_i|\le\frac4{\varepsilon\delta}$. The function $b\cdot y$ has mean $0$ and lies in $V_1$, and $\sum a_i=0$, so
+\[
+ \E f\,(b\cdot y)=\E(P_1f)(b\cdot y)=\tfrac{2m}{2m-1}\sum a_ib_i\ge s^2 .
+\]
+By Lemma~\ref{lem:leaving-out-re-draws-near-the-data--slice-clt} and \eqref{eq:leaving-out-re-draws-near-the-data--normal-shift}, $s\le\E f\,(e\cdot y)\le\phi(z)+\frac\varepsilon4$ if $\delta$ is small, depending on $\varepsilon$ and $\alpha$, and $m$ is large. (Otherwise there are $\delta_l\to0$ and $m_l\to\infty$, with $m_l$ so large that $m_l^{-1/2}/\delta_l\to0$, against Lemma~\ref{lem:leaving-out-re-draws-near-the-data--slice-clt}.) So in all cases $s\le s_0=\phi(z)+\frac\varepsilon4$. By Lemma~\ref{lem:leaving-out-re-draws-near-the-data--slice-mgf} for $b$ and $-b$
+\[
+ \Pr(|P_1f|\ge(\phi(z)+\varepsilon)\sqrt{\log m})\le6\exp\Bigl(-\frac{((\phi(z)+\varepsilon)\sqrt{\log m}-1/\delta)^2}{2s_0^2}\Bigr),
+\]
+which is below $m^{-1/2-\varepsilon'}$ for some $\varepsilon'>0$ and large $m$.
+
+\emph{Part 2: reduction to finite rank.} By Lemma~\ref{lem:leaving-out-re-draws-near-the-data--quadratic}, $P_2f=\frac12y^{\mathsf T}by$ with a symmetric matrix $b$ with zero diagonal and row sums $0$, and $\frac12\|b\|_{\mathrm F}^2\le1$. Let $0<\delta<1$ and $b=b'+b''$, where $b'=\sum_{l\le r}\mu_le_le_l^{\mathsf T}$ collects the eigenvalues with $|\mu_l|>\delta$. As $\sum\mu_l^2\le2$, $r\le2/\delta^2$. The trace of $b''$ is $-\sum_{l\le r}\mu_l$, at most $\sqrt2r$ in absolute value. For independent fair signs the inequality of Hanson and Wright \cite[Theorem~1.1]{leaving-out-re-draws-near-the-data--rudelson-vershynin}, with an absolute constant $c>0$, gives
+\[
+ \Pr\bigl(|y^{\mathsf T}b''y-\operatorname{tr}b''|>t\bigr)\le2\exp\bigl(-c\min\{\tfrac{t^2}2,\tfrac t\delta\}\bigr) .
+\]
+On $\Omega$ the probability is at most $2\sqrt m$ times as large. With $t=\varepsilon\log m$ and $\delta\le\min\{\varepsilon,c\varepsilon/4\}$ it is $O(m^{-3})$. So up to an event of probability $O(m^{-3})$, $\frac12y^{\mathsf T}b''y\le\varepsilon\log m$ for large $m$.
+
+\emph{Removing large entries.} Let $\delta'\in(0,1)$, let $J$ be the set of $i$ with $|e_{l,i}|>\delta'$ for some $l\le r$, so $|J|\le r\delta'^{-2}$, and let $c$ be the matrix with $c_{ij}=b'_{ij}$ for $i,j\notin J$ and $0$ otherwise. Write $e_l\cdot y=A_l+B_l$, where $A_l$ is the part of the sum over $J$. Then $|A_l|\le\sqrt{|J|}$, and by Lemma~\ref{lem:leaving-out-re-draws-near-the-data--slice-mgf} with $s=1$ all $|B_l|\le10\sqrt{\log m}$ up to an event of probability $O(m^{-3})$ for large $m$. For $\varepsilon_1\in(0,1)$
+\[
+ \bigl|y^{\mathsf T}b'y-y^{\mathsf T}cy\bigr|\le\sum_l|\mu_l|(2|A_lB_l|+A_l^2)\le\sum_l|\mu_l|\Bigl(\varepsilon_1B_l^2+\bigl(1+\tfrac1{\varepsilon_1}\bigr)|J|\Bigr) ,
+\]
+which is at most $\varepsilon\log m$ if $\varepsilon_1=\varepsilon/(300r)$ and $m$ is large.
+
+\emph{The top eigenvalue.} Let $c=\sum_k\nu_ku_ku_k^{\mathsf T}$ with orthonormal $u_k$ and at most $r$ nonzero $\nu_k$. Let $\varepsilon_2=\varepsilon/(100r)$. The terms with $0<\nu_k\le\varepsilon_2$ contribute at most $\varepsilon_2r\cdot100\log m=\varepsilon\log m$ to $y^{\mathsf T}cy$, again up to an event of probability $O(m^{-3})$. Let $\nu=\nu_k>\varepsilon_2$ and $u=u_k$. Then $u=\nu^{-1}cu$ is $0$ on $J$, and outside $J$ it is a combination of the $e_l$ with coefficients at most $\sqrt2/\varepsilon_2$. So $|u_i|\le\sqrt2r\delta'/\varepsilon_2$, and as $e_l$ has sum $0$, $|\sum u_i|\le\sqrt2r\sqrt{|J|}/\varepsilon_2$. Moreover
+\[
+ \nu=u^{\mathsf T}cu=u^{\mathsf T}b'u\le u^{\mathsf T}bu+\delta .
+\]
+Let $h_u=\sum_{i<j}u_iu_jy_iy_j=\frac12((u\cdot y)^2-1)$. It is even under $y\to-y$, so $P_1h_u=0$, and by \eqref{eq:leaving-out-re-draws-near-the-data--slice-pairing}
+\[
+ \tfrac{\gamma_m}2u^{\mathsf T}bu=\E(P_2f)h_u=\E fh_u-\E f\,\E h_u .
+\]
+By Lemma~\ref{lem:leaving-out-re-draws-near-the-data--slice-clt} and \eqref{eq:leaving-out-re-draws-near-the-data--normal-shift}, $\E h_u\to0$ and $\limsup\E f((u\cdot y)^2-1)\le\kappa_+$ if $\delta'\to0$ after $m\to\infty$. So for $\delta'$ small, depending on $\varepsilon,\alpha,\delta$, and $m$ large, $\nu\le\kappa_++\varepsilon+\delta\le\kappa_++2\varepsilon$.
+
+\emph{Conclusion.} Let $k$ run through the indices with $\nu_k>\varepsilon_2$, and let $\mathbf u=(u_k\cdot y)_k$. Put $\nu_*=\kappa_++2\varepsilon$. Choose a finite set of unit vectors $\omega$, whose size depends on $r$ and $\varepsilon_3\in(0,1)$ only, such that every vector $\mathbf u$ has an $\omega$ with $\omega\cdot\mathbf u\ge(1-\varepsilon_3)|\mathbf u|$. As $\omega\cdot\mathbf u=(\sum\omega_ku_k)\cdot y$ with a unit vector, Lemma~\ref{lem:leaving-out-re-draws-near-the-data--slice-mgf} gives
+\[
+ \Pr\bigl(\tfrac12\sum\nu_k(u_k\cdot y)^2\ge t\bigr)\le\Pr\bigl(|\mathbf u|^2\ge2t/\nu_*\bigr)\le C(r,\varepsilon_3)\,e^{-(1-\varepsilon_3)^2t/\nu_*} .
+\]
+With $t=(\kappa_++5\varepsilon)\log m$ and small $\varepsilon_3$ this is at most $m^{-1-2\varepsilon'}$. The remainders above add at most $3\varepsilon\log m$. So $\Pr(P_2f\ge(\kappa_++8\varepsilon)\log m)\le m^{-1-\varepsilon'}$, and $\varepsilon$ is arbitrary. For $-P_2f$ replace $b$ by $-b$; then $\nu\le\E f(1-(u\cdot y)^2)+o(1)+\delta$, with the limit $\kappa_-$.
+\end{proof}\uses{lem:leaving-out-re-draws-near-the-data--quadratic,lem:leaving-out-re-draws-near-the-data--slice-mgf,lem:leaving-out-re-draws-near-the-data--slice-clt}
+
+\begin{proof}[Proof of Theorems~\ref{thm:leaving-out-re-draws-near-the-data--sharp-mean} and~\ref{thm:leaving-out-re-draws-near-the-data--sharp-centred}, upper bounds]
+Let $\varepsilon\in(0,1)$, $q=(k-1)/D$ with $k=\lfloor\alpha(D+1)\rfloor$, and $e_m=\sqrt{\log m/m}$ in the first case, $e_m=\frac{\log m}m$ in the second. Let
+\[
+ \vartheta=|\lambda_1|(\phi(z)+\varepsilon)\sqrt{\log m}+\varepsilon e_m\quad\text{or}\quad\vartheta=|\lambda_2|(\kappa+\varepsilon)\log m+\varepsilon e_m ,
+\]
+and let $x$ be the least multiple of $1/N$ with $x\ge q+\vartheta$. Given $T$, let $U$ be the first $xN$ points of $\Omega$ in the order of decreasing $T$ and $C$ the set of $W\notin U$ with $K_T(W)\le q$. On $C$, $K1_U\le q$, so $-\sum_{j\ge1}\lambda_jP_j1_U\ge\vartheta$.
+
+First case: one of three things holds. Either $|P_11_U|\ge(\phi(z)+\varepsilon)\sqrt{\log m}$, which has share $m^{-1/2-\varepsilon'}=o(e_m)$ by Lemma~\ref{lem:leaving-out-re-draws-near-the-data--sharp-tails}. Or $|\lambda_2P_21_U|\ge\frac\varepsilon2e_m$, so $|P_21_U|\ge\frac\varepsilon{2B}\sqrt{m\log m}$. Lemma~\ref{lem:leaving-out-re-draws-near-the-data--sharp-tails} bounds the share of this by $2m^{-1-\varepsilon'}$. Or the rest is at least $\frac\varepsilon2e_m$, which has share at most $4\rho_3^2/(\varepsilon e_m)^2=O(m^{-2})$. Second case: here $\lambda_1=0$, and either $-\operatorname{sgn}(\lambda_2)P_21_U\ge(\kappa+\varepsilon)\log m$, of share $2m^{-1-\varepsilon'}=o(e_m)$, or the rest is at least $\varepsilon e_m$, of share $O(m^{-3}/e_m^2)=o(e_m)$. So $\beta(\alpha)\le x+o(e_m)$, and $\varepsilon$ is arbitrary. Use Lemma~\ref{lem:leaving-out-re-draws-near-the-data--two-eigenvalues} for $\lambda_1$ and $\lambda_2$.
+\end{proof}\uses{lem:leaving-out-re-draws-near-the-data--sharp-tails,lem:leaving-out-re-draws-near-the-data--two-eigenvalues,eq:leaving-out-re-draws-near-the-data--weight-above}
+
+For the lower bounds we use functions of one overlap.
+
+\begin{lemma}[Functions of one overlap]\label{lem:leaving-out-re-draws-near-the-data--one-overlap}
+Let $m\to\infty$, $S=\{1,\dots,m\}$, $X=|W\cap S|$ and $h=h(X)$ with uniform $W\in\Omega$.
+\begin{enumerate}
+\item $h$ is asymptotically standard normal, all its moments converge, $\|h^2-1\|^2\to2$, and $\Pr(\pm h\ge\sqrt{c\log m})=m^{-c/2+o(1)}$ for each fixed $c>0$.
+\item If $f$ is a function of $X$, then $P_1f=\E[fh]\,h$ and $P_2f=\E[f(h^2-1)]\,(h^2-1)/\|h^2-1\|^2$.
+\end{enumerate}
+\end{lemma}\uses{sec:leaving-out-re-draws-near-the-data--overlap}
+\begin{proof}
+1. For $|h|\le(\log m)^{2/3}$ Stirling's formula for $\Pr(X=i)=\binom mi^2/N$ gives $\Pr(X=i)=\frac{1+o(1)}{\sigma_m}\phi(h)$ uniformly. The moments converge by Hoeffding's inequality for sampling without replacement, which also bounds the tail beyond $(\log m)^{2/3}$.
+
+2. The functions of $X$ in $V_0\oplus\dots\oplus V_j$ are the polynomials in $X$ of degree at most $j$: averaging $[Z\subseteq W]$ over the permutations that preserve $S$ gives a polynomial of degree at most $|Z|$, and a polynomial of degree $j$ in $X=\sum_{i\in S}[i\in W]$ is in that space. For a function $f$ of $X$ the projections are functions of $X$ too. Finally $h^2-1$ has mean $0$ and is orthogonal to $h$ by symmetry.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:leaving-out-re-draws-near-the-data--sharp-mean} and~\ref{thm:leaving-out-re-draws-near-the-data--sharp-centred}, lower bounds]
+Let $e_m=\sqrt{\log m/m}$ in the first theorem and $e_m=\frac{\log m}m$ in the second, and
+\[
+ \vartheta=\phi(z)\,|\lambda_1|\sqrt{\log m}\qquad\text{or}\qquad\vartheta=\kappa\,|\lambda_2|\log m .
+\]
+By Lemma~\ref{lem:leaving-out-re-draws-near-the-data--two-eigenvalues} the claim is $\beta(\alpha)\ge\alpha+\vartheta-o(e_m)$, and $\vartheta=O(e_m)$. Let $\varepsilon\in(0,\frac14)$. As $\beta(\alpha)\ge k/(D+1)\geq\alpha-m^{-8}$, only those $m$ matter for which $\vartheta\ge\varepsilon e_m$. Put $w=(1-2\varepsilon)\vartheta$ and $u=q-\varepsilon^2e_m$.
+
+\emph{Construction.} We choose functions $f_U,f_W$ of $X$ with values in $[0,1]$, $f_U+f_W\le1$ and means $u,w$. Let $U,W_0$ be the disjoint sets that Lemma~\ref{lem:leaving-out-re-draws-near-the-data--rounding} gives for them with $\delta=m^{-3}$; its hypothesis holds because $D\ge m^8$ and $N\le4^m$. Let $T\ge2$ on $U$, $T=1$ on $W_0$ and $T=0$ elsewhere. We show that $K_T\le q$ on $U\cup W_0$ outside a set of share $o(e_m)$. Then $\beta(\alpha)\ge u+w-o(e_m)\ge\alpha+\vartheta-(2\varepsilon C+\varepsilon^2+o(1))e_m$ with $\vartheta\le Ce_m$, and $\varepsilon$ is arbitrary.
+
+In each case below $f_W=\omega1_{\mathcal G}$ for an event $\mathcal G$ in terms of $h$ with $\Pr(\mathcal G)\ge w$ for large $m$. The function $f_U$ is $1-f_W$ on one side of a threshold $h_0$ for $h$ or $|h|$, a constant at the threshold and $0$ on the other side. As $u\to\alpha$ and $w\to0$, the threshold converges to that of the normal law.
+
+\emph{The part that all cases share.} The norm of $K$ on functions of mean $0$ is at most $\rho=O(m^{-1/2})$ in the first theorem and $O(m^{-1})$ in the second. So $\|K1_{W_0}-w\|^2\le\rho^2w+O(m^{-3})$, and $K1_{W_0}\le w+\varepsilon^3e_m$ outside a set of share $O(\rho^2w/e_m^2)+O(m^{-3}/e_m^2)=o(e_m)$. Moreover
+\begin{equation}\label{eq:leaving-out-re-draws-near-the-data--lower-main}
+ Kf_U=u+\lambda_1P_1f_U+E\qquad\text{or}\qquad Kf_U=u+\lambda_2P_2f_U+E,
+\end{equation}
+where $\|E\|=O(m^{-1})$ in the first theorem and $O(m^{-3/2})$ in the second. So $|E|\le\varepsilon^3e_m$ outside a set of share $o(e_m)$. On $W_0$, $K_T\le K1_U+K1_{W_0}$. Suppose that the main term in \eqref{eq:leaving-out-re-draws-near-the-data--lower-main} is at most $-(1-\varepsilon-o(1))\vartheta$ on $\mathcal G$. Then outside a set of share $o(e_m)$ on $W_0$
+\[
+ K_T\le u+w-(1-\varepsilon)\vartheta+(2\varepsilon^3+o(1))e_m\le q-(\varepsilon^2-2\varepsilon^3-o(1))e_m-\varepsilon\vartheta\le q .
+\]
+On the part of $U$ where the main term is at most $o(e_m)$, and where $T\ge T(W)$ holds for points of $U$ only, $K_T\le K1_U\le u+(\varepsilon^3+o(1))e_m\le q$ outside a set of share $o(e_m)$. It remains to choose $\mathcal G$ and $f_U$ and to check these two conditions.
+
+\emph{Second theorem, $\lambda_2<0$.} Let $\mathcal G=\{|h|\ge\ell\}$ with $\ell=\sqrt{2(1-\varepsilon)\log m}$, so $\Pr(\mathcal G)=m^{-1+\varepsilon+o(1)}\ge w$, and let $f_U$ be concentrated on $|h|\ge h_0$. Then $h_0\to z_+$ and, by Lemma~\ref{lem:leaving-out-re-draws-near-the-data--one-overlap}, $P_2f_U=(\frac{\kappa_+}2+o(1))(h^2-1)$. On $\mathcal G$ the main term is at most $-(1-\varepsilon-o(1))\kappa_+|\lambda_2|\log m$. On all of $U$ it is $O(m^{-1})=o(e_m)$ from above. Let $T=2$ on $U$.
+
+\emph{Second theorem, $\lambda_2>0$.} Let $\mathcal G$ be the same and let $f_U$ be concentrated on $|h|\le h_0$. Then $h_0\to z_-$ and $P_2f_U=-(\frac{\kappa_-}2+o(1))(h^2-1)$. On $U$ the main term is $O(m^{-1})$. On $\mathcal G$ it is at most $-(1-\varepsilon-o(1))\kappa_-\lambda_2\log m$. Let $T=2$ on $U$.
+
+\emph{First theorem, $\lambda_1<0$.} Let $\mathcal G=\{h\ge\ell\}$ with $\ell=\sqrt{(1-\varepsilon)\log m}$, so $\Pr(\mathcal G)=m^{-(1-\varepsilon)/2+o(1)}\ge w$, and let $f_U$ be concentrated on $h\ge h_0$. Then $h_0\to z$ and $P_1f_U=(\phi(z)+o(1))h$. On $\mathcal G$ the main term is at most $-(\sqrt{1-\varepsilon}-o(1))\vartheta$. On $U$ it is at most $O(m^{-1/2})=o(e_m)$. Let $T=2$ on $U$.
+
+\emph{First theorem, $\lambda_1>0$.} Let $\mathcal G=\{h\le-\ell\}$ with the same $\ell$ and let $f_U$ be concentrated on $h\ge h_0$. Again $h_0\to z$ and $P_1f_U=(\phi(z)+o(1))h$, and the condition on $\mathcal G$ holds. On $U$ let $T=2$ if $h\le z+1$ and $T=3$ if $h>z+1$. On the first part the main term is $O(m^{-1/2})=o(e_m)$. On the second part, $K_T\le K1_{U'}$ with $U'=\{h>z+1\}$, which lies in $U$ and whose share tends to $1-\Phi(z+1)<\alpha$. Here $|\lambda_1P_11_{U'}|\leq|\lambda_1h|\le Bm^{-1/4}$ outside a set of share $O(m^{-2})$, because $|h|\le m^{1/4}$ there. The other terms have norm $O(1/m)$ and exceed a fixed positive number on a set of share $O(m^{-2})$ only. So $K_T<q$ there outside a set of share $O(m^{-2})$.
+
+\emph{The examples.} A fixed share $\kappa_0$ of all relabellings gives $D\ge\kappa_0N$ and the bounds on the eigenvalues, by case 1 of Theorem~\ref{thm:leaving-out-re-draws-near-the-data--slice}. Balanced relabellings satisfy the hypotheses by its case 2, with $\E_{\mathcal A}h^2=0$. For $\mathcal A=\{i<m:h(i)\le\zeta\}$ the mean of $h$ is, in the limit, that of a normal variable given that it is at most $\zeta$.
+\end{proof}\uses{lem:leaving-out-re-draws-near-the-data--thin,lem:leaving-out-re-draws-near-the-data--rounding,lem:leaving-out-re-draws-near-the-data--two-eigenvalues,lem:leaving-out-re-draws-near-the-data--one-overlap,thm:leaving-out-re-draws-near-the-data--slice,eq:leaving-out-re-draws-near-the-data--lower-main}\proves{thm:leaving-out-re-draws-near-the-data--sharp-mean}\proves{thm:leaving-out-re-draws-near-the-data--sharp-centred}
+\section{Leaving out a share, before or after the data}\label{sec:leaving-out-re-draws-near-the-data--chosen}\ReaderFocus{prop:leaving-out-re-draws-near-the-data--chosen}
+
+This section forgets which re-draws are left out and keeps only how many. It uses that the test with a whole group is valid.
+
+\subsection{A rule fixed in advance}\label{sec:leaving-out-re-draws-near-the-data--advance}
+
+\begin{proposition}[What it costs to leave out a share of a group]\label{prop:leaving-out-re-draws-near-the-data--dropped}
+Let $H$ be a finite group of permutations and $P=H\setminus B$ a list of $M\geq 2$ elements with $e\notin B$, and $\varphi=|B|/|H|$. For every statistic, every exchangeable law and every $1\le k\le M$ the test with the list $P$ has size at most $\alpha+\varphi(1-\alpha)$ at the level $\alpha=k/M$. If $\{e\}\cup B$ is a subgroup, then for data with almost surely different entries some statistic gives equality at each level $(1+j|\{e\}\cup B|)/M$, $0\le j<|H|/(1+|B|)$.
+\end{proposition}\uses{sec:leaving-out-re-draws-near-the-data--chosen}
+\begin{proof}
+If $p_T(x)\le k/M$, then at most $k+|B|$ elements $s\in H$ have $T(xs)\ge T(x)$. The test with all of $H$ is valid, so this has probability at most $(k+|B|)/|H|=\alpha(1-\varphi)+\varphi$.
+
+Let $J=\{e\}\cup B$ be a subgroup. By Lemma~\ref{lem:leaving-out-re-draws-near-the-data--thin} it is enough to give a function $T$ on $H$; for data with different entries it comes from a statistic. Let $T$ be constant on each coset $gJ$ with different values on different cosets. For $g$ in the coset with $j$ cosets above it, the $s\in P$ with $T(gs)\ge T(g)$ are $e$ and the $j|J|$ elements with $gs$ in a higher coset. So $p_T(g)\le(1+j|J|)/M$ on $j+1$ cosets, a share of $(j+1)|J|/|H|=(1+j|J|+|B|)/|H|$.
+\end{proof}\uses{lem:leaving-out-re-draws-near-the-data--thin}
+
+So the share alone does not decide. For derangements the share left out is about $1-\frac1{\mathrm e}$, and the error at a fixed level still vanishes for large $n$. The next statement shows a list that keeps half of the group and is always bad.
+
+\begin{proposition}[Lists that are as bad as a symmetric list can be]\label{prop:leaving-out-re-draws-near-the-data--half}
+Let $P$ be a list of $M\ge2$ permutations, the identity among them, that contains the inverse of each of its members, and let $H$ be the group that it generates. Then $\beta_1(P)\le\frac12$, with equality if and only if $H$ has a subgroup of index $2$ that contains no element of $P$ but $e$. So if $P$ consists of $e$ and odd permutations and is closed under inverses, its worst size is $\frac12$ at the strictest level and at least $\frac12$ at every level $k/M$, $1\le k\le M$, whatever its length.
+\end{proposition}\uses{sec:leaving-out-re-draws-near-the-data--chosen,sec:leaving-out-re-draws-near-the-data--sets}
+\begin{proof}
+The graph on $H$ with edges $\{g,gs\}$, $s\in P\setminus\{e\}$, is connected and regular of degree $D=M-1\ge1$, and $1$-thin sets are the sets $A$ without an edge. The $D|A|$ edges at $A$ end outside $A$, so $D|A|\le D(|H|-|A|)$. Equality means that every edge joins $A$ to its complement. Then the graph is connected and bipartite, its
+two classes are unique, left multiplications permute them, and the class of $e$ is the subgroup of those that keep the classes. It has index $2$ and contains no $s\in P\setminus\{e\}$. Conversely such a subgroup is a set without edges that has half of the elements. For the last statement take the even permutations in $H$; and $\beta_k(P)$ does not decrease in $k$.
+\end{proof}\uses{lem:leaving-out-re-draws-near-the-data--thin}
+
+The bound $\frac12$ is a case of Proposition~A55.6.1; the case of equality is added here.
+
+\subsection{A choice made after looking}\label{sec:leaving-out-re-draws-near-the-data--looking}
+
+Let $H$ be a finite group of permutations and let the law of the data $X$ be invariant under $H$, for example exchangeable. The full test uses $p^{\mathrm{full}}(x)=\#\{s\in H:T(xs)\ge T(x)\}/|H|$, and $\Pr(p^{\mathrm{full}}(X)\le\alpha)\le\alpha$. Now a set $B(x)\subseteq H\setminus\{e\}$ of re-draws is left out, and
+\begin{equation}\label{eq:leaving-out-re-draws-near-the-data--chosen-p}
+ p(x)=\frac{\#\{s\in H\setminus B(x):T(xs)\ge T(x)\}}{|H|-|B(x)|} .
+\end{equation}
+The choice of $B(x)$ may depend on the data, on the statistic $T$ and on the values $T(xs)$; it is only assumed that the sets $\{p\le\alpha\}$ are measurable.
+
+\begin{proposition}[The price of leaving out a share, chosen in any way]\label{prop:leaving-out-re-draws-near-the-data--chosen}
+Let $H$ be a finite group of permutations, let the law of $X$ be invariant under $H$, let $0\le\varphi<1$ and $B(x)\subseteq H\setminus\{e\}$ with $|B(x)|\le\varphi|H|$ for all $x$, and let $p$ be as in \eqref{eq:leaving-out-re-draws-near-the-data--chosen-p}.
+\begin{enumerate}
+\item For every statistic and every $\alpha\in[0,1]$, $\Pr(p(X)\le\alpha)\le\alpha+\varphi(1-\alpha)$.
+\item Let the values $T(Xs)$, $s\in H$, be almost surely different, let $b$ be an integer with $0\le b\le|H|-2$, and let $B(x)$ consist of the $b$ elements $s\ne e$ with the largest values $T(xs)$. Then for every $\alpha\in[1/(|H|-b),1]$
+\[
+ \Pr(p(X)\le\alpha)=\min\Bigl\{1,\frac{\lfloor\alpha(|H|-b)\rfloor+b}{|H|}\Bigr\} .
+\]
+With $\varphi=b/|H|$ this is $\alpha+\varphi(1-\alpha)$ up to an error of at most $1/|H|$, for every such statistic.
+\item The rule ``reject if $p\le\frac{\alpha-\varphi}{1-\varphi}$'', for $\alpha\geq\varphi$, and the $p$-value $\frac1{|H|}\bigl(|B(x)|+\#\{s\in H\setminus B(x):T(xs)\ge T(x)\}\bigr)$, which counts everything left out against the data, are valid for every statistic and every choice of $B$.
+\end{enumerate}
+\end{proposition}\uses{sec:leaving-out-re-draws-near-the-data--looking}
+\begin{proof}
+1. If $p(x)\le\alpha$, then
+$|H|\,p^{\mathrm{full}}(x)\le\alpha(|H|-|B(x)|)+|B(x)|\le|H|(\alpha+\varphi(1-\alpha))$. The full test is valid.
+
+2. Let $r(x)=|H|\,p^{\mathrm{full}}(x)$ be the rank of $T(x)$ from above among the values $T(xs)$. It is uniform on $\{1,\dots,|H|\}$ by invariance. If $r-1\ge b$, then all $b$ elements left out are above $T(x)$, and $p=(r-b)/(|H|-b)$. If $r-1<b$, then all elements above $T(x)$ are left out and $p=1/(|H|-b)\le\alpha$. So $p\le\alpha$ exactly if $r\le\lfloor\alpha(|H|-b)\rfloor+b$.
+
+3. The first is part 1 with $\frac{\alpha-\varphi}{1-\varphi}$ in place of $\alpha$. The second is at least $p^{\mathrm{full}}$.
+\end{proof}\uses{eq:leaving-out-re-draws-near-the-data--chosen-p}
+
+A difference of means takes the same value for all $(m!)^2$ permutations that keep the two samples, so part 2 covers no two-sample statistic. The next statement allows ties.
+
+\begin{proposition}[The same with ties]\label{prop:leaving-out-re-draws-near-the-data--chosen-ties}
+In the setting of Proposition~\ref{prop:leaving-out-re-draws-near-the-data--chosen} let the values $T(Xs)$ be allowed to coincide, but let almost surely no value be taken by more than $\gamma|H|$ elements $s\in H$. Let $b$ be an integer with $0\le b\le|H|-2$, $\varphi=b/|H|$, and let $B(x)$ consist of $b$ elements $s\ne e$ with the largest values $T(xs)$, with ties at the border broken in any way. Then for every $\alpha\in[1/(|H|-b),1]$
+\[
+ \Pr(p(X)\le\alpha)>\alpha+\varphi(1-\alpha)-\gamma-\frac1{|H|},
+\]
+or the probability is $1$. For two samples of $m$, $H=S_{2m}$ and a statistic that depends on the two sets only and has different values on the $\binom{2m}m$ relabellings, $\gamma=\binom{2m}m^{-1}$.
+\end{proposition}\uses{sec:leaving-out-re-draws-near-the-data--looking,prop:leaving-out-re-draws-near-the-data--chosen}
+\begin{proof}
+Let $r(x)=\#\{s\in H:T(xs)\ge T(x)\}$. If $r-1\ge b$, the elements left out all have $T(xs)\ge T(x)$ and $p=(r-b)/(|H|-b)$. If $r-1<b$, then $p=1/(|H|-b)\le\alpha$. So $p\le\alpha$ exactly if $r\le j=\lfloor\alpha(|H|-b)\rfloor+b$. On an orbit of $H$ let $R_1<R_2<\dots$ be the values of $r$, and $R_0=0$. Given the orbit, $r\le R_i$ has probability $R_i/|H|$, and $R_{i+1}-R_i\le\gamma|H|$. If $R_i\le j<R_{i+1}$, then $R_i>j-\gamma|H|$, and $j>|H|(\alpha+\varphi(1-\alpha))-1$. If no value exceeds $j$, the conditional probability is $1$. So on almost every orbit it exceeds the bound or is $1$, and the claim follows by taking the mean. For two samples each relabelling belongs to $(m!)^2$ of the $(2m)!$ permutations.
+\end{proof}
+
+For large $n$ the derangements leave out about $63\%$ of all permutations. If this is fixed in advance, the worst size at $5\%$ tends to $5\%$. If instead the same number of re-draws is left out after looking, namely those with the largest values of the statistic, the size is about $0.05+0.632\cdot0.95$, or $65\%$, for every statistic with few ties.
+
+\begin{corollary}[Deleting fresh random re-draws]\label{cor:leaving-out-re-draws-near-the-data--delete-fresh}
+Let $H$ be a finite group of permutations and let the law of $X$ be invariant under $H$. Let $s_1,\dots,s_d$ be independent and uniform in $H$ and independent of $X$, let $T$ be fixed, and let at most $b<d+1$ of the $s_i$ be deleted after the data, the draws and all values $T(Xs_i)$ have been seen. Let $p$ be $1$ plus the number of the remaining $i$ with $T(Xs_i)\ge T(X)$, divided by $1$ plus the number of remaining $i$. Then $\Pr(p\le\alpha)\le\alpha+\frac b{d+1}(1-\alpha)$ for all $\alpha\in[0,1]$.
+\end{corollary}\uses{prop:leaving-out-re-draws-near-the-data--chosen}\ReaderCites{exact-randomisation-tests-and-designs--HemerikGoeman2018}
+\begin{proof}
+If $b'\le b$ draws are deleted and $p\le\alpha$, the $p$-value with all $d$ draws is at most $\frac1{d+1}(\alpha(d+1-b')+b')\le\alpha+\frac b{d+1}(1-\alpha)$. The $p$-value with all draws is valid \cite[Theorem~2]{exact-randomisation-tests-and-designs--HemerikGoeman2018}.
+\end{proof}\uses{sec:leaving-out-re-draws-near-the-data--chosen}
+\section{Conclusion and limits}\label{sec:leaving-out-re-draws-near-the-data--conclusion}\ReaderFocus{cor:leaving-out-re-draws-near-the-data--derangement-table}
+
+A permutation test that leaves out the re-draws near the data compares each arrangement with a set that depends on the arrangement. What a statistic can gain from this is the part of the restriction that single units can see. For permutations it is the mean number of units that stay in place, for two samples the mean overlap, and if that is balanced, its variance. This part is of order $1/n$ for one unit, and it is large only against levels of that order or below. A choice made after the data are seen has no such bound: it can cost the whole share that is left out.
+
+The results have the following limits.
+\begin{enumerate}
+\item All worst sizes are suprema over every statistic and every exchangeable law. For one given statistic the size can be smaller, and nothing is said here about how much.
+\item Table~\ref{tab:leaving-out-re-draws-near-the-data--five} and Corollary~\ref{cor:leaving-out-re-draws-near-the-data--derangement-table} are computer-assisted and hold for the five numbers of units and three levels shown. The two ends differ, by almost three points for $20$ units at $5\%$.
+\item Theorem~\ref{thm:leaving-out-re-draws-near-the-data--class-lists}, Corollary~\ref{cor:leaving-out-re-draws-near-the-data--fixed-points} and Theorems~\ref{thm:leaving-out-re-draws-near-the-data--sharp-mean} and~\ref{thm:leaving-out-re-draws-near-the-data--sharp-centred} are for a fixed level and a sample that grows. Their remainders are not controlled, and they give no number for a given sample. Theorem~\ref{thm:leaving-out-re-draws-near-the-data--slice} holds at all levels, but its constants are not computed.
+\item Theorem~\ref{thm:leaving-out-re-draws-near-the-data--class-lists} needs a list that is closed under conjugation, keeps a fixed share of all permutations and has balanced signs. Theorems~\ref{thm:leaving-out-re-draws-near-the-data--slice} to~\ref{thm:leaving-out-re-draws-near-the-data--sharp-centred} need two samples of equal size and statistics that do not depend on the order inside them.
+\item For derangements, levels that tend to $0$ more slowly than every power of $1/n$ and levels near $n^{-1/r}$ with an integer $r\ge2$ are not covered.
+\item Proposition~\ref{prop:leaving-out-re-draws-near-the-data--fresh} shows a failure of $d$ fresh derangements only if $d+1>n$.
+\item The proofs rest on theorems that are cited and not proved here: facts on the characters of the symmetric group, among them the least eigenvalue of the derangement graph for $4\le n<14$, the inequality of Hanson and Wright, a tail bound for quadratic forms in signs, and the validity of the test with fresh draws from a group.
+\end{enumerate}
+\endgroup

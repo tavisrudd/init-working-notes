@@ -1,5 +1,17 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.77.0
+
+Three new chapters:
+
+- With a Free Sample Size, Ranks Alone Give Every Universal Law of the Shares of Finitely Many Blocks.
+- The Best Exponential Rate for Turning One Coin or Die into Another, for All Biases at Once.
+- Half of an Unknown Population from a Sample and One Shared Coin: The Least Mean Square Error if the Law of the Share Is the Same for Every Population.
+
+Credits added in the chapter on von Neumann's serial correlation ratio, and pointers in the chapter on shared coins.
+
+No released statement or number has changed.
+
 ## v0.76.0
 
 Credits to earlier work brought up to date in:

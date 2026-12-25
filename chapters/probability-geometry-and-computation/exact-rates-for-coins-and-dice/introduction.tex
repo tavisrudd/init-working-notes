@@ -1,0 +1,122 @@
+\section{Introduction}\label{sec:intro}
+
+\subsection{Two coins}\label{sec:two-coins}
+
+A coin shows heads with an unknown probability $p$. Toss it in pairs until the two tosses of a pair agree, and report what they show. The report is heads with probability
+\[
+  f(p)=\frac{p^2}{p^2+(1-p)^2}.
+\]
+A pair disagrees with probability $2p(1-p)\le\frac12$, so the number $T$ of tosses satisfies $\PP_p(T>n)\le2^{-\lfloor n/2\rfloor}$ for every $p$, with equality at $p=\frac12$. Per toss this is the rate $1/\sqrt2\approx0.707$. Can a cleverer method, perhaps with extra randomness, have a better rate for all $p$ at once?
+
+It cannot. The denominator of $f$ vanishes at $z=\frac{1\pm\ii}2$, and there $|z|+|1-z|=\sqrt2$. By Theorem~\ref{thm:coins} below, no method has a uniform tail $O(\rho^n)$ with $\rho<1/\sqrt2$. So the pair rule has the best rate.
+
+Now let $f(p)=1/(1+p)$. Flip a fair coin. If it shows heads, report heads and stop. Otherwise toss the given coin: if it shows heads, report tails and stop, and if not, begin again. The report is heads with probability $\frac12\sum_{k\ge0}\bigl(\frac{1-p}2\bigr)^k=\frac1{1+p}$. Here $\PP_p(T>n)=\frac12\bigl(\frac{1-p}2\bigr)^n$, and at $p=0$ this decays like $2^{-n}$. This time the rule can be improved. The only pole is at $z=-1$, where $|z|+|1-z|=3$, so by the same theorem there are methods with the uniform tail $O(\rho^n)$ for every $\rho>\frac13$, and none for $\rho<\frac13$.
+
+\subsection{Coins}\label{sec:coins}
+
+\begin{definition}[Factory for a coin]\label{def:factory}
+Let $f:[0,1]\to[0,1]$. A \emph{factory} for $f$ sees a number $U$, uniform on $[0,1]$, and tosses $Y_1,Y_2,\dots$ with $\PP_p(Y_i=1)=p$, all independent. It stops at a time $T\in\{0,1,2,\dots\}\cup\{\infty\}$, where $\{T=n\}$ is determined by $U,Y_1,\dots,Y_n$, and its output in $\{0,1\}$ is determined by $U$ and the tosses up to $T$. For all $p\in[0,1]$ we require $\PP_p(T<\infty)=1$ and $\PP_p(\text{output }1)=f(p)$.
+\end{definition}
+
+The rule is the same for all $p$, since $p$ is unknown. The variable $U$ is the extra randomness, and $T$ counts only the tosses of the given coin. For $s>1$ let
+\[
+  E_s=\{z\in\C:|z|+|1-z|<s\}.
+\]
+This is the open ellipse with foci $0$ and $1$ whose long axis has length $s$. The ellipses shrink to $[0,1]$ as $s\downarrow1$, so a function is real analytic on the closed interval $[0,1]$ if and only if it extends holomorphically to some $E_s$.
+
+\begin{theorem}[The best uniform rate for coins]\label{thm:coins}
+Let $f:[0,1]\to[0,1]$ be neither the constant $0$ nor the constant $1$. Factories may use extra randomness, as in Definition~\ref{def:factory}.
+\begin{enumerate}
+\item If $f$ has a factory with $\sup_{p\in[0,1]}\PP_p(T>n)\le C\rho^n$ for all $n\ge0$, where $0<\rho<1$, then $f$ extends holomorphically to $E_{1/\rho}$, and $0<f<1$ on the open interval $(0,1)$.
+\item If $f$ extends holomorphically to $E_s$ for some $s>1$, and $0<f<1$ on $(0,1)$, then for every $\tau$ with $1<\tau<s$ there is a factory for $f$ with $\sup_{p\in[0,1]}\PP_p(T>n)=O(\tau^{-n})$.
+\end{enumerate}
+So a uniform exponential tail on $[0,1]$ is possible exactly when $f$ is real analytic on the closed interval $[0,1]$ and $0<f<1$ inside. The infimum of the possible $\rho$ is then $1/s^*$, where $s^*\in(1,\infty]$ is the largest $s$ for which $f$ extends to $E_s$.
+\end{theorem}\uses{def:factory,sec:coins}
+
+The rate $1/s^*$ is an infimum. We do not claim that it is attained in general. For the pair rule it is. The values $f(0)$ and $f(1)$ may be $0$ or $1$.
+
+The word ``uniform'' matters at the end points, as the next example shows. For moments of $T$ in place of exponential tails, a difference between bounds for each $p$ and uniform bounds was found by Long \cite[Proposition~1.2]{long-moments}, there also inside $(0,1)$.
+
+\begin{example}[Exponential tails for each $p$ are not enough]\label{ex:pointwise}
+Toss once. If the result is $0$, stop with output $0$. If it is $1$, toss until the next $1$, which takes $G$ further tosses, and give the output $1$ with probability $1/G$, using $U$. Then
+\[
+  f(p)=p\sum_{g\ge1}\frac{p(1-p)^{g-1}}g=\frac{p^2\log(1/p)}{1-p}\quad(0<p<1),
+\]
+with $f(0)=0$ and $f(1)=1$, and $\PP_p(T>n)=p(1-p)^{n-1}$ for $n\ge1$. For each $p\in[0,1]$ the tail is exponentially small, but $\sup_p\PP_p(T>n)\ge\frac1{\mathrm e\,n}$, as one sees at $p=1/n$. The function $f$ is not analytic at $0$. So by Theorem~\ref{thm:coins} no factory for $f$ has a uniform exponential tail.
+
+The variable $U$ is not essential here. It is needed only if the first toss is $1$ and $G\ge2$, hence only for $0<p<1$. Then fair bits can be made from further pairs of tosses, by von Neumann's method, and from them an event of probability $1/G$: compare the bits with the binary digits of $1/G$ until they differ. This takes more than $j$ bits with probability $2^{-j}$, whatever $G$ is. So for each $p\in[0,1]$ the tail is still exponentially small.
+\end{example}\uses{def:factory,thm:coins}
+
+\subsection{Dice}\label{sec:dice}
+
+Now the given object is a die with $K\ge2$ faces and unknown probabilities $x=(x_1,\dots,x_K)$, and we want to roll a die with $v\ge2$ faces and probabilities $f_1(x),\dots,f_v(x)$. Let
+\[
+  \Delta=\Bigl\{x\in\R^K:x_k\ge0,\ \sum_kx_k=1\Bigr\},\qquad V=\Bigl\{z\in\C^K:\sum_kz_k=1\Bigr\},\qquad L(z)=\sum_k|z_k| ,
+\]
+and $E_s=\{z\in V:L(z)<s\}$ for $s>1$. The set $E_s$ is bounded, convex and open in $V$. On $V$ we have $L\ge1$, with equality exactly on $\Delta$, so the $E_s$ shrink to $\Delta$ as $s\downarrow1$. For $K=2$ the coordinate $z_1$ identifies $E_s$ with the ellipse above.
+
+\begin{definition}[Factory for a die]\label{def:dice}
+Let $f=(f_1,\dots,f_v)$ be a map from $\Delta$ to the probability vectors with $v$ entries. A \emph{factory} for $f$ sees $U$, uniform on $[0,1]$, and rolls with values in $\{1,\dots,K\}$ and probabilities $x\in\Delta$, all independent. It stops at a time $T$, where $\{T=n\}$ is determined by $U$ and the first $n$ rolls, and its output in $\{1,\dots,v\}$ is determined by $U$ and the rolls up to $T$. For all $x\in\Delta$ we require $\PP_x(T<\infty)=1$ and $\PP_x(\text{output }j)=f_j(x)$ for each $j$.
+\end{definition}\uses{sec:dice}
+
+For three or more faces analyticity is not enough. A condition along the faces of the simplex has to be added. For $a\in\N^J$, where $\N=\{0,1,2,\dots\}$, write $x_J^a=\prod_{j\in J}x_j^{a_j}$, and compare exponents coordinatewise.
+
+\begin{definition}[Positive leading terms]\label{def:leading}
+Let $q\ne0$ be a real function that is real analytic on a neighbourhood of $\Delta$ in $V\cap\R^K$. For a set $J\subsetneq\{1,\dots,K\}$, possibly empty, let $\Delta^J$ be the open face of all $x\in\Delta$ with $x_j=0$ exactly for $j\in J$. Choose $\kappa\notin J$, and use $x_J=(x_j)_{j\in J}$ and $y=(x_k)_{k\notin J,\,k\ne\kappa}$ as coordinates. Near $\Delta^J$
+\[
+  q=\sum_{a\in\N^J}c^J_a(y)\,x_J^a .
+\]
+Let $S_J$ be the set of all $a$ for which $c_a^J$ is not identically zero on $\Delta^J$, and let $\min S_J$ be the finite set of its minimal elements. We say that $q$ has \emph{positive leading terms} if $c^J_a>0$ at every point of $\Delta^J$, for all $J$ and all $a\in\min S_J$.
+\end{definition}\uses{sec:dice}
+
+The choice of $\kappa$ does not matter. Another choice replaces one coordinate of $y$ by $1$ minus a sum that contains $\sum_{j\in J}x_j$, and this changes $c_a^J$ only by terms that come from $c_{a'}^J$ with $a'\le a$, $a'\ne a$. So $\min S_J$ and the $c_a^J$ with $a\in\min S_J$ stay the same. For $J=\emptyset$ the condition says that $q>0$ on the open simplex. For $K=2$ this is the only condition, because at an end point the first nonzero Taylor coefficient of a function that is positive inside is positive.
+
+\begin{theorem}[The best uniform rate for dice]\label{thm:dice}
+Let $K,v\ge2$ and let $f=(f_1,\dots,f_v)$ map $\Delta$ to the probability vectors with $v$ entries. Factories may use extra randomness, as in Definition~\ref{def:dice}.
+\begin{enumerate}
+\item If $f$ has a factory with $\sup_{x\in\Delta}\PP_x(T>n)\le C\rho^n$ for all $n\ge0$, where $0<\rho<1$, then each $f_j$ that is not identically zero extends holomorphically to $E_{1/\rho}$ and has positive leading terms.
+\item If each $f_j$ that is not identically zero extends holomorphically to $E_s$, for one $s>1$, and has positive leading terms, then for every $\tau$ with $1<\tau<s$ there is a factory for $f$ with $\sup_{x\in\Delta}\PP_x(T>n)=O(\tau^{-n})$.
+\end{enumerate}
+So a uniform exponential tail on the closed simplex is possible exactly when each $f_j$ that is not identically zero is real analytic on $\Delta$ and has positive leading terms. The infimum of the possible $\rho$ is then $1/s^*$, where $s^*\in(1,\infty]$ is the largest $s$ for which all $f_j$ extend to $E_s$.
+\end{theorem}\uses{def:dice,def:leading}
+
+Theorem~\ref{thm:coins} is the case $K=v=2$ with $f=(f_1,1-f_1)$, read in the coordinate $x_1=p$. Both $f_1$ and $1-f_1$ are then different from the zero function, and by the remark before the theorem positive leading terms mean $f_1>0$ and $1-f_1>0$ on $(0,1)$. Again the rate is an infimum, and we do not claim that it is attained.
+
+\begin{example}[Polynomials that fail at one boundary point]\label{ex:fail}
+Let $K=3$ and $v=2$.
+\begin{enumerate}
+\item Let $f_1=x_1^2-x_1x_2+x_2^2$. On $\Delta$ we have $0\le f_1\le(x_1+x_2)^2\le1$, and the only zero is the vertex $(0,0,1)$. For $J=\{1,2\}$ the minimal exponents are $(2,0)$, $(1,1)$ and $(0,2)$, and the coefficient for $(1,1)$ is $-1$.
+\item Let $f_1=\frac12\bigl(x_3+(x_1-x_2)^2\bigr)$. The only zero is the midpoint $(\frac12,\frac12,0)$ of an edge. For $J=\{3\}$ the minimal exponent is $0$, and its coefficient $\frac12(x_1-x_2)^2$ vanishes at the midpoint.
+\end{enumerate}
+In both cases $f_1$ is a polynomial, positive on $\Delta$ except at one point, and no factory for $(f_1,1-f_1)$ has a uniform exponential tail. In the first case the reason can be seen directly. The probability of the output $1$ is a power series in $x_1,x_2,x_3$ with nonnegative coefficients. If it converges near the vertex, put $x_3=1-x_1-x_2$. There is no term of degree $0$ or $1$ in $x_1,x_2$, so the coefficient of $x_1x_2$ is a sum of nonnegative numbers and cannot be $-1$.
+\end{example}\uses{thm:dice,def:leading}
+
+\subsection{The idea of the proof}\label{sec:idea}
+
+\emph{Why no better rate is possible.} The probability of stopping after $n$ tosses with $i$ heads and the output $1$ is $A_{n,i}p^i(1-p)^{n-i}$, with a coefficient $A_{n,i}\ge0$ that does not depend on $p$. The bound for the tail at the single point $p=i/n$, where $i$ heads are most likely, limits $A_{n,i}$ to about $\rho^n\binom ni$. For complex $z$ the terms with $n$ tosses then sum to at most about
+\[
+  \rho^n\sum_i\binom ni|z|^i|1-z|^{n-i}=\rho^n(|z|+|1-z|)^n .
+\]
+This is where the ellipse comes from. The bound at $p=i/n$ is needed for all $i$ from $0$ to $n$, hence for biases near $0$ and $1$ too.
+
+\emph{Why the rate can be approached.} Conversely, a function that is holomorphic on $E_s$ is a sum of forms in $p$ and $1-p$ of degree $n$ whose coefficients, relative to $\binom ni$, are $O(t^{-n})$ for each $t<s$ (Section~\ref{sec:expansions}). Some of these coefficients are negative. A slightly larger constant $\tau^{-n}$, $\tau<t$, is added to each of them and taken away from the first, polynomial part. If the function is positive on the closed interval, the polynomial part stays positive and has positive coefficients in a high degree.
+
+The function may vanish at the boundary. For a coin one divides by powers of $p$ and $1-p$. For dice there is no single monomial to divide by, and one needs $f_j=\sum_ix^{e_i}g_i$ with several monomials and functions $g_i$ that are holomorphic on the same region and positive on the closed simplex. Lemma~\ref{lem:cofactors} shows that this is possible exactly for positive leading terms. Locally this is easy. The difficulty is to pass from local to global, since there are no analytic partitions of unity. We glue continuously and approximate by polynomials only in the relations between the monomials, so that $\sum_ix^{e_i}g_i$ does not change.
+
+Last, the outputs must be produced one toss at a time, and the probability of running on must have nonnegative coefficients as well. This is checked by the same comparison of coefficients (Section~\ref{sec:proof}).
+
+\subsection{Related work}\label{sec:related}
+
+\emph{Which functions can be simulated.} Keane and O'Brien \cite{keane-obrien} determined them for one coin: for $S\subset(0,1)$ a function on $S$ can be simulated if and only if it is constant, or continuous with $\min(f,1-f)\ge\min(p,1-p)^n$ on $S$ for some $n\ge1$. For dice, on the open simplex, the corresponding theorem is due to Morina \cite{morina-thesis}, as quoted in \cite[Theorem~2.1]{paes-leme-schneider-automata}. Paes Leme and Schneider \cite[Theorem~3.2]{paes-leme-schneider} have a criterion for several coins on the closed cube. Morina, {\L}atuszy{\'n}ski, Nayar and Wendland \cite{morina-dice} construct factories for rational functions between open simplices, for one coin with exponential tails and a mean number of tosses that is bounded uniformly in $p$.
+
+\emph{Exponential tails.} Nacu and Peres \cite[Theorem~2]{nacu-peres} proved that a function $f:I\to(0,1)$ that is real analytic on a closed interval $I\subset(0,1)$ has a simulation with exponential tails on $I$, from the tosses alone, and that conversely such tails force analyticity on every open subset of the domain. They write that this ``does not settle the issue of what happens near 0 and 1'' \cite[Section~8]{nacu-peres}. Theorem~\ref{thm:coins} settles it for tails that are uniform on the whole interval $[0,1]$, with extra randomness, and gives the rate. For closed sets inside $(0,1)$ exponential tails at each point are uniform, by the covering argument of \cite[Proposition~21]{nacu-peres}. That proposition is stated for closed subsets $S$ of $[0,1]$. Its proof covers $S$ by neighbourhoods of points of $S\cap(0,1)$, which may miss $0$ and $1$, and Example~\ref{ex:pointwise}, in the form without $U$, shows that the statement fails for $S=[0,1]$. Their theorem on intervals inside $(0,1)$ is not affected.
+
+\emph{The nearest result on rates} is that of Long \cite[Theorem~1]{long-tail}. It gives the optimal uniform exponent for $f:[a,b]\to(0,1)$ with $0<a<b<1$ when the tosses are the only source of randomness. Apart from polynomials with integer coefficients, the exponent is at most a constant that depends on $a$ and $b$. Below this constant it is given by holomorphic continuation to a region that depends on $a$ and $b$, with values in $(0,1)$ at the points of $(0,1)$ in the region, and with integer Taylor coefficients at an end point $0$ or $1$ that lies in the region. Neither theorem contains the other. Long's needs $a>0$ and $b<1$ and has no extra randomness, which is why the integers enter. Ours needs all $p\in[0,1]$ and extra randomness. The two are close: if one formally puts $a=0$ and $b=1$ in the formulas there and drops the restriction that the probability of a single word of tosses must fit into the tail, the region for the exponent $c$ becomes the ellipse $E_s$ with $s=\mathrm e^c$.
+
+\emph{Power tails.} Holtz, Nazarov and Peres \cite{holtz-nazarov-peres} characterised the functions $f:[0,1]\to(0,1)$ in $C^\alpha[0,1]$, $\alpha>0$ not an integer, by the tails $C\max(\sqrt{p(1-p)/n},1/n)^\alpha$, and Taylor \cite[Theorem~1.1]{taylor-dice} characterised uniform power tails on the closed simplex, with extra randomness that is not counted, as here: for continuous $f$ with values in $(0,1)$ a tail $O(n^{-q})$ is possible if and only if polynomials of degree $k$ approximate $f$ uniformly with error $O(k^{-2q})$. For real analytic $f$ this gives every power, but no exponential tail. Long \cite[Theorem~2.2]{long-approximation} has power tails of every order for one coin and functions that are analytic on $[0,1]$ and may be $0$ or $1$ at the end points. Koskela, Karvonen, {\L}atuszy{\'n}ski and Span{\`o} \cite[Section~5]{debiased-factory} conjecture exponential tails for a suitable class of smooth functions $f:[0,1]\to(0,1)$ and factories that fix the number of tosses in advance. Theorem~\ref{thm:coins} gives such tails exactly for the analytic ones, with factories that may look at the tosses before they stop. Mendo \cite{mendo} and Thomas and Blanchet \cite{thomas-blanchet} give methods for special classes, power series with nonnegative coefficients and linear, concave or convex functions, with few tosses in the mean or in practice.
+
+\emph{The boundary for several coins.} That smoothness at the boundary can be forced by exponential tails was used by Niazadeh, Paes Leme and Schneider \cite[Theorem~E.10]{niazadeh-paes-leme-schneider}: a factory for the vertices of a polytope that converges exponentially, uniformly on the polytope, has differentiable output probabilities. That zeros at the boundary can be divided out for one coin, but not for a die with three or more faces, was observed by Paes Leme and Schneider \cite[Section~1 and Theorem~3.1]{paes-leme-schneider-automata}. They give a rational function on the open triangle that has a factory but none that is a finite automaton. Its denominator has the lowest part $(p_1-p_2)^2$ at a vertex, which fails the condition of Definition~\ref{def:leading} there. So the mechanism behind Example~\ref{ex:fail} is theirs. They do not treat tails. Long \cite[Theorem~1]{long-polytope} then characterised the rational functions on the open simplex that a finite automaton can simulate, by positivity on the faces of Newton polytopes. The example there, $\frac12\bigl((x_1-x_2)^2+x_3^2\bigr)$ on the simplex, is close to the second one in Example~\ref{ex:fail}.
+
+\emph{The condition along faces.} For polynomials it is not ours. Castle, Powers and Reznick \cite[Theorem~2]{castle-powers-reznick} characterised the forms $q$, possibly with zeros on the simplex, for which $(x_1+\dots+x_K)^Nq$ has positive coefficients for some $N$, by minimal exponents along the faces. We know their theorem from the quotation in \cite[Theorem~6.2]{feynman-copositive}, and read there the condition of Definition~\ref{def:leading} for polynomials. For forms that are positive on the closed simplex this is P\'olya's theorem, which we use as Lemma~\ref{lem:polya}.
+
+In a bounded search we located no earlier source for a criterion for uniform exponential tails on the closed interval or the closed simplex, or for the rate there.\footnote{There are sources which we have not yet seen in full. We know Keane and O'Brien \cite{keane-obrien} from the account in \cite{nacu-peres}, Morina's thesis \cite{morina-thesis} and Castle, Powers and Reznick \cite{castle-powers-reznick} from the quotations named in the text, and Mendo \cite{mendo} and Thomas and Blanchet \cite{thomas-blanchet} from their abstracts. If one of them has a result given here, we will correct the credits.}

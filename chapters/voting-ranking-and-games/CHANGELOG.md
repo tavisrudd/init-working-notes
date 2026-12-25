@@ -1,5 +1,13 @@
 # Voting, Ranking and Games: changes
 
+## v0.77.0
+
+Extended:
+
+- Different Voting Rules Whose Chance of Passage Has the Same Law for Independent Uniform Voter Probabilities. New Sections 5 to 8: the hidden swap is a time reversal, which gives equal laws for all symmetric Beta voters; a monotone rule for five voters with chances symmetric about one half that no permutation carries to its dual; a second hidden swap; and new counts, which lower the upper bound for five uniform voters from 1224966 to 1217624. The conclusion is now Section 9.
+
+No released statement or number has changed.
+
 ## v0.76.0
 
 Two new chapters:
