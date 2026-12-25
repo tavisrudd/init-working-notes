@@ -450,7 +450,13 @@ def disclosure():
 
 
 PAGES = 'https://tavisrudd.github.io/init-working-notes/'
+PREPRINTS = 'https://tavisrudd.github.io/math-papers-summary/papers/'
 README_BLOCK = r'(<!-- generated: {} -->\n).*?(<!-- end -->)'
+
+
+def anchor(heading):
+    """The address that GitHub gives to a heading: lower case, no punctuation, hyphens for spaces."""
+    return re.sub(r'[^\w\- ]', '', heading.lower()).replace(' ', '-')
 
 
 def readme(volume, parts, text):
@@ -460,14 +466,18 @@ def readme(volume, parts, text):
     if doi:
         badge = (f'[![DOI](https://img.shields.io/badge/DOI-{doi.replace("/", "%2F")}-blue.svg)](https://doi.org/{doi}) · '
                  f'Originally published {volume["first_date"]} ([{volume["first_doi"]}](https://doi.org/{volume["first_doi"]}))\n\n')
+    # The short contents: each part with its number of chapters, a link to its full list below and its PDF.
+    headings = {part.name: f'Part {letter(volume, part.name)}. {part.meta["title"]}' for part in parts}
+    chapters_in = lambda n: f'{n} chapter' + ('' if n == 1 else 's')
     blocks['files'] = ''.join(
-        f'- **[Part {letter(volume, part.name)}. {part.meta["title"]} (PDF)]({PAGES}{part.name}.pdf)**\n' for part in parts)
+        f'- **[{headings[part.name]}](#{anchor(headings[part.name])})** · {chapters_in(len(part.chapters))} · [PDF]({PAGES}{part.name}.pdf)\n'
+        for part in parts) + f'\n{chapters_in(sum(len(part.chapters) for part in parts))} in all.\n'
     blocks['header'] = f'# {volume["title"]}\n\n{badge}Tavis Rudd · Working notes · {volume["date"]}\n'
     # The chapters are listed below it, so the opening paragraph does not repeat them.
     blocks['summary'] = volume['summary'] + '\n'
     listing = []
     for part in parts:
-        listing.append(f'### Part {letter(volume, part.name)}. {part.meta["title"]}\n\n' + ''.join(
+        listing.append(f'### {headings[part.name]}\n\n' + ''.join(
             f'{n}. **[{c.meta["title"]}]({PAGES}{part.name}.pdf#page=@{c.slug}@).** {c.meta["summary"]}\n'
             for n, c in enumerate(part.chapters, 1)))
     blocks['chapters'] = '\n'.join(listing)
@@ -499,6 +509,8 @@ def index_page(volume, parts):
             'h1{line-height:1.2}h2{font-size:1.25rem;margin:1.6rem 0 .3rem}p{margin:.3rem 0}a{color:#1a4e8a}li{margin:.25rem 0}</style>\n'
             f'</head>\n<body>\n<h1>{say(volume["title"])}</h1>\n'
             f'<p>Tavis Rudd · {say(volume["date"])} · {volume["version"]}{doi}</p>\n<p>{say(volume["summary"])}</p>\n'
+            '<p><strong>More than 100 finished preprints are published separately.</strong> These working notes are in addition to them. '
+            f'<a href="{PREPRINTS}"><strong>Browse the finished preprints</strong></a></p>\n'
             + ''.join(items) + '<p><a href="https://github.com/tavisrudd/init-working-notes">Source and build</a></p>\n</body>\n</html>\n')
 
 

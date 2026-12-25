@@ -1,5 +1,9 @@
 # Voting, Ranking and Games: changes
 
+## v0.74.1
+
+Credits corrected. With I.I.D. Unit-Demand Buyers and No Ties, Fresh Demand at Highest Sample-Clearing Prices Is Dirichlet: for buyers whose utility is value minus price the Dirichlet law and the count behind it are due to Yunzong Xu (arXiv:2610.40509, 29 October 2026). The chapter had said that no earlier source was located. What it adds is the proof for general utilities, the probability one half for each set of goods, and the bounds at other clearing prices. References to the same paper added in Refreshed Sample Prices and in Distribution-Free Dirichlet Block Coverages. No theorem or number has changed.
+
 ## v0.70.0
 
 Extended:
