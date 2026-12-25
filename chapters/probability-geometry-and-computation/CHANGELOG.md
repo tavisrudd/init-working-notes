@@ -1,5 +1,11 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.80.1
+
+The recorded output of the check in the chapter Commuting Laws and the Flags of a Projective Plane is now the file check.txt.
+
+No released statement or number has changed.
+
 ## v0.80.0
 
 Two new chapters:
