@@ -1,5 +1,17 @@
 # Statistics and Information: changes
 
+## v0.74.0
+
+Extended:
+
+- The Price of Pooling Two Exact Observers Depends Only on the Likeliest Values. New Sections 7 and 8: when the price of pooling is attained, with the cases of a uniform question and of a fair coin, and the largest loss for given numbers of values; what changes if the partner is only nearly exact, with the exact constant of the square-root term and the condition under which it vanishes. The conclusion is now Section 9. No released statement or number of a statement has changed.
+
+## v0.74.0
+
+Extended:
+
+- How Bad Can a Calibration Sample Be? A Ceiling in Convex Order for Full Conformal Prediction. New Section 5.1 with Theorems 5.3, 5.5 and 5.6, Lemma 5.4 and Corollary 5.7: for two calibration points and level 1/3, the places where one rule can reach the bound, and a law below the law of a miss probability in convex order that is not the law of a miss probability. No released statement or number has changed.
+
 ## v0.73.0
 
 Extended:
