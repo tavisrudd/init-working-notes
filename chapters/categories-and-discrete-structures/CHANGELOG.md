@@ -1,5 +1,12 @@
 # Categories, Logic and Discrete Structures: changes
 
+## v0.69.0
+
+Two chapters extended. No released statement or number has changed.
+
+- Fractional Edge Colourings of Multigraphs: A Share for Each Edge. Until v0.68.0 the title was "The Fractional Theorems of Vizing and Shannon in One Formula, Edge by Edge". The main theorem is stronger: its shares use both degrees of an edge. The released theorem is now a corollary.
+- When a Table Is Split in Two and Rejoined, Double Stars Give the Most False Rows for Their Loss of Information. The exponent of the largest join is now found for all acyclic families of parts in which every part has an attribute of its own, with an example from partially ordered sets. Also new: a safe loss for two parts, a wider class of convex functions in the inequality for degrees, and a smaller loss at the ceiling.
+
 ## v0.67.0
 
 Two new chapters.

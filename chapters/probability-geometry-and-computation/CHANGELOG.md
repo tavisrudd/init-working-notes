@@ -1,5 +1,11 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.69.0
+
+One new chapter.
+
+- What It Costs to Merge Two States of a Driven Markov Chain.
+
 ## v0.68.0
 
 One new chapter.
