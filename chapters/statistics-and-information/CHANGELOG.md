@@ -1,5 +1,22 @@
 # Statistics and Information: changes
 
+## v0.87.0
+
+Extended:
+
+- The Worst Failure of Joint Tests Is a Shannon Capacity. New Section 8 on how many outcomes a failure needs: a reversible experiment with at most three outcomes multiplies its inflation exactly with that of every other experiment on a finite set; with four outcomes this fails for two copies of an explicit reversible experiment, though no valid reversible experiment makes one with four outcomes worse; and the largest factor by which a reversible experiment can multiply the finite inflation of a partner is the reciprocal of the value of a completely positive programme, on regular graphs a multiple of the fractional packing number. No earlier statement changes.
+
+A remark on two copies of one qubit device added in:
+
+- A Trace-Symmetric Quantum Experiment on Matrices Never Raises the Inflation of Another Exactly When It Is Two Draws from One Random State.
+
+Pointers to the new results added in:
+
+- The Price of a Nat: Tracking a Stationary Signal without Back-Action or Joint Motion.
+- Extra and Negative Patients: Equally Many in Trials with at Most One Arm More than Treatments.
+
+No released statement has changed. No released number has moved, except the conclusion of The Worst Failure of Joint Tests Is a Shannon Capacity, now Section 9.
+
 ## v0.86.0
 
 Extended:

@@ -1,5 +1,21 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.87.0
+
+One new chapter:
+
+- On a Driven Ring, Every Yes/No Question Shows the Direction of Time Once the Right Step Is Slowed.
+
+Extended:
+
+- Every Two-Way Block Law of an Ergodic Record Allows Arbitrarily Small Irreversibility Rates. New Theorem 4.3: if the joint probability of past and future events of a record is at most a given factor times the product of their probabilities, the exact threshold, as a function of this factor, for the irreversibility of a block law above which a positive irreversibility rate is forced. A credit to Benoist, Jaksic, Pautrat and Pillet, whose bound for such records was missing. No earlier statement changes.
+
+A pointer to the new chapter added in:
+
+- Driven Markov Chains That Hide the Arrow of Time from Every Yes/No Question.
+
+No released statement or number has changed.
+
 ## v0.86.0
 
 One new chapter:

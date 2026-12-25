@@ -1,5 +1,13 @@
 # Positivity and Hidden Structure: changes
 
+## v0.87.0
+
+Extended:
+
+- Gluing All but One of n Bits Costs, at Worst, Negative Mass of Order the Square Root of n. New Section 5 on adding mass instead of subtracting it: if the marginals only have to be at least the prescribed laws, less than one extra unit of mass always suffices for bits, with the exact worst case for odd n and a bound for larger alphabets; for all compatible laws of n-1 among n bits the least extra mass equals the least negative mass exactly when n is at most 4; and the largest quotient of the two grows like the square root of πn/8.
+
+No released statement has changed. No released number has moved, except the section on limits of the chapter on n bits, now Section 6.
+
 ## v0.84.0
 
 One new chapter:
