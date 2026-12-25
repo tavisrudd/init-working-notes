@@ -1,0 +1,65 @@
+\section{Experiments that leave nothing to cancel}\label{sec:experiments}\ReaderFocus{thm:safe-experiment}
+
+In the triangle of Figure~\ref{fig:two-graphs} every pattern of signs can hide something. An experiment helps: if $b$ is set at random, the arrow $a\to b$ disappears, the arrows $b\to c$ and $a\to c$ remain, and nothing can cancel. Setting $c$ at random also works, and setting $a$ changes nothing. Which variables should be set at random in a larger graph, and how hard is it to find the fewest?
+
+\begin{definition}[Safe experiments]\label{def:safe}
+Let $G$ be a finite directed acyclic graph with a linear Gaussian model, and $S$ a set of its vertices. In the \emph{experiment on $S$} the variables in $S$ are drawn from Gaussian laws with positive variances, independently of each other and of all noises, and the other equations stay as they are. Its graph $G_S$ is $G$ without the arrows into $S$. The set $S$ is \emph{safe} if for all nonzero coefficients and all positive variances the law of the experiment is faithful to $G_S$: every conditional independence, with any conditioning set, is a d-separation in $G_S$.
+\end{definition}\uses{sec:walks}
+
+The experiment is a linear Gaussian model on $G_S$. So by Theorem~\ref{thm:forest}, applied to $G_S$, the set $S$ is safe if and only if the skeleton of $G_S$ is a forest, and for each fixed pattern of signs the condition is the same. So here knowledge of the signs does not help. If only conditioning sets of at most $m$ variables are used, less is needed (Theorem~\ref{thm:order}). If the variables in $S$ are held constant instead, they leave the graph with all their arrows, and the question is another one: which sets of vertices meet every cycle of the skeleton?
+
+Below, a \emph{direct cause} of $v$ is a vertex with an arrow to $v$, and $v$ \emph{has an effect} if some arrow of $G$ starts at $v$.
+
+\begin{lemma}[What a variable joins]\label{lem:joins}
+Let $G$ be a finite directed acyclic graph and $S$ a set of its vertices. For a vertex $v$ with a direct cause let $B_v$ be the set of its direct causes, together with $v$ itself if $v$ has an effect in $G$. Then $S$ is safe if and only if the sets $B_v$, where $v$ has a direct cause and $v\notin S$, form a hyperforest: if each $B_v$ is replaced by the edges of a tree on it, the union is a forest without repeated edges. This does not depend on the choice of the trees.
+\end{lemma}\uses{def:safe}
+\begin{proof}
+Replace each set $B$ of a finite family by a tree on $B$. The components of the union depend only on the sets. The union is a forest without repeated edges if and only if the number of points minus the number of components is the sum of the numbers $|B|-1$. So the choice of the trees does not matter.
+
+The arrows of $G_S$ are the arrows into the vertices $v\notin S$ that have a direct cause, and those into $v$ form a star on $v$ and its direct causes. If $v$ has an effect in $G$, this is a tree on $B_v$. If $v$ has no effect, no other arrow touches $v$. Take instead of the star a tree on the direct causes of $v$ and one further edge from $v$ to one of them. This edge ends in a point that lies on no other edge, so it can be removed without changing whether the union is a forest. What remains is a tree on $B_v$.
+\end{proof}\uses{thm:forest}
+
+\begin{theorem}[The cheapest safe experiment]\label{thm:safe-experiment}
+Let each vertex $v$ of a finite directed acyclic graph have a rational cost $\gamma_v\ge0$.
+\begin{enumerate}
+\item If every vertex with an effect has at most two direct causes, and every vertex without effects at most three, a safe set of least total cost can be found in polynomial time.
+\item To decide whether there is a safe set with at most a given number of vertices is NP-complete, even if
+\begin{enumerate}
+\item[(a)] all vertices have at most three direct causes, those with three have exactly one effect, and those without effects have at most two; or
+\item[(b)] no vertex with a direct cause has an effect, and each of these vertices has four direct causes.
+\end{enumerate}
+\end{enumerate}
+\end{theorem}\uses{def:safe}\ReaderCites{iwata-kobayashi-2022,karp-1972}
+\begin{proof}
+(1) A vertex without a direct cause is never needed in $S$. All sets $B_v$ have at most three points, so a tree on $B_v$ has at most two edges. Represent all these edges, repeated ones separately, by the columns of the incidence matrix over the field with two elements. Complete each $B_v$ with fewer than two edges to a pair by new unit vectors in new coordinates. So each vertex $v$ with a direct cause has a pair of vectors. By Lemma~\ref{lem:joins} the set $S$ is safe if and only if the pairs of the vertices $v\notin S$ with a direct cause are linearly independent together. Hence $S$ has least cost if these $v$ form an independent union of pairs of largest total cost.
+
+This is the weighted linear matroid parity problem. Iwata and Kobayashi \cite{iwata-kobayashi-2022} solve it in polynomial time in the form where the pairs have to make up a basis of the space. To reach this form, let $\rho$ be the dimension of the span of all vectors, and add one coordinate and its unit vector if $\rho$ is odd, so that $\rho$ is even. Choose a basis. For any two of the $\rho$ basis vectors add a pair of copies of them, of cost $0$. An independent union of $n$ of the original pairs is completed to a basis by $\rho-2n$ of the basis vectors. Their number is even, so they can be joined in pairs. Conversely, a basis made of pairs contains an independent union of original pairs of the same cost. So the two largest costs agree. The vectors are over the field with two elements, so the numbers in the computation stay small, and the costs are rational.
+
+(2) A forest is recognised in polynomial time, so the problem is in NP. We use a problem that is NP-complete by a theorem of Karp \cite{karp-1972}, $3$-dimensional matching: given a finite set of triples $\theta=(x,y,z)$ in a product of three disjoint sets, and a number, are there so many pairwise disjoint triples? In both cases we show that the least size of a safe set is the number of triples minus the largest number of pairwise disjoint ones. The elements of the triples and one more point $r$ are vertices without direct causes.
+
+(a) For each triple $\theta$ take two vertices $d_\theta,w_\theta$ and the arrows
+\[ x\to d_\theta,\quad y\to d_\theta,\quad z\to d_\theta,\quad d_\theta\to w_\theta,\quad r\to w_\theta . \]
+A smallest safe set can be chosen among the vertices $d_\theta$. Indeed, let $S$ be a smallest safe set; it has no vertex without direct causes. Suppose that $w_\theta\in S$. If $d_\theta\notin S$, exchange $w_\theta$ for $d_\theta$. If $d_\theta\in S$, take $w_\theta$ out. In both cases the arrows that remain for $\theta$ are $d_\theta\to w_\theta$ and $r\to w_\theta$. They form a path that hangs on $r$, so they close no cycle.
+
+Now let $S$ consist of vertices $d_\theta$. For each triple with $d_\theta\notin S$ the five edges form a tree on $r,x,y,z,d_\theta,w_\theta$. Two such triples with a common element $x$ give a cycle through $r,w_\theta,d_\theta,x$ and back through the vertices of the other triple. If the triples with $d_\theta\notin S$ are pairwise disjoint, their trees share only $r$, and the union is a forest. So $S$ is safe if and only if these triples are pairwise disjoint.
+
+(b) For each triple take one vertex with the direct causes $x,y,z,r$. Two of these vertices outside $S$ whose triples share an element $x$ lie on a cycle through $r$ and $x$. If the triples of the vertices outside $S$ are pairwise disjoint, the stars share only $r$, and the union is a forest. So again $S$ is safe if and only if these triples are pairwise disjoint.
+\end{proof}\uses{lem:joins}
+
+Unless P${}={}$NP, both limits in part (1) are sharp. A third cause is harmless for variables without effects, and makes the problem hard already for variables with a single effect. What counts is how many variables a variable joins, not how many arrows it receives.
+
+\subsection*{Loop cutsets}
+
+Safe sets are known in another place, with the arrows reversed. A \emph{loop cutset} of a directed acyclic graph is a set of vertices that contains, for each cycle $Z$ of the skeleton, a vertex of $Z$ that is not a collider of $Z$. Pearl's method of conditioning uses such sets for computing with Bayesian networks; see Becker, Bar-Yehuda and Geiger \cite{becker-et-al-2000}.
+
+\begin{remark}[Safe sets are loop cutsets of the reversed graph]\label{rem:loop-cutset}
+The skeleton of $G_S$ is a forest if and only if every cycle $Z$ of $G$ loses an arrow, that is, if and only if $S$ contains a vertex of $Z$ at which an arrow of $Z$ arrives. If all arrows of $G$ are reversed, this says that the vertex is not a collider of $Z$. So $S$ is safe for $G$ if and only if $S$ is a loop cutset of the reversed graph.
+\end{remark}\uses{def:safe,thm:forest}\ReaderCites{becker-et-al-2000}
+
+Therefore what is known about loop cutsets holds for safe sets. Suermondt and Cooper \cite{suermondt-cooper-1988} proved by a reduction from vertex cover that one of least size is NP-hard to find; see also \cite{becker-et-al-2000}. Becker and Geiger \cite{becker-geiger-1994} find one with less than twice the least number of vertices.
+
+Part (1) with equal costs is also contained in a theorem on undirected graphs. Split each vertex $v$ into a vertex that receives its arrows and one that sends them, joined by an edge if $v$ has both. This is the reduction in \cite{becker-et-al-2000}. A safe set is then a set of receiving vertices that meets every cycle, and the receiving vertex of $v$ has $|B_v|$ neighbours. Cao, Chen and Liu \cite{cao-chen-liu-2015} show by matroid parity that such a set of least size is found in polynomial time if the vertices that may be chosen have at most three neighbours, and that the problem is NP-hard if four are allowed. Their example of hardness also gives part (2b) with at most four direct causes. Part (2a) follows from part (2b): for each vertex $v$ with four direct causes choose one of them, $r$, and replace the arrow $r\to v$ by a new vertex $w$ with the arrows $v\to w$ and $r\to w$. This only divides an edge of the skeleton, and in a safe set $w$ can be exchanged for $v$, as in the proof above.
+
+In the language of hypergraphs, for sets of at most three points the largest hyperforest is found by graphic matroid parity, a theorem of Lov\'asz \cite{lovasz-1980}, which we cite through \cite{iwata-kobayashi-2022} and \cite{matoya-oki}. Andersen and Fleischner \cite{andersen-fleischner-1995} proved that spanning hypertrees are NP-complete to find for $4$-uniform hypergraphs with a common vertex; we know their paper through \cite{caracciolo-sokal-sportiello}. Part (2b) is this fact in another language.
+
+For the monotone binary models of Section~\ref{sec:binary} with every variable in $S$ taking both values with positive probability, it is still sufficient that the skeleton of $G_S$ is a forest (Theorem~\ref{thm:binary-forest}). But such a set can be larger than necessary (Theorem~\ref{thm:binary-cycle}).

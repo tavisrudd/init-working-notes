@@ -1,5 +1,24 @@
 # Statistics and Information: changes
 
+## v0.85.0
+
+Two new chapters:
+
+- What a Curious Agent Spends at a Singular Truth Has a Limit Law, and for Odd Powers Its Infimum Is the Learning Coefficient.
+- Largest Entropy Is the Cheapest Dependence Between Three Sites, but Not Always Between Four.
+
+Extended:
+
+- When Signs of Direct Effects Guarantee Faithfulness. A new section on experiments: if variables of a linear Gaussian model are set at random, no independence can be hidden exactly when the skeleton of the remaining arrows is a forest; with the arrows reversed these sets are the loop cutsets of Bayesian networks. By known results on sets that meet all cycles, a cheapest set is found in polynomial time if variables with effects have at most two direct causes and the others at most three, and finding it is NP-hard beyond either limit. No released statement or number has changed, except that the section on limits is now section 10.
+- A Stationary Wonham Filter Is Reversible Only If Its Signal Is Independent Ladders in Orthogonal Channels. In discrete time, if all transitions are possible, a belief with finite entropy production takes at most as many values as there are letters, not only at most the square of this number, and this is attained. New: for a primitive world and readings that change the odds by a bounded factor the entropy production per step is 0 or infinite; for Gaussian readings of two states, with all transitions possible, it is finite; an observer who chooses the question can, in suitable worlds, be in equilibrium with any number of beliefs. No number has changed.
+
+Pointers to these results added in:
+
+- Never Certain: Finite Deterministic Machines as Exact Bayesian Filters with Positive Beliefs.
+- The Curious Gambler: As Preferences Weaken, a Worse Arm Costs Half a Nat per Unknown Parameter.
+
+One released statement has changed, in A Stationary Wonham Filter Is Reversible Only If Its Signal Is Independent Ladders in Orthogonal Channels: the bound on the number of values of a belief is sharper, as said above. No released number has moved, except that the section on limits of the chapter on signs is now Section 10.
+
 ## v0.84.0
 
 Two new chapters:
