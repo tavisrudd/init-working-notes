@@ -1,5 +1,23 @@
 # Statistics and Information: changes
 
+## v0.65.0
+
+One new chapter.
+
+- A Stationary Wonham Filter Is Reversible Only If Its Signal Is Independent Ladders in Orthogonal Channels.
+
+Credits and remarks on sources corrected or added in:
+
+- The Price of a Nat: Tracking a Stationary Signal without Back-Action or Joint Motion.
+- Curiosity That Never Loses by a Free Clue.
+- Under Gaussian Noise, Constant Finite Posterior Entropy Forces a Gaussian Signal.
+- Which of Two Symmetric Sensors Tells More about a Hidden Bit: Patterns in the Number of Reads.
+- The Curious Gambler: As Preferences Weaken, a Worse Arm Costs Half a Nat per Unknown Parameter.
+- Never Certain: Finite Deterministic Machines as Exact Bayesian Filters with Positive Beliefs.
+- When Signs of Direct Effects Guarantee Faithfulness.
+- How Many Extra Patients Explain the Data?
+- When Can Two Adaptive Surveys Be Merged?
+
 ## v0.64.0
 
 Two new chapters.

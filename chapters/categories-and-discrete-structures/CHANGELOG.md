@@ -1,5 +1,17 @@
 # Categories, Logic and Discrete Structures: changes
 
+## v0.65.0
+
+Credits and remarks on sources corrected or added in:
+
+- A Finite Real Reflection Group with All Its Reflections as Generators Has Diagonal Magnitude Homology If and Only If Its Arrangement Is Supersolvable.
+- For Every Connected Space, Some Small Category Sees Exactly Its Connected Coverings and the Point.
+- Every Family of Finite Groups Closed under Subgroups Is Seen by Finite Structures.
+- Three Laws of Logic as Choice from Pairs in Localic Toposes.
+- The Aufhebung of Vector Spaces: From Level l ≥ 2 to l+2 over Fields and to l+1 over Noncommutative Division Rings.
+- How Many Categories Have N Objects and All Hom-Sets of Size h: An Extremal Problem on Digraphs.
+- Stable Colourings of Graphs Can Form Any Finite Lattice.
+
 ## v0.64.0
 
 One new chapter.

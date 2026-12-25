@@ -1,0 +1,65 @@
+\section{Sensors that remember enough}\label{sec:sensors}\ReaderFocus{thm:sensor-dissipation}
+
+A sensor carries a state $S_t$ of its own and need not compute the belief. When is its present state as good as its whole past, and what does this cost?
+
+Let $(X_t,S_t)_{t\in\R}$ be a stationary process in standard Borel spaces and $\mathcal F_t$ the $\sigma$-field of $(S_s)_{s\le t}$. A process $Z$ is \emph{downstream} of $S$ if $Z_t$ is a measurable function of $(S_s)_{s\le t}$ and of a noise independent of $(X,S)$. We say
+that $S$ is a \emph{steady-state blanket} for everything downstream if $X_t$ and $Z_t$ are conditionally independent given $S_t$ for each $t$ and each downstream $Z$. This is conditional independence at one time, not of paths, and not a statement about a graph or about the coupling of the drift.
+
+\begin{proposition}[Blanket means sufficient]\label{prop:blanket-sufficient}
+$S$ is a steady-state blanket for everything downstream if and only if the conditional law of $X_t$ given $\mathcal F_t$ is $\Theta(S_t)$ for a kernel $\Theta$. If $X_t$ takes finitely many values, the largest value of $I(X_t;Z_t\mid S_t)$ over downstream $Z$ is $I(X_t;(S_s)_{s\le t})-I(X_t;S_t)$.
+\end{proposition}\uses{sec:sensors}
+\begin{proof}
+If $X_t$ is independent of $\mathcal F_t$ given $S_t$, adding an independent noise and applying a function keeps the independence. Conversely $Z_t=(S_s)_{s\le t}$ is itself downstream. The data processing inequality and the same choice of $Z$ give the second statement.
+\end{proof}
+
+This is a known condition in other words: $S_t$ is a sufficient statistic of the past of $S$ for $X_t$. Matsumoto and Sagawa \cite[eq.~(22)]{MatsumotoSagawa2018} define it in this form and show that it gives the largest possible \emph{sensory capacity}, the quantity introduced by Hartich, Barato and Seifert \cite{HartichBaratoSeifert2016}. For linear sensors it can be read off
+from the drift, and one downstream system is enough to test it.
+
+\begin{theorem}[Linear sensors: one downstream filter decides]\label{thm:linear-blanket}
+Let $(X,S)$, $X\in\R^n$, $S\in\R^l$, be a stationary Gaussian diffusion $\dd(X,S)=M(X,S)\,\dd t+\text{noise}$, with $M$ a Hurwitz matrix, constant noise covariance and nonsingular stationary covariance $\Sigma$. Let $\Lambda=\Sigma_{XS}\Sigma_{SS}^{-1}$ be the regression matrix of $X_t$ on $S_t$. Let $\dd Z=-gZ\,\dd t+NS\,\dd t+\text{independent noise}$ be stationary with one
+$g>0$ and one invertible $l\times l$ matrix $N$. The following are equivalent: \textup{(i)} $X_t$ and $Z_t$ are independent given $S_t$; \textup{(ii)} $S$ is a steady-state blanket for everything downstream; \textup{(iii)} the graph $\{(\Lambda s,s)\}$ is invariant under $M$.
+\end{theorem}\uses{prop:blanket-sufficient}
+\begin{proof}
+All variables are jointly Gaussian and $X_t-\Lambda S_t$ is independent of $S_t$. For $r\ge0$,
+\[ \operatorname{Cov}(X_t-\Lambda S_t,S_{t-r})=(1,-\Lambda)e^{Mr}\Sigma\binom01=(1,-\Lambda)e^{Mr}\binom\Lambda1\Sigma_{SS}. \]
+Condition (ii) means that this vanishes for all $r\ge0$, and that holds exactly when $e^{Mr}$ maps the graph $\Gamma$ of $\Lambda$ into $\ker(1,-\Lambda)=\Gamma$ for all $r$, which is (iii). Integrating against $e^{-gr}N^{T}$,
+$\operatorname{Cov}(X_t-\Lambda S_t,Z_t)=(1,-\Lambda)(g-M)^{-1}\binom\Lambda1\Sigma_{SS}N^T$. This vanishes if and only if $(g-M)^{-1}\Gamma\subset\Gamma$, that is $(g-M)\Gamma=\Gamma$ by dimension, that is $M\Gamma\subset\Gamma$.
+\end{proof}\uses{prop:blanket-sufficient}
+
+\begin{corollary}[Pythagoras for a scalar sensor]\label{cor:pythagoras}
+Let $\dd x=-ax\,\dd t+\sqrt2\,\dd W_1$, $\dd s=(\gamma x-\ell s)\,\dd t+\sqrt2\,\dd W_2$ with $a,\ell>0$, $\gamma\neq0$ and independent Brownian motions, in the stationary state. Then $s$ is a steady-state blanket for everything downstream if and only if $\ell^2=a^2+\gamma^2$. In that case $s$ is a multiple of the Kalman--Bucy estimate of $x$.
+\end{corollary}\uses{thm:linear-blanket}
+\begin{proof}
+Invariance of the graph $x=\Lambda s$ is $-a\Lambda=\Lambda(\gamma\Lambda-\ell)$. The stationary covariance equations give $\Sigma_{xx}=1/a$, $\Sigma_{xs}=\gamma/(a(a+\ell))$, so $\Lambda\neq0$, and $\ell\Sigma_{ss}=1+\gamma\Sigma_{xs}$. The condition is $\Lambda=(\ell-a)/\gamma$, that is
+$\gamma\Sigma_{xs}=(\ell-a)\Sigma_{ss}$. With $g=\gamma^2/(a(a+\ell))$ this reads $\ell g=(\ell-a)(1+g)$, or $ag=\ell-a$, or $\gamma^2=\ell^2-a^2$. Then $\E(x_t\mid\mathcal F_t)=\Lambda s_t$, and the past of $s$ is the observation record.
+\end{proof}\uses{thm:linear-blanket}
+
+The corollary is known in other variables. For a linear sensor without memory Hartich, Barato and Seifert find capacity one exactly at the noise ratio $B_r=\nu_r^2/(\nu_r^2-1)$ \cite[after eq.~(53)]{HartichBaratoSeifert2016}. With $\ell=\nu_ra$ and $\gamma=\nu_ra/\sqrt{B_r}$ this is $\ell^2=a^2+\gamma^2$. They also note that the sensor then agrees with the Kalman--Bucy estimate.
+
+For finite worlds the entropy production of the belief is a lower bound for that of the sensor. The first hypothesis on $X$ below excludes sensors whose past carries information about the future of the world beyond its present state.
+
+\begin{theorem}[An exact sensor dissipates at least as much as the belief]\label{thm:sensor-dissipation}
+Let $X$ be a world as in Definition~\ref{def:belief} whose signal differences span $\R^d$. Let $S$ solve $\dd S=g(S)\,\dd t+h_X\,\dd t+\dd B$ in $\R^d$, with $g$ locally bounded and measurable and $(X,S)$ stationary. Suppose that
+\begin{itemize}
+\item $X$ is Markov with respect to the history of $(X,S)$: given $X_t$, the future $(X_s)_{s\ge t}$ is independent of $(X_s,S_s)_{s\le t}$;
+\item $B$ is a Brownian motion independent of $X$ whose increments after $t$ are independent of $(X,(S_s)_{s\le t})$;
+\item $S$ is a steady-state blanket for everything downstream.
+\end{itemize}
+\begin{enumerate}
+\item Let $S$ be a function, at each time, of a stationary process $S'$; the choice $S'=S$ is allowed. For each $s>0$ the relative entropy of the law of the path of $S'$ on $[0,s]$ with respect to the law of the reversed path is at least $Rs$, with $R$ the entropy production rate of the stationary belief. If the signal vectors are affinely independent and $q\ge3$, then $R>0$ and $S$ is not reversible.
+\item The belief stays in a closed family $\mathcal M_w$. Conversely, if $\mathcal M_w$ is closed for a world, there is a smooth $g$ for which a stationary $(X,S)$ with these properties exists.
+\end{enumerate}
+\end{theorem}\uses{def:belief,def:closed,prop:blanket-sufficient}
+\begin{proof}
+By Proposition~\ref{prop:blanket-sufficient}, $p_t=P(X_t=\cdot\mid\mathcal F_t)=\Theta(S_t)$. The process $S_t-\int^tg(S)$ has the increments of $Y$. By the first two hypotheses $X$ is a Markov chain with the rates $r_{ij}$ also when the past of $S$ is known, and $B$ is a Brownian motion for this larger history. So $p$ solves \eqref{eq:wonham} with innovation $\dd I=\dd S-g(S)\dd t-\bar h\dd t$, and it is a stationary
+belief. The path of $p$ is a function of the path of $S'$, compatible with time reversal, and
+relative entropy decreases under maps. This and Corollary~\ref{cor:simplex} give (1).
+
+For the first half of (2), $\dd S=(g+\bar h\circ\Theta)(S)\dd t+\dd I$ has a locally bounded drift and does not explode. By Girsanov's theorem, localised at exit times from balls, and since the law of $S_0$ is that of $S_1$ and so equivalent to Lebesgue measure, the law of $S$ on $[0,1]$ is equivalent to that of Brownian motion started from Lebesgue measure. The latter is invariant under time reversal.
+So the law of $S$ and its reversal are equivalent, and the same holds for $p=\Theta(S)$. The proof of Theorem~\ref{thm:zero-or-infinite} used only absolute continuity, so $\mathcal M_w$ is closed for some $w$ and contains $p$.
+
+Conversely let $\mathcal M_w$ be closed. By the proof of Lemma~\ref{lem:unique} the belief is $p_i\propto w_ie^{h_i\cdot u}$ with $\dd u=(b-\nabla\log Z)(u)\,\dd t+\dd Y$. Take $S=u$ and $g=b-\nabla\log Z$. The belief is a function of $S_t$. The increments of $Y$ are recovered from $S$, and $S_t$ from the
+belief, so the past of $S$ and that of the belief generate the same $\sigma$-field, up to null sets. The law of $X_t$ given the past of the belief is the belief itself. The past of $S$ is a function of the past of $Y$, that is, of the pasts of $X$ and $B$, which gives the first two properties.
+\end{proof}\uses{prop:blanket-sufficient,thm:zero-or-infinite,cor:simplex,lem:unique}
+
+So three collinear distinct signals admit such a sensor on the line only if the rates satisfy the equations of Corollary~\ref{cor:three}.
