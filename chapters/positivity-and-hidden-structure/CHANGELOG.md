@@ -1,5 +1,13 @@
 # Positivity and Hidden Structure: changes
 
+## v0.59.0
+
+Three new chapters.
+
+- Every Quasi-State Is Linear on Hereditarily Indecomposable Continua of Any Dimension.
+- Two-Party No-Signalling Boxes with S Settings a Side Violate Bell Inequalities by at Most a Factor S, for Any Number of Outcomes.
+- Compatible Pair Laws on a Cycle of n Finite Variables Have a Signed Joint Law with Negative Mass at Most 1/(n-2).
+
 ## v0.58.0
 
 One chapter has two new sections.

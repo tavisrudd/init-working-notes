@@ -1,0 +1,98 @@
+\section{A signed model for every box}\label{sec:upper}\ReaderFocus{prop:double-star}
+
+We build distributions on points by reading a box along a tree. A \emph{pattern} is a finite forest, that is a graph without cycles, whose nodes are labelled with settings, such that neighbours belong to different parties. Several nodes may carry the same label, and for every setting exactly one node with this label is marked. In Figure~\ref{fig:patterns} the nodes that are not marked are drawn dashed.
+
+For a box $p$ and a pattern $T$ let $T[p]$ be the following distribution on points. In each tree choose a node and draw its outcome from the marginal of $p$. Then go outwards and draw the outcome at each new node from the box, given the outcome at the neighbour already drawn. Treat different trees independently, and read $a_x$ and $b_y$ at the marked nodes. The result does not depend on the choice of the first nodes, because for one pair of neighbours both orders give the joint distribution $p(\cdot,\cdot\mid x,y)$. By no-signalling, the outcome at a node labelled $x$ has the distribution $p(\cdot\mid x)$, whatever its neighbours are. Hence:
+
+\begin{lemma}[Reading a pattern]\label{lem:pattern}
+Let $T$ be a pattern, $p$ a no-signalling box, and $(x,y)$ a pair of settings. If the marked nodes of $x$ and $y$ lie in different trees, then $a_x$ and $b_y$ are independent under $T[p]$. If they lie in one tree and the path between them has the labels $x,y_1,x_1,\dots,y$, then $(a_x,b_y)$ is distributed as the ends of the Markov chain that starts at $x$ and follows these labels with the conditional distributions of $p$. In particular, if they are neighbours, $(a_x,b_y)$ has the distribution $p(\cdot,\cdot\mid x,y)$.
+\end{lemma}\uses{sec:upper}
+\begin{proof}
+Start the construction at the marked node of $x$ and discard all nodes outside the path.
+\end{proof}\uses{sec:upper}
+
+For $x\ne x'$ and $y\neq y'$ let $B^{x'y'}_{xy}$ be the distribution of the ends of the chain $x,y',x',y$, and let
+\begin{equation}\label{eq:wrong-box}
+ q(\cdot,\cdot\mid x,y)=\frac1{(s-1)(t-1)}\sum_{x'\ne x,\ y'\ne y}B^{x'y'}_{xy}.
+\end{equation}
+This $q$ is again a no-signalling box, with the same marginals $q(a\mid x)=p(a\mid x)$ and $q(b\mid y)=p(b\mid y)$. It is what one gets by guessing the correlation of $a_x$ and $b_y$ from the three other pairs.
+
+\begin{proposition}[Upper bound]\label{prop:double-star}
+Let $s,t\ge2$ and $N=\frac{(s-1)(t-1)}{s+t-2}$. Every no-signalling box with $s$ and $t$ settings has a signed model of negative weight at most $N$. So $\Lambda_{s,t}\le1+2N$.
+\end{proposition}\uses{eq:violation,sec:functionals}
+\begin{proof}
+For a pair $(x_0,y_0)$ let $D$ be the pattern with one node for each setting, in which $x_0$ is joined to every $y$ and $y_0$ to every $x$. Let $C$ be the pattern $D$ without the edge between $x_0$ and $y_0$. Let $\E$ be the average over all $st$ choices of $(x_0,y_0)$, and put
+\begin{equation}\label{eq:model}
+ \mu=\E\,D[p]+N\,\E\,C[p]-N\,\E\,C[q].
+\end{equation}
+Fix a pair $(x,y)$, and write $p$, $q$ for the distributions $p(\cdot,\cdot\mid x,y)$, $q(\cdot,\cdot\mid x,y)$.
+
+In $D$ the nodes $x$ and $y$ are neighbours if $x=x_0$ or $y=y_0$. This happens for $s+t-1$ of the $st$ choices. In the other $(s-1)(t-1)$ cases they are joined by the path $x,y_0,x_0,y$, and the average of the results is $q$. So with $\lambda=\frac{(s-1)(t-1)}{st}$ the first term of \eqref{eq:model} has the marginal $(1-\lambda)p+\lambda q$.
+
+In $C$ the nodes $x$ and $y$ are neighbours if exactly one of $x=x_0$, $y=y_0$ holds, that is for $s+t-2$ choices. In all other cases they are in different trees: $C$ consists of the star around $x_0$ and the star around $y_0$, and $x\ne x_0$, $y\ne y_0$ puts $x$ into the second and $y$ into the first. As $p$ and $q$ have the same single marginals, the independent cases cancel in $\E\,C[p]-\E\,C[q]$, and the marginal is $\frac{s+t-2}{st}(p-q)$.
+
+Since $N\cdot\frac{s+t-2}{st}=\lambda$, the marginal of $\mu$ on $(x,y)$ is $p$. So $\mu$ is a signed model of the box, with negative weight at most $N$. By Proposition~\ref{prop:duality}, $\Lambda(p)\le1+2N$.
+\end{proof}\uses{lem:pattern,eq:wrong-box,prop:duality}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=.8,m/.style={circle,draw,fill=black!18,inner sep=0pt,minimum size=5.4mm,font=\footnotesize},h/.style={circle,draw,densely dashed,inner sep=0pt,minimum size=5.4mm,font=\footnotesize},lab/.style={font=\small}]
+\begin{scope}
+\node[m](a) at (0,0){$1$};\node[m](b) at (0,1.2){$1'$};
+\node[m](c) at (-.95,-.75){$2'$};\node[m](d) at (.95,-.75){$3'$};
+\node[m](e) at (-.95,1.95){$2$};\node[m](f) at (.95,1.95){$3$};
+\draw(a)--(b)(a)--(c)(a)--(d)(b)--(e)(b)--(f);
+\node[lab] at (0,-1.75){$T_1$, weight $\frac5{21}$};
+\end{scope}
+\begin{scope}[xshift=43mm]
+\node[m](a) at (-1.2,1.6){$3'$};\node[m](b) at (0,1.6){$2$};\node[m](c) at (1.2,1.6){$1'$};
+\node[m](d) at (1.2,-.2){$1$};\node[m](e) at (0,-.2){$2'$};\node[m](f) at (-1.2,-.2){$3$};
+\draw(a)--(b)--(c)--(d)--(e)--(f);
+\node[lab] at (0,-1.75){$T_2$, weight $\frac{20}{21}$};
+\end{scope}
+\begin{scope}[xshift=86mm]
+\node[m](a) at (0,1.7){$3$};\node[m](b) at (-.9,.95){$1'$};\node[m](c) at (.9,.95){$2'$};
+\node[m](d) at (0,.35){$3'$};\node[m](e) at (-.9,-.4){$1$};\node[m](f) at (.9,-.4){$2$};
+\draw(b)--(a)--(c)(e)--(d)--(f);
+\node[lab] at (0,-1.75){$T_3$, weight $\frac{16}{21}$};
+\end{scope}
+\begin{scope}[xshift=135mm]
+\node[m](a) at (-1.8,.9){$3$};\node[h](b) at (-.9,.9){$3'$};\node[m](c) at (0,.9){$1$};\node[h](d) at (.9,.9){$1'$};\node[h](e) at (1.8,.9){$2$};\node[m](f) at (2.7,.9){$2'$};
+\node[h](g) at (-.9,1.95){$2$};\node[m](i) at (0,1.95){$1'$};
+\draw(a)--(b)--(c)--(d)--(e)--(f)(b)--(g)--(i);
+\node[m](j) at (-.9,-.4){$2$};\node[h](k) at (0,-.4){$1'$};\node[h](l) at (.9,-.4){$1$};\node[m](n) at (1.8,-.4){$3'$};
+\draw(j)--(k)--(l)--(n);
+\node[lab] at (.45,-1.75){$T_4$, weight $-\frac{20}{21}$};
+\end{scope}
+\end{tikzpicture}
+\caption{The four patterns in the proof of Proposition~\ref{prop:three-settings}. Alice's settings are $1,2,3$ and Bob's are $1',2',3'$. Grey nodes are marked: the outcome of the setting is read there. Dashed nodes are drawn but not read. The model averages over all renamings of the settings. In the proof of Proposition~\ref{prop:double-star}, $D$ has the shape of $T_1$ and $C$ that of $T_3$.}\label{fig:patterns}
+\end{figure}
+
+For $s=t=2$ this gives $N=\frac12$, for every number of outcomes. The proof uses chains of at most three steps, and each setting once. Longer chains and repeated labels do better for three settings a side.
+
+\begin{proof}[Proof of Proposition \ref{prop:three-settings}]
+The lower bound is the left side of \eqref{eq:settings}, proved in Section~\ref{sec:games}. For the upper bound we use the patterns $T_1,\dots,T_4$ of Figure~\ref{fig:patterns}. For a box $p$ let $\overline T_i$ be the average of $T_i[p]$ over the $36$ renamings of the settings, that is over all permutations of $1,2,3$ and of $1',2',3'$. Put
+\[
+ \mu=\tfrac5{21}\overline T_1+\tfrac{20}{21}\overline T_2+\tfrac{16}{21}\overline T_3-\tfrac{20}{21}\overline T_4 .
+\]
+In each pattern look at the nine pairs of marked nodes, one of Alice and one of Bob. The path between them is one edge, or has three edges and four different labels, or has five edges and all six labels, or there is no path. Table~\ref{tab:paths} gives the numbers. The path with five edges in $T_4$ is the one between $3$ and $2'$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+pattern & weight & one edge & three edges & five edges & no path\\
+\midrule
+$T_1$ & $\phantom{-}5/21$ & $5$ & $4$ & $0$ & $0$\\
+$T_2$ & $\phantom{-}20/21$ & $5$ & $3$ & $1$ & $0$\\
+$T_3$ & $\phantom{-}16/21$ & $4$ & $0$ & $0$ & $5$\\
+$T_4$ & $-20/21$ & $0$ & $4$ & $1$ & $4$\\
+\midrule
+weighted sum & $1$ & $9$ & $0$ & $0$ & $0$\\
+\bottomrule
+\end{tabular}
+\caption{The nine pairs of settings in each pattern, by the length of the path between the marked nodes. The first entry of the last row is the sum of the weights, the others are the sums of the column entries times the weights.}\label{tab:paths}
+\end{table}
+
+Fix a pair $(x,y)$. Among the $36$ renamings, four send a given pair of marked nodes to $x$ and $y$. If the path between them has three edges, these four renamings send its two inner labels to the four pairs $(x',y')$ with $x'\neq x$, $y'\ne y$, each once. If the path has five edges, they send its four inner labels to the four possible sequences, each once. So the average over the renamings depends on the length of the path only. By Lemma~\ref{lem:pattern} the marginal of $\overline T_i$ on $(x,y)$ is $\frac19(n_1p+n_3q+n_5q'+n_0r)$. Here $n_1,n_3,n_5,n_0$ are the numbers in the row of $T_i$, $p$ is $p(\cdot,\cdot\mid x,y)$, $q$ is given by \eqref{eq:wrong-box}, $q'$ is the corresponding average for chains with five steps, and $r$ is the product of the marginals. By the last row of the table the marginal of $\mu$ is $p$. The negative weight of $\mu$ is at most $\frac{20}{21}$, and $1+2\cdot\frac{20}{21}=\frac{61}{21}$.
+\end{proof}\proves{prop:three-settings}\uses{lem:pattern,eq:wrong-box,prop:duality,eq:settings,prop:games-lower}

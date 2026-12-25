@@ -1,5 +1,13 @@
 # Categories, Logic and Discrete Structures: changes
 
+## v0.59.0
+
+Three new chapters.
+
+- Compact Hausdorff Test Spaces Determine All Others Exactly When the Square Has a Light Map to One of Them.
+- Three Laws of Logic as Choice from Pairs in Localic Toposes.
+- Finitely Generated Algebraic Theories Model All Homotopy Types If Some Nonempty Algebra Has No One-Element Subalgebra, and Only Then.
+
 ## v0.58.0
 
 A new part, with five chapters.
