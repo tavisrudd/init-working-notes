@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.60.0
+
+The working notes now have one PDF for each part. The numbers of chapters, sections, theorems and equations are unchanged. Tables and figures are numbered within each part.
+
 ## v0.23.1
 
 The abstract of the volume names the subjects of its parts instead of every chapter title. No chapter has changed.

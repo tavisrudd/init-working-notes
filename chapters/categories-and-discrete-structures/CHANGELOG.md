@@ -1,5 +1,14 @@
 # Categories, Logic and Discrete Structures: changes
 
+## v0.60.0
+
+The working notes now have one PDF for each part. The numbers of chapters, sections, theorems and equations are unchanged. Tables and figures are numbered within each part. Four new chapters.
+
+- The Integral Regular Path Homology of the Chamber Graph of a Real Hyperplane Arrangement Is the Homology of Its Normal-Crossing Locus.
+- The Magnitude Homology of Every Building Is Free on Chains of Opposite Chambers in Shrinking Spherical Residues.
+- How Many Categories Have N Objects and All Hom-Sets of Size h: An Extremal Problem on Digraphs.
+- The Shapes of Most Finite Categories, Given That Almost All Finite Semigroups Are 3-Nilpotent.
+
 ## v0.59.0
 
 Three new chapters.

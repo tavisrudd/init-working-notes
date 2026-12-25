@@ -1,5 +1,9 @@
 # Voting, Ranking and Games: changes
 
+## v0.60.0
+
+The working notes now have one PDF for each part. The numbers of chapters, sections, theorems and equations are unchanged. Tables and figures are numbered within each part.
+
 ## v0.43.0
 
 An addition to one chapter.

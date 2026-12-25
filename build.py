@@ -1,19 +1,21 @@
 """Assemble and build the volume, one part of it, or one chapter alone.
 
   python3 build.py chapter PART/SLUG [--source DIR] [--pdf FILE]
-  python3 build.py part PART [--pdf FILE]     one part with its table and sources
-  python3 build.py update                     assemble every part and rebuild main.pdf
+  python3 build.py part PART [--pdf FILE]     the file of one part
+  python3 build.py update                     assemble every part and rebuild its PDF
   python3 build.py check [--draft]            compare the tracked files with a fresh build
 
-The volume has parts, and each part has chapters. chapters/PART/part.json gives
+The volume has parts, and each part has chapters. Each part is a file of its own, PART.pdf,
+made from PART.tex, which sets the part and reads main.tex. chapters/PART/part.json gives
 the title and the chapter order of a part, and chapters/PART/introduction.tex its
 paragraph in the introduction of the volume, which names chapters by \\ref{part:SLUG}. Any selection of chapters builds: the
 abstract, contents, keywords and table come from the listed chapters. A chapter is a directory
 chapters/PART/SLUG with chapter.json, chapter.tex, symbols.tex and refs.bib, and
 optionally macros.tex, further TeX files, figures/ and verification/. Labels,
 symbol scopes and citation keys are local to the chapter. Assembly adds the slug
-to each. It writes everything in assembled/, notation/symbols.tex, .zenodo.json and
-the marked blocks of README.md. Nobody edits these by hand. They are tracked, so the
+to each. A reference to a chapter of another part, by its number or its quoted title, becomes
+a link to the file of that part. Assembly writes everything in assembled/, the files PART.tex,
+notation/symbols.tex, .zenodo.json, parts.json, index.html and the marked blocks of README.md. Nobody edits these by hand. They are tracked, so the
 volume builds with LaTeX and BibTeX alone. Only the standard library is used.
 
 Reports on the whole volume name parts, chapters and kinds of problem, and never
@@ -26,7 +28,9 @@ changed. In a repository of its own, the version must also match the Git tag.
 """
 import argparse
 import collections
+import concurrent.futures
 import hashlib
+import html
 import json
 import os
 from pathlib import Path
@@ -36,6 +40,7 @@ import string
 import subprocess
 import sys
 import tempfile
+import unicodedata
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent
@@ -405,6 +410,8 @@ def load_parts(volume, only=None):
     if only and only not in names:
         # A part may be built before the volume lists it.
         names = names + [only]
+    if taken := {'main', 'preamble', 'disclosure', 'reader-annotations'} & set(names):
+        raise Problem(f'a part cannot be called {sorted(taken)}: its files would replace those of the volume')
     parts = [Part(name) for name in names if only in (None, name)]
     seen = {}
     for chapter in (c for part in parts for c in part.chapters):
@@ -421,7 +428,7 @@ def letter(volume, part):
 
 
 def abstract(volume, parts):
-    """The abstract of the volume: its opening and the subjects of the parts, on one page. A part without "subjects" in its
+    """The abstract of the volume or of one part: the opening of the volume and the subjects of the parts, on one page. A part without "subjects" in its
     part.json lists its chapter titles. The contents and the introduction list and describe the chapters."""
     return ' '.join([volume['summary']] + [
         f'Part {letter(volume, part.name)}, {part.meta["title"]}, '
@@ -442,7 +449,7 @@ def disclosure():
     return f'## {match[1]}\n\n{match[2]}\n'
 
 
-PDF_URL = 'https://tavisrudd.github.io/init-working-notes/main.pdf'
+PAGES = 'https://tavisrudd.github.io/init-working-notes/'
 README_BLOCK = r'(<!-- generated: {} -->\n).*?(<!-- end -->)'
 
 
@@ -453,13 +460,15 @@ def readme(volume, parts, text):
     if doi:
         badge = (f'[![DOI](https://img.shields.io/badge/DOI-{doi.replace("/", "%2F")}-blue.svg)](https://doi.org/{doi}) · '
                  f'Originally published {volume["first_date"]} ([{volume["first_doi"]}](https://doi.org/{volume["first_doi"]}))\n\n')
+    blocks['files'] = ''.join(
+        f'- **[Part {letter(volume, part.name)}. {part.meta["title"]} (PDF)]({PAGES}{part.name}.pdf)**\n' for part in parts)
     blocks['header'] = f'# {volume["title"]}\n\n{badge}Tavis Rudd · Working notes · {volume["date"]}\n'
     # The chapters are listed below it, so the opening paragraph does not repeat them.
     blocks['summary'] = volume['summary'] + '\n'
     listing = []
     for part in parts:
         listing.append(f'### Part {letter(volume, part.name)}. {part.meta["title"]}\n\n' + ''.join(
-            f'{n}. **[{c.meta["title"]}]({PDF_URL}#page=@{c.slug}@).** {c.meta["summary"]}\n'
+            f'{n}. **[{c.meta["title"]}]({PAGES}{part.name}.pdf#page=@{c.slug}@).** {c.meta["summary"]}\n'
             for n, c in enumerate(part.chapters, 1)))
     blocks['chapters'] = '\n'.join(listing)
     blocks['disclosure'] = disclosure()
@@ -472,6 +481,35 @@ def readme(volume, parts, text):
     return text
 
 
+def index_page(volume, parts):
+    """The page at the address of the repository: the files, and the chapters of each."""
+    say, items = html.escape, []
+    for part in parts:
+        file = f'{part.name}.pdf'
+        about = f'<p>{say(part.meta["subjects"][:1].upper() + part.meta["subjects"][1:])}.</p>\n' if part.meta.get('subjects') else ''
+        items.append(f'<section>\n<h2><a href="{file}">Part {letter(volume, part.name)}. {say(part.meta["title"])}</a></h2>\n{about}'
+                     '<details><summary>Chapters</summary>\n<ol>\n' + ''.join(
+                         f'<li><a href="{file}#page=@{c.slug}@">{say(c.meta["title"])}</a></li>\n' for c in part.chapters)
+                     + '</ol>\n</details>\n</section>\n')
+    doi = f' · <a href="https://doi.org/{volume["doi"]}">doi:{volume["doi"]}</a>' if volume['doi'] else ''
+    return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+            f'<title>{say(volume["title"])}</title>\n'
+            '<style>body{font:1.05rem/1.5 Georgia,serif;max-width:44rem;margin:2rem auto;padding:0 1rem;color:#222;background:#fff}'
+            'h1{line-height:1.2}h2{font-size:1.25rem;margin:1.6rem 0 .3rem}p{margin:.3rem 0}a{color:#1a4e8a}li{margin:.25rem 0}</style>\n'
+            f'</head>\n<body>\n<h1>{say(volume["title"])}</h1>\n'
+            f'<p>Tavis Rudd · {say(volume["date"])} · {volume["version"]}{doi}</p>\n<p>{say(volume["summary"])}</p>\n'
+            + ''.join(items) + '<p><a href="https://github.com/tavisrudd/init-working-notes">Source and build</a></p>\n</body>\n</html>\n')
+
+
+def parts_record(volume, parts):
+    """The files of the volume for other programs, such as the author's list of papers."""
+    return json.dumps(dict(
+        title=f'{volume["title"]} {volume["subtitle"]}', summary=volume['summary'],
+        parts=[dict(letter=letter(volume, p.name), title=p.meta['title'], pdf=f'{p.name}.pdf',
+                    abstract=abstract(dict(volume, summary=''), [p]).strip()) for p in parts]), indent=1, ensure_ascii=False) + '\n'
+
+
 def deposit(volume, parts):
     """The Zenodo record: fixed fields from volume.json, the rest from the parts."""
     # The first two keywords of a chapter are its most important ones.
@@ -479,6 +517,74 @@ def deposit(volume, parts):
     record = dict(title=volume['title'], description='Working notes. ' + describe(volume, parts), **volume['deposit'])
     notes = record.pop('notes')
     return json.dumps(dict(record, keywords=keywords, notes=notes), indent=2, ensure_ascii=False) + '\n'
+
+
+def bare(title):
+    """A title without markup, accents and signs, to compare TeX with plain text."""
+    text = unicodedata.normalize('NFKD', re.sub(r'\\[a-zA-Z]+', '', title))
+    return re.sub(r'[^a-z0-9]', '', text.lower())
+
+
+class CrossLinks:
+    """Links from one part to the chapters of the others. The words of the text stay as they are.
+
+    A chapter is named by its number, as in Chapter~D22 or Theorem~D22.5.2, or by its title, as in: the
+    chapter ``Title'' of this volume. The number is on the record in part.json, so no other part is read.
+    """
+    KIND = r'(?:Theorem|Proposition|Lemma|Corollary|Conjecture|Definition|Remark|Example)s?'
+    NUMBER = re.compile(r'\bChapters?(?:~|\s)+[A-Z]\d+(?:(?:,|\s|~|and|to|--)+[A-Z]\d+)*|\b' + KIND + r'(?:~|\s)+\(?[A-Z]\d+(?:\.\d+){2}')
+    TITLE = re.compile(r"\b([Cc]hapters?(?:~|\s)+``)(.+?)(''(?:(?:~|\s)+of(?:~|\s)+(?:this volume|these notes))?)", re.S)
+
+    def __init__(self, volume, own):
+        self.own, self.part, self.count, self.titles, self.made = letter(volume, own), {}, {}, {}, []
+        short = []
+        for name in volume['parts'] + [own] * (own not in volume['parts']):
+            mark, slugs = letter(volume, name), load_json(ROOT / 'chapters' / name / 'part.json')['chapters']
+            self.part[mark], self.count[mark] = name, len(slugs)
+            for n, slug in enumerate(slugs, 1):
+                title = load_json(ROOT / 'chapters' / name / slug / 'chapter.json')['title']
+                self.titles[bare(title)] = f'{mark}{n}'
+                short.append((bare(title.split(': ')[0]), f'{mark}{n}'))
+        # The words before a colon are enough where they fit one chapter only.
+        for title, chapter in short:
+            if [words for words, _ in short].count(title) == 1:
+                self.titles.setdefault(title, chapter)
+
+    def link(self, chapter, text):
+        self.made.append(chapter)
+        return f'\\href{{{PAGES}{self.part[chapter[0]]}.pdf\\#nameddest=part.{chapter}}}{{{text}}}'
+
+    def __call__(self, text, where):
+        # Headings go to the contents and the bookmarks, where a link has no place.
+        closed = []
+        for match in re.finditer(r'\\(?:(?:sub)*section|caption|part)\*?(?:\[[^\]]*\])?\{', text):
+            depth, end = 1, match.end()
+            while depth and end < len(text):
+                depth += {'{': 1, '}': -1}.get(text[end], 0) if text[end - 1] != '\\' else 0
+                end += 1
+            closed.append((match.start(), end))
+        inside = lambda match: any(a <= match.start() < b for a, b in closed)
+
+        def number_link(match):
+            def one(found):
+                chapter = found[1]
+                if chapter[0] == self.own or chapter[0] not in self.part:
+                    return found[0]
+                if not 1 <= int(chapter[1:]) <= self.count[chapter[0]]:
+                    raise Problem(f'{where}: names a chapter that no part has: ' + detail(chapter))
+                return self.link(chapter, found[0])
+            return match[0] if inside(match) else re.sub(r'\b([A-Z]\d+)(?:\.\d+)*', one, match[0])
+
+        def title_link(match):
+            chapter = self.titles.get(bare(match[2]))
+            if not chapter and match[3] != "''":
+                raise Problem(f'{where}: names a chapter that no part has: ' + detail(match[2]))
+            if not chapter or chapter[0] == self.own or inside(match):
+                return match[0]
+            return match[1] + self.link(chapter, match[2]) + match[3]
+
+        text = self.NUMBER.sub(number_link, text)
+        return self.TITLE.sub(title_link, text)
 
 
 def theorem_table(chapters):
@@ -502,6 +608,17 @@ def theorem_table(chapters):
             f'{span}{{\\emph{{Table of theorems, continued}}}}\\\\\n{head}\\endhead\n{body}\\bottomrule\n\\end{{longtable}}\n')
 
 
+def other_files(volume, part):
+    """A sentence for the introduction of a part: where the other parts are."""
+    names = [name for name in volume['parts'] if name != part.name]
+    if not names:
+        return ''
+    links = [f'\\href{{{PAGES}{name}.pdf}}{{Part~{letter(volume, name)}, {load_json(ROOT / "chapters" / name / "part.json")["title"]}}}'
+             for name in names]
+    return (f'This file is Part~{letter(volume, part.name)}. Each part is a file of its own. The other files are:\n'
+            '\\begin{itemize}[nosep]\n' + ''.join(f'\\item {link}\n' for link in links) + '\\end{itemize}\n\n')
+
+
 def assembly(mode='draft', released=None, only=None):
     """The generated files of the volume, as a map from path to text."""
     volume = load_json(ROOT / 'volume.json')
@@ -509,40 +626,53 @@ def assembly(mode='draft', released=None, only=None):
     released = released or load_json(ROOT / 'released.json')
     parts = load_parts(volume, only)
     chapters = [c for part in parts for c in part.chapters]
-    sources, keys, notes = merge_sources(chapters)
+    notes = []
     history = dict(released, theorems=[e for e in released['theorems'] if only in (None, e['part'])])
     first, changed = released_versions(history, chapters, mode == 'release')
-    files, table, order, index = {}, [], [], []
+    files = {}
     for part in parts:
-        mark, title = letter(volume, part.name), part.meta['title']
-        order.append(f'\\VolumePart{{{mark}}}{{{title}}}\n')
-        index.append(f'\\subsection*{{Part {mark}. {title}}}\n\n{part.introduction}')
+        mark, title, front = letter(volume, part.name), part.meta['title'], f'assembled/front/{part.name}'
+        cross, (sources, keys, found) = CrossLinks(volume, part.name), merge_sources(part.chapters)
+        notes += found
+        order, table = [f'\\VolumePart{{{mark}}}{{{title}}}\n'], []
         for chapter in part.chapters:
             slug = chapter.slug
             files[f'assembled/{part.name}/{slug}.tex'] = (
                 f'\\part{{{chapter.meta["title"]}}}\\label{{part:{slug}}}\n\\begingroup\n' + chapter.macros
-                + chapter.frontmatter() + chapter.namespaced(keys[slug]) + '\\endgroup\n')
+                + cross(chapter.frontmatter() + chapter.namespaced(keys[slug]), chapter.name_in_volume) + '\\endgroup\n')
             # The first chapter starts on the page of the part title.
             order.append('\\clearpage\n' * (chapter is not part.chapters[0]) + f'\\input{{assembled/{part.name}/{slug}}}\n')
             rows = []
             for item in chapter.listed_theorems():
                 entry = first.get((slug, item['label']), volume)
                 kind = re.match(r'\\begin\{(\w+)\}', chapter.statements[item['label']])[1].capitalize()
-                rows.append((f'{kind}~\\ref{{{chapter.local(item["label"])}}}', chapter.labelled(item['statement']),
+                rows.append((f'{kind}~\\ref{{{chapter.local(item["label"])}}}',
+                             cross(chapter.labelled(item['statement']), chapter.name_in_volume),
                              f'{entry["version"]}, {entry["date"]}'))
             table.append((f'\\emph{{Chapter~\\ref{{part:{slug}}}. {chapter.meta["title"]}}}', rows))
-    files['assembled/chapters.tex'] = ''.join(order)
-    files['assembled/version.tex'] = (f'\\title{{{volume["title"]}\\\\[.25em]\\large {volume["subtitle"]}}}\n'
-                                      f'\\date{{{volume["date"]}}}\n'
-                                      f'\\newcommand{{\\VolumeVersion}}{{{volume["version"]}}}\n')
-    files['assembled/abstract.tex'] = abstract(volume, parts) + '\n'
-    files['assembled/parts.tex'] = '\n'.join(index)
-    files['assembled/theorems.tex'] = theorem_table(table)
-    files['assembled/refs.bib'] = '\n\n'.join(linked(sources[k]) for k in sorted(sources, key=str.lower)) + '\n'
-    files['assembled/bibliography.tex'] = ('\\bibliographystyle{plainurl}\n\\bibliography{assembled/refs}\n'
-                                           if sources else '% no sources\n')
+        files[f'{part.name}.tex'] = (f'% Part {mark} of the volume, written by build.py. The text is in main.tex and assembled/.\n'
+                                     f'\\newcommand{{\\VolumeFront}}{{{front}}}\n\\input{{main}}\n')
+        files[f'{front}/chapters.tex'] = ''.join(order)
+        doi = (f'\\\\ \\href{{https://doi.org/{volume["doi"]}}}{{\\texttt{{doi:{volume["doi"]}}}}}' if volume['doi'] else '')
+        files[f'{front}/version.tex'] = (
+            f'\\title{{{volume["title"]}\\\\[.25em]\\large {volume["subtitle"]}\\\\[1em]\\LARGE Part {mark}. {title}}}\n'
+            f'\\date{{{volume["date"]}\\\\[.5em]\\normalsize {volume["version"]}{doi}}}\n'
+            f'\\hypersetup{{pdftitle={{{volume["title"]}. Part {mark}. {title}}}}}\n'
+            f'\\newcommand{{\\VolumeVersion}}{{{volume["version"]}}}\n')
+        files[f'{front}/abstract.tex'] = abstract(volume, [part]) + '\n'
+        files[f'{front}/introduction.tex'] = (
+            other_files(volume, part) + f'\\subsection*{{Part {mark}. {title}}}\n\n' + cross(part.introduction, f'part {part.name}'))
+        files[f'{front}/theorems.tex'] = theorem_table(table)
+        files[f'{front}/refs.bib'] = '\n\n'.join(cross(linked(sources[k]), f'part {part.name}, sources')
+                                                 for k in sorted(sources, key=str.lower)) + '\n'
+        files[f'{front}/bibliography.tex'] = (f'\\bibliographystyle{{plainurl}}\n\\bibliography{{{front}/refs}}\n'
+                                              if sources else '% no sources\n')
+        notes += [(part.name, f'links to Chapter {chapter} in another file: {count}')
+                  for chapter, count in sorted(collections.Counter(cross.made).items())]
     files['notation/symbols.tex'] = SYMBOL_HEAD + '\n' + '\n'.join(c.namespaced_symbols() for c in chapters)
     files['.zenodo.json'] = deposit(volume, parts)
+    files['parts.json'] = parts_record(volume, parts)
+    files['index.html'] = index_page(volume, parts)
     files['README.md'] = readme(volume, parts, (ROOT / 'README.md').read_text())
     files['assembled/manifest.json'] = json.dumps(dict(
         version=volume['version'], build=mode, parts={p.name: p.digest() for p in parts}), indent=1) + '\n'
@@ -553,17 +683,40 @@ def summarise(notes, only=None):
     """Full notes for one part. For the whole volume, a count for each part."""
     if only:
         return [note for _, note in notes]
-    return [f'part {name}: {count} notes on sources' for name, count in collections.Counter(p for p, _ in notes).items()]
+    return [f'part {name}: {count} notes on sources and links' for name, count in collections.Counter(p for p, _ in notes).items()]
 
 
-def write(files):
-    keep = {ROOT / name for name in files}
-    stale = [p for p in (ROOT / 'assembled').rglob('*') if p.is_file() and p not in keep]
-    if stale:
-        raise Problem(f'{len(stale)} files in assembled/ belong to no listed chapter; remove them by hand')
+def leftovers(files):
+    """Files among the generated ones that this build does not make: of an older layout, or of a chapter or part no longer listed."""
+    keep = {ROOT / name for name in files} | {ROOT / f'{name}.pdf' for name in part_files(files)}
+    return sorted(str(p.relative_to(ROOT)) for p in [*(ROOT / 'assembled').rglob('*'), *ROOT.glob('*.pdf')]
+                  if p.is_file() and p not in keep)
+
+
+def no_leftovers(files):
+    if found := leftovers(files):
+        raise Problem(f'{len(found)} files belong to no listed part or chapter. Remove them by hand: git rm {" ".join(found)}')
+
+
+def part_files(files):
+    """The parts whose files an assembly makes."""
+    return [name[:-4] for name in files if '/' not in name and name.endswith('.tex')]
+
+
+def tracked_pdfs(names):
+    """The PDF of each part as it stands in the directory."""
+    if missing := [f'{name}.pdf' for name in names if not (ROOT / f'{name}.pdf').is_file()]:
+        raise Problem(f'missing {", ".join(missing)}')
+    return {name: (ROOT / f'{name}.pdf').read_bytes() for name in names}
+
+
+def write(files, pdfs):
+    no_leftovers(files)
     for name, text in files.items():
         (ROOT / name).parent.mkdir(parents=True, exist_ok=True)
         (ROOT / name).write_text(text)
+    for name, data in pdfs.items():
+        (ROOT / f'{name}.pdf').write_bytes(data)
 
 
 def log_problems(log, details):
@@ -580,13 +733,14 @@ def log_problems(log, details):
     return lines if details else [f'{place}: {count} times {kind}' for (place, kind), count in found.items()]
 
 
-def compile_pdf(folder, details=True):
-    """Build main.pdf in a scratch folder and return it with its log problems."""
-    env = dict(os.environ, SOURCE_DATE_EPOCH='1767225600', FORCE_SOURCE_DATE='1')
-    latex = ['pdflatex', '-interaction=nonstopmode', '-halt-on-error', '-file-line-error', 'main.tex']
+def compile_pdf(folder, details=True, job='main'):
+    """Build job.pdf in a scratch folder and return it with its log problems."""
+    # Without the long lines, the log breaks file names and log_problems names the wrong chapter.
+    env = dict(os.environ, SOURCE_DATE_EPOCH='1767225600', FORCE_SOURCE_DATE='1', max_print_line='1000')
+    latex = ['pdflatex', '-interaction=nonstopmode', '-halt-on-error', '-file-line-error', f'{job}.tex']
     problems = []
-    for command in (latex, ['bibtex', 'main'], latex, latex, latex):
-        if command[0] == 'bibtex' and '\\bibdata' not in (folder / 'main.aux').read_text(errors='replace'):
+    for command in (latex, ['bibtex', job], latex, latex, latex):
+        if command[0] == 'bibtex' and '\\bibdata' not in (folder / f'{job}.aux').read_text(errors='replace'):
             continue
         result = subprocess.run(command, cwd=folder, env=env, stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, text=True, errors='replace')
@@ -599,30 +753,49 @@ def compile_pdf(folder, details=True):
                 raise Problem('LaTeX stops at ' + (errors[0][0] if errors else 'an unknown place')
                               + '; build that part alone for the message')
             raise Problem('\n'.join(': '.join(e) for e in errors[:12]) or result.stdout[-1500:])
-    problems += log_problems((folder / 'main.log').read_text(errors='replace'), details)
-    return (folder / 'main.pdf').read_bytes(), problems
+    problems += log_problems((folder / f'{job}.log').read_text(errors='replace'), details)
+    return (folder / f'{job}.pdf').read_bytes(), problems
 
 
-def link_chapters(files, aux):
-    """Put the first page of each chapter, from the LaTeX aux file, into the links of README.md."""
-    pages = dict(re.findall(r'\\newlabel\{part:([\w-]+)\}\{\{[^{}]*\}\{(\d+)\}', aux))
-    try:
-        files['README.md'] = re.sub(r'#page=@([\w-]+)@', lambda m: f'#page={pages[m[1]]}', files['README.md'])
-    except KeyError as missing:
-        raise Problem(f'no page found for chapter {missing}')
+def link_chapters(files, auxes):
+    """Put the first page of each chapter, from the LaTeX aux files, into the links of README.md and index.html."""
+    pages = dict(re.findall(r'\\newlabel\{part:([\w-]+)\}\{\{[^{}]*\}\{(\d+)\}', '\n'.join(auxes.values())))
+    for name in ('README.md', 'index.html'):
+        try:
+            files[name] = re.sub(r'#page=@([\w-]+)@', lambda m: f'#page={pages[m[1]]}', files[name])
+        except KeyError as missing:
+            raise Problem(f'no page found for chapter {missing}')
+
+
+def broken_links(files, auxes):
+    """Links from one part to another whose target the other file does not have."""
+    found = []
+    for name, text in files.items():
+        for part, target in re.findall(re.escape(PAGES) + r'([\w-]+)\.pdf\\#nameddest=([\w.]+)\}', text):
+            if part in auxes and f'{{{target}}}{{}}}}' not in auxes[part]:
+                found.append(f'{name}: a link to {target} in {part}.pdf, which has no such chapter')
+    return found
 
 
 def build_volume(files, details=False):
-    """Compile the tree in a scratch folder with the given generated files, and complete the links of README.md in them."""
+    """Compile each part of the given generated files in a scratch folder, all at the same time, and complete the links
+    of README.md and index.html in them. Returns the PDFs by part, and the problems."""
+    def leave_out(folder, names):
+        return {n for n in names if n in ('__pycache__', '.git') or n.endswith('.aux')
+                or (Path(folder) == ROOT and n.endswith('.pdf'))}
+    names = part_files(files)
     with tempfile.TemporaryDirectory() as directory:
         scratch = Path(directory) / 'volume'
-        shutil.copytree(ROOT, scratch, ignore=shutil.ignore_patterns('main.pdf', '*.aux', '__pycache__', '.git'))
+        shutil.copytree(ROOT, scratch, ignore=leave_out)
         for name, text in files.items():
             (scratch / name).parent.mkdir(parents=True, exist_ok=True)
             (scratch / name).write_text(text)
-        result = compile_pdf(scratch, details)
-        link_chapters(files, (scratch / 'main.aux').read_text(errors='replace'))
-        return result
+        with concurrent.futures.ThreadPoolExecutor(len(names)) as pool:
+            results = dict(zip(names, pool.map(lambda name: compile_pdf(scratch, details, name), names)))
+        auxes = {name: (scratch / f'{name}.aux').read_text(errors='replace') for name in names}
+        link_chapters(files, auxes)
+        problems = [problem for _, found in results.values() for problem in found]
+        return {name: pdf for name, (pdf, _) in results.items()}, problems + broken_links(files, auxes)
 
 
 def main():
@@ -655,16 +828,16 @@ def main():
             args.pdf.write_bytes(pdf)
     elif args.command == 'part':
         files, notes = assembly(only=args.part)
-        pdf, problems = build_volume(files, details=True)
+        pdfs, problems = build_volume(files, details=True)
         print('\n'.join(notes))
         if args.pdf:
-            args.pdf.write_bytes(pdf)
+            args.pdf.write_bytes(pdfs[args.part])
     elif args.command == 'update':
         files, notes = assembly()
-        pdf, problems = build_volume(files)
-        write(files)
-        print('\n'.join(notes + [f'assembled {len(files)} files']))
-        (ROOT / 'main.pdf').write_bytes(pdf)
+        no_leftovers(files)
+        pdfs, problems = build_volume(files)
+        write(files, pdfs)
+        print('\n'.join(notes + [f'assembled {len(files)} files and {len(pdfs)} PDFs']))
     else:
         mode = load_json(ROOT / 'assembled/manifest.json')['build']
         if mode != 'release' and not args.draft:
@@ -673,13 +846,15 @@ def main():
         if mode == 'release':
             volume = load_json(ROOT / 'volume.json')
             check_release(volume, load_parts(volume), load_json(ROOT / 'released.json'))
-        pdf, problems = build_volume(files)
+        no_leftovers(files)
+        tracked = tracked_pdfs(part_files(files))
+        pdfs, problems = build_volume(files)
         stale = [name for name, text in files.items()
                  if not (ROOT / name).is_file() or (ROOT / name).read_text() != text]
         if stale:
             raise Problem(f'stale generated files: {stale}')
-        if (ROOT / 'main.pdf').read_bytes() != pdf:
-            raise Problem('the rebuilt PDF differs from main.pdf')
+        if differ := [f'{name}.pdf' for name in pdfs if pdfs[name] != tracked[name]]:
+            raise Problem(f'the rebuilt PDF differs from {", ".join(differ)}')
     if problems:
         raise Problem('\n'.join(problems))
     print(args.command, 'passed')

@@ -1,0 +1,95 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{thm:connected}
+
+There are $329$ categories with five morphisms, up to isomorphism, identities included. Of these $228$ have one object, so they are monoids. The other $101$ look varied: $77$ have two objects, $20$ have three, $3$ have four, and one consists of five identities. Among them are groups beside a point, small partially ordered sets, pairs of parallel arrows, and split idempotents. Table~\ref{tab:small} shows how this goes on. With two to seven morphisms more than one category in eight has several objects. With nine morphisms it is one in about $1900$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrr}
+\toprule
+$n$ & categories, $C(n)$ & monoids, $M(n)$ & with more than one object\\
+\midrule
+$4$ & $55$ & $35$ & $36.4\,\%$\\
+$5$ & $329$ & $228$ & $30.7\,\%$\\
+$6$ & $2858$ & $2237$ & $21.7\,\%$\\
+$7$ & $36440$ & $31559$ & $13.4\,\%$\\
+$8$ & $1723286$ & $1668997$ & $3.2\,\%$\\
+$9$ & $3687822931$ & $3685886630$ & $0.05\,\%$\\
+\bottomrule
+\end{tabular}
+\caption{Isomorphism classes of categories with $n$ morphisms, and those with one object, from the sequences A125696 and A058129 of \cite{oeis}.}\label{tab:small}
+\end{table}
+
+The reason is the size of composition tables. A monoid of order $m$ has about $m^2$ products to choose, and there are $m^{(1+o(1))m^2}$ monoids of order $m$. Under the theorem assumed below, one element more multiplies their number by $m^{(2+o(1))m}$. A category that keeps many morphisms away from its largest endomorphism monoid has far fewer composable pairs. In a typical category, therefore, all morphisms are at one object, except the few that are forced to be elsewhere. This chapter counts what is forced. The answers have exact constants.
+
+\subsection*{Conventions and the theorem that is assumed}
+
+Categories are finite and have at least one object. They are counted up to isomorphism by \emph{all} their morphisms, identities included. Semigroups and monoids are also counted up to isomorphism; a semigroup and its opposite count as two unless they are isomorphic. Let $S(n)$ and $M(n)$ be the numbers of semigroups and of monoids of order $n$. Let $T(n,k)$ be the number of categories with $n$ morphisms and $k$ objects, and $C(n)=\sum_kT(n,k)$. So $T(n,1)=M(n)$. We say that \emph{almost all} objects of some kind have a property if the proportion of those that have it tends to $1$ as the order or the number of morphisms tends to infinity.
+
+A semigroup is \emph{3-nilpotent} if all products $xyz$ have one common value. Semigroups in which all products $xy$ agree are included. Let $S_3(n)$ be the number of 3-nilpotent semigroups of order $n$. We assume one theorem.
+
+\begin{theorem}[Assumed: almost all semigroups are 3-nilpotent]\label{thm:semigroups-nilpotent}
+Up to isomorphism, almost all finite semigroups are 3-nilpotent, that is, $S_3(n)/S(n)\to1$ as $n\to\infty$.
+\end{theorem}\uses{sec:intro}\ReaderCites{phal,czupor}
+
+We use this theorem without proof. It is due to Phal and Gemini \cite{phal}, with a proof in Lean of 2 December 2026; a second proof is in a preprint by Czupor \cite{czupor} of 4 December 2026, also accompanied by a Lean file. We read the formal statement in \cite{phal}: it concerns isomorphism classes and is the statement above. The proofs were not checked by us. \emph{Every other theorem, proposition and corollary of this chapter depends on Theorem~\ref{thm:semigroups-nilpotent}. Its heading says so, and so do the headings of the lemmas that depend on it.}
+
+\subsection*{Connected categories}
+
+A category is \emph{connected} if the graph with the objects as vertices and an edge for each non-identity morphism is connected. Let $r_k$ be the number of rooted trees with $k$ unlabelled vertices, so $r_1,r_2,\ldots=1,1,2,4,9,20,\dots$
+
+\begin{theorem}[Connected categories, given Theorem~\ref{thm:semigroups-nilpotent}]\label{thm:connected}
+Fix $k\ge2$. The number of connected categories with $n$ morphisms and $k$ objects is
+\[ (2r_k+o(1))\,M(n-2k+2)\qquad(n\to\infty). \]
+Almost all of them arise as follows. Take a monoid of order $n-2k+2$ at the root of a tree with $k$ vertices, orient the edges so that every vertex is a source or a sink, and let the monoid act trivially on the arrows at the root: the composite of such an arrow with an element of the monoid is the arrow itself.
+\end{theorem}\uses{sec:intro,thm:semigroups-nilpotent}
+
+\begin{figure}[ht]
+\centering
+\ReaderFigure{A tree with seven vertices. The root is a large circle, the monoid. Arrows go from the root to three small circles a, b and c. Two further small circles have arrows to a, and one has an arrow to c. No two arrows can be composed.}
+\begin{tikzpicture}[>=stealth,semithick,every node/.style={font=\small}]
+\node[circle,draw,line width=1pt,minimum size=2.5cm,align=center,fill=black!8] (x) at (0,0) {monoid of\\order $n-12$};
+\foreach \n/\a/\b in {a/3.2/1.1,b/3.2/0,c/3.2/-1.1} \node[circle,draw,fill=black,inner sep=1.8pt,label={below:$\n$}] (\n) at (\a,\b) {};
+\foreach \n/\a/\b in {p/5.4/1.6,q/5.4/0.6,r/5.4/-1.1} \node[circle,draw,fill=white,inner sep=1.8pt] (\n) at (\a,\b) {};
+\draw[->] (x)--(a); \draw[->] (x)--(b); \draw[->] (x)--(c);
+\draw[->] (p)--(a); \draw[->] (q)--(a); \draw[->] (r)--(c);
+\end{tikzpicture}
+\caption{A typical connected category with $n$ morphisms and $k=7$ objects. The monoid at the root has $n-2k+2=n-12$ elements. There are six further identities, not drawn, and six arrows. Black vertices are sinks, white ones and the root are sources, so no two of the arrows can be composed. Reversing all arrows gives the second orientation of this tree.}\label{fig:tree}
+\end{figure}
+
+The factor $2$ counts the two orientations: once the root is a source, or a sink, all edges are determined. For $k=2$ the typical category is a monoid with one arrow to or from a second object, and the number is asymptotic to $2M(n-2)$. For $k=3$ the root is an end or the middle of a path, which gives $4M(n-4)$. The tree appears because a connected category needs at least $k-1$ morphisms outside the large monoid. If it has just these, there is no room for a composite of two of them.
+
+\subsection*{All categories}
+
+An isolated object costs only its identity. If isolated objects are allowed, the number of objects has almost no influence once the number of non-identity morphisms is given.
+
+\begin{theorem}[Counts by number of objects, given Theorem~\ref{thm:semigroups-nilpotent}]\label{thm:uniform}
+There is a constant $c$ such that, as $d\to\infty$, uniformly in all $k\ge1$,
+\[ T(d+k,k)=M(d+1)+a_k\,M(d)+O\bigl(c^{\,d}M(d-1)\bigr),\qquad a_1=0,\ a_2=4,\ a_k=5\ (k\ge3). \]
+In particular $T(n,k)/M(n-k+1)\to1$ as $n-k\to\infty$, uniformly in $k$, with an error of $d^{-(2+o(1))d}$ for $k\ge2$, where $d=n-k$.
+\end{theorem}\uses{sec:intro,thm:semigroups-nilpotent}
+
+The first term counts a monoid with $k-1$ isolated objects. The coefficient $a_k$ counts the ways to put one non-identity morphism elsewhere: an idempotent or an involution at a second object, an arrow from the large monoid or to it, and, if there are three objects, an arrow between two others.
+
+\begin{corollary}[Categories with $n$ morphisms, given Theorem~\ref{thm:semigroups-nilpotent}]\label{cor:total}
+There is a constant $c$ such that, as $n\to\infty$,
+\[ C(n)=M(n)+M(n-1)+5M(n-2)+O\bigl(c^{\,n}M(n-3)\bigr). \]
+So the proportion of categories with $n$ morphisms that have more than one object is $(1+o(1))M(n-1)/M(n)=n^{-(2+o(1))n}$, and almost all of these consist of a monoid and one isolated object.
+\end{corollary}\uses{sec:intro,thm:uniform}
+
+\begin{corollary}[The number of objects is uniform, given Theorem~\ref{thm:semigroups-nilpotent}]\label{cor:uniform-objects}
+Let $K=K(d)\ge1$ be any integer-valued function of $d$. Choose uniformly at random an isomorphism class of categories with exactly $d$ non-identity morphisms and at most $K$ objects. The total variation distance between its number of objects and the uniform distribution on $\{1,\dots,K\}$ tends to $0$ as $d\to\infty$, uniformly in $K$.
+\end{corollary}\uses{sec:intro,thm:uniform}
+
+Section~\ref{sec:shapes} treats further conditions in the same way: no isolated object, Cauchy completeness, equivalence in place of isomorphism, and semigroupoids, which are categories without identities. Section~\ref{sec:labelled} counts labelled categories.
+
+\emph{Idea of the proofs.} Theorem~\ref{thm:semigroups-nilpotent} and a count of 3-nilpotent semigroups show how fast $S(n)$ and $M(n)$ grow (Section~\ref{sec:growth}). Now let $s$ be the number of non-identity morphisms outside the largest endomorphism monoid $\End(x)$. An outside morphism can be composed with elements of $\End(x)$ on one side only, and the composite is again an outside morphism. So there are at most $s$ values for it, not about $d$. This small remark makes the loss from $s$ outside morphisms visible at every level: Lemma~\ref{lem:localisation} says that the categories with $s\ge s_0$ number at most $c^dM(d+1-s_0)$. After that, each theorem asks for the least $s$ that a condition allows, and counts the categories with exactly that $s$.
+
+\subsection*{Related work}
+
+\emph{Almost all categories are monoids.} Cruttwell and Leblanc \cite{cruttwell} conjectured in 2014 that almost all finite categories are 3-nilpotent semigroups with an identity adjoined, and reduced this to showing that almost all are monoids. Beregovsky stated the latter in \cite[A125696]{oeis} in 2025 as the conjecture $C(n)=M(n)(1+o(n))$, where $1+o(1)$ must be meant. This was proved in December 2026 in two Lean files submitted to the project \emph{open-math-agents}: by Phal \cite{phal-categories} (pull request 186558, 3 December), with the bound $\exp(-\frac25n\log n)$ for the proportion of categories with more than one object relative to monoids, and by the account damred \cite{damred} (pull request 306984, 17 December, merged 19 December), by a different growth estimate that uses no count of semigroups. When the other files of request 186558 were merged on 21 December, this one was rejected because the statement was already proved there; another participant reports in issue 323730 of the project that it compiles. We quote the statements of both files and have not checked their proofs. So the limit $M(n)/C(n)\to1$ is not claimed here. The companion paper of Phal and Gemini \cite{phal-companion} also proves the corresponding limit for labelled categories. It notes that $C(n)-M(n)\ge M(n-1)$, asks whether $(C(n)-M(n))/M(n-1)\to1$, so that almost all categories with more than one object are a monoid and one isolated object, and names the asymptotic structure of Cauchy-complete categories as open. Given Theorem~\ref{thm:semigroups-nilpotent}, Corollary~\ref{cor:total} answers the first question with yes and adds the third term, and Theorem~\ref{thm:cauchy} answers the second.
+
+\emph{Semigroups.} For labelled semigroups Kleitman, Rothschild and Spencer \cite{krs} stated Theorem~\ref{thm:semigroups-nilpotent} in 1976 together with an asymptotic formula, quoted by Koubek and R\"odl \cite[Theorem 1]{koubek-rodl}, in which $|S^2|$ takes one of three consecutive values.\footnote{Not read by the author: \cite{krs}, quoted from \cite{koubek-rodl}, and \cite{grillet}, quoted from \cite{dolinka-fitzgerald-mitchell}.} Dolinka, FitzGerald and Mitchell \cite{dolinka-fitzgerald-mitchell} report that later opinion regards the argument of 1976 as incomplete. Proposition~\ref{prop:two-values} improves three to two, for isomorphism classes. The passage from semigroups to monoids follows Koubek and R\"odl. That almost all 3-nilpotent semigroups have no automorphism except the identity is a theorem of Grillet \cite{grillet}, according to \cite{dolinka-fitzgerald-mitchell}; Lemma~\ref{lem:nilpotent-count} proves the form that we need.
+
+\emph{Exact counts.} The numbers $T(n,k)$ for $n\le9$ and those of connected categories are in \cite[A125697, A125699]{oeis}. The entry A125697 notes that $T(n,k)$ depends only on $n-k$ if $k\ge2n/3$. This is an exact statement for $k\ge2d$, where the $d$ non-identity morphisms cannot touch all objects anyway. Theorem~\ref{thm:uniform} is asymptotic and holds for all $k$.
+
+In a bounded search we located no earlier source for the connected count, the uniform expansion in $k$, the second and third terms of $C(n)$, or the counts in Sections~\ref{sec:shapes} and~\ref{sec:labelled}. The search did not cover MathSciNet.

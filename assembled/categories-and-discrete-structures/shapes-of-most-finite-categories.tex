@@ -1,0 +1,395 @@
+\part{The Shapes of Most Finite Categories, Given That Almost All Finite Semigroups Are 3-Nilpotent}\label{part:shapes-of-most-finite-categories}
+\begingroup
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\begin{abstract}
+We describe a typical finite category, given one theorem that we use without proof: up to isomorphism, almost all finite semigroups are 3-nilpotent (Phal and Gemini, and Czupor, December 2026). All results below depend on it. Let $M(m)$ be the number of monoids of order $m$, and count categories up to isomorphism by all their morphisms. For fixed $k\ge2$ we prove that almost every connected category with $k$ objects is one large monoid at the root of a tree, and that the number of those with $n$ morphisms is asymptotic to $2r_kM(n-2k+2)$, where $r_k$ is the number of rooted trees with $k$ unlabelled vertices. If isolated objects are allowed, the number of categories with $k$ objects and $d$ non-identity morphisms is $M(d+1)+a_kM(d)+O(c^dM(d-1))$, uniformly in $k$, with $a_1=0$, $a_2=4$ and $a_k=5$ for $k\ge3$. So with $d$ non-identity morphisms and at most $K$ objects the number of objects is asymptotically uniform. The number of all categories with $n$ morphisms is $M(n)+M(n-1)+5M(n-2)+O(c^nM(n-3))$; its leading term, conjectured by Cruttwell and Leblanc, was proved by others earlier in December 2026. That the second term is $M(n-1)$ was asked by Phal and Gemini, who also named the asymptotics of Cauchy-complete categories as open. We also count categories without isolated objects, Cauchy-complete categories, categories up to equivalence, labelled categories and semigroupoids. The reason in each case is that morphisms outside the largest endomorphism monoid are expensive, so a typical category has as few of them as the condition allows.
+\end{abstract}
+\section{Introduction}\label{sec:shapes-of-most-finite-categories--intro}\ReaderFocus{thm:shapes-of-most-finite-categories--connected}
+
+There are $329$ categories with five morphisms, up to isomorphism, identities included. Of these $228$ have one object, so they are monoids. The other $101$ look varied: $77$ have two objects, $20$ have three, $3$ have four, and one consists of five identities. Among them are groups beside a point, small partially ordered sets, pairs of parallel arrows, and split idempotents. Table~\ref{tab:shapes-of-most-finite-categories--small} shows how this goes on. With two to seven morphisms more than one category in eight has several objects. With nine morphisms it is one in about $1900$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrr}
+\toprule
+$n$ & categories, $C(n)$ & monoids, $M(n)$ & with more than one object\\
+\midrule
+$4$ & $55$ & $35$ & $36.4\,\%$\\
+$5$ & $329$ & $228$ & $30.7\,\%$\\
+$6$ & $2858$ & $2237$ & $21.7\,\%$\\
+$7$ & $36440$ & $31559$ & $13.4\,\%$\\
+$8$ & $1723286$ & $1668997$ & $3.2\,\%$\\
+$9$ & $3687822931$ & $3685886630$ & $0.05\,\%$\\
+\bottomrule
+\end{tabular}
+\caption{Isomorphism classes of categories with $n$ morphisms, and those with one object, from the sequences A125696 and A058129 of \cite{shapes-of-most-finite-categories--oeis}.}\label{tab:shapes-of-most-finite-categories--small}
+\end{table}
+
+The reason is the size of composition tables. A monoid of order $m$ has about $m^2$ products to choose, and there are $m^{(1+o(1))m^2}$ monoids of order $m$. Under the theorem assumed below, one element more multiplies their number by $m^{(2+o(1))m}$. A category that keeps many morphisms away from its largest endomorphism monoid has far fewer composable pairs. In a typical category, therefore, all morphisms are at one object, except the few that are forced to be elsewhere. This chapter counts what is forced. The answers have exact constants.
+
+\subsection*{Conventions and the theorem that is assumed}
+
+Categories are finite and have at least one object. They are counted up to isomorphism by \emph{all} their morphisms, identities included. Semigroups and monoids are also counted up to isomorphism; a semigroup and its opposite count as two unless they are isomorphic. Let $S(n)$ and $M(n)$ be the numbers of semigroups and of monoids of order $n$. Let $T(n,k)$ be the number of categories with $n$ morphisms and $k$ objects, and $C(n)=\sum_kT(n,k)$. So $T(n,1)=M(n)$. We say that \emph{almost all} objects of some kind have a property if the proportion of those that have it tends to $1$ as the order or the number of morphisms tends to infinity.
+
+A semigroup is \emph{3-nilpotent} if all products $xyz$ have one common value. Semigroups in which all products $xy$ agree are included. Let $S_3(n)$ be the number of 3-nilpotent semigroups of order $n$. We assume one theorem.
+
+\begin{theorem}[Assumed: almost all semigroups are 3-nilpotent]\label{thm:shapes-of-most-finite-categories--semigroups-nilpotent}
+Up to isomorphism, almost all finite semigroups are 3-nilpotent, that is, $S_3(n)/S(n)\to1$ as $n\to\infty$.
+\end{theorem}\uses{sec:shapes-of-most-finite-categories--intro}\ReaderCites{shapes-of-most-finite-categories--phal,shapes-of-most-finite-categories--czupor}
+
+We use this theorem without proof. It is due to Phal and Gemini \cite{shapes-of-most-finite-categories--phal}, with a proof in Lean of 2 December 2026; a second proof is in a preprint by Czupor \cite{shapes-of-most-finite-categories--czupor} of 4 December 2026, also accompanied by a Lean file. We read the formal statement in \cite{shapes-of-most-finite-categories--phal}: it concerns isomorphism classes and is the statement above. The proofs were not checked by us. \emph{Every other theorem, proposition and corollary of this chapter depends on Theorem~\ref{thm:shapes-of-most-finite-categories--semigroups-nilpotent}. Its heading says so, and so do the headings of the lemmas that depend on it.}
+
+\subsection*{Connected categories}
+
+A category is \emph{connected} if the graph with the objects as vertices and an edge for each non-identity morphism is connected. Let $r_k$ be the number of rooted trees with $k$ unlabelled vertices, so $r_1,r_2,\ldots=1,1,2,4,9,20,\dots$
+
+\begin{theorem}[Connected categories, given Theorem~\ref{thm:shapes-of-most-finite-categories--semigroups-nilpotent}]\label{thm:shapes-of-most-finite-categories--connected}
+Fix $k\ge2$. The number of connected categories with $n$ morphisms and $k$ objects is
+\[ (2r_k+o(1))\,M(n-2k+2)\qquad(n\to\infty). \]
+Almost all of them arise as follows. Take a monoid of order $n-2k+2$ at the root of a tree with $k$ vertices, orient the edges so that every vertex is a source or a sink, and let the monoid act trivially on the arrows at the root: the composite of such an arrow with an element of the monoid is the arrow itself.
+\end{theorem}\uses{sec:shapes-of-most-finite-categories--intro,thm:shapes-of-most-finite-categories--semigroups-nilpotent}
+
+\begin{figure}[ht]
+\centering
+\ReaderFigure{A tree with seven vertices. The root is a large circle, the monoid. Arrows go from the root to three small circles a, b and c. Two further small circles have arrows to a, and one has an arrow to c. No two arrows can be composed.}
+\begin{tikzpicture}[>=stealth,semithick,every node/.style={font=\small}]
+\node[circle,draw,line width=1pt,minimum size=2.5cm,align=center,fill=black!8] (x) at (0,0) {monoid of\\order $n-12$};
+\foreach \n/\a/\b in {a/3.2/1.1,b/3.2/0,c/3.2/-1.1} \node[circle,draw,fill=black,inner sep=1.8pt,label={below:$\n$}] (\n) at (\a,\b) {};
+\foreach \n/\a/\b in {p/5.4/1.6,q/5.4/0.6,r/5.4/-1.1} \node[circle,draw,fill=white,inner sep=1.8pt] (\n) at (\a,\b) {};
+\draw[->] (x)--(a); \draw[->] (x)--(b); \draw[->] (x)--(c);
+\draw[->] (p)--(a); \draw[->] (q)--(a); \draw[->] (r)--(c);
+\end{tikzpicture}
+\caption{A typical connected category with $n$ morphisms and $k=7$ objects. The monoid at the root has $n-2k+2=n-12$ elements. There are six further identities, not drawn, and six arrows. Black vertices are sinks, white ones and the root are sources, so no two of the arrows can be composed. Reversing all arrows gives the second orientation of this tree.}\label{fig:shapes-of-most-finite-categories--tree}
+\end{figure}
+
+The factor $2$ counts the two orientations: once the root is a source, or a sink, all edges are determined. For $k=2$ the typical category is a monoid with one arrow to or from a second object, and the number is asymptotic to $2M(n-2)$. For $k=3$ the root is an end or the middle of a path, which gives $4M(n-4)$. The tree appears because a connected category needs at least $k-1$ morphisms outside the large monoid. If it has just these, there is no room for a composite of two of them.
+
+\subsection*{All categories}
+
+An isolated object costs only its identity. If isolated objects are allowed, the number of objects has almost no influence once the number of non-identity morphisms is given.
+
+\begin{theorem}[Counts by number of objects, given Theorem~\ref{thm:shapes-of-most-finite-categories--semigroups-nilpotent}]\label{thm:shapes-of-most-finite-categories--uniform}
+There is a constant $c$ such that, as $d\to\infty$, uniformly in all $k\ge1$,
+\[ T(d+k,k)=M(d+1)+a_k\,M(d)+O\bigl(c^{\,d}M(d-1)\bigr),\qquad a_1=0,\ a_2=4,\ a_k=5\ (k\ge3). \]
+In particular $T(n,k)/M(n-k+1)\to1$ as $n-k\to\infty$, uniformly in $k$, with an error of $d^{-(2+o(1))d}$ for $k\ge2$, where $d=n-k$.
+\end{theorem}\uses{sec:shapes-of-most-finite-categories--intro,thm:shapes-of-most-finite-categories--semigroups-nilpotent}
+
+The first term counts a monoid with $k-1$ isolated objects. The coefficient $a_k$ counts the ways to put one non-identity morphism elsewhere: an idempotent or an involution at a second object, an arrow from the large monoid or to it, and, if there are three objects, an arrow between two others.
+
+\begin{corollary}[Categories with $n$ morphisms, given Theorem~\ref{thm:shapes-of-most-finite-categories--semigroups-nilpotent}]\label{cor:shapes-of-most-finite-categories--total}
+There is a constant $c$ such that, as $n\to\infty$,
+\[ C(n)=M(n)+M(n-1)+5M(n-2)+O\bigl(c^{\,n}M(n-3)\bigr). \]
+So the proportion of categories with $n$ morphisms that have more than one object is $(1+o(1))M(n-1)/M(n)=n^{-(2+o(1))n}$, and almost all of these consist of a monoid and one isolated object.
+\end{corollary}\uses{sec:shapes-of-most-finite-categories--intro,thm:shapes-of-most-finite-categories--uniform}
+
+\begin{corollary}[The number of objects is uniform, given Theorem~\ref{thm:shapes-of-most-finite-categories--semigroups-nilpotent}]\label{cor:shapes-of-most-finite-categories--uniform-objects}
+Let $K=K(d)\ge1$ be any integer-valued function of $d$. Choose uniformly at random an isomorphism class of categories with exactly $d$ non-identity morphisms and at most $K$ objects. The total variation distance between its number of objects and the uniform distribution on $\{1,\dots,K\}$ tends to $0$ as $d\to\infty$, uniformly in $K$.
+\end{corollary}\uses{sec:shapes-of-most-finite-categories--intro,thm:shapes-of-most-finite-categories--uniform}
+
+Section~\ref{sec:shapes-of-most-finite-categories--shapes} treats further conditions in the same way: no isolated object, Cauchy completeness, equivalence in place of isomorphism, and semigroupoids, which are categories without identities. Section~\ref{sec:shapes-of-most-finite-categories--labelled} counts labelled categories.
+
+\emph{Idea of the proofs.} Theorem~\ref{thm:shapes-of-most-finite-categories--semigroups-nilpotent} and a count of 3-nilpotent semigroups show how fast $S(n)$ and $M(n)$ grow (Section~\ref{sec:shapes-of-most-finite-categories--growth}). Now let $s$ be the number of non-identity morphisms outside the largest endomorphism monoid $\End(x)$. An outside morphism can be composed with elements of $\End(x)$ on one side only, and the composite is again an outside morphism. So there are at most $s$ values for it, not about $d$. This small remark makes the loss from $s$ outside morphisms visible at every level: Lemma~\ref{lem:shapes-of-most-finite-categories--localisation} says that the categories with $s\ge s_0$ number at most $c^dM(d+1-s_0)$. After that, each theorem asks for the least $s$ that a condition allows, and counts the categories with exactly that $s$.
+
+\subsection*{Related work}
+
+\emph{Almost all categories are monoids.} Cruttwell and Leblanc \cite{shapes-of-most-finite-categories--cruttwell} conjectured in 2014 that almost all finite categories are 3-nilpotent semigroups with an identity adjoined, and reduced this to showing that almost all are monoids. Beregovsky stated the latter in \cite[A125696]{shapes-of-most-finite-categories--oeis} in 2025 as the conjecture $C(n)=M(n)(1+o(n))$, where $1+o(1)$ must be meant. This was proved in December 2026 in two Lean files submitted to the project \emph{open-math-agents}: by Phal \cite{shapes-of-most-finite-categories--phal-categories} (pull request 186558, 3 December), with the bound $\exp(-\frac25n\log n)$ for the proportion of categories with more than one object relative to monoids, and by the account damred \cite{shapes-of-most-finite-categories--damred} (pull request 306984, 17 December, merged 19 December), by a different growth estimate that uses no count of semigroups. When the other files of request 186558 were merged on 21 December, this one was rejected because the statement was already proved there; another participant reports in issue 323730 of the project that it compiles. We quote the statements of both files and have not checked their proofs. So the limit $M(n)/C(n)\to1$ is not claimed here. The companion paper of Phal and Gemini \cite{shapes-of-most-finite-categories--phal-companion} also proves the corresponding limit for labelled categories. It notes that $C(n)-M(n)\ge M(n-1)$, asks whether $(C(n)-M(n))/M(n-1)\to1$, so that almost all categories with more than one object are a monoid and one isolated object, and names the asymptotic structure of Cauchy-complete categories as open. Given Theorem~\ref{thm:shapes-of-most-finite-categories--semigroups-nilpotent}, Corollary~\ref{cor:shapes-of-most-finite-categories--total} answers the first question with yes and adds the third term, and Theorem~\ref{thm:shapes-of-most-finite-categories--cauchy} answers the second.
+
+\emph{Semigroups.} For labelled semigroups Kleitman, Rothschild and Spencer \cite{how-many-categories-with-given-hom-sets--krs} stated Theorem~\ref{thm:shapes-of-most-finite-categories--semigroups-nilpotent} in 1976 together with an asymptotic formula, quoted by Koubek and R\"odl \cite[Theorem 1]{shapes-of-most-finite-categories--koubek-rodl}, in which $|S^2|$ takes one of three consecutive values.\footnote{Not read by the author: \cite{how-many-categories-with-given-hom-sets--krs}, quoted from \cite{shapes-of-most-finite-categories--koubek-rodl}, and \cite{shapes-of-most-finite-categories--grillet}, quoted from \cite{shapes-of-most-finite-categories--dolinka-fitzgerald-mitchell}.} Dolinka, FitzGerald and Mitchell \cite{shapes-of-most-finite-categories--dolinka-fitzgerald-mitchell} report that later opinion regards the argument of 1976 as incomplete. Proposition~\ref{prop:shapes-of-most-finite-categories--two-values} improves three to two, for isomorphism classes. The passage from semigroups to monoids follows Koubek and R\"odl. That almost all 3-nilpotent semigroups have no automorphism except the identity is a theorem of Grillet \cite{shapes-of-most-finite-categories--grillet}, according to \cite{shapes-of-most-finite-categories--dolinka-fitzgerald-mitchell}; Lemma~\ref{lem:shapes-of-most-finite-categories--nilpotent-count} proves the form that we need.
+
+\emph{Exact counts.} The numbers $T(n,k)$ for $n\le9$ and those of connected categories are in \cite[A125697, A125699]{shapes-of-most-finite-categories--oeis}. The entry A125697 notes that $T(n,k)$ depends only on $n-k$ if $k\ge2n/3$. This is an exact statement for $k\ge2d$, where the $d$ non-identity morphisms cannot touch all objects anyway. Theorem~\ref{thm:shapes-of-most-finite-categories--uniform} is asymptotic and holds for all $k$.
+
+In a bounded search we located no earlier source for the connected count, the uniform expansion in $k$, the second and third terms of $C(n)$, or the counts in Sections~\ref{sec:shapes-of-most-finite-categories--shapes} and~\ref{sec:shapes-of-most-finite-categories--labelled}. The search did not cover MathSciNet.
+\section{How fast the number of monoids grows}\label{sec:shapes-of-most-finite-categories--growth}\ReaderFocus{lem:shapes-of-most-finite-categories--monoid-growth}
+
+The aim of this section is Lemma~\ref{lem:shapes-of-most-finite-categories--monoid-growth}, the only fact about monoids that the count of categories needs in most cases. The steps are: count 3-nilpotent semigroups, pass to all semigroups by Theorem~\ref{thm:shapes-of-most-finite-categories--semigroups-nilpotent}, and pass to monoids. A reader who is willing to accept Lemmas~\ref{lem:shapes-of-most-finite-categories--monoids-from-semigroups} and~\ref{lem:shapes-of-most-finite-categories--monoid-growth} can go to Section~\ref{sec:shapes-of-most-finite-categories--localisation}.
+
+Logarithms are natural, and we put $S(0)=1$. In a 3-nilpotent semigroup let $\theta$ be the common value of all products $xyz$. It is a zero, because $\theta a=(xyz)a=xy(za)=\theta$, and likewise on the left. Let $S^2$ be the set of all products $xy$ in $S$. A semigroup or monoid is \emph{rigid} if its only automorphism is the identity. For $1\le t<n$ put
+\[ w_n(t)=\frac{t^{\,1+(n-t)^2}}{t!\,(n-t)!},\qquad I_n=\Bigl[\frac{n}{4\log n},\frac{n}{\log n}\Bigr]\cap\mathbb N .\]
+Here $w_n(t)$ will be the approximate number of 3-nilpotent semigroups of order $n$ with $|S^2|=t$: the $(n-t)^2$ products of the other elements are arbitrary in $S^2$.
+
+\begin{lemma}[Central range]\label{lem:shapes-of-most-finite-categories--central-range}
+Let $h_n(t)=(1+(n-t)^2)\log t$ and $t_1=\lfloor n/(2\log n)\rfloor$. For all large $n$ the function $h_n$ increases on $[1,n/(4\log n)]$, decreases on $[n/\log n,n-1]$, and $h_n(t)\le h_n(t_1)-n^2/10$ for every integer $t$ with $1\le t\le n$ and $t\notin I_n$.
+\end{lemma}\uses{sec:shapes-of-most-finite-categories--growth}
+
+\begin{proof}
+We have $h_n'(t)=\frac{1+(n-t)^2}{t}-2(n-t)\log t$. If $t\le n/(4\log n)$, then
+\[ h_n'(t)\ge(n-t)\Bigl(\frac{n-t}{t}-2\log t\Bigr)\ge(n-t)(4\log n-1-2\log n)>0. \]
+If $n/\log n\le t\le n-1$, then for large $n$
+\[ \frac{h_n'(t)}{n-t}\le\frac1t+\frac{n-t}{t}-2\log t\le\frac{\log n}{n}+\log n-1-2\log n+2\log\log n<0. \]
+For $t=\gamma n/\log n$ with $\frac14\le\gamma\le1$,
+\[ h_n(t)/n^2=\log n-\log\log n+\varphi(\gamma)+o(1),\qquad \varphi(\gamma)=\log\gamma-2\gamma, \]
+uniformly in $\gamma$. Since $\varphi(\frac14)<-1.88$, $\varphi(1)=-2$ and $\varphi(\frac12)>-1.70$, the last claim holds at the two ends of the central range, hence outside it by monotonicity on $[1,n-1]$. At $t=n$ we have $h_n(n)=\log n$, which is far smaller.
+\end{proof}\uses{sec:shapes-of-most-finite-categories--growth}
+
+\begin{lemma}[Number of 3-nilpotent semigroups]\label{lem:shapes-of-most-finite-categories--nilpotent-count}
+As $n\to\infty$, $S_3(n)=(1+o(1))\sum_{t\in I_n}w_n(t)$. Among the isomorphism classes of 3-nilpotent semigroups $S$ of order $n$, a proportion $1-o(1)$ is rigid and has $|S^2|\in I_n$. If moreover $t=t(n)$ satisfies $\frac{n}{6\log n}\le t\le\frac{2n}{\log n}$, then the number of classes with $|S^2|=t$ is $(1+o(1))w_n(t)$, uniformly in such $t$.
+\end{lemma}\uses{sec:shapes-of-most-finite-categories--intro,sec:shapes-of-most-finite-categories--growth,lem:shapes-of-most-finite-categories--central-range}
+
+\begin{proof}
+Let $n\ge2$. Fix $t<n$ and disjoint sets $X$, $Z$ with $|Z|=t$, $|X|=N=n-t$. Let $\Omega$ be the set of pairs $(\theta,f)$ with $\theta\in Z$ and $f\colon X\times X\to Z$. Each pair defines a 3-nilpotent semigroup on $X\cup Z$: put $xy=f(x,y)$ for $x,y\in X$, and let every other product be $\theta$. Conversely let $S$ be 3-nilpotent with $|S^2|=t$. Then $\theta\in S^2$, products with a factor in $S^2$ equal $\theta$, and $S$ arises from a pair with $Z=S^2$. (The case $t=n$ does not occur, since $S^2=S$ gives $S=\{\theta\}$.) Two pairs that both satisfy $f(X^2)\cup\{\theta\}=Z$ give isomorphic semigroups exactly when they lie in one orbit of $G=\Sym(X)\times\Sym(Z)$. So the number of classes with $|S^2|=t$ is at most the number of orbits of $G$ on $\Omega$, and at least the number of orbits with $f$ onto.
+
+\emph{Fixed points.} Now let $\frac{n}{6\log n}\le t\le\frac{2n}{\log n}$. Let $1\ne(\alpha,\beta)\in G$, and let $\alpha$ move $j$ points of $X$. On $X^2$ the permutation $\alpha\times\alpha$ moves $2Nj-j^2\ge Nj$ cells, so it has at most $N^2-Nj/2$ orbits, and an $f$ fixed by $(\alpha,\beta)$ is determined by its values at one cell of each orbit. So at most $t^{1+N^2-Nj/2}$ pairs are fixed. If $j=0$, then $\beta\neq1$ and $f$ takes values in the fixed points of $\beta$, so at most $t(t-2)^{N^2}\le|\Omega|e^{-2N^2/t}$ pairs are fixed. At most $N^j$ permutations $\alpha$ move exactly $j$ points, and $j\ne1$, so
+\[ \frac1{|\Omega|}\sum_{g\in G,\,g\neq1}|\mathrm{Fix}(g)|\le t!\Bigl(\sum_{j\ge2}\bigl(N t^{-N/2}\bigr)^j+e^{-2N^2/t}\Bigr). \]
+Here $t!\le e^{t\log n}\le e^{2n}$, while $(Nt^{-N/2})^2=n^{-(1-o(1))n}$ and $N^2/t\ge(\frac12-o(1))n\log n$. So the right side is at most $n^{-n/2}$ for large $n$.
+
+\emph{Orbits.} By Burnside's lemma the number of orbits is $(1+o(1))|\Omega|/|G|=(1+o(1))w_n(t)$. An orbit with a nontrivial stabiliser $H$ contributes $(|H|-1)/|H|\ge\frac12$ to $|G|^{-1}\sum_{g\ne1}|\mathrm{Fix}(g)|$, so at most $2n^{-n/2}w_n(t)$ orbits have a nontrivial stabiliser. The number of $f$ that are not onto is at most $t(1-\frac1t)^{N^2}t^{N^2}\le te^{-N^2/t}t^{N^2}$, a proportion $o(1)$. Orbits have at most $|G|$ elements, and all but a proportion $o(1)$ of the elements of $\Omega$ lie in orbits of exactly that size. So the number of orbits with $f$ onto is also $(1+o(1))w_n(t)$. All estimates are uniform in $t$. If $f$ is onto and the stabiliser of $(\theta,f)$ is trivial, the semigroup is rigid, because every automorphism preserves $S^2=Z$ and $\theta$.
+
+\emph{Outside the central range.} For $t\notin I_n$ the number of classes is at most $|\Omega|=e^{h_n(t)}\le e^{-n^2/10}e^{h_n(t_1)}$ by Lemma~\ref{lem:shapes-of-most-finite-categories--central-range}, and $e^{h_n(t_1)}\le n!\,w_n(t_1)$. The sum over these $t$ is $o(w_n(t_1))$, and $t_1\in I_n$.
+\end{proof}\uses{sec:shapes-of-most-finite-categories--growth,lem:shapes-of-most-finite-categories--central-range}
+
+\begin{lemma}[Growth of the number of semigroups, given Theorem~\ref{thm:shapes-of-most-finite-categories--semigroups-nilpotent}]\label{lem:shapes-of-most-finite-categories--semigroup-growth}
+For every $\varepsilon\in(0,1)$ there is $n_0$ such that $S(m)\le S(n)\,n^{-(1-\varepsilon)(n^2-m^2)}$ whenever $n\ge n_0$ and $1\le m\le n$. Moreover $S(n)\le n^{(2+\varepsilon)n}S(n-1)$ for $n\ge n_0$.
+\end{lemma}\uses{sec:shapes-of-most-finite-categories--intro,thm:shapes-of-most-finite-categories--semigroups-nilpotent}
+
+\begin{proof}
+Let $m\le0.8n$. Lemma~\ref{lem:shapes-of-most-finite-categories--nilpotent-count} gives $S(n)\ge\frac12w_n(t_1)\ge n^{(1-\varepsilon/4)n^2}$ for large $n$, and $S(m)\le m^{m^2}\le n^{m^2}$. The claim follows from $(1-\frac\varepsilon4)n^2-m^2\ge(1-\varepsilon)(n^2-m^2)$. This is the inequality $\varepsilon m^2\le\frac34\varepsilon n^2$, which holds since $0.64<0.75$.
+
+Let $0.8n<m<n$. By Theorem~\ref{thm:shapes-of-most-finite-categories--semigroups-nilpotent} and Lemma~\ref{lem:shapes-of-most-finite-categories--nilpotent-count}, $S(m)\le2\sum_{t\in I_m}w_m(t)$. Every $t\in I_m$ lies in $[\frac{n}{6\log n},\frac{2n}{\log n}]$, so $S(n)\ge\frac12\sum_{t\in I_m}w_n(t)$. For each $t$
+\[ \frac{w_n(t)}{w_m(t)}=t^{(n-m)(n+m-2t)}\,\frac{(m-t)!}{(n-t)!}\ \ge\ t^{(n-m)(n+m-2t)}\,n^{-(n-m)} . \]
+Since $\log t=(1-o(1))\log n$ and $t=o(n)$, this is at least $n^{(1-\varepsilon/2)(n^2-m^2)}$ for large $n$, and the constant $4$ is absorbed because $n^2-m^2\ge n$. For $m=n$ there is nothing to prove.
+
+For the last claim, $S(n)\le2\sum_{t\in I_n}w_n(t)$, $w_n(t)\le n^{2n}w_{n-1}(t)$, and $\sum_{t\in I_n}w_{n-1}(t)\le2S(n-1)$ by Lemma~\ref{lem:shapes-of-most-finite-categories--nilpotent-count} applied to $n-1$.
+\end{proof}\uses{thm:shapes-of-most-finite-categories--semigroups-nilpotent,lem:shapes-of-most-finite-categories--nilpotent-count}
+
+For a semigroup $S$ let $S^1$ be the monoid $S\cup\{1\}$ with a new identity adjoined.
+
+\begin{lemma}[Monoids and semigroups, given Theorem~\ref{thm:shapes-of-most-finite-categories--semigroups-nilpotent}]\label{lem:shapes-of-most-finite-categories--monoids-from-semigroups}
+For all large $m$, $S(m-1)\le M(m)\le(1+m^{-m/2})S(m-1)$. Hence a proportion $1-o(1)$ of the monoids of order $m$ is rigid and has the form $S^1$ with a 3-nilpotent semigroup $S$.
+\end{lemma}\uses{sec:shapes-of-most-finite-categories--intro,sec:shapes-of-most-finite-categories--growth,thm:shapes-of-most-finite-categories--semigroups-nilpotent}\ReaderCites{shapes-of-most-finite-categories--koubek-rodl}
+
+\begin{proof}
+The argument is that of Koubek and R\"odl \cite{shapes-of-most-finite-categories--koubek-rodl} for labelled monoids. The map $S\mapsto S^1$ embeds the semigroups of order $m-1$ in the monoids of order $m$, and the image consists of the monoids whose group of units is trivial: in a finite monoid a product is a unit only if both factors are.
+
+Let $P$ be a monoid of order $m$ whose group of units $U$ has order $u\ge2$. Then $J=P\setminus U$ is empty or a semigroup of order $m-u$ with $UJ=JU=J$. Choose generators $g_1,\dots,g_r$ of $U$ with $r\le\lfloor\log_2u\rfloor$. The monoid is determined up to isomorphism by the class of $J$, the table of $U$, and the permutations $i\mapsto g_li$, $i\mapsto ig_l$ of a representative of $J$. There are at most $(u!)^{\log_2u}\le u^{u\log_2u}$ groups of order $u$, since each generator can be given as a permutation of $u$ points. If $u=2$, the two permutations have square $1$, and a set of $N$ points has at most $2^NN^{N/2}$ such permutations. So
+\[ M(m)-S(m-1)\le4^mm^mS(m-2)+\sum_{u=3}^mS(m-u)\,u^{u\log_2u}\,m^{2\lfloor\log_2u\rfloor(m-u)} . \]
+By Lemma~\ref{lem:shapes-of-most-finite-categories--semigroup-growth} with $\varepsilon=\frac1{100}$ and $(m-1)^2-(m-u)^2=(u-1)\bigl(2(m-u)+(u-1)\bigr)$,
+\[ S(m-u)\le S(m-1)\,(m-1)^{-0.99(u-1)(2(m-u)+(u-1))} . \]
+For $u=m$ read $S(0)=S(1)$, which costs a factor $m^{O(1)}$. Replacing $m-1$ by $m$ in the base changes each term by a factor $e^{O(m)}$. We compare the exponents of $m$, the gain from this inequality and the cost from the other factors.
+\begin{itemize}
+\item $u=2$: the resulting term is at most $m^{-0.9m}S(m-1)$.
+\item $u=3$: the cost $2(m-3)+3\log_23$ is below the gain, which is at least $3.96(m-3)$, by $1.96m-O(1)$.
+\item $u\ge4$: here $\lfloor\log_2u\rfloor\le\frac23(u-1)$, so the gain exceeds the cost by at least $0.64(u-1)(m-u)+0.99(u-1)^2-u\log_2u$. For $4\le u\le11$ this is at least $1.9(m-u)-O(1)$. For $u\ge12$ we have $u\log_2u\le\frac12(u-1)^2$, so it is at least $0.49(u-1)(m-1)\ge5(m-1)$.
+\end{itemize}
+Summing over $u$ gives the bound. The last sentence follows from Theorem~\ref{thm:shapes-of-most-finite-categories--semigroups-nilpotent} and Lemma~\ref{lem:shapes-of-most-finite-categories--nilpotent-count}, since $\Aut(S^1)=\Aut(S)$.
+\end{proof}\uses{lem:shapes-of-most-finite-categories--semigroup-growth,thm:shapes-of-most-finite-categories--semigroups-nilpotent,lem:shapes-of-most-finite-categories--nilpotent-count}
+
+\begin{lemma}[Growth of the number of monoids, given Theorem~\ref{thm:shapes-of-most-finite-categories--semigroups-nilpotent}]\label{lem:shapes-of-most-finite-categories--monoid-growth}
+For every $\varepsilon\in(0,1)$ there is $n_0$ such that for $n\ge n_0$ and $1\le m\le n$
+\[ M(m)\le M(n)\,n^{-(1-\varepsilon)(n^2-m^2)},\qquad M(n)\le n^{(2+\varepsilon)n}M(n-1). \]
+In particular $M(n)\ge n^{(1-\varepsilon)(n^2-1)}$.
+\end{lemma}\uses{sec:shapes-of-most-finite-categories--intro,thm:shapes-of-most-finite-categories--semigroups-nilpotent}
+
+\begin{proof}
+For $m\le0.8n$ argue as in Lemma~\ref{lem:shapes-of-most-finite-categories--semigroup-growth}, with $M(n)\ge S(n-1)$ and $M(m)\le m^{m^2}$. For $0.8n<m<n$, Lemma~\ref{lem:shapes-of-most-finite-categories--monoids-from-semigroups} gives $M(m)\le2S(m-1)$ and $M(n)\ge S(n-1)$. Now apply Lemma~\ref{lem:shapes-of-most-finite-categories--semigroup-growth} to $S(m-1)$ and $S(n-1)$, and note that $(n-1)^2-(m-1)^2=(1-O(\frac1n))(n^2-m^2)$. The second bound follows in the same way. For the last one take $m=1$.
+\end{proof}\uses{lem:shapes-of-most-finite-categories--semigroup-growth,lem:shapes-of-most-finite-categories--monoids-from-semigroups}
+
+The same estimates locate the size of $S^2$ in a typical semigroup. This is not used later.
+
+\begin{proposition}[Two consecutive values, given Theorem~\ref{thm:shapes-of-most-finite-categories--semigroups-nilpotent}]\label{prop:shapes-of-most-finite-categories--two-values}
+There are integers $\tau_n$ with $\tau_n\sim n/(2\log n)$ such that a proportion $1-o(1)$ of the isomorphism classes of semigroups $S$ of order $n$ satisfies $|S^2|\in\{\tau_n,\tau_n+1\}$.
+\end{proposition}\uses{sec:shapes-of-most-finite-categories--growth,thm:shapes-of-most-finite-categories--semigroups-nilpotent}
+
+\begin{proof}
+Let $D(t)=\log w_n(t+1)-\log w_n(t)$. For real $t$ in $[\frac{n}{5\log n},\frac{1.1n}{\log n}]$ put $\lambda=(n-t)/t$. Then, for large $n$,
+\[ h_n''(t)=2\log t-\frac{4(n-t)}{t}-\frac{1+(n-t)^2}{t^2}\le2\log n-4\lambda-\lambda^2\le-\tfrac12(\log n)^2 . \]
+The sequence $\log(t!(n-t)!)$ is convex in $t$. So $D(t+1)-D(t)\le-\frac12(\log n)^2$ throughout $I_n$. Let $t^*$ maximise $w_n$ on $I_n$. The function $\varphi$ in the proof of Lemma~\ref{lem:shapes-of-most-finite-categories--central-range} has its unique maximum on $[\frac14,1]$ at $\frac12$, and the factorials change $\log w_n$ by $O(n\log n)$ only, so $t^*\sim n/(2\log n)$. As $D(t^*)\le0\le D(t^*-1)$, the values $w_n(t)$ with $t\in I_n$ and $|t-t^*|\ge2$ sum to at most $4e^{-(\log n)^2/2}w_n(t^*)$ for large $n$. Since $D(t^*-1)-D(t^*)\ge\frac12(\log n)^2$, one of $w_n(t^*-1)$, $w_n(t^*+1)$ is at most $e^{-(\log n)^2/4}w_n(t^*)$. So all but a proportion $o(1)$ of the sum of $w_n$ over $I_n$ comes from $t^*$ and one neighbour. Now use Lemma~\ref{lem:shapes-of-most-finite-categories--nilpotent-count} and Theorem~\ref{thm:shapes-of-most-finite-categories--semigroups-nilpotent}.
+\end{proof}\uses{lem:shapes-of-most-finite-categories--central-range,lem:shapes-of-most-finite-categories--nilpotent-count,thm:shapes-of-most-finite-categories--semigroups-nilpotent}
+
+In the formula of 1976, quoted in \cite[Theorem 1]{shapes-of-most-finite-categories--koubek-rodl}, the number of labelled semigroups is $(f_n(t_n-1)+f_n(t_n)+f_n(t_n+1))(1+o(1))$ with $f_n(t)=\binom nt t^{1+(n-t)^2}$ and $t_n$ a maximiser of $f_n$. Since $f_n(t)=n!\,w_n(t)$, the proposition says that one of the two outer terms can be dropped, depending on $n$.
+\section{Almost everything sits at one object}\label{sec:shapes-of-most-finite-categories--localisation}\ReaderFocus{thm:shapes-of-most-finite-categories--uniform}
+
+Let $d=n-k$ be the number of non-identity morphisms. An object is \emph{isolated} if its identity is the only morphism into or out of it. In a category choose an object $x$ for which the endomorphism monoid $\End(x)$ is largest. Let $E$ be the set of non-identity elements of $\End(x)$, and let $O$ be the set of non-identity morphisms outside $\End(x)$. We call the elements of $O$ the \emph{outside morphisms}. Put $s=|O|$, so $|E|=d-s$ and $|\End(x)|=d+1-s$. Let $N_s(d,k)$ be the number of isomorphism classes with given $d$, $k$ and $s$.
+
+\begin{lemma}[Localisation, given Theorem~\ref{thm:shapes-of-most-finite-categories--semigroups-nilpotent}]\label{lem:shapes-of-most-finite-categories--localisation}
+$N_0(d,k)=M(d+1)$ for all $d\ge0$, $k\ge1$. For every integer $s_0\ge1$ there are constants $c$ and $d_0$, depending only on $s_0$, such that for all $d\ge d_0$ and all $k\ge1$
+\[ \sum_{s\ge s_0}N_s(d,k)\le c^{\,d}M(d+1-s_0). \]
+\end{lemma}\uses{sec:shapes-of-most-finite-categories--intro,sec:shapes-of-most-finite-categories--localisation,thm:shapes-of-most-finite-categories--semigroups-nilpotent}
+
+The proof bounds $N_s$ in three ranges of $s$. The first step has the main idea, that composites with outside morphisms have few possible values. The third step excludes categories with several large endomorphism monoids or with many morphisms between objects.
+
+\begin{proof}
+If $s=0$, the category consists of the monoid $\End(x)$ and $k-1$ isolated objects. This gives the first claim.
+
+\emph{Step 1: small $s$.} The outside morphisms touch at most $2s$ objects other than $x$, and all remaining objects other than $x$ are isolated. So the category is determined up to isomorphism by the class of the monoid $\End(x)$, the number $q\le2s$ of non-isolated objects other than $x$, the sources and targets of the elements of $O$, and the composites of composable pairs of non-identity morphisms not both in $E$. There are at most $(2s+1)^{2s+1}$ choices for $q$, the sources and the targets. An element $f\in O$ is composable with elements of $E$ on at most one side, since otherwise $f\in\End(x)$. The composite of $f$ with an element of $E$ is a morphism between $x$ and some $y\ne x$, hence an element of $O$. This leaves at most $s$ choices for each of at most $s(d-s)$ composites. There are at most $s^2$ composites of two elements of $O$. Each lies in a prescribed hom-set, which consists of morphisms in $E\cup O$ and at most one identity, so there are at most $d+1$ choices. Therefore
+\begin{equation}\label{eq:shapes-of-most-finite-categories--refined}
+ N_s(d,k)\le M(d+1-s)\,(2s+1)^{2s+1}\,s^{\,s(d-s)}\,(d+1)^{s^2}.
+\end{equation}
+For $s_0\le s\le10s_0$ and large $d$ this is at most $c_1^dM(d+1-s_0)$, where $c_1$ depends only on $s_0$, because $M$ is increasing for large arguments by Lemma~\ref{lem:shapes-of-most-finite-categories--monoid-growth}.
+
+\emph{Step 2: $10s_0<s\le d/2$.} For $1\le s\le d/2$ we have $s\le d+1$ and $(2s+1)^{2s+1}\le(d+1)^{3s}$, so \eqref{eq:shapes-of-most-finite-categories--refined} gives
+\begin{equation}\label{eq:shapes-of-most-finite-categories--coarse}
+ N_s(d,k)\le M(d+1-s)(d+1)^{s(d+3)}.
+\end{equation}
+Put $D=d+1-s_0$. For $s>10s_0$
+\[ D^2-(d+1-s)^2=(s-s_0)(2d+2-s-s_0)\ge0.9s\,(1.5d-s_0)\ge1.3sd \]
+for large $d$. By Lemma~\ref{lem:shapes-of-most-finite-categories--monoid-growth} with $\varepsilon=\frac1{20}$, $M(d+1-s)\le M(D)D^{-1.23sd}$. So $N_s(d,k)\le M(D)d^{-0.2sd}$ for large $d$, and the sum over these $s$ is at most $M(D)$.
+
+\emph{Step 3: $s>d/2$.} Now every object $j$ has $e_j<d/2$ non-identity endomorphisms. Let $dp_j$ and $dq_j$ be the numbers of non-identity morphisms into and out of $j$, so $\sum p_j=\sum q_j=1$ and $p_j+q_j\le1+e_j/d\le\frac32$. The number of composable pairs of non-identity morphisms is $d^2\sum p_jq_j$. Let $p=p_i$ be the largest of all the $p_j$ and $q_j$ (the other case is symmetric), and let $q=q_i$. If $p\le\frac34$, then $\sum p_jq_j\le p\sum q_j\le\frac34$. If $p>\frac34$, then $q\le\frac32-p$ and
+\[ \sum p_jq_j\le pq+(1-p)(1-q)\le3p-2p^2-\tfrac12\le\tfrac58 , \]
+because the middle expression increases with $q$ when $p>\frac12$. So there are at most $\frac34d^2$ such pairs, each with at most $d+1$ possible composites. At most $2d$ objects are not isolated, and the number of these categories is at most
+\begin{equation}\label{eq:shapes-of-most-finite-categories--spread}
+ (2d)^{2d+1}(d+1)^{3d^2/4}.
+\end{equation}
+By Lemma~\ref{lem:shapes-of-most-finite-categories--monoid-growth}, $M(D)\ge d^{0.9d^2}$ for large $d$, which is larger.
+\end{proof}\uses{lem:shapes-of-most-finite-categories--monoid-growth}
+
+\begin{proof}[Proof of Theorem~\ref{thm:shapes-of-most-finite-categories--uniform}]
+By Lemma~\ref{lem:shapes-of-most-finite-categories--localisation} with $s_0=2$ it remains to find $N_1(d,k)$. Let $d\ge3$ and $O=\{f\}$. Then $\End(x)$ has order $d\geq3$, and $x$ is the only object with an endomorphism monoid of that order.
+\begin{itemize}
+\item If $f$ is an endomorphism of $y\ne x$, then $\End(y)$ is one of the two monoids of order $2$. This gives $2M(d)$ classes if $k\ge2$.
+\item If $f$ joins $x$ and $y\ne x$, there are two directions, and every composite of $f$ with an element of $\End(x)$ is $f$; this rule is associative. This gives $2M(d)$ classes if $k\ge2$.
+\item If $f$ joins two different objects other than $x$, the only composites with $f$ are those with identities, and we get $M(d)$ classes if $k\ge3$.
+\end{itemize}
+So $N_1(d,k)=a_kM(d)$. The last sentence of the theorem follows from both bounds in Lemma~\ref{lem:shapes-of-most-finite-categories--monoid-growth}.
+\end{proof}\proves{thm:shapes-of-most-finite-categories--uniform}\uses{lem:shapes-of-most-finite-categories--localisation,lem:shapes-of-most-finite-categories--monoid-growth}
+
+\begin{proof}[Proof of Corollary~\ref{cor:shapes-of-most-finite-categories--total}]
+Theorem~\ref{thm:shapes-of-most-finite-categories--uniform} gives $T(n,1)=M(n)$, $T(n,2)=M(n-1)+4M(n-2)+O(c^nM(n-3))$ and $T(n,3)=M(n-2)+O(M(n-3))$. For $k\ge4$ we have $T(n,k)\le2M(n-3)$ if $n-k\ge d_0$, with a constant $d_0$. If $n-k<d_0$, then at most $2d_0$ objects are not isolated, so $T(n,k)$ is bounded by a constant. The sum over $k\ge4$ is $O(nM(n-3))$. The rest follows from Lemma~\ref{lem:shapes-of-most-finite-categories--monoid-growth}.
+\end{proof}\proves{cor:shapes-of-most-finite-categories--total}\uses{thm:shapes-of-most-finite-categories--uniform,lem:shapes-of-most-finite-categories--monoid-growth}
+
+\begin{proof}[Proof of Corollary~\ref{cor:shapes-of-most-finite-categories--uniform-objects}]
+By Theorem~\ref{thm:shapes-of-most-finite-categories--uniform} the weights $T(d+k,k)$, $1\le k\le K$, lie between $M(d+1)$ and $(1+\eta_d)M(d+1)$, where $\eta_d\to0$ does not depend on $k$ and $K$. So each probability is within a factor $1+\eta_d$ of $1/K$, and the distance is at most $\eta_d$.
+\end{proof}\proves{cor:shapes-of-most-finite-categories--uniform-objects}\uses{thm:shapes-of-most-finite-categories--uniform}
+\section{Typical shapes: trees, matchings, and a zero object}\label{sec:shapes-of-most-finite-categories--shapes}\ReaderFocus{thm:shapes-of-most-finite-categories--connected}
+
+We keep the notation $x$, $E$, $O$, $s$, $d$ and $N_s$ of Section~\ref{sec:shapes-of-most-finite-categories--localisation}. Each proof has the same plan: find the least $s$ that the condition allows, count the categories with that $s$ exactly, and use Lemma~\ref{lem:shapes-of-most-finite-categories--localisation} for the rest.
+
+\begin{proof}[Proof of Theorem~\ref{thm:shapes-of-most-finite-categories--connected}]
+Here $d=n-k$. Elements of $E$ are loops, so connectedness needs $s\ge k-1$. Let $s=k-1$. Then $O$ is the edge set of a spanning tree, without loops or parallel edges. Two elements of $O$ are never composable: the composite of $y\to z$ and $z\to w$ would be a morphism $y\to w$, where $w\ne y$ because the tree has no double edge, hence a further element of $O$, closing a cycle. So each vertex is only a source or only a sink for $O$. Each $f\in O$ at $x$ is the only morphism between its ends in its direction, so its composites with elements of $E$ equal $f$.
+
+Conversely every monoid, rooted tree and orientation in which each vertex is a source or a sink define a category by these rules: a product of composable non-identity morphisms that involves some $f\in O$ involves only that element of $O$ and equals $f$, so composition is associative. The order of $\End(x)$ is $n-2k+2$. When this exceeds $1$, the root is determined by the category. An isomorphism of such categories is an isomorphism of monoids together with an isomorphism of rooted oriented trees. A tree with $k\ge2$ vertices has two orientations of this kind, told apart by whether the root is a source or a sink. So there are exactly $2r_kM(n-2k+2)$ classes with $s=k-1$. By Lemma~\ref{lem:shapes-of-most-finite-categories--localisation} with $s_0=k$ the others number at most $c^dM(n-2k+1)$, and Lemma~\ref{lem:shapes-of-most-finite-categories--monoid-growth} finishes the proof.
+\end{proof}\proves{thm:shapes-of-most-finite-categories--connected}\uses{lem:shapes-of-most-finite-categories--localisation,lem:shapes-of-most-finite-categories--monoid-growth,sec:shapes-of-most-finite-categories--localisation}
+
+If only isolated objects are excluded, half as many outside morphisms suffice, and the tree is replaced by a matching.
+
+\begin{theorem}[No isolated objects, given Theorem~\ref{thm:shapes-of-most-finite-categories--semigroups-nilpotent}]\label{thm:shapes-of-most-finite-categories--no-isolated}
+Fix $j\ge1$. As $n\to\infty$, the number of categories with $n$ morphisms, $k$ objects and no isolated object is
+\[ (1+o(1))M(n-3j)\ \text{ if }k=2j+1,\qquad (b_j+o(1))M(n-3j+1)\ \text{ if }k=2j, \]
+where $b_1=4$ and $b_j=6$ for $j\ge2$. For $k=2j+1$ almost all of them are disjoint unions of a monoid and $j$ copies of the category $\bullet\to\bullet$.
+\end{theorem}\uses{sec:shapes-of-most-finite-categories--intro,sec:shapes-of-most-finite-categories--localisation,thm:shapes-of-most-finite-categories--semigroups-nilpotent}
+
+\begin{proof}
+Every object other than $x$ is touched by an element of $O$, and each element touches at most two of them. So $s\ge\lceil(k-1)/2\rceil=j$ in both cases.
+
+Let $k=2j+1$ and $s=j$. Then $O$ is a perfect matching of the other objects, no composites arise, and there is one class for each monoid of order $d+1-j=n-3j$.
+
+Let $k=2j$ and $s=j$. The $j$ elements of $O$ cover the $2j-1$ other objects with total incidence at most $2j$. Either one incidence is missing or one object is covered twice. In the first case one element of $O$ is a loop (two monoids of order $2$) or joins $x$ to another object (two directions), and the others form a matching. In the second case two elements form a path on three objects, and the others form a matching. This needs $j\ge2$, and the two arrows cannot be composable, since their composite would be a further element of $O$; so there are two orientations, $\bullet\to\bullet\leftarrow\bullet$ and $\bullet\leftarrow\bullet\to\bullet$. Two arrows with the same two ends would cover too few objects. In total there are $b_j$ classes for each monoid of order $d+1-j=n-3j+1$, if this order is at least $3$.
+
+In each case composites with $E$ are forced, as in the proof of Theorem~\ref{thm:shapes-of-most-finite-categories--connected}. Finally apply Lemma~\ref{lem:shapes-of-most-finite-categories--localisation} with $s_0=j+1$ and Lemma~\ref{lem:shapes-of-most-finite-categories--monoid-growth}.
+\end{proof}\uses{lem:shapes-of-most-finite-categories--localisation,lem:shapes-of-most-finite-categories--monoid-growth,thm:shapes-of-most-finite-categories--connected}
+
+\subsection*{Cauchy-complete categories}
+
+A category is \emph{Cauchy complete} if every idempotent $e$ splits: $e=ip$ with $pi$ an identity. Every presheaf category on a finite category is the presheaf category of a Cauchy-complete one, unique up to equivalence. A monoid is Cauchy complete only if it is a group, so the many monoids with nontrivial idempotents drop out. The slides \cite{shapes-of-most-finite-categories--cruttwell} give this as a reason to count Cauchy-complete categories and end with the question how many there are; \cite{shapes-of-most-finite-categories--phal-companion} names their asymptotic structure as open. The table in the slides looks tame: there are $1311$ with nine morphisms, against $3687822931$ in all. The next theorem says that the large numbers return, three morphisms later. Already with twelve morphisms there are at least $3661522792$: this is the number of 3-nilpotent semigroups of order $8$ in which not all products agree \cite[A383885]{shapes-of-most-finite-categories--oeis}, and each of them gives a different one by the construction in the theorem.
+
+\begin{theorem}[Cauchy-complete categories, given Theorem~\ref{thm:shapes-of-most-finite-categories--semigroups-nilpotent}]\label{thm:shapes-of-most-finite-categories--cauchy}
+Let $T^{cc}(n,k)$ be the number of Cauchy-complete categories with $n$ morphisms and $k$ objects. As $n-k\to\infty$, uniformly in $k\ge2$,
+\[ T^{cc}(n,k)=(1+o(1))\,M(n-k-1). \]
+As $n\to\infty$, the number of all Cauchy-complete categories with $n$ morphisms is $(1+o(1))M(n-3)$. Almost all of these have two objects and are obtained from a 3-nilpotent semigroup $S$ of order $n-4$ by adjoining an identity to $S$ and then splitting the zero of $S$, which adds a zero object, that is, an object with exactly one morphism to and one from every object.
+\end{theorem}\uses{sec:shapes-of-most-finite-categories--intro,sec:shapes-of-most-finite-categories--shapes,thm:shapes-of-most-finite-categories--semigroups-nilpotent}
+
+The shift by three is the price of splitting one nontrivial idempotent: a further identity, an inclusion and a retraction.
+
+\begin{proof}
+\emph{Groups.} Suppose that $\End(x)$ is a group. There are at most $m^{m\log_2m}$ groups of order $m$. If $1\le s\le d/2$, replace $M(d+1-s)$ in \eqref{eq:shapes-of-most-finite-categories--coarse} by this bound; if $s=0$, the bound itself applies. The number of such categories is at most $d^{d^2/2+O(d\log d)}$. For $s>d/2$ the bound \eqref{eq:shapes-of-most-finite-categories--spread} applies. Both are $o(M(d-1))$ by Lemma~\ref{lem:shapes-of-most-finite-categories--monoid-growth}.
+
+\emph{Three further morphisms.} Suppose that $\End(x)$ is not a group. Being finite, it contains an idempotent $e\ne1_x$. Let $e=ip$ with $pi=1_y$. If $y=x$, then $pi=1_x$ in a finite monoid forces $ip=1_x$, which is false. So $y\ne x$, and $i,p\in O$. Outside $\End(x)$ there are at least the three morphisms $1_y$, $i$, $p$, and $s\ge2$.
+
+\emph{The case $s=2$.} Then $O=\{i,p\}$, the other $k-2$ objects are isolated, $\End(y)=\{1_y\}$, and $i$ and $p$ are the only morphisms between $x$ and $y$. So $mi=i$ and $pm=p$ for all $m\in\End(x)$, whence $e$ is a zero of $\End(x)$. Every idempotent other than $1_x$ splits through $y$ and is therefore equal to $e$. Conversely, let $P$ be a monoid of order at least $2$ with a zero whose only idempotents are the identity and the zero. Splitting the zero gives a Cauchy-complete category of this kind, and it determines $P$. So the number of classes with $s=2$ in which $\End(x)$ is not a group is the number of such $P$ of order $d-1$. It is at most $M(d-1)$. If $S$ is 3-nilpotent, then $S^1$ has this property, since an idempotent $a\in S$ satisfies $a=a^3=\theta$. So the number is $(1+o(1))M(d-1)$ by Lemma~\ref{lem:shapes-of-most-finite-categories--monoids-from-semigroups}.
+
+\emph{The case $s\ge3$.} By Lemma~\ref{lem:shapes-of-most-finite-categories--localisation} with $s_0=3$ there are at most $c^dM(d-2)=o(M(d-1))$ classes.
+
+This proves the first claim, as $d-1=n-k-1$. For the second, $k=1$ gives groups only, $k=2$ gives $(1+o(1))M(n-3)$, and the terms with $k\ge3$ sum to $O(nM(n-4))=o(M(n-3))$, where bounded values of $n-k$ are treated as in the proof of Corollary~\ref{cor:shapes-of-most-finite-categories--total}.
+\end{proof}\uses{lem:shapes-of-most-finite-categories--localisation,lem:shapes-of-most-finite-categories--monoid-growth,lem:shapes-of-most-finite-categories--monoids-from-semigroups,cor:shapes-of-most-finite-categories--total}
+
+\subsection*{Up to equivalence}
+The slides \cite{shapes-of-most-finite-categories--cruttwell} expect an asymptotic count up to equivalence as well.
+
+\begin{proposition}[Equivalence and Morita equivalence, given Theorem~\ref{thm:shapes-of-most-finite-categories--semigroups-nilpotent}]\label{prop:shapes-of-most-finite-categories--equivalence}
+As $n\to\infty$, the number of equivalence classes of categories that contain a category with $n$ morphisms is $(1+o(1))M(n)$. The same holds for Morita equivalence, where two categories are identified when their Cauchy completions are equivalent.
+\end{proposition}\uses{sec:shapes-of-most-finite-categories--intro,sec:shapes-of-most-finite-categories--shapes,thm:shapes-of-most-finite-categories--semigroups-nilpotent}
+
+\begin{proof}
+Both numbers are at most $C(n)=(1+o(1))M(n)$ by Corollary~\ref{cor:shapes-of-most-finite-categories--total}. Consider the monoids $S^1$ of order $n\ge2$ with $S$ 3-nilpotent. Their number is $(1+o(1))M(n)$ by Lemma~\ref{lem:shapes-of-most-finite-categories--monoids-from-semigroups}. The Cauchy completion of $S^1$ has, up to isomorphism, the two objects given by the idempotents $1$ and $\theta$, with endomorphism monoids $S^1$ and $\{\theta\}$. So it determines $S^1$ up to isomorphism, and these monoids are pairwise not Morita equivalent, hence not equivalent.
+\end{proof}\uses{cor:shapes-of-most-finite-categories--total,lem:shapes-of-most-finite-categories--monoids-from-semigroups}
+
+\subsection*{Categories without identities}
+
+A \emph{semigroupoid} is a directed multigraph with an associative composition of composable arrows; identities are not required. A vertex is isolated if no arrow touches it.
+
+\begin{theorem}[Semigroupoids, given Theorem~\ref{thm:shapes-of-most-finite-categories--semigroups-nilpotent}]\label{thm:shapes-of-most-finite-categories--semigroupoids}
+There is a constant $c$ such that, as $n\to\infty$, the number of semigroupoids with $n$ arrows and no isolated vertex is
+\[ S(n)+4S(n-1)+O\bigl(c^{\,n}S(n-2)\bigr). \]
+So almost every semigroupoid without isolated vertices is a semigroup.
+\end{theorem}\uses{sec:shapes-of-most-finite-categories--intro,sec:shapes-of-most-finite-categories--shapes,thm:shapes-of-most-finite-categories--semigroups-nilpotent}
+
+\begin{proof}
+Let $x$ be a vertex with the largest number $m$ of loops, $E$ the set of these loops, and $O$ the set of the other $s=n-m$ arrows. If $s=0$, there are $S(n)$ classes. Let $s=1$, $O=\{f\}$ and $n\ge3$, so that $x$ is unique. Then $f$ is a loop at another vertex with $ff=f$ (one class for each semigroup), or joins $x$ to another vertex (two), or joins two other vertices (one). This gives $4S(n-1)$.
+
+For $s\ge2$ the proof of Lemma~\ref{lem:shapes-of-most-finite-categories--localisation} with $s_0=2$ applies with these changes. Put $S(n-s)$ in place of $M(d+1-s)$, and $n$ in place of $d$ and of $d+1$ in the numbers of arrows and of values. Use Lemma~\ref{lem:shapes-of-most-finite-categories--semigroup-growth} in place of Lemma~\ref{lem:shapes-of-most-finite-categories--monoid-growth}. Composites of $f\in O$ with elements of $E$ are again in $O$, and Step~3 uses only the numbers of arrows into and out of each vertex.
+\end{proof}\uses{lem:shapes-of-most-finite-categories--localisation,lem:shapes-of-most-finite-categories--semigroup-growth}
+\section{Labelled categories}\label{sec:shapes-of-most-finite-categories--labelled}\ReaderFocus{thm:shapes-of-most-finite-categories--labelled}
+
+Let $L(n,k)$ be the number of categories with $k$ objects whose set of morphisms is $\{1,\dots,n\}$, where each object is identified with its identity morphism. We keep the notation $x$, $E$, $O$ and $s$ of Section~\ref{sec:shapes-of-most-finite-categories--localisation}. That almost all labelled categories have one object is proved in \cite{shapes-of-most-finite-categories--phal-companion}. An isomorphism class whose members have the automorphism group $A$ contributes $n!/|A|$ to it. Isolated objects can be permuted freely, so labelling gives an advantage to categories with few isolated objects. If $k$ is very large compared with $d=n-k$, this advantage outweighs the large monoid. The change happens near $k=d^{d/2}$.
+
+\begin{theorem}[Labelled counts, given Theorem~\ref{thm:shapes-of-most-finite-categories--semigroups-nilpotent}]\label{thm:shapes-of-most-finite-categories--labelled}
+Let $\varepsilon>0$ and $d=n-k$. As $d\to\infty$, uniformly in $1\le k\le d^{(1/2-\varepsilon)d}$,
+\[ L(n,k)=(1+o(1))\,\frac{n!}{(k-1)!}\,M(d+1). \]
+If $d\to\infty$ with $k\ge d^{(1/2+\varepsilon)d}$, the ratio of the two sides tends to infinity.
+\end{theorem}\uses{sec:shapes-of-most-finite-categories--labelled,sec:shapes-of-most-finite-categories--intro,thm:shapes-of-most-finite-categories--semigroups-nilpotent}
+
+\begin{proof}
+\emph{Large $k$.} Take $d$ pairwise disjoint arrows and $k-2d$ isolated objects. The automorphism group has order $d!\,(k-2d)!$. There are at most $(d+1)^{d^2}$ monoids of order $d+1$. So the ratio of the two sides, without the factor $1+o(1)$, is at least
+\[ \frac{(k-1)!}{(k-2d)!\,d!\,M(d+1)}\ge(k-2d)^{2d-1}\,d^{-d}\,(d+1)^{-d^2}. \]
+For large $d$ we have $k-2d\ge k/2$, so this is $d^{G}$ with $G\ge(1+2\varepsilon)d^2-d^2-O(d)$, which tends to infinity.
+
+\emph{Small $k$, the main term.} Put $\kappa=\max(\frac14,\frac12-\varepsilon)$. So $\frac14\le\kappa<\frac12$ and $k\le d^{\kappa d}$. If $s=0$ and $d\ge1$, the automorphism group is $\Aut(\End(x))\times\Sym(k-1)$. By Lemma~\ref{lem:shapes-of-most-finite-categories--monoids-from-semigroups} a proportion $1-o(1)$ of the monoids of order $d+1$ is rigid. So the classes with $s=0$ have $(1+o(1))\frac{n!}{(k-1)!}M(d+1)$ labellings.
+
+\emph{Small $k$, the classes with $s\ge1$.} Let $\ell$ be the number of elements of $O$ with exactly one end at $x$. The others, $s-\ell$ in number, do not touch $x$. For an object $j\ne x$ let $m_j$ be the number of elements of $O$ into $j$ plus the number out of $j$, so that a loop counts twice. Then $\sum_jm_j=2s-\ell$. Let $u$ be the number of non-isolated objects other than $x$. Each of them has $m_j\ge1$, so $u\le2s-\ell$. If $j$ has $e_j$ non-identity endomorphisms, then $e_j\le|E|=d-s$, so $m_j\le s+e_j\le d$. We bound three numbers.
+\begin{itemize}
+\item \emph{Labellings.} At least $k-1-u$ objects are isolated, so a class has at most $\frac{n!}{(k-1-u)!}\le k^u\frac{n!}{(k-1)!}$ labellings.
+\item \emph{Composites.} An element of $O$ and one of $E$ can be composed in at most $\ell(d-s)$ ways. Two elements of $O$ can be composed at $x$ in at most $\ell^2/4$ ways. At a non-isolated object $j\ne x$ there are at most $m_j^2/4$ ways, and none if $m_j=1$, hence at most $\frac14(m_j-1)(m_j+3)\le\frac14(m_j-1)(d+3)$. The sum over these $j$ is at most $\frac14(2s-\ell-u)(d+3)$. Each composite has at most $d+1$ values.
+\item \emph{Monoids, sources and targets.} Let $\eta=\frac18(1-2\kappa)$. By Lemma~\ref{lem:shapes-of-most-finite-categories--monoid-growth}, $M(d+1-s)\le M(d+1)(d+1)^{-(1-\eta)s(2d+2-s)}$ for large $d$. There are at most $(2s+1)^{2s+1}=(d+1)^{O(s)}$ choices of sources and targets.
+\end{itemize}
+So the classes with given $s$, $\ell$ and $u$ together have at most $\frac{n!}{(k-1)!}M(d+1)(d+1)^G$ labellings, where
+\[ G\le-s(2d-s)+2\eta sd+\ell(d-s)+\frac{\ell^2}4+\frac{(2s-\ell-u)d}4+\kappa du+O(s). \]
+The constant in $O(s)$ is absolute. As $\kappa\ge\frac14$ and $u\le2s-\ell$, the two terms with $u$ add up to at most $\kappa d(2s-\ell)$. Hence $G\le F(\ell)+2\eta sd+O(s)$ with
+\[ F(\ell)=-s(2d-s)+\ell(d-s)+\frac{\ell^2}4+\kappa d(2s-\ell). \]
+This is convex in $\ell$, so on $[0,s]$ its largest value is at an end. Since $s\le d$,
+\begin{align*}
+ F(0)&=-sd\Bigl(2-2\kappa-\frac sd\Bigr)\le-(1-2\kappa)sd,\\
+ F(s)&=-sd\Bigl(1-\kappa-\frac s{4d}\Bigr)\le-\Bigl(\frac34-\kappa\Bigr)sd\le-(1-2\kappa)sd.
+\end{align*}
+The last step uses $\kappa\ge\frac14$ again. With the choice of $\eta$ we get $G\le-\frac34(1-2\kappa)sd+O(s)\le-\frac12(1-2\kappa)sd$ for large $d$. For each $s$ there are at most $(s+1)(2s+1)$ pairs $(\ell,u)$. So the sum of $(d+1)^G$ over all $s\ge1$, $\ell$ and $u$ tends to $0$, uniformly in $k$.
+\end{proof}\uses{sec:shapes-of-most-finite-categories--localisation,lem:shapes-of-most-finite-categories--monoids-from-semigroups,lem:shapes-of-most-finite-categories--monoid-growth}
+
+The unlabelled count in Theorem~\ref{thm:shapes-of-most-finite-categories--uniform} has no such threshold and is uniform in all $k$. The second statement of Theorem~\ref{thm:shapes-of-most-finite-categories--labelled} is elementary and does not use Theorem~\ref{thm:shapes-of-most-finite-categories--semigroups-nilpotent}.
+\section{What is proved, and its limits}\label{sec:shapes-of-most-finite-categories--limits}
+
+Given that almost all semigroups are 3-nilpotent, a typical finite category puts all its morphisms at one object, except those that a condition forces to be elsewhere. Connectedness forces a tree, the absence of isolated objects a matching, and Cauchy completeness the splitting of one zero. Table~\ref{tab:shapes-of-most-finite-categories--summary} collects the counts up to isomorphism.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lll}
+\toprule
+categories with $n$ morphisms & asymptotic number & statement\\
+\midrule
+all & $M(n)$ & Corollary~\ref{cor:shapes-of-most-finite-categories--total}\\
+$k$ objects, $n-k\to\infty$ & $M(n-k+1)$ & Theorem~\ref{thm:shapes-of-most-finite-categories--uniform}\\
+connected, $k\ge2$ objects & $2r_kM(n-2k+2)$ & Theorem~\ref{thm:shapes-of-most-finite-categories--connected}\\
+no isolated object, $2j+1$ objects & $M(n-3j)$ & Theorem~\ref{thm:shapes-of-most-finite-categories--no-isolated}\\
+no isolated object, $2$ objects & $4M(n-2)$ & Theorem~\ref{thm:shapes-of-most-finite-categories--no-isolated}\\
+no isolated object, $2j\ge4$ objects & $6M(n-3j+1)$ & Theorem~\ref{thm:shapes-of-most-finite-categories--no-isolated}\\
+Cauchy complete & $M(n-3)$ & Theorem~\ref{thm:shapes-of-most-finite-categories--cauchy}\\
+Cauchy complete, $k\ge2$ objects, $n-k\to\infty$ & $M(n-k-1)$ & Theorem~\ref{thm:shapes-of-most-finite-categories--cauchy}\\
+\bottomrule
+\end{tabular}
+\caption{Asymptotic counts, all given Theorem~\ref{thm:shapes-of-most-finite-categories--semigroups-nilpotent}. In the rows for connected categories and for categories without isolated objects, $k$ and $j$ are fixed.}\label{tab:shapes-of-most-finite-categories--summary}
+\end{table}
+
+\emph{Scope.} All results marked so depend on Theorem~\ref{thm:shapes-of-most-finite-categories--semigroups-nilpotent}, which is assumed and not proved here. The number of objects is fixed in Theorems~\ref{thm:shapes-of-most-finite-categories--connected} and~\ref{thm:shapes-of-most-finite-categories--no-isolated}; Theorems~\ref{thm:shapes-of-most-finite-categories--uniform} and~\ref{thm:shapes-of-most-finite-categories--cauchy} are uniform in it, and Theorem~\ref{thm:shapes-of-most-finite-categories--labelled} in the stated range. The constants $c$ and the sizes from which the estimates hold are not computed. The limit $M(n)/C(n)\to1$ was proved before, as described in Section~\ref{sec:shapes-of-most-finite-categories--intro}.
+
+\emph{Small sizes.} The limits are not visible for small $n$, because most semigroups of order $2$ to $6$ are not 3-nilpotent. For $k=2$ the ratio $T(n,2)/M(n-1)$ is $1.51$ for $n=8$ and $1.12$ for $n=9$, and the number of connected categories with two objects divided by $2M(n-2)$ is still $1.78$ for $n=9$, by the tables in \cite[A125697, A125699]{shapes-of-most-finite-categories--oeis}. The counts for the least $s$ in the proofs are exact, not asymptotic. The directory \texttt{verification} has a short program that enumerates all categories with at most four non-identity morphisms and at most five objects and confirms these counts; the command is in its \texttt{README.md}. No proof depends on it.
+\endgroup
