@@ -1,5 +1,17 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.81.0
+
+One new chapter:
+
+- Sum-Zero Quadratic Forms with One Positive Square: Light Cones, Games, and Dirichlet Laws.
+
+Extended:
+
+- Multi-Copy Amplification, Generalized Lovász Bounds, and Regularized Schrijver Numbers. The bound for the four-state kernel has the exact value (799 - 138 sqrt 10)/106, and no finite power of the kernel attains it. A remark explains, by a theorem of Strassen in the form of Zuiddam, that the asymptotic rate is a minimum over a family of functionals.
+
+No released statement or number has changed.
+
 ## v0.80.1
 
 The recorded output of the check in the chapter Commuting Laws and the Flags of a Projective Plane is now the file check.txt.

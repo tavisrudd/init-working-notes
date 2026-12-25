@@ -1,5 +1,13 @@
 # Positivity and Hidden Structure: changes
 
+## v0.81.0
+
+Extended:
+
+- Three Density Thresholds for Random Matchings of a Finite Connected Graph: Independence, Covers, Sources. A remark on hypergraphs: the criterion for random matchings from independent sources when any two edges share at most one vertex, an example where it fails for larger overlaps, and a short proof, from the triangle, of a theorem of He, Li, Liu, Wang and Xia.
+
+No released statement or number has changed.
+
 ## v0.65.0
 
 Credits and remarks on sources corrected or added in:
