@@ -1,5 +1,14 @@
 # Positivity and Hidden Structure: changes
 
+## v0.62.0
+
+Three new chapters, one chapter extended.
+
+- Markov Blankets of Repulsive Binary Variables Split into Two Independent Parts.
+- At Weak Noise, the Junctions of Flat Valleys Show Circulation without Net Flux Only as Speed.
+- Every Nondegenerate Stable Linear Diffusion Has Linear Coordinates Half of Which Are Mutually Separated.
+- Extended: Chapter D37, on compatible pair laws and negative mass, has four new sections. They give the exact least negative mass of every box on a cycle and the exact value for few letters, the price 1 + 1/n of the wheel with n ≥ 3 spokes (4/3 for the complete graph on four vertices), a lower bound for every graph with a triangle, better lower bounds for complete graphs and for K_{3,3}, the 2-trees of price 1, and the supremum 3/2 over 2-trees. For two letters the values on a cycle follow from work of Das, Kundu and Sarkar and of Araújo, Quintino, Budroni, Terra Cunha and Cabello. Theorem D37.2.3, quoted before from Kharoof, Ipek and Okay, is now stated for alphabets of any finite sizes, with a description by circulations, and proved. The classification is theirs. No listed released statement changed. Sentences after D37.2.4, D37.4.5, D37.4.6, D37.5.3 and D37.5.4 point to the new results.
+
 ## v0.60.0
 
 The working notes now have one PDF for each part. The numbers of chapters, sections, theorems and equations are unchanged. Tables and figures are numbered within each part.

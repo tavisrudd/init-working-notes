@@ -1,0 +1,636 @@
+\part{Markov Blankets of Repulsive Binary Variables Split into Two Independent Parts}\label{part:no-blanket-under-repulsion}
+\begingroup
+\newcommand{\PP}{\mathbb P}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\MI}{\operatorname{I}}
+\newcommand{\indep}{\perp\mkern-9.5mu\perp}
+\begin{abstract}
+A Markov blanket between two groups of random variables is a third group given which they are independent. We prove that repulsion leaves almost no room for blankets. Let finitely many variables with values $0$ and $1$ have nonpositive pair covariances after every conditioning on others of them. Then two groups are independent given a third if and only if no path of nonzero covariances joins them through it; equivalently, the third group splits into two parts, one for each side, that belong to two independent halves. The reason is an identity: the mean size of a conditional covariance grows by an explicit nonnegative term with each further variable that is observed. For a determinantal law with real symmetric or Hermitian kernel on a finite set the path is one of nonzero kernel entries. This answers a question of Kulesza and Taskar; for real symmetric kernels it already follows from results of Bufetov, Qiu and Shamov and of Sadeghi and Rinaldo. For determinantal processes with a Hermitian kernel and a reference measure without atoms a blanket is, up to null sets, a region that splits into two parts between which the kernel vanishes. So in the sine process and in the infinite Ginibre process no two disjoint regions of positive measure are independent given the points in a third one. In the steady state of symmetric exclusion on a finite connected graph with reservoirs of at least two different densities, any two sites are dependent given any set of other sites. The rule also holds for bounded particle numbers with stable generating polynomial. For Rayleigh laws we show that near independence of two variables given all others forces the law to be near one in which the others split, with the best possible exponent. Negative association alone does not suffice for the rule.
+\end{abstract}
+\section{Introduction}\label{sec:no-blanket-under-repulsion--intro}\ReaderFocus{thm:no-blanket-under-repulsion--faithful}
+
+Can one variable hide another? Let $X_1,X_2,X_3$ take the values $0$ and $1$, and suppose that $X_1$ and $X_3$ are independent given $X_2$, so that whoever sees $X_2$ learns nothing about $X_1$ from $X_3$. If $X_2$ is not constant, then
+\[
+ \Cov(X_1,X_3)=\frac{\Cov(X_1,X_2)\,\Cov(X_2,X_3)}{\Var X_2}.
+\]
+Now let the variables repel each other: no two of them have a positive covariance. The right side is a product of two numbers $\le0$, so it is $\ge0$, while the left side is $\le0$. Both are $0$. So $X_2$ can hide $X_1$ from $X_3$ only if it is uncorrelated with one of them.
+
+We prove that this holds for any number of variables, if the repulsion persists after conditioning. A group of variables that makes two others independent consists of two groups, one for each side, which have nothing to do with each other.
+
+\begin{definition}[Repulsive law]\label{def:no-blanket-under-repulsion--repulsive}
+Let $V$ be a finite set and let $X=(X_v)_{v\in V}$ be a random vector in $\{0,1\}^V$ with law $P$. For $A\subseteq V$ let $X_A=(X_v)_{v\in A}$. A pattern $a\in\{0,1\}^A$ is \emph{live} if $\PP(X_A=a)>0$. The law $P$ is
+\emph{repulsive} if
+\[
+ \Cov(X_i,X_e\mid X_A=a)\le0\qquad\text{for all } i\ne e,\text{ all }A\subseteq V\setminus\{i,e\}\text{ and all live }a .
+\]
+The \emph{covariance graph} $G$ of $P$ has the vertex set $V$ and an edge $ie$ when $\Cov(X_i,X_e)\ne0$. For $S\subseteq V$, $G[S]$ is the induced subgraph.
+\end{definition}\uses{sec:no-blanket-under-repulsion--intro}\ReaderCites{no-blanket-under-repulsion--Pemantle,no-blanket-under-repulsion--KahnNeiman,strongly-rayleigh-four-points-quaternions--BBL}
+
+Patterns of probability zero are allowed. Conditional statements concern live patterns only: $X_I\indep X_E\mid X_B$ means that $X_I$ and $X_E$ are independent under $\PP(\,\cdot\mid X_B=b)$ for every live $b$.
+
+\begin{definition}[Markov blanket]\label{def:no-blanket-under-repulsion--blanket}
+Let $I,E,B\subseteq V$ be disjoint, $I,E\ne\emptyset$. The set $B$ is a \emph{Markov blanket} between $I$ and $E$ if $X_I\indep X_E\mid X_B$. The empty set is a blanket if $X_I$ and $X_E$ are independent.
+\end{definition}\uses{def:no-blanket-under-repulsion--repulsive}
+
+The term is in use in the \emph{free energy principle}, a framework of theoretical biology in which the variables of a random system in a steady state are divided into internal states, external states and a blanket that makes the two independent. The principle reads the internal states as inferring the external ones, and it takes such a division as its starting point; see Aguilera, Millidge, Tschantz and Buckley \cite{no-blanket-under-repulsion--Aguilera}. So one would like to know which steady states have a blanket. Here a blanket is conditional independence in one law, as in Definition~\ref{def:no-blanket-under-repulsion--blanket}. We say nothing about trajectories in time, nor about which variables act on which.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.95,dot/.style={circle,draw,fill=white,inner sep=2pt},inner side/.style={circle,draw,fill=black,inner sep=2pt},outer side/.style={rectangle,draw,fill=black!25,inner sep=2.6pt}]
+\begin{scope}
+\draw[gray,rounded corners] (0.55,-0.95) rectangle (3.45,0.95);
+\node[font=\small] at (2,1.2) {$B$};
+\draw[thick] (-0.3,0)--(1,0.45) (-0.3,0)--(1,-0.45) (1,0.45)--(1.5,-0.1) (4.3,0)--(3,0.45) (3,0.45)--(2.7,-0.45);
+\draw[densely dotted] (2.05,-0.95)--(2.05,0.95);
+\node[inner side] at (-0.3,0) {}; \node[outer side] at (4.3,0) {};
+\foreach \p in {(1,0.45),(1,-0.45),(1.5,-0.1),(3,0.45),(2.7,-0.45)} {\node[dot] at \p {};}
+\node[font=\small] at (-0.7,0) {$I$}; \node[font=\small] at (4.7,0) {$E$};
+\node[font=\small] at (1.62,0.62) {$B_1$}; \node[font=\small] at (2.45,0.62) {$B_2$};
+\node[font=\small] at (2,-1.35) {$X_I$ and $X_E$ are independent given $X_B$};
+\end{scope}
+\begin{scope}[xshift=7.3cm]
+\draw[gray,rounded corners] (0.55,-0.95) rectangle (3.45,0.95);
+\node[font=\small] at (2,1.2) {$B$};
+\draw[ultra thick] (-0.3,0)--(1,0.45)--(1.5,-0.1)--(2.7,-0.45)--(4.3,0);
+\draw[thick] (-0.3,0)--(1,-0.45) (2.7,-0.45)--(3,0.45);
+\node[inner side] at (-0.3,0) {}; \node[outer side] at (4.3,0) {};
+\foreach \p in {(1,0.45),(1,-0.45),(1.5,-0.1),(3,0.45),(2.7,-0.45)} {\node[dot] at \p {};}
+\node[font=\small] at (-0.7,0) {$I$}; \node[font=\small] at (4.7,0) {$E$};
+\node[font=\small] at (2,-1.35) {$X_I$ and $X_E$ are dependent given $X_B$};
+\end{scope}
+\end{tikzpicture}
+\caption{Covariance graphs of two repulsive laws. An edge is a nonzero covariance. On the left no path leads through $B$ from $I$ to $E$, and $B$ falls into two parts, one for each side. On the right a path (heavy) goes through, and $X_B$ does not make $X_I$ and $X_E$ independent, although no edge joins $I$ to $E$.}\label{fig:no-blanket-under-repulsion--blanket}
+\end{figure}
+
+\begin{theorem}[Blankets of repulsive laws]\label{thm:no-blanket-under-repulsion--faithful}
+Let $P$ be a repulsive law on $\{0,1\}^V$, $V$ finite, with covariance graph $G$, and let $I,E,B\subseteq V$ be disjoint, $I,E\neq\emptyset$. The following are equivalent.
+\begin{enumerate}
+\item $X_I\indep X_E\mid X_B$.
+\item No path of $G[I\cup B\cup E]$ joins $I$ to $E$.
+\item $B=B_1\sqcup B_2$ with $X_{I\cup B_1}\indep X_{E\cup B_2}$.
+\end{enumerate}
+\end{theorem}\uses{def:no-blanket-under-repulsion--repulsive,def:no-blanket-under-repulsion--blanket}\ReaderCites{no-blanket-under-repulsion--Sadeghi,no-blanket-under-repulsion--SadeghiRinaldo}
+
+The proof is in Section~\ref{sec:no-blanket-under-repulsion--faithfulness}. In a Markov random field a path from $I$ to $E$ through $B$ is cut by observing $B$. Under repulsion observing $B$ opens the path. The reason is an identity (Lemma~\ref{lem:no-blanket-under-repulsion--conditioning-identity}): the mean size of the covariance of $X_i$ and $X_e$ given $X_A$ grows by an explicit term $\ge0$ when one more variable is observed. More knowledge can only reveal dependence.
+
+\begin{example}[Drawing without replacement]\label{ex:no-blanket-under-repulsion--three}
+Draw $k$ of $n$ balls at random, $0<k<n$, and let $X_v$ tell whether ball $v$ is drawn. Any two of these indicators have the covariance $-\frac{k(n-k)}{n^2(n-1)}<0$. If some balls are known to be drawn or not, the rest is again such a sample, so the law is repulsive. The covariance graph is complete. By Theorem~\ref{thm:no-blanket-under-repulsion--faithful} no two balls are independent given any set of others. A spanning tree of the complete graph $K_4$, drawn uniformly, is less simple. There two opposite edges are independent, and they become dependent as soon as any other edge is observed (Example~\ref{ex:no-blanket-under-repulsion--k4}).
+\end{example}
+
+\subsection*{Examples of repulsive laws}
+
+Theorem~\ref{thm:no-blanket-under-repulsion--faithful} turns a question about conditional independence into one about pairs. Table~\ref{tab:no-blanket-under-repulsion--laws} lists what it gives for some laws. For a determinantal law on a finite set the graph is that of the nonzero entries of the kernel (Theorem~\ref{thm:no-blanket-under-repulsion--dpp}). This answers a question of Kulesza and Taskar. For real symmetric kernels the answer already follows from two known results, one of Bufetov, Qiu and Shamov and one stated by Sadeghi and Rinaldo; our proof also covers Hermitian kernels. In the steady state of symmetric exclusion between reservoirs of different densities there is no blanket at all (Theorem~\ref{thm:no-blanket-under-repulsion--ssep}): any two sites are dependent, whatever set of other sites is observed.
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{0.38\textwidth}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}@{}}
+\toprule
+Law & Edge between $u$ and $w$ & Source\\
+\midrule
+repulsive law on $\{0,1\}^V$, $V$ finite & $\Cov(X_u,X_w)\ne0$ & Theorem~\ref{thm:no-blanket-under-repulsion--faithful}\\
+determinantal law on a finite set, kernel $K$ Hermitian, $0\le K\le1$ & $K_{uw}\ne0$ & Theorem~\ref{thm:no-blanket-under-repulsion--dpp}\\
+random spanning tree of a finite connected graph without loops, positive edge weights & transfer current $Y(u,w)\ne0$ & Theorem~\ref{thm:no-blanket-under-repulsion--dpp}, Corollary~\ref{cor:no-blanket-under-repulsion--trees}\\
+steady state of symmetric exclusion on a finite connected graph, two reservoir densities different & every pair & Theorem~\ref{thm:no-blanket-under-repulsion--ssep}\\
+bounded particle numbers $N_v$, $V$ finite, with stable generating polynomial & $\Cov(N_u,N_w)\ne0$ & Theorem~\ref{thm:no-blanket-under-repulsion--multi-occupancy}\\
+\bottomrule
+\end{tabular}
+\caption{In each case $B$ is a blanket between $I$ and $E$ if and only if no path with interior in $B$ joins $I$ to $E$.}\label{tab:no-blanket-under-repulsion--laws}
+\end{table}
+
+For determinantal point processes with a nonatomic reference measure there are no single points to join. There a blanket is a region that splits into two parts, up to null sets, between which the kernel vanishes (Theorem~\ref{thm:no-blanket-under-repulsion--continuum}). The kernels of the sine process and of the infinite Ginibre process vanish almost nowhere. So in these processes no two disjoint regions of positive measure are conditionally independent given the points in a third one (Corollary~\ref{cor:no-blanket-under-repulsion--sine}).
+
+The last section is quantitative, for Rayleigh laws, a smaller class than the repulsive ones. If $X_i$ and $X_e$ are nearly independent given all other variables, then the law is near one for which the others split, with a bound that has the best possible exponent (Theorem~\ref{thm:no-blanket-under-repulsion--stability}).
+
+Negative association, a common notion of negative dependence, does not suffice for Theorem~\ref{thm:no-blanket-under-repulsion--faithful}. There is a strictly positive negatively associated law on $\{0,1\}^4$ in which $\{3,4\}$ is a blanket between $1$ and $2$ although $\Cov(X_1,X_2)\ne0$ (Example~\ref{ex:no-blanket-under-repulsion--na-witness}). Repulsion has to persist after conditioning.
+
+\subsection*{Related work}
+
+\emph{Repulsive laws.} Laws with nonpositive pair covariances after every conditioning are Pemantle's laws with the hereditary negative lattice condition \cite{no-blanket-under-repulsion--Pemantle}. Kahn and Neiman \cite[Proposition 2]{no-blanket-under-repulsion--KahnNeiman} call them conditionally negatively correlated and note, as do Borcea, Br\"and\'en and Liggett \cite[Remark 2.2]{strongly-rayleigh-four-points-quaternions--BBL}, that the two definitions agree. The law of total covariance was used in the same way for positive dependence by Fallat, Lauritzen, Sadeghi, Uhler, Wermuth and Zwiernik \cite{no-blanket-under-repulsion--Fallat}, who showed that for the laws called MTP$_2$ independence persists when more variables are observed. For repulsion it persists when fewer are observed.
+
+\emph{Graphs.} A law is called faithful to a graph if the graph tells exactly which conditional independences hold. When it does so by the rule in Theorem~\ref{thm:no-blanket-under-repulsion--faithful}, the graph is called bidirected. Sadeghi \cite[Corollary 30]{no-blanket-under-repulsion--Sadeghi} showed that a law is faithful to a bidirected graph if and only if it satisfies composition, singleton-transitivity and downward stability. The last property says that independence of two variables given a set $C$ implies independence given each subset of $C$. We prove that every repulsive law is faithful to its covariance graph.
+
+\emph{Determinantal laws.} Kulesza and Taskar \cite[Section 7.3]{no-blanket-under-repulsion--KuleszaTaskar} asked: ``Is there a simple characterization of the conditional independence relations encoded by a DPP?'' Here DPP stands for determinantal point process. Tadi\'c \cite{no-blanket-under-repulsion--Tadic} characterised independence when the conditioning points are all present or all absent. Sadeghi and Rinaldo \cite[Propositions 4 and 5]{no-blanket-under-repulsion--SadeghiRinaldo} proved that separation in the graph of the kernel implies conditional independence, and stated that a determinantal law is faithful to this graph if and only if it is downward stable. The second statement uses singleton-transitivity \cite[Proposition 2]{no-blanket-under-repulsion--SadeghiRinaldo}, which is proved there for each pattern of the conditioning variables separately; that the alternative can be chosen independently of the pattern needs a further argument, such as Lemma~\ref{lem:no-blanket-under-repulsion--four-path} or Theorem~\ref{thm:no-blanket-under-repulsion--one-pair}. That conditional kernels average to the original kernel is due to Lyons \cite[Lemma 7.17]{strongly-rayleigh-four-points-quaternions--Lyons} for projections on discrete sets and to Bufetov, Qiu and Shamov \cite[Proposition 4.1]{no-blanket-under-repulsion--BufetovQiuShamov} in general; the latter credit the case of spanning trees to Benjamini, Lyons, Peres and Schramm \cite{no-blanket-under-repulsion--BLPS}. It implies that determinantal laws are downward stable, since the conditional covariance of two points is minus the squared modulus of an entry of the conditional kernel. With the statement of Sadeghi and Rinaldo this gives the equivalence in Theorem~\ref{thm:no-blanket-under-repulsion--dpp} for real symmetric kernels. We have not found this conclusion in print.
+
+\emph{Polynomials.} The criterion for stability by Rayleigh differences is due to Br\"and\'en \cite[Theorem 5.6]{strongly-rayleigh-four-points-quaternions--Branden}; see also Wagner and Wei \cite{no-blanket-under-repulsion--WagnerWei}. The factorisation in Lemma~\ref{lem:no-blanket-under-repulsion--factor} is close to a lemma of Kummer, Plaumann and Vinzant \cite[Lemma 5.6]{strongly-rayleigh-four-points-quaternions--KPV}.
+
+\emph{Exclusion.} The stationary law of symmetric exclusion with creation and annihilation is strongly Rayleigh; see Br\"and\'en's survey \cite[Theorem 9.7, Corollary 9.8]{no-blanket-under-repulsion--BrandenSurvey}, which credits Borcea, Br\"and\'en and Liggett \cite{strongly-rayleigh-four-points-quaternions--BBL} and Wagner \cite{no-blanket-under-repulsion--Wagner}. The correlations on a chain are known explicitly; see Astoquillca, Floreani and Gonz\'alez Casanova \cite[Proposition 1.6]{no-blanket-under-repulsion--Astoquillca}, and Spohn \cite{no-blanket-under-repulsion--Spohn} for their long range.
+
+In a bounded search we located no earlier source for Theorem~\ref{thm:no-blanket-under-repulsion--faithful}, for the equivalence in Theorem~\ref{thm:no-blanket-under-repulsion--dpp} beyond the two ingredients just named, or for Theorems~\ref{thm:no-blanket-under-repulsion--continuum}, \ref{thm:no-blanket-under-repulsion--ssep} and~\ref{thm:no-blanket-under-repulsion--stability}. So on finite sets with real symmetric kernels the determinantal case is a consequence of known results. What we have not located elsewhere is the rule for all repulsive laws, for Hermitian kernels and for processes in the continuum, the absence of blankets in the exclusion process, and the stability bound. The search did not cover MathSciNet, nor all papers that cite those named here.\footnote{We have not yet read some of the sources and are still tracking them down. We know \cite{no-blanket-under-repulsion--BLPS} only through \cite{no-blanket-under-repulsion--BufetovQiuShamov}, \cite{no-blanket-under-repulsion--Wagner} only through \cite{no-blanket-under-repulsion--BrandenSurvey}, and \cite{no-blanket-under-repulsion--BurtonPemantle}, used in Section~\ref{sec:no-blanket-under-repulsion--determinantal}, only through \cite{strongly-rayleigh-four-points-quaternions--Lyons}. According to Pemantle \cite{no-blanket-under-repulsion--Pemantle}, a condition stronger than repulsion occurs in Karlin and Rinott \cite{no-blanket-under-repulsion--KarlinRinott}. We have not seen that paper, nor \cite{no-blanket-under-repulsion--Spohn}, which we know through \cite{no-blanket-under-repulsion--Astoquillca}. Tadi\'c \cite{no-blanket-under-repulsion--Tadic} cites an unpublished note of Kulesza from 2011, \emph{Conditional independence in DPP's}, for the case of two points given that all other points are present; we have not seen it. If one of them has an earlier statement, we will correct the credits. The papers \cite{no-blanket-under-repulsion--SadeghiRinaldo} and \cite{no-blanket-under-repulsion--Tadic} are known to us in full, and the others named here in part.}
+\section{Observing more reveals more}\label{sec:no-blanket-under-repulsion--faithfulness}\ReaderPartOf{thm:no-blanket-under-repulsion--faithful}
+
+This section proves Theorem~\ref{thm:no-blanket-under-repulsion--faithful}. The identity in Lemma~\ref{lem:no-blanket-under-repulsion--conditioning-identity} shows that independence given a set passes to its subsets. It remains to show that a path from $I$ to $E$ through $B$ excludes independence given the interior of the path. For a path with one interior vertex the identity does it. The first real step is a path with two interior vertices (Lemma~\ref{lem:no-blanket-under-repulsion--four-path}), where different values of an observed variable could cut the path at different places. Longer paths reduce to this case.
+
+For distinct $i,e$ and $A\subseteq V\setminus\{i,e\}$ put
+\begin{equation}\label{eq:no-blanket-under-repulsion--phi}
+\Phi_A(i,e)=\E\bigl|\Cov(X_i,X_e\mid X_A)\bigr|.
+\end{equation}
+For variables with two values $X_i\indep X_e\mid X_A$ if and only if $\Phi_A(i,e)=0$. We write $A\cup k$ for $A\cup\{k\}$. Marginals of a repulsive law are repulsive, and so are its conditional laws given a live pattern.
+
+\begin{lemma}[Conditioning identity]\label{lem:no-blanket-under-repulsion--conditioning-identity}
+Let $P$ be repulsive and let $i,e,k$ be distinct elements of $V\setminus A$. With the convention $0/0=0$,
+\begin{equation}\label{eq:no-blanket-under-repulsion--conditioning-identity}
+\Phi_{A\cup k}(i,e)=\Phi_A(i,e)+\E\,\frac{|\Cov(X_i,X_k\mid X_A)|\,|\Cov(X_k,X_e\mid X_A)|}{\Var(X_k\mid X_A)} .
+\end{equation}
+Hence $\Phi_A(i,e)\le\Phi_{A'}(i,e)$ for $A\subseteq A'$, and $X_i\indep X_e\mid X_{A'}$ implies $X_i\indep X_e\mid X_A$.
+\end{lemma}\uses{eq:no-blanket-under-repulsion--phi,def:no-blanket-under-repulsion--repulsive}
+
+\begin{proof}
+Fix a live $a$ and work under $\PP(\,\cdot\mid X_A=a)$. If $X_k$ is not constant, then, because it takes two values,
+$\E[X_i\mid X_k]=\E X_i+\frac{\Cov(X_i,X_k)}{\Var X_k}(X_k-\E X_k)$, and likewise for $e$. The law of total covariance gives
+\[
+\Cov(X_i,X_e)=\E\Cov(X_i,X_e\mid X_k)+\frac{\Cov(X_i,X_k)\Cov(X_k,X_e)}{\Var X_k}.
+\]
+If $X_k$ is constant, the last term is $0$ by convention and the formula still holds. All covariances are $\le0$, so the last term is $\ge0$. Changing signs gives
+\[
+ \E|\Cov(X_i,X_e\mid X_k)|=|\Cov(X_i,X_e)|+\frac{|\Cov(X_i,X_k)|\,|\Cov(X_k,X_e)|}{\Var X_k}.
+\]
+Average over $a$.
+\end{proof}\uses{eq:no-blanket-under-repulsion--phi,def:no-blanket-under-repulsion--repulsive}
+
+\begin{lemma}[Uncorrelated groups are independent]\label{lem:no-blanket-under-repulsion--uncorrelated-groups}
+Let $P$ be repulsive and $I,E\subseteq V$ disjoint with $\Cov(X_i,X_e)=0$ for all $i\in I$, $e\in E$. Then $X_I\indep X_E$.
+\end{lemma}\uses{def:no-blanket-under-repulsion--repulsive}
+
+\begin{proof}
+We show $\Phi_A(i,e)=0$ for all $i\in I$, $e\in E$, $A\subseteq (I\cup E)\setminus\{i,e\}$ by induction on $|A|$. For $A=\emptyset$ this is the hypothesis. Let
+$A=A_0\cup k$, $k\notin A_0$. If $k\in I$, then $\Phi_{A_0}(i,e)=\Phi_{A_0}(k,e)=0$, so both terms on the right of \eqref{eq:no-blanket-under-repulsion--conditioning-identity} vanish. The case $k\in E$ is the same with $\Phi_{A_0}(i,k)=0$.
+Now order $I=\{i_1,i_2,\dots\}$ and $E=\{e_1,e_2,\dots\}$. By the chain rule for the mutual information $\MI$,
+\[
+ \MI(X_I;X_E)=\sum_{s,t}\MI\bigl(X_{i_s};X_{e_t}\mid X_{i_1},\dots,X_{i_{s-1}},X_{e_1},\dots,X_{e_{t-1}}\bigr)=0 .\qedhere
+\]
+\end{proof}\uses{lem:no-blanket-under-repulsion--conditioning-identity,eq:no-blanket-under-repulsion--phi}
+
+\begin{lemma}[Four variables]\label{lem:no-blanket-under-repulsion--four-path}
+Let $P$ be a repulsive law of $(X_1,X_2,X_3,X_4)$ whose covariance graph is the path $1-2-3-4$. Then $X_1$ and $X_4$ are not independent given $(X_2,X_3)$.
+\end{lemma}\uses{def:no-blanket-under-repulsion--repulsive}
+
+\begin{proof}
+Suppose they are. By Lemma~\ref{lem:no-blanket-under-repulsion--uncorrelated-groups}, $X_1\indep(X_3,X_4)$ and $X_4\indep(X_1,X_2)$. By Lemma~\ref{lem:no-blanket-under-repulsion--conditioning-identity} with $A=\{2\}$, $k=3$, the last term of \eqref{eq:no-blanket-under-repulsion--conditioning-identity} is $0$, so for each live value $s$ of $X_2$
+\begin{equation}\label{eq:no-blanket-under-repulsion--four-a}
+\Cov(X_1,X_3\mid X_2=s)\,\Cov(X_3,X_4\mid X_2=s)=0 .
+\end{equation}
+Identity \eqref{eq:no-blanket-under-repulsion--conditioning-identity} with $A=\emptyset$, $k=2$ also gives
+\begin{gather*}
+ \E|\Cov(X_1,X_3\mid X_2)|=\frac{|\Cov(X_1,X_2)|\,|\Cov(X_2,X_3)|}{\Var X_2}>0,\\
+\E|\Cov(X_3,X_4\mid X_2)|\ge|\Cov(X_3,X_4)|>0 .
+\end{gather*}
+So neither factor in \eqref{eq:no-blanket-under-repulsion--four-a} vanishes for both values of $X_2$, and the values can be named $s_0\ne s_1$ such that
+\[
+ \Cov(X_1,X_3\mid X_2=s_0)\ne0,\quad \Cov(X_1,X_3\mid X_2=s_1)=0,\quad \Cov(X_3,X_4\mid X_2=s_1)\neq0 .
+\]
+In particular $X_3$ is not constant given $X_2=s_0$, nor given $X_2=s_1$, so all four patterns of $(X_2,X_3)$ are live. By the symmetry
+$1\leftrightarrow4$, $2\leftrightarrow3$ there is a value $t_0$ of $X_3$ with $\Cov(X_1,X_2\mid X_3=t_0)=0$. Let $t_1$ be the other value.
+
+Let $g(s,t)=\E[X_1\mid X_2=s,X_3=t]$. Then $g(s_1,t_0)=g(s_1,t_1)$, $g(s_0,t_0)=g(s_1,t_0)$, and $g(s_0,t_1)\ne g(s_0,t_0)$. Thus $g$ has one value $c$ except at $(s_0,t_1)$, where it has a value $c'\neq c$. Hence $\E[X_1\mid X_3=t_0]=c$ and $\E[X_1\mid X_3=t_1]=c+(c'-c)\,\PP(X_2=s_0\mid X_3=t_1)\ne c$, which contradicts $X_1\indep X_3$.
+\end{proof}\uses{lem:no-blanket-under-repulsion--conditioning-identity,lem:no-blanket-under-repulsion--uncorrelated-groups,eq:no-blanket-under-repulsion--four-a}
+
+\begin{lemma}[Paths]\label{lem:no-blanket-under-repulsion--path}
+Let $m\ge1$ and let $P$ be a repulsive law of $(X_0,\dots,X_m)$ whose covariance graph is the path $0-1-\dots-m$. Then $X_0$ and $X_m$ are not independent given
+$(X_1,\dots,X_{m-1})$.
+\end{lemma}\uses{def:no-blanket-under-repulsion--repulsive}
+
+\begin{proof}
+For $m=1$ this is the definition of an edge, for $m=2$ the last term of \eqref{eq:no-blanket-under-repulsion--conditioning-identity} is positive, and $m=3$ is Lemma~\ref{lem:no-blanket-under-repulsion--four-path}. Let $m\ge4$, assume the
+claim for $m-1$, and suppose $X_0\indep X_m\mid X_1,\dots,X_{m-1}$. Both values $a$ of $X_1$ are live. Let $Q_a$ be the law of $(X_0,X_2,\dots,X_m)$ given $X_1=a$. It is repulsive.
+We find its covariance graph.
+
+By Lemma~\ref{lem:no-blanket-under-repulsion--uncorrelated-groups}, $X_1\indep(X_3,\dots,X_m)$, so $Q_a$ and $P$ give $(X_3,\dots,X_m)$ the same law. For $j\ge3$,
+\eqref{eq:no-blanket-under-repulsion--conditioning-identity} gives $\Phi_{\{1\}}(0,j)=|\Cov(X_0,X_1)||\Cov(X_1,X_j)|/\Var X_1=0$, and for $j\ge4$ similarly $\Phi_{\{1\}}(2,j)=0$. So the graph of $Q_a$ is
+contained in the path $0-2-3-\dots-m$ and contains its part $3-\dots-m$. If it contained both $0-2$ and $2-3$, it would be a path of length $m-1$, and
+$X_0\indep X_m\mid X_2,\dots,X_{m-1}$ under $Q_a$ would contradict the induction hypothesis.
+
+So for each $a$ one of these two edges is absent from the graph of $Q_a$, and by
+Lemma~\ref{lem:no-blanket-under-repulsion--uncorrelated-groups} either $X_0\indep(X_2,X_3)$ or $X_3\indep(X_0,X_2)$ under $Q_a$. The case may depend on $a$, but in both cases $X_0\indep X_3\mid X_2$ under $Q_a$. Therefore
+$X_0\indep X_3\mid X_1,X_2$ under $P$. The law of $(X_0,\dots,X_3)$ is repulsive with covariance graph $0-1-2-3$, so this contradicts Lemma~\ref{lem:no-blanket-under-repulsion--four-path}.
+\end{proof}\uses{lem:no-blanket-under-repulsion--conditioning-identity,lem:no-blanket-under-repulsion--uncorrelated-groups,lem:no-blanket-under-repulsion--four-path}
+
+\begin{proof}[Proof of Theorem~\ref{thm:no-blanket-under-repulsion--faithful}]
+(2)$\Rightarrow$(3): let $B_1$ be the set of vertices of $B$ joined to $I$ by a path in $G[I\cup B\cup E]$ and $B_2=B\setminus B_1$. No edge joins $I\cup B_1$ to $E\cup B_2$, so
+Lemma~\ref{lem:no-blanket-under-repulsion--uncorrelated-groups} applies.
+
+(3)$\Rightarrow$(1): conditioning two independent groups on a part of each keeps them independent.
+
+(1)$\Rightarrow$(2): suppose there is a path, and take a shortest one among all paths from $I$ to $E$ in $G[I\cup B\cup E]$, with vertices $v_0\in I,v_1,\dots,v_m\in E$. Its interior lies in
+$B$, and no edge joins two vertices that are not neighbours on it. From (1), $X_{v_0}\indep X_{v_m}\mid X_B$, and by Lemma~\ref{lem:no-blanket-under-repulsion--conditioning-identity} also given $X_{v_1},\dots,X_{v_{m-1}}$. The marginal law of
+$(X_{v_0},\dots,X_{v_m})$ contradicts Lemma~\ref{lem:no-blanket-under-repulsion--path}.
+\end{proof}\proves{thm:no-blanket-under-repulsion--faithful}\uses{lem:no-blanket-under-repulsion--conditioning-identity,lem:no-blanket-under-repulsion--uncorrelated-groups,lem:no-blanket-under-repulsion--path}
+
+A law on $\{0,1\}^V$ is \emph{negatively associated} if $\E fg\le\E f\,\E g$ for all increasing functions $f$ of $X_A$ and $g$ of $X_{V\setminus A}$ and all $A\subseteq V$. This is not enough for Theorem~\ref{thm:no-blanket-under-repulsion--faithful}.
+
+\begin{example}[Negative association does not suffice]\label{ex:no-blanket-under-repulsion--na-witness}\evidence{na-witness}
+Let $(X_3,X_4)$ take the values $00,01,10,11$ with the probabilities in the first row, and let $X_1,X_2$ be independent given $(X_3,X_4)$ with the conditional probabilities in the other rows.
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$(X_3,X_4)$ & $00$ & $01$ & $10$ & $11$\\
+\midrule
+probability & $0.179$ & $0.298$ & $0.309$ & $0.214$\\
+$\PP(X_1=1\mid X_3,X_4)$ & $0.518$ & $0.636$ & $0.540$ & $0.133$\\
+$\PP(X_2=1\mid X_3,X_4)$ & $0.865$ & $0.430$ & $0.440$ & $0.489$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All $16$ patterns have positive probability. By construction $\{3,4\}$ is a blanket between $1$ and $2$, and $\Cov(X_1,X_2)=-0.00101\ldots\ne0$. The law is negatively associated: it is enough to test indicators of increasing events, and an exact computation of the covariances of all pairs of nontrivial increasing events that depend on complementary sets of variables finds them all negative. The law is not repulsive.
+\end{example}
+\section{Determinantal laws and spanning trees}\label{sec:no-blanket-under-repulsion--determinantal}
+
+Many repulsive laws are recognised by a polynomial. Let
+\[
+ f(x)=\sum_{S\subseteq V}\PP(X=1_S)\,x^S,\qquad x^S=\prod_{v\in S}x_v,
+\]
+be the generating polynomial of $P$, where $1_S$ is the indicator of $S$. For $i\neq e$ let
+\begin{equation}\label{eq:no-blanket-under-repulsion--rayleigh-difference}
+\Delta_{ie}=\partial_if\,\partial_ef-f\,\partial_i\partial_ef .
+\end{equation}
+This polynomial does not involve $x_i,x_e$ and has degree at most $2$ in each other variable. At $x=(1,\dots,1)$ its value is $-\Cov(X_i,X_e)$. The law is \emph{Rayleigh} if $\Delta_{ie}\ge0$ on $(0,\infty)^V$ for all $i\ne e$. A polynomial is \emph{stable} if it has no zero
+with all coordinates in the open upper half plane, and the law is \emph{strongly Rayleigh} if $f$ is stable.
+
+\begin{theorem}[Br\"and\'en's criterion]\label{thm:no-blanket-under-repulsion--branden}
+A nonzero real polynomial $f$ of degree at most one in each variable is stable if and only if $\Delta_{ie}\ge0$ on $\R^V$ for all $i\neq e$.
+\end{theorem}\uses{eq:no-blanket-under-repulsion--rayleigh-difference}\ReaderCites{strongly-rayleigh-four-points-quaternions--Branden,strongly-rayleigh-four-points-quaternions--BBL}
+
+So strongly Rayleigh laws are Rayleigh. Rayleigh laws are repulsive: replacing $x_k$ by $0$, or letting it tend to $\infty$, conditions on $X_k$, and $x_k=1$ sums it out; compare \cite[Propositions 2.1 and 2.2]{strongly-rayleigh-four-points-quaternions--BBL}.
+
+\begin{theorem}[Blankets of determinantal laws]\label{thm:no-blanket-under-repulsion--dpp}
+Let $V$ be a finite set, let $K$ be a real symmetric or complex Hermitian $V\times V$ matrix with $0\le K\le1$, and let $X$ have the determinantal law of $K$, that is, $\PP(X_v=1\text{ for all }v\in A)=\det K_A$ for all $A\subseteq V$. For disjoint $I,E,B\subseteq V$ with $I,E\ne\emptyset$, $X_I\indep X_E\mid X_B$ if and only if no sequence
+$i=v_0,v_1,\dots,v_m=e$ with $i\in I$, $e\in E$, $v_1,\dots,v_{m-1}\in B$ has $K_{v_{j-1}v_j}\ne0$ for all $j$. Equivalently, $B=B_1\sqcup B_2$ with $K_{uw}=0$ for all $u\in I\cup B_1$, $w\in E\cup B_2$.
+\end{theorem}\uses{def:no-blanket-under-repulsion--blanket}\ReaderCites{strongly-rayleigh-four-points-quaternions--BBL,no-blanket-under-repulsion--SadeghiRinaldo,no-blanket-under-repulsion--Tadic,no-blanket-under-repulsion--KuleszaTaskar,no-blanket-under-repulsion--BufetovQiuShamov}
+
+\begin{proof}
+The generating polynomial is $\det(1-K+\operatorname{diag}(x)K)=\det\bigl(1-K+\sum_vx_vK^{1/2}\Pi_vK^{1/2}\bigr)$, where $\Pi_v$ is the projection to the coordinate $v$. This is the determinant of a Hermitian matrix plus a combination of positive semidefinite matrices with the coefficients $x_v$, and it is not identically zero, so it is stable
+\cite[Proposition 3.2]{strongly-rayleigh-four-points-quaternions--BBL}. So $X$ is repulsive. Also $\Cov(X_u,X_w)=\det K_{\{u,w\}}-K_{uu}K_{ww}=-|K_{uw}|^2$. Apply Theorem~\ref{thm:no-blanket-under-repulsion--faithful}.
+\end{proof}\uses{thm:no-blanket-under-repulsion--faithful,thm:no-blanket-under-repulsion--branden}
+
+This answers the question of Kulesza and Taskar quoted in the introduction. For real symmetric kernels the equivalence already follows from two known results: by Bufetov, Qiu and Shamov \cite[Proposition 4.1]{no-blanket-under-repulsion--BufetovQiuShamov} conditional kernels average to the original kernel, so the law is downward stable, and then it is faithful to the graph of the kernel by Proposition 5 of Sadeghi and Rinaldo \cite{no-blanket-under-repulsion--SadeghiRinaldo}, as discussed in the introduction. The proof above derives it from Theorem~\ref{thm:no-blanket-under-repulsion--faithful} and includes Hermitian kernels. All patterns of $X_B$ count here, as they do in the definition of conditional independence.
+
+\begin{remark}[Downward stability]\label{rem:no-blanket-under-repulsion--sadeghi-rinaldo}\evidence{printed-kernel}
+By Theorem~\ref{thm:no-blanket-under-repulsion--dpp} every determinantal law with a Hermitian kernel is downward stable; this differs from a remark of Sadeghi and Rinaldo \cite[end of Section 3]{no-blanket-under-repulsion--SadeghiRinaldo}. Their example is the kernel
+\[
+K=\begin{pmatrix}0.11&0.04&-0.10\\0.04&0.29&-0.22\\-0.10&-0.22&0.54\end{pmatrix}
+\]
+(the lower left entry is printed as $-010$), for which they infer $X_1\indep X_2\mid X_3$ from $(K^{-1})_{12}\approx0$. This entry is $\frac{200}{4949}$, and it concerns the pattern $X_3=1$ only. In fact $\Cov(X_1,X_2\mid X_3=1)=-\frac1{1822500}$ and $\Cov(X_1,X_2\mid X_3=0)=-\frac{10201}{1322500}$, so $X_1$ and $X_2$ are dependent given $X_3$.
+\end{remark}\uses{thm:no-blanket-under-repulsion--dpp}\ReaderCites{no-blanket-under-repulsion--SadeghiRinaldo}
+
+\begin{corollary}[Which independence structures occur]\label{cor:no-blanket-under-repulsion--models}
+Call the set of all triples $(I,E,B)$ of disjoint subsets of $V$ with $I,E\neq\emptyset$ and $X_I\indep X_E\mid X_B$ the independence structure of $P$. The independence structures of repulsive laws on $\{0,1\}^V$ are exactly the
+sets $\{(I,E,B):\text{no path of }G[I\cup B\cup E]\text{ joins }I\text{ to }E\}$, one for each graph $G$ on $V$. Each is already the structure of a determinantal law with real symmetric kernel.
+\end{corollary}\uses{thm:no-blanket-under-repulsion--faithful}
+
+\begin{proof}
+The structure of a repulsive law has this form by Theorem~\ref{thm:no-blanket-under-repulsion--faithful}, and different graphs give different sets already for $B=\emptyset$. For a given graph $G$, let $D$ be its adjacency matrix and $K=\frac12 1+\tau D$ with $\tau>0$ so small that $0\le K\le1$. The determinantal law with kernel
+$K$ is repulsive and has $\Cov(X_i,X_e)=-K_{ie}^2$ for $i\ne e$, so its covariance graph is $G$.
+\end{proof}\uses{thm:no-blanket-under-repulsion--faithful,thm:no-blanket-under-repulsion--dpp}
+
+\begin{corollary}[Spanning trees]\label{cor:no-blanket-under-repulsion--trees}
+Let $H$ be a finite connected graph without loops, with positive edge weights and edge set $V$. Let $X\in\{0,1\}^{V}$ be the indicator of the weighted random spanning tree, in which a tree has probability proportional to the product of its weights, and let $Y$ be the transfer current matrix. For edges $i\neq e$ and a set $A$ of other edges, $X_i\indep X_e\mid X_A$ if and only if
+no sequence of edges from $i$ to $e$ with interior in $A$ has all consecutive entries of $Y$ nonzero. For $A=V\setminus\{i,e\}$ this holds if and only if $i$ and $e$ lie in different blocks of $H$, that is, in different classes of the relation of being equal or on a common cycle.
+\end{corollary}\uses{thm:no-blanket-under-repulsion--dpp}\ReaderCites{no-blanket-under-repulsion--BurtonPemantle,strongly-rayleigh-four-points-quaternions--Lyons}
+
+\begin{proof}
+By the transfer current theorem of Burton and Pemantle \cite{no-blanket-under-repulsion--BurtonPemantle}, see also \cite{strongly-rayleigh-four-points-quaternions--Lyons}, $\PP(X_v=1\text{ for all }v\in A)=\det Y_A$. After conjugation by a diagonal matrix the kernel is a real symmetric projection with the same zero entries as $Y$. The first claim is Theorem~\ref{thm:no-blanket-under-repulsion--dpp}.
+
+For the second claim, the restriction of the tree
+to a block is a spanning tree of the block, and these restrictions are independent for different blocks. This gives one direction. Conversely suppose $X_i\indep X_e\mid X_A$ with $A=V\setminus\{i,e\}$. By Theorem~\ref{thm:no-blanket-under-repulsion--faithful}, $V=S_1\sqcup S_2$ with $i\in S_1$, $e\in S_2$ and $X_{S_1}\indep X_{S_2}$. All spanning trees $T$ have the same number of edges $|T\cap S_1|+|T\cap S_2|$. The two summands are independent with a constant sum, so each is constant. Hence the largest numbers of edges without a cycle in $S_1$ and in $S_2$ add up to that of $V$. So $S_1$ is a separator of the cycle matroid of $H$, that is, a union of blocks.
+\end{proof}\uses{thm:no-blanket-under-repulsion--dpp,thm:no-blanket-under-repulsion--faithful}
+
+\begin{example}[Opposite edges of $K_4$]\label{ex:no-blanket-under-repulsion--k4}
+In the uniform spanning tree of $K_4$, $4$ of the $16$ trees contain two given opposite edges, and each edge lies in $8$ trees, so opposite edges are independent. Two adjacent edges lie together in $3$ trees and are dependent. Every other edge is adjacent to both of two
+opposite edges. So by Corollary~\ref{cor:no-blanket-under-repulsion--trees} opposite edges become dependent given any nonempty set of other edges, and no other two edges are independent given any set of others.
+\end{example}\uses{cor:no-blanket-under-repulsion--trees}
+\section{A steady state without blankets: exclusion between reservoirs}\label{sec:no-blanket-under-repulsion--exclusion}
+
+Particles jump on a finite graph, at most one at each site, and some sites exchange particles with reservoirs. If two reservoirs have different densities, a current flows, and the steady state is not an equilibrium. We show that then no set of sites hides one site from another.
+
+Let $V$ be a finite set, $|V|\ge2$, with symmetric rates $r_{xy}=r_{yx}\ge0$ whose positive entries form a connected graph. Each pair $x,y$ exchanges its occupation numbers $\eta_x,\eta_y\in\{0,1\}$ at rate $r_{xy}$. At $x$ a particle is created at rate $\alpha_x\ge0$ if $x$ is
+empty and removed at rate $\beta_x\ge0$ if it is occupied. A site with $\alpha_x+\beta_x>0$ is a \emph{reservoir site} with density $\alpha_x/(\alpha_x+\beta_x)$. We assume that there is at least one. The chain then has a unique stationary law $\pi$: if some
+creation rate and some removal rate are positive, it is irreducible; if only creation (removal) occurs, the full (empty) configuration is absorbing and is reached from everywhere.
+
+\begin{theorem}[Exclusion hides nothing]\label{thm:no-blanket-under-repulsion--ssep}
+Let $\pi$ be the stationary law just described, for a finite set $V$ with connected symmetric exchange rates and at least one reservoir site. If all reservoir densities agree, $\pi$ is a product of Bernoulli laws. If two of them differ, then for all sites $x\ne y$ and all $A\subseteq V\setminus\{x,y\}$ the occupation numbers $\eta_x,\eta_y$ are dependent given $\eta_A$, and
+\[
+ \E|\Cov(\eta_x,\eta_y\mid\eta_A)|\ge|\Cov(\eta_x,\eta_y)|>0 .
+\]
+In particular some two sites have a blanket between them if and only if all reservoir densities agree.
+\end{theorem}\uses{sec:no-blanket-under-repulsion--exclusion,def:no-blanket-under-repulsion--blanket}\ReaderCites{strongly-rayleigh-four-points-quaternions--BBL,no-blanket-under-repulsion--BrandenSurvey}
+
+\begin{proof}
+\emph{The law $\pi$ is strongly Rayleigh.} This is contained in \cite[Corollary 9.8]{no-blanket-under-repulsion--BrandenSurvey} if the chain is irreducible. We give the argument, which covers all cases. The process started from the empty configuration, with generating polynomial $1$, converges to $\pi$. Stability passes to limits of the generating polynomials by Hurwitz's theorem, as their value at $(1,\dots,1)$ is $1$. By the Trotter product formula it suffices that each
+elementary mechanism preserves stability. For the exchange of one pair this is \cite[Theorem 4.20 and proof of Proposition 5.1]{strongly-rayleigh-four-points-quaternions--BBL}. Let $\zeta_x$ be the variable of the site $x$ in the generating polynomial $f=a+b\zeta_x$. Creation at $x$ with probability $s\in[0,1)$ replaces $f$ by
+\[
+a(1-s+s\zeta_x)+b\zeta_x=(1-s+s\zeta_x)\,f\Bigl(\frac{\zeta_x}{1-s+s\zeta_x}\Bigr),\qquad \frac{\zeta_x}{1-s+s\zeta_x}=\frac1{s+(1-s)/\zeta_x},
+\]
+where only the variable of $x$ is shown. The last map sends the upper half plane into itself, and $1-s+s\zeta_x\neq0$ there. Removal with probability $s$ replaces $\zeta_x$ by $s+(1-s)\zeta_x$. So $\pi$ is strongly Rayleigh, hence repulsive.
+
+\emph{Covariances.} Let $\rho_x=\E\eta_x$, $\gamma_x=\alpha_x+\beta_x$. Stationarity of $\eta_x$ gives
+\begin{equation}\label{eq:no-blanket-under-repulsion--one-point}
+ \sum_zr_{xz}(\rho_z-\rho_x)+\alpha_x-\gamma_x\rho_x=0 .
+\end{equation}
+Let $x\ne y$. The exchange of $x$ and $y$ does not change $\eta_x\eta_y$. So stationarity gives, with $h(x,y)=\E\eta_x\eta_y$,
+\[
+\sum_{z\ne x,y}r_{xz}(h(z,y)-h(x,y))+\sum_{z\neq x,y}r_{yz}(h(x,z)-h(x,y))+\alpha_x\rho_y+\alpha_y\rho_x-(\gamma_x+\gamma_y)h(x,y)=0 .
+\]
+By \eqref{eq:no-blanket-under-repulsion--one-point}, the left side with $\rho_u\rho_w$ in place of each $h(u,w)$ equals $-r_{xy}(\rho_y-\rho_x)\rho_y-r_{xy}(\rho_x-\rho_y)\rho_x=-r_{xy}(\rho_x-\rho_y)^2$. Subtracting, $\varphi(x,y)=\Cov(\eta_x,\eta_y)$ satisfies
+\begin{equation}\label{eq:no-blanket-under-repulsion--two-point}
+(\gamma_x+\gamma_y)\varphi(x,y)-(\mathcal G\varphi)(x,y)=-r_{xy}(\rho_x-\rho_y)^2,
+\end{equation}
+where $\mathcal G$ generates two exclusion particles moving with the rates $r$. On unordered pairs of sites this chain is irreducible, because the graph of $r$ is connected. It is killed at rate $\gamma_x+\gamma_y$, which is positive somewhere. So its Green function is strictly positive. Hence
+$\varphi<0$ for all pairs if $\rho_x\ne\rho_y$ for some $x,y$ with $r_{xy}>0$, and $\varphi=0$ otherwise.
+
+In the second case $\rho$ is a constant, and \eqref{eq:no-blanket-under-repulsion--one-point} gives $\alpha_x=\gamma_x\rho$, so all reservoir densities equal $\rho$. Conversely, if they all equal $\rho$, the
+product of Bernoulli laws with density $\rho$ is invariant under each mechanism, so it is $\pi$.
+
+If two densities differ, then $\varphi<0$ for every pair, and Lemma~\ref{lem:no-blanket-under-repulsion--conditioning-identity} gives the inequality in the theorem. If they agree, $\pi$ is a product and every set is a blanket between any two sites outside it.
+\end{proof}\uses{lem:no-blanket-under-repulsion--conditioning-identity,eq:no-blanket-under-repulsion--one-point,eq:no-blanket-under-repulsion--two-point,sec:no-blanket-under-repulsion--determinantal}
+
+On a chain the plain covariance is explicit, and it bounds the dependence that remains after any observation.
+
+\begin{corollary}[A chain]\label{cor:no-blanket-under-repulsion--chain}
+Let $N\ge2$. On the path $1,\dots,N$ with unit exchange rates between neighbours, $\alpha_1+\beta_1=\alpha_N+\beta_N=1$ and no other reservoirs, let $\delta=\alpha_1-\alpha_N$ be the difference of the two densities. For $1\le x<y\le N$ and every set $A$ of other sites,
+\[
+\E|\Cov(\eta_x,\eta_y\mid\eta_A)|\ \ge\ \frac{x(N+1-y)}{N(N+1)^2}\,\delta^2,\qquad\text{with equality for }A=\emptyset .
+\]
+The equality is known; it is the case of two points in \cite[Proposition 1.6]{no-blanket-under-repulsion--Astoquillca}.
+\end{corollary}\uses{thm:no-blanket-under-repulsion--ssep}\ReaderCites{no-blanket-under-repulsion--Astoquillca}
+
+\begin{proof}
+Here $\rho$ is linear with $\rho_x-\rho_{x+1}=\delta/(N+1)$. Let $C=\delta^2/(N(N+1)^2)$ and $\varphi(x,y)=-Cx(N+1-y)$ for $x<y$. This vanishes at $x=0$ and at $y=N+1$, so jumps to $0$ and $N+1$ reproduce the killing in \eqref{eq:no-blanket-under-repulsion--two-point}, and it is harmonic for $y>x+1$. At $y=x+1$,
+\begin{multline*}
+\varphi(x-1,x+1)+\varphi(x,x+2)-2\varphi(x,x+1)\\=C\bigl(-(x-1)(N-x)-x(N-1-x)+2x(N-x)\bigr)=CN=\Bigl(\frac{\delta}{N+1}\Bigr)^2,
+\end{multline*}
+as required by \eqref{eq:no-blanket-under-repulsion--two-point}. Solutions of \eqref{eq:no-blanket-under-repulsion--two-point} are unique, so $\varphi$ is the covariance. Use Lemma~\ref{lem:no-blanket-under-repulsion--conditioning-identity}, which also covers $\delta=0$.
+\end{proof}\uses{lem:no-blanket-under-repulsion--conditioning-identity,thm:no-blanket-under-repulsion--ssep,eq:no-blanket-under-repulsion--two-point}
+\section{Particle numbers and point processes}\label{sec:no-blanket-under-repulsion--continuum}
+
+\subsection*{Several particles per site}
+
+\begin{theorem}[Several particles per site]\label{thm:no-blanket-under-repulsion--multi-occupancy}
+Let $V$ be finite, let $N=(N_v)_{v\in V}$ take values in $\prod_v\{0,\dots,d_v\}$ with integers $d_v\ge1$, and let its generating polynomial $\E\prod_vz_v^{N_v}$ have no zero with all $z_v$ in the open upper half plane. For disjoint $I,E,B\subseteq V$ with $I,E\ne\emptyset$, $N_I\indep N_E\mid N_B$ if and only if no path joins $I$ to $E$ in the graph on $I\cup B\cup E$ with an edge $vw$ when $\Cov(N_v,N_w)\neq0$. Moreover, for $i\ne e$,
+$\E\Cov(N_i,N_e\mid N_A)$ is nonpositive and nonincreasing in $A\subseteq V\setminus\{i,e\}$, and $\Cov(N_i,N_e\mid N_A)\le0$ almost surely.
+\end{theorem}\uses{def:no-blanket-under-repulsion--blanket}\ReaderCites{strongly-rayleigh-four-points-quaternions--BBL}
+
+\begin{proof}
+Let $W=\{(v,u):v\in V,\ 1\le u\le d_v\}$ and $X\in\{0,1\}^W$. Given $N$, let the set of $u$ with $X_{(v,u)}=1$ be a uniformly random subset of size $N_v$ of $\{1,\dots,d_v\}$, independently for different $v$. Call $X_{(v,\cdot)}$ the block of $v$. The generating polynomial of $X$ is the polarisation
+of that of $N$, which is stable by the Grace--Walsh--Szeg\H o theorem \cite[Corollary 4.7]{strongly-rayleigh-four-points-quaternions--BBL}. So $X$ is strongly Rayleigh, hence repulsive.
+
+Given the blocks over $A$, the law of the other blocks depends only on
+$N_A$, and given all of $N$ the blocks are independent. Hence $N_I\indep N_E\mid N_B$ if and only if the blocks over $I$ and $E$ are independent given the blocks over $B$. By exchangeability within blocks
+$\Cov(X_{(v,u)},X_{(w,u')})=\Cov(N_v,N_w)/(d_vd_w)$ for $v\neq w$. So a path in the covariance graph of $X$ from the blocks over $I$ through those over $B$ to those over $E$ projects to a walk in the graph of the statement, and conversely a path in the latter lifts.
+Theorem~\ref{thm:no-blanket-under-repulsion--faithful} for $X$ gives the first claim. Finally $\Cov(N_i,N_e\mid N_A)=\sum_{u,u'}\Cov(X_{(i,u)},X_{(e,u')}\mid X_{(v,\cdot)},v\in A)$. All terms are $\le0$, and Lemma~\ref{lem:no-blanket-under-repulsion--conditioning-identity} applies to each of them.
+\end{proof}\uses{thm:no-blanket-under-repulsion--faithful,lem:no-blanket-under-repulsion--conditioning-identity,sec:no-blanket-under-repulsion--determinantal}
+
+\begin{remark}[Particles seen only by their number]\label{rem:no-blanket-under-repulsion--blurred}
+Observing more variables cannot remove dependence, but observing the same variables less exactly can create it. Let $X_1+Y_1=1$ and $X_2+Y_2=1$ for two independent fair coins $X_1,X_2$, a strongly Rayleigh law on $\{0,1\}^4$. Then $Y_1\indep Y_2\mid X_1,X_2$ and $Y_1\indep Y_2$, but given
+$X_1+X_2=1$ exactly one of $Y_1,Y_2$ is $1$. So the theorems of this chapter concern the full configuration in $B$, not its number of particles.
+\end{remark}\uses{thm:no-blanket-under-repulsion--multi-occupancy}
+
+\subsection*{Determinantal point processes}
+
+Let $\Lambda$ be a Polish space with a $\sigma$-finite measure $\mu$ that has no atoms, finite on the sets of a countable increasing family that exhausts $\Lambda$. Call subsets of members of this family bounded. Let $K$ be a Hermitian integral operator on $L^2(\mu)$ with $0\le K\le1$ and
+$\chi_DK\chi_D$ of trace class for bounded Borel sets $D$, where $\chi_D$ is multiplication by the indicator of $D$. Let $\mathcal X$ be the determinantal process of $K$, a random locally finite set of points. Write $K_{CD}=\chi_CK\chi_D$, $K_C=K_{CC}$, and $\mathcal X_C$ for the configuration in $C$.
+
+We fix the kernel as follows. As $K^{1/2}\chi_D$ is a Hilbert--Schmidt operator for bounded $D$, there is a measurable map $g:\Lambda\to\mathcal H$ to the separable Hilbert space $\mathcal H=L^2(\mu)$ with $\int_D\|g_x\|^2d\mu<\infty$ for bounded $D$ and $K(x,y)=\langle g_x,g_y\rangle$, up to complex conjugation. For disjoint bounded $D_1,\dots,D_r$ with union $D$, expanding $\prod_{x\in\mathcal X_D}(1+h(x))$ with $h=z_j-1$ on $D_j$ and inserting the correlation functions $\det(K(x_a,x_b))$ gives the Fredholm determinant
+\begin{equation}\label{eq:no-blanket-under-repulsion--fredholm}
+\E\prod_jz_j^{|\mathcal X_{D_j}|}=\det\Bigl(1+\sum_j(z_j-1)K_D\chi_{D_j}\Bigr).
+\end{equation}
+
+\begin{lemma}[Monotonicity for counts]\label{lem:no-blanket-under-repulsion--counts}
+Let $D_1,\dots,D_r$ be disjoint bounded Borel sets, $r\ge2$, and $n_j=|\mathcal X_{D_j}|$. The number $T_s=\E\Cov(n_1,n_2\mid n_3,\dots,n_s)$ is nonpositive and nonincreasing in $s$, $2\le s\le r$. Moreover $\Cov(n_1,n_2\mid n_3,\dots,n_s)\le0$ almost surely.
+\end{lemma}\uses{eq:no-blanket-under-repulsion--fredholm}
+
+\begin{proof}
+If $K_D$ has finite rank, \eqref{eq:no-blanket-under-repulsion--fredholm} is the polynomial $\det(1-\sum_jA_j+\sum_jz_jA_j)$ on the range of $K_D$, with $A_j=K_D^{1/2}\chi_{D_j}K_D^{1/2}\ge0$ and $\sum_jA_j\leq1$. It is stable by \cite[Proposition 3.2]{strongly-rayleigh-four-points-quaternions--BBL}, and the counts are at most the rank. So Theorem~\ref{thm:no-blanket-under-repulsion--multi-occupancy} applies.
+
+In general let $K_n$ be the truncation of
+$K_D$ to its $n$ largest eigenvalues. These converge in trace norm, so \eqref{eq:no-blanket-under-repulsion--fredholm} converges locally uniformly in $z$, the laws of the counts converge, and all their moments are bounded uniformly in $n$, since the number of points in $D$ is a sum of independent Bernoulli variables whose parameters are the eigenvalues. With $c$ running over the live values of $(n_3,\dots,n_s)$,
+\[
+ T_s=\E n_1n_2-\sum_c\frac{\E[n_11_c]\,\E[n_21_c]}{\PP(c)},
+\]
+where $1_c$ is the indicator of the event that the value is $c$. Each term is at most $\frac12\E[(n_1^2+n_2^2)1_c]$, by the inequality of Cauchy and Schwarz. So the sum over large $c$ is uniformly small, and $T_s$ passes to the limit. So does the conditional covariance at each live value $c$.
+\end{proof}\uses{thm:no-blanket-under-repulsion--multi-occupancy,eq:no-blanket-under-repulsion--fredholm}
+
+\begin{theorem}[Blankets of a determinantal process]\label{thm:no-blanket-under-repulsion--continuum}
+Let $\Lambda$, $\mu$, $K$ and $\mathcal X$ be as above, with $\mu$ free of atoms. Let $I,E,B\subseteq\Lambda$ be disjoint Borel sets, $I$ and $E$ of positive measure. Then $\mathcal X_I\indep\mathcal X_E\mid\mathcal X_B$ if and only if, up to null sets, $B=B_1\sqcup B_2$ with $K(x,y)=0$ for almost all $(x,y)\in(I\cup B_1)\times(E\cup B_2)$.
+In particular, if $K$ does not vanish almost everywhere on $I\times E$, then $\mathcal X_I$ and $\mathcal X_E$ are dependent given $\mathcal X_B$ for every $B$, the whole complement of $I\cup E$ included.
+\end{theorem}\uses{sec:no-blanket-under-repulsion--continuum,def:no-blanket-under-repulsion--blanket}
+
+Before the proof, an outline. Step 1 replaces $B$ by a bounded part $B'$, with Lemma~\ref{lem:no-blanket-under-repulsion--counts}. Step 2 looks only at the event that $B'$ is empty, where the conditional covariance is explicit. This gives one equation \eqref{eq:no-blanket-under-repulsion--neumann-zero} for each $B'$. In Step 3 a chain of nonzero kernel values from $I$ to $E$ is given, $B'$ is chosen as a union of tiny cells around its points, and the path that visits each cell once dominates the equation.
+
+\begin{proof}
+If the kernel splits, \eqref{eq:no-blanket-under-repulsion--fredholm} factorises for all bounded sets, so $\mathcal X_{I\cup B_1}\indep\mathcal X_{E\cup B_2}$, and the conditional independence follows. Assume now $\mathcal X_I\indep\mathcal X_E\mid\mathcal X_B$.
+
+\emph{Step 1.} Let $I'\subseteq I$, $E'\subseteq E$, $B'\subseteq B$ be bounded. Let $\mathcal C_n$ be finite families of disjoint bounded cells in $B$ such that each cell of $\mathcal C_n$ is a union of cells of $\mathcal C_{n+1}$, each cell lies in $B'$ or in $B\setminus B'$, the cells in $B'$ partition $B'$, and
+the counts in the cells of all $\mathcal C_n$ generate $\sigma(\mathcal X_B)$ up to null sets. Let $\mathcal C_n'$ be the family of the cells of $\mathcal C_n$ inside $B'$. Write $T(\mathcal C)=\E\Cov(|\mathcal X_{I'}|,|\mathcal X_{E'}|\mid\text{counts in the cells of }\mathcal C)$. Since
+$\mathcal C'_n\subseteq\mathcal C_n$, Lemma~\ref{lem:no-blanket-under-repulsion--counts} gives $T(\mathcal C_n)\le T(\mathcal C_n')\le0$ for each $n$. By martingale convergence in $L^2$, $T(\mathcal C_n)\to\E\Cov(|\mathcal X_{I'}|,|\mathcal X_{E'}|\mid\mathcal X_B)=0$, so
+$\E\Cov(|\mathcal X_{I'}|,|\mathcal X_{E'}|\mid\mathcal X_{B'})=\lim T(\mathcal C_n')=0$. The conditional covariance given $\mathcal X_{B'}$ is an almost sure limit of variables that are $\le0$ by Lemma~\ref{lem:no-blanket-under-repulsion--counts}. Its mean is $0$, so it vanishes almost surely. In particular
+$|\mathcal X_{I'}|$ and $|\mathcal X_{E'}|$ are uncorrelated given the event $\mathcal X_{B'}=\emptyset$ if that event has positive probability.
+
+\emph{Step 2.} Let $\|K_{B'}\|<1$. Then $\PP(\mathcal X_{B'}=\emptyset)=\det(1-K_{B'})>0$. Putting $z=0$ on $B'$ in \eqref{eq:no-blanket-under-repulsion--fredholm} and taking a Schur complement, the process on $I'\cup E'$ given $\mathcal X_{B'}=\emptyset$ has the formula \eqref{eq:no-blanket-under-repulsion--fredholm} with
+$K+K_{\Lambda B'}(1-K_{B'})^{-1}K_{B'\Lambda}$ for $K$. Differentiating, the conditional covariance of the two counts is minus the squared Hilbert--Schmidt norm of the $I'\times E'$ block of this operator. Hence
+\begin{equation}\label{eq:no-blanket-under-repulsion--neumann-zero}
+K_{I'E'}+\sum_{s\ge0}K_{I'B'}K_{B'}^{\,s}K_{B'E'}=0\qquad\text{for all bounded }B'\subseteq B\text{ with }\|K_{B'}\|<1 .
+\end{equation}
+With $B'=\emptyset$ this gives $K=0$ almost everywhere on $I\times E$. This already proves the last sentence of the theorem.
+
+\emph{Step 3.} Put $T_0=I$ and let $T_{j}$, $j\ge1$, be the set of $x\in B\setminus(T_1\cup\dots\cup T_{j-1})$ with $\int_{T_{j-1}}|K(x,y)|^2d\mu(y)>0$. Let $B_1=\bigcup_{j\ge1}T_j$ and $B_2=B\setminus B_1$. By construction $K=0$ almost everywhere on $T_a\times T_b$ for $b\ge a+2$ and on
+$(I\cup B_1)\times B_2$. It remains to show $K=0$ almost everywhere on $T_j\times E$ for all $j$. Suppose not, and let $j$ be minimal such that $K$ does not vanish almost everywhere on $T_j\times E$. Then $j\ge1$ by Step 2.
+
+\emph{A chain.} Going down from $T_j$ to $T_1$, the definition of the $T_a$ and Fubini's theorem show that the set of
+$(x_1,\dots,x_j)\in T_1\times\dots\times T_j$ with $K(\cdot,x_1)\not\equiv0$ on $I$, $K(x_{a},x_{a+1})\ne0$ for $1\le a<j$ and $K(x_j,\cdot)\not\equiv0$ on $E$ has positive measure. Here $\not\equiv0$ means not almost everywhere $0$. We fix bounded $I',E'$ and a bounded set $D$ such that this remains true with $I',E'$ for $I,E$ and with all $x_a\in D$.
+
+\emph{Small cells.} Take a refining sequence of finite partitions of $D$ that together generate its Borel sets. For $x\in T_a\cap D$ let $U$ be the cell of $x$ intersected with $T_a$. At almost every $x$, as the partition is refined,
+\[
+ \mu(U)\to0\qquad\text{and}\qquad \mu(U)^{-1}\int_U\|g_y-g_x\|^2d\mu(y)\to0 .
+\]
+The first holds because the sets $U$ shrink to $\{x\}$ and $\mu$ has no atoms. For the second, let $h$ run over a countable dense subset of $\mathcal H$. By martingale convergence on $T_a\cap D$ the means of $\|g_y-h\|^2$ over $U$ tend to $\|g_x-h\|^2$ for all these $h$, at almost every $x$. As $\|g_y-g_x\|^2\le2\|g_y-h\|^2+2\|h-g_x\|^2$, the upper limit is at most $4\|g_x-h\|^2$ for each $h$, so it is $0$.
+
+Choose a chain $(x_1,\dots,x_j)$ with these properties, let $U_a\subseteq T_a$ be the set $U$ for $x_a$, $\mu_a=\mu(U_a)>0$, $u_a=1_{U_a}/\sqrt{\mu_a}$ and
+$B'=\bigcup_aU_a$. In what follows $o(1)$ refers to the refinement of the cells, in Hilbert--Schmidt norm. The operator $W_af=\int_{U_a}f(y)g_y\,d\mu(y)$ from $L^2(U_a)$ to $\mathcal H$ is $\sqrt{\mu_a}\,(g_{x_a}\otimes u_a+o(1))$. So, up to complex conjugation,
+\begin{gather*}
+K_{U_aU_b}=\sqrt{\mu_a\mu_b}\,\bigl(K(x_a,x_b)\,u_a\otimes u_b+o(1)\bigr),\\ K_{I'U_1}=\sqrt{\mu_1}\,(\kappa_I\otimes u_1+o(1)),\qquad K_{U_jE'}=\sqrt{\mu_j}\,(u_j\otimes\kappa_E+o(1)),
+\end{gather*}
+where $\kappa_I\ne0$ and $\kappa_E\neq0$ are the restrictions of $K(\cdot,x_1)$ to $I'$ and of $K(x_j,\cdot)$ to $E'$.
+
+\emph{One path dominates.} For small cells $\|K_{B'}\|<1$. Expand \eqref{eq:no-blanket-under-repulsion--neumann-zero}, where $K_{I'E'}=0$, over sequences $a_0,\dots,a_s$ of cells. As $K_{I'U_a}=0$ for $a\ge2$, $K_{U_aE'}=0$ for $a<j$
+and $K_{U_aU_b}=0$ for $|a-b|\ge2$, a nonzero term has $a_0=1$, $a_s=j$ and steps in $\{-1,0,1\}$, so it visits every cell. The term $1,2,\dots,j$ has Hilbert--Schmidt norm $\mu_1\cdots\mu_j(\kappa+o(1))$ with
+$\kappa=\|\kappa_I\|\|\kappa_E\|\prod_{a<j}|K(x_a,x_{a+1})|>0$. All other terms have $s\ge j$. Each visit to $U_a$ contributes $\sqrt{\mu_a}$ from both neighbouring factors, so a term with $s+1$ visits has norm at most $M^{s+2}$ times the product of $\mu_a$ over its visits, with a constant $M$. There are at most
+$3^s$ such terms. So the terms with $s\ge j$ add up to at most
+\[
+ \mu_1\cdots\mu_j\sum_{s\ge j}3^sM^{s+2}(\max_a\mu_a)^{s+1-j}=\mu_1\cdots\mu_j\,o(1) .
+\]
+So the sum in \eqref{eq:no-blanket-under-repulsion--neumann-zero} is not zero for small cells, a contradiction.
+\end{proof}\uses{lem:no-blanket-under-repulsion--counts,eq:no-blanket-under-repulsion--fredholm,eq:no-blanket-under-repulsion--neumann-zero}
+
+\begin{corollary}[Sine and Ginibre processes]\label{cor:no-blanket-under-repulsion--sine}
+In the sine process on $\R$ and in the infinite Ginibre process on $\C$ no two disjoint Borel sets $I,E$ of positive Lebesgue measure are conditionally independent given the points in any third Borel set disjoint from them.
+\end{corollary}\uses{thm:no-blanket-under-repulsion--continuum}
+
+\begin{proof}
+The kernels $\frac{\sin\pi(x-y)}{\pi(x-y)}$ on $\R$ and $\frac1\pi e^{z\bar w-|z|^2/2-|w|^2/2}$ on $\C$, with respect to Lebesgue measure, belong to projections and are nonzero almost everywhere.
+\end{proof}\uses{thm:no-blanket-under-repulsion--continuum}
+\section{One pair, and near independence}\label{sec:no-blanket-under-repulsion--stability}
+
+This section uses the generating polynomial $f$ of $P$ and the differences $\Delta_{ie}$ of \eqref{eq:no-blanket-under-repulsion--rayleigh-difference}.
+
+\subsection*{One pair of variables}
+
+For strongly Rayleigh laws $\Delta_{ie}\ge0$ at all real points, for all pairs. If the blanket consists of all other variables, this inequality for a single pair is enough, and the proof is an average over signs.
+
+\begin{theorem}[One pair suffices for real points]\label{thm:no-blanket-under-repulsion--one-pair}
+Let $P$ be a law on $\{0,1\}^V$, $V$ finite, let $i\ne e$ and $B=V\setminus\{i,e\}$. Suppose $\Delta_{ie}\ge0$ on all of $\R^V$, for this one pair. If $X_i\indep X_e\mid X_B$, then $B=B_1\sqcup B_2$ with $X_{\{i\}\cup B_1}\indep X_{\{e\}\cup B_2}$.
+\end{theorem}\uses{eq:no-blanket-under-repulsion--rayleigh-difference,def:no-blanket-under-repulsion--blanket}
+
+\begin{proof}
+Write $f=p+qx_i+rx_e+tx_ix_e$ with $p=\sum_{\omega\in\{0,1\}^B}p_\omega x^\omega$, and $q,r,t$ likewise. Then
+\begin{equation}\label{eq:no-blanket-under-repulsion--delta-expansion}
+\Delta_{ie}=qr-pt=\sum_{\omega,\omega'}(q_\omega r_{\omega'}-p_\omega t_{\omega'})\,x^{\omega+\omega'} .
+\end{equation}
+If $\omega\ne\omega'$, the exponent $\omega+\omega'$ has an entry equal to $1$. If $\omega=\omega'$, all its entries are even. Averaging over all sign changes $x\mapsto\varepsilon x=(\varepsilon_kx_k)_k$ therefore
+leaves
+\begin{equation}\label{eq:no-blanket-under-repulsion--sign-average}
+2^{-|B|}\sum_{\varepsilon\in\{\pm1\}^B}\Delta_{ie}(\varepsilon x)=\sum_{\omega}(q_\omega r_\omega-p_\omega t_\omega)\,x^{2\omega}.
+\end{equation}
+Conditional independence given a live $\omega$ says $q_\omega r_\omega=p_\omega t_\omega$. For a pattern that is not live all four numbers are $0$. So the average is $0$, and since each term on the left is $\geq0$, $\Delta_{ie}=0$
+identically. Lemma~\ref{lem:no-blanket-under-repulsion--factor} finishes the proof.
+\end{proof}\uses{lem:no-blanket-under-repulsion--factor,eq:no-blanket-under-repulsion--delta-expansion,eq:no-blanket-under-repulsion--sign-average}
+
+\begin{remark}[A short proof for strongly Rayleigh laws]\label{rem:no-blanket-under-repulsion--short-proof}
+For strongly Rayleigh laws, determinantal ones included, this gives the main step (1)$\Rightarrow$(2) of Theorem~\ref{thm:no-blanket-under-repulsion--faithful} without Lemmas~\ref{lem:no-blanket-under-repulsion--four-path} and~\ref{lem:no-blanket-under-repulsion--path}. Let $X_I\indep X_E\mid X_B$, $i\in I$ and $e\in E$. The marginal law on $\{i,e\}\cup B$ is strongly Rayleigh, so by Theorem~\ref{thm:no-blanket-under-repulsion--one-pair} it splits into two independent parts, one with $i$ and one with $e$. So no path of nonzero covariances with interior in $B$ joins $i$ to $e$. The longer proof is needed for repulsive laws that are not strongly Rayleigh.
+\end{remark}\uses{thm:no-blanket-under-repulsion--one-pair,thm:no-blanket-under-repulsion--faithful}
+
+\begin{lemma}[Zero Rayleigh difference]\label{lem:no-blanket-under-repulsion--factor}
+Let $f$ be the generating polynomial of a law on $\{0,1\}^V$ and suppose $\Delta_{ie}=0$ as a polynomial, for some $i\ne e$. Then $V=V_1\sqcup V_2$ with $i\in V_1$, $e\in V_2$ and $X_{V_1}\indep X_{V_2}$.
+\end{lemma}\uses{eq:no-blanket-under-repulsion--rayleigh-difference}
+
+\begin{proof}
+If $x_i$ does not occur in $f$, then $X_i=0$ almost surely and $V_1=\{i\}$ works; similarly for $e$. Otherwise factor $f$ into irreducibles in $\R[x]$. As $f$ has degree at most one in each
+variable, distinct factors use disjoint sets of variables. Let $g$ be the factor containing $x_i$ and $f=gh$. Suppose $g$ also contains $x_e$. Then $0=\Delta_{ie}=h^2(\partial_ig\,\partial_eg-g\,\partial_i\partial_eg)$,
+so $g$ divides $\partial_ig\,\partial_eg$, hence one of the two. But $\partial_ig$ has lower degree in $x_i$ than $g$, and $\partial_eg$ lower degree in $x_e$, so one of them is zero, a contradiction. So
+$x_e$ does not occur in $g$. The coefficients of $f$ are the products of a coefficient of $g$ and one of $h$, so after a change of sign and scaling both are generating polynomials of laws, on the
+variables of $g$ and on the rest.
+\end{proof}\uses{eq:no-blanket-under-repulsion--rayleigh-difference}
+
+\begin{remark}[Positive points do not suffice for one pair]\label{rem:no-blanket-under-repulsion--positive-points}
+Let $X_i,X_k,X_e$ take the values $0,1$, let $X_i\indep X_e\mid X_k$, and let $\Cov(X_i,X_k)>0>\Cov(X_k,X_e)$. In \eqref{eq:no-blanket-under-repulsion--delta-expansion} the coefficients of $1$ and $x_k^2$ vanish and that of $x_k$ is positive, so $\Delta_{ie}\ge0$ on the positive
+orthant. But $\{k\}$ is a blanket between $i$ and $e$, and $X_k$ is dependent on both.
+\end{remark}\uses{eq:no-blanket-under-repulsion--delta-expansion}
+
+\subsection*{Dependence survives along a path}
+
+Theorem~\ref{thm:no-blanket-under-repulsion--faithful} says that a path from $i$ to $e$ leaves some dependence. For Rayleigh laws we now bound it from below, by the product of the covariances along the path times a constant that depends only on the length.
+
+From here on $P$ is Rayleigh, so $f(1,\dots,1)=1$ and $\Delta_{ie}(1,\dots,1)=-\Cov(X_i,X_e)$. Put $N_{ie}=\max_{[0,1]^V}\Delta_{ie}$. For $x\in(0,1]^V$ let $P_x$ be the tilted law
+$P_x(X=1_S)=\PP(X=1_S)x^S/f(x)$. It is Rayleigh, and
+\begin{equation}\label{eq:no-blanket-under-repulsion--tilted-cov}
+\Cov_x(X_i,X_e)=-x_ix_e\,\Delta_{ie}(x)/f(x)^2 .
+\end{equation}
+
+\begin{lemma}[Average of a logarithm]\label{lem:no-blanket-under-repulsion--log-average}
+Let $p$ be a real polynomial in $r$ variables, not zero, of degree at most $2$ in each, and $\|p\|=\max_{[0,1]^r}|p|$. Then $\int_{[0,1]^r}\log|p|\ge\log\|p\|-3r$.
+\end{lemma}\uses{sec:no-blanket-under-repulsion--stability}
+
+\begin{proof}
+Let $r=1$ and $p=c\prod_{j\le d}(t-z_j)$, $d\le2$. Since $\|p\|\le|c|\prod_j\max_{s\in[0,1]}|s-z_j|$, it is enough that $\int_0^1\log\bigl(|t-z|/\max_s|s-z|\bigr)dt\ge-1-1/e$ for each $z\in\C$, as $2+2/e<3$; in this proof $e$ is Euler's number.
+Replacing $z=a+ib$ by $a$ does not increase the integrand, because $(u^2+b^2)/(M^2+b^2)\ge u^2/M^2$ for $0\leq u\le M$, $M>0$. If $a<0$, the integrand is $\log\frac{t-a}{1-a}\ge\log t$, with integral $\geq-1$, and $a>1$ is
+symmetric. If $0\le a\le\frac12$, the integral is $a\log a+(1-a)\log(1-a)-1-\log(1-a)=a\log\frac{a}{1-a}-1\ge a\log a-1\geq-1/e-1$, and $a>\frac12$ is symmetric.
+
+For $r>1$ let $(y^*,t^*)$ be a maximum point of $|p|$, $t$ the last variable. For almost every $t$, induction gives $\int\log|p(y,t)|dy\ge\log\max_y|p(y,t)|-3(r-1)\ge\log|p(y^*,t)|-3(r-1)$, and integrating over $t$ gives
+the claim by the case $r=1$.
+\end{proof}
+
+\begin{lemma}[Two inequalities]\label{lem:no-blanket-under-repulsion--two-inequalities}
+Let $P$ be Rayleigh and let $i,k,e$ be distinct. Then $\Delta_{ik}(x)\Delta_{ke}(x)\le4N_{ie}$ for $x\in[0,1]^V$, and $N_{ie}\le\Phi_{V\setminus\{i,e\}}(i,e)$.
+\end{lemma}\uses{eq:no-blanket-under-repulsion--rayleigh-difference,eq:no-blanket-under-repulsion--phi}
+
+\begin{proof}
+By continuity let $x\in(0,1]^V$. Neither $\Delta_{ik}$ nor $\Delta_{ke}$ involves $x_k$, so we may take $x_k=1$. Write $\Delta_{ie}=\delta_0+\beta x_k+\delta_1x_k^2$ with coefficients evaluated at the other
+coordinates of $x$, and $\pi_s=P_x(X_k=s)$. The conditional covariance given $X_k=s$ under $P_x$ is $-x_ix_e\delta_s/(\pi_sf(x))^2$. The last term of \eqref{eq:no-blanket-under-repulsion--conditioning-identity} with $A=\emptyset$ is at most
+the left side, so with \eqref{eq:no-blanket-under-repulsion--tilted-cov}
+\[
+\frac{x_ix_e\Delta_{ik}(x)\Delta_{ke}(x)}{f(x)^4}\le\pi_0\pi_1\sum_{s=0,1}\frac{x_ix_e\delta_s}{\pi_sf(x)^2},
+\]
+that is $\Delta_{ik}(x)\Delta_{ke}(x)\le f(x)^2(\pi_1\delta_0+\pi_0\delta_1)\le\max(\delta_0,\delta_1)$. (If some $\pi_s=0$, the left side is $0$.) As a function of $x_k$ alone, $\Delta_{ie}$ has values in $[0,N_{ie}]$ on $[0,1]$. So $\delta_0=\Delta_{ie}(0)\le N_{ie}$ and
+$\delta_1=2\Delta_{ie}(0)+2\Delta_{ie}(1)-4\Delta_{ie}(\frac12)\le4N_{ie}$.
+
+For the second inequality let $x_i=x_e=1$, $B=V\setminus\{i,e\}$, and let $\delta_\omega$ be the coefficient of $x^{2\omega}$ in $\Delta_{ie}$, so $\Cov(X_i,X_e\mid X_B=\omega)=-\delta_\omega/\PP(X_B=\omega)^2$ for live $\omega$. By
+Lemma~\ref{lem:no-blanket-under-repulsion--conditioning-identity} for $P_x$, $|\Cov_x(X_i,X_e)|\le\E_x|\Cov_x(X_i,X_e\mid X_B)|$. Here the conditional covariances are those of $P$, and $P_x(X_B=\omega)=x^\omega\PP(X_B=\omega)/f(x)$. So
+\[
+\Delta_{ie}(x)\le f(x)\sum_\omega x^\omega\frac{\delta_\omega}{\PP(X_B=\omega)}\le\sum_\omega\frac{\delta_\omega}{\PP(X_B=\omega)}=\Phi_B(i,e),
+\]
+with sums over live $\omega$.
+\end{proof}\uses{lem:no-blanket-under-repulsion--conditioning-identity,eq:no-blanket-under-repulsion--tilted-cov,eq:no-blanket-under-repulsion--conditioning-identity}
+
+\begin{theorem}[Dependence survives along a path]\label{thm:no-blanket-under-repulsion--path-bound}
+Let $P$ be a Rayleigh law on $\{0,1\}^V$, $V$ finite, let $m\ge1$, let $v_0,\dots,v_m$ be distinct elements of $V$ and $\{v_1,\dots,v_{m-1}\}\subseteq B\subseteq V\setminus\{v_0,v_m\}$. Then
+\[
+\E\bigl|\Cov(X_{v_0},X_{v_m}\mid X_B)\bigr|\ \ge\ c_m\prod_{j=1}^m\bigl|\Cov(X_{v_{j-1}},X_{v_j})\bigr|,\qquad c_m=4^{-(m-1)}e^{-6(m-1)^2}.
+\]
+\end{theorem}\uses{eq:no-blanket-under-repulsion--phi,sec:no-blanket-under-repulsion--determinantal}
+
+\begin{proof}
+By Lemma~\ref{lem:no-blanket-under-repulsion--conditioning-identity} and passing to a marginal we may take $V=\{v_0,\dots,v_m\}$ and $B$ the interior; write $j$ for $v_j$. We may assume that all factors on the right are nonzero. The first inequality of
+Lemma~\ref{lem:no-blanket-under-repulsion--two-inequalities} shows by induction that no $\Delta_{0j}$ is the zero polynomial. Let $L_{jk}=\int_{[0,1]^V}\log\Delta_{jk}$. As $\Delta_{jk}$ involves at most $m-1$ variables, $\log N_{jk}-3(m-1)\le L_{jk}\le\log N_{jk}$ by
+Lemma~\ref{lem:no-blanket-under-repulsion--log-average}. Integrating the logarithm of the first inequality of Lemma~\ref{lem:no-blanket-under-repulsion--two-inequalities}, $L_{0j}+L_{j,j+1}\le\log4+\log N_{0,j+1}$ for $1\le j\le m-1$, and for $j\le m-2$ the last term is at most
+$L_{0,j+1}+3(m-1)$. Summing over $j$,
+\[
+\sum_{j=1}^{m}L_{j-1,j}\le(m-1)\log4+3(m-1)(m-2)+\log N_{0m}.
+\]
+The left side is at least $\sum_j\log N_{j-1,j}-3m(m-1)$, and $N_{j-1,j}\ge\Delta_{j-1,j}(1,\dots,1)=|\Cov(X_{j-1},X_j)|$. As $3(m-1)(m-2)+3m(m-1)=6(m-1)^2$, this gives
+$N_{0m}\ge c_m\prod_j|\Cov(X_{j-1},X_j)|$. By the second inequality of Lemma~\ref{lem:no-blanket-under-repulsion--two-inequalities}, $N_{0m}\le\Phi_B(0,m)$.
+\end{proof}\uses{lem:no-blanket-under-repulsion--two-inequalities,lem:no-blanket-under-repulsion--log-average,lem:no-blanket-under-repulsion--conditioning-identity}
+
+\subsection*{Nearly a blanket, nearly split}
+
+Let $\TV$ be the total variation distance of two laws, the largest difference of the probabilities of an event.
+
+\begin{lemma}[Small covariances, near independence]\label{lem:no-blanket-under-repulsion--tv}
+Let $P$ be repulsive, $V=I\sqcup E$ and $|\Cov(X_i,X_e)|\le\tau$ for all $i\in I$, $e\in E$. Then $\TV(P,P_I\otimes P_E)\le2^{|V|+1}\tau$, where $P_I,P_E$ are the laws of $X_I,X_E$.
+\end{lemma}\uses{def:no-blanket-under-repulsion--repulsive}
+
+\begin{proof}
+For variables with values $0,1$, $|\Cov(X_j,X_k\mid X_A)|\le\Var(X_k\mid X_A)$. So \eqref{eq:no-blanket-under-repulsion--conditioning-identity} gives $\Phi_{A\cup k}(i,e)\le\Phi_A(i,e)+\min(\Phi_A(i,k),\Phi_A(k,e))$. Let $i\in I$, $e\in E$. For $k$ in $I$ or in $E$ one of the two terms in the minimum again belongs to an element of $I$ and one of $E$. So by induction $\Phi_A(i,e)\le2^{|A|}\tau$ for all such $i,e$ and all $A$.
+
+For three random variables with finitely many values,
+\[
+\TV(P_{YZW},P_Y\otimes P_{ZW})\le\TV(P_{YZ},P_Y\otimes P_Z)+\E\,\TV(P_{YW\mid Z},P_{Y\mid Z}\otimes P_{W\mid Z}):
+\]
+compare both laws with $P_{YZ}P_{W\mid Z}$. Applying this to the elements $e_1,e_2,\dots$ of $E$ and then to
+those of $I$ gives
+\[
+\TV(P,P_I\otimes P_E)\le\sum_{s,t}\E\,\TV(P_{i_se_t\mid A_{st}},P_{i_s\mid A_{st}}\otimes P_{e_t\mid A_{st}}),\qquad A_{st}=\{i_1,\dots,i_{s-1},e_1,\dots,e_{t-1}\}.
+\]
+For two variables with values $0,1$ the total variation distance from
+independence is $2|\Cov|$. So the sum is at most $2\sum_{s,t}2^{s+t-2}\tau\le2^{|I|+|E|+1}\tau$.
+\end{proof}\uses{eq:no-blanket-under-repulsion--conditioning-identity,eq:no-blanket-under-repulsion--phi}
+
+\begin{theorem}[Stability of the splitting]\label{thm:no-blanket-under-repulsion--stability}
+Let $P$ be a Rayleigh law on $\{0,1\}^V$, $n=|V|\ge2$, $i\neq e$, $B=V\setminus\{i,e\}$, and let $\iota=\MI(X_i;X_e\mid X_B)$ be the conditional mutual information in nats. Then $B=B_1\sqcup B_2$ with
+\[
+\TV\bigl(P,\;P_{\{i\}\cup B_1}\otimes P_{\{e\}\cup B_2}\bigr)\ \le\ 2^{n+1}\Bigl(\frac{\sqrt{\iota/8}}{c_{n-1}}\Bigr)^{1/(n-1)},\qquad c_{n-1}=4^{-(n-2)}e^{-6(n-2)^2} .
+\]
+For each $n$ the exponent $1/(2(n-1))$ of $\iota$ cannot be increased, even for determinantal laws.
+\end{theorem}\uses{thm:no-blanket-under-repulsion--path-bound,sec:no-blanket-under-repulsion--determinantal}
+
+\begin{proof}
+Pinsker's inequality for the conditional laws gives $(2|\Cov(X_i,X_e\mid X_B=b)|)^2\le\frac12\MI(X_i;X_e\mid X_B=b)$, so by Jensen's inequality $\Phi_B(i,e)\le\varepsilon:=\sqrt{\iota/8}$. Let $\theta=(\varepsilon/c_{n-1})^{1/(n-1)}$. If $\theta\ge\frac14$,
+the right side is at least $1$. Let $\theta<\frac14$ and join $j,k$ when $|\Cov(X_j,X_k)|>\theta$. If a path of length $m\le n-1$ joined $i$ to $e$, Theorem~\ref{thm:no-blanket-under-repulsion--path-bound} would give $\varepsilon\ge\Phi_B(i,e)>c_m\theta^m\ge c_{n-1}\theta^{n-1}=\varepsilon$.
+So $i$ and $e$ lie in different components. Let $B_1$ be the part of $B$ in the component of $i$ and use Lemma~\ref{lem:no-blanket-under-repulsion--tv} with $\tau=\theta$.
+
+For the exponent take the determinantal law with kernel $K=\frac12 1+\tau D$, $D$ the adjacency matrix of the path $i=v_0,\dots,v_{n-1}=e$, and $\tau\to0$. Given $X_B=b$ the law of $(X_i,X_e)$ is determinantal, with off-diagonal kernel entry
+$\pm2^{n-2}\tau^{n-1}(1+O(\tau))$, by a Schur complement with the diagonal entries $\pm\frac12$, and with means $\frac12+O(\tau^2)$. So the conditional covariance is $-4^{n-2}\tau^{2(n-1)}(1+O(\tau))$ and $\iota=8\cdot16^{n-2}\tau^{4(n-1)}(1+o(1))$. Every splitting
+separates two neighbours on the path, whose covariance is $-\tau^2$, so its total variation distance is at least $2\tau^2$, a constant times $\iota^{1/(2(n-1))}(1+o(1))$.
+\end{proof}\uses{thm:no-blanket-under-repulsion--path-bound,lem:no-blanket-under-repulsion--tv,thm:no-blanket-under-repulsion--dpp}
+\section{What is proved, and its limits}\label{sec:no-blanket-under-repulsion--limits}
+
+For variables with two values that repel each other under every conditioning, the graph of nonzero covariances decides all conditional independences. A set hides one part of the system from another only if it splits into two parts that belong to two independent halves. So a boundary between dependent parts of a system, in the sense of a Markov blanket, needs some positive correlation after some conditioning. The steady state of symmetric exclusion between different reservoirs has none, and no set of sites is a boundary there.
+
+\emph{The hypothesis.} Repulsion means nonpositive covariances after every conditioning on some of the variables. Nonpositive covariances alone, or negative association, do not suffice (Example~\ref{ex:no-blanket-under-repulsion--na-witness}). Theorem~\ref{thm:no-blanket-under-repulsion--faithful} is for finitely many variables with values $0$ and $1$. Beyond it we treat bounded particle numbers with a stable generating polynomial, and determinantal processes with a Hermitian kernel and a reference measure without atoms. Determinantal laws with a kernel that is not Hermitian are not covered, and neither is asymmetric exclusion.
+
+\emph{What is observed.} The blanket is the full configuration in a region. If only the number of particles in the region is observed, dependence can arise that the configuration does not show (Remark~\ref{rem:no-blanket-under-repulsion--blurred}). All statements concern one law. For the exclusion process this is the stationary law at one time, not the independence of whole trajectories.
+
+\emph{Constants.} The constant $c_m$ in Theorem~\ref{thm:no-blanket-under-repulsion--path-bound} is crude. Only the exponent in Theorem~\ref{thm:no-blanket-under-repulsion--stability} is shown to be best possible. Both theorems are for Rayleigh laws, not for all repulsive ones.
+
+\emph{Computation.} Two statements rest on exact rational computations: that the law in Example~\ref{ex:no-blanket-under-repulsion--na-witness} is negatively associated, and the numbers in Remark~\ref{rem:no-blanket-under-repulsion--sadeghi-rinaldo}. The directory \texttt{verification} has a short program for both. It also tests Theorems~\ref{thm:no-blanket-under-repulsion--faithful} and~\ref{thm:no-blanket-under-repulsion--ssep} and Corollary~\ref{cor:no-blanket-under-repulsion--chain} on small cases, which no proof uses. The command is in its \texttt{README.md}.
+\endgroup

@@ -1,0 +1,55 @@
+\section{The error of a finite machine that excludes nothing}\label{sec:errors}\ReaderFocus{thm:error}
+
+Let $f$ be a finite machine with a law $p$ that need not be balanced. Put
+\[ \Lambda=\max\Bigl\{\tfrac1{|w|}\log\tfrac{p_y(w)}{p_{y'}(w)}\;:\;w\ne\varnothing,\ f_w(y)=y,\ f_w(y')=y'\Bigr\}.\]
+It is the largest mean of $\log p(s\mid a)/p(s\mid b)$ over a cycle in the finite graph of ordered pairs $(a,b)\to(f_s(a),f_s(b))$, so the maximum exists and is attained on a simple cycle; the case $y=y'$ and exchange of $y,y'$ give $\Lambda\ge0$. The law is balanced exactly when $\Lambda=0$. In general $\Lambda$ is the greatest
+rate, per input, at which evidence for one state of the machine against another can accumulate while the machine returns to both.
+
+A \emph{positive world} is a finite set $H$ with nonnegative matrices $T_s$ and positive row vectors $\psi(y)$ on $H$; no normalisation is assumed. Its \emph{error} is the least $\varepsilon$ with
+\begin{equation}\label{eq:error} e^{-\varepsilon}p(s\mid y)\psi(f_s(y))_h\le(\psi(y)T_s)_h\le e^{\varepsilon}p(s\mid y)\psi(f_s(y))_h\qquad\text{for all }y,s,h,\end{equation}
+and $\infty$ if there is none.
+
+The error has an exact meaning if the world is \emph{normalised}, that is, if $\sum_sT_s$ is stochastic and the $\psi(y)$ are probability vectors. Then $(\psi(y)T_s)_h$ is the joint probability, for a reasoner with belief $\psi(y)$, that the next input is $s$ and the next hidden state is $h$.
+The machine puts the number $p(s\mid y)\psi(f_s(y))_h$ in its place: its own prediction of $s$ times its next belief in $h$. An error of at least $\varepsilon$ means that for some $y$, $s$ and $h$ these two numbers differ by a factor of at least $e^{\varepsilon}$. The error does not say whether the prediction or the
+belief is at fault. It compares the machine with its own law $p$, not with the outside world.
+
+\begin{theorem}\label{thm:error}
+Let $f$ be a finite machine and $p$ a law on it. Every positive world, normalised or not, has error at least $\Lambda/2$: for some $y$, $s$, $h$ the numbers $(\psi(y)T_s)_h$ and $p(s\mid y)\psi(f_s(y))_h$ differ by a factor of at least $e^{\Lambda/2}$. Conversely, for each $\varepsilon>\Lambda/2$ there is a positive world, not necessarily normalised, with error at most $\varepsilon$.
+\end{theorem}
+\uses{sec:errors}\ReaderCites{aminof2013,dorband2021}
+\begin{proof}
+Let a positive world have finite error $\varepsilon$. Iterating \eqref{eq:error} with nonnegative matrices gives $e^{-\varepsilon|w|}p_y(w)\psi(f_w(y))\le\psi(y)T_w\le e^{\varepsilon|w|}p_y(w)\psi(f_w(y))$. Let $w,y,y'$ attain $\Lambda$ and let $\psi(y)\le C\psi(y')$ and $\psi(y')\le C\psi(y)$ entrywise. Then
+\[ e^{-\varepsilon k|w|}p_y(w)^k\psi(y)\le\psi(y)T_w^k\le C\psi(y')T_w^k\le Ce^{\varepsilon k|w|}p_{y'}(w)^k\psi(y')\le C^2e^{\varepsilon k|w|}p_{y'}(w)^k\psi(y).\]
+So $k|w|\Lambda\le2\log C+2\varepsilon k|w|$ for all $k$, and $\varepsilon\ge\Lambda/2$.
+
+Conversely put $G(y,y')=\sup_w\bigl(\log\frac{p_y(w)}{p_{y'}(w)}-\Lambda|w|\bigr)$ over all words, the empty one included. A walk of pairs splits into a simple path and cycles, and each cycle contributes at most $0$, so $G$ is finite. Clearly $G\ge0$ and $G(y,y)=0$, and splitting off the first letter of a word gives
+\begin{equation}\label{eq:potential} \log\tfrac{p(s\mid y)}{p(s\mid y')}+G(f_s(y),f_s(y'))\le G(y,y')+\Lambda .\end{equation}
+The function $G$ need not satisfy the triangle inequality, so we enlarge it. Let $c\ge\max G$ and put $G'(y,y')=G(y,y')+c$ for $y\ne y'$ and $G'(y,y)=0$. Then
+\begin{equation}\label{eq:triangle} G'(y,y'')\le G'(y,y')+G'(y',y'') .\end{equation}
+For three distinct states the right side is at least $2c$ and the left side at most $\max G+c\le2c$; the other cases are clear. Also \eqref{eq:potential} holds with $G'$ in place of $G$. If $f_s$ does not merge $y\ne y'$, then $c$ is added on both sides. If it does, only the right side grows. For $y=y'$ the inequality says $0\le\Lambda$.
+
+Let $K$ be the set of $\phi\in\R^Y$ with $\phi(y)-\phi(y')\le G'(y,y')$ for all $y,y'$. It contains $0$, and modulo constants it is compact. For $\phi\in K$ let $\chi(y)=\log p(s\mid y)+\phi(f_s(y))$. By \eqref{eq:potential} for $G'$, $\chi(y)-\chi(y')\le G'(y,y')+\Lambda$. Put
+$\phi'(y)=\frac\Lambda2+\min_{y'}(\chi(y')+G'(y,y'))$. The triangle inequality \eqref{eq:triangle} gives $\phi'\in K$. Taking $y'=y$, $\phi'\le\chi+\frac\Lambda2$; and $\chi(y')+G'(y,y')\ge\chi(y)-\Lambda$ gives $\phi'\ge\chi-\frac\Lambda2$. Given $\eta>0$ choose a finite set $\Phi\subset K$ such that every element of $K$ is within
+$\eta$, in the maximum norm, of an element of $\Phi$ plus a constant. So for $\phi\in\Phi$ and $s\in S$ there are $\phi^s\in\Phi$ and a constant $\kappa$ with $|\phi^s+\kappa-\chi|\le\frac\Lambda2+\eta$. Let $H=\Phi$ and $\psi(y)_\phi=e^{\phi(y)}$, and let the column $\phi$ of $T_s$ have the single nonzero entry $e^{\kappa}$, in row $\phi^s$. Then
+$(\psi(y)T_s)_\phi=e^{\phi^s(y)+\kappa}$ is within a factor $e^{\pm(\Lambda/2+\eta)}$ of $e^{\chi(y)}=p(s\mid y)\psi(f_s(y))_\phi$.
+\end{proof}
+\uses{sec:errors}
+
+For $\Lambda=0$ the theorem gives only worlds with arbitrarily small error, while Theorem~\ref{thm:open-reading} gives a normalised world without error. For $\Lambda>0$ we make no statement on how close normalised worlds come to $\Lambda/2$.
+
+\begin{example}\label{ex:hold-error}
+In Example~\ref{ex:hold} with $p(1\mid1)=\frac13$ and $p(1\mid2)=\frac12$ only the words $1^k$ return both states, so $\Lambda=\log\frac32$. Every world with positive beliefs misjudges some joint weight by a factor of at least $\sqrt{3/2}$.
+\end{example}
+
+For a fixed cause the same question has a simple answer, in terms of the \emph{Hilbert distance} $d(x,x')=\log\max_{h,k}\frac{x_hx'_k}{x'_hx_k}$ of positive vectors on $H$, which does not change when the vectors are rescaled.
+
+\begin{theorem}\label{thm:never-learn}
+Let $H$ be a finite set and $\varphi(s\mid h)>0$ for $s\in S$, $h\in H$, let $f$ be a finite machine and $\psi(y)$ positive probability vectors on $H$. Let $\theta(y,s)$ be the Hilbert distance between the exact Bayesian update of $\psi(y)$ by $s$, proportional to $\psi(y)_h\varphi(s\mid h)$, and $\psi(f_s(y))$. Then
+\[ \max_{y,s}\theta(y,s)\ \ge\ \max_s\log\max_{h,h'}\frac{\varphi(s\mid h)}{\varphi(s\mid h')},\]
+with equality when $\psi$ is constant. So, for the largest Hilbert distance over all states and inputs, no finite machine that keeps every hypothesis about a fixed cause does better than one that never learns.
+\end{theorem}
+\uses{sec:static}
+\begin{proof}
+For a vector $a$ on $H$ let $\operatorname{osc}a=\max a-\min a$, a seminorm. Then $\theta(y,s)=\operatorname{osc}_h\bigl(\log\psi(y)_h+\log\varphi(s\mid h)-\log\psi(f_s(y))_h\bigr)$. Fix $s$ and a cycle $y_0\to y_1\to\dots\to y_m=y_0$ of $f_s$. Summing over the cycle, the terms with $\psi$ cancel, and
+$m\operatorname{osc}\log\varphi(s\mid\cdot)\le\sum_{i<m}\theta(y_i,s)$. For constant $\psi$, $\theta(y,s)=\operatorname{osc}\log\varphi(s\mid\cdot)$.
+\end{proof}

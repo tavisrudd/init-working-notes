@@ -1,5 +1,14 @@
 # Statistics and Information: changes
 
+## v0.62.0
+
+Four new chapters.
+
+- The Curious Gambler: As Preferences Weaken, a Worse Arm Costs Half a Nat per Unknown Parameter.
+- Which of Two Symmetric Sensors Tells More about a Hidden Bit: Patterns in the Number of Reads.
+- Never Certain: Finite Deterministic Machines as Exact Bayesian Filters with Positive Beliefs.
+- Entropy Production of Linear Diffusions and Half-Spin Representations.
+
 ## v0.61.0
 
 Three new chapters.

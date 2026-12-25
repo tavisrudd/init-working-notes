@@ -1,0 +1,505 @@
+\part{Every Nondegenerate Stable Linear Diffusion Has Linear Coordinates Half of Which Are Mutually Separated}\label{part:hidden-blankets}
+\begingroup
+\newcommand{\one}{\mathbf 1}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\ext}{\operatorname{ext}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\diag}{\operatorname{diag}}
+\begin{abstract}
+A Markov blanket separates two groups of variables of a random system: they do not act on each other, and in the steady state they are independent given the blanket. We prove that for stable linear diffusions with nondegenerate noise in at least three variables such a separation is always there if the linear coordinates may be chosen, even with independent noises. Every stable linear diffusion in $n$ variables with nondegenerate noise has, in suitable linear coordinates with independent noises, $\lceil n/2\rceil$ coordinates that do not enter each other's drift and are jointly independent in the steady state given the others. Generic systems have no more. The proof makes two symmetric operators commute on a subspace where a skew form vanishes, and a characteristic number of the Lagrangian Grassmannian forces this to happen. From here on all coordinates are linear with independent noises. For $n=3$ the blankets are real roots of a cubic. For larger blocks, $\lceil 3q/2\rceil$ blanket coordinates always suffice to separate $q$ coordinates from any number $p\ge1$ of others, and for $n\ge4$ the smallest blanket of a generic system has two coordinates. For two arbitrary symmetric forms and a skew form, generic and over the complex numbers, blocks of sizes $p$ and $q$ can be separated by $r$ dimensions if and only if $r$ is at least the harmonic mean $2pq/(p+q)$. For generic stable linear diffusions with nondegenerate noise in $n=p+q+r$ variables this condition on $r$ is still necessary if $n\le11$, and for $n=12$ it is not. So for $n\ge3$ the existence of a Markov blanket in some linear coordinates distinguishes no stable linear diffusion with nondegenerate noise. Nothing is claimed about variables that are given beforehand, nor about nonlinear systems.
+\end{abstract}
+\section{Introduction}\label{sec:hidden-blankets--intro}\ReaderFocus{thm:hidden-blankets--half}
+
+Three quantities fluctuate around zero. Each is pushed by its own independent noise of the same strength, and each acts on the other two:
+\[
+ \dd X=AX\,\dd t+\sqrt2\,\dd W_t,\qquad A=-\begin{pmatrix}2&-9&8\\6&3&-8\\-4&6&4\end{pmatrix}.
+\]
+Read in other coordinates, the same system has a boundary. Put $y_1=2x_1+4x_2+x_3$, $y_2=x_1-x_2+2x_3$ and $y_3=3x_1-x_2-2x_3$. Then
+\begin{align*}
+ \dd y_1&=\bigl(-\tfrac{12}7y_1-\tfrac{48}7y_3\bigr)\dd t+\text{noise},\\
+ \dd y_2&=\bigl(-6y_2+6y_3\bigr)\dd t+\text{noise},\\
+ \dd y_3&=\bigl(\tfrac{128}{21}y_1-\tfrac{49}3y_2-\tfrac97y_3\bigr)\dd t+\text{noise},
+\end{align*}
+the three noises are independent, and in the steady state $y_1$ and $y_2$ are independent given $y_3$. So $y_1$ and $y_2$ do not act on each other, and $y_3$ stands between them. Is this system special? We prove that it is not. Every system of this kind, in any number of variables, can be written in linear coordinates with independent noises so that half of the coordinates, rounded up, are separated from one another by the others.
+
+\begin{definition}[Linear system]\label{def:hidden-blankets--system}
+Let $n\ge1$. A \emph{linear system} in $V=\R^n$ is a linear diffusion
+\[
+ \dd X=AX\,\dd t+\sqrt2\,\sigma\,\dd W_t,\qquad D=\sigma\sigma^{T},
+\]
+with a \emph{stable} drift, that is, all eigenvalues of the real matrix $A$ have negative real part, and with \emph{nondegenerate} noise, that is, the symmetric matrix $D$ is positive definite. Its \emph{steady state} is the
+Gaussian law with mean $0$ whose covariance $\Sigma$ is the unique solution of $A\Sigma+\Sigma A^{T}+2D=0$.
+\end{definition}\uses{sec:hidden-blankets--intro}
+
+New linear coordinates belong to a basis of $V$. We name them by the vectors of the basis: the $u$ coordinate of $x$ is the coefficient of the basis vector $u$ in $x$.
+
+\begin{definition}[Separation and blankets]\label{def:hidden-blankets--splitting}
+Vectors $u_1,\dots,u_k$ are \emph{mutually separated} in a linear system if they are part of a basis of $V$ in which
+\begin{enumerate}
+\item the noises of the $u_i$ coordinates are independent of each other and of the noises of the other coordinates;
+\item for $i\neq j$ the $u_i$ coordinate does not enter the drift of the $u_j$ coordinate;
+\item in the steady state the $k$ coordinates of $u_1,\dots,u_k$ are jointly independent given the other $n-k$.
+\end{enumerate}
+A \emph{$(p,q,r)$-splitting} is a decomposition $V=I\oplus E\oplus B$ into subspaces of dimensions $p,q\ge1$ and $r\ge0$ with the same properties for blocks: in a basis adapted to it the noises of the three blocks are independent, the drift of $I$ does not contain the $E$ coordinates nor
+the drift of $E$ the $I$ coordinates, and in the steady state the $I$ and the $E$ coordinates are independent given the $B$ coordinates. We call $I$ the inside, $E$ the outside and $B$ the \emph{blanket}.
+\end{definition}\uses{def:hidden-blankets--system}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.42]
+\foreach \s/\name in {0/noise,8/drift,16/precision} {
+ \begin{scope}[xshift=\s cm]
+ \foreach \i in {0,...,4} {\fill[black!70] (\i,4-\i) rectangle ++(1,1);}
+ \draw[gray] (0,0) grid (5,5);
+ \draw[very thick] (0,2) rectangle (3,5);
+ \node[font=\small,anchor=base] at (2.5,-1) {\name};
+ \end{scope}}
+\foreach \s in {8,16} {
+ \begin{scope}[xshift=\s cm]
+ \foreach \i in {0,1,2} {\foreach \j in {3,4} {\fill[black!70] (\j,4-\i) rectangle ++(1,1); \fill[black!70] (\i,4-\j) rectangle ++(1,1);}}
+ \fill[black!70] (4,1) rectangle ++(1,1); \fill[black!70] (3,0) rectangle ++(1,1);
+ \draw[gray] (0,0) grid (5,5);
+ \draw[very thick] (0,2) rectangle (3,5);
+ \end{scope}}
+\end{tikzpicture}
+\caption{What Theorem~\ref{thm:hidden-blankets--half} gives for $n=5$. In suitable linear coordinates with independent noises, the drift matrix and the precision, the inverse covariance of the steady state, have zeros (white) between any two of the first three coordinates (heavy frame). Dark entries may be nonzero.}\label{fig:hidden-blankets--pattern}
+\end{figure}
+
+\begin{theorem}[Half separation]\label{thm:hidden-blankets--half}
+\begin{enumerate}
+\item Every linear system in $n\ge1$ variables, with stable drift and nondegenerate noise, has $\lceil n/2\rceil$ mutually separated vectors.
+\item In linear coordinates in which $D$ is the identity, no more than $n-\tfrac12\rank(A-A^{T})$ vectors can be mutually separated. For a generic system this number is $\lceil n/2\rceil$.
+\end{enumerate}
+\end{theorem}\uses{def:hidden-blankets--system,def:hidden-blankets--splitting}
+
+\emph{Generic} means: for all pairs $(P,Q)$ outside a proper real algebraic subset, where $D=\one$, $P$ is the inverse of $\Sigma$, and $Q$ is the skew matrix with $A=-(\one+Q)P$ (Section~\ref{sec:hidden-blankets--setup}). The bound in (2) is attained by every reversible system, where it is $n$, and by generic ones. It is not attained by all: Example~\ref{ex:hidden-blankets--bound-not-attained} has bound $3$ and maximum $2$.
+
+The proof is in Section~\ref{sec:hidden-blankets--singles}. With $D=\one$ the three conditions say that the vectors are orthogonal and that two symmetric forms and one skew form vanish on each pair of them. A skew form vanishes on subspaces of about half the dimension. On such a subspace the two symmetric forms must be diagonal in one orthonormal basis, that is,
+two symmetric operators must commute. For odd $n$ their commutator is a section of a vector bundle over the manifold of these subspaces, and the rank of the bundle equals the dimension of the manifold. A characteristic number is odd, so the section has a zero.
+
+\subsection*{Blocks}
+
+How small can a blanket be? That there is some blanket is easy. Let $D=\one$ and let $e$ be a principal axis of the steady state, an eigenvector of $P$. Then $\R e$ is separated from the orthogonal complement of $e,Qe,PQe$, and two coordinates are left for the blanket (Theorem~\ref{thm:hidden-blankets--principal}).
+So for $n\ge4$ one coordinate can always be separated from $n-3$ others by two, and generic systems do not allow fewer (Corollary~\ref{cor:hidden-blankets--smallest}). For $n=3$ blankets are the real roots of a cubic polynomial, so generic systems have one or three (Proposition~\ref{prop:hidden-blankets--cubic}). For larger blocks Table~\ref{tab:hidden-blankets--shapes} lists what we prove.
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{0.43\textwidth}p{0.25\textwidth}l@{}}
+\toprule
+Dimensions of inside, outside, blanket & Systems with a splitting & Source\\
+\midrule
+$1,\ 1,\ 1$ & all & Proposition~\ref{prop:hidden-blankets--cubic}\\
+$n-3,\ 1,\ 2$ with $n\ge4$ & all & Corollary~\ref{cor:hidden-blankets--smallest}\\
+$p,\ q,\ r$ with $p,q\ge1$, $r=\lceil3q/2\rceil$ & all & Theorem~\ref{thm:hidden-blankets--principal}\\
+$2,2,2$;\quad $3,3,4$;\quad $3,4,4$;\quad $4,4,5$ & all & Proposition~\ref{prop:hidden-blankets--parity}\\
+$p,\ q,\ r$ with $r<2pq/(p+q)$, $p+q+r\le11$ & no generic system & Theorem~\ref{thm:hidden-blankets--failure}\\
+$p,\ q,\ r$ with $r<\lceil3q/2\rceil$, $p>\frac32q^2$ & no generic system & Theorem~\ref{thm:hidden-blankets--failure}\\
+\bottomrule
+\end{tabular}
+\caption{Splittings of linear systems with stable drift and nondegenerate noise in $n=p+q+r$ variables, in linear coordinates with independent noises that may be chosen for each system.}\label{tab:hidden-blankets--shapes}
+\end{table}
+
+A count of equations and unknowns suggests that a splitting needs $r\ge2pq/(p+q)$, the harmonic mean of $p$ and $q$. For two arbitrary symmetric forms and an arbitrary skew form this is right: over the complex numbers generic forms have a splitting if and only if $r(p+q)\ge2pq$ (Theorem~\ref{thm:hidden-blankets--forms}). The proof uses Schofield's theorems on subrepresentations of
+quivers, and the harmonic mean appears through the Euler form of the quiver with two vertices and four arrows. The three forms of a linear system are not arbitrary, and for them the count fails. The first failure is in twelve dimensions: every linear system in $12$ variables has a $(7,2,3)$-splitting, although $3<\frac{28}9$ (Theorem~\ref{thm:hidden-blankets--failure}).
+
+\subsection*{Free coordinates and given variables}
+
+In the \emph{free energy principle}, a framework of theoretical biology, the variables of a random dynamical system are divided into internal, external and blanket states, and the internal states are read as inferring the external ones. Friston and coauthors \cite[Section 5]{hidden-blankets--Friston} assume such a division, the \emph{particular partition}, and turn to ``the coupling between the outside and inside of a particle, across its Markov blanket''. They continue: ``It is at this point that we move towards a
+(Bayesian) mechanics that is the special provenance of systems with particular partitions.'' Their particular partition also divides the blanket into sensory and active states. For the coarser division of Definition~\ref{def:hidden-blankets--splitting} our theorems say this. For a stable linear diffusion with nondegenerate noise in $n\ge3$ variables there always are linear coordinates with independent noises, divided into inside, outside and blanket, in which inside and
+outside do not enter each other's drift and are independent in the steady state given the blanket. So the existence of such a division in some linear coordinates distinguishes no such system.
+
+The words ``in some linear coordinates'' matter. If the variables are given beforehand, for instance as positions in space or as concentrations, the conditions are equations that generic systems violate, and a blanket carries information. Aguilera, Millidge, Tschantz and Buckley \cite{no-blanket-under-repulsion--Aguilera} fix the variables of weakly coupled linear systems and find that the Markov blanket condition, together with restrictions on the
+flow, holds only ``for a very narrow space of parameters''. There is no conflict with our result. We say nothing about nonlinear systems, nor about the finer normal form in which, as \cite[Section 4]{hidden-blankets--Friston} put it, ``external states only influence sensory states and internal states only influence active states''. The result is no argument against the principle. It shows where the choice of variables enters.
+
+\subsection*{Related work}
+
+An and \DJ okovi\'c \cite{hidden-blankets--AnUniversal,hidden-blankets--AnZero} ask which patterns of zeros every complex or real matrix can be given by a unitary or orthogonal similarity. They derive sufficient conditions from characteristic classes on flag manifolds, and this method is theirs. Holbrook and Schoch \cite{hidden-blankets--HolbrookSchoch} ask the same for several complex matrices at once, for patterns of zeros below a staircase. In this chapter the matrices are those of three real forms, two symmetric and one skew, and for linear systems the forms are tied together by the steady state.
+Holbrook, Mudalige and Pereira \cite{hidden-blankets--Holbrook} study normal compressions of a complex matrix $M$: orthonormal vectors $u_i$ with $\langle Mu_i,u_j\rangle=0$ for $i\ne j$. For real vectors and $M=P+\ii S$ with real symmetric $P$ and $S$ this is the condition on the two symmetric forms in our problem; the skew form is absent there. This is the nearest problem that we know. Biehl, Pollock and Kanai \cite{hidden-blankets--Biehl} compare
+several conditions that have been used to define a Markov blanket in the free energy principle, in a given coordinate system, and show that they differ. For diffusions with independent noises, Boege, Drton, Hollering, Lumpp, Misra and Schkoda \cite[Theorem~1.2]{hidden-blankets--Boege} determine, in fixed coordinates, which conditional independences in the steady state follow solely from which coordinates enter the drift of which others.
+
+In a bounded search we located no earlier source for Theorems~\ref{thm:hidden-blankets--half}, \ref{thm:hidden-blankets--principal}, \ref{thm:hidden-blankets--forms} and~\ref{thm:hidden-blankets--failure}. The search did not cover MathSciNet, nor all papers that cite those named here.\footnote{We have not seen the papers of Schofield \cite{hidden-blankets--Schofield} and Kac \cite{hidden-blankets--Kac}, nor that of Derksen, Schofield and Weyman mentioned in Section~\ref{sec:hidden-blankets--forms}, and give their theorems as Derksen and Weyman \cite{hidden-blankets--DerksenWeyman} quote them. We know \cite{hidden-blankets--AnZero} in full, and the other papers named here in part. If one of the sources has an earlier statement, we will correct the credits.}
+\section{Blankets as zeros of four bilinear forms}\label{sec:hidden-blankets--setup}\ReaderFocus{lem:hidden-blankets--four-forms}
+
+A linear change of coordinates turns $D$ into the identity. We do this from now on, and only orthogonal changes of coordinates remain free. Let $P=\Sigma^{-1}$. The equation for $\Sigma$ says that $Q=-(A\Sigma+\one)$ is skew, so
+\begin{equation}\label{eq:hidden-blankets--drift}
+ A=-(\one+Q)P .
+\end{equation}
+Conversely, let $P$ be positive definite and $Q$ skew. Then \eqref{eq:hidden-blankets--drift} defines a linear system with $D=\one$ and $\Sigma=P^{-1}$, because $A\Sigma+\Sigma A^{T}=-2\cdot\one$ with $\Sigma$ positive definite forces $A$ to be stable. So the systems with $D=\one$ are the pairs $(P,Q)$. They form an open subset of a real vector space of dimension $n^2$. The system is reversible if and only if $Q=0$.
+
+\begin{lemma}[Four forms]\label{lem:hidden-blankets--four-forms}
+Let $D=\one$ and put
+\[
+ S=\tfrac12(QP-PQ),\qquad K=\tfrac12(QP+PQ),
+\]
+so that $S$ is symmetric, $K$ is skew and $A-A^{T}=-2K$. A decomposition $V=I\oplus E\oplus B$ is a splitting if and only if $I,E,B$ are mutually orthogonal and
+\begin{equation}\label{eq:hidden-blankets--conditions}
+ u^{T}Pw=0,\qquad u^{T}QPw=0,\qquad u^{T}PQw=0\qquad\text{for all }u\in I,\ w\in E .
+\end{equation}
+Equivalently, the symmetric forms $\one,P,S$ and the skew form $K$ vanish on $I\times E$, and $B$ is the orthogonal complement of $I+E$. Unit vectors $u_1,\dots,u_k$ are mutually separated if and only if $\one,P,S,K$ vanish on all pairs $(u_i,u_j)$ with $i\ne j$.
+\end{lemma}\uses{def:hidden-blankets--splitting,eq:hidden-blankets--drift}
+
+\begin{proof}
+Let the columns of $T$ be a basis adapted to the decomposition. The new coordinates are $T^{-1}X$, and the covariance of their noise is proportional to $(T^{T}T)^{-1}$. It is block diagonal if and only if $T^{T}T$ is, that is, if the blocks are orthogonal. A change of basis inside a block does not affect the conditions, so take orthonormal bases of the blocks. Then $T$ is orthogonal, and the matrices of
+the drift and of the inverse covariance are $T^{T}AT$ and $T^{T}PT$. For a Gaussian law two groups of coordinates are independent given all others if and only if their block of the inverse covariance vanishes. The conditions on the drift are $u^{T}Aw=0$ and $w^{T}Au=0$ for $u\in I$, $w\in E$. Since $A=-P-QP$ and $(QP)^{T}=-PQ$, they are equivalent, given $u^{T}Pw=0$, to $u^{T}QPw=0$ and $u^{T}PQw=0$.
+For vectors $u_i$ the argument is the same with one-dimensional blocks: $k$ coordinates of a Gaussian vector are jointly independent given the others if and only if their $k\times k$ block of the inverse covariance is diagonal. The span of the $u_i$ is then completed by an orthonormal basis of its orthogonal complement. Finally $u^TAw-w^TAu=-2u^TKw$.
+\end{proof}\uses{def:hidden-blankets--splitting,eq:hidden-blankets--drift}
+
+\begin{example}[The system of the introduction]\label{ex:hidden-blankets--three}
+Let $P=\diag(2,3,4)$ and let $Q$ be the matrix with $Qx=(2,2,3)\times x$. Then \eqref{eq:hidden-blankets--drift} gives the drift of the introduction. In the steady state $x_1,x_2,x_3$ are independent, although each drives the others. The vectors $u=(2,4,1)$, $w=(1,-1,2)$ and $b=(3,-1,-2)$ are orthogonal. We have $Pw=(2,-3,8)$, $QPw=(25,-10,-10)$ and $PQw=(14,-3,-16)$, and all three are orthogonal to $u$. So $\R u\oplus\R w\oplus\R b$ is a
+$(1,1,1)$-splitting. In the coordinates $y_1=u^Tx$, $y_2=w^Tx$, $y_3=b^Tx$, which are multiples of the $u$, $w$ and $b$ coordinates, the drift has the form given there. By Proposition~\ref{prop:hidden-blankets--cubic} this is the only splitting of the system, up to exchange of inside and outside.
+\end{example}\uses{lem:hidden-blankets--four-forms,prop:hidden-blankets--cubic}
+
+\begin{remark}[Condition of the change of coordinates]\label{rem:hidden-blankets--coordinates}
+For general $D$ the blocks of a splitting are orthogonal for the inner product $x^{T}D^{-1}y$, so $B$ is determined by $I$ and $E$. In a basis that is adapted and orthonormal for this inner product, the new coordinates are $OD^{-1/2}x$ with an orthogonal matrix $O$. The condition number of this change of coordinates is $(\lambda_{\max}(D)/\lambda_{\min}(D))^{1/2}$, whatever the drift.
+So the coordinates in our theorems are not extreme unless the noise is.
+\end{remark}\uses{lem:hidden-blankets--four-forms}
+
+\begin{lemma}[Closedness]\label{lem:hidden-blankets--closed}
+Let $p+q+r=n$. The set of triples $(P,S,K)$ of two symmetric matrices and one skew matrix, real of size $n$, for which there are orthogonal subspaces $I,E$ of $\R^n$ of dimensions $p,q$ with $P,S,K$ zero on $I\times E$ is closed. The same holds for the set of triples for which there are $k$ orthonormal vectors on whose pairs $P,S,K$ vanish. The set of triples of complex matrices $(M_1,M_2,M_3)$ of size $n$ for which there are
+subspaces $I\subset F$ of $\C^n$ with $\dim I=p$, $\dim F=p+r$ and $M_iI\subset F$ for $i=1,2,3$ is closed.
+\end{lemma}\uses{lem:hidden-blankets--four-forms}
+
+\begin{proof}
+The orthogonal pairs $(I,E)$, the orthonormal $k$-tuples and the flags $I\subset F$ form compact spaces, and the conditions are closed in the product of such a space with the space of triples. The projection along a compact factor maps closed sets to closed sets.
+\end{proof}\uses{lem:hidden-blankets--four-forms}
+\section{Half of the coordinates can be mutually separated}\label{sec:hidden-blankets--singles}\ReaderFocus{thm:hidden-blankets--forms-frame}
+
+The existence part of Theorem~\ref{thm:hidden-blankets--half} does not use that the three forms come from a linear system.
+
+\begin{theorem}[Common conjugate frames]\label{thm:hidden-blankets--forms-frame}
+Let $k\ge1$, let $P,S$ be symmetric and let $K$ be skew, all real of size $2k-1$. There are orthonormal vectors $u_1,\dots,u_k$ with
+\[
+ u_i^{T}Pu_j=u_i^{T}Su_j=u_i^{T}Ku_j=0\qquad\text{for all }i\neq j .
+\]
+For all triples $(P,S,K)$ outside a proper real algebraic subset the number of such frames, up to signs and order, is finite and odd.
+\end{theorem}\uses{sec:hidden-blankets--singles}\ReaderCites{hidden-blankets--AnUniversal,hidden-blankets--Holbrook}
+
+The number of conditions equals the number of parameters of a frame, so the size $2k-1$ is the critical one.
+
+\begin{remark}[What a step by step choice gives]\label{rem:hidden-blankets--greedy}
+A weaker result is immediate. For real $P,S,K$ of size $n$ as above, let $u_1$ be a unit eigenvector of $P$. The vectors that may be used together with $u_1$ form the orthogonal complement of $u_1,Pu_1,Su_1,Ku_1$. This space has dimension at least $n-3$, since $Pu_1$ is a multiple of $u_1$. Restrict the forms to it and repeat. This yields $\lceil n/3\rceil$ vectors. Theorem~\ref{thm:hidden-blankets--half} gives $\lceil n/2\rceil$, which is the most that generic linear systems allow.
+\end{remark}\uses{lem:hidden-blankets--four-forms,thm:hidden-blankets--half}
+
+Let $Z$ be a real vector space of dimension $2m$ with a symplectic form $\omega$. The Lagrangian subspaces of $Z$, those of dimension $m$ on which $\omega$ vanishes, form a compact manifold $\Lambda(Z)$ of dimension $m(m+1)/2$. Let $L$ be the tautological bundle on it, of rank $m$. We write $w_j$ for Stiefel--Whitney classes and $w_{\mathrm{top}}$ for the class in the degree of the rank.
+
+\begin{lemma}[A characteristic number]\label{lem:hidden-blankets--class}
+For $m\ge0$ the number $\langle w_{\mathrm{top}}(L\oplus\Lambda^2L),[\Lambda(Z)]\rangle\in\Z/2$ is $1$.
+\end{lemma}\uses{sec:hidden-blankets--singles}
+
+\begin{proof}
+The rank is $m+m(m-1)/2=\dim\Lambda(Z)$. For $m=0$ the manifold is a point and the bundle is zero, so the number is $1$. Let $m\ge1$ and let $v\in Z$, $v\ne0$. The linear form $\omega(v,\cdot)$ restricts to each Lagrangian subspace and gives a section of $L^{*}\cong L$. It vanishes at a point $L$ if and only if
+$v$ lies in the $\omega$-orthogonal space of $L$, which is $L$ itself. The tangent space of $\Lambda(Z)$ at $L$ is the space of quadratic forms on $L$: the form $h$ moves $x\in L$ in the direction $\varphi(x)$ with $\omega(\varphi(x),y)=h(x,y)$ for $y\in L$.
+At a zero the derivative of the section in the direction $h$ is $x\mapsto\omega(v,\varphi(x))=-h(x,v)$, and this can be any element of $L^{*}$ because $v\in L$ and $v\ne0$. So the section is transversal to zero. Its
+zero set is $\Lambda(Z')$, where $Z'$ is the quotient of $\{x:\omega(v,x)=0\}$ by $\R v$, of dimension $2m-2$. This set is Poincar\'e dual to $w_m(L)$. On it $L\cong\R\oplus L'$ with the tautological bundle $L'$ for $Z'$, so $\Lambda^2L\cong L'\oplus\Lambda^2L'$. Hence
+\[
+ \langle w_{\mathrm{top}}(L\oplus\Lambda^2L),[\Lambda(Z)]\rangle=\langle w_{\mathrm{top}}(L'\oplus\Lambda^2L'),[\Lambda(Z')]\rangle ,
+\]
+and induction on $m$ gives $1$.
+\end{proof}\uses{sec:hidden-blankets--singles}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hidden-blankets--forms-frame}]
+\emph{Existence.} For $k=1$ there is nothing to prove. Let $m=k-1\ge1$. By Lemma~\ref{lem:hidden-blankets--closed} we may assume that $K$ has the largest possible rank $2m$, since such triples are dense. Let $z$ be a unit vector that spans the kernel of $K$ and let $Z=z^{\perp}$. Then $\omega=K|_{Z}$ is symplectic. For $L\in\Lambda(Z)$ let
+$H=\R z\oplus L$, a space of dimension $k$ on which $K$ vanishes. Let $P_H,S_H$ be the compressions of $P,S$ to $H$: symmetric operators on $H$ with $\langle P_Hx,y\rangle=x^TPy$ and $\langle S_Hx,y\rangle=x^TSy$ for $x,y\in H$. The commutator $[P_H,S_H]$ is a skew
+operator on $H$. As $L$ varies it is a section of $\Lambda^2(\R z\oplus L)\cong L\oplus\Lambda^2L$ over $\Lambda(Z)$. By Lemma~\ref{lem:hidden-blankets--class} every section of this bundle has a zero. At a zero, $P_H$ and $S_H$ have a common orthonormal eigenbasis $u_1,\dots,u_k$ of $H$.
+Then $u_i^{T}Pu_j=u_i^{T}Su_j=0$ for $i\ne j$, and $u_i^{T}Ku_j=0$ because $u_i,u_j\in H$.
+
+\emph{Finiteness.} Let $\mathcal F$ be the compact manifold of orthonormal $k$-tuples in $\R^{2k-1}$ up to signs and order. Its dimension is $\sum_{i=1}^{k}(2k-1-i)=3k(k-1)/2$, which is the number of conditions. For a fixed frame the conditions on
+$(P,S,K)$ are linearly independent. So the pairs of a triple and one of its frames form a manifold of the same dimension as the space of triples. By Sard's theorem, for almost every triple all frames are nondegenerate solutions, and since $\mathcal F$ is compact there are finitely many.
+
+\emph{Parity.} Take such a triple with $\rank K=2m$. The span $H$ of a frame has dimension $m+1$, and $K$ vanishes on it. This is the largest dimension of a subspace on which $K$ vanishes, so $H$ contains $z$: otherwise $K$ would vanish on $H+\R z$. Hence every frame comes from a zero $L$ of the section. At a zero
+no two-dimensional subspace of $H$ lies in a common eigenspace of $P_H$ and $S_H$, for otherwise the frame could be rotated there and would not be isolated. So zeros and frames correspond one to one.
+
+The zeros are transversal. Let $H$ move in the manifold of all $k$-dimensional subspaces of $\R^{2k-1}$; a frame is such an $H$ with an orthonormal basis of it, up to signs and order. First, near a zero the condition $K|_{H}=0$ defines $\Lambda(Z)$ as a nondegenerate zero set: the derivative of $H\mapsto K|_H$ in the direction $\varphi:H\to H^{\perp}$ is
+$K(\varphi x,y)+K(x,\varphi y)$, and it reaches every skew form on $H$ because $K$ pairs $H^{\perp}$ perfectly with $H/\R z$. Second, given $H$, the frame is the eigenbasis of $P_H+\varepsilon S_H$, which has simple spectrum for a suitable $\varepsilon$, and
+the remaining conditions are that the off-diagonal entries of $S_H$ in this basis vanish. At a zero the derivatives of these entries are, up to nonzero factors given by differences of eigenvalues, those of the entries of $[P_H,S_H]$.
+The conditions $K|_H=0$ and the vanishing of the off-diagonal entries of $P_H+\varepsilon S_H$ cut out, transversally, a copy of $\Lambda(Z)$ near the frame. The frame is nondegenerate, so on this copy the derivative of the remaining $k(k-1)/2$ entries, those of $S_H$, is invertible. So a nondegenerate frame gives a transversal zero. The number of transversal zeros is odd by Lemma~\ref{lem:hidden-blankets--class}. The exceptional triples form a semialgebraic set of measure zero, and such a set lies in a proper algebraic subset.
+\end{proof}\uses{lem:hidden-blankets--closed,lem:hidden-blankets--class}\proves{thm:hidden-blankets--forms-frame}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hidden-blankets--half}]
+Let $D=\one$ and let $k=\lceil n/2\rceil$. If $n=2k-1$, apply Theorem~\ref{thm:hidden-blankets--forms-frame} to the forms $P,S,K$ of Lemma~\ref{lem:hidden-blankets--four-forms}. If $n=2k$, first restrict the three forms to a subspace of dimension $2k-1$. This proves (1).
+
+If $u_1,\dots,u_k$ are mutually separated, then $K=-\frac12(A-A^{T})$ vanishes on their span by Lemma~\ref{lem:hidden-blankets--four-forms}. A subspace on which a skew form of rank $2h$ on $\R^n$ vanishes has dimension at most $n-h$. This proves the bound in (2). The rank of $K$ is at most $2\lfloor n/2\rfloor$, and it has this value for all $(P,Q)$ outside a proper algebraic subset, because for $P=\one$ we have $K=Q$. Then the bound is $n-\lfloor n/2\rfloor=\lceil n/2\rceil$.
+\end{proof}\uses{thm:hidden-blankets--forms-frame,lem:hidden-blankets--four-forms}\proves{thm:hidden-blankets--half}
+
+The bound in Theorem~\ref{thm:hidden-blankets--half} is attained whenever $S=0$, that is, when $P$ and $Q$ commute: diagonalise $P$ on a largest subspace on which $K$ vanishes. For $Q=0$ all $n$ eigenvectors of $P$ are mutually separated. For generic systems it is attained by part (1). It is not attained by every system.
+
+\begin{example}[A bound that is not attained]\label{ex:hidden-blankets--bound-not-attained}\evidence{upper-bound}
+Let $n=4$, $P=\diag(1,2,3,4)$, $x=(1,1,1,1)^T$, $y=(0,1,-1,2)^T$, $K=xy^{T}-yx^{T}$, and let $Q_{ij}=2K_{ij}/(p_i+p_j)$ with $p_i=i$. Then $Q$ is skew and $\frac12(QP+PQ)=K$ has rank $2$, so Theorem~\ref{thm:hidden-blankets--half} allows three mutually separated vectors. There are only two.
+
+Indeed, three such vectors would span a space $H$ of dimension $3$ on which $K$ vanishes and on which $P_H$ and $S_H$ commute. As before $H$ contains the kernel of $K$, which is spanned by $z_1=(-2,1,1,0)^T$ and $z_2=(1,-2,0,1)^T$. So $H$ is spanned by $z_1$, $z_2$ and a vector $l=sx+t(2y-x)\ne0$. Here $x$, $2y-x$ and the kernel are mutually orthogonal, so the orthogonal projection $\Pi_H$ to $H$ is $\Pi+ll^T/|l|^2$, where $\Pi$ is the projection to the kernel.
+With it one computes
+\[
+ |l|^2\,z_1^{T}\bigl(P\Pi_HS-S\Pi_HP\bigr)z_2=\tfrac2{525}\bigl(2233\,s^2+2585\,st+13075\,t^2\bigr).
+\]
+The discriminant of this quadratic form in $(s,t)$ is negative, so the value is not zero, and $P_H$ and $S_H$ do not commute.
+\end{example}\uses{thm:hidden-blankets--half,lem:hidden-blankets--four-forms}
+\section{Three dimensions}\label{sec:hidden-blankets--three}\ReaderFocus{prop:hidden-blankets--cubic}
+
+For $n=3$ the blankets can be written down. Let $D=\one$. Choose orthonormal coordinates with $P=\diag(\lambda_1,\lambda_2,\lambda_3)$, and let $\theta\in\R^3$ be the axis of $Q$, so $Qx=\theta\times x$. For cyclic permutations $(i,j,k)$ of $(1,2,3)$ put $d_i=\lambda_j-\lambda_k$. Then the symmetric matrix $S$ has the entries $S_{ii}=0$ and $S_{jk}=\frac12\theta_id_i$. For $b\in\R^3$ let
+\[
+ c(b)=|b|^2\,\langle v,b\rangle-\det(b,Pb,Sb),\qquad v_i=\tfrac12\theta_id_i^{\,2}.
+\]
+This is a cubic form in $b$. Let $\alpha\in\R^3$ be the vector with $\alpha_i=(\lambda_j+\lambda_k)\theta_i$ for the same $(i,j,k)$; it is the axis of the skew matrix $2K=QP+PQ$.
+
+\begin{proposition}[Blankets in three dimensions]\label{prop:hidden-blankets--cubic}\evidence{cubic}
+Consider a linear system in $\R^3$ with $D=\one$, in the notation above, and let $b\in\R^3$, $b\ne0$.
+\begin{enumerate}
+\item $c(b)=0$ if and only if some nonzero combination of $\one,P,S$ vanishes as a quadratic form on the plane $b^{\perp}$. So $c=0$ is, in the plane of lines, the curve of the lines contained in reducible conics of the net spanned by $\one,P,S$; it is called the Cayleyan of the net.
+\item $\R b$ is the blanket of a $(1,1,1)$-splitting if and only if $c(b)=0$ and $\langle \alpha,b\rangle=0$.
+\item There is a $(1,1,1)$-splitting. Let $\alpha\neq0$, and let $\Delta$ be the discriminant of the binary cubic form $c|_{\alpha^{\perp}}$. The number of splittings, up to exchange of $I$ and $E$, is one if $\Delta<0$ and three if $\Delta>0$. Both signs occur, each on a nonempty open set of systems.
+\end{enumerate}
+\end{proposition}\uses{lem:hidden-blankets--four-forms,sec:hidden-blankets--three}
+
+\begin{proof}
+Let $x,y$ be a basis of $b^{\perp}$. The restriction of a symmetric form $M$ to $b^{\perp}$ is given by the row $(x^TMx,\,x^TMy,\,y^TMy)$. Let $R$ be the determinant of the three rows for $\one,P,S$. For $b_1\neq0$, $x=(-b_2,b_1,0)$ and $y=(-b_3,0,b_1)$, expansion
+gives $R=b_1^3\,c(b)$. So for $b_1\ne0$ the three restrictions are linearly dependent if and only if $c(b)=0$. The formulas are invariant under cyclic permutation of the coordinates, so this holds for all $b\neq0$. A form vanishes on the plane $b^{\perp}$ if and only if the corresponding conic contains the line of that plane. This proves (1).
+
+Let $P_b,S_b$ be the compressions of $P,S$ to the plane $b^\perp$. The symmetric operators of trace zero on a Euclidean plane form a space of dimension two, and two of them commute only if they are proportional. So $\one,P_b,S_b$ are linearly dependent if and only if $P_b$ and $S_b$ commute, that is, if they have a common orthonormal eigenbasis $u,w$, that is, if $P$ and $S$ vanish on $(u,w)$ for some orthonormal basis $u,w$ of $b^\perp$.
+Moreover $u^{T}Kw=\tfrac12\langle\alpha\times w,u\rangle=\pm\tfrac12\langle\alpha,b\rangle/|b|$. With Lemma~\ref{lem:hidden-blankets--four-forms} this proves (2).
+
+The restriction of $c$ to the plane $\alpha^{\perp}$, or to any plane if $\alpha=0$, is a binary cubic form, and such a form has a real zero $b\neq0$. So there is a splitting. If $\Delta<0$ there is one real zero up to multiples, and if $\Delta>0$ there are three. Each zero gives exactly one pair $\{\R u,\R w\}$ unless $P_b$ and $S_b$ are both multiples of the identity. In that case the three rows above have rank one, so all first derivatives of $R$ vanish at $b$, and the zero is
+multiple, which $\Delta\neq0$ excludes. For $(\lambda_1,\lambda_2,\lambda_3)=(1,2,3)$ and $\theta=(1,1,1)$ we have $\Delta<0$, and for $(1,3,4)$ and $\theta=(1,1,3)$ we have $\Delta>0$.
+\end{proof}\uses{lem:hidden-blankets--four-forms,prop:hidden-blankets--cubic}
+
+So in three dimensions Theorem~\ref{thm:hidden-blankets--forms-frame} is the fact that a real cubic polynomial has a real root, and the parity of the number of frames is that of the number of real roots.
+\section{Principal axes carry small blankets}\label{sec:hidden-blankets--principal}\ReaderFocus{thm:hidden-blankets--principal}
+
+We turn to blocks. A small outside can be split off with a small blanket, whatever the size of the inside. The construction is explicit.
+
+\begin{theorem}[Blankets from principal axes]\label{thm:hidden-blankets--principal}
+Let $p,q\ge1$ and $r=\lceil 3q/2\rceil$. Every linear system in $n=p+q+r$ variables, with stable drift and nondegenerate noise, has a $(p,q,r)$-splitting.
+In particular one coordinate can always be separated from $n-3$ others by two, if $n\ge4$, and two coordinates from $n-5$ others by three, if $n\ge6$.
+\end{theorem}\uses{def:hidden-blankets--system,def:hidden-blankets--splitting}
+
+\begin{proof}
+Let $D=\one$. For a subspace $E$ put $\Phi(E)=E+PE+QPE+PQE$. By Lemma~\ref{lem:hidden-blankets--four-forms}, orthogonal subspaces $I$ and $E$ belong to a splitting if and only if $I\perp\Phi(E)$.
+
+Let $e$ be a unit eigenvector of $P$, a principal axis of the steady state, with $Pe=\lambda e$. For $E=\R e$ the space $\Phi(E)$ is spanned by the three vectors $e,Qe,PQe$. For $E=\R e+\R Qe$ we have $QPe=\lambda Qe\in E$, and $PQe=P(Qe)$ occurs twice. So $\Phi(E)$ is spanned by the five vectors
+\[
+ e,\quad Qe,\quad PQe,\quad PQQe,\quad QPQe .
+\]
+Now let $q=2m$ or $q=2m+1$, take orthogonal principal axes $e_1,\dots,e_{\lceil q/2\rceil}$ and let $E$ be the sum of the spaces $\R e_i+\R Qe_i$ for $i\le m$ and, for odd $q$, of $\R e_{m+1}$.
+Then $\dim\Phi(E)\le5m$ or $\le5m+3$, which is $q+r$ in both cases. If $\dim E=q$, choose $I$ of dimension $p=n-q-r$ in $\Phi(E)^{\perp}$ and let $B=(I+E)^{\perp}$. This is a $(p,q,r)$-splitting.
+
+It remains to see that $\dim E=q$ for a dense set of systems; the others follow by Lemma~\ref{lem:hidden-blankets--closed}. Let $P$ have simple spectrum, with orthonormal eigenbasis $e_1,\dots,e_n$, and let $h=\lceil q/2\rceil$. The matrices $Q$ with $\dim E=q$ form a Zariski-open set. It is not empty, because $h+m=q\le n$ and so there is a skew $Q$ with $Qe_i=e_{h+i}$ for $i\le m$.
+\end{proof}\uses{lem:hidden-blankets--four-forms,lem:hidden-blankets--closed}
+
+For $q=1$ this is short enough to be repeated in words. A principal axis $e$ of the steady state is uncorrelated with all directions orthogonal to it. By \eqref{eq:hidden-blankets--drift} $Ae=-\lambda(e+Qe)$ and $A^{T}e=-\lambda e+PQe$, so it acts on orthogonal directions only along $Qe$, and only the component along $PQe$ acts on it. These two directions, made orthogonal to $e$, span the blanket if they are independent.
+\section{When arbitrary forms have a splitting}\label{sec:hidden-blankets--forms}\ReaderFocus{thm:hidden-blankets--forms}
+
+In this section $P$ and $S$ are arbitrary symmetric matrices and $K$ is an arbitrary skew matrix of size $n=p+q+r$ with $p,q\ge1$, $r\ge0$. They need not come from a linear system. A \emph{splitting} of $(P,S,K)$ over $\R$ is a pair of orthogonal subspaces $I,E$ of $\R^n$ of dimensions $p,q$ such that $P,S,K$ vanish on $I\times E$. Over $\C$ we take $I,E\subset\C^n$, orthogonality refers to the
+bilinear form $g(x,y)=\sum_ix_iy_i$, and we require in addition $I\cap E=0$. \emph{Generic} now means outside a proper algebraic subset of the space of triples $(P,S,K)$.
+
+\begin{theorem}[Threshold for forms]\label{thm:hidden-blankets--forms}\evidence{counts}
+\begin{enumerate}
+\item If $r(p+q)<2pq$, then generic triples $(P,S,K)$ of two symmetric matrices and one skew matrix have no splitting, neither over $\C$ nor over $\R$.
+\item If $r(p+q)\ge2pq$, then generic complex triples $(P,S,K)$ of two symmetric matrices and one skew matrix have a splitting over $\C$.
+\item If $r(p+q)=2pq$, the number of ordered pairs $(I,E)$ is the same for all generic complex triples, namely
+\[
+ N(p,q)=\Bigl|\frac1{p!\,q!}\Bigl[\prod_{i=1}^p x_i^{n-1}\prod_{j=1}^q y_j^{n-1}\Bigr]\prod_{i\ne i'}(x_i-x_{i'})\prod_{j\neq j'}(y_j-y_{j'})\prod_{i,j}(x_i-y_j)^4\Bigr| ,
+\]
+where the square bracket takes the coefficient of a monomial. For example $N(1,1)=6$, $N(2,2)=210$ and $N(3,3)=34008$.
+\end{enumerate}
+\end{theorem}\uses{sec:hidden-blankets--forms}
+
+Existence over $\C$ comes from the theory of quiver representations. Let $\Gamma_m$ be the quiver with two vertices and $m\geq3$ arrows from the first to the second. A representation $M$ of dimension $\beta=(a,b)$ over $\C$ consists of $m$ linear maps $M_i:\C^a\to\C^b$. A subrepresentation is a pair of subspaces $U_1\subset\C^a$, $U_2\subset\C^b$ with $M_iU_1\subset U_2$ for all $i$. The \emph{Euler form} is
+\[
+ \langle(a,b),(c,d)\rangle=ac+bd-mad .
+\]
+A \emph{general} representation is one outside a suitable proper algebraic subset. Let $\ext(\beta,\gamma)$ be the dimension of $\Ext(M,N)$ for general $M,N$ of dimensions $\beta,\gamma$. The dimension of $\Hom(M,N)$ minus that of $\Ext(M,N)$ is $\langle\beta,\gamma\rangle$. The vector $\beta$ is a \emph{Schur root} if a general representation of dimension $\beta$ has no endomorphisms except scalars.
+
+\begin{theorem}[Schofield; Kac]\label{thm:hidden-blankets--schofield}
+Let $\beta,\gamma$ be dimension vectors of $\Gamma_m$ over $\C$.
+\begin{enumerate}
+\item A general representation of dimension $\beta+\gamma$ has a subrepresentation of dimension $\beta$ if and only if $\ext(\beta,\gamma)=0$.
+\item $\ext(\beta,\gamma)$ is the maximum of $-\langle\beta',\gamma\rangle$ over the dimensions $\beta'$ of subrepresentations of a general representation of dimension $\beta$, $\beta'=0$ included.
+\item If $\beta$ is a Schur root, every dimension $\beta'\ne0,\beta$ of a subrepresentation of a general representation of dimension $\beta$ satisfies $\langle\beta',\beta\rangle>\langle\beta,\beta'\rangle$.
+\item A general representation of dimension $\beta$ is a direct sum of indecomposable representations whose dimensions $\beta_1,\dots,\beta_s$ are Schur roots with $\ext(\beta_i,\beta_j)=0$ for all $i\neq j$.
+\end{enumerate}
+\end{theorem}\uses{sec:hidden-blankets--forms}\ReaderCites{hidden-blankets--Schofield,hidden-blankets--Kac,hidden-blankets--DerksenWeyman}
+
+We quote these statements from Derksen and Weyman \cite{hidden-blankets--DerksenWeyman}. Parts (1) and (2) are Theorems 3.3 and 5.4 of Schofield \cite{hidden-blankets--Schofield}, quoted there as Theorems 2.7 and 2.19. Part (3) follows from his Theorem 6.1, as is said in the proof of their Proposition 3.12: a Schur root $\beta$ is stable for the weight $\langle\beta,\cdot\rangle-\langle\cdot,\beta\rangle$. Part (4) is Proposition 3 of Kac \cite{hidden-blankets--Kac}, quoted there as Theorem 2.13.
+
+The next lemma belongs to Kac's theory, and we do not claim it as new. For indivisible vectors in the fundamental set it is contained in Theorem B(d) of Kac's paper \cite{hidden-blankets--Kac}, which \cite{hidden-blankets--DerksenWeyman} use in this way in the proof of their Lemma 7.7. We include a proof that covers all cases.
+
+\begin{lemma}[Negative norm gives a Schur root]\label{lem:hidden-blankets--schur-root}
+Let $m\ge3$ and let $\beta$ be a dimension vector of $\Gamma_m$ with $\langle\beta,\beta\rangle<0$. Then $\beta$ is a Schur root.
+\end{lemma}\uses{thm:hidden-blankets--schofield}
+
+\begin{proof}
+Let $f(\beta)=\langle\beta,\beta\rangle$, a quadratic form of signature $(1,1)$, $f(x,y)=x^2+y^2-mxy$. Let $\mu>1$ be the number with $\mu+1/\mu=m$. For $x,y\ge0$, not both zero, $f(x,y)<0$ if and only if $x>0$ and $1/\mu<y/x<\mu$. Let $\beta_1,\dots,\beta_s$ be as in Theorem~\ref{thm:hidden-blankets--schofield}(4) and suppose $s\ge2$. For $i\ne j$ we have $\langle\beta_i,\beta_j\rangle\ge0$, since $\ext(\beta_i,\beta_j)=0$. As
+$f(\beta)=\sum_if(\beta_i)+\sum_{i\ne j}\langle\beta_i,\beta_j\rangle<0$, some $f(\beta_i)$ is negative. Write $\beta_i=(a,ta)$ with $1/\mu<t<\mu$, and let $\beta_j=(x,y)$ be another term. Then $\langle\beta_i,\beta_j\rangle\ge0$ and $\langle\beta_j,\beta_i\rangle\geq0$ say
+\[
+ x+ty\ge my,\qquad x+ty\ge mtx .
+\]
+If $x=0$, then $y>0$ and the first inequality gives $t\ge m>\mu$, which is false. So $x>0$, and $u=y/x$ satisfies $u\le1/(m-t)<\mu$, because $m-t>m-\mu=1/\mu$, and $u\ge m-1/t>m-\mu=1/\mu$. Hence $f(\beta_j)<0$ too. The vectors $\beta_i$ and $\beta_j$ lie in the same convex cone $\{x,y>0,\ f<0\}$, on which $f<0$. For a form of signature $(1,1)$ this implies
+$\langle\beta_i,\beta_j\rangle+\langle\beta_j,\beta_i\rangle<0$, a contradiction. So $s=1$ and $\beta$ is a Schur root.
+\end{proof}\uses{thm:hidden-blankets--schofield}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hidden-blankets--forms}]
+\emph{Dimension count.} Let $\mathcal X$ be the variety of flags $I\subset F$ in $\C^n$ with $\dim I=p$ and $\dim F=p+r$. Its dimension is $pr+q(p+r)=pq+r(p+q)$. A pair $(I,E)$ with $g(I,E)=0$ corresponds to the flag with $F=E^{\perp}$, and a form given by a matrix $M$ vanishes on $E\times I$ if and only if $MI\subset F$.
+
+Let $\mathcal X_d$ be the set where $\dim(I\cap E)=d$. The space $R=I\cap E$ lies in the radical of $g|_I$. The symmetric forms on $I$ with radical of dimension $e$ have codimension $e(e+1)/2$, and as $I$ varies, $g|_I$ varies like a general symmetric form, because $T\mapsto g(T\cdot,T\cdot)$ is submersive on injective maps $T:\C^p\to\C^n$. Given $I$, there are $d(e-d)$ parameters for
+$R$ in the radical. The choice of $E\supset R$ in $I^{\perp}$ has $(q-d)r$ parameters instead of $qr$. So $\mathcal X_d$ has codimension at least $\min_{e\ge d}\{e(e+1)/2-d(e-d)\}+dr=d(d+1)/2+dr$.
+
+For a fixed pair $(I,E)$ the conditions on a symmetric form are the elements of $I\otimes E$ modulo those whose symmetrisation is zero, and these form $\Lambda^2R$. For a skew form the elements to be divided out form $\operatorname{Sym}^2R$. So the conditions on $(P,S,K)$ have codimension $3pq-d(d-1)-d(d+1)/2$. Hence for generic triples the set of solutions in $\mathcal X_d$ has dimension at most
+\begin{equation}\label{eq:hidden-blankets--strata}
+ pq+r(p+q)-\tfrac{d(d+1)}2-dr-3pq+d(d-1)+\tfrac{d(d+1)}2=r(p+q)-2pq-d(r+1-d),
+\end{equation}
+and it is empty if this number is negative. For $d=0$ the number is $r(p+q)-2pq$. This proves (1) over $\C$. Over $\R$ orthogonal subspaces always have $I\cap E=0$, and the count for $d=0$ is the same.
+
+\emph{Existence.} Let $r(p+q)\ge2pq$. Then $r$ is at least the harmonic mean of $p$ and $q$, so $r\geq\min(p,q)$. For $1\le d\le\min(p,q)$ we therefore have $d(r+1-d)\ge1$, and by \eqref{eq:hidden-blankets--strata} the solutions in $\mathcal X_d$ have dimension less than $r(p+q)-2pq$.
+
+We claim that for arbitrary matrices $M_1,M_2,M_3$ there is a flag $(I,F)\in\mathcal X$ with $M_iI\subset F$. For $(M_1,M_2,M_3)=(P,S,K)$ these flags are the zeros of a section of the bundle $\Hom(I,\C^n/F)^3$ of rank $3pq$ on $\mathcal X$. If there is a zero, each component of the zero set has dimension at least $\dim\mathcal X-3pq=r(p+q)-2pq$. So for generic $(P,S,K)$ no component is contained in the union of the $\mathcal X_d$ with $d\geq1$, and there is a solution with $I\cap E=0$. This proves (2).
+
+To prove the claim we may take generic $M_i$, by Lemma~\ref{lem:hidden-blankets--closed}. Together with $M_0=\one$ they form a general representation of $\Gamma_4$ of dimension $(n,n)$, up to isomorphism, and $(I,F)$ is a subrepresentation of dimension $\beta=(p,p+r)$. Let $\gamma=(n,n)-\beta=(q+r,q)$. Transposing the matrices and replacing $(I,F)$ by $(F^{\perp},I^{\perp})$ exchanges $p$ and $q$, so we may assume $p\le q$ and hence $r\ge p$.
+
+If $r\ge2p$, let $I$ be spanned by $p$ linearly independent eigenvectors of $M_1$. Then $I+M_1I+M_2I+M_3I$ has dimension at most $3p\le p+r$ and lies in some $F$.
+
+Let $p\le r<2p$. With $t=(p+r)/p\in[2,3)$ we find $\langle\beta,\beta\rangle=p^2(1+t^2-4t)<0$, so $\beta$ is a Schur root by Lemma~\ref{lem:hidden-blankets--schur-root}. Let $\beta'=(p',s')$ be the dimension of a subrepresentation of a general representation of dimension $\beta$. If $\beta'\neq0,\beta$, then by Theorem~\ref{thm:hidden-blankets--schofield}(3)
+\[
+ 0<\langle\beta',\beta\rangle-\langle\beta,\beta'\rangle=4\bigl(ps'-p'(p+r)\bigr).
+\]
+So in all cases $ps'\ge p'(p+r)$, and
+\[
+ \langle\beta',\gamma\rangle=p'(q+r)+s'q-4p'q\ \ge\ \frac{p'}{p}\bigl(p(q+r)+(p+r)q-4pq\bigr)=\frac{p'}{p}\bigl(r(p+q)-2pq\bigr)\ \ge\ 0 .
+\]
+By Theorem~\ref{thm:hidden-blankets--schofield}(2) $\ext(\beta,\gamma)=0$, and by part (1) of that theorem $(I,F)$ exists.
+
+\emph{The number at equality.} Let $r(p+q)=2pq$. By \eqref{eq:hidden-blankets--strata} generic triples have all solutions in $\mathcal X_0$. There the $3pq$ conditions are independent for each fixed $(I,E)$, so the pairs of a triple and a solution in $\mathcal X_0$ form a smooth variety. By generic smoothness the solutions for a generic triple are finitely many reduced points. Their number is the top Chern number of $\Hom(I,\C^n/F)^3$ on $\mathcal X$.
+Let $x_i$ and $y_j$ be the Chern roots of $I^{*}$ and $(\C^n/F)^{*}$. The top Chern class is $\pm\prod_{i,j}(x_i-y_j)^3$. Integration over a Grassmannian of $s$-dimensional subspaces or quotients of $\C^n$ is, up to sign, $\frac1{s!}$ times the coefficient of $\prod_iz_i^{n-1}$ after multiplication by $\prod_{i\ne i'}(z_i-z_{i'})$.
+Consider $\mathcal X$ as the bundle of $q$-dimensional quotients of $\C^n/I$ over the Grassmannian of the spaces $I$. For quotients of $\C^n/I$ in place of $\C^n$ the Chern classes of $I$ contribute the further factor $\prod_{i,j}(x_i-y_j)$. This gives $N(p,q)$.
+
+The same Chern number counts the subrepresentations of dimension $\beta$ of a general representation of $\Gamma_4$ of dimension $(n,n)$. By a theorem of Derksen, Schofield and Weyman, quoted in \cite[Theorem 2.10]{hidden-blankets--DerksenWeyman}, it is the dimension of a space of semi-invariants. What the argument above adds is that triples with the symmetries of $(P,S,K)$ have the same number of solutions.
+\end{proof}\uses{thm:hidden-blankets--schofield,lem:hidden-blankets--schur-root,lem:hidden-blankets--closed}\proves{thm:hidden-blankets--forms}\ReaderCites{hidden-blankets--Schofield,hidden-blankets--DerksenWeyman}
+
+A nonreal solution says nothing about blankets. In some shapes real solutions follow by parity or from classes modulo $2$.
+
+\begin{proposition}[Real splittings]\label{prop:hidden-blankets--parity}\evidence{classes}
+\begin{enumerate}
+\item All real triples $(P,S,K)$ of size $6$, with $P,S$ symmetric and $K$ skew, have a $(2,2,2)$-splitting over $\R$. For generic real triples the number of unordered pairs $\{I,E\}$ is finite and odd.
+\item Let $p,q,r\ge1$ and $n=p+q+r$. If the polynomial
+\[
+ \prod_{i,j}(x_i+y_j)^{4}\prod_{i<i'}(x_i+x_{i'})\prod_{j<j'}(y_j+y_{j'})\in\mathbb F_2[x_1,\dots,x_p,y_1,\dots,y_q]
+\]
+contains a monomial in which every exponent is at most $n-1$, then all real triples of size $n$ as in \textup{(1)} have a $(p,q,r)$-splitting over $\R$. This holds for $(3,3,4)$, $(3,4,4)$ and $(4,4,5)$.
+\end{enumerate}
+In particular every linear system with stable drift and nondegenerate noise in $6$, $10$, $11$ or $13$ variables has a splitting of the corresponding shape.
+\end{proposition}\uses{thm:hidden-blankets--forms,lem:hidden-blankets--four-forms}
+
+\begin{proof}
+(1) For $(2,2,2)$ equality holds in Theorem~\ref{thm:hidden-blankets--forms}, and $N(2,2)=210$. A generic real triple is generic as a complex triple. Its $210$ solutions satisfy $I\cap E=0$, so the exchange of $I$ and $E$ has no fixed point and there are $105$ unordered pairs. Complex conjugation acts on them. In a pair that is fixed, either $I$ and $E$ are both real, or $E=\bar I$. The second is impossible,
+since $g(u,\bar u)=|u|^2\ne0$ for $0\neq u\in I$. As $105$ is odd, the number of real pairs is odd. All real triples follow by Lemma~\ref{lem:hidden-blankets--closed}.
+
+(2) Let $\mathcal Y$ be the compact manifold of orthogonal pairs $(I,E)$ in $\R^n$. The forms $P,S,K$ give a section of the bundle $(I^{*}\otimes E^{*})^{3}$ on it, and the splittings are its zeros. If for some triple there were none, $w_{pq}(I\otimes E)^3$ would vanish in $H^{3pq}(\mathcal Y;\mathbb F_2)$.
+
+The cohomology of $\mathcal Y=O(n)/(O(p)\times O(q)\times O(r))$ is known from Borel's work; see He \cite[Theorem 3.10 and Remark 3.11]{hidden-blankets--He}. The orthogonal groups satisfy the hypotheses there, with the diagonal matrices of signs as maximal $2$-torus. The result is that $H^{*}(\mathcal Y;\mathbb F_2)$ is the quotient of the polynomials symmetric in each of three groups of $p$, $q$ and $r$ variables of degree one by the ideal generated by the
+polynomials of positive degree symmetric in all $n$ variables. The three groups are the roots $x_i$ of $I$, $y_j$ of $E$, and those of the third bundle. So the ring is generated by the Stiefel--Whitney classes of $I$ and $E$, and $w_{pq}(I\otimes E)=\prod_{i,j}(x_i+y_j)$. It has the same relations as the cohomology of a complex flag manifold reduced modulo $2$, with degrees halved, and integration over the fundamental class is given by the same formula. For symmetric polynomials $f(x)$ and $h(y)$ of complementary degree the
+value of $w_{pq}(I\otimes E)^3fh$ on $[\mathcal Y]$ is therefore the coefficient of $\prod_i x_i^{n-i}\prod_j y_j^{n-j}$ in
+\[
+ \Theta(x,y)\,f(x)\,h(y),\qquad \Theta=\prod_{i,j}(x_i+y_j)^4\prod_{i<i'}(x_i+x_{i'})\prod_{j<j'}(y_j+y_{j'}).
+\]
+Compared with Theorem~\ref{thm:hidden-blankets--forms} one of the two products of differences and the factorials have been removed. This is possible because the expression before reduction is alternating in each group of variables.
+
+The polynomial $\Theta$ is a combination of products $a_\mu(x)a_\nu(y)$ of alternants, that is, determinants of monomials, with strictly decreasing exponents $\mu$ and $\nu$. Those with an exponent above $n-1$ contribute nothing. For the others, multiplication by the Schur polynomials of the complementary partitions picks out the coefficient of $a_\mu(x)a_\nu(y)$. By Poincar\'e duality the class $w_{pq}(I\otimes E)^3$ is nonzero if and only if one of these coefficients is nonzero, which is the condition stated. For the three shapes it was checked by
+expansion modulo $2$. The last sentence follows from Lemma~\ref{lem:hidden-blankets--four-forms}.
+\end{proof}\uses{thm:hidden-blankets--forms,lem:hidden-blankets--closed,lem:hidden-blankets--four-forms}\ReaderCites{hidden-blankets--He}
+\section{Below the harmonic mean}\label{sec:hidden-blankets--systems}\ReaderFocus{thm:hidden-blankets--failure}
+
+The forms $P,S,K$ of a linear system are not generic. They depend on the $n^2$ parameters of $(P,Q)$ only, and $P\,(QP)=(PQ)\,P$. If the inside and the outside both contain vectors $x$ for which $Px$ and $QPx$ stay in the same block, this relation makes some of the $3pq$ conditions superfluous. The next result says how much can be gained in this way. Generic is meant in the sense of linear systems again: outside a proper algebraic subset of the pairs $(P,Q)$.
+
+\begin{proposition}[Defect bound]\label{prop:hidden-blankets--defect-bound}
+Let $p,q,r\ge1$ and $\delta=2pq-r(p+q)>0$. Suppose that the linear systems in $n=p+q+r$ variables with $D=\one$ that have a $(p,q,r)$-splitting contain a nonempty open set. Then there are integers $1\le a\le p$ and $1\le b\le q$ with
+\[
+ ab\ge\delta,\qquad a(q+r)\le(p-a)(q+r+a),\qquad b(p+r)\le(q-b)(p+r+b).
+\]
+\end{proposition}\uses{sec:hidden-blankets--systems,def:hidden-blankets--splitting}
+
+\begin{proof}
+\emph{A rank bound.} Let $\mathcal S$ be the space of systems $(P,Q)$, $\mathcal Y$ the manifold of orthogonal pairs $(I,E)$ in $\R^n$ of dimensions $p,q$, and $\mathcal Z\subset\mathcal S\times\mathcal Y$ the set of splittings, given by algebraic equations. Its image in $\mathcal S$ has interior points. Divide $\mathcal Z$ into finitely many smooth semialgebraic pieces. By Sard's theorem there are a piece $\mathcal Z'$ and an open set of systems over which $\mathcal Z'$ projects submersively. We fix a point $(P,Q,I,E)$ of $\mathcal Z'$ over this set, with $(P,Q)$ outside any
+given proper algebraic subset.
+
+Consider the values on $I\times E$ of the forms $P,QP,PQ$. Let $J_1$ be the space of their first variations when $(P,Q)$ varies and $(I,E)$ is fixed, and $J_2$ the same when $(I,E)$ varies; both are subspaces of a space of dimension $3pq$. On the tangent space of $\mathcal Z'$ the total variation is zero, and that space projects onto the tangent space of $\mathcal S$. Hence $J_1\subset J_2$ and
+\begin{equation}\label{eq:hidden-blankets--rank-bound}
+ \dim J_1\le\dim\mathcal Y=pq+r(p+q).
+\end{equation}
+
+\emph{The annihilator of $J_1$.} It consists of the triples $(\Theta_0,\Theta_1,\Theta_2)$ in $I\otimes E$ that are zero on all variations of $(P,QP,PQ)$. For $x\in I$ the vector $Px$ has no component in $E$; write $Px=P_Ix+P_Bx$ with components in $I$ and $B$. In the same way $Px=P_Ex+P_Bx$ for $x\in E$. The maps $P_I$ and $P_E$ are invertible because $P$ is positive definite. Write $\Theta_1=\sum u\otimes w$ and $\Theta_2=\sum u'\otimes w'$. The variation
+of $Q$ in $u^{T}QPw$ gives $\sum u\wedge Pw$, and in the third form it gives $\sum Pu'\wedge w'$. The sum must be zero in $\Lambda^2V$. The components in $I\wedge B$, $B\wedge E$ and $I\wedge E$ give
+\[
+ (1\otimes P_B)\Theta_1=0,\qquad(P_B\otimes1)\Theta_2=0,\qquad(1\otimes P_E)\Theta_1+(P_I\otimes1)\Theta_2=0 .
+\]
+Let $I'=\{u\in I:Pu\in I\}$ and $E'=\{w\in E:Pw\in E\}$. The first two equations say $\Theta_1\in I\otimes E'$ and $\Theta_2\in I'\otimes E$. The third then puts $(1\otimes P)\Theta_1=-(P\otimes 1)\Theta_2$ into $(I\otimes PE')\cap(PI'\otimes E)=PI'\otimes PE'$. So there is a unique $\Theta\in I'\otimes E'$ with
+$\Theta_1=(P\otimes1)\Theta$ and $\Theta_2=-(1\otimes P)\Theta$. Write now $\Theta=\sum u\otimes w$. The variation of $P$ enters through $(Pu)^{T}Q\dot Pw$ and $-u^{T}\dot PQPw$, and gives the equation of symmetric tensors
+\[
+ -\sum\bigl(QPu\odot w+u\odot QPw\bigr)+\Theta_0^{\odot}=0 ,
+\]
+where $\Theta_0^{\odot}$ is the symmetrisation of $\Theta_0$. For $u\in I$ and $w\in E$ we have $w^{T}QPu=-u^{T}PQw=0$ and $u^{T}QPw=0$, so $QPu\perp E$ and $QPw\perp I$. The components in $B\odot E$ and $I\odot B$ are $\sum(QPu)_B\otimes w=0$ and
+$\sum u\otimes(QPw)_B=0$, and the component in $I\odot E$ determines $\Theta_0$. So the annihilator is isomorphic to $I''\otimes E''$, where
+\[
+ I''=\{u\in I:Pu\in I,\ QPu\in I\},\qquad E''=\{w\in E:Pw\in E,\ QPw\in E\}.
+\]
+With $a=\dim I''$ and $b=\dim E''$ we obtain $\dim J_1=3pq-ab$, and \eqref{eq:hidden-blankets--rank-bound} gives $ab\ge2pq-r(p+q)=\delta$. In particular $a,b\ge1$.
+
+\emph{The bounds for $a$ and $b$.} We bound $b$; the bound for $a$ is the same with $p$ and $q$ exchanged. Let $X_0=PE''$ and $Y_0=E^{\perp}$, of dimensions $b$ and $p+r$. The spaces $X_0$, $P^{-1}X_0=E''$ and $QX_0=QPE''$ are contained in $E$, so all three are orthogonal to $Y_0$. For fixed orthogonal $X_0,Y_0$ the equations $x^{T}P^{-1}y=0$ and $x^{T}Qy=0$, for $x\in X_0$, $y\in Y_0$, are $2b(p+r)$ independent linear
+conditions on $(P^{-1},Q)$, because $X_0\cap Y_0=0$. The orthogonal pairs $(X_0,Y_0)$ have $b(n-b)+(p+r)(n-b-p-r)=b(n-b)+(p+r)(q-b)$ parameters. For a generic system such a pair exists only if this number is at least $2b(p+r)$. With $n-b=(p+r)+(q-b)$ the inequality becomes $(q-b)(p+r+b)\ge b(p+r)$.
+\end{proof}\uses{lem:hidden-blankets--four-forms}
+
+The construction of Theorem~\ref{thm:hidden-blankets--principal} has such vectors: for $q=2$, $E=\R e+\R Qe$ and $Pe=\lambda e$, the vector $e$ lies in $E''$.
+
+\begin{theorem}[The harmonic mean and its first failure]\label{thm:hidden-blankets--failure}\evidence{shapes}
+All linear systems here have stable drift and nondegenerate noise, and $p,q\ge1$, $r\geq0$, $n=p+q+r$.
+\begin{enumerate}
+\item Let $n\le11$. If the linear systems with $D=\one$ that have a $(p,q,r)$-splitting contain a nonempty open set, then $r\ge 2pq/(p+q)$.
+\item For $n=12$ this fails: every linear system in $12$ variables has a $(7,2,3)$-splitting, and $3<\frac{28}9$.
+\item Let $p>\frac32q^2$. If $r\ge\lceil3q/2\rceil$, every linear system has a $(p,q,r)$-splitting. If $r<\lceil3q/2\rceil$, generic linear systems have none.
+\item Let $q=1$. Every linear system has a $(p,1,r)$-splitting if $r\ge2$ or $(p,r)=(1,1)$. Let $q=2\le p$. Every linear system has a $(p,2,r)$-splitting if $r\ge3$ or $(p,r)=(2,2)$. In all other cases with $q=1$, or with $q=2\leq p$, generic linear systems have none.
+\end{enumerate}
+\end{theorem}\uses{def:hidden-blankets--splitting,sec:hidden-blankets--systems}
+
+\begin{proof}
+Two remarks first. If $r=0$, then \eqref{eq:hidden-blankets--conditions} shows that $E=I^{\perp}$ is invariant under $P$ and under $PQ$, hence under $Q$. Generic systems have no such subspace. Second, if every system in $p+q+r_0$ variables has a $(p,q,r_0)$-splitting by Theorem~\ref{thm:hidden-blankets--principal}, \ref{thm:hidden-blankets--forms-frame} or Proposition~\ref{prop:hidden-blankets--parity}, then every system has a $(p,q,r)$-splitting for $r\ge r_0$. For Theorem~\ref{thm:hidden-blankets--principal} this holds because
+$\dim\Phi(E)^{\perp}\ge n-q-r_0\ge p$. For the other two, restrict the forms $P,S,K$ to a subspace of dimension $p+q+r_0$.
+
+Below $\delta=2pq-r(p+q)$, and $a,b$ are as in Proposition~\ref{prop:hidden-blankets--defect-bound}.
+
+(1) We may assume $p\ge q$, and $r\ge1$ by the first remark. Suppose $\delta>0$. Then $ab\ge\delta$ for some $a$ and $b$ that satisfy the last two inequalities of Proposition~\ref{prop:hidden-blankets--defect-bound}. For all $(p,q,r)$ with $p\ge q\ge1$, $r\geq1$, $n\le11$ and $\delta>0$ the product of the largest such $a$ and the largest such $b$ is less than $\delta$. This finite list of integer inequalities was checked by computer.
+
+(2) This is Theorem~\ref{thm:hidden-blankets--principal} with $q=2$, $p=7$.
+
+(3) Existence is Theorem~\ref{thm:hidden-blankets--principal} with the second remark. Let $\rho=\lceil3q/2\rceil$ and $1\leq r\le \rho-1$. As $\rho-1\le\frac{3q-1}2$,
+\[
+ \delta\ \ge\ p\,(2q-\rho+1)-(\rho-1)q\ \ge\ \tfrac{q+1}2\,p-\tfrac{3q-1}2\,q\ >\ \tfrac q4\bigl(3q^2-3q+2\bigr)\ >\ 0 .
+\]
+Suppose that systems with a splitting contain a nonempty open set. If $b\ge(q+1)/2$, then $q-b\le b-1$, and the third inequality of Proposition~\ref{prop:hidden-blankets--defect-bound} gives $b(p+r)\le(b-1)(p+r+b)$, so $p+r\le b^2-b<q^2$, which is false. So $b\le\lfloor q/2\rfloor=2q-\rho$, and with
+$a\le p$ we get $p(2q-\rho)\ge ab\ge\delta\ge2pq-(\rho-1)(p+q)$. That is $p\le(\rho-1)q\le\frac{3q-1}2\,q<\frac32q^2$, a contradiction. The systems with a splitting form a semialgebraic set. As it contains no nonempty open set, it lies in a proper algebraic subset. For $r=0$ use the first remark.
+
+(4) Existence is Theorem~\ref{thm:hidden-blankets--principal} for $r\ge\lceil3q/2\rceil$, Theorem~\ref{thm:hidden-blankets--forms-frame} for $(1,1,1)$ and Proposition~\ref{prop:hidden-blankets--parity} for $(2,2,2)$. For $r=0$ use the first remark. If $q=1$, $r=1$ and $p\ge2$, then $\delta=p-1>0$, but $b=1$ violates the third inequality. If $q=2$, then $b=2$ violates it, so $b=1$ and $a\ge\delta$. For $r=1$ this reads $a\ge3p-2>p$, which is false. For $r=2$ and $p\ge3$ it reads
+$a\ge2p-4$. If $p\geq4$, then $p-a\le4-p\le0$, against the second inequality, $4a\le(p-a)(4+a)$. If $p=3$, then $a\in\{2,3\}$, and this inequality reads $8\le6$ or $12\le0$.
+\end{proof}\uses{prop:hidden-blankets--defect-bound,thm:hidden-blankets--principal,thm:hidden-blankets--forms-frame,prop:hidden-blankets--parity,eq:hidden-blankets--conditions}
+
+\begin{corollary}[Smallest blanket]\label{cor:hidden-blankets--smallest}
+For $n\ge4$ every linear system in $n$ variables, with stable drift and nondegenerate noise, has a blanket of two coordinates that separates one coordinate from $n-3$ others, and generic linear systems have no blanket of fewer than two coordinates, whatever the inside and the outside. For $n=3$ every linear system has a blanket of one coordinate, and generic ones have no smaller blanket.
+\end{corollary}\uses{thm:hidden-blankets--failure,thm:hidden-blankets--principal}
+
+\begin{proof}
+Existence is Theorem~\ref{thm:hidden-blankets--failure}(4). The case $r=0$ is excluded for generic systems by the first remark in its proof. Let $n\ge4$ and $r=1$, and let $p\ge q$. Then $p\ge2$ and $\delta=2pq-p-q>0$. If the systems with a splitting contained a nonempty open set, then the third inequality of Proposition~\ref{prop:hidden-blankets--defect-bound} would give $b\le q-1$ and the second $a\le p-1$, so $ab\le pq-p-q+1<\delta$, since $pq\geq2$. This is a contradiction.
+\end{proof}\uses{prop:hidden-blankets--defect-bound,thm:hidden-blankets--failure}
+\section{What is proved, and its limits}\label{sec:hidden-blankets--limits}
+
+For linear diffusions with stable drift and nondegenerate noise, in at least three variables, a boundary that makes two sides uncoupled, and independent in the steady state given the blanket, is a matter of coordinates. One can always choose linear coordinates with independent noises such that half of them, rounded up, interact, apart from themselves, only with the others. This is a statement about two symmetric forms and one skew form, and in the critical dimension the reason is topological: for generic forms the number of solutions is odd. The size of the smallest blanket between larger blocks does depend on the shape. For generic forms over the complex numbers the threshold is the harmonic mean of the two dimensions.
+For linear systems it is lower in some shapes, because a principal axis of the steady state saves conditions.
+
+\emph{Coordinates.} The coordinates are linear, depend on the system and need not have a physical meaning. For variables that are given beforehand, already the condition that inside and outside are independent given the rest is violated by generic systems. The theorems do not say that a blanket between given variables is common.
+
+\emph{The definition.} A splitting in the sense of Definition~\ref{def:hidden-blankets--splitting} asks for independent noises, for no direct coupling of inside and outside in either direction, and for independence in the steady state at one time given the blanket. The condition on the noises makes the blocks orthogonal for the inner product $x^{T}D^{-1}y$. The upper bound in Theorem~\ref{thm:hidden-blankets--half}, the numbers of splittings in Proposition~\ref{prop:hidden-blankets--cubic} and all our statements that generic systems have no splitting use it, and we prove none of them without it. The definition does not divide the blanket into sensory and active states, and the finer conditions that go with this division are not treated. Neither is the independence of whole trajectories, nor are blankets in the sense of a node's parents, children and co-parents in a directed graph.
+
+\emph{The systems.} The drift is linear and stable, and the noise is constant and nondegenerate. We say nothing about nonlinear systems or about noise that acts on some directions only. The upper bound in Theorem~\ref{thm:hidden-blankets--half} is not the exact maximum for every system (Example~\ref{ex:hidden-blankets--bound-not-attained}).
+
+\emph{Shapes.} Theorem~\ref{thm:hidden-blankets--forms} is about forms that are not tied by a steady state, and its existence part is over the complex numbers. For real systems we prove existence only in the shapes of Theorems~\ref{thm:hidden-blankets--principal} and~\ref{thm:hidden-blankets--failure} and Proposition~\ref{prop:hidden-blankets--parity}, and for larger $r$ by restriction. Proposition~\ref{prop:hidden-blankets--defect-bound} is a necessary condition, and we do not claim that it is sharp.
+
+\emph{Computation.} Five statements use short exact computations: the quadratic form in Example~\ref{ex:hidden-blankets--bound-not-attained}; the determinant identity and the two signs of $\Delta$ in Proposition~\ref{prop:hidden-blankets--cubic}, and that of the system in Example~\ref{ex:hidden-blankets--three}; the numbers $N(p,q)$ in Theorem~\ref{thm:hidden-blankets--forms}; the three shapes in Proposition~\ref{prop:hidden-blankets--parity}; and the finite list in Theorem~\ref{thm:hidden-blankets--failure}(1). The proof of Theorem~\ref{thm:hidden-blankets--half} uses none of them.
+The program and its output are in the directory \texttt{verification}, with the command in its \texttt{README.md}.
+\endgroup

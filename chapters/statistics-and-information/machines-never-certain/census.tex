@@ -1,0 +1,91 @@
+\section{Determinising a hidden Markov model}\label{sec:determinise}\ReaderFocus{prop:determinise}
+
+So far the machine was given and the hidden world was sought. Now let the world be given. Its exact filter is a machine whose states are all beliefs that can occur, and this machine may be infinite. A \emph{deterministic weighted automaton} with real weights has one initial state with a weight, one arrow for each state and input, each with a weight, and a final weight for
+each state. It computes the function that sends a word to the product of the weights along its path. If the exact filter has finitely many values, then such an automaton computes the word probabilities. The converse needs a condition.
+
+\begin{proposition}\label{prop:determinise}
+Let $(T_s)_{s\in S}$ be nonnegative matrices on a finite set $H$ with stochastic sum, $\mu_0$ a probability row vector, and $\rho(w)=\mu_0T_w\mathbf 1$. Assume $\rho(w)>0$ for all words. Let $F$ be the set of filter values $\mu_0T_w/\rho(w)$.
+\begin{enumerate}
+\item A deterministic weighted automaton with real weights and finitely many states computes $\rho$ if and only if the set of functions $u\mapsto\rho(wu)/\rho(w)$, $w$ a word, is finite.
+\item This holds if $F$ is finite. If the vectors $T_u\mathbf 1$, $u$ a word, span the column space $\R^H$, the converse holds.
+\item Without the span condition the converse fails: there is a world with two hidden states and two inputs whose word probabilities are computed with one state, while $F$ is infinite for every $\mu_0$.
+\end{enumerate}
+\end{proposition}
+\uses{def:filter}
+\begin{proof}
+(1) If the set is finite, take its elements as states, with input $s$ leading from the class of $w$ to that of $ws$ with weight $\rho(ws)/\rho(w)$, which depends on the class only, and final weights $1$. Conversely, let a deterministic automaton compute $\rho$, and let $w$ lead to state $j$ with accumulated weight $\alpha\neq0$. Then $\rho(wu)=\alpha r_j(u)$ with $r_j$ depending on $j$ only, and
+$\rho(wu)/\rho(w)=r_j(u)/r_j(\varnothing)$.
+(2) $\rho(wu)/\rho(w)=(\mu_0T_w/\rho(w))T_u\mathbf 1$ is a function of the filter value, and determines it under the span condition.
+(3) Take $H=\{1,2\}$, $S=\{0,1\}$, $T_0=\frac12\left(\begin{smallmatrix}1&0\\1/2&1/2\end{smallmatrix}\right)$, $T_1=\frac12\left(\begin{smallmatrix}1/2&1/2\\0&1\end{smallmatrix}\right)$. All $T_u\mathbf 1=2^{-|u|}\mathbf 1$, so $\rho(w)=2^{-|w|}$, one state. If $x$ is the probability of the first
+hidden state, input $1$ sends $x$ to $x/2$ and input $0$ sends $x$ to $(1+x)/2>0$. So the inputs $0,1,1,1,\dots$ give infinitely many values, for every $\mu_0$.
+\end{proof}
+
+\section{Machines with two inputs and at most six states}\label{sec:census}\ReaderFocus{prop:census}
+
+How many machines have a non-trivial open reading at all, under a law of our choice? Let $S=\{0,1\}$ and let $f$ be strongly connected. The state-independent laws are always balanced. We ask whether \emph{some} balanced law makes any two distinct states predict differently. By Theorem~\ref{thm:open-reading} such a law has a faithful open filter, and $f$ is then synchronizing. The question is about the
+existence of a law. It does not say that a given law on $f$ is balanced.
+
+Balance is a linear condition on logarithms, but the condition $\sum_sp(s\mid y)=1$ is not linear. The next proposition removes it. A \emph{congruence} is an equivalence relation on $Y$ that every $f_s$ respects. Let $B$ be the space of all $\theta\in\R^Y$ for which the weights $\theta(y)$ of input $0$ and $-\theta(y)$ of input $1$ are balanced: whenever $f_w$ fixes $y$ and $y'$, the sums of these weights along $w$ from
+$y$ and from $y'$ are equal. $B$ contains the constants.
+
+\begin{proposition}[Linear test for two inputs]\label{prop:linear-test}
+Let $f$ be a finite strongly connected machine with inputs $0,1$, and let $\sim$ be the largest congruence on whose classes every $\theta\in B$ is constant.
+\begin{enumerate}
+\item If $y\sim y'$, then $y$ and $y'$ predict alike under every balanced law.
+\item There is a balanced law under which any two distinct states predict differently if and only if $\sim$ is equality.
+\item Every balanced law is independent of the state if and only if $\dim B=1$.
+\end{enumerate}
+\end{proposition}
+\uses{def:balanced,sec:census}
+\begin{proof}
+For $\theta\in\R^Y$ let $(A_\theta h)(y)=e^{\theta(y)}h(f_0(y))+e^{-\theta(y)}h(f_1(y))$. This is an irreducible nonnegative matrix. By the Perron--Frobenius theorem it has a positive eigenvector $h$, unique up to scale, with a simple eigenvalue $\lambda>0$, and
+\begin{equation}\label{eq:perron-law}
+p_\theta(0\mid y)=\frac{e^{\theta(y)}h(f_0(y))}{\lambda h(y)},\qquad p_\theta(1\mid y)=\frac{e^{-\theta(y)}h(f_1(y))}{\lambda h(y)}
+\end{equation}
+is a law. Along a word that returns to its first state the factors $h$ cancel, and $\lambda$ contributes the same from every state. So $p_\theta$ is balanced if and only if $\theta\in B$.
+
+\emph{Every balanced law is some $p_\theta$, $\theta\in B$.} Let $p$ be a balanced law and $\ell_s=\log p(s\mid\cdot)$. The chain that applies $f_0$ or $f_1$ with probability $\frac12$ each is irreducible, so there are $k\in\R^Y$ and $c\in\R$ with $\frac12(k\circ f_0+k\circ f_1)-k=c-\frac12(\ell_0+\ell_1)$: choose $c$ such that the right side has mean $0$ for the stationary law of the chain. Put
+$\theta=\ell_0+k\circ f_0-k-c$. Then $-\theta=\ell_1+k\circ f_1-k-c$. With $h=e^{-k}$ we get $e^{\theta(y)}h(f_0(y))=e^{-c}p(0\mid y)h(y)$ and the same for input $1$, so $A_\theta h=e^{-c}h$ and $p=p_\theta$. As $p$ is balanced, $\theta\in B$.
+
+(1) Let $\theta\in B$. Then $A_\theta$ acts on the functions that are constant on the classes of $\sim$, as an irreducible matrix of the same form for the quotient machine. Its positive eigenvector is one for $A_\theta$, so $h$ is constant on the classes, and so is $p_\theta(s\mid\cdot)$. As $\sim$ is a congruence, equivalent states predict alike.
+
+(2) One direction is (1). Let $\sim$ be equality, and suppose that for every $\theta\in B$ and $t>0$ some two distinct states predict alike under $p_{t\theta}$. To predict alike is a congruence. There are finitely many congruences. So for each $\theta\in B$ there are a congruence $\approx_\theta$ other than equality and a sequence $t\to0$ such that $\approx_\theta$ is the relation of predicting alike under $p_{t\theta}$ for all members of the sequence. The eigenvalue
+$\lambda$ is simple, so for $A_{t\theta}$ the eigenvalue and the eigenvector, normalised to mean $1$ for the stationary law of the chain above, are smooth in $t$, with $\lambda=2+\lambda_1t+O(t^2)$ and $h=1+th_1+O(t^2)$. The terms of first order in $A_{t\theta}h=\lambda h$ give $h_1\circ f_0+h_1\circ f_1=2h_1+\lambda_1$. Taking means gives $\lambda_1=0$, so $h_1$ is harmonic, hence constant, hence $0$. Therefore
+$p_{t\theta}(0\mid y)=\frac12(1+t\theta(y))+O(t^2)$, and $\theta$ is constant on the classes of $\approx_\theta$. So $B$ is a finite union of the subspaces $\{\theta\in B:\theta\text{ constant on the classes of }\approx\}$, over the congruences $\approx$ other than equality. A real vector space is not a finite union of proper subspaces. Hence all of $B$ is constant on the classes of one of them, which contradicts the choice of $\sim$.
+
+(3) If $\dim B=1$, then all of $B$ is constant on $Y$, $\sim$ has one class, and (1) applies. If $\dim B>1$, take $\theta\in B$ that is not constant. By the expansion in (2), $p_{t\theta}$ depends on the state for small $t>0$.
+\end{proof}
+\uses{def:balanced,eq:perron-law}
+
+\begin{proposition}\label{prop:census}\evidence{census}
+For $n=2,\dots,6$ the numbers of strongly connected machines $f\colon Y\times\{0,1\}\to Y$ on a labelled set $Y$ of $n$ states, in all and with the named properties, are those in Table~\ref{tab:census}.
+\end{proposition}
+\uses{prop:linear-test,sec:census}
+
+\begin{proof}
+This is a complete enumeration with the test of Proposition~\ref{prop:linear-test}, in exact arithmetic modulo the prime $2^{61}-1$. The vectors that span the equations of $B$ are integral. Each is a sum of at most $59$ vectors $\pm(\delta_a-\delta_b)$, so its length is below $84$. By Hadamard's inequality all minors that occur are below $84^6<2^{39}$ in absolute value, so the ranks are those over $\mathbb Q$. The program,
+the recorded output and a second program that recounts the rows $n=2,3,4$ over $\mathbb Q$ by another linear system accompany the chapter.
+\end{proof}
+\uses{prop:linear-test}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrrr}
+\toprule
+$n$ & strongly & synchronizing & definite & separated by some & only state-independent \\
+ & connected & & & balanced law & laws are balanced \\
+\midrule
+2 & 9 & 6 & 2 & 6 & 3 \\
+3 & 296 & 240 & 12 & 228 & 56 \\
+4 & 20958 & 18648 & 168 & 12168 & 6090 \\
+5 & 2554344 & 2434320 & 3600 & 1069200 & 1120104 \\
+6 & 474099840 & 463442400 & 113760 & 121680720 & 290314800 \\
+\bottomrule
+\end{tabular}
+\caption{Labelled strongly connected machines with two inputs. ``Separated by some balanced law'' means: there is a balanced law, hence one with an open finite filter, under which any two distinct states predict differently.}
+\label{tab:census}
+\end{table}
+
+The numbers of strongly connected machines are known: divided by $(n-1)!$ they are the terms $9,148,3493,106431,3950832$ of sequence A006691 in the On-Line Encyclopedia of Integer Sequences \cite{oeis}.
+
+No other statement of the chapter uses the counts. All machines counted in the fifth column are synchronizing, as Theorem~\ref{thm:open-reading} requires. Many synchronizing machines are not counted there: a reset word is necessary for a non-trivial open reading that separates the states, not sufficient. We make no statement for $n>6$.

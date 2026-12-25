@@ -1,0 +1,101 @@
+\section{Reads as moments}\label{sec:moments}\ReaderFocus{thm:moment-formula}
+
+\begin{definition}[Sensors]\label{def:sensor}
+A hidden bit $\theta\in\{+,-\}$ has prior $P(\theta=+)=\lambda\in(0,1)$. A \emph{symmetric sensor} is a
+probability measure $\mu$ on $[0,\tfrac12]$. One read draws $p$ from $\mu$, reveals $p$, and reports
+$\theta$ with the sign reversed with probability $p$. Reads are independent given $\theta$. A finitely
+supported $\mu$ has two outputs for each atom $p<\tfrac12$ and one output (a blank) for an atom at
+$\tfrac12$. A read with $p=0$ is \emph{perfect}: it shows $\theta$ without error. The \emph{flip sensor} has one atom $p\in(0,\frac12)$. The \emph{erasure sensor} is blank
+with probability $e\in[0,1]$ and otherwise perfect.
+\end{definition}\uses{sec:moments}
+
+\begin{definition}[Decision values]\label{def:value}
+A \emph{value} is a pair $(\lambda,u)$, where $u:[0,1]\to[0,\infty)$ is concave, not identically zero, with
+$u(0)=u(1)=0$ and $u(q)\le C(q(1-q))^{s}$ for some $C$ and some $s>\frac12$. Write $F_n(\mu)$ for the
+expected value of $u$ at the posterior probability of $+$ after $n$ reads of $\mu$. Thus the gain from
+$n$ reads is $u(\lambda)-F_n(\mu)$. For two sensors put $D_n=F_n(\mu)-F_n(\nu)$. So $D_n>0$ says that $\nu$
+tells more on $n$ reads. If no $D_n$ with $n\ge1$ is $0$, the sequence of their signs is the \emph{pattern} of the pair. The main case is $\lambda=\frac12$ and $u=h$, the entropy in bits. Then the gain is
+the mutual information. The case $\lambda=\frac12$, $u(q)=\min(q,1-q)$ is the error probability.
+\end{definition}\uses{sec:moments,def:sensor}
+
+For a sensor $\mu$ let $\gamma$ be the even positive measure on $\R$ which gives the pair
+$\pm\log\frac{1-p}{p}$ the mass $2\sqrt{p(1-p)}\,\mu(\dd p)$, half to each sign ($p>0$). Since
+$2\sqrt{p(1-p)}=1/\cosh(x/2)$ at $x=\log\frac{1-p}p$,
+\begin{equation}\label{eq:mass}
+\int\cosh(x/2)\,\gamma(\dd x)=1-\mu(\{0\})\le1 .
+\end{equation}
+Conversely each even positive measure with $\int\cosh(x/2)\,\gamma(\dd x)\le 1$ comes from exactly one sensor;
+the missing mass is the probability of a perfect read. Put
+\begin{equation}\label{eq:M}
+\begin{aligned}
+M(\omega)&=\int\cos(\omega x)\,\gamma(\dd x)
+=\int 2\sqrt{p(1-p)}\,\cos\Bigl(\omega\log\tfrac{1-p}p\Bigr)\mu(\dd p),\\
+\rho&=M(0)=\int2\sqrt{p(1-p)}\,\mu(\dd p).
+\end{aligned}
+\end{equation}
+
+\begin{lemma}[Kernel]\label{lem:kernel}
+Let $(\lambda,u)$ be a value and
+\[\psi(x)=\bigl(\lambda e^{x/2}+(1-\lambda)e^{-x/2}\bigr)\,u\Bigl(\frac{\lambda e^{x/2}}{\lambda e^{x/2}+(1-\lambda)e^{-x/2}}\Bigr),\qquad
+\phi(x)=\tfrac12(\psi(x)+\psi(-x)).\]
+Then $\phi$ is even, continuous and strictly positive, $\phi(x)\le C'e^{-\eta|x|}$
+for some $C',\eta>0$, and its Fourier transform $\hat\phi(\omega)=\int\phi(x)e^{-i\omega x}\dd x$ is real,
+even, real analytic and $O((1+\omega^2)^{-1})$.
+\end{lemma}\uses{def:value}
+
+\begin{proof}
+A concave $u\ge0$ with $u(0)=u(1)=0$, continuous at the ends, is
+$u(q)=\int_{(0,1)}\min\bigl(q(1-a),a(1-q)\bigr)\,\kappa(\dd a)$ with the positive measure $\kappa=-u''$, because the minimum is
+the Green function of $-\dd^2/\dd q^2$. For $0<a\le\frac12$ and $b\in[a,\frac12]$ the integrand at $q=a$ is $a(1-b)\ge a/2$, so
+$\kappa([a,\frac12])\le 2u(a)/a\le 2Ca^{s-1}$. Hence
+$\int_{(0,1/2]}\sqrt a\,\kappa(\dd a)=\frac12\int_0^{1/2}a^{-1/2}\kappa([a,\tfrac12])\,\dd a<\infty$, and the same holds at the other end,
+so $\int\sqrt{a(1-a)}\,\kappa(\dd a)<\infty$. Inserting the formula for $u$ in $\psi$,
+\begin{align*}
+\psi(x)&=\int\min\bigl((1-a)\lambda e^{x/2},\,a(1-\lambda)e^{-x/2}\bigr)\kappa(\dd a)\\
+&=\sqrt{\lambda(1-\lambda)}\int\sqrt{a(1-a)}\;e^{-|x-x_a|/2}\,\kappa(\dd a),\quad x_a=\log\tfrac{a(1-\lambda)}{(1-a)\lambda}.
+\end{align*}
+Therefore
+$\hat\psi(\omega)=\sqrt{\lambda(1-\lambda)}\,\bigl(\tfrac14+\omega^2\bigr)^{-1}\int\sqrt{a(1-a)}\,e^{-i\omega x_a}\kappa(\dd a)$, which gives the
+bound for $\hat\phi$, the real part of $\hat\psi$. Positivity and continuity of $\psi$ are clear from the formula. The bound on $u$ gives
+$\psi(x)\le C'e^{|x|/2}e^{-s|x|}$, so $\eta=s-\frac12$ works, and exponential decay makes $\hat\phi$ analytic in a strip.
+\end{proof}\uses{def:value}
+
+\begin{theorem}[Moment formula]\label{thm:moment-formula}
+For every value $(\lambda,u)$, every symmetric sensor and every $n\ge0$ (with $F_0=u(\lambda)$),
+\begin{equation}\label{eq:moment}
+F_n(\mu)=\int\phi\,\dd\gamma^{*n}=\frac1{2\pi}\int_{\R}M(\omega)^n\,\hat\phi(\omega)\,\dd\omega .
+\end{equation}
+So the uncertainty left after $n$ reads is the $n$-th moment of a finite signed measure on $[-\rho,\rho]$ that does not depend on $n$.
+For a fair bit, the equivocation in bits and the error probability are
+\begin{equation}\label{eq:two-formulas}
+H(\theta\,|\,n\text{ reads})=\frac1{\log2}\int_{\R}\frac{M(\omega)^n\,\dd\omega}{(1+4\omega^2)\cosh(\pi\omega)},\qquad
+P_{\rm err}(n)=\frac1{\pi}\int_{\R}\frac{M(\omega)^n\,\dd\omega}{1+4\omega^2}.
+\end{equation}
+In particular $P_{\rm err}(n)=\frac12\,\E\,M(W)^n$ with $W$ a Cauchy variable of scale $\frac12$.
+\end{theorem}\uses{sec:moments,def:sensor,def:value,lem:kernel,eq:M,eq:mass}
+
+\begin{proof}
+Write a read as its signed log-likelihood ratio $x$. Given $\theta=\pm$ the law of $x$ on $\R$ is $e^{\pm x/2}\gamma(\dd x)$, because the
+output $x=\log\frac{1-p}p>0$ has conditional probabilities $(1-p)\mu(\dd p)$ and $p\,\mu(\dd p)$, and
+$\frac12\cdot2\sqrt{p(1-p)}\,e^{\pm x/2}$ equals $1-p$ and $p$. The remaining mass is on perfect reads, after which $u=0$. For $n$ reads
+with sum $S$ the joint weights with $\theta=+$ and $\theta=-$ are $\lambda e^{S/2}\gamma^{\otimes n}$ and $(1-\lambda)e^{-S/2}\gamma^{\otimes n}$.
+So $F_n=\int\psi\,\dd\gamma^{*n}=\int\phi\,\dd\gamma^{*n}$, as $\gamma^{*n}$ is even. By Lemma~\ref{lem:kernel} $\hat\phi$ is integrable,
+Fourier inversion holds pointwise, and Fubini gives \eqref{eq:moment}, since $\int e^{i\omega x}\gamma^{*n}(\dd x)=M(\omega)^n$.
+Now let $\lambda=\frac12$. For $u=\min(q,1-q)$, $\phi(x)=\frac12e^{-|x|/2}$ and $\hat\phi(\omega)=\frac12(\frac14+\omega^2)^{-1}$. For $u=h$,
+$\kappa(\dd a)=\dd a/(a(1-a)\log2)$ and $\dd a=a(1-a)\,\dd x_a$, $\sqrt{a(1-a)}=1/(2\cosh(x_a/2))$, so
+\[
+\hat\phi(\omega)=\frac{1}{2\log2\,(\frac14+\omega^2)}\int_\R\frac{e^{-i\omega x}\,\dd x}{2\cosh(x/2)}
+=\frac{1}{2\log 2\,(\frac14+\omega^2)}\cdot\frac{\pi}{\cosh(\pi\omega)} .
+\]
+Divide by $2\pi$.
+\end{proof}\uses{lem:kernel,eq:mass}
+
+\begin{remark}[Critical line]\label{rem:critical}
+$M(\omega)$ is the Hellinger transform $\int(\dd P_+)^{t}(\dd P_-)^{1-t}$ at $t=\frac12+i\omega$. It is multiplicative when two sensors are
+read together and affine in $\mu$. For a flip sensor $M(\omega)=2\sqrt{p(1-p)}\cos(\omega\log\frac{1-p}p)$; for an erasure sensor $M=e$.
+\end{remark}\uses{eq:M}
+
+\begin{remark}[Even reads and the majority vote]\label{rem:majority}
+For a fair bit, a flip sensor and the error probability, $F_{2k}=F_{2k-1}$ for $k\ge1$. After $2k-1$ reads the majority is the best guess. One more read can at best produce a tie, and then the old guess is still a best one. This is well known. It concerns one sensor and the error
+probability. For the entropy every read of a flip sensor has positive value, so there are no such steps. The fact does not say how a second sensor compares for many $n$. For that, the two exponents have to agree and all $n$ have to be controlled, which is the subject of Section~\ref{sec:equal}.
+\end{remark}\uses{def:value}

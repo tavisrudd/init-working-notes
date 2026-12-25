@@ -1,0 +1,117 @@
+\section{Beliefs that exclude nothing}\label{sec:open}\ReaderFocus{thm:open-reading}
+
+A \emph{machine} is a map $f\colon Y\times S\to Y$ with $Y$ (states) and $S$ (inputs) finite and nonempty; $n=|Y|$. For a word $w=s_1\cdots s_k$ over $S$ write
+$f_w(y)$ for the state reached from $y$ by reading $s_1$, then $s_2$, and so on; $f_\varnothing$ is the identity. The machine is \emph{strongly connected} if every state
+reaches every state. A word $w$ \emph{merges} $y,y'$ if $f_w(y)=f_w(y')$. The machine is \emph{synchronizing} if some word, a \emph{synchronizing word}, sends all of $Y$ to one state.
+A \emph{law} on $f$ is a family $p(s\mid y)>0$ with $\sum_s p(s\mid y)=1$. Put
+$p_y(s_1\cdots s_k)=\prod_{i=1}^k p(s_i\mid f_{s_1\cdots s_{i-1}}(y))$ and $p_y(\varnothing)=1$. States $y,y'$ \emph{predict differently} if $p_y(w)\ne p_{y'}(w)$ for some word $w$, and otherwise they \emph{predict alike}.
+
+\begin{definition}\label{def:filter}
+A \emph{finite filter} on $f$ is a finite set $H$ (hidden states), nonnegative matrices $T_s$ on $H$ whose sum over $s\in S$ is row-stochastic, and probability row vectors
+$\psi(y)$ on $H$ with
+\[ \psi(y)T_s=p(s\mid y)\,\psi(f_s(y)),\qquad p(s\mid y)=\psi(y)T_s\mathbf 1 ,\qquad y\in Y,\ s\in S.\]
+The numbers $p(s\mid y)$ are its \emph{predictions}. The filter is \emph{open} if every entry of every $\psi(y)$ is positive, and \emph{faithful} if $\psi$ is injective.
+\end{definition}
+
+\begin{remark}\label{rem:impossible}
+This is the consistency equation of Virgo, Biehl and McGregor for finite deterministic machines and finite $H$. If $p(s\mid y)=0$ the equation says $\psi(y)T_s=0$ and puts no condition on
+$f_s(y)$, as in their paper. For an open filter $p(s\mid y)=0$ for one $y$ forces $T_s=0$, hence $p(s\mid y)=0$ for all $y$. So an input is impossible in every state or in none, and after
+deleting the inputs with $T_s=0$ the predictions form a law. Positivity of $p$ is thus no extra hypothesis for open filters. If all $\psi(y)$ have the
+same support $B\subset H$, then every $T_s$ maps the vectors supported on $B$ to such vectors, and restriction to $B$ gives an open filter.
+\end{remark}
+\ReaderCites{virgo2021}
+
+\begin{remark}\label{rem:trivial}
+Two readings say nothing. The first always exists, the second whenever the law does not depend on the state. With $H=Y$, $\psi(y)=\delta_y$ and $T_s(y,y')=p(s\mid y)$ if $y'=f_s(y)$, and $0$ otherwise, every machine with every law has a faithful finite filter. It is not open if $n\ge2$. If $p(s\mid y)=p(s)$ does not depend on $y$, then $|H|=1$, $T_s=p(s)$ gives an open filter. It is not faithful if $n\geq2$.
+\end{remark}
+
+\begin{definition}\label{def:balanced}
+A law $p$ on $f$ is \emph{balanced} if $p_y(w)=p_{y'}(w)$ for all states $y,y'$ and words $w$ with $f_w(y)=y$ and $f_w(y')=y'$.
+\end{definition}
+
+It is enough to test the words that label simple cycles in the finite graph of ordered pairs of distinct states with arrows $(a,b)\to(f_s(a),f_s(b))$, since the logarithm of $p_a(w)/p_b(w)$ is additive along paths. So balance can be decided from the table of $f$ and the numbers $p(s\mid y)$.
+
+For a law put $(M_wg)(y)=p_y(w)\,g(f_w(y))$ for $g\in\R^Y$. Then $M_{uw}=M_uM_w$ and $\sum_sM_s\mathbf 1=\mathbf 1$. The \emph{shape} of a word $w$ is the vector
+$\sigma_w=M_w\mathbf 1/\sum_yp_y(w)$, that is, $p_\cdot(w)$ up to scale: the likelihood of $w$ as a function of the present state.
+
+\begin{lemma}\label{lem:finite-shapes}
+Let $p$ be a balanced law and $N$ the number of distinct maps $f_w$. Every shape is the shape of a word of length less than $N$. In particular there are at most
+$\sum_{k<N}|S|^k$ shapes, and $N\le n^n$.
+\end{lemma}
+\begin{proof}
+Let $w$ have length at least $N$. Two of its prefixes $x$ and $xu$, $u\neq\varnothing$, have $f_x=f_{xu}$. Write $w=xuz$. For $y\in Y$ put $a=f_x(y)$; then $f_u(a)=a$, so
+$p_y(xuz)=p_a(u)\,p_y(xz)$. By balance $p_a(u)$ is the same for all $a\in f_x(Y)$. So $w$ and $xz$ have the same shape. Repeat.
+\end{proof}
+\uses{def:balanced}
+
+\begin{lemma}\label{lem:limit-world}
+Let $p$ be a law, $(g_i)_{i\in I}$ a finite family of positive vectors in $\R^Y$, and $c_s(j,i)\ge0$ numbers with $M_sg_i=\sum_jc_s(j,i)g_j$ for all $s,i$. Let $v^0\in[0,\infty)^I$ with
+$\sum_iv^0_ig_i=\mathbf 1$, and $(Lv)_j=\sum_{s,i}c_s(j,i)v_i$. Then the averages of $v^0,Lv^0,L^2v^0,\dots$ have a limit $v$, with $Lv=v$ and $\sum_iv_ig_i=\mathbf 1$. Put $H=\{i:v_i>0\}$. Then
+$c_s(j,i)=0$ for $i\in H$, $j\notin H$, and
+\[ T_s(j,i)=c_s(j,i)v_i/v_j,\qquad \psi(y)_i=v_ig_i(y)\qquad(i,j\in H) \]
+is an open finite filter with predictions $p$.
+\end{lemma}
+\begin{proof}
+If $\sum_iv_ig_i=\mathbf 1$ then $\sum_j(Lv)_jg_j=\sum_sM_s\sum_iv_ig_i=\sum_sM_s\mathbf 1=\mathbf 1$. The nonnegative vectors $v$ with $\sum_i v_ig_i=\mathbf 1$ form a compact convex set $K$ since the
+$g_i$ are positive, and $L$ maps $K$ to itself. So the powers of $L$ are bounded on the span of $K$, and the averages of $L^kv^0$ converge to a fixed point $v\in K$. If $v_i>0$ and $c_s(j,i)>0$ then
+$v_j\ge c_s(j,i)v_i>0$. For $j\in H$, $\sum_s\sum_iT_s(j,i)=(Lv)_j/v_j=1$. Next $\sum_i\psi(y)_i=1$, $\psi(y)_i>0$, and
+\[ (\psi(y)T_s)_i=\sum_jg_j(y)c_s(j,i)v_i=v_i(M_sg_i)(y)=p(s\mid y)\,v_ig_i(f_s(y))=p(s\mid y)\,\psi(f_s(y))_i.\]
+Summing over $i$ gives $\psi(y)T_s\mathbf 1=p(s\mid y)$.
+\end{proof}
+\uses{def:filter}
+
+\begin{lemma}\label{lem:closed-class}
+Let $p$ be a balanced law and let $C$ be a nonempty set of ordered pairs of distinct states that is closed under $(a,b)\mapsto(f_s(a),f_s(b))$ for all $s$ and strongly connected under these maps.
+Then $p_a(w)=p_b(w)$ for all $(a,b)\in C$ and all words $w$: the states $a$ and $b$ predict alike.
+\end{lemma}
+\begin{proof}
+By balance the product of $p(s\mid a)/p(s\mid b)$ around each directed cycle in $C$ is $1$. As $C$ is strongly connected there is $\gamma\colon C\to(0,\infty)$ with
+$p(s\mid b)=p(s\mid a)\,\gamma(f_s(a),f_s(b))/\gamma(a,b)$. Sum over $s$: $\gamma(a,b)=\sum_sp(s\mid a)\gamma(f_s(a),f_s(b))$. So $\gamma$ is harmonic for an irreducible finite Markov chain on
+$C$, hence constant. Therefore $p(s\mid a)=p(s\mid b)$ on $C$, and since $C$ is closed the same holds for words.
+\end{proof}
+\uses{def:balanced}
+
+\begin{theorem}[Never certain]\label{thm:open-reading}
+Let $f$ be a finite machine, strongly connected or not, and $p$ a law on it. The following are equivalent.
+\begin{enumerate}
+\item There is an open finite filter on $f$ with predictions $p$.
+\item There is $C<\infty$ with $p_y(w)\le C\,p_{y'}(w)$ for all states $y,y'$ and all words $w$.
+\item The law is balanced: a word that returns two states each to itself has the same probability from both.
+\item There are only finitely many shapes.
+\end{enumerate}
+Then a filter as in (1) exists whose hidden states are shapes, so $|H|$ is at most the number of shapes. If moreover any two distinct states predict differently, then every filter with
+predictions $p$ is faithful, and $f$ is synchronizing.
+\end{theorem}
+\uses{def:filter,def:balanced,lem:finite-shapes}\ReaderCites{jecker2023,allauzen2003,allauzen2004,daviaud2017,virgo2021}
+\begin{proof}
+(1)$\Rightarrow$(2). With $C=\max\psi(y)_h/\psi(y')_h$ and $T_w=T_{s_1}\cdots T_{s_k}$, $p_y(w)=\psi(y)T_w\mathbf 1\le C\psi(y')T_w\mathbf 1=Cp_{y'}(w)$.
+
+(2)$\Rightarrow$(3). If $f_w$ fixes $y$ and $y'$ then $p_y(w^k)/p_{y'}(w^k)=(p_y(w)/p_{y'}(w))^k$ is at most $C$ for all $k$, and so is its inverse.
+
+(3)$\Rightarrow$(4) is Lemma~\ref{lem:finite-shapes}.
+
+(4)$\Rightarrow$(1). If $g$ is the shape of $w$ then $M_sg$ is a positive multiple $c_s(g)$ of the shape of $sw$. Apply Lemma~\ref{lem:limit-world} to the finite family of all shapes, with $v^0$ the mass $n$ on
+the shape $\mathbf 1/n$ of the empty word.
+
+If $\psi(y)=\psi(y')$ then $p_y(w)=\psi(y)T_w\mathbf 1=p_{y'}(w)$ for all $w$; this gives faithfulness. Suppose $f$ is not synchronizing. Then some pair $(a,b)$ is merged by no word: otherwise one
+merges pairs one after another until a single state is left. The pairs reachable from $(a,b)$ are unmerged, and among them there is a closed strongly connected set $C$.
+Lemma~\ref{lem:closed-class} gives two distinct states that predict alike.
+\end{proof}
+\uses{lem:finite-shapes,lem:limit-world,lem:closed-class}
+
+\begin{remark}\label{rem:twins}
+Read the machine backwards, as a weighted automaton with an arrow $f_s(y)\to y$ of weight $p(s\mid y)$ for each $y,s$, all states initial with weight $1$, and one end marker for each state. A marked word has
+exactly one accepting run. Every pair of states is reached by the empty word, so balance is the twins property of this automaton, and (3)$\Leftrightarrow$(4) says that weighted determinisation stops if and only if that property holds. For trimmed unambiguous weighted automata over the
+rational numbers this is Proposition~31 of Jecker, Mazowiecki and Purser; for the tropical semiring see Allauzen and Mohri. For positive real weights it is the case $k=1$ of Theorem~2 of Daviaud, Jecker, Reynier and Villevalois. Lemma~\ref{lem:finite-shapes} is a direct proof of the half that we use.
+\end{remark}
+\ReaderCites{jecker2023,allauzen2003,allauzen2004,daviaud2017}
+
+\begin{example}[Reset and swap]\label{ex:reset-swap}
+Let $Y=\{1,2\}$; input $0$ sends both states to $1$ and input $1$ exchanges them; $p(1\mid1)=\frac13$, $p(1\mid2)=\frac12$. Only the words $1^{2k}$ fix both states, so the law is balanced. Up to scale the shapes are $(1,1)$ for the empty word, $(2,3)$ for the word $1$, $g_1=(4,3)$ and $g_2=(1,2)$. Here $M_0g_1=\frac23g_1$, $M_0g_2=\frac16g_1$, $M_1g_1=g_2$, $M_1g_2=\frac16g_1$, so the weight on $g_1,g_2$ stays there, while the weight on the first two shapes tends to $0$.
+The fixed vector of Lemma~\ref{lem:limit-world} is $v=(\frac15,\frac15)$ on $g_1,g_2$ and $0$ elsewhere, and the filter is the one in the introduction.
+\end{example}
+
+\begin{example}[Holding a state]\label{ex:hold}
+Let $Y=\{1,2\}$ and let input $0$ send both states to $1$, input $2$ both to $2$, while input $1$ keeps each state where it is. Only the words $1^k$ fix both states. So a law is balanced if and only if $p(1\mid1)=p(1\mid2)$. With $p(1\mid1)=\frac13$ and $p(1\mid2)=\frac12$ there is no open finite filter. With $p(1\mid1)=p(1\mid2)=\frac13$, $p(0\mid1)=\frac13$ and $p(0\mid2)=\frac16$ there is one, although the
+two states predict differently and are both held by input $1$. What matters is the probability of the word that returns the states, not whether their predictions differ.
+\end{example}

@@ -1,0 +1,70 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{thm:open-reading}
+
+A finite deterministic machine has two states. Input $0$ sends both states to state $1$, and input $1$ exchanges them. In state $1$ the machine predicts input $1$ with probability $\frac13$, in state $2$ with probability $\frac12$.
+Can this machine be read as a reasoner that holds beliefs about a hidden world, updates them by Bayes' rule without error, and never excludes any state of that world?
+
+It can. Take a world with two hidden states, and let the entry $(j,i)$ of $T_s$ be the probability that the world, being in state $j$, emits $s$ and moves to state $i$:
+\[
+T_0=\begin{pmatrix}\frac23&\frac16\\[2pt]0&0\end{pmatrix},\qquad
+T_1=\begin{pmatrix}0&\frac16\\[2pt]1&0\end{pmatrix},\qquad
+\psi(1)=\bigl(\tfrac45,\tfrac15\bigr),\quad \psi(2)=\bigl(\tfrac35,\tfrac25\bigr).
+\]
+If the machine is in state $y$, its belief about the world is the probability vector $\psi(y)$. One checks that
+\[
+\psi(1)T_0=\tfrac23\psi(1),\qquad \psi(1)T_1=\tfrac13\psi(2),\qquad \psi(2)T_0=\tfrac12\psi(1),\qquad \psi(2)T_1=\tfrac12\psi(1),
+\]
+which is Bayes' rule: the factor is the predicted probability of the input, and the vector after it is the new belief. The state of the machine depends on the parity of the last run of ones, so there is no bound on how far back the machine
+remembers. Yet neither hidden state is ever excluded.
+
+Now change one thing: let input $1$ keep each state where it is, with the same probabilities. A long run of ones then favours state $2$ over state $1$ by the factor $(\frac32)^k$, while the machine stays where it was. An exact reasoner would have to become ever more certain,
+and a machine with two states cannot. No such reading exists, with any finite hidden world.
+
+This chapter shows that this is the only obstruction. Let a \emph{law} on a machine be a choice of positive predicted probabilities for the inputs in each state. An \emph{open} filter is an exact reading as above, with a finite hidden world and with beliefs that are
+positive at every hidden state (Definition~\ref{def:filter}).
+
+\begin{quote}
+A finite deterministic machine with a law has an open finite filter if and only if every input word that returns two states each to itself has the same probability from both. If this holds and any two states of the machine differ in their predictions, then some input word sends all states to one state.
+\end{quote}
+
+This is part of Theorem~\ref{thm:open-reading}. In words: a predicting machine can be read as an exact reasoner that is never certain precisely when no input word that returns it to where it was can tell two of its states apart, and then, if its states predict differently, some word resets it.
+
+\subsection*{What is trivial, and what is not}
+
+Three easy facts mark out the question.
+\begin{itemize}
+\item \emph{With certainty allowed, every machine is a filter.} Let the hidden state be the state of the machine and the belief a point mass. This is an exact reading of every machine with every law. Such a reasoner is always certain. So a condition like openness is needed for any theorem.
+\item \emph{If the predictions do not depend on the state, a constant belief will do.} One hidden state is enough, for every machine. So the first statement above has content only for machines whose states predict differently in some way, and the hypothesis in the second cannot be dropped.
+\item \emph{One direction is short.} Positive beliefs about a finite world bound the ratio of the probabilities of a word from two states, and a word that tells two states apart, repeated, makes this ratio unbounded.
+\end{itemize}
+The other direction has two steps. The condition on words makes the likelihoods of input words finitely many up to scale, which is a known theorem on weighted automata in another form. An averaging argument then turns these likelihoods into a hidden world (Lemma~\ref{lem:limit-world}). The reset word comes from a harmonic function on pairs of states (Lemma~\ref{lem:closed-class}).
+
+\subsection*{Results}
+
+\begin{itemize}
+\item \emph{The hidden world.} The hidden states can be taken to be the likelihood functions of input words, seen as functions of the present state of the machine and up to scale. There are finitely many exactly under the condition above (Theorem~\ref{thm:open-reading}).
+For a strongly connected machine whose states predict differently, the condition says that the stationary input process is quasi-Bernoulli. If moreover some word resets the machine, it says that a finite statistic of the future separates past from future (Theorem~\ref{thm:reverse}). The hidden world is the process run backwards.
+\item \emph{States that predict alike.} Then a filter need not tell the states apart. For strongly connected machines with a law as above, Theorem~\ref{thm:faithful} gives a sufficient condition and an obstruction. A machine with three states shows that telling them apart can be impossible under every law (Example~\ref{ex:three-states}).
+\item \emph{Worlds in which everything is possible.} A machine has a filter that tells its states apart and whose matrices $T_s$ are all entrywise positive if and only if its state is determined by a bounded number of last inputs (Theorem~\ref{thm:window}). A shift register with $|S|^k$ states, $|S|\ge2$, with a law that does not depend on the state, can be read as holding a different belief in each state about a world with $k+1$ hidden states, and for distinct beliefs fewer hidden states do not suffice (Proposition~\ref{prop:register}).
+\item \emph{A cause that never changes.} A finite machine that updates exactly on the likelihood of a fixed cause can exclude hypotheses, but never reweights those that survive. If no input is ever impossible for it, it never learns (Theorem~\ref{thm:static}). Among finite machines that keep all hypotheses alive, none has a smaller worst error, in Hilbert distance, than one that never learns (Theorem~\ref{thm:never-learn}).
+\item \emph{The error when the condition fails.} Let $\Lambda$ be the largest mean log-likelihood ratio per input over words that return two states each to itself. Every finite world with positive beliefs misjudges some joint weight of the next input and the next hidden state by a factor of at least $e^{\Lambda/2}$. If the worlds need not be normalised, no larger factor is forced (Theorem~\ref{thm:error}).
+\item \emph{Counts.} For strongly connected machines with two inputs and at most six states we count those that are open for some law under which all states predict differently (Section~\ref{sec:census}).
+\end{itemize}
+
+\subsection*{Relation to earlier work}
+
+\emph{The definition.} Virgo, Biehl and McGregor \cite{virgo2021} define when a machine, possibly stochastic, has a consistent Bayesian filtering interpretation. Definition~\ref{def:filter} is the case of finite deterministic machines and finite hidden worlds, with their convention for inputs that the reasoner holds to be impossible. They also show that a finite machine in which every transition between states has positive
+probability under every input admits only interpretations with a constant belief. The words open and faithful are ours.
+
+\emph{The condition is the twins property.} Read backwards, a machine with a law is an unambiguous weighted automaton, and the condition on words that return two states is the twins property of this automaton. That the twins property characterises determinisable automata among the unambiguous ones is known: Allauzen and Mohri \cite{allauzen2003,allauzen2004} state it for the tropical semiring, with earlier sources, and Proposition~31
+of Jecker, Mazowiecki and Purser \cite{jecker2023} proves it over the rational numbers. They consider the resulting decidability a folklore result. For weights in a finitely generated infinitary group, which covers positive real weights, the characterisation is the case $k=1$ of Theorem~2 of Daviaud, Jecker, Reynier and Villevalois \cite{daviaud2017}. So the equivalence of (3) and (4) in Theorem~\ref{thm:open-reading} is a known fact in another language, and we claim no novelty for it; see Remark~\ref{rem:twins}.
+
+\emph{Approximation.} Aminof, Kupferman and Lampert \cite{aminof2013} study approximate determinisation over the tropical semiring. For a factor $t\ge1$ they ask for a deterministic automaton whose value on every word lies between the given value and $t$ times it, and show that it exists if the weights of two cycles with the same label, at states reached by the same word, always differ by a factor of at most $t$.
+We know their paper only through D\"orband, Feller and Stier \cite[Section~1, Theorem~17 and Corollary~18]{dorband2021}, who extend the result to trees, for rational weights. It applies to our machine read backwards, with rational weights close to $C-\log p(s\mid y)$, a large constant $C$ and $t$ close to $1+\Lambda/C$. If $C+\Lambda/2$ is then subtracted for each letter, one obtains for every $\eta>0$ a finite deterministic automaton whose values differ from $-\log p_y(w)$ by at most $(\Lambda/2+\eta)|w|$, for all states $y$ and words $w$.
+So for the probabilities of whole words it follows from their theorem that every error per input above $\Lambda/2$ can be reached. Theorem~\ref{thm:error} concerns each single step and each hidden state, and its lower bound holds for all worlds with positive beliefs.
+
+\emph{The reversed process.} In computational mechanics the finest prediction of the past from the future has causal states of its own. Ellison, Mahoney, James, Crutchfield and Reichardt \cite{ellison2011} gave a process with two recurrent causal states forwards and infinitely many backwards. In their example one input keeps both forward states in place, with probabilities $\frac13$ and $\frac12$. This is the
+obstruction of the changed example above; see Remark~\ref{rem:retrodictive}.
+
+\emph{Bounded memory.} Machines whose state is determined by a bounded number of last inputs are the definite automata of Perles, Rabin and Shamir \cite{perles1963}. One half of Theorem~\ref{thm:window} uses the contraction of the Hilbert metric by positive matrices, due to Birkhoff \cite{birkhoff1957}. This half and part (1) of Theorem~\ref{thm:static} are short and may be folklore.
+
+\emph{What is added.} A bounded search located no earlier source for the following: the criterion for open filters with its hidden world, and the reset word; the equivalence with quasi-Bernoulli input processes and with finite statistics of the future that separate it from the past; Theorem~\ref{thm:faithful}; the converse half of Theorem~\ref{thm:window} and the count $k+1$ in Proposition~\ref{prop:register}; the constant $\Lambda/2$ as a lower bound for the error at a single step in every world with positive beliefs, sharp if the worlds need not be normalised; and the statements on a fixed cause.

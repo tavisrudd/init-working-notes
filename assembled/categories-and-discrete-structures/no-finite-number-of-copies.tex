@@ -1,0 +1,518 @@
+\part{A Three-Element Multiplication Table Whose Powers Always See Phantom Points in the Next One}\label{part:no-finite-number-of-copies}
+\begingroup
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\bK}{\mathbf K}
+\newcommand{\bL}{\mathbf L}
+\newcommand{\bU}{\mathbf U}
+\newcommand{\cS}{\mathsf S}
+\begin{abstract}
+A finite algebra $\mathbf K$ can be used to test other algebras $\mathbf X$ of its type through the homomorphisms $\mathbf X\to\mathbf K$. A point of $\mathbf X$ gives each homomorphism a value, and these values are compatible with all homomorphisms between powers of $\mathbf K$. A compatible family of values that comes from no point is a phantom point. The test algebras determine $\mathbf X$ if there are no phantom points and different points give different families. We ask how many powers of $\mathbf K$ are needed until there are no phantom points in any power $\mathbf K^m$. We prove that for one commutative idempotent multiplication table on three elements no finite number is enough: for every $r\ge1$ the powers $\mathbf K^0,\dots,\mathbf K^r$ see exactly twice as many points in $\mathbf K^{r+1}$ as there are, so half of what they see are phantom points. If the subalgebra $\mathbf L$ with two elements and its square are added to $\mathbf K$, the three algebras $\mathbf K,\mathbf L,\mathbf L^2$ determine all powers $\mathbf K^m$. In the language of natural dualities, no finite set of total operations alone represents the finite powers of $\mathbf K$, but one partial operation, together with four total operations, does. For every $k\ge3$ we give an algebra with $k$ elements and one operation, of large arity, for which no finite number of powers is enough, and an algebra with $k$ elements for which the number is exactly $k$. On two elements we determine the number for every clone, using Post's classification: it is at most $3$, although the arity of generators is not bounded. We also show that if one copy is enough and some homomorphism $\mathbf K^m\to\mathbf K$ depends on more than one variable, then a binary one does, and we give a family of examples.
+\end{abstract}
+\section{Introduction}\label{sec:no-finite-number-of-copies--intro}\ReaderFocus{thm:no-finite-number-of-copies--magma}
+
+Let $\bK$ be the set $K=\{0,1,2\}$ with the multiplication
+\begin{equation}\label{eq:no-finite-number-of-copies--table}
+\begin{array}{c|ccc}
+\cdot&0&1&2\\\hline
+0&0&0&1\\
+1&0&1&0\\
+2&1&0&2
+\end{array}
+\end{equation}
+It is commutative, and $x\cdot x=x$ for all $x$. It is not associative: $(0\cdot1)\cdot2=1$ and $0\cdot(1\cdot2)=0$. The power $\bK^m$ is the set $K^m$ of all $m$-tuples, multiplied coordinate by coordinate. A \emph{homomorphism} is a map $h$ with $h(x\cdot y)=h(x)\cdot h(y)$.
+
+The value $2$ is rare: $x\cdot y=2$ only for $x=y=2$. So the map $e\colon K\to K$ that answers the question ``is it $2$?'' with $1$ for yes and $0$ for no is a homomorphism. Indeed $1\cdot1=1$, and all other products of $0$ and $1$ are $0$. In the same way, for $x=(x_1,x_2)\in K^2$, the map
+\[
+e_{12}(x)=\begin{cases}1&\text{if }x_1=x_2=2,\\0&\text{otherwise}\end{cases}
+\]
+is a homomorphism $\bK^2\to\bK$.
+
+\begin{example}[One copy sees 18 points where there are 9]\label{ex:no-finite-number-of-copies--nine}
+Suppose that we know $\bK^2$ only through $\bK$. We are given the list of all homomorphisms $\bK^2\to\bK$, and for each homomorphism $h\colon\bK\to\bK$ the operation $f\mapsto h\circ f$ on this list. There are eight homomorphisms $\bK^2\to\bK$, namely the two projections $\pi_1,\pi_2$, the constants $0,1,2$, and $e\circ\pi_1$, $e\circ\pi_2$, $e_{12}$. There are five homomorphisms $\bK\to\bK$, namely the identity, the constants, and $e$. (Theorem~\ref{thm:no-finite-number-of-copies--magma} proves that these lists are complete.)
+
+A point $b\in K^2$ gives each $f$ in the list the value $f(b)$. These values respect the operations: the value of $h\circ f$ is $h$ of the value of $f$. How many assignments $\varphi$ of values in $K$ respect them? The constants must get their own values. The values of $\pi_1$ and $\pi_2$ are arbitrary, and they fix those of $e\circ\pi_1$ and $e\circ\pi_2$. For $e_{12}$ the only condition comes from $e\circ e_{12}=0$. It says that $\varphi(e_{12})\ne2$. So there are $3\cdot3\cdot2=18$ assignments, two for each point. For example,
+\begin{center}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+&$\pi_1$&$\pi_2$&$0$&$1$&$2$&$e\circ\pi_1$&$e\circ\pi_2$&$e_{12}$\\\midrule
+the point $(0,0)$&$0$&$0$&$0$&$1$&$2$&$0$&$0$&$0$\\
+a phantom&$0$&$0$&$0$&$1$&$2$&$0$&$0$&$1$\\\bottomrule
+\end{tabular}
+\end{center}
+In the second line both coordinates are $0$, and yet the answer to ``are both coordinates $2$?'' is yes. The single algebra $\bK$ cannot refute this.
+\end{example}
+
+If we may also use $\bK^2$, then $\pi_1,\pi_2$ form one map $\bK^2\to\bK^2$, the arrow $e_{12}\colon\bK^2\to\bK$ is applied to it, and the phantoms disappear. But then we look at $\bK^3$. The question whether three coordinates are all $2$ is again a homomorphism, and again nothing ties its value down. Two copies see $54$ points where there are $27$. We show that this never ends, and that a subalgebra with two elements ends it.
+
+\begin{definition}[Compatible families and phantoms]\label{def:no-finite-number-of-copies--family}
+Let $\mathcal T$ be a set of algebras of one type and $\mathbf X$ an algebra of this type. A \emph{compatible family} for $\mathcal T$ on $\mathbf X$ consists of a map $\varphi_{\mathbf T}\colon\Hom(\mathbf X,\mathbf T)\to T$ for each $\mathbf T\in\mathcal T$, with values in the underlying set $T$, such that
+\begin{equation}\label{eq:no-finite-number-of-copies--family}
+\varphi_{\mathbf T'}(h\circ f)=h(\varphi_{\mathbf T}(f))\qquad\text{for all }\mathbf T,\mathbf T'\in\mathcal T,\ f\in\Hom(\mathbf X,\mathbf T),\ h\in\Hom(\mathbf T,\mathbf T').
+\end{equation}
+Each point $x$ of $\mathbf X$ gives the family of evaluations $f\mapsto f(x)$. A \emph{phantom point}, or \emph{phantom}, is a compatible family that does not come from a point. We say that $\mathcal T$ \emph{determines} $\mathbf X$ if there are no phantoms and different points give different families.
+\end{definition}
+
+If $\bK\in\mathcal T$, then different points of $\bK^m$ give different families, because the projections separate them. So for $\mathbf X=\bK^m$ only phantoms can go wrong.
+
+For a nonempty set $S\subseteq\{1,\dots,m\}$ let $e_S\colon K^m\to K$ be the map with $e_S(x)=1$ if $x_i=2$ for all $i\in S$, and $e_S(x)=0$ otherwise. So $e=e_{\{1\}}$ and $e_{12}=e_{\{1,2\}}$. The set $L=\{0,1\}$ is a subalgebra $\bL$ of $\bK$, on which $x\cdot y=\min(x,y)$.
+
+\begin{theorem}[Phantoms in every power, and their end]\label{thm:no-finite-number-of-copies--magma}
+Let $\bK$ be the algebra with the table \eqref{eq:no-finite-number-of-copies--table}.
+\begin{enumerate}
+\item[(a)] For $m\ge1$ the homomorphisms $\bK^m\to\bK$ are exactly the $m$ projections, the three constants, and the $2^m-1$ maps $e_S$, $\emptyset\ne S\subseteq\{1,\dots,m\}$.
+\item[(b)] For $r,m\ge1$ there are exactly $3^m\cdot2^N$ compatible families for $\{\bK^0,\bK^1,\dots,\bK^r\}$ on $\bK^m$, where $N$ is the number of sets $S\subseteq\{1,\dots,m\}$ with more than $r$ elements. In particular there are $2\cdot3^{r+1}$ on $\bK^{r+1}$, twice as many as there are points.
+\item[(c)] For every $m\ge1$ the three algebras $\bK,\bL,\bL^2$ determine $\bK^m$.
+\end{enumerate}
+\end{theorem}\uses{sec:no-finite-number-of-copies--intro,def:no-finite-number-of-copies--family}
+
+So no finite list of powers of $\bK$ determines all powers of $\bK$, while one subalgebra and its square, added to $\bK$, do so at once.
+
+\emph{Idea of the proof.} The answers $0$ and $1$ of the maps $e_S$ form the subalgebra $\bL$. To ask whether all coordinates in $S$ are $2$, one can ask about each coordinate and combine the answers with ``and'', the map $\min\colon\bL^2\to\bL$. This is a homomorphism, but only between the small algebras. By (a), a homomorphism $\bK^2\to\bK$ is on $\{0,1\}^2$ a projection or a constant, so $\min$ does not extend to $\bK^2$. The powers of $\bK$ must therefore learn a new map $e_S$ for every size of $S$. The algebra $\bL^2$ supplies the missing ``and''.
+
+\subsection*{Is there a trivial reading?}
+
+Of course $\bK$ determines $\bK^m$ as an algebra, since $\bK^m$ is built from it. Here \emph{determine} has the sense of Definition~\ref{def:no-finite-number-of-copies--family}: the points of $\bK^m$ are to be recovered from its homomorphisms to the test algebras. For this question three simple explanations suggest themselves, and none of them is the content of the theorem.
+
+\emph{``The next power is not among the tests.''} If $\bK^m$ itself is a test, it is determined for a trivial reason: a compatible family on it is evaluation at the point $\varphi(\mathrm{id})$. So each power is determined by a list that depends on it. The question is whether one finite list serves all powers. Often one does. For a set with at least three elements and no operation, one copy is enough for all powers, by a theorem of Lawvere (Remark~\ref{rem:no-finite-number-of-copies--lawvere}). On two elements three copies are always enough, whatever the structure is (Theorem~\ref{thm:no-finite-number-of-copies--two-elements}). So three is the least number of elements for which infinitely many powers can be needed.
+
+\emph{``The homomorphisms $\bK^m\to\bK$ are not generated by those of bounded arity.''} This is true for $\bK$ and it is necessary, by Corollary~\ref{cor:no-finite-number-of-copies--generation}. But it does not measure what is lost. On two elements there are structures whose maps are generated in arity $n+1$ and not in arity $n$, for each $n\ge2$, and still three copies are enough. A map of large arity can be pinned down by equations between maps of small arity without being composed of them (Theorem~\ref{thm:no-finite-number-of-copies--criterion}).
+
+\emph{``Any additional algebra will help.''} The algebra $\bL$ alone does not, and neither do further powers of $\bK$, although $\bL^2$ is a subalgebra of $\bK^2$ (Remark~\ref{rem:no-finite-number-of-copies--one-half}).
+
+\subsection*{Further results}
+
+Let $\mathbf A$ be a finite algebra. The \emph{copy number} $\kappa(\mathbf A)$ is the least $r\ge1$ such that $\mathbf A^0,\dots,\mathbf A^r$ determine every power $\mathbf A^m$, $m\ge1$, and $\infty$ if there is no such $r$. Section~\ref{sec:no-finite-number-of-copies--criterion} defines it for every set of maps closed under composition, and gives a criterion. Then we show the following.
+\begin{itemize}
+\item For every $k\ge3$ there is an algebra with $k$ elements and one operation whose copy number is infinite (Theorem~\ref{thm:no-finite-number-of-copies--infinite-every-size}). The operation that we construct has many variables. A single \emph{binary} operation, that is, a multiplication table, is given here for $k=3$ only.
+\item For every $k\ge3$ there is an algebra $\bU_k$ with $k$ elements and copy number exactly $k$, given by unary operations (Theorem~\ref{thm:no-finite-number-of-copies--unary-algebras}). The powers $\bU_k^0,\dots,\bU_k^{k-1}$ impose no condition at all on $\bU_k^k$, and one more power removes all phantoms from all powers. For $k=3$ this means $3^{125}$ compatible families on an algebra with $27$ elements for two copies, and $27$ for three copies.
+\item On two elements the copy number is $1$, $2$ or $3$, and we say which structure has which (Theorem~\ref{thm:no-finite-number-of-copies--two-elements}).
+\item If one copy is enough, then either all homomorphisms $\mathbf A^m\to\mathbf A$ depend on at most one coordinate, or there is one of two variables that depends on both (Proposition~\ref{prop:no-finite-number-of-copies--binary-needed}). Theorem~\ref{thm:no-finite-number-of-copies--retract} gives a family of examples of the second kind.
+\end{itemize}
+
+\subsection*{The language of natural dualities}
+
+The theory of natural dualities represents algebras by structures on sets of homomorphisms, as Stone did for Boolean algebras. The standard account is the book of Clark and Davey \cite{no-finite-number-of-copies--clark-davey-book}. Let $\mathbf A$ be a finite algebra on the set $A$. An \emph{alter ego} of $\mathbf A$ is the set $A$ with the discrete topology and with some of the following: homomorphisms $\mathbf A^i\to\mathbf A$ as \emph{total operations}, homomorphisms from a subalgebra of $\mathbf A^i$ to $\mathbf A$ as \emph{partial operations}, and subalgebras of $\mathbf A^i$ as \emph{relations}. Let $\mathbf X$ be a subalgebra of a power of $\mathbf A$. The set $\Hom(\mathbf X,\mathbf A)$ is closed in $A^X$ under the operations of the alter ego, applied point by point. The alter ego \emph{gives a duality on} $\mathbf X$ if the evaluations at points of $\mathbf X$ are the only continuous maps $\Hom(\mathbf X,\mathbf A)\to A$ that respect its operations and relations. It gives a duality if this holds for all $\mathbf X$, and then $\mathbf A$ is called \emph{dualisable}. For $\mathbf X=\mathbf A^m$ the set $\Hom(\mathbf X,\mathbf A)$ is finite, and continuity is no condition.
+
+In these terms $r$ copies suffice for $\mathbf A$ if and only if the homomorphisms $\mathbf A^i\to\mathbf A$, $i\le r$, taken as the operations of an alter ego, represent every finite power of $\mathbf A$. For the algebra $\bK$ of \eqref{eq:no-finite-number-of-copies--table} no finite set of total operations \emph{alone} gives a duality, not even on the finite powers of $\bK$. On these powers the map $e$, the constants, and one partial operation, $\min$ on $\{0,1\}^2$, do. The graph of this partial operation is a subalgebra of $\bK^3$, so instead one may take finitely many total operations and one relation. We say nothing about other algebras $\mathbf X$ than the powers. In particular we do not decide whether $\bK$ is dualisable.
+
+\subsection*{Related work}
+
+\emph{One copy.} An algebra is \emph{endodualisable} if its homomorphisms to itself give a duality. Then one copy is enough. According to Haviar's survey \cite[Theorem 4.1]{no-finite-number-of-copies--haviar}, a finite distributive lattice with more than one element is endodualisable if and only if it is not Boolean.
+
+\emph{Partial operations.} That a partial operation may be unavoidable is known. According to the review in zbMATH, Clark and Davey \cite{no-finite-number-of-copies--clark-davey-good} proved that partial operations can be dispensed with if and only if the algebra is injective in the class that it generates. The algebra $\bK$ is not injective, since $\min$ on $\{0,1\}^2$ does not extend to $\bK^2$. The alter egos of a fixed algebra are compared by Davey, Pitkethly and Willard \cite{no-finite-number-of-copies--alter-egos}.
+
+\emph{Infinite type.} According to the review in zbMATH of a paper of Pitkethly \cite{no-finite-number-of-copies--pitkethly-finite-type}, which reports this as known, there are on every finite set with at least three elements algebras, with infinitely many operations, that have a duality but none of finite type. This is a different phenomenon. There finitely many operations and relations together never give a duality. Here only finitely many total operations fail, already on the powers, and one partial operation repairs this.
+
+\emph{Unary algebras.} The nonconstant operations of $\bU_3$ all identify the same two elements. According to the review in zbMATH, Pitkethly \cite{no-finite-number-of-copies--pitkethly-unary} proved that every finite unary algebra with at most one kernel of this kind is strongly dualisable, a property stronger than dualisability. So $\bU_3$ is dualisable. For $\bU_k$, $k\ge3$, only the copy number is claimed here. According to the review in zbMATH, Pitkethly \cite{no-finite-number-of-copies--pitkethly-finite-type} also proved that no number $n$ is such that every dualisable finite unary algebra has a duality given by relations of arity less than $n$. The numbers $\kappa(\bU_k)=k$ are unbounded too, but they count total operations and concern finite powers only.
+
+\emph{Clones.} Replace the sets $\Hom(\mathbf X,\mathbf A)$ by the powers $A^n$ in the definition of the copy number. Then one asks for the least $r$ such that every map $A^n\to A$ that commutes with the homomorphisms of arity at most $r$ commutes with all of them. This number was studied by Snow \cite{no-finite-number-of-copies--snow}. It is at most the copy number (Theorem~\ref{thm:no-finite-number-of-copies--criterion}). For the homomorphisms of algebras with $k$ elements it is bounded in terms of $k$, because for each $k$ there are finitely many sets of maps of the form $\bigcup_m\Hom(\mathbf A^m,\mathbf A)$, by Burris and Willard \cite{no-finite-number-of-copies--burris-willard}. So with the sets $A^n$ in place of $\Hom(\mathbf A^m,\mathbf A)$ no infinite number occurs. The maximum for given $k$ is called the uniform centraliser degree. According to Behrisch \cite[Section 1]{no-finite-number-of-copies--behrisch} it is $3$ for $k=2$, by Post's classification, it is at least $k$ for $k\ge3$, by an example of Danil'\v cenko, and it is $3$ for $k=3$, by Danil'\v cenko's thesis. So algebras with $k\ge3$ elements and copy number at least $k$ were known in substance. For $\bU_k$ we prove that the number is exactly $k$, and that fewer copies impose no condition at all. On two elements Theorem~\ref{thm:no-finite-number-of-copies--two-elements} concerns all clones, and the sets $\Hom(\mathbf X,\mathbf A)$ in place of the powers $A^n$.
+
+\emph{Categories.} A set $\mathcal T$ of objects such that compatible families are the same as points is called codense, and codensity is the subject of Isbell's work on adequate subcategories \cite{which-test-spaces-determine-compact-spaces--isbell-adequate} and of Leinster's paper on the case of finite sets \cite{which-test-spaces-determine-compact-spaces--leinster}.
+
+In a bounded search we have not located the algebra \eqref{eq:no-finite-number-of-copies--table}, its repair, or the numbers $\kappa$ of this chapter in earlier work. The search covered the arXiv, reviews in zbMATH, and some papers of the authors named above. It did not cover MathSciNet, nor the text of the two monographs on the subject.\footnote{We have not yet read some of the sources and are still tracking them down. We know Clark and Davey \cite{no-finite-number-of-copies--clark-davey-good,no-finite-number-of-copies--clark-davey-book} and Pitkethly \cite{no-finite-number-of-copies--pitkethly-finite-type,no-finite-number-of-copies--pitkethly-unary}, and also the monograph of Pitkethly and Davey \cite{no-finite-number-of-copies--pitkethly-davey}, only from their reviews in zbMATH. The two monographs are the most likely places for an example like \eqref{eq:no-finite-number-of-copies--table}, and if they have one, we will correct the credits. We know Isbell \cite{which-test-spaces-determine-compact-spaces--isbell-adequate} from secondary accounts only, and Baker and Pixley \cite{no-finite-number-of-copies--baker-pixley} and Burris and Willard \cite{no-finite-number-of-copies--burris-willard} from bibliographic records and secondary accounts. We know the work of Danil'\v cenko, and the theorem of Bodnar\v cuk, Kalu\v znin, Kotov, Romov and Geiger that is quoted in Section~\ref{sec:no-finite-number-of-copies--criterion}, only through Behrisch \cite{no-finite-number-of-copies--behrisch}. The other works named here we know in part.}
+\section{Copies and commuting maps}\label{sec:no-finite-number-of-copies--criterion}\ReaderFocus{thm:no-finite-number-of-copies--criterion}
+
+Compatible families for powers are maps that commute with homomorphisms. This section makes that precise, for arbitrary sets of maps closed under composition, and reduces the question to finitely many maps when there are finitely many generators.
+
+Let $K$ be a finite set with $k\ge2$ elements. A \emph{clone} on $K$ is a set $C$ of maps $K^m\to K$, $m\ge1$, that contains the projections $\pi_1,\dots,\pi_m$ and is closed under composition: if $f\in C$ has arity $t$ and $g_1,\dots,g_t\in C$ have arity $m$, then $f(g_1,\dots,g_t)\in C$. Write $C^{(m)}$ for the set of its members of arity $m$. The homomorphisms $\mathbf A^m\to\mathbf A$, $m\ge1$, of an algebra $\mathbf A$ on $K$ form a clone, the \emph{clone of homomorphisms} of $\mathbf A$. Not every clone arises in this way, but every clone consists of the maps that preserve all relations of a relational structure on $K$, by a theorem of Bodnar\v cuk, Kalu\v znin, Kotov and Romov and of Geiger (see \cite[Section 1]{no-finite-number-of-copies--behrisch}), so it is the clone of homomorphisms of a structure in a wider sense.
+
+A subset $A$ of a power $K^Y$, with any index set $Y$, is \emph{hom-closed for $C$} if $f(a_1,\dots,a_t)\in A$ for all $f\in C$ of arity $t$ and $a_1,\dots,a_t\in A$. Here $f$ is applied separately at each index in $Y$. There are three examples to keep in mind. If $C$ is the clone of homomorphisms of $\mathbf A$, then $\Hom(\mathbf X,\mathbf A)\subseteq K^X$ is hom-closed for every algebra $\mathbf X$ of the same type. The set $C^{(m)}\subseteq K^{K^m}$ is hom-closed; it is the least hom-closed set that contains the projections. The full power $K^Y$ is hom-closed.
+
+A map $\varphi\colon A\to K$ \emph{commutes with} $f\in C$ if $\varphi(f(a_1,\dots,a_t))=f(\varphi(a_1),\dots,\varphi(a_t))$ for all $a_i\in A$. If $\varphi$ commutes with some members of $C$, it commutes with all compositions of them and projections.
+
+\begin{definition}[Copy number]\label{def:no-finite-number-of-copies--copy-number}
+Let $C$ be a clone on $K$. For $r\ge1$ and a hom-closed set $A$ let $T_r(A)$ be the set of all maps $A\to K$ that commute with all members of $C$ of arity at most $r$, and let $T(A)$ be the set of those that commute with all members of $C$. We say that \emph{$r$ copies suffice} for $C$ if for every $m\ge1$ each map in $T_r(C^{(m)})$ is an evaluation $g\mapsto g(b)$ at a point $b\in K^m$. The \emph{copy number} $\kappa(C)$ is the least such $r$, and $\kappa(C)=\infty$ if there is none. For an algebra $\mathbf A$ on $K$ let $\kappa(\mathbf A)$ be the copy number of its clone of homomorphisms.
+\end{definition}\uses{sec:no-finite-number-of-copies--criterion}
+
+Evaluations commute with all of $C$. Conversely, let $\varphi\in T(C^{(m)})$ and $b_i=\varphi(\pi_i)$. Then
+\begin{equation}\label{eq:no-finite-number-of-copies--evaluation}
+\varphi(g)=\varphi(g(\pi_1,\dots,\pi_m))=g(\varphi(\pi_1),\dots,\varphi(\pi_m))=g(b)\qquad\text{for all }g\in C^{(m)} .
+\end{equation}
+So $T(C^{(m)})$ is the set of evaluations. The next lemma shows that Definition~\ref{def:no-finite-number-of-copies--copy-number} agrees with the one in the introduction.
+
+\begin{lemma}[Families for powers]\label{lem:no-finite-number-of-copies--families}
+Let $\mathbf A$ be an algebra on $K$ with clone of homomorphisms $C$, let $\mathbf X$ be an algebra of the same type, and let $r\ge1$. The compatible families $(\varphi_i)$ for $\{\mathbf A^0,\dots,\mathbf A^r\}$ on $\mathbf X$, where $\varphi_i$ is defined on $\Hom(\mathbf X,\mathbf A^i)$, correspond to the maps $\varphi_1\in T_r(\Hom(\mathbf X,\mathbf A))$, by
+\[
+\varphi_i(a_1,\dots,a_i)=(\varphi_1(a_1),\dots,\varphi_1(a_i)) .
+\]
+\end{lemma}\uses{def:no-finite-number-of-copies--family,def:no-finite-number-of-copies--copy-number}
+
+\begin{proof}
+Condition \eqref{eq:no-finite-number-of-copies--family} for the projections $\mathbf A^i\to\mathbf A$ says that $\varphi_i$ is given by $\varphi_1$ in this way. For a homomorphism $f\colon\mathbf A^i\to\mathbf A$, $1\le i\le r$, it then says that $\varphi_1$ commutes with $f$. A homomorphism $\mathbf A^i\to\mathbf A^j$ is a $j$-tuple of homomorphisms $\mathbf A^i\to\mathbf A$, so for $i\ge1$ nothing more is required. A homomorphism $\mathbf A^0\to\mathbf A$ picks an element $c$ such that the constant map with value $c$ is a homomorphism $\mathbf A\to\mathbf A$. If $\varphi_1$ commutes with this map, it takes the value $c$ at the constant $c\in\Hom(\mathbf X,\mathbf A)$, and this is \eqref{eq:no-finite-number-of-copies--family} for $\mathbf A^0\to\mathbf A$.
+\end{proof}\uses{def:no-finite-number-of-copies--copy-number}
+
+\begin{theorem}[Criterion]\label{thm:no-finite-number-of-copies--criterion}
+Let $C$ be a clone on a finite set $K$ with at least two elements, let $G\subseteq C$ generate $C$, and let $r\ge1$. The following are equivalent.
+\begin{enumerate}
+\item[(1)] $r$ copies suffice for $C$.
+\item[(2)] $T_r(A)=T(A)$ for every hom-closed set $A$.
+\item[(3)] For each $f\in G$, of arity $m$ say, and each $\varphi\in T_r(C^{(m)})$, we have $\varphi(f)=f(\varphi(\pi_1),\dots,\varphi(\pi_m))$.
+\item[(4)] For each $f\in G$, of arity $m$ say, there are $g_1,\dots,g_l\in C^{(m)}$ and finitely many equations in variables $x_1,\dots,x_m$, $w$, $v_1,\dots,v_l$ with the following properties. Both sides of each equation are compositions of members of $C$ of arity at most $r$. For all $x\in K^m$ the values $w=f(x)$, $v_j=g_j(x)$ satisfy the equations. If $x\in K^m$, $w\in K$ and $v\in K^l$ satisfy the equations, then $w=f(x)$.
+\end{enumerate}
+For a single $f\in C$ the condition on $f$ in \textup{(4)} implies the condition on $f$ in \textup{(3)}.
+\end{theorem}\uses{sec:no-finite-number-of-copies--criterion,def:no-finite-number-of-copies--copy-number}
+
+\begin{proof}
+(2) implies (1), since $T(C^{(m)})$ consists of the evaluations, and (1) implies (3), since the evaluation at $b$ sends $\pi_i$ to $b_i$.
+
+(3) implies (2). Let $A$ be hom-closed, $\varphi\in T_r(A)$, and let $f\in G$ have arity $m$ and $a_1,\dots,a_m\in A$. The map $C^{(m)}\to A$, $g\mapsto g(a_1,\dots,a_m)$, commutes with $C$. So $\psi(g)=\varphi(g(a_1,\dots,a_m))$ defines a map $\psi\in T_r(C^{(m)})$ with $\psi(\pi_i)=\varphi(a_i)$. By (3), $\varphi(f(a_1,\dots,a_m))=f(\varphi(a_1),\dots,\varphi(a_m))$. So $\varphi$ commutes with $G$, and hence with $C$.
+
+(3) implies (4). Let $g_1,\dots,g_l$ be all members of the finite set $C^{(m)}$. Take the equations $x_i=v_j$ if $g_j=\pi_i$; $w=v_j$ if $g_j=f$; and $v_j=d(v_{j_1},\dots,v_{j_t})$ for all $d\in C^{(t)}$, $t\le r$, and all indices with $g_j=d(g_{j_1},\dots,g_{j_t})$. They hold for $w=f(x)$, $v_j=g_j(x)$. A solution $(x,w,v)$ is the same as a map $\varphi\in T_r(C^{(m)})$, $\varphi(g_j)=v_j$, together with $x_i=\varphi(\pi_i)$ and $w=\varphi(f)$. So (3) gives $w=f(x)$.
+
+(4) implies (3), for each $f$ separately. Let $\varphi\in T_r(C^{(m)})$. The equations hold in $C^{(m)}$ for the elements $\pi_i$, $f$, $g_j$ in place of $x_i$, $w$, $v_j$, because they hold at every $x\in K^m$. As $\varphi$ commutes with both sides, they hold in $K$ for $\varphi(\pi_i)$, $\varphi(f)$, $\varphi(g_j)$. Hence $\varphi(f)=f(\varphi(\pi_1),\dots,\varphi(\pi_m))$.
+\end{proof}\uses{def:no-finite-number-of-copies--copy-number}
+
+By (2), nothing is gained by asking the same question for other algebras than the powers of $\mathbf A$. If $r$ copies suffice, then the maps $\Hom(\mathbf X,\mathbf A)\to K$ that commute with the homomorphisms of arity at most $r$ commute with all of them, for every $\mathbf X$, finite or not.
+
+\begin{corollary}[Generation is sufficient]\label{cor:no-finite-number-of-copies--generation}
+If $C$ is generated by its members of arity at most $r$, then $\kappa(C)\le r$.
+\end{corollary}\uses{def:no-finite-number-of-copies--copy-number}
+
+\begin{proof}
+Take these members for $G$ in Theorem~\ref{thm:no-finite-number-of-copies--criterion}(3).
+\end{proof}\uses{thm:no-finite-number-of-copies--criterion}
+
+The converse is false, already on two elements (Theorem~\ref{thm:no-finite-number-of-copies--two-elements}). Condition (4) is the right replacement: the generators must be determined \emph{implicitly}, by equations, with auxiliary values that are given by members of $C$.
+
+\begin{remark}[Computing the copy number]\label{rem:no-finite-number-of-copies--decidable}
+The copy number can be computed from a finite set $G$ of generators of $C$. Let $n$ be the largest arity in $G$. Then $\kappa(C)\le n$, and by Theorem~\ref{thm:no-finite-number-of-copies--criterion}(3) one only has to compute the finite sets $C^{(m)}$ and $T_r(C^{(m)})$ for $m,r\le n$. If $C$ is given by relations instead, a finite set of generators need not exist. It exists if $C$ contains a near-unanimity map, that is, a map $u$ of arity $d+1$, $d\ge2$, with $u(x,\dots,x,y,x,\dots,x)=x$ for every position of $y$. Then $C$ is generated by its members of arity at most $n=\max(d+1,k^d)$. Indeed, let $D$ be the clone generated by these members. By a theorem of Baker and Pixley \cite{no-finite-number-of-copies--baker-pixley}, a subset of a finite power of $K$ that is hom-closed for $D$, and so for $u$, is determined by its projections to at most $d$ coordinates. Such a projection $R$ of $D^{(m)}\subseteq K^{K^m}$ has at most $k^d$ elements. If $f\in C$ is applied to elements of $R$, one can identify variables of $f$ at which the same element stands, so the value is that of a member of $C$ of arity at most $k^d$. Hence $R$ is hom-closed for $C$, and so is $D^{(m)}$. It contains the projections, so $D^{(m)}=C^{(m)}$.
+\end{remark}
+
+\subsection*{Every number occurs}
+
+Let $K=\{0,1,\dots,k-1\}$ with $k\ge3$, and let $e_S\colon K^m\to K$, $\emptyset\ne S\subseteq\{1,\dots,m\}$, be defined as in the introduction: $e_S(x)=1$ if $x_i=2$ for all $i\in S$, and $e_S(x)=0$ otherwise. For $1\le q\le\infty$ let $E_q$ be the set of all projections, all constants, and all maps $e_S$ with $|S|\le q$, for all $m\ge1$.
+
+\begin{proposition}[The clones $E_q$]\label{prop:no-finite-number-of-copies--clones-e}
+Let $k\ge3$ and $1\le q\le\infty$. The set $E_q$ is a clone, and $\kappa(E_q)=q$. More precisely, for $m,r\ge1$ the set $T_r(E_q^{(m)})$ has
+\[
+k^m(k-1)^N,\qquad N=\#\{S\subseteq\{1,\dots,m\}:r<|S|\le q\},
+\]
+elements, of which $k^m$ are evaluations.
+\end{proposition}\uses{def:no-finite-number-of-copies--copy-number}
+
+\begin{proof}
+Consider $e_S(g_1,\dots,g_t)$ with $S\subseteq\{1,\dots,t\}$ and $g_i\in E_q^{(m)}$. If some $g_i$ with $i\in S$ is a constant other than $2$ or a map $e_{S'}$, it never has the value $2$, and the composite is the constant $0$. Otherwise each $g_i$, $i\in S$, is a projection or the constant $2$. Then the composite is $e_{S''}$ with $|S''|\le|S|$, or the constant $1$. So $E_q$ is a clone.
+
+Let $b\in K^m$, and choose a value $z_S\in K\setminus\{2\}$ for each $S\subseteq\{1,\dots,m\}$ with $r<|S|\le q$. Put $\varphi(e_S)=z_S$ for these $S$, and $\varphi(g)=g(b)$ for all other $g\in E_q^{(m)}$. We claim that $\varphi$ commutes with every member of $E_q$ of arity at most $r$. For projections and constants this is clear. Let $|S|\le r$ and consider $e_S(g_1,\dots,g_t)$. In the first case above, $\varphi(g_i)\ne2$, and both sides are $0$. In the second case all maps involved, the composite included, have their value at $b$. This proves the claim.
+
+Conversely, let $\varphi\in T_r(E_q^{(m)})$ and $b_i=\varphi(\pi_i)$. As in \eqref{eq:no-finite-number-of-copies--evaluation}, $\varphi(g)=g(b)$ for constants $g$ and for $g=e_S$ with $|S|\le\min(q,r)$. For the other sets $S$, $e_{\{1\}}\circ e_S=0$ gives $e_{\{1\}}(\varphi(e_S))=0$, so $\varphi(e_S)\ne2$. This proves the count. Evaluations at different points differ on the projections.
+
+If $r\ge q$, then $N=0$ for all $m$. If $r<q$, then $N=1$ for $m=r+1$, and $(k-1)^N\ge2$. So $\kappa(E_q)=q$.
+\end{proof}\uses{def:no-finite-number-of-copies--copy-number}
+
+So for every $k\ge3$ each number occurs as the copy number of a relational structure with $k$ elements.
+
+\begin{remark}[One relation is enough]\label{rem:no-finite-number-of-copies--one-relation}
+For $1\le q\le\infty$ there is one relation of finite arity on $K$ such that $E_q$ consists of all maps that preserve it. Let $n=\max(4,k,q+1)$ for finite $q$ and $n=\max(4,k)$ for $q=\infty$, and take $E_q^{(n)}\subseteq K^{K^n}$ as a relation with $k^n$ places. The members of $E_q$ preserve it, because $E_q$ is a clone.
+
+Conversely, let $f\colon K^m\to K$ preserve it. Apply $f$ to projections: every map obtained from $f$ by identifying variables until at most $n$ are left is in $E_q$. Call these maps the \emph{minors} of $f$. A point of $K^m$ has at most $k\le n$ different coordinates, so the value of $f$ at it is a value of a minor. Let $u(x)=f(x,\dots,x)$, which is a constant, the identity or $e_{\{1\}}$.
+
+If $u$ is constant, so are all minors, and $f$ is constant. If $u$ is the identity, the minors are projections. So $f$ commutes with all maps $K\to K$, and it is a projection by the argument with large sets in the proof of Lemma~\ref{lem:no-finite-number-of-copies--lifts}(iii), with $K$ in place of $Q$.
+
+If $u=e_{\{1\}}$, the minors are maps $e_{S'}$. So $f$ has values in $\{0,1\}$, and $f(x)=1$ depends only on $\{i:x_i=2\}$. Consider the family of the sets $\{i:x_i=2\}$ with $f(x)=1$. Dividing the variables into four classes, we see that $U\cap V$ belongs to it if and only if $U$ and $V$ do. The full set belongs to it and the empty set does not, so $f=e_S$ with $S\ne\emptyset$. If $|S|>q$, a division into $q+1$ classes that all meet $S$ gives a minor $e_{S'}$ with $|S'|=q+1$, a contradiction.
+\end{remark}
+\section{The multiplication table}\label{sec:no-finite-number-of-copies--magma}\ReaderFocus{prop:no-finite-number-of-copies--homomorphisms}
+
+We prove Theorem~\ref{thm:no-finite-number-of-copies--magma}. The algebra $\bK$ is given by the table \eqref{eq:no-finite-number-of-copies--table}, and $E_\infty$ is the clone of Proposition~\ref{prop:no-finite-number-of-copies--clones-e} for $k=3$.
+
+\begin{proposition}[The homomorphisms]\label{prop:no-finite-number-of-copies--homomorphisms}
+For every $m\ge1$ the homomorphisms $\bK^m\to\bK$ are exactly the projections, the three constants, and the maps $e_S$, $\emptyset\ne S\subseteq\{1,\dots,m\}$.
+\end{proposition}\uses{sec:no-finite-number-of-copies--magma}
+
+\begin{proof}
+\emph{These maps are homomorphisms.} Constants are, because $x\cdot x=x$. For $x,y\in K^m$ the product $x\cdot y$ has the coordinate $2$ exactly where both $x$ and $y$ do. So $e_S(x\cdot y)=1$ if and only if $e_S(x)=e_S(y)=1$. Since $1\cdot1=1$ and $0\cdot0=0\cdot1=0$, $e_S$ is a homomorphism.
+
+\emph{There are no others that omit the value $2$.} Let $f\colon\bK^m\to\bK$ be a homomorphism that never takes the value $2$. Then $f$ is a homomorphism to $\bL$, where the product is $\min$. Fix all coordinates but the $i$th, at arbitrary values. The $m$-tuples with these fixed values form a subalgebra isomorphic to $\bK$, since $x\cdot x=x$. Let $s_0,s_1,s_2$ be the values of $f$ on it. The products $0\cdot1=0$, $1\cdot2=0$ and $0\cdot2=1$ give
+\[
+s_0=\min(s_0,s_1),\qquad s_0=\min(s_1,s_2),\qquad s_1=\min(s_0,s_2).
+\]
+So $s_0\le s_1$, $s_1\le s_0$, and $s_0=s_1\le s_2$. Hence $f(x)$ depends only on the set $U(x)=\{i:x_i=2\}$, and it does not decrease when this set grows. Since $U(x\cdot y)=U(x)\cap U(y)$, the sets $U(x)$ with $f(x)=1$ form a family closed under intersection and under passing to larger sets. Such a family is empty or consists of all sets that contain a fixed set $S$. So $f$ is the constant $0$, or the constant $1$ if $S=\emptyset$, or $e_S$.
+
+\emph{There are no others that take the value $2$.} Let $f$ be a homomorphism that takes the value $2$ and is not constant. Then $e_{\{1\}}\circ f$ is a homomorphism with values in $\{0,1\}$. It is neither $0$ nor $1$, so it is $e_S$ with $S\ne\emptyset$. This means that $f(x)=2$ if and only if $x_i=2$ for all $i\in S$. Let $i\in S$, and fix the coordinates other than $i$ at any values that are $2$ on $S\setminus\{i\}$. This gives a homomorphism $p\colon\bK\to\bK$ with $p(2)=2$ and $p(0),p(1)\in\{0,1\}$. The products $1\cdot2=0$ and $0\cdot2=1$ give $p(0)=p(1)\cdot2$ and $p(1)=p(0)\cdot2$, so $p(0)\ne p(1)$. Then $p(0)=p(0\cdot1)=p(0)\cdot p(1)=0$, and $p$ is the identity. If $S=\{i\}$, this shows $f=\pi_i$.
+
+Suppose that $i\ne j$ are in $S$. Fix all other coordinates at $2$, and write $f(a,b)$ for the value with $x_i=a$ and $x_j=b$. By the last paragraph, $f(0,2)=f(2,0)=0$ and $f(1,2)=f(2,1)=1$. Now $(0,2)\cdot(2,0)=(1,1)$ gives $f(1,1)=0$, and $(1,2)\cdot(2,1)=(0,0)$ gives $f(0,0)=1$. But $(0,0)\cdot(1,1)=(0,0)$ gives $f(0,0)=1\cdot0=0$, a contradiction.
+\end{proof}
+
+This is part (a) of Theorem~\ref{thm:no-finite-number-of-copies--magma}. It says that the clone of homomorphisms of $\bK$ is $E_\infty$. By Lemma~\ref{lem:no-finite-number-of-copies--families} the compatible families for $\bK^0,\dots,\bK^r$ on $\bK^m$ correspond to the members of $T_r(E_\infty^{(m)})$, and Proposition~\ref{prop:no-finite-number-of-copies--clones-e} counts them. This is part (b). Part (c) is a case of the following proposition, which we state for all sizes because Section~\ref{sec:no-finite-number-of-copies--every-size} uses it.
+
+\begin{proposition}[A subalgebra and its square remove all phantoms]\label{prop:no-finite-number-of-copies--partial-operation}
+Let $k\ge3$, and let $\mathbf A$ be an algebra on $\{0,1,\dots,k-1\}$ with the clone of homomorphisms $E_\infty$. Suppose that $L=\{0,1\}$ is a subalgebra $\bL$ of $\mathbf A$ and that $\min\colon\bL^2\to\bL$ is a homomorphism. Then $\{\mathbf A,\bL,\bL^2\}$ determines $\mathbf A^m$ for every $m\ge1$.
+\end{proposition}\uses{prop:no-finite-number-of-copies--clones-e,def:no-finite-number-of-copies--family}
+
+\begin{proof}
+Let $\mathbf X=\mathbf A^m$, and let $\varphi_{\mathbf A},\varphi_{\bL},\varphi_{\bL^2}$ be a compatible family on $\mathbf X$. Let $\iota\colon\bL\to\mathbf A$ be the inclusion, and let $\bar e\colon\mathbf A\to\bL$ be the homomorphism $e_{\{1\}}$ with values in $\bL$. By \eqref{eq:no-finite-number-of-copies--family} for the two projections $\bL^2\to\bL$ and for $\min$ we have
+\[
+\varphi_{\bL}(\min(a,b))=\min(\varphi_{\bL}(a),\varphi_{\bL}(b))\qquad\text{for all }a,b\in\Hom(\mathbf X,\bL).
+\]
+Let $a_1,\dots,a_t\in\Hom(\mathbf X,\mathbf A)$ and $\emptyset\ne S\subseteq\{1,\dots,t\}$. Then $e_S(a_1,\dots,a_t)=\iota\circ\min_{i\in S}(\bar e\circ a_i)$. So \eqref{eq:no-finite-number-of-copies--family} for $\iota$ and $\bar e$ gives
+\[
+\varphi_{\mathbf A}(e_S(a_1,\dots,a_t))=\iota\bigl(\min_{i\in S}\bar e(\varphi_{\mathbf A}(a_i))\bigr)=e_S(\varphi_{\mathbf A}(a_1),\dots,\varphi_{\mathbf A}(a_t)).
+\]
+Also $\varphi_{\mathbf A}$ commutes with the constants, by \eqref{eq:no-finite-number-of-copies--family} for the constant maps $\mathbf A\to\mathbf A$. So it commutes with the whole clone $E_\infty$, and by \eqref{eq:no-finite-number-of-copies--evaluation} it is the evaluation at a point $b$. The map $\varphi_{\bL}$ is determined by $\varphi_{\mathbf A}$ through $\iota$, and $\varphi_{\bL^2}$ by $\varphi_{\bL}$ through the projections. So the whole family is the evaluation at $b$. Different points are separated by the projections.
+\end{proof}\uses{prop:no-finite-number-of-copies--clones-e}
+
+\begin{proof}[Proof of Theorem~\ref{thm:no-finite-number-of-copies--magma}]
+Part (a) is Proposition~\ref{prop:no-finite-number-of-copies--homomorphisms}. Part (b) follows from it by Lemma~\ref{lem:no-finite-number-of-copies--families} and Proposition~\ref{prop:no-finite-number-of-copies--clones-e} with $k=3$ and $q=\infty$; for $m=r+1$ only $S=\{1,\dots,m\}$ has more than $r$ elements. On $L=\{0,1\}$ the product of $\bK$ is $\min$, and $\min\colon\bL^2\to\bL$ is a homomorphism because $\min$ is associative and commutative. So Proposition~\ref{prop:no-finite-number-of-copies--partial-operation} gives part (c).
+\end{proof}\proves{thm:no-finite-number-of-copies--magma}\uses{prop:no-finite-number-of-copies--homomorphisms,lem:no-finite-number-of-copies--families,prop:no-finite-number-of-copies--clones-e,prop:no-finite-number-of-copies--partial-operation}
+
+\begin{remark}[The square of $\bL$ is needed]\label{rem:no-finite-number-of-copies--one-half}
+The algebra $\bL$ without its square removes no phantom. A homomorphism $\bL\to\bK$ with values $x,y$ at $0,1$ satisfies $x\cdot y=x$, and by \eqref{eq:no-finite-number-of-copies--table} this holds only for $x=y$ and for $(x,y)=(0,1)$. So the homomorphisms $\bL\to\bK$ are the inclusion and the constants. Let $\varphi\in T_r(E_\infty^{(m)})$, and let $\varphi_{\bL}$ be its restriction to the homomorphisms $\bK^m\to\bK$ with values in $\{0,1\}$, which are $0$, $1$ and the maps $e_S$. Its values are in $\{0,1\}$, since $\varphi(e_S)\ne2$. So it is compatible with all homomorphisms between $\bL$ and the powers $\bK^0,\dots,\bK^r$, in both directions. Hence for $\{\bL,\bK^0,\dots,\bK^r\}$ there are as many compatible families on $\bK^m$ as in Theorem~\ref{thm:no-finite-number-of-copies--magma}(b).
+\end{remark}
+\section{Algebras of every size}\label{sec:no-finite-number-of-copies--every-size}\ReaderFocus{thm:no-finite-number-of-copies--unary-algebras}
+
+Let $k\ge3$ and $K=\{0,1,\dots,k-1\}$. We construct an algebra on $K$ with infinite copy number, and one with copy number $k$.
+
+\begin{theorem}[Infinitely many copies, for every size]\label{thm:no-finite-number-of-copies--infinite-every-size}
+For every $k\ge3$ there is an algebra $\mathbf A$ with $k$ elements and one operation $g$, with $g(x,\dots,x)=x$ for all $x$, such that the homomorphisms $\mathbf A^m\to\mathbf A$ are exactly the projections, the constants and the maps $e_S$, $\emptyset\ne S\subseteq\{1,\dots,m\}$. So $\kappa(\mathbf A)=\infty$. The set $\{0,1\}$ is a subalgebra $\bL$ of $\mathbf A$, and $\{\mathbf A,\bL,\bL^2\}$ determines $\mathbf A^m$ for every $m\ge1$.
+\end{theorem}\uses{prop:no-finite-number-of-copies--clones-e}
+
+The operation constructed in the proof has very many variables. For $k=3$ the table \eqref{eq:no-finite-number-of-copies--table} is an example with a binary operation. For $k>3$ we give none.
+
+\begin{proof}
+For $I=\{1\}$ and for $I=\{1,2\}$ let $\mathcal G_I$ be the set of all maps $g\colon K^3\to K$ with the following three properties: $g(x,x,x)=x$; $g(x)=2$ if and only if $x_i=2$ for all $i\in I$; and $g(x)=\min_{i\in I}x_i$ for $x\in\{0,1\}^3$. These conditions agree where they overlap. Call a triple \emph{free} for $I$ if it is not constant, is not in $\{0,1\}^3$, and does not have $x_i=2$ for all $i\in I$. At a free triple the value of $g$ may be any element of $K\setminus\{2\}$, independently of the values at the other triples. Let $\mathcal G=\mathcal G_{\{1\}}\cup\mathcal G_{\{1,2\}}$, a finite set.
+
+\emph{The members of $E_\infty$ commute with all $g\in\mathcal G$.} This is clear for projections, and for constants since $g(x,x,x)=x$. Let $g\in\mathcal G_I$ and $x,y,z\in K^m$. Then $e_S(g(x,y,z))=1$ if and only if those of $x,y,z$ with number in $I$ all have the coordinates $2$ on $S$, that is, if and only if the minimum over $I$ of the values $e_S(x),e_S(y),e_S(z)$ is $1$. This minimum is $g(e_S(x),e_S(y),e_S(z))$.
+
+\emph{No other maps do: the sets where the value is $2$.} Let $h\colon K^m\to K$ commute with all $g\in\mathcal G$. For $a\in K^m$ let $U(a)=\{i:a_i=2\}$, and let $\mathbf2=(2,\dots,2)$. Let $U(a)=U(a')$, and let $g\in\mathcal G_{\{1\}}$ satisfy $g(c,2,c')=c'$ for all $c,c'\ne2$; these triples are free. Then $a'=g(a,\mathbf2,a')$, so
+\begin{equation}\label{eq:no-finite-number-of-copies--same-support}
+h(a')=g(h(a),h(\mathbf2),h(a')).
+\end{equation}
+In particular, if $h(a)=2$, then $h(a')=2$. So the points with $h=2$ are those with $U(a)\in\mathcal F$, for a family $\mathcal F$ of subsets of $\{1,\dots,m\}$. For $g\in\mathcal G_{\{1,2\}}$ we have $U(g(a,b,b))=U(a)\cap U(b)$, so $U\cap V\in\mathcal F$ if and only if $U,V\in\mathcal F$. Hence $\mathcal F$ is empty, or it consists of all sets that contain a fixed set $S$. If $S=\emptyset$, then $h$ is the constant $2$. Two cases remain.
+
+\emph{First case: $\mathcal F$ is empty.} Let $U(a)=U(a')$, and put $v_0=h(\mathbf2)$, $v=h(a)$ and $v'=h(a')$. All three are different from $2$. Suppose that $(v,v_0,v')$ is free for $\{1\}$. Then there is a $g\in\mathcal G_{\{1\}}$ with $g(c,2,c')=c'$ for all $c,c'\ne2$ and with $g(v,v_0,v')\ne v'$, since $K\setminus\{2\}$ has at least two elements. This contradicts \eqref{eq:no-finite-number-of-copies--same-support}. So either $v=v_0=v'$, or all three are in $\{0,1\}$, and then \eqref{eq:no-finite-number-of-copies--same-support} says $v'=v$. Hence $h(a)$ depends only on $U(a)$, and either $h$ is constant or $h$ has values in $\{0,1\}$. If $h$ has values in $\{0,1\}$, then $h(g(a,b,b))=\min(h(a),h(b))$ for $g\in\mathcal G_{\{1,2\}}$. So the family of the sets $U(a)$ with $h(a)=1$ contains $U\cap V$ if and only if it contains $U$ and $V$, and $h$ is $0$, $1$ or a map $e_{S'}$.
+
+\emph{Second case: $\mathcal F$ consists of the sets that contain $S\ne\emptyset$.} Now $h(\mathbf2)=2$. We first show:
+\begin{equation}\label{eq:no-finite-number-of-copies--two-values}
+\text{if all coordinates of $a$ are in $\{c,2\}$, where $c\ne2$, and $h(a)\ne2$, then $h(a)=c$.}
+\end{equation}
+Take $g\in\mathcal G_{\{1\}}$ with $g(d,2,2)=c$ for all $d\ne2$. Then $g(a,\mathbf2,\mathbf2)=a$, so $h(a)=g(h(a),2,2)=c$.
+
+Suppose that $i\ne j$ are in $S$. Let $c\ne2$. Let $a$ have the coordinate $c$ at $i$ and $a'$ the coordinate $c$ at $j$, all others being $2$. Then $h(a)=h(a')=c$ by \eqref{eq:no-finite-number-of-copies--two-values}. Take $d\in K\setminus\{2,c\}$ and $g\in\mathcal G_{\{1,2\}}$ with $g(c,2,2)=g(2,c,c)=d$. The point $g(a,a',a')$ has the coordinates $d$ at $i$ and $j$, and $2$ elsewhere, so $h$ has the value $d$ there, again by \eqref{eq:no-finite-number-of-copies--two-values}. But $g(h(a),h(a'),h(a'))=g(c,c,c)=c$, a contradiction.
+
+So $S=\{i\}$. Let $a\in K^m$. If $a_i=2$, then $h(a)=2$. Let $a_i=c\ne2$ and $v=h(a)$, so $v\ne2$. Let $a'$ have the coordinate $c$ at $i$ and $2$ elsewhere, so $h(a')=c$. If $v\ne c$, there is a $g\in\mathcal G_{\{1\}}$ with $g(c,c,2)=c$ and $g(c,v,2)\ne c$, since both triples are free. Then $g(a',a,\mathbf2)=a'$ gives $c=g(c,v,2)$, a contradiction. So $h=\pi_i$.
+
+\emph{One operation.} For maps $g,g'$ of arities $s,t$ with $g(x,\dots,x)=g'(x,\dots,x)=x$ let
+\[
+(g*g')(x_{11},\dots,x_{st})=g\bigl(g'(x_{11},\dots,x_{1t}),\dots,g'(x_{s1},\dots,x_{st})\bigr).
+\]
+This map has the same property. Putting $x_{ij}=y_i$ gives $g$, and putting $x_{ij}=y_j$ gives $g'$. So a map commutes with $g*g'$ if and only if it commutes with both. Combine all members of $\mathcal G$ in this way, and let $\mathbf A$ be $K$ with the resulting operation. Its clone of homomorphisms is $E_\infty$, and $\kappa(\mathbf A)=\infty$ by Proposition~\ref{prop:no-finite-number-of-copies--clones-e}.
+
+\emph{The subalgebra.} On $\{0,1\}$ each member of $\mathcal G$ is the minimum of some of its variables, and so is the combined operation. It has values in $\{0,1\}$ there, and $\min$ commutes with it. So Proposition~\ref{prop:no-finite-number-of-copies--partial-operation} applies.
+\end{proof}\uses{prop:no-finite-number-of-copies--clones-e,prop:no-finite-number-of-copies--partial-operation}
+
+\subsection*{An algebra that needs exactly $k$ copies}
+
+Let $\bU_k$ be the algebra on $K=\{0,\dots,k-1\}$ whose operations are all unary maps $u\colon K\to K$ with $u(0)=u(1)$. For $k=3$ there are nine of them. The elements $0$ and $1$ are different, but no operation ever tells them apart.
+
+\begin{theorem}[Exactly $k$ copies]\label{thm:no-finite-number-of-copies--unary-algebras}
+Let $k\ge3$. Then $\kappa(\bU_k)=k$. Moreover, the homomorphisms $\bU_k^m\to\bU_k$ with $m\le k-1$ are the projections. So every map $\Hom(\bU_k^m,\bU_k)\to K$ belongs to a compatible family for $\{\bU_k^0,\dots,\bU_k^{k-1}\}$ on $\bU_k^m$, for every $m\ge1$.
+\end{theorem}\uses{def:no-finite-number-of-copies--copy-number,lem:no-finite-number-of-copies--families}
+
+We first describe the homomorphisms. Let $Q$ be the set of the $k-1$ classes $\{0,1\},\{2\},\dots,\{k-1\}$, and $\rho\colon K\to Q$ the map that sends each element to its class. Write $\rho$ also for the map $K^m\to Q^m$. The operations of $\bU_k$ are the maps $w\circ\rho$ with $w\colon Q\to K$. Call $x\in K^m$ \emph{full} if every element of $K$ occurs among its coordinates. Let $o=\{0,1\}\in Q$.
+
+\begin{lemma}[Lifts]\label{lem:no-finite-number-of-copies--lifts}
+Let $k\ge3$, let $C$ be the clone of homomorphisms of $\bU_k$, and $m\ge1$.
+\begin{enumerate}
+\item[(i)] For each $f\in C^{(m)}$ there is a unique map $F\colon Q^m\to Q$ with $\rho\circ f=F\circ\rho$, and $F$ commutes with all maps $Q\to Q$.
+\item[(ii)] Let $F\colon Q^m\to Q$ commute with all maps $Q\to Q$, and let $X_F$ be the set of the full $x\in K^m$ with $F(\rho(x))=o$. The members $f$ of $C^{(m)}$ with $\rho\circ f=F\circ\rho$ all agree outside $X_F$. On $X_F$ they have values in $\{0,1\}$, and every map $X_F\to\{0,1\}$ occurs for exactly one $f$.
+\item[(iii)] If $k\ge4$, then $F$ in \textup{(i)} is a projection. If $k=3$, it is a composition of maps $Q^3\to Q$ that commute with all maps $Q\to Q$.
+\end{enumerate}
+\end{lemma}\uses{sec:no-finite-number-of-copies--every-size}
+
+\begin{proof}
+(i) Choose $\sigma\colon Q\to K$ with $\rho\circ\sigma=\mathrm{id}$. The operation $\sigma\rho$ gives $\sigma\rho f(x)=f(\sigma\rho(x))$. So $\rho f(x)=\rho f(\sigma\rho(x))$ depends only on $\rho(x)$, and this defines $F$. For $v\colon Q\to Q$ the operation $\sigma v\rho$ gives $vF(\rho (x))=\rho\sigma v\rho f(x)=\rho f(\sigma v\rho(x))=F(v\rho(x))$.
+
+(ii) First, $F(z)$ is one of the coordinates of $z$. Otherwise some $v\colon Q\to Q$ fixes all coordinates of $z$ and moves $F(z)$, and $F(z)=F(v(z))=v(F(z))$ is a contradiction.
+
+Let $x$ be not full. Its coordinates form a set $B\subseteq K$ with at most $k-1$ elements, so there are $z\in Q^m$ and $w\colon Q\to K$ with $w(z)=x$. The element $w(F(z))$ depends only on $x$ and $F$. Indeed, it is in $B$, because $F(z)$ is a coordinate of $z$. Let $p\colon K\to Q$ be injective on $B$. Then $p(w(F(z)))=F(pw(z))=F(p(x))$, which determines $w(F(z))$. Call this element $f_F(x)$. If $f\in C^{(m)}$ has $\rho f=F\rho$, choose $y$ with $\rho(y)=z$; the operation $w\rho$ gives $f(x)=f(w\rho(y))=w\rho f(y)=w(F(z))=f_F(x)$. If $x$ is full and $F(\rho(x))\ne o$, then $f(x)$ is the only element of the class $F(\rho(x))$. If $x\in X_F$, then $f(x)\in o$. So the members of $C^{(m)}$ over $F$ agree outside $X_F$.
+
+Conversely, let $f\colon K^m\to K$ have the values just described outside $X_F$, and any values in $\{0,1\}$ on $X_F$. Then $\rho f=F\rho$: for $x=w(z)$ not full, $\rho f(x)=\rho wF(z)=F(\rho w(z))=F(\rho(x))$. For an operation $u=w\rho$ the point $u(x)$ is never full, and $f(u(x))=f_F(w(\rho(x)))=w(F(\rho(x)))=w(\rho f(x))=u(f(x))$. So $f\in C^{(m)}$.
+
+(iii) Let $k\ge4$, so $Q$ has at least three elements. For $B\subseteq\{1,\dots,m\}$ and $p\ne q$ in $Q$ let $z$ have the coordinates $p$ on $B$ and $q$ elsewhere. Then $F(z)\in\{p,q\}$. Call $B$ \emph{large} if $F(z)=p$; as $F$ commutes with the maps $Q\to Q$, this does not depend on $p,q$. Let $\{1,\dots,m\}$ be divided into three sets, some of which may be empty, and give the coordinates three different values on them. The value of $F$ is one of the three, and by merging two values we see that exactly one of the three sets is large, and that a union of two of them is large if and only if one of the two is. By induction, exactly one set $\{i\}$ is large, and a set is large if and only if it contains $i$. For any $z\in Q^m$ with $F(z)=p$, a map that fixes $p$ and sends all other elements of $Q$ to one $q\ne p$ shows that $\{j:z_j=p\}$ is large. So $z_i=p$, and $F=\pi_i$.
+
+Let $k=3$, so $Q$ has two elements. That $F$ commutes with the two constants and with the exchange of the two elements means that $F$ is self-dual and fixes both constant tuples. By Post's classification the clone of these maps is generated by a ternary map; it is the class $\mathsf D_1$ in Theorem~\ref{thm:no-finite-number-of-copies--post}.
+\end{proof}\uses{thm:no-finite-number-of-copies--post}
+
+For $k\ge4$ and $F=\pi_i$ the lemma says that $f(x)$ and $x_i$ are in the same class for all $x$, and that $f(x)=x_i$ unless $x$ is full and $x_i\in\{0,1\}$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:no-finite-number-of-copies--unary-algebras}: the lower bound]
+Let $m\le k-1$. No $x\in K^m$ is full. So by Lemma~\ref{lem:no-finite-number-of-copies--lifts}(ii) there is exactly one $f\in C^{(m)}$ for each $F$. For $k\ge4$, $F$ is a projection. For $k=3$ and $m=2$ the map $F$ is determined by its value at one pair of different elements, and it is a projection too; for $m=1$ it is the identity. If $F=\pi_i$, then $f=\pi_i$. This proves the second statement. The third follows by Lemma~\ref{lem:no-finite-number-of-copies--families}, since every map commutes with projections.
+
+On the other hand $C^{(k)}$ contains the map $s$ with $s(0,1,2,\dots,k-1)=1$ and $s(x)=x_1$ otherwise. This follows from Lemma~\ref{lem:no-finite-number-of-copies--lifts}(ii) with $F=\pi_1$. The map $\varphi\colon C^{(k)}\to K$ with $\varphi(s)=1$ and $\varphi(f)=0$ for all other $f$ is in $T_{k-1}(C^{(k)})$. It is not an evaluation: it vanishes on the projections, so it would be the evaluation at $(0,\dots,0)$, where $s$ is $0$. So $\kappa(\bU_k)\ge k$.
+\end{proof}\uses{lem:no-finite-number-of-copies--lifts,lem:no-finite-number-of-copies--families}
+
+The upper bound is less obvious. The number of homomorphisms $\bU_k^m\to\bU_k$ is large, and they form Boolean lattices, one for each $F$. The proof shows that the homomorphisms with $k$ variables generate the lattice operations and the least and greatest elements. So a map $\varphi$ that commutes with them is a lattice homomorphism to $\{0,1\}$, and it picks a point.
+
+\begin{proof}[Proof of Theorem~\ref{thm:no-finite-number-of-copies--unary-algebras}: the upper bound]
+Let $D\subseteq C$ be the clone generated by $C^{(k)}$. It contains all members of $C$ of arity at most $k$. Let $m\ge1$, $\varphi\in T_k(C^{(m)})$ and $b_i=\varphi(\pi_i)$. As in \eqref{eq:no-finite-number-of-copies--evaluation}, $\varphi(f)=f(b)$ for all $f\in D^{(m)}$. We show this for all $f\in C^{(m)}$. Let $\mathbf a=(2,3,\dots,k-1)$.
+
+\emph{The lattices.} Fix $F\colon Q^m\to Q$ that commutes with all maps $Q\to Q$, and let $P_F$ be the set of the $f\in C^{(m)}$ with $\rho f=F\rho$. By Lemma~\ref{lem:no-finite-number-of-copies--lifts}(ii), $P_F$ is a copy of the lattice of all maps $X_F\to\{0,1\}$. For $f,f'\in P_F$ let $f\wedge f'$ and $f\vee f'$ be the members of $P_F$ that are the minimum and the maximum on $X_F$, and let $\bot,\top\in P_F$ be $0$ and $1$ on $X_F$. The set $D\cap P_F$ is not empty: this is clear if $F$ is a projection, and otherwise $k=3$, $F$ is a composition of ternary maps by Lemma~\ref{lem:no-finite-number-of-copies--lifts}(iii), and the same composition of lifts of these maps in $C^{(3)}$ is in $D\cap P_F$. Fix $f_F\in D\cap P_F$.
+
+\emph{Two maps with $k$ variables.} For $t,q\in K$ and $z\in K^{k-2}$ let
+\[
+\mu(t,q,z)=\begin{cases}0&\text{if }(t,q,z)=(1,0,\mathbf a),\\t&\text{otherwise,}\end{cases}\qquad
+\nu(t,q,z)=\begin{cases}1&\text{if }(t,q,z)=(0,1,\mathbf a),\\t&\text{otherwise.}\end{cases}
+\]
+Both are in $C^{(k)}$, by Lemma~\ref{lem:no-finite-number-of-copies--lifts}(ii) with $F=\pi_1$. For $c=(c_2,\dots,c_{k-1})\in\{1,\dots,m\}^{k-2}$ write $x_c=(x_{c_2},\dots,x_{c_{k-1}})$, and $\pi_c$ for the map $x\mapsto x_c$. If $f\in P_F$ and $f'\in C^{(m)}$, then $\mu(f,f',\pi_c)$ is in $P_F$ again.
+
+Let $f,f'\in P_F$. Start with $t=f$ and replace $t$ by $\mu(t,f',\pi_c)$, for all $c$ in turn. At a point $x\in X_F$ the value of $t$ can change only from $1$ to $0$, and only if $f'(x)=0$. If $t(x)=1$ and $f'(x)=0$, it does change for a $c$ with $x_c=\mathbf a$, which exists because $x$ is full. So the result is $f\wedge f'$. In the same way $\nu$ gives $f\vee f'$.
+
+Now start with $t=f_F$ and replace $t$ by $\mu(t,\pi_z,\pi_c)$, for all $z\in\{1,\dots,m\}$ and all $c$ in turn. A point $x\in X_F$ has $x_z=0$ and $x_c=\mathbf a$ for some $z$ and $c$, so the result is $\bot$. With $\nu$ we get $\top$. Hence $\bot,\top\in D$.
+
+\emph{First case: some element of $\mathbf a$ does not occur in $b$.} Then $\mu(p,q,b_c)=p$ for all $p,q,c$. As $\varphi$ commutes with $\mu$, we get $\varphi(f\wedge f')=\varphi(f)$ for $f,f'\in P_F$. By symmetry this is $\varphi(f')$. So $\varphi$ is constant on $P_F$, with the value $\varphi(f_F)=f_F(b)$. As $b$ is not full, $f(b)=f_F(b)$ for all $f\in P_F$.
+
+\emph{Second case: all elements of $\mathbf a$ occur in $b$.} Then $b_c=\mathbf a$ for some $c$, and $\varphi(f\wedge f')=M(\varphi(f),\varphi(f'))$, where $M(1,0)=0$ and $M(p,q)=p$ for all other pairs. Suppose that $\varphi(f)\notin\{0,1\}$ for some $f\in P_F$. For every $f'\in P_F$ we have $\varphi(f)=M(\varphi(f),\varphi(f'))=M(\varphi(f'),\varphi(f))=\varphi(f')$, because $f\wedge f'=f'\wedge f$. So $\varphi$ is constant on $P_F$ with the value $f_F(b)\notin\{0,1\}$. Then $b\notin X_F$, and $f(b)=f_F(b)$ for all $f\in P_F$.
+
+There remains the case that $\varphi$ has values in $\{0,1\}$ on $P_F$. On $\{0,1\}$, $M$ is the minimum. In the same way $\nu$ gives $\varphi(f\vee f')=\max(\varphi(f),\varphi(f'))$. So $\varphi$ is a lattice homomorphism from $P_F$ to $\{0,1\}$. Since $P_F$ is the lattice of all maps from the finite set $X_F$ to $\{0,1\}$, either $\varphi$ is constant on $P_F$, or there is a $y\in X_F$ with $\varphi(f)=f(y)$ for all $f\in P_F$.
+
+If $\varphi$ is constant on $P_F$, then $\bot(b)=\varphi(\bot)=\varphi(\top)=\top(b)$. So $b\notin X_F$, and $f(b)=f_F(b)=\varphi(f_F)=\varphi(f)$ for all $f\in P_F$.
+
+Let $\varphi(f)=f(y)$ on $P_F$. Then $\bot(b)=\varphi(\bot)=0$ and $\top(b)=\varphi(\top)=1$, so $b\in X_F$. Suppose that $b\ne y$, say $b_l\ne y_l$. At least one of $b_l,y_l$ is not $1$. Let $x$ be this one of the points $b,y$, and $x'$ the other one. Since $x$ is full and $x_l\ne1$, there are indices $z,c_2,\dots,c_{k-1}$, with $l$ among them, such that $x_z=0$ and $x_c=\mathbf a$. The map $h=\mu(\top,\pi_z,\pi_c)$ is in $D\cap P_F$. We have $h(x)=0$. Since $x'_l\ne x_l$, we have $(x'_z,x'_c)\ne(0,\mathbf a)$, so $h(x')=1$. But $h(b)=\varphi(h)=h(y)$, the first because $h\in D$ and the second because $h\in P_F$. This is a contradiction. So $y=b$, and $\varphi(f)=f(b)$ for all $f\in P_F$.
+\end{proof}\proves{thm:no-finite-number-of-copies--unary-algebras}\uses{lem:no-finite-number-of-copies--lifts,def:no-finite-number-of-copies--copy-number}
+
+\begin{example}[Three elements]\label{ex:no-finite-number-of-copies--unary-three}
+Let $k=m=3$. There are eight maps $F$: for each position $j$ one may choose whether $F$ has the value $o$ or $\{2\}$ at the triple with $\{2\}$ at the place $j$ and $o$ elsewhere, and self-duality gives the rest. If the value is $o$, the two full points with $2$ at the place $j$ are in $X_F$. So the number of homomorphisms $\bU_3^3\to\bU_3$ is $(1+4)^3=125$. For the powers $\bU_3^0,\bU_3^1,\bU_3^2$ there are $3^{125}$ compatible families on $\bU_3^3$, and with $\bU_3^3$ there are $27$.
+\end{example}
+
+For given $k$ there are finitely many clones of homomorphisms of algebras with $k$ elements, by a theorem of Burris and Willard \cite{no-finite-number-of-copies--burris-willard}. So there is a largest finite copy number of such algebras. By Theorem~\ref{thm:no-finite-number-of-copies--unary-algebras} it is at least $k$.
+\section{Two elements}\label{sec:no-finite-number-of-copies--two-elements}\ReaderFocus{thm:no-finite-number-of-copies--two-elements}
+
+On two elements the copy number of every clone can be read off from Post's classification. Let $K=\{0,1\}$. We write $x+y$ for addition modulo $2$ and $x\to y$ for $\neg x\vee y$. The \emph{dual} of a clone is its image under the exchange of $0$ and $1$; it has the same copy number. A map is \emph{self-dual} if it commutes with $\neg$. For $n\ge2$ let
+\[
+t_n(x_1,\dots,x_{n+1})=\bigvee_{1\le i<j\le n+1}(x_i\wedge x_j),
+\]
+which is $1$ if and only if at least two coordinates are $1$. So $t_2$ is the majority of three. Let $\cS_0^n$, $n\ge2$, be the clone of all $f$ such that any $n$ points at which $f$ is $0$ have a common coordinate equal to $0$, and $\cS_0^\infty=\bigcap_n\cS_0^n$. Let $\cS_{02}^n$ be the clone of the members of $\cS_0^n$ that fix $0$ and $1$, that is, $f(0,\dots,0)=0$ and $f(1,\dots,1)=1$. Let $\cS_{01}^n$ be the clone of the monotone members of $\cS_0^n$, and $\cS_{00}^n=\cS_{01}^n\cap\cS_{02}^n$.
+
+\begin{theorem}[Post's classification]\label{thm:no-finite-number-of-copies--post}
+Every clone on $\{0,1\}$ is, up to duality, one of the following, with the generators given.
+\begin{enumerate}
+\item[(i)] The clones whose members depend on at most one variable, generated by a subset of $\{\neg,0,1\}$.
+\item[(ii)] The clone of all maps, generated by $\wedge,\neg$; that of all maps with $f(0,\dots,0)=0$, by $\wedge,+$; that of all maps that fix $0$ and $1$, by $\vee$ and $x\wedge(y+z+1)$; those generated by $\{\wedge,\vee\}$ or by $\{\wedge\}$, in both cases with any subset of $\{0,1\}$ added; and those generated by $\{+\}$ and by $\{+,1\}$.
+\item[(iii)] The clones of self-dual maps $\mathsf D$, generated by $t_2(x,\neg y,\neg z)$; $\mathsf D_1$, consisting of the self-dual maps that fix $0$ and $1$, generated by $t_2(x,y,\neg z)$; $\mathsf D_2$, by $t_2$; and those generated by $x+y+z$ and by $x+y+z+1$.
+\item[(iv)] For $n\in\{2,3,\dots,\infty\}$ the clones $\cS_0^n$, $\cS_{02}^n$, $\cS_{01}^n$ and $\cS_{00}^n$. For $n=\infty$ they are generated by $x\to y$; by $x\vee(y\wedge\neg z)$; by $x\vee(y\wedge z)$ and $1$; and by $x\vee(y\wedge z)$. For finite $n$ one adds $t_n$ to these generators.
+\end{enumerate}
+\end{theorem}\uses{sec:no-finite-number-of-copies--two-elements}\ReaderCites{no-finite-number-of-copies--schwerdtfeger}
+
+This is Post's theorem. We quote it from the table of all classes with bases in \cite[Table 4.1]{no-finite-number-of-copies--schwerdtfeger}; the names of the classes are those of that table.
+
+\begin{theorem}[Copy numbers on two elements]\label{thm:no-finite-number-of-copies--two-elements}
+Let $C$ be a clone on $\{0,1\}$. Then $\kappa(C)\le3$. More precisely:
+\begin{enumerate}
+\item[(a)] $\kappa(C)=1$ if and only if every member of $C$ depends on at most one variable;
+\item[(b)] $\kappa(C)=3$ if and only if some member of $C$ depends on two variables or more, and $C$ consists of self-dual maps, or is one of $\cS_{02}^n$, $\cS_{01}^n$, $\cS_{00}^n$ with $n\in\{2,3,\dots,\infty\}$, or is dual to one of these;
+\item[(c)] $\kappa(C)=2$ for all other clones.
+\end{enumerate}
+For $2\le n<\infty$ the clones $\cS_0^n$, $\cS_{02}^n$, $\cS_{01}^n$ and $\cS_{00}^n$ are generated by their members of arity $n+1$, and not by those of arity at most $n$.
+\end{theorem}\uses{def:no-finite-number-of-copies--copy-number,thm:no-finite-number-of-copies--post}\ReaderCites{no-finite-number-of-copies--schwerdtfeger}
+
+So the arity of generators is unbounded, while three copies always suffice. The reason is that $t_n$ is determined by equations between maps of three variables. We use three lemmas.
+
+\begin{lemma}[A wide threshold is implicit]\label{lem:no-finite-number-of-copies--threshold}
+Let $n\ge2$ and $r\ge1$, and let $C$ be a clone on $\{0,1\}$ that contains $t_n$. Suppose that $x\vee(y\wedge z)$ is a composition of members of $C$ of arity at most $r$. Then $\varphi(t_n)=t_n(\varphi(\pi_1),\dots,\varphi(\pi_{n+1}))$ for every $\varphi\in T_r(C^{(n+1)})$.
+\end{lemma}\uses{def:no-finite-number-of-copies--copy-number}
+
+\begin{proof}
+Consider the equations
+\[
+w=w\vee(x_1\wedge x_2),\qquad
+w\vee x_i=x_i\vee\bigvee_{\substack{j<l\\ j,l\ne i}}(x_j\wedge x_l)\quad(1\le i\le n+1).
+\]
+Both sides are compositions of $x\vee(y\wedge z)$, with $y=z$ for $x\vee y$. They hold for $w=t_n(x)$. Conversely, let $(x,w)$ be a solution. If all $x_i$ are $1$, the first equation gives $w=1=t_n(x)$. If $x_i=0$ for some $i$, the equation for this $i$ gives $w=t_n(x)$, since the pairs that contain $i$ contribute nothing. So condition (4) of Theorem~\ref{thm:no-finite-number-of-copies--criterion} holds for $t_n$, and it implies the condition on $t_n$ in (3).
+\end{proof}\uses{thm:no-finite-number-of-copies--criterion}
+
+\begin{lemma}[Members of small arity]\label{lem:no-finite-number-of-copies--small-arity}
+Let $2\le n\le\infty$ and let $f\in\cS_0^n$ have finite arity $m\le n$. Then $f\ge x_i$ for some $i$, and $f\in\cS_0^\infty$. For finite $n$ the map $t_n$ is in $\cS_{00}^n$ and not in $\cS_0^\infty$.
+\end{lemma}\uses{sec:no-finite-number-of-copies--two-elements}
+
+\begin{proof}
+Suppose that $f\ge x_i$ holds for no $i$. Choose points $a^1,\dots,a^m$ with $f(a^i)=0$ and $a^i_i=1$. These at most $n$ points have no common coordinate equal to $0$, a contradiction. If $f\ge x_i$, then all points with $f=0$ have $i$th coordinate $0$, so $f\in\cS_0^\infty$. The map $t_n$ is $0$ exactly at the points with at most one coordinate $1$. Any $n$ of them have a common $0$ among the $n+1$ coordinates, and the $n+1$ unit vectors do not. It is monotone and fixes $0$ and $1$.
+\end{proof}
+
+\begin{lemma}[Maps of one variable are too few]\label{lem:no-finite-number-of-copies--unary-too-few}
+Let $C$ be a clone on $\{0,1\}$ and $r\ge1$. Suppose that every member of $C$ of arity at most $r$ depends on at most one variable, but not every member of $C$ does. Then $\kappa(C)>r$.
+\end{lemma}\uses{def:no-finite-number-of-copies--copy-number}
+
+\begin{proof}
+Suppose that $r$ copies suffice. The maps $t_2$ and $x+y+z$ from $K^3$ to $K$ commute with $\neg$ and with the constants $0$ and $1$, so they commute with all members of $C$ of arity at most $r$. The set $K^3$ is hom-closed. By Theorem~\ref{thm:no-finite-number-of-copies--criterion}(2) both maps commute with all of $C$. Let $f\in C$. Since $f$ commutes with $x+y+z$, we have $f=c+\sum_{i\in I}x_i$ with a constant $c$ and a set $I$ of indices. Suppose that $I$ contains $i\ne j$. Take three points whose coordinates at $(i,j)$ are $(1,0)$, $(0,1)$ and $(1,1)$, all other coordinates being $0$. The values of $f$ are $c+1$, $c+1$, $c$, with majority $c+1$. The majority of the three points, taken in each coordinate, has $(1,1)$ at $(i,j)$ and $0$ elsewhere, and $f$ is $c$ there. This contradicts that $f$ commutes with $t_2$. So every $f\in C$ depends on at most one variable, a contradiction.
+\end{proof}\uses{thm:no-finite-number-of-copies--criterion}
+
+\begin{proof}[Proof of Theorem~\ref{thm:no-finite-number-of-copies--two-elements}]
+If all members of $C$ depend on at most one variable, then $C$ is generated by its unary members and $\kappa(C)=1$. Otherwise $\kappa(C)\ge2$ by Lemma~\ref{lem:no-finite-number-of-copies--unary-too-few} with $r=1$. We go through the parts of Theorem~\ref{thm:no-finite-number-of-copies--post}. A clone and its dual have the same copy number.
+
+\emph{Part (ii).} The generators have at most two variables, and $\kappa(C)\le2$ by Corollary~\ref{cor:no-finite-number-of-copies--generation}, except for the clone $C$ of all maps that fix $0$ and $1$. This clone is also generated by the map $q(x,y,z)=(x\wedge y)\vee(\neg x\wedge z)$, which is $y$ if $x=1$ and $z$ if $x=0$. Indeed, $x\vee y=q(x,x,y)$ and $x\wedge y=q(x,y,x)$, and $q(y,z,q(z,y,x))$ is $y+z+1$ at the points with $x=1$, so its minimum with $x$ is $x\wedge(y+z+1)$. The clone contains $\wedge$ and $\vee$, and $w=q(x,y,z)$ satisfies
+\[
+w\wedge x=x\wedge y,\qquad w\vee x=x\vee z .
+\]
+These two equations determine $w$: for $x=1$ the first gives $w=y$, and for $x=0$ the second gives $w=z$. So $\kappa(C)\le2$ by Theorem~\ref{thm:no-finite-number-of-copies--criterion}(4).
+
+\emph{Part (iii).} A self-dual map $f$ of two variables is determined by $f(0,0)$ and $f(0,1)$. The four possibilities are $x$, $y$, $\neg x$, $\neg y$. So Lemma~\ref{lem:no-finite-number-of-copies--unary-too-few} with $r=2$ gives $\kappa(C)\ge3$. The generators have three variables, so $\kappa(C)=3$.
+
+\emph{Part (iv), upper bounds.} The map $x\vee(y\wedge z)$ is in $\cS_{00}^\infty$, so it is in $C$. For $n=\infty$ the generators have at most three variables. For finite $n$ the generators other than $t_n$ do, and Lemma~\ref{lem:no-finite-number-of-copies--threshold} with $r=3$ gives the condition of Theorem~\ref{thm:no-finite-number-of-copies--criterion}(3) for $t_n$. So $\kappa(C)\le3$. If $C=\cS_0^n$, then $x\vee(y\wedge z)=(y\to(z\to x))\to x$ is a composition of the binary map $x\to y$, and the same argument with $r=2$ gives $\kappa(C)\le2$.
+
+\emph{Part (iv), lower bounds.} Let $C$ be $\cS_{02}^n$, $\cS_{01}^n$ or $\cS_{00}^n$. By Lemma~\ref{lem:no-finite-number-of-copies--small-arity} a member $f$ of $C$ of two variables satisfies $f\ge x$ or $f\ge y$. So $f$ is one of $x$, $y$, $x\vee y$, $1$, $x\vee\neg y$, $\neg x\vee y$. The last two are not monotone and have the value $1$ at $(0,0)$, so they are not in $C$. Hence $\vee\colon K^2\to K$ commutes with all members of $C$ of arity at most $2$. It does not commute with $f=x\vee(y\wedge z)$: the points $(0,1,0)$ and $(0,0,1)$ have $f=0$, and $f(0,1,1)=1$. The set $K^2$ is hom-closed, so $\kappa(C)\ge3$ by Theorem~\ref{thm:no-finite-number-of-copies--criterion}(2).
+
+\emph{The last statement.} The generators have at most $n+1$ variables. By Lemma~\ref{lem:no-finite-number-of-copies--small-arity} the members of arity at most $n$ are in $\cS_0^\infty$, and $t_n$ is not.
+\end{proof}\proves{thm:no-finite-number-of-copies--two-elements}\uses{thm:no-finite-number-of-copies--post,lem:no-finite-number-of-copies--threshold,lem:no-finite-number-of-copies--small-arity,lem:no-finite-number-of-copies--unary-too-few,cor:no-finite-number-of-copies--generation,thm:no-finite-number-of-copies--criterion}
+\section{When one copy is enough}\label{sec:no-finite-number-of-copies--one-copy}\ReaderFocus{thm:no-finite-number-of-copies--retract}
+
+Let $C$ be a clone on a finite set $K$. One copy suffices for $C$ if every map $\varphi\colon C^{(m)}\to K$ with $\varphi(u\circ f)=u(\varphi(f))$ for all $u\in C^{(1)}$ is an evaluation. We call a map \emph{essentially unary} if it depends on at most one variable. If all members of $C$ are essentially unary, one copy suffices, by Corollary~\ref{cor:no-finite-number-of-copies--generation}. If not, some binary member of $C$ must depend on both variables. For the proof let $f_{ij}$, for a map $f\colon K^m\to K$ and $i\ne j$, be the map obtained from $f$ by putting $x_i=x_j$.
+
+\begin{lemma}[Maps that look unary]\label{lem:no-finite-number-of-copies--shadow}
+Let $K$ be a finite set, $m\ge4$ and $f\colon K^m\to K$. Suppose that each $f_{ij}$ is essentially unary, and let $u(x)=f(x,\dots,x)$. Then there is an index $s$ with $f(x)=u(x_s)$ for all $x\in K^m$ that have two equal coordinates.
+\end{lemma}\uses{sec:no-finite-number-of-copies--one-copy}
+
+\begin{proof}
+If $u$ is constant, all $f_{ij}$ are this constant. Otherwise fix $p,q$ with $u(p)\ne u(q)$. Each $f_{ij}$ is $u(x_s)$ for one $s=s(i,j)$, where $s=i$ and $s=j$ mean the same. If $s(i,j)\in\{i,j\}$ for all pairs, then the point with $x_1=x_2=p$ and all other coordinates $q$ has the value $u(p)$ by the pair $(1,2)$ and $u(q)$ by the pair $(3,4)$, a contradiction. So we may assume $s(1,2)=3$.
+
+Let $i,j\ne3$, and take the point with $x_3=q$ and all other coordinates $p$. The pair $(1,2)$ gives the value $u(q)$, so $s(i,j)=3$. Now let $j\ne3$, and take the point with $x_3=x_j=q$ and all other coordinates $p$. There are two other indices, so the value is $u(x_3)=u(q)$ by what was just shown, and $s(3,j)\in\{3,j\}$. So $s=3$ works for all pairs.
+\end{proof}\uses{sec:no-finite-number-of-copies--one-copy}
+
+\begin{proposition}[Binary maps are needed]\label{prop:no-finite-number-of-copies--binary-needed}
+Let $C$ be a clone on a finite set $K$ with at least two elements, and suppose that one copy suffices for $C$. If all binary members of $C$ are essentially unary, then all members of $C$ are.
+\end{proposition}\uses{def:no-finite-number-of-copies--copy-number}
+
+\begin{proof}
+Suppose not, and let $n\ge3$ be the least arity of a member of $C$ that is not essentially unary. For $f\in C^{(n)}$ the maps $f_{ij}$ have only $n-1$ variables, so they are essentially unary. Let $a\in K^n$. We define a map $\varphi\colon C^{(n)}\to K$ that commutes with $C^{(1)}$. If $f$ is essentially unary, put $\varphi(f)=f(a)$. Let $f$ be not essentially unary, and $u(x)=f(x,\dots,x)$.
+
+Suppose first that there is an index $s$ such that $f(x)=u(x_s)$ at all points with two equal coordinates. We say that $f$ is \emph{of the first kind}, and put $\varphi(f)=u(a_s)$. If $u$ is not constant, $s$ is unique since $n\ge3$. For $n\ge4$ all $f$ are of the first kind, by Lemma~\ref{lem:no-finite-number-of-copies--shadow}.
+
+Let $n=3$ and suppose that there is no such $s$. Then $u$ is not constant, and each of the three maps $f_{ij}$ is $u(x_s)$, where $s$ is either the repeated index or the third one. This gives a \emph{type} of $f$, one of eight. If exactly one of the three maps has the third index, this index is a common $s$, and $f$ is of the first kind. Five types are left. For each of these types $\tau$ choose an element $c_\tau\in K$, and put $\varphi(f)=u(c_\tau)$. We say that $f$ is of the second kind.
+
+Let $v\in C^{(1)}$. The map $v\circ f$ has $v\circ u$ on the diagonal. If $v\circ u$ is constant, then $v\circ f$ has this constant value at all points with two equal coordinates, so $v\circ f$ is this constant or of the first kind, and $\varphi(v\circ f)$ is the constant. This is $v(\varphi(f))$, because $\varphi(f)$ is a value of $u$. If $v\circ u$ is not constant, then $v\circ f$ has the same index $s$, or the same type, as $f$. So $\varphi(v\circ f)=v(\varphi(f))$ again. This includes the case that $v\circ f$ is essentially unary; then it is $vu(x_s)$ and $f$ is of the first kind or essentially unary. So $\varphi$ commutes with $C^{(1)}$.
+
+As one copy suffices, $\varphi$ is an evaluation. It agrees on the projections with the evaluation at $a$, so $\varphi(f)=f(a)$ for all $f\in C^{(n)}$. If some $f$ is of the second kind, with type $\tau$, then two choices of $c_\tau$ at which $u$ has different values give a contradiction. So $f(a)=u(a_s)$ for all $f\in C^{(n)}$ that are not essentially unary, and all $a\in K^n$, where $s$ depends only on $f$. This means that $f$ is essentially unary, a contradiction.
+\end{proof}\uses{lem:no-finite-number-of-copies--shadow}
+
+One copy suffices for the clone of all maps on a set with at least three elements (Remark~\ref{rem:no-finite-number-of-copies--lawvere}). There are smaller examples.
+
+\begin{theorem}[A retract with two elements]\label{thm:no-finite-number-of-copies--retract}
+Let $K$ be a finite set with at least three elements, and let $0,1\in K$ be different. Let $C$ be the set of all maps $f\colon K^m\to K$, $m\ge1$, whose restriction to $\{0,1\}^m$ is the constant $0$ or a projection. Then $C$ is a clone, and one copy suffices for $C$.
+\end{theorem}\uses{def:no-finite-number-of-copies--copy-number}
+
+\begin{proof}
+The set $C$ contains the projections. If the restrictions of $g_1,\dots,g_t\in C^{(m)}$ to $\{0,1\}^m$ are $0$ or projections, then they have values in $\{0,1\}$, and for $f\in C^{(t)}$ the restriction of $f(g_1,\dots,g_t)$ is $0$ or one of them. So $C$ is a clone.
+
+Let $\varphi\colon C^{(m)}\to K$ commute with $C^{(1)}$. Let $B=\{0,1\}^m$, and let $2$ be an element of $K\setminus\{0,1\}$. For $1\le i\le m$ let $Y_i=\{x\in B:x_i=1\}$. Let $\mathcal A$ be the family of the sets $W$ and $Y_i\cup W$ with $W\subseteq K^m\setminus B$ and $1\le i\le m$. For $Y\in\mathcal A$ the map $1_Y$ with the value $1$ on $Y$ and $0$ elsewhere is in $C$. The unary map $\chi$ with $\chi(1)=1$ and $\chi(x)=0$ for $x\ne1$ is in $C$, and $\chi\circ1_Y=1_Y$. So $\varphi(1_Y)=\chi(\varphi(1_Y))\in\{0,1\}$. Call $Y$ \emph{large} if $\varphi(1_Y)=1$. The empty set is not large, since the constant $0$ is in $C^{(1)}$.
+
+(i) \emph{Values.} Let $f\in C^{(m)}$ and $c\in K\setminus\{0\}$. The unary map $\chi_c$ with $\chi_c(c)=1$ and the value $0$ elsewhere is in $C$; for $c\ne1$ its restriction to $\{0,1\}$ is $0$. The set $f^{-1}(c)$ is in $\mathcal A$; for $c\ne1$ it does not meet $B$. As $\chi_c\circ f=1_{f^{-1}(c)}$, we have $\varphi(f)=c$ if and only if $f^{-1}(c)$ is large.
+
+(ii) \emph{Additivity.} Let $Y\in\mathcal A$ and $W\subseteq K^m\setminus B$ be disjoint. The map $f$ that is $1$ on $Y$, $2$ on $W$ and $0$ elsewhere is in $C$. By (i) at most one of $Y$, $W$ is large. The unary map $\theta$ with $\theta(1)=\theta(2)=1$ and $\theta=0$ elsewhere is in $C$, and $\theta\circ f=1_{Y\cup W}$. So $Y\cup W$ is large if and only if $\varphi(f)\in\{1,2\}$, that is, if and only if $Y$ or $W$ is large.
+
+Suppose first that some $W\subseteq K^m\setminus B$ is large. By (ii) there is a point $b\in K^m\setminus B$ such that $\{b\}$ is large. By (ii) a member of $\mathcal A$ that does not contain $b$ is not large, and a member $Y$ that contains $b$ is large, since $Y\setminus\{b\}\in\mathcal A$. So $Y$ is large if and only if $b\in Y$, and (i) gives $\varphi(f)=f(b)$ for all $f$.
+
+Suppose now that no subset of $K^m\setminus B$ is large. Let $b_i=1$ if $Y_i$ is large and $b_i=0$ otherwise, and $b=(b_1,\dots,b_m)\in B$. By (ii), $Y_i\cup W$ is large if and only if $b_i=1$, that is, if and only if $b\in Y_i\cup W$. Again $\varphi(f)=f(b)$ for all $f$.
+\end{proof}\uses{def:no-finite-number-of-copies--copy-number}
+
+For three elements this clone has $3\cdot3^5=729$ binary members. It does not contain the constant $1$, all its members have $f(0,\dots,0)=0$, and it does not contain all maps with this property.
+
+\begin{remark}[Lawvere's theorem]\label{rem:no-finite-number-of-copies--lawvere}
+The proof becomes simpler if $\{0,1\}^m$ is replaced by the point $(0,\dots,0)$ or by the empty set. So for a finite set $K$ with at least three elements one copy suffices for the clone of all maps with $f(0,\dots,0)=0$, and for the clone of all maps. In the first case $\mathcal A$ consists of the sets that do not contain $(0,\dots,0)$, and if none is large, $\varphi$ is the evaluation at $(0,\dots,0)$. In the second case $\mathcal A$ consists of all subsets of $K^m$, and the full set is large because the constant $1$ is in $C^{(1)}$. The second statement is a theorem of Lawvere, in the form in which Leinster gives it \cite[Corollary 3.9]{which-test-spaces-determine-compact-spaces--leinster}. On two elements one copy does not suffice for the clone of all maps, by Theorem~\ref{thm:no-finite-number-of-copies--two-elements}.
+\end{remark}
+\section{What is proved, and its limits}\label{sec:no-finite-number-of-copies--limits}
+
+A finite algebra asks questions about its powers through homomorphisms. For the table \eqref{eq:no-finite-number-of-copies--table} the questions are of the form ``are these coordinates all $2$?''. The answers can be combined by ``and'', but this operation lives on the subalgebra of the two answers and does not extend to $\bK^2$. So every power of $\bK$ asks a question that no smaller power can check, and no finite list of powers of $\bK$ determines all the others. Two small algebras that carry the operation ``and'', added to $\bK$, determine them all. The algebras $\bU_k$ show the opposite behaviour: up to $k-1$ copies nothing at all is checked, and with $k$ copies everything is.
+
+\emph{Scope.} The copy number concerns the finite powers of one finite algebra, and homomorphisms of one variable or more. Theorem~\ref{thm:no-finite-number-of-copies--criterion}(2) extends the count to all algebras $\mathbf X$ only in this sense: the maps $\Hom(\mathbf X,\mathbf A)\to A$ that commute with the homomorphisms of arity at most $\kappa(\mathbf A)$ commute with all of them. Whether they all come from points of $\mathbf X$ is a different question, on which nothing is said here. A binary operation with infinite copy number is given for three elements only, and the operations of Theorem~\ref{thm:no-finite-number-of-copies--infinite-every-size} have very large arity. Proposition~\ref{prop:no-finite-number-of-copies--clones-e} realises every finite number by relational structures on three elements. For algebras with $k\ge3$ elements we show that $k$ and $\infty$ occur, and we do not determine the other values. Section~\ref{sec:no-finite-number-of-copies--two-elements} rests on Post's classification, and so does the case $k=3$ of Theorem~\ref{thm:no-finite-number-of-copies--unary-algebras}. These are quoted, as are the theorem of Baker and Pixley in Remark~\ref{rem:no-finite-number-of-copies--decidable} and that of Burris and Willard.
+
+\emph{Computation.} The proofs use none. The directory \texttt{verification} has a program in exact arithmetic that works from the definitions. It finds all homomorphisms from the first three powers of $\bK$ to $\bK$ and counts the compatible families on $\bK^2$ and $\bK^3$ for several sets of test algebras: $18$ and $9$ on $\bK^2$ for one and for two copies, $54$ on $\bK^3$ for two copies, with or without $\bL$, and $9$ and $27$ for $\bK,\bL,\bL^2$. It counts the $125$ homomorphisms of Example~\ref{ex:no-finite-number-of-copies--unary-three}. It checks the lattice argument in the proof of Theorem~\ref{thm:no-finite-number-of-copies--unary-algebras} for $k=3$ and $m=4$, for all $128$ maps $F$ and all $81$ points $b$, and Theorem~\ref{thm:no-finite-number-of-copies--two-elements} for all clones of Theorem~\ref{thm:no-finite-number-of-copies--post} that have generators of at most three variables. The command is in its \texttt{README.md}.
+\endgroup

@@ -1,5 +1,11 @@
 # Categories, Logic and Discrete Structures: changes
 
+## v0.62.0
+
+One new chapter.
+
+- A Three-Element Multiplication Table Whose Powers Always See Phantom Points in the Next One.
+
 ## v0.61.0
 
 Three new chapters, one chapter extended, and credits added in another.

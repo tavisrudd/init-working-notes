@@ -1,0 +1,595 @@
+\part{The Curious Gambler: As Preferences Weaken, a Worse Arm Costs Half a Nat per Unknown Parameter}\label{part:curious-gambler}
+\begingroup
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\KL}{\mathrm{KL}}
+\begin{abstract}
+In each round an agent plays an unknown arm or a known one, whichever has the larger sum of $\kappa$ times expected utility and expected information gain, in nats. The known arm teaches nothing. How much does the agent lose on a worse unknown arm before it leaves it for ever? Let the arm be modelled by a minimal exponential family with $d$ parameters and open natural parameter set, a conjugate prior and a utility linear in the sufficient statistic. Let the outcomes be independent with a common law, in the family or not, for which this statistic lies in the convex support of the model and is integrable with mean in the interior of that support. As $\kappa\to0$, the log-preference lost tends to $d/2$ nats, almost surely and in mean, for every worse arm: half a nat for each parameter. The proof uses an exact identity: under a conjugate posterior of weight $\nu$ the Jeffreys divergence between the parameter and the mode has mean $d/\nu$. For a coin with uniform prior against a fair coin, and the usual approximation of the information gain, the agent is a gambler with a fixed bankroll $m=\lceil1/\kappa\rceil$, and every worse coin costs exactly $m/2$. Among all policies with expected regret at most $m/2$ at every worse coin over an infinite horizon, this rule has the least probability of losing a better coin, for all better coins at once. Tuned to $N$ rounds, the best fixed bankroll has worst expected regret $(b_*/2+o(1))\sqrt N$. Numerically $b_*/2=0.1877$, and, also numerically, every policy that knows $N$ has at least $0.1867\sqrt N$ for large $N$. For better arms with finitely many outcomes, all of positive probability, and a Dirichlet prior we give the exact exponential rate of loss as $\kappa\to0$. For a coin with uniform prior against a fair coin it is $\min(\ln\frac{\theta}{1-\theta},\,2(1-\gamma)\ln\frac1{1-\theta})$ with Euler's constant $\gamma$. With several unknown arms of equal mean and finite variance and known bonuses of order $\kappa$, the final choice follows the heteroscedastic exponomial choice model in the limit. For Bernoulli arms and the approximate index, Zhou, Li and Wang had before two-sided bounds for the loss probabilities, a bound for the cost of a worse arm that does not depend on its gap, the reduction to worst moments and their exponential law.
+\end{abstract}
+\section{Introduction}\label{sec:curious-gambler--intro}\ReaderFocus{thm:curious-gambler--bankroll}
+
+A gambler can play a known machine or an unknown one. The gambler likes money, but also likes to learn, and in each round plays the machine with the larger sum of expected log-preference and expected information gain, both in nats. In active inference this is one-step minimisation of the expected free energy; the preference for a unit of utility
+is $\kappa$ nats. The known machine teaches nothing. The unknown one teaches less with every play, so if it is the worse of the two, the gambler sooner or later leaves it for ever. How much is spent on it before that?
+
+When the preference is weak the answer does not depend on how much worse the machine is. The gambler spends \emph{half a nat of log-preference for each unknown parameter}.
+
+\begin{quote}
+\emph{Let the outcomes of the unknown arm be modelled by a minimal exponential family with $d$ parameters and open natural parameter set, with a conjugate prior, the exact expected information gain and a utility linear in the sufficient statistic $T$. Let the outcomes be independent with any common law, in the family or not, for which $T$ lies in the convex support of the model and is
+integrable with mean in the interior of that support, and let their mean utility be less than that of the known arm. As $\kappa\to0$, the log-preference lost on the unknown arm before it is left for ever tends to $d/2$ nats, almost surely and in mean} (Theorem~\ref{thm:curious-gambler--bankroll}).
+\end{quote}
+
+The mechanism fits in two lines. After $n$ plays the agent leaves as soon as the loss so far, counted in nats, reaches $n$ times the information expected from the next play, up to small terms. For a model with $d$ regular parameters this information is close to $d/(2n)$. So the agent is a gambler with a fixed bankroll. A gambler who leaves at a fixed
+loss has the same expected regret at every worse arm, because expected regret is the expected loss at the time of leaving.
+
+\subsection*{Results}
+
+\begin{itemize}
+\item \emph{A coin against a fair coin.} With a uniform prior and the approximation $1/(2\nu)$ to the information gain, $\nu-2$ being the number of tosses, everything is exact at every $\kappa$. The agent leaves when tails lead by $m=\lceil1/\kappa\rceil$. A better coin is lost with probability $((1-\theta)/\theta)^m$, and every worse coin costs
+exactly $m/2$ (Theorem~\ref{thm:curious-gambler--coin}; other beta priors and known coins in Proposition~\ref{prop:curious-gambler--variants}).
+\item \emph{Optimality.} Among all policies, returns to the coin included, whose expected regret over an infinite horizon is at most $m/2$ at every worse coin, this rule has the least probability of losing a better coin, for all better coins at once (Theorem~\ref{thm:curious-gambler--optimal}).
+\item \emph{A finite horizon.} The best fixed bankroll for $N$ rounds against a fair coin has worst expected regret $(b_*/2+o(1))\sqrt N$ (Theorem~\ref{thm:curious-gambler--minimax}). Numerically $b_*/2=0.1877$, and every policy that knows $N$ has at least $0.1867\sqrt N$ for large $N$ (Remark~\ref{rem:curious-gambler--minimax-number}, not proved). Averaged over a uniform prior the best fixed
+bankroll has regret $\frac38(N/2)^{1/3}+O(1)$ (Theorem~\ref{thm:curious-gambler--bayes}).
+\item \emph{Half a nat per parameter.} Under a conjugate posterior of weight $\nu$, the Jeffreys divergence between the parameter and the posterior mode has mean exactly $d/\nu$ (Lemma~\ref{lem:curious-gambler--jeffreys}), and the information gain is $(d/2+o(1))/\nu$ (Lemma~\ref{lem:curious-gambler--half}). This gives Theorem~\ref{thm:curious-gambler--bankroll}.
+\item \emph{Better arms.} Half a nat per parameter does not govern the loss of better arms in general. It gives a bound for its exponential rate (Proposition~\ref{prop:curious-gambler--tilt}). For finitely many outcomes with positive probabilities and a Dirichlet prior we find the exact rate, a minimum over the sets of outcomes that are seen (Theorem~\ref{thm:curious-gambler--faces}). For a coin with uniform
+prior against a fair coin it is $\min(\ln\frac\theta{1-\theta},\,2(1-\gamma)\ln\frac1{1-\theta})$, with Euler's constant $\gamma$ (Corollary~\ref{cor:curious-gambler--euler}).
+\item \emph{Several unknown arms.} The agent settles on the arm whose lowest index is highest (Lemma~\ref{lem:curious-gambler--infimum}). As $\kappa\to0$ the lowest index of an arm lies below its limit by an exponential variable, in the right scale (Theorem~\ref{thm:curious-gambler--worst}). Among arms of equal mean with known bonuses of order $\kappa$, the final choice follows the
+heteroscedastic exponomial choice model (Theorem~\ref{thm:curious-gambler--choice}). Among coins with uniform priors every coin can win at every $\kappa>0$, and for two coins we give the rate at which the better one is lost (Theorem~\ref{thm:curious-gambler--coins}).
+\end{itemize}
+
+\subsection*{Relation to earlier work}
+
+\emph{The index.} The exact and the approximate index for Bernoulli arms are in the study of active inference for bandits by Markovi\'c, Stoji\'c, Schw\"obel and Kiebel \cite{curious-gambler--markovic2021}, equations (26) and (27). By simulation they find that it is not efficient in the long run if the arms do not change. That an agent may stop learning
+although a better arm exists is called incomplete learning. Kalvit and Zeevi \cite{curious-gambler--kalvit2021} use the term for uneven sampling of two equally good arms under Thompson sampling, and refer to Rothschild \cite{curious-gambler--rothschild1974} for its original context. Bandits with one known arm are a classical problem of optimal stopping \cite{curious-gambler--bradt1956}. Li, Parashar, Zhou and Fan \cite[Theorem~6.1]{curious-gambler--li2026} bound from above the cumulative regret of a rule of the same form, a multiple of the expected information gain minus an expected loss, for Gaussian process models and when the multiple is large enough in every round.
+
+\emph{Regularised greedy rules.} The closest work is that of Zhou, Li and Wang \cite{curious-gambler--zhou2026}, for Bernoulli arms and the score $(\text{successes}+a)/(\text{plays}+b)$. The approximate index is of this form (Remark~\ref{rem:curious-gambler--zhou-coin}). They have the reduction of several arms to independent score minima and upper and lower bounds for the tail of
+a score minimum (their Theorem~3), which are the bounds of Proposition~\ref{prop:curious-gambler--variants} and give the loss probability of Theorem~\ref{thm:curious-gambler--coin} up to a factor $(1-\theta)/\theta$; the exponential law of the score minimum (their Lemma~D.4), which is Theorem~\ref{thm:curious-gambler--worst} for coins and the approximate index; closed asymptotic formulas for the final choice, for gaps of order $\kappa^s$ with a common $s\in(\frac12,1)$ (their Theorem~4); an upper bound for the
+number of plays before a worse arm is abandoned (their Lemma~F.1 and Theorem~5), so that in their regret bound (their Theorem~2) the cost of a worse arm does not depend on its gap; and the choice of the regularisation for a known horizon and known means (their Proposition~6). The cost $m/2$ is an exact case of their bound for the cost. We did not find in their paper an index with the expected information gain, other families, the price $d/2$, the equality of the cost at all worse coins against a fair coin, the optimality of a fixed loss, the rate through unseen outcomes, or a comparison with minimax values.
+
+\emph{Bounds.} The inequality behind Theorem~\ref{thm:curious-gambler--optimal} is Wald's lower bound for the length of a sequential test \cite{curious-gambler--wald1945}. The constant to which we compare the best fixed bankroll is due to Adusumilli \cite{curious-gambler--adusumilli2021}. That the posterior mean of the mean parameter is linear under a conjugate prior is due to Diaconis and Ylvisaker \cite{calabi-metric-dimension-nine--diaconis-ylvisaker}. The choice models are
+those of Alptekino\u glu and Semple \cite{curious-gambler--alptekinoglu2021,curious-gambler--alptekinoglu2016}.
+
+\emph{What is added.} A bounded search located no earlier source for the following: the limit $d/2$ as the price of every worse arm, with its hypotheses; the use of the fixed loss as the best rule among those of equal regret; the constant of the best fixed bankroll and its numerical comparison with all policies; the exact rate of loss through unseen outcomes, with Euler's constant for the coin;
+and the laws for several arms with the exact information gain and general families. We have not yet read the classical papers on one unknown arm by Bradt, Johnson and Karlin \cite{curious-gambler--bradt1956}, Chernoff and Ray (1965), Woodroofe (1979) and Lai (1987), which are the likeliest places for an earlier treatment of stopping boundaries over a finite horizon.
+\section{One unknown coin against a known fair coin}\label{sec:curious-gambler--coin}\ReaderFocus{thm:curious-gambler--coin}
+
+An unknown coin shows heads with probability $\theta\in(0,1)$, independently at each toss. A known fair coin is the alternative. In each round the agent plays one of them; heads pays $1$ and tails $0$.
+The agent starts with a uniform prior on $\theta$. After $n$ tosses of the unknown coin with $h$ heads put $\nu=n+2$ and let $\mu=(h+1)/\nu$ be the posterior mean. The agent prefers heads to tails by $\kappa>0$ nats of log-preference. It gives the unknown coin the index
+\begin{equation}\label{eq:curious-gambler--approximate-index}
+\kappa\mu+\frac1{2\nu}
+\end{equation}
+and the known coin, which has nothing to teach, the index $\kappa/2$, and it plays the coin with the larger index. A tie goes to the known coin. This is the rule (27) of Markovi\'c, Stoji\'c, Schw\"obel and Kiebel \cite{curious-gambler--markovic2021}, with $\kappa=2\lambda$ there,
+applied to one unknown arm. The term $1/(2\nu)$ approximates the expected information gain, which we treat exactly in Section~\ref{sec:curious-gambler--bankroll}.
+
+Let $S_n$ be the number of tails minus the number of heads in the first $n$ tosses of the unknown coin, $m=\lceil 1/\kappa\rceil$, and $\tau=\inf\{n:S_n=m\}$, with $\inf\emptyset=\infty$.
+The \emph{regret} of a round is the difference between the larger of $\theta,\tfrac12$ and the success probability of the coin played. Write $R_N(\theta)$ for the expected regret in $N$ rounds, and $R_\infty(\theta)$ for its limit.
+
+\begin{theorem}[The curious gambler]\label{thm:curious-gambler--coin}
+The agent with index \eqref{eq:curious-gambler--approximate-index} and a uniform prior plays the unknown coin in rounds $1,\dots,\tau$ and the known fair coin for ever after. Moreover
+\begin{enumerate}
+\item if $\theta>\tfrac12$ then $\Prob_\theta(\tau<\infty)=\bigl((1-\theta)/\theta\bigr)^m$;
+\item if $\theta<\tfrac12$ then $\tau<\infty$ almost surely and $R_\infty(\theta)=m/2$, whatever $\theta$ is.
+\end{enumerate}
+\end{theorem}\uses{sec:curious-gambler--coin}\ReaderCites{curious-gambler--markovic2021,curious-gambler--zhou2026}
+
+\begin{proof}
+The known coin is played iff $\kappa(h+1)/\nu+1/(2\nu)\le\kappa/2$, that is $\kappa(2h+2-\nu)\le-1$. Since $2h+2-\nu=2h-n=-S_n$, this says $S_n\ge1/\kappa$, and as $S_n$ is an
+integer, $S_n\ge m$. The walk $S$ starts at $0<m$ and moves by $\pm1$, so the condition first holds at $\tau$. Playing the known coin changes neither index, so the agent never returns.
+The walk $S$ moves up with probability $1-\theta$. Part 1 is the gambler's ruin formula. In part 2 the drift $1-2\theta$ is positive, so $\tau$ has finite mean, and Wald's identity gives
+$(1-2\theta)\E_\theta\tau=\E_\theta S_\tau=m$. Each toss costs $\tfrac12-\theta$, so the total is $m/2$.
+\end{proof}\uses{sec:curious-gambler--coin}
+
+\begin{proposition}[Other priors and other known coins]\label{prop:curious-gambler--variants}
+Let the prior be the beta law with weights $\alpha>0$ for heads and $\beta>0$ for tails, let the known coin have success probability $p_0\in(0,1)$, and let the agent compare the index
+$\kappa\mu+1/(2\nu)$, where $\nu=\alpha+\beta+n$ and $\mu=(\alpha+h)/\nu$, with $\kappa p_0$. Ties go to the known coin. Put $Z_n=p_0n-h$ and
+$B=\frac1{2\kappa}+\alpha-p_0(\alpha+\beta)$, and suppose $B>0$. The agent leaves the unknown coin, for ever, at the first $n$ with $Z_n\ge B$.
+\begin{enumerate}
+\item If $\theta<p_0$ the total expected regret lies in $[B,B+p_0)$. If $p_0=1/l$ with an integer $l\ge2$, it is $\lceil Bl\rceil/l$ for every $\theta<p_0$.
+\item If $\theta>p_0$ the probability of leaving lies in $(e^{-r(B+p_0)},e^{-rB}]$, where $r>0$ solves $\theta e^{-r(1-p_0)}+(1-\theta)e^{rp_0}=1$.
+\end{enumerate}
+\end{proposition}\uses{sec:curious-gambler--coin}\ReaderCites{curious-gambler--zhou2026}
+
+\begin{proof}
+The known coin is played iff $\kappa(\alpha+h)+\tfrac12\le\kappa p_0(\alpha+\beta+n)$, that is $Z_n\ge B$. The steps of $Z$ are $p_0$ after tails and $p_0-1$ after heads. So the value at the leaving time lies in $[B,B+p_0)$. For $\theta<p_0$ the regret per toss is the drift $p_0-\theta$ of $Z$, and Wald's
+identity shows that the total is the mean of $Z$ at the leaving time. If $p_0=1/l$ then $Z$ moves on multiples of $1/l$ and goes up by $1/l$ only, so it leaves exactly at $\lceil Bl\rceil/l$. For $\theta>p_0$ use the martingale $e^{rZ_n}$, which is bounded up to the leaving time and tends to $0$ if the agent never leaves.
+\end{proof}\uses{sec:curious-gambler--coin}
+
+\begin{remark}[Credit]\label{rem:curious-gambler--zhou-coin}
+Divided by $\kappa$, the index is $(h+\alpha+\frac1{2\kappa})/(n+\alpha+\beta)$. It is the score (successes${}+a$)/(plays${}+b$) of the regularised greedy rules of Zhou, Li and Wang \cite{curious-gambler--zhou2026}, with $a=\alpha+\frac1{2\kappa}$ and $b=\alpha+\beta$. Part 2 of Proposition~\ref{prop:curious-gambler--variants} is the envelope in their
+Theorem~3, with the same constants; the level $x$ below the mean there corresponds to $p_0=\theta-x$ here. For the fair coin its two bounds differ by the factor $(1-\theta)/\theta$, and the value in part 1 of Theorem~\ref{thm:curious-gambler--coin} lies between them; the exact value is the gambler's ruin formula. The bound $(B+p_0)/(p_0-\theta)$ for the mean number of plays of a worse arm is in their Lemma~F.1, capped at the horizon; their Theorem~5 is its asymptotic form after averaging over the lowest score of the final arm. So the bound $B+p_0$ for the cost, which does not depend on $\theta$, is theirs too.
+What we add in part 2 of Theorem~\ref{thm:curious-gambler--coin} is the equality of the cost at all worse coins, and in Theorem~\ref{thm:curious-gambler--optimal} what this equality is good for.
+\end{remark}\uses{thm:curious-gambler--coin,prop:curious-gambler--variants}\ReaderCites{curious-gambler--zhou2026}
+
+\begin{remark}\label{rem:curious-gambler--not-equal}
+For other values of $p_0$ the cost can depend on $\theta$. Let $p_0=\tfrac23$ and $B=\tfrac13$. The agent leaves with a loss of $\tfrac13$ or $\tfrac23$. If the first toss is tails the loss is $\tfrac23$; if the first toss is heads and the second tails it is $\tfrac13$. So the cost tends to $\tfrac23$ as $\theta\to0$ and is smaller for every $\theta\in(0,p_0)$.
+\end{remark}\uses{prop:curious-gambler--variants}
+
+\subsection*{What is optimal about a fixed loss}
+
+A \emph{policy} decides in each of infinitely many rounds which coin to toss, from the outcomes so far and possibly from random numbers that are independent of all tosses. It may leave the unknown coin and return to it. Let $\sigma\le\infty$ be the total number of tosses of the unknown coin. Whether $\sigma\le n$ is determined by
+the first $n$ tosses of the unknown coin together with the tosses of the known coin and the random numbers, which are independent of the unknown coin. So $\sigma$ is a randomised stopping time for the tosses of the unknown coin. We say that the policy \emph{loses} the unknown coin if $\sigma<\infty$. If $\theta<\tfrac12$ the total expected regret is $(\tfrac12-\theta)\E_\theta\sigma$.
+
+\begin{theorem}[The price inequality]\label{thm:curious-gambler--optimal}
+Let the known coin be fair, let $\theta>\tfrac12$, and take any policy, returns to the unknown coin included, whose total expected regret $c=(\theta-\tfrac12)\,\E_{1-\theta}\sigma$ over infinitely many rounds is finite when the success probability is $1-\theta$. Then
+\begin{equation}\label{eq:curious-gambler--price}
+\Prob_\theta(\sigma<\infty)\ \ge\ \Bigl(\frac{1-\theta}{\theta}\Bigr)^{2c}.
+\end{equation}
+Let $m\ge1$ be an integer. Among all policies whose total expected regret over infinitely many rounds is at most $m/2$ at every worse coin, the rule that leaves at $\tau=\inf\{n:S_n=m\}$ has the least probability of losing the coin, for every better coin at once. A policy of this class that has the same
+probability of losing as $\tau$ at one better coin has $\sigma=\tau$ almost surely, at every coin.
+\end{theorem}\uses{sec:curious-gambler--coin,thm:curious-gambler--coin}\ReaderCites{curious-gambler--wald1945}
+
+\begin{proof}
+The likelihood ratio of $\Prob_\theta$ to $\Prob_{1-\theta}$ after $n$ tosses is $((1-\theta)/\theta)^{S_n}$. As $\sigma<\infty$ almost surely under $\Prob_{1-\theta}$, a change of measure and Jensen's inequality give
+\[
+\Prob_\theta(\sigma<\infty)=\E_{1-\theta}\Bigl(\frac{1-\theta}{\theta}\Bigr)^{S_\sigma}
+\ge\Bigl(\frac{1-\theta}{\theta}\Bigr)^{\E_{1-\theta}S_\sigma},
+\]
+and $\E_{1-\theta}S_\sigma=(2\theta-1)\E_{1-\theta}\sigma=2c$ by Wald's identity. If $c\le m/2$ the bound is at least $((1-\theta)/\theta)^m$, which $\tau$ attains by Theorem~\ref{thm:curious-gambler--coin} with $\kappa=1/m$. If the policy also has this probability then $c=m/2$ and equality holds in Jensen's inequality, so $S_\sigma$ is
+constant, equal to $2c=m$. Then $\sigma\ge\tau$, and both have mean $m/(2\theta-1)$ under $\Prob_{1-\theta}$, so $\sigma=\tau$ almost surely under $\Prob_{1-\theta}$. For each $n$ the events $\{\sigma=n\ne\tau\}$ and $\{\tau=n\ne\sigma\}$ depend on $n$ tosses and independent randomness, so they are null at every coin.
+\end{proof}\uses{thm:curious-gambler--coin,sec:curious-gambler--coin}
+
+\begin{remark}\label{rem:curious-gambler--price}
+Inequality \eqref{eq:curious-gambler--price} is Wald's lower bound \cite{curious-gambler--wald1945} for the expected length of a sequential test, applied to a test that may go on for ever and read in units of regret: the relative entropy per toss of $1-\theta$ with respect to $\theta$ is $(2\theta-1)\ln\frac\theta{1-\theta}$, and
+\eqref{eq:curious-gambler--price} says that this number times $\E_{1-\theta}\sigma$ is at least $\ln(1/\Prob_\theta(\sigma<\infty))$. We claim no novelty for it. The rule $\tau$ is the one-sided sequential probability ratio test of $1-\theta$ against $\theta$, for every $\theta>\frac12$ at once; what we use is that this one rule attains equality for all these pairs. The number $\tfrac12S_n$ is, up to a martingale, the regret after $n$ tosses of a worse coin. So the total expected regret of a policy
+is the expected loss on the table when it stops. A rule that leaves at a fixed loss has the same regret at every worse coin, and by Jensen's inequality fixing the loss is optimal.
+\end{remark}\uses{thm:curious-gambler--optimal}\ReaderCites{curious-gambler--wald1945}
+
+\subsection*{Tuning to a horizon}
+
+Now let $N$ rounds be played, and choose the bankroll $m$, that is the preference $\kappa=1/m$, with $N$ in mind. For $b>0$ and $\delta\ge0$ let $W$ be a standard Brownian motion and $\tau_{b,\delta}=\inf\{t:W_t-\delta t=b\}$. Put
+\[
+\varrho(b)=\sup_{\delta>0}\frac\delta2\,\E(1-\tau_{b,\delta})^+ .
+\]
+
+\begin{theorem}[The best fixed bankroll]\label{thm:curious-gambler--minimax}
+Let the known coin be fair, and let the agent of Theorem~\ref{thm:curious-gambler--coin} have $\kappa=1/m$ with a positive integer $m$. For all $N$ and $m$,
+\[
+\sup_{0<\theta<1} R_N(\theta)\le\max\Bigl(\frac m2,\frac{N}{4\mathrm e\,m}\Bigr).
+\]
+The equation $b/2=\varrho(b)$ has exactly one solution $b_*>0$, and as $N\to\infty$
+\[
+\min_{m\ge1}\ \sup_{0<\theta<1}R_N(\theta)=\Bigl(\frac{b_*}2+o(1)\Bigr)\sqrt N .
+\]
+\end{theorem}\uses{sec:curious-gambler--coin,thm:curious-gambler--coin}
+
+\begin{proof}
+Let $x=|\theta-\tfrac12|$. For $\theta<\tfrac12$ the regret is at most $m/2$ by Theorem~\ref{thm:curious-gambler--coin}, and it tends to $\min(m,N)/2$ as $\theta\to0$; so its supremum is $m/2$ when $m\le N$. For $\theta>\tfrac12$,
+$R_N=x\,\E_\theta(N-\tau)^+\le xN\bigl(\tfrac{1-2x}{1+2x}\bigr)^m\le xNe^{-4mx}\le N/(4\mathrm e m)$. This proves the first claim.
+
+Write $a_N(m)=\sup_{\theta>1/2}R_N(\theta)$. It is nonincreasing in $m$, because $\tau$ increases with $m$. Let $m=m_N$ with $m_N/\sqrt N\to b>0$. We show $a_N(m_N)/\sqrt N\to\varrho(b)$. Put $\theta=\tfrac12+\delta/(2\sqrt N)$.
+By Donsker's theorem for the walks $S$, whose steps have mean $-\delta/\sqrt N$ and variance tending to $1$, $\tau/N$ converges in law to $\tau_{b,\delta}$ along every sequence $\delta_N\to\delta\in[0,\infty)$; the path
+functional is continuous at almost every Brownian path because the path crosses the level $b$ immediately after reaching it. Hence $R_N/\sqrt N=\tfrac{\delta_N}2\E(1-\tau/N)^+\to\tfrac\delta2\E(1-\tau_{b,\delta})^+$, with the limit $0$
+for $\delta=0$, and the convergence is uniform on compact sets of $\delta$. For large $\delta$ both sides are at most $\tfrac\delta2e^{-b'\delta}$ for a fixed $b'>0$, from the bound $xNe^{-4mx}$ and from
+$\Prob(\tau_{b,\delta}<\infty)=e^{-2b\delta}$. So the suprema converge.
+
+The function $\varrho$ is finite and continuous on $(0,\infty)$ by the same uniform bound. It is strictly decreasing, because the supremum is attained at some $\delta>0$ and $\E(1-\tau_{b,\delta})^+$ is strictly decreasing in $b$. As $b\to0$,
+$\varrho(b)\to\infty$, since $\tau_{b,\delta}\to0$ in law for each $\delta$. As $b/2$ increases from $0$ to $\infty$, the solution $b_*$ exists and is unique, and $\min_b\max(b/2,\varrho(b))=b_*/2$. Taking $m=\lceil b_*\sqrt N\rceil$ gives the upper bound. For the lower
+bound take minimisers $m_N$. The upper bound and the value $\min(m,N)/2$ show that $m_N/\sqrt N$ is bounded. If a subsequence tends to $b>0$, the limit of the maximum is $\max(b/2,\varrho(b))\ge b_*/2$. If a subsequence
+tends to $0$, monotonicity gives $\liminf a_N(m_N)/\sqrt N\ge\varrho(\varepsilon)$ for every $\varepsilon>0$, which contradicts the upper bound for small $\varepsilon$.
+\end{proof}\uses{thm:curious-gambler--coin,sec:curious-gambler--coin}
+
+\begin{remark}[Comparison with all policies, numerical]\label{rem:curious-gambler--minimax-number}\evidence{constants}
+The numbers in this remark are numerical and not proved. We find $b_*=0.3754$ and $b_*/2=0.1877$. For comparison, Adusumilli (\cite{curious-gambler--adusumilli2021}, Section~2.4) studies one unknown arm with normal rewards of standard deviation $\varsigma$ against a known arm, over a horizon $N$ known in advance, in the diffusion limit. He reports
+$0.373\,\varsigma\sqrt N$ for the least worst-case regret of any policy. This value is itself numerical and rests on a two-point least favourable prior that he conjectures and checks numerically. His lower bound (5.8) carries over to smooth parametric families. A nearly fair coin has $\varsigma=\tfrac12$, so his value is $0.1865\sqrt N$ here, with an uncertainty of $0.00025\sqrt N$ from the rounding of $0.373$.
+
+Without a diffusion limit, the expected regret averaged over two coins, one worse and one better than fair, is a lower bound for the worst case of every policy, and backward induction computes its least value. For large $N$ the worst expected regret of the best fixed bankroll is $0.1877\sqrt N$, and that of the best policy that
+knows $N$ is at least $0.1867\sqrt N$, numerically, as read off from the horizons $N=1600$ and $N=6400$; the ratio is about $1.006$. For $N=6400$ the bankroll $m=30$ has $0.18795\sqrt N$, and every policy has at least $0.18676\sqrt N$. The bankroll uses $N$ too, through the choice of $m$, but once $m$ is fixed its rule never looks at the clock.
+\end{remark}\uses{thm:curious-gambler--minimax}\ReaderCites{curious-gambler--adusumilli2021}
+
+\begin{theorem}[Average over a uniform prior]\label{thm:curious-gambler--bayes}
+In the setting of Theorem~\ref{thm:curious-gambler--minimax} let $m=m_N$ be an integer with $|m-(N/2)^{1/3}|\le1$. Then
+\[
+\int_0^1R_N(\theta)\,\dd\theta=\frac38\Bigl(\frac N2\Bigr)^{1/3}+O(1),
+\]
+and no other choice of $m$ as a function of $N$ has a smaller leading term. For all $N$ and $m$ the integral is at most $m/4+N/(16m^2)$.
+\end{theorem}\uses{sec:curious-gambler--coin,thm:curious-gambler--coin}
+
+\begin{proof}
+With $x=|\theta-\tfrac12|$, the bounds in the proof of Theorem~\ref{thm:curious-gambler--minimax} give at most $\int_0^{1/2}\tfrac m2\dd x+\int_0^\infty xNe^{-4mx}\dd x=m/4+N/(16m^2)$.
+The right side is least at $m=(N/2)^{1/3}$, with value $\tfrac38(N/2)^{1/3}$; its second derivative there is $O(N^{-1/3})$, so moving $m$ by at most $1$ changes it by $o(1)$.
+
+\emph{Lower bound, better coins.} Conditioned on $\tau<\infty$ the walk has the law of the walk for $1-\theta$, so $\E_\theta(\tau\mid\tau<\infty)=m/(2x)$. Hence
+$x\E_\theta(N-\tau)^+\ge p\,(xN-m/2)$ with $p=\bigl(\tfrac{1-2x}{1+2x}\bigr)^m\le e^{-4mx}$. For $0<x\le\tfrac14$ the power series of $2\operatorname{artanh}(2x)$ gives $p\ge e^{-4mx-8mx^3}\ge e^{-4mx}(1-8mx^3)$. So the integral over better coins is at least
+\[
+\frac N{16m^2}-O(Ne^{-m})-O\Bigl(\frac N{m^4}\Bigr)-\int_0^\infty\frac m2e^{-4mx}\dd x
+=\frac N{16m^2}-O(1)
+\]
+when $m$ is of order $N^{1/3}$.
+
+\emph{Lower bound, worse coins.} We have $\tfrac m2-x\E_\theta\min(\tau,N)=x\E_\theta(\tau-N)^+$. On $\tau>N$ the walk still has to climb $m-S_N$, which takes mean time $(m-S_N)/(2x)$. So this difference is at most
+$\tfrac12\E_\theta(m-S_N)^+$. Here $m-S_N$ has mean $y=m-2xN$ and, by Hoeffding's inequality, sub-Gaussian fluctuations of order $\sqrt N$, so $\E(m-S_N)^+\le y^++C\sqrt N\,e^{-(y^-)^2/(CN)}$ with a constant $C$. Integrating over $x$, with $\dd x=-\dd y/(2N)$
+and $y\le m\le\sqrt N$ for large $N$, gives $O(1)$. So worse coins contribute $m/4-O(1)$.
+
+\emph{Other choices.} If along a subsequence $m/N^{1/3}\to\beta\in(0,\infty)$, the same bounds show that the integral is $(\beta/4+1/(16\beta^2)+o(1))N^{1/3}$, which is least at $\beta=2^{-1/3}$. The integral over better coins is nonincreasing in $m$, so if
+$\beta=0$ the integral exceeds every multiple of $N^{1/3}$. If $\beta=\infty$, the integral over worse coins is nondecreasing in $m$, so it also exceeds every multiple of $N^{1/3}$.
+\end{proof}\uses{thm:curious-gambler--coin,sec:curious-gambler--coin}
+\section{The bankroll of an arm with \texorpdfstring{$d$}{d} parameters}\label{sec:curious-gambler--bankroll}\ReaderFocus{thm:curious-gambler--bankroll}
+
+\subsection*{The arm and the agent}
+Let $T$ be a statistic with values in $\R^d$ on an outcome space with a $\sigma$-finite measure, and let
+$p_\eta(x)=\exp(\langle\eta,T(x)\rangle-A(\eta))$, $\eta\in\Omega$, be the exponential family it generates.
+We assume that the natural parameter set $\Omega=\{\eta\in\R^d:A(\eta)<\infty\}$ is \emph{open} and that the family is minimal, that is, $T$ lies in no affine hyperplane almost everywhere. So $A$ is smooth and strictly convex. Let
+$K$ be the closed convex hull of the support of $T$ and $M$ its interior. We use three standard facts. (i) $A(\eta)\to\infty$ when $\eta$ tends to a
+finite boundary point of $\Omega$, because $A$ is lower semicontinuous by Fatou's lemma and is $\infty$ off the open set $\Omega$. (ii) For
+$q\in M$, $A(\eta)-\langle q,\eta\rangle\ge c|\eta|-C$ with $c>0$, because every half-space through $q$ carries mass bounded below in its
+interior. (iii) $\nabla A$ is a diffeomorphism from $\Omega$ onto $M$: for $q\in M$ the strictly convex function $A-\langle q,\cdot\rangle$ has a minimum by (i) and (ii), and there
+$\nabla A=q$; conversely the mean of $T$ under $p_\eta$ lies in $M$. Let $H(\eta)=\nabla^2A(\eta)$.
+
+The agent starts with a conjugate prior with density proportional to $\exp(\langle t_0,\eta\rangle-n_0A(\eta))$, where $n_0>0$
+and $t_0/n_0\in M$. After outcomes $x_1,\dots,x_n$ put $\nu=n_0+n$, $t=t_0+\sum_iT(x_i)$ and $q=t/\nu$, which lies in $M$. The
+posterior density is proportional to $\exp(\nu(\langle q,\eta\rangle-A(\eta)))$, and it is proper by (ii).
+Let $\hat\eta$ solve $\nabla A(\hat\eta)=q$. For $\eta,\zeta\in\Omega$ let
+\[
+D(\eta,\zeta)=A(\eta)-A(\zeta)-\langle\eta-\zeta,\nabla A(\zeta)\rangle=\KL(p_\zeta\|p_\eta)\ge0,\qquad
+J(\eta,\zeta)=D(\eta,\zeta)+D(\zeta,\eta).
+\]
+The posterior density is proportional to $\exp(-\nu D(\eta,\hat\eta))$. Write $\E$ for the expectation over
+$\eta$ under it and $\bar p=\E p_\eta$ for the predictive density. The \emph{expected information gain} of the next outcome
+is the mutual information
+\[
+I(q,\nu)=\E\,\KL(p_\eta\|\bar p).
+\]
+
+The utility of an outcome is $u(x)=\langle a,T(x)\rangle$ with a fixed $a\ne0$, and $\kappa u$ is the log-preference.
+A known alternative has mean utility $\mu_0$ and gives no information. The agent plays the unknown arm iff
+$\kappa\,\E\langle a,\nabla A(\eta)\rangle+I(q,\nu)>\kappa\mu_0$. This is one-step minimisation of the expected free energy, in the form of expected log-preference plus expected information gain about the parameter \cite{curious-gambler--markovic2021}. For coins with $a=1$, replacing $I$ by $1/(2\nu)$ gives the index \eqref{eq:curious-gambler--approximate-index}.
+
+\begin{lemma}[An exact identity]\label{lem:curious-gambler--jeffreys}
+Let the family be minimal with open natural parameter set and the prior conjugate, as above. For every $\nu>0$ and $q\in M$ we have $\E\nabla A(\eta)=q$ and $\E J(\eta,\hat\eta)=d/\nu$. Consequently $0<I(q,\nu)\le d/\nu$.
+\end{lemma}\uses{sec:curious-gambler--bankroll}\ReaderCites{calabi-metric-dimension-nine--diaconis-ylvisaker}
+
+\begin{proof}
+The first identity is due to Diaconis and Ylvisaker \cite{calabi-metric-dimension-nine--diaconis-ylvisaker}. To prove it here, write the posterior density as a constant times
+$e^{-\nu D(\eta,\hat\eta)}$, whose derivative in direction $e_j$ is $-\nu(\partial_jA(\eta)-q_j)$ times the density. On a line parallel to $e_j$ the density
+is unimodal and tends to $0$ at both ends, by (i) and (ii). So the integral of the derivative over the line is $0$, and that of its absolute value is twice the maximum on
+the line. These maxima are integrable over the lines by (ii). Hence $\E(\partial_jA(\eta)-q_j)=0$ by Fubini's theorem.
+
+For the second identity fix a unit vector $\omega$ and put
+$\psi(s)=D(\hat\eta+s\omega,\hat\eta)$ for $0\le s<s_1$, where $s_1\le\infty$ is where the ray leaves $\Omega$.
+Then $\psi$ is convex with $\psi(0)=\psi'(0)=0$, and $s\psi'(s)=J(\hat\eta+s\omega,\hat\eta)$. Also $s^de^{-\nu\psi(s)}\to0$ as $s\to s_1$.
+This is (i) if $s_1<\infty$ and (ii) if $s_1=\infty$. Integrating the derivative of $s^de^{-\nu\psi}$,
+\[
+\nu\int_0^{s_1}s\psi'(s)\,e^{-\nu\psi(s)}s^{d-1}\dd s=d\int_0^{s_1}e^{-\nu\psi(s)}s^{d-1}\dd s ,
+\]
+where both integrands are nonnegative. Integrate over $\omega$ in polar coordinates and divide by the
+normalising constant. For the last claim, $\bar p$ minimises $\E\,\KL(p_\eta\|r)$ over densities $r$; take $r=p_{\hat\eta}$, so that
+$I\le\E D(\hat\eta,\eta)\le\E J=d/\nu$. It is positive because the family is minimal and the posterior has a density.
+\end{proof}\uses{sec:curious-gambler--bankroll}
+
+\begin{remark}
+The second identity is a form of the classical fact that $\langle x-x_0,\nabla V(x)\rangle$ has mean $d$ under a density $e^{-V}$ on $\R^d$ that decays fast enough. Here it holds for every $\nu>0$ and every $q$, and it needs no approximation.
+\end{remark}\uses{lem:curious-gambler--jeffreys}
+
+\begin{lemma}[Half a nat per parameter]\label{lem:curious-gambler--half}
+Let the family be minimal with open natural parameter set and the prior conjugate. As $\nu\to\infty$, $\nu I(q,\nu)\to d/2$ uniformly for $q$ in compact subsets of $M$.
+\end{lemma}\uses{sec:curious-gambler--bankroll,lem:curious-gambler--jeffreys}
+
+\begin{proof}
+Fix a compact subset of $M$; then $\hat\eta$ stays in a compact set. Choose $\delta>0$ such that the closed
+$3\delta$-neighbourhood of that set lies in $\Omega$. All constants below are uniform. Let $\pi_\nu$ be the posterior,
+$\mathcal N$ the event $|\eta-\hat\eta|\le\delta$ and $\varepsilon=\pi_\nu(\mathcal N^c)$. By convexity along rays,
+$D(\eta,\hat\eta)\ge c|\eta-\hat\eta|^2$ on $\mathcal N$ and $\ge c\delta|\eta-\hat\eta|$ off $\mathcal N$. Hence the normalising constant is of order $\nu^{-d/2}$ and $\varepsilon\le Ce^{-c\nu}$.
+Off $\mathcal N$, integrating the derivative of $s^de^{-\nu\psi}$ from $\delta$ on, as in Lemma~\ref{lem:curious-gambler--jeffreys}, gives
+\begin{equation}\label{eq:curious-gambler--far}
+\nu\,\E\bigl[J(\eta,\hat\eta)\mathbf 1_{\mathcal N^c}\bigr]\le Ce^{-c\nu}.
+\end{equation}
+On $\mathcal N$ put $z=\sqrt\nu(\eta-\hat\eta)$. Laplace's method gives, uniformly, convergence of the density of $z$ to that of a centred Gaussian vector
+with covariance $H(\hat\eta)^{-1}$, with a dominating function $Ce^{-c|z|^2}$. Since
+$\nu D(\hat\eta,\eta)=\tfrac12\langle z,H(\hat\eta)z\rangle+O(|z|^3\nu^{-1/2})$, which is at most $C|z|^2$ on $\mathcal N$, we get with \eqref{eq:curious-gambler--far}
+\[
+\nu\,\E D(\hat\eta,\eta)\to\tfrac12\operatorname{tr}\bigl(HH^{-1}\bigr)=\tfrac d2 .
+\]
+By the compensation identity $I=\E D(\hat\eta,\eta)-\KL(\bar p\|p_{\hat\eta})$, it remains to show
+$\nu\KL(\bar p\|p_{\hat\eta})\to0$. Write $\bar p=(1-\varepsilon)p'+\varepsilon p''$ with $p',p''$ the mixtures over $\mathcal N$ and $\mathcal N^c$. By convexity
+$\KL(\bar p\|p_{\hat\eta})\le\KL(p'\|p_{\hat\eta})+\E[D(\hat\eta,\eta)\mathbf 1_{\mathcal N^c}]$, and the last term is
+exponentially small. For the first term use $\KL\le\chi^2$. With $\eta,\eta'$ independent from $\pi_\nu(\cdot\mid \mathcal N)$ and $y=\eta-\hat\eta$,
+$y'=\eta'-\hat\eta$,
+\[
+\chi^2(p'\|p_{\hat\eta})=\E e^{\Psi}-1,\qquad
+\Psi=A(\hat\eta+y+y')-A(\hat\eta+y)-A(\hat\eta+y')+A(\hat\eta),
+\]
+where all arguments stay in the $2\delta$-neighbourhood. Taylor's formula gives
+$\Psi=\langle y,H(\hat\eta)y'\rangle+O(|y||y'|(|y|+|y'|))$. Since $\Psi$ is bounded, $e^\Psi-1\le\Psi+C\Psi^2$. By the Laplace limit $\E|y|^k=O(\nu^{-k/2})$, and $\E y=o(\nu^{-1/2})$
+because the limit law is centred. Therefore
+\[
+\chi^2\le\langle\E y,H\,\E y\rangle+O(\nu^{-3/2})+O(\nu^{-2})=o(1/\nu).\qedhere
+\]
+\end{proof}\uses{lem:curious-gambler--jeffreys,sec:curious-gambler--bankroll}
+
+\subsection*{What the agent pays}
+We now add the assumptions on the outcomes. Let the outcomes $X_1,X_2,\dots$ of the unknown arm be independent with a common law $Q$ for which $T(X)\in K$ almost surely, $\E_Q|T(X)|<\infty$ and
+$\E_QT(X)\in M$. The law $Q$ need not belong to the family. Let $\mu_Q=\E_Qu(X)$ and $c_0=n_0\mu_0-\langle a,t_0\rangle$. Let
+$\tau_\kappa$ be the number of plays of the unknown arm before the known one is chosen. As in
+Theorem~\ref{thm:curious-gambler--coin} that choice is final. The \emph{amount paid} after $n$ plays is $L_n=\kappa\sum_{i\le n}(\mu_0-u(X_i))$, in nats of log-preference. It is computed from the outcomes that occur; by Wald's identity its mean at the leaving time is $\kappa$ times the expected total regret if $\mu_Q<\mu_0$.
+By $\E\nabla A(\eta)=q$ and $\nu(\mu_0-\langle a,q\rangle)=\sum_{i\le n}(\mu_0-u(X_i))+c_0$,
+\begin{equation}\label{eq:curious-gambler--stop}
+\text{the agent stops after $n$ plays, if not before, iff}\quad L_n+\kappa c_0\ \ge\ \nu I(q,\nu).
+\end{equation}
+
+\begin{theorem}[The bankroll is $d/2$ nats]\label{thm:curious-gambler--bankroll}
+Let the agent use a minimal exponential family with $d$ parameters and open natural parameter set $\Omega$, a conjugate prior with $n_0>0$ and $t_0/n_0\in M$, the exact expected information gain, and a utility $u=\langle a,T\rangle$, $a\ne0$. Let the outcomes be independent with a common law $Q$, not necessarily in the family, such that
+$T(X)\in K$ almost surely, $\E_Q|T(X)|<\infty$ and $\E_QT(X)$ is an interior point of $K$. Keep $\mu_0$, $Q$ and the prior fixed.
+\begin{enumerate}
+\item For every $\kappa>0$, almost surely, $L_n+\kappa c_0<d$ at every time $n$ at which the agent chooses the unknown arm.
+\item Suppose $\mu_Q<\mu_0$. As $\kappa\to0$, $L_{\tau_\kappa}\to d/2$ almost surely, and the expected total regret,
+weighted by $\kappa$, satisfies $\kappa(\mu_0-\mu_Q)\,\E_Q\tau_\kappa\to d/2$.
+\item Under the hypotheses of part 2 the information that the agent expected to gain, added over its plays, is
+$\sum_{n<\tau_\kappa}I_n=\bigl(\tfrac d2+o(1)\bigr)\ln\tfrac1\kappa$ almost surely, where $I_n$ is $I(q,\nu)$ after $n$ plays.
+\end{enumerate}
+\end{theorem}\uses{sec:curious-gambler--bankroll,lem:curious-gambler--jeffreys,lem:curious-gambler--half}\ReaderCites{curious-gambler--zhou2026}
+
+\begin{proof}
+Part 1 is \eqref{eq:curious-gambler--stop} with $\nu I\le d$. For part 2 let $\Delta=\mu_0-\mu_Q>0$. By the law of large numbers
+$q\to\E_QT(X)\in M$ almost surely, so $\rho_n:=\nu I_n\to d/2$ by Lemma~\ref{lem:curious-gambler--half}. For each fixed $n$ we have $I_n>0$, so the
+condition in \eqref{eq:curious-gambler--stop} fails at $n$ when $\kappa$ is small; hence $\tau_\kappa\to\infty$ almost surely. It is finite because $L_n\to\infty$ while $\rho_n\le d$. At $n=\tau_\kappa$ and at $n=\tau_\kappa-1$,
+\eqref{eq:curious-gambler--stop} gives
+\[
+\rho_{\tau_\kappa}\le L_{\tau_\kappa}+\kappa c_0<\rho_{\tau_\kappa-1}+\kappa\bigl(\mu_0-u(X_{\tau_\kappa})\bigr).
+\]
+Also $L_n/(\kappa n)\to\Delta$, so $\kappa\tau_\kappa$ is bounded, and $u(X_n)/n\to0$; so the last term tends to $0$ and
+$L_{\tau_\kappa}\to d/2$. It follows that $\kappa\tau_\kappa\to d/(2\Delta)$ almost surely.
+Let $\sigma_\kappa$ be the first $n$ with $L_n+\kappa c_0\ge d$. Then $\tau_\kappa\le\sigma_\kappa$. It is the first passage time of the walk with steps $Y_i=\mu_0-u(X_i)$ over the level $w=d/\kappa-c_0$, so $\kappa\sigma_\kappa\to d/\Delta$ almost surely by the law
+of large numbers. For large $b$ let $\Delta_b=\E\min(Y_1,b)>0$. The walk with steps $\min(Y_i,b)$ passes $w$ no earlier, at a value at most $w+b$, so Wald's identity
+gives $\E\sigma_\kappa\le(w+b)/\Delta_b$. Hence $\limsup\kappa\E\sigma_\kappa\le d/\Delta_b$, and $b\to\infty$ and Fatou's lemma give $\kappa\E\sigma_\kappa\to d/\Delta$. So the
+family $\kappa\sigma_\kappa$ is uniformly integrable as $\kappa\to0$, and so is $\kappa\tau_\kappa$. Hence $\kappa\Delta\E\tau_\kappa\to d/2$.
+For part 3, $I_n\sim d/(2n)$ and $\ln\tau_\kappa=\ln(1/\kappa)+O(1)$ almost surely.
+\end{proof}\uses{lem:curious-gambler--jeffreys,lem:curious-gambler--half,sec:curious-gambler--bankroll,thm:curious-gambler--coin}
+
+\begin{remark}\label{rem:curious-gambler--sense}
+So $d/2$ nats is the total price, not the total information. When $\kappa$ is small the agent pays about $d/2$ nats of log-preference and expects about $\tfrac d2\ln(1/\kappa)$ nats of information in return. In the limit the price does not depend on the family, the
+conjugate prior, the linear utility, the size of the gap or the truth of the model. Part 1 bounds $L_n+\kappa c_0$ and not $L_n$: the amount paid while playing can exceed $d$ by $\kappa|c_0|$, a term of order $\kappa$ from the prior, and the last outcome before the agent leaves can add a further $\kappa(\mu_0-u(X_{\tau_\kappa}))$.
+\end{remark}\uses{thm:curious-gambler--bankroll}
+
+\begin{remark}[Which hypotheses are used]\label{rem:curious-gambler--hypotheses}
+That $\Omega$ is open is used in facts (i) and (iii) and at the ends of the rays in Lemma~\ref{lem:curious-gambler--jeffreys}. Families whose natural parameter set contains boundary points are not covered. That the mean of $T$ is interior is used to apply Lemma~\ref{lem:curious-gambler--half}. The model may be wrong because $u$ is linear in $T$: the posterior mean of the utility then follows the
+sample mean. For finitely many outcomes and all positive probability vectors every nonconstant utility is linear in $T$ up to a constant, which can be moved into $\mu_0$. For Bernoulli arms, the approximate index and more than one unknown arm, Theorem~5 of Zhou, Li and Wang \cite{curious-gambler--zhou2026} has a cost of this kind as an upper bound.
+\end{remark}\uses{thm:curious-gambler--bankroll,lem:curious-gambler--jeffreys,lem:curious-gambler--half}\ReaderCites{curious-gambler--zhou2026}
+
+\begin{lemma}[Finitely many outcomes]\label{lem:curious-gambler--categorical}
+Let the outcomes be $1,\dots,k$ with $k\ge2$, the family be that of all probability vectors with positive entries, so $d=k-1$, and the prior be a Dirichlet law with weights $\alpha_x>0$; this is a conjugate prior with $n_0=\sum_x\alpha_x$. If outcome $x$ has
+occurred $n_x$ times, put $\beta_x=\alpha_x+n_x$ and $\nu=\sum_x\beta_x$. With $\digamma$ the logarithmic derivative of the
+gamma function let
+\[
+f(s)=s\bigl(\digamma(s+1)-\ln s\bigr),\quad s>0 .
+\]
+Then the exact expected information gain is given by $\nu I=\sum_xf(\beta_x)-f(\nu)$.
+The function $f$ increases strictly from $0$ to $\tfrac12$ on $(0,\infty)$. Hence $\nu I<(k-1)/2=d/2$ for every sample.
+\end{lemma}\uses{sec:curious-gambler--bankroll}
+
+\begin{proof}
+For a Dirichlet vector $\vartheta$ we have $\E\vartheta_x\ln\vartheta_x=\tfrac{\beta_x}\nu(\digamma(\beta_x+1)-\digamma(\nu+1))$. The information gain is
+$\sum_x(\E\vartheta_x\ln\vartheta_x-\tfrac{\beta_x}\nu\ln\tfrac{\beta_x}\nu)$, which is the stated formula. From
+$\ln s-\digamma(s)=\int_0^\infty g(w)e^{-sw}\dd w$ with $g(w)=(1-e^{-w})^{-1}-w^{-1}$ and
+$\digamma(s+1)=\digamma(s)+1/s$ we get $f(s)=1-\int_0^\infty g(w/s)e^{-w}\dd w$. The function $g$ increases strictly from
+$\tfrac12$ to $1$, so $f$ increases strictly from $0$ to $\tfrac12$. Let $\beta_y$ be one of the parameters. Since $f(\beta_y)<f(\nu)$,
+$\nu I<\sum_{x\ne y}f(\beta_x)<(k-1)/2$.
+\end{proof}\uses{sec:curious-gambler--bankroll}
+\section{How often a better arm is lost}\label{sec:curious-gambler--losing}\ReaderFocus{thm:curious-gambler--faces}
+
+We keep the arm, the agent, the notation and all hypotheses of Theorem~\ref{thm:curious-gambler--bankroll}. Now the unknown arm is better, $\mu_Q>\mu_0$. The agent \emph{loses} it if $\tau_\kappa<\infty$, that is, if it leaves the arm for ever. For small $\kappa$ this is rare, and we ask for the exponential rate in $1/\kappa$.
+
+\begin{proposition}[A better arm, every family]\label{prop:curious-gambler--tilt}
+Under the hypotheses of Theorem~\ref{thm:curious-gambler--bankroll} let $\mu_Q>\mu_0$ and suppose that $r>0$ solves $\E_Qe^{-r(u(X)-\mu_0)}=1$. Let $Q'$ have density
+$e^{-r(u-\mu_0)}$ with respect to $Q$, and suppose that $\E_{Q'}|T(X)|<\infty$, $\E_{Q'}T(X)\in M$ and $\E_{Q'}u(X)<\mu_0$. Then
+\[
+\limsup_{\kappa\to0}\ \kappa\ln\frac1{\Prob_Q(\tau_\kappa<\infty)}\le\frac{rd}2 .
+\]
+Equality holds, with the limit in place of the upper limit, if in addition $\mu_0-u(X)$ is bounded above, $\nu I(q,\nu)\to d/2$ as $\nu\to\infty$ uniformly
+in $q\in M$, and $\nu I(q,\nu)$ is bounded below by a positive constant for $q\in M$ and $\nu\ge n_0$.
+\end{proposition}\uses{sec:curious-gambler--bankroll,thm:curious-gambler--bankroll}
+
+\begin{proof}
+A change of measure gives $\Prob_Q(\tau_\kappa<\infty)=\E_{Q'}\exp(-rL_{\tau_\kappa}/\kappa)$, because
+$\tau_\kappa<\infty$ almost surely under $Q'$. By Jensen's inequality this is at least $\exp(-r\E_{Q'}L_{\tau_\kappa}/\kappa)$. By Wald's
+identity and Theorem~\ref{thm:curious-gambler--bankroll} under $Q'$, $\E_{Q'}L_{\tau_\kappa}=\kappa(\mu_0-\mu_{Q'})\E_{Q'}\tau_\kappa\to d/2$.
+For the converse let $\nu I\ge i_0>0$ and $\mu_0-u(X)\le C$. By \eqref{eq:curious-gambler--stop}, $i_0\le L_{\tau_\kappa}+\kappa c_0\le\kappa(C\tau_\kappa+c_0)$, so
+$\tau_\kappa\ge n(\kappa)$ with $n(\kappa)\to\infty$ not random. By uniformity $L_{\tau_\kappa}\ge\nu I-\kappa c_0\ge\tfrac d2-o(1)$ with a bound that is not
+random, and $\Prob_Q(\tau_\kappa<\infty)\le\exp(-r(\tfrac d2-o(1))/\kappa)$.
+\end{proof}\uses{thm:curious-gambler--bankroll,sec:curious-gambler--bankroll}
+
+\begin{example}\label{ex:curious-gambler--exponential}
+Let the outcomes be exponential waiting times with unknown rate, also under $Q$, let $u(x)=x$ and $0<\mu_0<\mu_Q$. The posterior of the rate is a gamma law with shape $\nu+1$, and
+a direct computation gives $I=\digamma(\nu+2)-\ln(\nu+1)$, which depends on $\nu$ only, where $\digamma$ is the logarithmic derivative of the gamma function. It is positive and $\nu I\to\tfrac12$. The shortfall $\mu_0-u$ is at
+most $\mu_0$. So equality holds in Proposition~\ref{prop:curious-gambler--tilt}: a better exponential arm is lost with probability $e^{-(r/2+o(1))/\kappa}$, where $Q'$ is the exponential law with rate $r+1/\mu_Q$.
+\end{example}\uses{prop:curious-gambler--tilt}
+
+\subsection*{Finitely many outcomes: the exact rate}
+
+Let the outcomes be $1,\dots,k$ with $k\ge2$, the family that of all positive probability vectors, the prior Dirichlet with weights $\alpha_x>0$, and $u$ any real function on the outcomes, with
+$\min_xu_x<\mu_0$. Let the true probabilities $\theta_x$ all be positive, with $\sum_x\theta_xu_x>\mu_0$. Let $f$ be the function in
+Lemma~\ref{lem:curious-gambler--categorical}. For a nonempty set $F$ of outcomes with $\min_Fu<\mu_0$ define
+\[
+g_F=\frac{|F|-1}2+\sum_{x\notin F}f(\alpha_x),\qquad
+r_F>0\ \text{the largest solution of}\ \sum_{x\in F}\theta_xe^{-r(u_x-\mu_0)}=1 .
+\]
+
+\begin{theorem}[Loss through unseen outcomes]\label{thm:curious-gambler--faces}
+Let there be finitely many outcomes, a Dirichlet prior and the exact expected information gain, and let the unknown arm be better, with all $\theta_x>0$, as above. Each $r_F$ exists, and
+\[
+\lim_{\kappa\to0}\ \kappa\ln\frac1{\Prob_\theta(\tau_\kappa<\infty)}=\min_Fg_Fr_F ,
+\]
+the minimum being over the nonempty sets $F$ of outcomes with $\min_Fu<\mu_0$.
+\end{theorem}\uses{sec:curious-gambler--losing,lem:curious-gambler--categorical,sec:curious-gambler--bankroll}
+
+\begin{proof}
+The set $F$ stands for the outcomes that occur often on a losing path. Let $\Lambda_F(r)=\sum_{x\in F}\theta_xe^{-r(u_x-\mu_0)}$. It is convex and tends to infinity. If $F$ is proper then
+$\Lambda_F(0)<1$; if $F$ is everything then $\Lambda_F(0)=1$ and $\Lambda_F'(0)<0$. So there is exactly one positive solution
+$r_F$, and $\Lambda_F'(r_F)>0$. Let $\theta^F$ be the probability vector on $F$ with entries
+$\theta_xe^{-r_F(u_x-\mu_0)}$. Its mean utility is below $\mu_0$, since $\Lambda_F'(r_F)>0$. For a probability vector $w$ on $F$, with $u(w)=\sum_xw_xu_x$,
+\begin{equation}\label{eq:curious-gambler--face}
+\KL(w\|\theta)=r_F(\mu_0-u(w))+\KL(w\|\theta^F)\ge r_F(\mu_0-u(w)).
+\end{equation}
+
+\emph{Lower bound for the probability.} Fix $F$. Sample from $\theta^F$. The outcomes in $F$ occur infinitely often and the others
+never, so $\nu I\to g_F$ almost surely by Lemma~\ref{lem:curious-gambler--categorical}. Here $g_F>0$, and $\nu I$ is bounded. The proof of part 2 of
+Theorem~\ref{thm:curious-gambler--bankroll} uses only these facts about $\nu I$ and gives $\E L_{\tau_\kappa}\to g_F$. On sequences in $F$ the likelihood ratio of $\theta$ to
+$\theta^F$ is $\prod_ie^{r_F(u(X_i)-\mu_0)}=e^{-r_FL_n/\kappa}$. As in Proposition~\ref{prop:curious-gambler--tilt},
+$\Prob_\theta(\tau_\kappa<\infty)\ge\exp(-(r_Fg_F+o(1))/\kappa)$.
+
+\emph{Upper bound.} Put $G=\nu I=\sum_xf(\alpha_x+n_x)-f(\nu)$. Then $\inf G=g_*>0$ over all samples, since $G>0$ for each one and along a sequence of
+samples with $\nu\to\infty$ some counts tend to infinity, so every limit point is at least $\tfrac{j-1}2+\sum f(\cdot)$ with $j\ge1$ unbounded counts and the
+sum over the other $k-j$ outcomes, which is positive because $k\ge2$. A sample with $n$ outcomes and frequencies $w$ at which the agent stops satisfies, by \eqref{eq:curious-gambler--stop},
+\begin{equation}\label{eq:curious-gambler--needs}
+\kappa\bigl(n(\mu_0-u(w))+c_0\bigr)\ge G\ge g_* .
+\end{equation}
+Hence $n\ge c/\kappa$ for some $c>0$ and small $\kappa$. By Hoeffding's inequality and $\sum\theta_xu_x>\mu_0$, the probability that
+\eqref{eq:curious-gambler--needs} holds for some $n\ge C/\kappa$ is at most $e^{-c'C/\kappa}$ up to a constant factor, where $c'>0$ does not depend on $C$. Choose $C$ so large that this
+is negligible. For $c/\kappa\le n\le C/\kappa$ there are at most $(C/\kappa+1)^{k+1}$ count vectors, and each has probability at most $e^{-n\KL(w\|\theta)}$. So it
+suffices to bound $n\KL(w\|\theta)$ below.
+
+Fix $\varepsilon>0$ and take $m_0$ with $f(m_0)\ge\tfrac12-\varepsilon$. Let $F$ be the set of outcomes with $n_x\ge m_0$; it is
+nonempty for small $\kappa$. Then $G\ge|F|(\tfrac12-\varepsilon)+\sum_{x\notin F}f(\alpha_x)-\tfrac12\ge g_F-k\varepsilon$. Let $w'$ be $w$ restricted to $F$ and normalised. Then
+$|w-w'|=O(\kappa)$, and $\KL(\cdot\|\theta)$ is uniformly continuous, so by \eqref{eq:curious-gambler--face}, when $\min_Fu<\mu_0$,
+\[
+n\KL(w\|\theta)\ge r_Fn(\mu_0-u(w))-o(1/\kappa)\ge\frac{r_F(g_F-k\varepsilon)-o(1)}\kappa .
+\]
+If $\min_Fu\ge\mu_0$, then $n(\mu_0-u(w))$ is bounded and \eqref{eq:curious-gambler--needs} fails for small $\kappa$. Now let $\kappa\to0$ and then
+$\varepsilon\to0$.
+\end{proof}\uses{lem:curious-gambler--categorical,thm:curious-gambler--bankroll,prop:curious-gambler--tilt,sec:curious-gambler--losing}
+
+\begin{corollary}[Two ways to lose a coin]\label{cor:curious-gambler--euler}
+Let the unknown arm be a coin with uniform prior and success probability $\theta>\tfrac12$, let the known coin be fair, and let the agent use the exact
+information gain. Let $\gamma$ be Euler's constant. Then
+\[
+\lim_{\kappa\to0}\kappa\ln\frac1{\Prob_\theta(\tau_\kappa<\infty)}
+=\min\Bigl(\ln\frac\theta{1-\theta},\ 2(1-\gamma)\ln\frac1{1-\theta}\Bigr).
+\]
+The first term is the smaller one exactly for $\theta\le\theta_*$, where $\theta_*$ is the solution in $(\tfrac12,1)$ of $\theta=(1-\theta)^{2\gamma-1}$.
+\end{corollary}\uses{thm:curious-gambler--faces}
+
+\begin{proof}
+Outcomes are heads and tails, $u$ is $1$ and $0$, and $\mu_0=\tfrac12$. For $F$ equal to both outcomes $g_F=\tfrac12$ and
+$\theta e^{-r/2}+(1-\theta)e^{r/2}=1$ gives $r_F=2\ln\tfrac\theta{1-\theta}$. For $F$ equal to tails, $g_F=f(1)=\digamma(2)=1-\gamma$ and
+$(1-\theta)e^{r/2}=1$. The set containing only heads is excluded. The first term is at most the second iff $\ln\theta\le(2\gamma-1)\ln(1-\theta)$; the left side
+increases in $\theta$ and the right side decreases, as $2\gamma>1$, and the order changes once in $(\tfrac12,1)$: at $\tfrac12$ the left side is
+smaller because $2\gamma-1<1$, and at $1$ it is larger.
+\end{proof}\uses{thm:curious-gambler--faces,lem:curious-gambler--categorical}
+
+\begin{remark}\label{rem:curious-gambler--theta-star}\evidence{constants}
+Numerically $\theta_*=0.78735$. Above it the rate is that of seeing tails only, from the first toss to the last. The agent then leaves after paying $1-\gamma=0.4228$ nats and not $\frac12$. So the law of half a nat per parameter, which holds for all worse arms with an interior mean, does not give the rate at which very good arms are lost.
+The prior weight of heads matters here even in the limit: for a beta prior with weight $\alpha$ for heads the constant $1-\gamma$ becomes $f(\alpha)$.
+\end{remark}\uses{cor:curious-gambler--euler}
+\section{Several unknown arms}\label{sec:curious-gambler--arms}\ReaderFocus{thm:curious-gambler--choice}
+
+With several unknown arms, where the agent settles in the long run is decided by the lowest index that each arm ever shows.
+
+There are $k\ge2$ unknown arms. Arm $i$ has its own minimal exponential family with open natural parameter set, as in Section~\ref{sec:curious-gambler--bankroll}, with $d_i$ parameters, its own conjugate prior, its own linear utility $u_i$ and
+its own law $Q_i$ of outcomes; outcomes of different arms are independent. The agent plays an arm with the largest index
+$J_i=\kappa\,\E_iu_i+I_i$, where $\E_iu_i$ is the posterior mean utility and $I_i$ the expected information gain of arm $i$. Ties are
+broken in any way. Let $J_i(n)$ be the index of arm $i$ after its first $n$ plays, defined for all $n\ge0$ from an infinite sequence
+of outcomes for that arm, whether or not the agent plays it. The \emph{worst moment} of arm $i$ is
+$M_i=\inf_{n\ge0}J_i(n)$. Worst moments of different arms are independent.
+
+\begin{lemma}[The best worst moment wins]\label{lem:curious-gambler--infimum}
+Let the agent play infinitely many rounds, each time an arm with the largest index, and let the index of an arm change only when that arm is played, as above. If $M_i>M_j$ then arm $j$ is played finitely often. So if one arm has a worst moment larger than all others, the
+agent plays that arm in all but finitely many rounds.
+\end{lemma}\uses{sec:curious-gambler--arms}\ReaderCites{curious-gambler--zhou2026}
+
+\begin{proof}
+There is $n$ with $J_j(n)<M_i$. If arm $j$ were played more than $n$ times, then at its play number $n+1$ its index
+$J_j(n)$ would be at least that of arm $i$, which is at least $M_i$. This is a contradiction.
+\end{proof}\uses{sec:curious-gambler--arms}
+
+For Bernoulli arms and the regularised greedy index this reduction to independent minima is the first part of Theorem~3 of Zhou, Li and Wang \cite{curious-gambler--zhou2026}. The approximate index of Section~\ref{sec:curious-gambler--coin} is of that form by Remark~\ref{rem:curious-gambler--zhou-coin}. The argument is the same for every index that changes only when its arm is played.
+
+\begin{theorem}[Law of the worst moment]\label{thm:curious-gambler--worst}
+Consider one arm with $d$ parameters, as above, with the exact expected information gain. Let its outcomes be independent with a fixed law $Q$ such that $T(X)\in K$ almost surely, $\E_Q|T(X)|<\infty$ and $\E_QT(X)\in M$, and let $u(X)$ have mean $\mu$ and
+finite variance $s^2>0$. Then, as $\kappa\to0$,
+\[
+\frac1\kappa\Bigl(\mu-\frac{M_1}\kappa\Bigr)\ \longrightarrow\ \frac{s^2}d\,E\quad\text{in law},
+\]
+where $E$ is exponential with mean $1$.
+\end{theorem}\uses{sec:curious-gambler--arms,sec:curious-gambler--bankroll}\ReaderCites{curious-gambler--zhou2026}
+
+\begin{proof}
+Since $J_1(n)\to\kappa\mu$, the left side is nonnegative. Fix $y>0$ and let $U_n=\sum_{i\le n}(\mu-u(X_i))$. By \eqref{eq:curious-gambler--stop} with $\mu_0$ replaced by $\mu-\kappa y$, the event
+$M_1<\kappa(\mu-\kappa y)$ says that for some $n\ge0$
+\begin{equation}\label{eq:curious-gambler--scaled}
+\kappa U_n-\kappa^2yn+\kappa c>\rho_n,\qquad\rho_n=\nu I(q,\nu),
+\end{equation}
+with $c$ bounded as $\kappa\to0$. By Lemma~\ref{lem:curious-gambler--half} and the law of large numbers $\rho_n\to d/2$ almost surely, and
+$\rho_n>0$ for every $n$. Write $n=v/\kappa^2$. By Donsker's theorem $v\mapsto\kappa U_{v/\kappa^2}$ converges in law to $sW$ on compact intervals, where $W$ is
+a standard Brownian motion.
+
+\emph{Early times.} Let $\varepsilon>0$. For each fixed $n_1$, \eqref{eq:curious-gambler--scaled} fails for all $n\le n_1$ when $\kappa$ is small. With high
+probability $\rho_n\ge d/4$ for all $n\ge n_1$ if $n_1$ is large. By Kolmogorov's inequality,
+$\kappa\max_{n\le\varepsilon/\kappa^2}|U_n|\ge d/8$ has probability at most $64\varepsilon s^2/d^2$. So the probability of
+\eqref{eq:curious-gambler--scaled} for some $n\le\varepsilon/\kappa^2$ has upper limit at most $64\varepsilon s^2/d^2$.
+
+\emph{Late times.} By the H\'ajek--R\'enyi inequality,
+$\Prob(\sup_{n\ge V/\kappa^2}U_n/n\ge\kappa y/2)\le C s^2/(y^2V)$. Outside this event the left side of \eqref{eq:curious-gambler--scaled} is at most $\kappa c$ minus a positive number for
+$n\ge V/\kappa^2$, so \eqref{eq:curious-gambler--scaled} fails for small $\kappa$.
+
+\emph{Middle times.} On $\varepsilon\le v\le V$ we have $\rho_n\to d/2$ uniformly, almost surely. The maximum of $sW_v-yv$ over this interval has a continuous law, so
+the probability of \eqref{eq:curious-gambler--scaled} for some such $n$ converges to $\Prob(\max_{\varepsilon\le v\le V}(sW_v-yv)>d/2)$.
+Let $\varepsilon\to0$ and $V\to\infty$. The limit is $\Prob(\sup_{v\ge0}(sW_v-yv)>d/2)=e^{-yd/s^2}$, the probability that $s^2E/d>y$.
+\end{proof}\uses{lem:curious-gambler--half,sec:curious-gambler--bankroll,sec:curious-gambler--arms}
+
+\begin{remark}[Credit]\label{rem:curious-gambler--zhou-worst}
+For Bernoulli arms and the approximate index this law is contained in Lemma~D.4 of \cite{curious-gambler--zhou2026}: there the tail of the worst moment is $e^{-\lambda x}(1+o(1))$ with $\lambda=2\Delta/(\theta(1-\theta))$, uniformly in a range of $x$ that includes multiples of $1/\Delta$, and here $\Delta=\frac1{2\kappa}+1-2\theta$. What is added is the exact information gain, all
+exponential families and the number $d$.
+\end{remark}\uses{thm:curious-gambler--worst,rem:curious-gambler--zhou-coin}\ReaderCites{curious-gambler--zhou2026}
+
+\begin{theorem}[The final choice among equal arms with known bonuses]\label{thm:curious-gambler--choice}
+Let each arm satisfy the hypotheses of Theorem~\ref{thm:curious-gambler--worst}, with variance $s_i^2$ and $d_i$ parameters. Let all arms have
+the same mean utility $\mu$, and let the agent have in addition a known bonus $\kappa\delta_i$ of utility for each play of arm $i$, with $\delta_i\in\R$ fixed, so that its index is $J_i+\kappa^2\delta_i$. Let $E_1,\dots,E_k$ be
+independent exponential variables with mean $1$. As $\kappa\to0$, the probability that the agent plays arm $i$ in all but finitely many rounds tends to
+\[
+\Prob\Bigl(\delta_i-\frac{s_i^2}{d_i}E_i>\delta_j-\frac{s_j^2}{d_j}E_j\ \text{ for all }j\ne i\Bigr).
+\]
+For two arms with $\delta_1-\delta_2=\delta\ge0$ and $b_i=s_i^2/d_i$, arm $2$ is kept with limiting probability
+$\dfrac{b_1}{b_1+b_2}\,e^{-\delta/b_1}$.
+\end{theorem}\uses{sec:curious-gambler--arms,thm:curious-gambler--worst,lem:curious-gambler--infimum}\ReaderCites{curious-gambler--alptekinoglu2021,curious-gambler--alptekinoglu2016,curious-gambler--zhou2026}
+
+\begin{proof}
+The bonus adds $\kappa^2\delta_i$ to every index of arm $i$, so $(M_i-\kappa\mu)/\kappa^2$ converges in law to $\delta_i-b_iE_i$ by
+Theorem~\ref{thm:curious-gambler--worst}, jointly by independence. The limits have continuous laws, so there are no ties in the limit, and Lemma~\ref{lem:curious-gambler--infimum} applies. For two
+arms, $\Prob(b_1E_1>\delta+b_2E_2)=\E e^{-(\delta+b_2E_2)/b_1}=e^{-\delta/b_1}/(1+b_2/b_1)$.
+\end{proof}\uses{thm:curious-gambler--worst,lem:curious-gambler--infimum}
+
+\begin{remark}[Bonuses, not gaps]\label{rem:curious-gambler--exponomial}
+Utilities reduced by independent exponential variables whose means may differ from option to option define the heteroscedastic exponomial choice model of Alptekino\u glu and Semple \cite{curious-gambler--alptekinoglu2021}. So for arms of equal mean, known bonuses of order $\kappa$ and small $\kappa$, the final choices of a population of curious agents follow
+that model. The earlier exponomial model \cite{curious-gambler--alptekinoglu2016}, with one common scale, is the case in which all $s_i^2/d_i$ are equal. Without bonuses and with two arms, the agent settles more often on the arm with the smaller $s_i^2/d_i$: the less noisy one, or the one whose model has more parameters.
+
+Theorem~\ref{thm:curious-gambler--choice} is proved for a bonus that the agent knows. It is not a statement about arms whose true means differ by $\kappa\delta$, because then the laws $Q_i$ change with $\kappa$ and Theorem~\ref{thm:curious-gambler--worst} does not apply as it stands. For Bernoulli arms, the approximate index and nonzero gaps in the true means that are all of order $\kappa^s$ with a common $s\in(\frac12,1)$,
+Theorem~4 of \cite{curious-gambler--zhou2026} gives closed asymptotic formulas for the probability that a given worse arm is the final choice.
+\end{remark}\uses{thm:curious-gambler--choice,thm:curious-gambler--worst}\ReaderCites{curious-gambler--alptekinoglu2021,curious-gambler--alptekinoglu2016,curious-gambler--zhou2026}
+
+\begin{theorem}[Coins: every arm can win, and the rate]\label{thm:curious-gambler--coins}
+Let the $k\ge2$ arms be unknown coins with success probabilities $\theta_i\in(0,1)$ and uniform priors, and let the utility be $1$ for heads and $0$ for tails.
+\begin{enumerate}
+\item For every $\kappa>0$ and every $i$, with positive probability the agent plays arm $i$ in all but finitely many rounds. This holds for the exact information gain and for the approximation $1/(2\nu)$.
+\item Let there be two arms, $\theta_1>\theta_2$, and the exact information gain, and let $\gamma$ be Euler's constant. Let $r>0$ solve
+$\theta_1e^{-r(1-\theta_2)}+(1-\theta_1)e^{r\theta_2}=1$. The probability $P_\kappa$ that arm $1$ is played finitely often satisfies
+\[
+\lim_{\kappa\to0}\kappa\ln\frac1{P_\kappa}=\min\Bigl(\frac r2,\ \frac{1-\gamma}{\theta_2}\ln\frac1{1-\theta_1}\Bigr).
+\]
+\end{enumerate}
+\end{theorem}\uses{sec:curious-gambler--arms,thm:curious-gambler--faces,lem:curious-gambler--infimum}\ReaderCites{curious-gambler--zhou2026}
+
+\begin{proof}
+\emph{Part 1.} All indices are positive and $J_i(n)\to\kappa\theta_i>0$, so $M_i>0$ almost surely and $\Prob(M_i>v)>0$ for some
+$v>0$. If arm $j$ shows only tails in its first $n$ plays, its index is at most $(\kappa+1)/(n+2)$ by Lemma~\ref{lem:curious-gambler--jeffreys}, which is
+below $v$ for large $n$. So $\Prob(M_j<v)>0$ for all $j\ne i$. Use independence and Lemma~\ref{lem:curious-gambler--infimum}.
+
+\emph{Part 2.} By Theorem~\ref{thm:curious-gambler--faces} with one unknown arm of parameter $\theta_1$ and a known value $\mu_0\in(0,\theta_1)$, the probability that
+$J_1(n)\le\kappa\mu_0$ for some $n$ has rate $\Gamma(\mu_0)=\min(r(\mu_0)/2,(1-\gamma)\mu_0^{-1}\ln\frac1{1-\theta_1})$, where $r(\mu_0)$ is
+the root with $\theta_2$ replaced by $\mu_0$. This is continuous in $\mu_0$. If arm $1$ is played finitely often then $M_1\le M_2\le\kappa\theta_2$, the last step because
+$J_2(n)\to\kappa\theta_2$. So $J_1(n)\le\kappa(\theta_2+\varepsilon)$ for some $n$, and the lower limit of $\kappa\ln(1/P_\kappa)$ is at least $\Gamma(\theta_2+\varepsilon)$. Conversely,
+if $J_1(n)\le\kappa(\theta_2-\varepsilon)$ for some $n$ and $M_2>\kappa(\theta_2-\varepsilon)$, then arm $1$ is played finitely often. These events are independent, the second has
+probability tending to $1$ by Theorem~\ref{thm:curious-gambler--worst}, and the first has rate $\Gamma(\theta_2-\varepsilon)$. Let $\varepsilon\to0$.
+\end{proof}\uses{thm:curious-gambler--faces,thm:curious-gambler--worst,lem:curious-gambler--infimum,lem:curious-gambler--jeffreys}
+\section{Conclusion and limits}\label{sec:curious-gambler--limits}\ReaderFocus{thm:curious-gambler--bankroll}
+
+The gap to the known arm decides how long a weakly motivated curious agent stays with a worse arm, but not what the stay costs. The cost is set by the number of unknown parameters, because the value of one more observation falls like $d/(2n)$ for every arm that satisfies the hypotheses of Theorem~\ref{thm:curious-gambler--bankroll}. For one coin against a fair one, leaving at a fixed loss is also the
+best that can be done against all better coins with the same regret at the worse ones. For better arms the allowance can shrink. If some outcomes are never seen, the agent expects to learn less about them than half a nat per parameter would say, and a very good coin is lost at a rate that contains Euler's constant.
+
+The results have the following limits.
+\begin{enumerate}
+\item The price $d/2$ is a limit for $\kappa\to0$ at a fixed law $Q$ and a fixed prior. At a given $\kappa$ we prove only $L_n+\kappa c_0<d$ while the arm is played. For finitely many outcomes and a Dirichlet prior, Lemma~\ref{lem:curious-gambler--categorical} improves $d$ to $d/2$ here.
+\item The hypotheses of Theorem~\ref{thm:curious-gambler--bankroll} are an open natural parameter set, a conjugate prior, the exact expected information gain, a utility linear in the sufficient statistic, and independent outcomes with a common law for which this statistic lies in the convex support of the model and is integrable with mean in the interior of that support. Curved families and priors that are not conjugate are not treated.
+\item The comparison with the known arm assumes that the known arm teaches nothing and that its mean utility is known.
+\item Theorem~\ref{thm:curious-gambler--optimal} is for coins against a fair coin and an infinite horizon. It compares rules by the probability of losing a better coin at a given bound for the regret at worse coins. It does not say that the agent has small regret: at a fixed $\kappa$ a better coin is lost with positive probability, and the regret then grows linearly.
+\item The number $0.1877$ and the comparison with all policies are numerical.
+\item Theorems~\ref{thm:curious-gambler--faces} and~\ref{thm:curious-gambler--coins} give exponential rates and no prefactors. Proposition~\ref{prop:curious-gambler--tilt} gives the exact rate only under its additional uniform hypotheses.
+\item Theorem~\ref{thm:curious-gambler--choice} is for arms of equal mean and bonuses that the agent knows. It is not proved here for true means that approach each other as $\kappa\to0$.
+\end{enumerate}
+\endgroup
