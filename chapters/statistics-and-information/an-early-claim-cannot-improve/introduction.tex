@@ -1,0 +1,90 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{thm:floor}
+
+You collect data, look at them, and stop when you like. What may you claim about the next point?
+
+Take the simplest prediction. After $n$ independent points from one law without atoms, predict that the next point lies below the largest one so far. If $n$ was fixed in advance, this fails with probability $\frac1{n+1}$, because each of the $n+1$ points is equally likely to be the largest. Now suppose that you stopped at a size $T$ that depends on what you saw. May you still claim $\frac1{T+1}$?
+
+In general you may not. Somebody who knows the population can wait until the largest point is unusually low for the size of the sample, and stop there. For instance, take at least $n_0$ points, and stop at the first size $n$ at which the probability of a miss, given the sample, is at least $\frac2n$. Such a size comes sooner or later with probability one. For large $n_0$ the next point is then missed with probability about $0.76/n_0$, while the claim $\frac1{T+1}$ has mean about $0.31/n_0$. The claim is too small by a factor of $2.4$, and with a number larger than $2$ in the rule the factor grows beyond every bound.
+
+There is a claim that is always safe. Before sampling, fix the smallest size $n_0$ at which you might stop, and claim $\frac1{n_0+1}$ wherever you stop. More data can only lower the probability of a miss. This looks wasteful, since after $100\,n_0$ points a miss is typically about a hundred times less likely. We prove that it cannot be improved by a claim that is fixed in advance as a function of the sample size: if such a claim is exact at $n_0$ and holds for all stopping times, it may never fall below its first value. We also compute what every excess at the start buys later, what an adversary gains against the claim $\frac1{T+1}$, and the correction, to first order, that a prediction set of a fixed level such as $90\%$ needs.
+
+\subsection{The setting}\label{sec:setting}
+
+Let $X_1,X_2,\dots$ be independent real points with a common law $\mu$ without atoms. The points are adapted to a filtration $(\mathcal F_n)$ such that $X_{n+1}$ is independent of $\mathcal F_n$; here $\mathcal F_n$ is what is known when $n$ points have been taken. A \emph{stopping time} $T$ is a random sample size such that the decision to stop at $n$ is made from $\mathcal F_n$. So it may use the positions of the points, the law $\mu$ and extra randomness, but not the points to come. All stopping times are finite almost surely.
+
+Fix a rank $j\ge1$. For $n\ge j$ we predict that the next point lies below the $j$-th largest of $X_1,\dots,X_n$. Let $M_n$ be the \emph{miss}, the probability given the sample that this is false. It is the $\mu$-mass above the $j$-th largest point. With
+\begin{equation}\label{eq:uniform-scale}
+  U_i=\mu(X_i,\infty)
+\end{equation}
+the $U_i$ are independent and uniform on $[0,1]$, and $M_n$ is the $j$-th smallest of $U_1,\dots,U_n$. So all statements below hold for every $\mu$ without atoms with the same constants, and $\E M_n=\frac j{n+1}$, the \emph{nominal miss} of the size $n$. For $j=1$ the prediction is ``below the sample maximum'', and
+\[
+  M_n=\min(U_1,\dots,U_n).
+\]
+The letter $M_n$ always means the miss and never the sample maximum, which we write $X^*_n$. For $j=1$ we have $M_n=\mu(X^*_n,\infty)$. The sequence $M_n$ does not increase, and it tends to $0$.
+
+At a stopping time $T$ the next point $X_{T+1}$ is independent of the sample, so the prediction fails with probability $\E M_T$.
+
+Conformal prediction is of this form. Let a score be fixed before the calibration data are seen, and let the $X_i$ be the scores of the calibration points. The split conformal prediction set consists of all points whose score is at most the $j$-th largest calibration score. It misses a new point with conditional probability $M_n$ and with probability $\frac j{n+1}$, if the scores have no atoms.
+
+\subsection{Claims fixed in advance}\label{sec:claims}
+
+A \emph{claim from $n_0$ on} is a sequence $(a_n)_{n\ge n_0}$ of numbers in $[0,\infty)$. It is a function of the sample size alone, fixed before the data are seen. The user who stops at $T$ states that the next point is missed with probability at most $a_T$. The claim is \emph{valid} if this is true on average whenever the user stops, that is, if
+\begin{equation}\label{eq:valid}
+  \E M_T\le\E a_T\qquad\text{for all stopping times }T\ge n_0 .
+\end{equation}
+
+\begin{theorem}[The floor]\label{thm:floor}
+Let $n_0\ge j$, let $(a_n)$ be a valid claim from $n_0$ on, a sequence of numbers fixed in advance, and let $a=\inf_{n\ge n_0}a_n$. Then
+\begin{equation}\label{eq:floor}
+  a\ \ge\ \E\bigl(M_{n_0}-(a_{n_0}-a)\bigr)^+ .
+\end{equation}
+In particular, if $a_{n_0}=j/(n_0+1)$, then $a_n\ge a_{n_0}$ for all $n\ge n_0$. The constant claim $a_n=j/(n_0+1)$ is valid.
+The bound is sharp: for $0<t<1$, $a=\E(M_{n_0}-t)^+$ and every $\eta>0$ there is a valid claim with $a_{n_0}=a+t$ and $a_n=a+\eta$ for all large $n$.
+
+For $j=1$ inequality~\eqref{eq:floor} reads $(n_0+1)\,a\ge\bigl(1-(a_{n_0}-a)\bigr)^{n_0+1}$ if $a_{n_0}-a\le 1$. So, as $n_0\to\infty$, a claim that
+is ever as low as $e^{-b}/n_0$, with $b\ge0$ fixed, must start at least at $(b+e^{-b}+o(1))/n_0$. Exactly: with $m=n_0+1$ and $b\ge0$, a claim that is ever as low as $e^{-b}/m$ must start at least at
+\begin{equation}\label{eq:exact-start}
+  1-e^{-b/m}+\frac{e^{-b}}m .
+\end{equation}
+\end{theorem}\uses{sec:setting,eq:valid}
+
+For example, let $j=1$ and $n_0=10$. The nominal miss is $\frac1{11}=0.091$. A user who wants to be able to claim half of it for some larger size must start with $0.107$, which is $17$ per cent more than the nominal miss.
+
+The reason is a stopping rule with only two possible sizes. If the claim drops at some large $n$, look at the first $n_0$ points. If the miss is large now, stop now. If it is small, go on to $n$, where the claim is lower than it should be on average. The proof is in Section~\ref{sec:floor}.
+
+\subsection{The other results}\label{sec:overview}
+
+\emph{The price of the naive claim.} For $j=1$ allow an adversary to stop anywhere from $n_0$ on, but charge $\frac r{T+1}$ for stopping at $T$. Theorem~\ref{thm:price} gives the largest net gain: with $r=c-1+e^{-c}$ it is $(1+c)e^{-c}/n_0$ to first order, for every $c>0$. So no constant factor $r$ makes the claim $\frac r{T+1}$ valid (Corollary~\ref{cor:no-factor}). If $T$ may not exceed a horizon $N$, the largest ratio of $\E M_T$ to $\E\frac1T$ is about $\log(N/n_0)-1$ (Theorem~\ref{thm:horizon}).
+
+\emph{Who has to pay.} The optimal rules compare the miss with a threshold, so \emph{they need to know the population}. For each single rule that does not know the population there are populations in which it gains almost nothing (Theorem~\ref{thm:unknown}). A rule that uses only the relative order of the points gains nothing in any.
+
+\emph{A fixed level.} If the level $\alpha$ is held fixed while the sample grows, the largest mean miss over all stopping times $T\ge n_0$ is $\alpha+0.5607\sqrt{\alpha(1-\alpha)/n_0}$ to first order (Theorem~\ref{thm:fixed-level}). The constant comes from Shepp's problem of optimal stopping for Brownian motion.
+
+\emph{Every rank, and two ends.} Theorem~\ref{thm:level-price} extends the price to all $j$, for rules that see only the miss. An interval between two order statistics behaves exactly like a one-sided prediction with the same number of points left out (Proposition~\ref{prop:two-ends}).
+
+\subsection{What a user can do}\label{sec:user}
+
+\begin{itemize}
+\item \emph{Fix $n_0$ first.} Before sampling, fix the smallest size $n_0$ at which you might stop. Then either state the miss $\frac j{n_0+1}$ of that size, however many points you take in the end, or keep the prediction set that was made from the first $n_0$ points. Both are exact guarantees for every $n_0$ and every stopping time $T\ge n_0$. By Theorem~\ref{thm:floor} no claim fixed in advance that starts at $\frac j{n_0+1}$ does better than the first.
+\item \emph{A fixed level.} If you update the prediction set and want a mean miss of at most $\alpha$, calibrate at every size $n\ge n_0$ at the lower level
+\[
+  \alpha-0.561\,\sqrt{\frac{\alpha(1-\alpha)}{n_0}} .
+\]
+For $\alpha=0.1$ this is $0.083$ if $n_0=100$ and $0.0947$ if $n_0=1000$. The correction is of first order: Corollary~\ref{cor:correction} is a limit statement, and we prove no error term. In the simulations of Section~\ref{sec:simulation} none of the rules that we tried broke it. This is evidence, not a guarantee at a given $n_0$. If you need a guarantee, use one of the two exact ways above.
+\item \emph{If only the order counts.} If the decision to stop uses only the relative order of the points, for instance the times at which records occur, no correction is needed: $\E M_T=\E\frac j{T+1}$ exactly (Theorem~\ref{thm:unknown}).
+\end{itemize}
+All this holds for independent data from one law, for claims fixed in advance, and for stopping times. A sample size that is chosen after looking at later points is not a stopping time, and none of the statements covers it.
+
+\subsection{Related work}\label{sec:related}
+
+\emph{Conformal prediction with a growing sample.} The closest work is by Scharfstein and Kuchibhotla \cite{scharfstein-kuchibhotla}, who ask the same question for conformal prediction. They note that, if $T\ge t_0$, the prediction set of size $t_0$ can be returned at the random time $T$ and has the right coverage. This is the idea of the constant claim in Theorem~\ref{thm:floor}. They also point out that it is wasteful when $T$ is much larger than $t_0$. They show by simulation that split conformal prediction sets lose their coverage if it is required uniformly in the sample size, and they give a corrected method whose proof is a union bound over all sample sizes \cite[Theorem~2.2]{scharfstein-kuchibhotla}. Their requirement is stronger than ours: it is for all random times, also those that look ahead, and it is equivalent to a bound for the mean of the largest miss \cite[Proposition~1]{scharfstein-kuchibhotla}. What we add is the converse side for stopping times: lower bounds for claims, and exact constants. Before this paper and the next one, Avelin \cite{avelin} gave sequential prediction intervals with a guarantee that holds with high probability; we know this work from its abstract and from the account in \cite{scharfstein-kuchibhotla}.
+
+Hultberg, Zachariah and Ribeiro \cite{hultberg-zachariah-ribeiro} ask that with high probability the miss stay below $\alpha$ for all sample sizes. They prove that every deterministic correction of smaller order than $\sqrt{\log\log n/n}$ fails for this purpose \cite[Proposition~4.12]{hultberg-zachariah-ribeiro}. This is the analogue, at a fixed level and for the miss given the sample, of the fact that no constant factor protects. The mean miss at a stopping time needs less, a correction of order $1/\sqrt{n_0}$.
+
+\emph{Extremes.} That $nM_n$ exceeds every constant infinitely often for $j=1$ belongs to the law of the iterated logarithm for maxima and minima, see Robbins and Siegmund \cite[Theorem~1 and Corollary~1]{robbins-siegmund} and Klass \cite{klass}. Corollary~\ref{cor:no-factor} follows from it at once. The martingale in the proof of Theorem~\ref{thm:price} is also due to Robbins and Siegmund, in the limit of large samples \cite[Section~4]{robbins-siegmund}. They derive exact crossing probabilities from it. A payoff that is linear in the miss, as in Theorem~\ref{thm:price}, does not occur in the sections that we have seen.
+
+\emph{Optimal stopping.} Shepp \cite{shepp} and, independently, Walker \cite{walker} solved the problem of the largest mean of $B_\tau/\tau$ for Brownian motion, with the constant $0.8399\ldots$ that appears in Theorem~\ref{thm:fixed-level}. Our proof includes a solution of the case that we need. The step from rules that do not know the population to rules that use only the order, by Ramsey's theorem, is that of Correa, D\"utting, Fischer and Schewior \cite{correa-dfs} for prophet inequalities.
+
+\emph{Tolerance regions.} Saunders \cite{saunders} studied sequential tolerance regions for stopping rules that use only the order of the points. The coverage then follows a mixture of Beta laws, with the law of the sample size as weights \cite[Theorem~4.2]{saunders}. This contains the last statement of Theorem~\ref{thm:unknown}, on the mean. Rules that use the positions of the points are not treated there.
+
+In a bounded search we located no earlier source for the lower bound~\eqref{eq:floor}, for Theorem~\ref{thm:price} with Corollary~\ref{cor:frontier}, for Theorems~\ref{thm:horizon} and~\ref{thm:level-price}, for the first statement of Theorem~\ref{thm:unknown}, for Proposition~\ref{prop:two-ends}, or for the constant $2\varphi(\beta)$ of Theorem~\ref{thm:fixed-level} and its use in Corollary~\ref{cor:correction}. The search did not include the works that cite these sources.\footnote{We have not yet seen Shepp \cite{shepp}, Walker \cite{walker} or Klass \cite{klass}, and are still tracking them down. We know the results of Shepp and Walker from later accounts, for Shepp that of H\"aggstr\"om and W\"astlund \cite{haggstrom-wastlund}. Shepp may contain the average over the starting point that gives $2\varphi(\beta)$. Of the papers \cite{scharfstein-kuchibhotla}, \cite{hultberg-zachariah-ribeiro}, \cite{robbins-siegmund}, \cite{saunders} and \cite{correa-dfs} we have seen the parts used here, not every proof. If one of these works has a result given here, we will correct the credits.}

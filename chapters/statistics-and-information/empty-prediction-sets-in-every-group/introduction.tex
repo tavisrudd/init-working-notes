@@ -1,0 +1,84 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{thm:transfer}
+
+Conformal prediction turns $m$ calibration points into a set that contains a new point with a prescribed probability, on average over calibration samples. For some samples the set can even be empty. The chapter ``How Often Can a Prediction Set Be Empty? Conformal Prediction and Tur\'an's Problem'' of this volume finds the largest chance of an empty set that a valid rule can have. Here the calibration points come from a group inside the population, and we ask for the largest chance that one rule can have in all groups at once. What does it exclude to look at all groups?
+
+The answer depends on what a group may be. If groups are \emph{defined by features}, and the response has no atoms given the features, it excludes nothing: one rule comes as close as one likes, in all groups at once, to the best chance for the whole population (Theorem~\ref{thm:features}). The limits for small groups that we prove concern groups that \emph{may depend on the response}, for example all patients with a feature in some set and a response above some bound. All results are about the \emph{worst valid rules}, which are built for this purpose. They say nothing about a given score.
+
+\subsection{Rules and groups}\label{sec:rules}
+
+Let $P$ be a probability law without atoms on a standard Borel space $X$. Fix integers $m\ge2$ and $1\le j\le m$. The points $z_1,z_2,\dots$ are independent with law $P$ unless another law is stated. Write $S$ for a calibration sample of $m$ points, $T=(z_1,\dots,z_{m+1})$, and $T-z_i$ for $T$ without its $i$-th point.
+
+\begin{definition}[Rules and empty sets]\label{def:rule}
+A \emph{rule with $j$ misses} is a measurable $w\colon X\times X^m\to[0,1]$, written $w(z;S)$, symmetric in the points of $S$, with $\sum_{i=1}^{m+1}w(z_i;T-z_i)\le j$ for almost all $T$. Given $S$, a new point $z$ is missed with probability $w(z;S)$. Put
+\[ M_w(S)=\int_Xw(z;S)\,P(\dd z),\qquad H_w=\{S\in X^m:M_w(S)=1\}. \]
+The prediction set at $S$ is \emph{empty} if $S\in H_w$, that is, if almost every point is missed.
+\end{definition}\uses{sec:rules}
+
+Since the $m+1$ points are exchangeable, a new point is missed with probability at most $j/(m+1)$ on average, so the coverage is at least $1-j/(m+1)$. Full conformal prediction with a score that is symmetric in the calibration points is of this kind.
+
+\begin{definition}[Groups]\label{def:group}
+A \emph{group} is a measurable $A\subseteq X$ with $P(A)>0$, and $P_A=P(\,\cdot\mid A)$. If the $m$ calibration points are drawn from $P_A$, the chance of an empty set is $e_w(A)=P_A^m(H_w)$. For $0<h\le1$ let
+\[ v_{m,j}(h)=\sup_w\ \inf\{e_w(A):P(A)\ge h\} \]
+over all rules $w$ with $j$ misses. We write $v(h)$ when $m$ and $j$ are fixed.
+\end{definition}\uses{def:rule}
+
+A group is any set of data points. If a point is a pair of a feature and a response, $A$ may depend on the response. Groups defined by features alone are treated in Section~\ref{sec:features}, with different results. The guarantee of a rule refers to the whole population, while in $e_w(A)$ the calibration points come from the group.
+
+An $m$-uniform hypergraph is a set of vertices with a family of $m$-element subsets, its edges. It is \emph{$j$-sparse} if no $m+1$ of its vertices span more than $j$ edges. For a set $U$ of vertices of $H$ let $e_H(U)$ be the number of edges inside $U$, and
+\[ u_N(h)=\max_H\ \min\Bigl\{e_H(U)\big/\tbinom{|U|}m:\ |U|\ge\max(hN,m)\Bigr\}, \]
+where $H$ runs over the $j$-sparse $m$-uniform hypergraphs on $N$ vertices. Thus $u_N(1)$ is the largest density of such a hypergraph, and $\pi(m,j)=\lim_Nu_N(1)$ is a Tur\'an density. By the chapter named above, $\pi(m,j)$ is the best chance of an empty set for the whole population.
+
+\subsection{Groups defined by features}\label{sec:intro-features}
+
+Let a data point be a pair $z=(x,y)$ of a feature $x$ in a standard Borel space $X_0$ and a real response $y$, so that $X=X_0\times\R$. A \emph{feature group} is $A=B\times\R$ with $P(A)>0$.
+
+\begin{theorem}[Feature groups cost nothing]\label{thm:features}
+Suppose that for almost all $x$ the law of $y$ given $x$ has no atoms. Let $m\ge2$, $1\le j\le m$ and $\varepsilon>0$. There is one rule $w$ with values in $\{0,1\}$ and $j$ misses such that, conditionally on almost all values of the $m$ calibration features, the prediction set is empty with the same probability, which is at least $\pi(m,j)-\varepsilon$. In particular $e_w(A)\ge\pi(m,j)-\varepsilon$ for all feature groups $A$ of any positive mass, and no rule has a larger infimum than $\pi(m,j)$.
+\end{theorem}\uses{def:rule,def:group,sec:intro-features}
+
+If the response has atoms, what matters is whether it stays uncertain when the feature is known. Let the feature have no atoms and let $j\ge2$. Then some rule has a chance of an empty set that is bounded below by one positive constant over all feature groups if and only if the largest conditional atom of the response is bounded away from $1$ (Theorem~\ref{thm:random-response}). For finitely many labels the best value is a finite maximum over sets of words, at least if the label law does not depend on the feature (Theorem~\ref{thm:labels}).
+
+\subsection{Groups that may depend on the response}\label{sec:intro-groups}
+
+For an $m$-uniform hypergraph $F$ let $\pi_1(F)$ be the uniform Tur\'an density of Erd\H{o}s and S\'os, in the notation of \cite[Section~1.2]{rrs-mantel}: the supremum of the $d\in[0,1]$ such that for every $\eta>0$ and $n$ there is an $F$-free $m$-uniform hypergraph $H$ on a set $V$ of at least $n$ vertices with $e_H(U)\ge d\binom{|U|}m-\eta|V|^m$ for all $U\subseteq V$. A hypergraph is $j$-sparse if and only if it is free of the hypergraph $F^m_{j+1}$ with $m+1$ vertices and $j+1$ edges, which is unique up to isomorphism.
+
+\begin{theorem}[Empty sets in groups are a local density problem]\label{thm:transfer}
+Let $P$ be a law without atoms, $m\ge2$ and $1\le j\le m$. For every $h\in(0,1]$
+\[ v_{m,j}(h)=\lim_{N\to\infty}u_N(h). \]
+The function $v_{m,j}$ is continuous and does not decrease, $v_{m,j}(1)=\pi(m,j)$, and
+\[ \lim_{h\to0}v_{m,j}(h)=\inf_{h>0}v_{m,j}(h)=\pi_1(F^m_{j+1}). \]
+\end{theorem}\uses{def:rule,def:group,sec:rules,sec:intro-groups}\ReaderCites{rrs-mantel}
+
+So the question for groups of mass at least $h$ is a question on hypergraphs that are dense in all sets of at least $hN$ vertices, and the limit for small groups is positive exactly if $m\ge3$ and $j\ge2$. Table~\ref{tab:values} has the small cases. Large groups exclude very little: if groups may leave out a share $\delta$ of the population, the best chance falls by the order $\delta^2$ at most (Theorem~\ref{thm:large-groups}). The values stay the same if ``empty'' is relaxed to ``almost everybody in the group is missed'' (Theorem~\ref{thm:almost-empty}).
+
+\begin{table}[ht]
+\centering
+\caption{The best chance of an empty set for a rule that misses at most $j$ of any $m+1$ points: in the whole population, and in all groups of mass at least $h$ as $h\to0$, where groups may depend on the response. The sources are in Section~\ref{sec:groups}. The value marked with an asterisk is conditional on preprints; without them the limit is known to lie in $[\frac12,0.529]$. The bound $0.5578$ is from a preprint as well.}\label{tab:values}
+\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+$m$ & $j$ & coverage at least & population, $\pi(m,j)$ & all groups, limit $h\to0$\\
+\midrule
+$2$ & $2$ & $1/3$ & $1/2$ & $0$, of the order of $h$\\
+$3$ & $2$ & $1/2$ & between $2/7$ and $0.286889$ & $1/4$\\
+$3$ & $3$ & $1/4$ & between $5/9$ and $0.5578$ & $1/2$ (*)\\
+$4$ & $2$ & $3/5$ & $1/4$ & $1/4$, the value for every $h$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For one fixed rule the infimum of $e_w(A)$ over groups of all sizes is always $0$ (Theorem~\ref{thm:every-rule}). More is true: in suitable small groups every rule behaves like a rule that looks only at the rank of the new point among the calibration points, and what can be guaranteed for the missed share of a group is what such rank rules achieve (Theorem~\ref{thm:rank-rules}).
+
+This changes if the rule uses a coin that is shared by all data, if the chance is averaged over this coin, and if the group is fixed before the coin is tossed. Then a positive chance in groups of all sizes is possible exactly for $j\ge3$. For $m=j=3$ the best such value is exactly $\frac14$ (Theorem~\ref{thm:coin}). This number rests on no imported theorem.
+
+\subsection{The idea}\label{sec:idea}
+
+The samples with an empty prediction set form a hypergraph on $X$ in which $m+1$ points span at most $j$ edges. Conversely every such hypergraph is a rule. A group is a set of vertices, so the question becomes: how dense can a sparse hypergraph be in all large vertex sets? For finite hypergraphs this is a known problem, and the work is to pass between finite sets of vertices and measurable groups. If the response is random given the feature, a rule can use the response as a private source of randomness for each point, and a group defined by features cannot see it. This is why feature groups behave differently.
+
+\subsection{Related work}\label{sec:related}
+
+\emph{Conditional coverage.} Let a set predictor have coverage $1-\alpha$ given the feature, for all laws. Vovk \cite[Proposition~4 of the arXiv version]{vovk} shows that at almost all features that are not atoms its set has infinite length with probability at least $1-\alpha$. Lei and Wasserman \cite[Lemma~1 of the arXiv version]{lei-wasserman} show that near such features its length is almost surely unbounded. Foygel Barber, Cand\`es, Ramdas and Tibshirani \cite{barber-candes} study coverage in all feature groups of mass at least $\delta$, and show that such a guarantee is about as costly in length as marginal coverage at the much stricter level $1-\alpha\delta$. Groups that depend on the response have been studied as well: Bairaktari, Wu and Wu \cite{kandinsky} give coverage guarantees for overlapping groups that are defined by the feature and the label together. These works ask for a guarantee in groups. We keep the guarantee for the whole population and ask how often the set can be empty in all groups at once. Neither question answers the other.
+
+\emph{Uniform Tur\'an densities.} Erd\H{o}s and S\'os \cite{erdos-sos} asked for Tur\'an densities of hypergraphs whose edges are spread uniformly. For four vertices with three edges the value $\frac14$ is due to Glebov, Kr\'al' and Volec \cite{gkv}, with a second proof by Reiher, R\"odl and Schacht \cite{rrs-weak}. For the tetrahedron the lower bound $\frac12$ is due to R\"odl \cite{rodl}, and the upper bound is claimed in two preprints \cite{kklsw,bucic}, see Theorem~\ref{thm:imported}. For graphs, density in all sets of a fixed proportion is the local density problem of Erd\H{o}s, Faudree, Rousseau and Schelp \cite{efrs}. Krivelevich \cite{krivelevich} and Balogh, Clemen and Lidick\'y \cite{balogh-clemen-lidicky-partitions} have the best range for which its value is known. All values of $\pi_1$ here are imported. What we add is the statement on prediction sets, for all $m$, $j$ and $h$.
+
+In a bounded search we located no earlier source for the statements on prediction sets in groups. The search did not cover MathSciNet, and it did not follow all works that cite the sources above. For $m=4$ and $j=2$ the value follows at once from Baber's construction, and only the statement on prediction sets is ours. For $m=j=2$ the order $h$ of $v(h)$ may well be known to specialists in local density.\footnote{We know the papers of Erd\H{o}s and S\'os \cite{erdos-sos}, R\"odl \cite{rodl}, Erd\H{o}s, Faudree, Rousseau and Schelp \cite{efrs}, Leader and Tan \cite{leader-tan}, Alon \cite{alon}, Frankl and F\"uredi \cite{frankl-furedi}, Lamaison \cite{lamaison}, and Jeong et al.\ \cite{jeong-et-al} only as the papers that use them describe them. If one of them has a result given here, we will correct the credits.}

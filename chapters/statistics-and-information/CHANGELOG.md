@@ -1,5 +1,31 @@
 # Statistics and Information: changes
 
+## v0.76.0
+
+Three new chapters:
+
+- Empty Prediction Sets in Every Group: A Uniform Turán Density When Groups May Depend on the Response.
+- Only Groups of Permutations Are Valid for All Sums at All Levels, and Swaps Are Wrong by Less than a Factor Two.
+- An Exact Early Claim Fixed in Advance Cannot Improve: The First-Order Price of Stopping Times for Independent Data.
+
+Extended:
+
+- Which Fixed Lists of Permutations Are Valid for Every Statistic? Only Groups, and One Level Decides New Propositions 2.8 (rotations) and 5.7 (the difference of means with balanced relabellings), and pointers to the new chapter on sums.
+
+A reference to the new chapter on groups added in:
+
+- How Often Can a Prediction Set Be Empty? Conformal Prediction and Turán's Problem.
+
+Credits to earlier work brought up to date in:
+
+- Cross-Conformal Prediction and CV+ with a Symmetric Training Algorithm Miss with Probability Below Twice the Level.
+- The Price of Pooling Two Exact Observers Depends Only on the Likeliest Values.
+- When Can Two Adaptive Surveys Be Merged?
+- When Signs of Direct Effects Guarantee Faithfulness.
+- Which Fixed Lists of Permutations Are Valid for Every Statistic? Only Groups, and One Level Decides.
+
+No released statement or number has changed.
+
 ## v0.75.0
 
 One new chapter:

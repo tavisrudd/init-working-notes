@@ -1,5 +1,22 @@
 # Voting, Ranking and Games: changes
 
+## v0.76.0
+
+Two new chapters:
+
+- With No More Seats than Sampled Students, College-Optimal Cutoffs of a Random Sample Are Those of All Students with Random Extra Seats.
+- When Can Random Lists Serve Every Good? With I.I.D. Lists in a Poisson Stream, the Time Is a Maximum of Sums of Exponentials.
+
+Credits to earlier work brought up to date in:
+
+- Bounded Deterministic Symmetric Scores with a Distribution-Free Mean Take Finitely Many Values.
+- Distribution-Free Dirichlet Block Coverages: A Counting Test on Samples of Bounded Size.
+- How Many Points, Laws and Moments Decide That Block Coverages Are Dirichlet.
+- With I.I.D. Students and No Surplus Seats, College-Optimal Demand Is Exactly Dirichlet.
+- With I.I.D. Unit-Demand Buyers and No Ties, Fresh Demand at Highest Sample-Clearing Prices Is Dirichlet.
+
+No released statement or number has changed.
+
 ## v0.74.1
 
 Credits corrected. With I.I.D. Unit-Demand Buyers and No Ties, Fresh Demand at Highest Sample-Clearing Prices Is Dirichlet: for buyers whose utility is value minus price the Dirichlet law and the count behind it are due to Yunzong Xu (arXiv:2610.40509, 29 October 2026). The chapter had said that no earlier source was located. What it adds is the proof for general utilities, the probability one half for each set of goods, and the bounds at other clearing prices. References to the same paper added in Refreshed Sample Prices and in Distribution-Free Dirichlet Block Coverages. No theorem or number has changed.

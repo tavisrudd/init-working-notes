@@ -1,0 +1,199 @@
+\section{The price of the naive claim}\label{sec:price}\ReaderFocus{thm:price}
+
+In this section $j=1$. The prediction is ``below the sample maximum'', $M_n=\min(U_1,\dots,U_n)$, and the nominal miss of the size $n$ is $\frac1{n+1}$. The process $M_n$ is Markov: from the
+value $y$ it moves to $\min(y,U_{n+1})$. How much can an adversary gain who stops at a time $T\ge n_0$ and pays $\frac r{T+1}$ for it? We write the factor $r>0$ in terms of another number,
+\begin{equation}\label{eq:factor}
+  c>0,\qquad r=c-1+e^{-c}.
+\end{equation}
+The map $c\mapsto r$ is an increasing bijection of $(0,\infty)$, so every factor is covered. It will turn out that $c$ is the threshold: the adversary should stop as soon as $nM_n\ge c$. This compares $M_n$ with a number, and \emph{to know $M_n$ one has to know the population $\mu$}. So the theorem is about the worst stopping rule, for instance one that is fitted to a known population. Section~\ref{sec:unknown} treats rules that do not know $\mu$.
+
+\begin{theorem}[The price]\label{thm:price}
+Let $j=1$, let the points be independent with a common law without atoms, and let $c$ and $r$ be as in~\eqref{eq:factor}. For all $n_0>c$ and all stopping times $T\ge n_0$
+\begin{equation}\label{eq:finite}
+  n_0\,\E\Bigl[M_T-\frac rT\Bigr]\le
+  e^{-c}\,n_0\log\frac{1}{1-c/n_0}+\frac{n_0}{n_0+1}\Bigl(1-\frac c{n_0}\Bigr)^{n_0+1}.
+\end{equation}
+As $n_0\to\infty$,
+\[
+  n_0\sup_{T\ge n_0}\E\Bigl[M_T-\frac r{T+1}\Bigr]\ \longrightarrow\ (1+c)\,e^{-c},
+\]
+and the same limit holds with $r/T$ in place of $r/(T+1)$. The rule
+$T_c=\min\{n\ge n_0:nM_n\ge c\}$ attains this limit. This is a statement on the limit only: the optimal rule at a finite $n_0$ is that of Proposition~\ref{prop:threshold}.
+\end{theorem}\uses{sec:setting,eq:factor}
+
+For the claim $\frac1{T+1}$ itself, $r=1$ and $c=1.841$, and the largest gain is $0.451/n_0$ to first order.
+
+The proof bounds the gain by a martingale that is a mixture of likelihood ratios, known in the limit of large samples from Robbins and Siegmund \cite{robbins-siegmund}. In that limit the bound touches the gain at the threshold.
+
+\begin{lemma}[The martingale]\label{lem:martingale}
+Let $Z_n(y)=\frac1n\bigl((1-y)^{-n}-1\bigr)$ for $n\ge1$, $0\le y<1$. Then $Z_n(y)=\E Z_{n+1}(\min(y,U))$ for $U$ uniform on $[0,1]$. Moreover, with $c$ and $r$ as in~\eqref{eq:factor},
+\begin{equation}\label{eq:dominate}
+  y-\frac rn\le e^{-c}Z_n(y)\qquad(n\ge1,\ 0\le y<1).
+\end{equation}
+\end{lemma}\ReaderCites{robbins-siegmund}\uses{eq:factor}
+
+\begin{proof}
+Let $J(y)=(1-y)Z_{n+1}(y)+\int_0^yZ_{n+1}(u)\,\dd u$ be the right side of the first claim. Then $J(0)=0=Z_n(0)$ and
+$J'(y)=(1-y)Z_{n+1}'(y)=(1-y)^{-n-1}=Z_n'(y)$. For~\eqref{eq:dominate} put $x=ny$. Since $(1-y)^{-n}\ge e^{x}$, it is
+enough that $x-r\le e^{-c}(e^x-1)$, that is, $x-c+1\le e^{x-c}$.
+\end{proof}
+
+So $Z_n(M_n)$, $n\ge n_0$, is a nonnegative martingale \emph{given the first $n_0$ points}. Without this condition it is not a martingale, since $\E Z_n(M_n)=\infty$ for every $n$. The proof below uses it only given $M_{n_0}$.
+
+In the limit of large samples this is a martingale of Robbins and Siegmund \cite[Section~4]{robbins-siegmund}. For the limit $v_t$ of the scaled minimum of uniform points they show that $\int_{0<y<v_t}e^{yt}\,\dd F(y)$ is a martingale for every measure $F$ for which it is finite, and derive exact crossing probabilities from it. For Lebesgue measure $F$, a choice that they make at the start of their Section~5, it is $(e^{tv_t}-1)/t$.
+
+\begin{lemma}[Monotone gain]\label{lem:monotone}
+Let $j=1$, let $\delta_n\ge 0$ be a sequence with $\delta_n\to0$, and for $n\ge1$, $0\le y\le1$ let $v_n(y)$ be the supremum of
+$\E[M_T-\delta_T\mid M_n=y]$ over stopping times $T\ge n$. Then
+\[
+ v_n(y)=\max\bigl(y-\delta_n,\ \E v_{n+1}(\min(y,U))\bigr),
+\]
+with $U$ uniform on $[0,1]$, and $y\mapsto v_n(y)-y$ is nonincreasing.
+\end{lemma}\uses{sec:price}
+
+\begin{proof}
+Let $v_n^N$ be the same supremum over stopping times $n\le T\le N$. Backward induction gives $v_N^N(y)=y-\delta_N$ and the
+stated recursion for $v_n^N$. For $T\ge n$ and $T'=\min(T,N)$ we have $M_T-\delta_T\le M_{T'}-\delta_{T'}+\sup_{m\ge N}\delta_m$, since
+$M$ does not increase. So $v_n^N\to v_n$ uniformly, and the recursion passes to the limit. It is enough to prove
+monotonicity for $v_n^N$. It is clear for $n=N$. If $v_{n+1}^N(y)-y$ is nonincreasing, then with $m=\min(y,U)$
+\[
+  \E v_{n+1}^N(m)-y=\E\bigl[v_{n+1}^N(m)-m\bigr]-\E(y-U)^+
+\]
+is nonincreasing in $y$, and so is its maximum with $-\delta_n$.
+\end{proof}
+
+For a filtration as in Section~\ref{sec:setting}, the recursion shows that $v_n(M_n)$, $n\ge n_0$, is a bounded supermartingale with $v_n(M_n)\ge M_n-\delta_n$. Hence
+\begin{equation}\label{eq:general-filtration}
+  \E[M_T-\delta_T\mid\mathcal F_{n_0}]\le v_{n_0}(M_{n_0})
+\end{equation}
+for every stopping time $T\ge n_0$: apply optional stopping to $\min(T,N)$ and let $N$ tend to infinity.
+
+\begin{proof}[Proof of Theorem~\ref{thm:price}]
+\emph{Upper bound.} Use Lemma~\ref{lem:monotone} with $\delta_n=r/n$. Let $y<1$ and $T\ge n_0$. By
+Lemma~\ref{lem:martingale}, $Z_{n}(M_{n})$, $n\ge n_0$, given $M_{n_0}=y$, is a nonnegative martingale, so
+$\E[M_T-r/T\mid M_{n_0}=y]\le e^{-c}\E[Z_T(M_T)\mid M_{n_0}=y]\le e^{-c}Z_{n_0}(y)$. So $v_{n_0}(y)\le e^{-c}Z_{n_0}(y)$.
+Let $y_c=c/n_0<1$. For $y\ge y_c$, Lemma~\ref{lem:monotone} gives
+\begin{equation}\label{eq:above-threshold}
+v_{n_0}(y)\le y-y_c+v_{n_0}(y_c)\le y-y_c+e^{-c}Z_{n_0}(y_c).
+\end{equation}
+The density of $M_{n_0}$ is $n_0(1-y)^{n_0-1}$. With
+$p_c=(1-y_c)^{n_0}=\PP(M_{n_0}\ge y_c)$,
+\begin{align*}
+  n_0\int_0^{y_c}e^{-c}Z_{n_0}(y)\,n_0(1-y)^{n_0-1}\dd y
+   &=e^{-c}\Bigl(n_0\log\frac1{1-y_c}-(1-p_c)\Bigr),\\
+  n_0\,e^{-c}Z_{n_0}(y_c)\,p_c&=e^{-c}(1-p_c),\\
+  n_0\int_{y_c}^1(y-y_c)\,n_0(1-y)^{n_0-1}\dd y&=\frac{n_0}{n_0+1}(1-y_c)^{n_0+1}.
+\end{align*}
+By~\eqref{eq:general-filtration} the sum bounds the left side of~\eqref{eq:finite}, and it equals the right side. Its limit is $ce^{-c}+e^{-c}$. As $0\le r/T-r/(T+1)\le r/n_0^2$, the upper limit for $r/(T+1)$ is the same.
+
+\emph{Lower bound.} First, $T_c<\infty$ almost surely. The variable $\limsup_n nM_n$ is not
+changed by the first points, since $M_n\to0$, so it is constant almost surely by Kolmogorov's law. For every $b>0$,
+$\PP(nM_n\ge b)=(1-b/n)^n\to e^{-b}>0$, so $\PP(nM_n\ge b\text{ infinitely often})>0$, and the constant is $\infty$.
+
+Write $T=T_c$ and let $\varepsilon_{n_0}$ denote quantities, possibly different at each place, that tend to $0$ as $n_0\to\infty$ and do not depend on the sample.
+If $T>n_0$, then $c/T\le M_T\le M_{T-1}<c/(T-1)$, so
+\begin{equation}\label{eq:creep}
+  |TM_T-c|\le\varepsilon_{n_0},\qquad |TZ_T(M_T)-(e^c-1)|\le\varepsilon_{n_0}.
+\end{equation}
+Given $M_{n_0}=y<y_c$, the martingale $Z_n(M_n)$ stopped at $T$ is bounded for $n_0>c+2$, because $M_n<c/n$ before $T$. So
+\begin{equation}\label{eq:stopped}
+  \E[Z_T(M_T)\mid M_{n_0}=y]=Z_{n_0}(y)\qquad(y<c/n_0).
+\end{equation}
+As $n_0\to\infty$ the law of $n_0M_{n_0}$ tends to the exponential law with mean $1$, with convergent means, and $n_0Z_{n_0}(x/n_0)\to e^x-1$ uniformly for $x\in[0,c]$. By
+\eqref{eq:creep} and~\eqref{eq:stopped}
+\begin{equation}\label{eq:mean-level}
+  \E\Bigl[\frac{n_0}{T};T>n_0\Bigr]\to\frac1{e^c-1}\int_0^c(e^x-1)e^{-x}\dd x=\frac{c-1+e^{-c}}{e^c-1}=\frac r{e^c-1},
+\end{equation}
+and $\PP(T=n_0)\to e^{-c}$.
+Hence $n_0\E[M_T-r/T]$ tends to
+\[
+  (c-r)\frac r{e^c-1}+\int_c^\infty(x-r)e^{-x}\dd x=re^{-c}+(c+1-r)e^{-c}=(1+c)e^{-c},
+\]
+because $c-r=1-e^{-c}=e^{-c}(e^c-1)$. Again $r/T$ may be replaced by $r/(T+1)$.
+\end{proof}\proves{thm:price}\uses{lem:martingale,lem:monotone,eq:general-filtration}
+
+\subsection{No constant factor protects}\label{sec:frontier}
+
+\begin{corollary}[No constant factor protects]\label{cor:no-factor}
+Let $j=1$. For every $c>0$ and $n_0\ge1$ the stopping time $T_c=\min\{n\ge n_0:nM_n\ge c\}$ is finite almost surely and satisfies $\E M_{T_c}\ge c\,\E[1/T_c]$.
+\end{corollary}\uses{thm:price}
+
+\begin{proof}
+$T_cM_{T_c}\ge c$ by definition, and $T_c<\infty$ almost surely, as shown in the proof of Theorem~\ref{thm:price}.
+\end{proof}\uses{thm:price}
+
+A large ratio has its cost: the rule waits long, so both means are small. The next statement gives the exact exchange.
+
+\begin{corollary}[The frontier]\label{cor:frontier}
+Let $j=1$. For $c>0$ let $\ell(c)=\dfrac{c}{e^c-1}$, a decreasing bijection from $(0,\infty)$ to $(0,1)$. Let $T_{n_0}\ge n_0$ be stopping times with
+$n_0\E[1/T_{n_0}]\to\ell(c)$. Then
+\[
+  \limsup_{n_0\to\infty}\frac{\E M_{T_{n_0}}}{\E[1/T_{n_0}]}\le c+\frac{1-e^{-c}}c ,
+\]
+with equality for $T_{n_0}=T_c$.
+\end{corollary}\uses{thm:price}
+
+\begin{proof}
+By~\eqref{eq:mean-level}, for $T_c$ the number $n_0\E[1/T]$ tends to $\frac r{e^c-1}+e^{-c}=\frac{c}{e^c-1}$. By Theorem~\ref{thm:price},
+$\limsup n_0\E M_{T_{n_0}}\le(1+c)e^{-c}+r\ell(c)$, with equality and a limit for $T_c$. Divide by $\ell(c)$:
+$\frac{(1+c)(1-e^{-c})}{c}+c-1+e^{-c}=c+\frac{1-e^{-c}}c$.
+\end{proof}\uses{thm:price,eq:mean-level}
+
+For $c=2$ the two sides are the numbers of the introduction: $\ell(2)=0.313$, the ratio is $2.43$, and $n_0\E M_{T_2}\to0.761$.
+
+\begin{remark}[Where the price comes from]\label{rem:poisson}
+Let $N_c$ be a Poisson variable with mean $c$ and $Y$ an exponential variable with mean $1$. Then
+\begin{gather*}
+  r=\E(N_c-1)^+,\qquad (1+c)e^{-c}=\PP(N_c\le1)=\E[Y;Y>c],\\
+  \lim n_0\E\frac1{T_c}=\PP(N_c=1\mid N_c\ge1).
+\end{gather*}
+$\E[Y;Y>c]$ is the scaled miss of the samples on which $T_c$ stops at once. The nominal
+cost of these samples is $re^{-c}$, and this is exactly the net gain
+of the samples on which $T_c$ waits, namely $(c-r)\frac{r}{e^c-1}=re^{-c}$. So the price is the miss collected by stopping at once.
+\end{remark}
+
+\subsection{The optimal rule}\label{sec:optimal}
+
+\begin{proposition}[The optimal rule is a threshold]\label{prop:threshold}
+Let $j=1$ and let $c$ and $r$ be as in~\eqref{eq:factor}. For each $n_0\ge1$ the supremum of $\E[M_T-r/(T+1)]$ over stopping times $T\ge n_0$ is attained by
+$T=\min\{n\ge n_0:M_n\ge b_n\}$ for numbers $b_n\in[0,\infty]$ that do not depend on $n_0$, and $nb_n\to c$.
+\end{proposition}\uses{thm:price}
+
+\begin{proof}
+Use Lemma~\ref{lem:monotone} with $\delta_n=r/(n+1)$, and let $G_n(y)=v_n(y)-y+\delta_n\ge0$. It is nonincreasing and
+continuous in $y$, since $v_n$ is a uniform limit of continuous functions. So $\{G_n=0\}=\{y\in[0,1]:y\ge b_n\}$ with $b_n$ its least
+element, or $b_n=\infty$ if it is empty.
+
+\emph{Limit from below.} Let $0<z<c$. By~\eqref{eq:creep} and~\eqref{eq:stopped} for $T_c$ started at the size $n$ from $z/n$,
+$\liminf_n nv_n(z/n)\ge(c-r)\frac{e^z-1}{e^c-1}=e^{-c}(e^z-1)>z-r$, by the strict form of the
+inequality in the proof of Lemma~\ref{lem:martingale}. So $G_n(z/n)>0$ and $b_n>z/n$ for all large $n$.
+
+\emph{Limit from above.} Write $o(1)$ for bounds that tend to $0$ as $n\to\infty$, uniformly in $y$. As $\delta_n\ge r/n-r/n^2$, Lemma~\ref{lem:martingale} gives
+$v_n(y)\le e^{-c}Z_n(y)+r/n^2$, hence
+\[
+  nG_n(x/n)\le e^{-c}(e^x-1)-x+r+o(1)\quad(0\le x\le c),\qquad nG_n(y)\le o(1)\quad(y\ge c/n),
+\]
+the second by monotonicity, since the first bound is $o(1)$ at $x=c$. If $y<b_n$, then
+$v_n(y)=\E v_{n+1}(\min(y,U))$, and with $\E\min(y,U)=y-y^2/2$ and $\delta_n-\delta_{n+1}=\frac r{(n+1)(n+2)}$
+\[
+  G_n(y)=(1-y)G_{n+1}(y)+\int_0^yG_{n+1}(u)\,\dd u-\frac{y^2}2+\frac r{(n+1)(n+2)} .
+\]
+Let $x=ny\ge c$. The integral is at most $\frac1{n^2}\bigl(\int_0^c(e^{-c}(e^u-1)-u+r)\,\dd u+o(1)(1+x)\bigr)$, and
+\[
+  \int_0^c\bigl(e^{-c}(e^u-1)-u+r\bigr)\dd u=1-(1+c)e^{-c}-\frac{c^2}2+c(c-1+e^{-c})=\frac{c^2}2-r .
+\]
+Therefore, for $x=ny\ge c$ and $y<b_n$,
+\[
+  G_n(y)\le G_{n+1}(y)-\frac1{n^2}\Bigl(\frac{x^2-c^2}2-o(1)(1+x)\Bigr).
+\]
+Let $\epsilon>0$. There is $n_1$ such that for $n\ge n_1$ and $ny\ge c+\epsilon$ the bracket is positive. Suppose that
+$n\ge n_1$, $(c+\epsilon)/n\le y<1$ and $y<b_n$. Then $G_n(y)<G_{n+1}(y)-\zeta$ for some $\zeta>0$. Also $(n+1)y\ge c+\epsilon$, so either
+$G_{n+1}(y)=0$ or $y<b_{n+1}$ and $G_{n+1}(y)\le G_{n+2}(y)$, and so on. As $G_m(y)\to0$ for $m\to\infty$, we get $G_n(y)\le-\zeta<0$, a contradiction. So
+$b_n\le(c+\epsilon)/n$ for all $n\ge n_1$ with $(c+\epsilon)/n<1$.
+
+\emph{Optimality.} Let $T$ be the stated time. It is finite almost surely since $nb_n\to c$ and $\limsup nM_n=\infty$. By the recursion
+$\E v_{\min(T,N)}(M_{\min(T,N)})=\E v_{n_0}(M_{n_0})$ for all $N\ge n_0$. As $|v_N(y)|\le y+\delta_N$ and $M_N\to0$, letting $N\to\infty$ gives
+$\E[M_T-\delta_T]=\E v_{n_0}(M_{n_0})$. By~\eqref{eq:general-filtration} no stopping time does better.
+\end{proof}\uses{lem:martingale,lem:monotone,thm:price,eq:creep,eq:stopped}
+
+The numbers $b_n$ refer to $M_n$, so the optimal rule, like $T_c$, can be used only by somebody who knows the population.

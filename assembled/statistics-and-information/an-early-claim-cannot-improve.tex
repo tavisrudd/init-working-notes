@@ -1,0 +1,673 @@
+\part{An Exact Early Claim Fixed in Advance Cannot Improve: The First-Order Price of Stopping Times for Independent Data}\label{part:an-early-claim-cannot-improve}
+\begingroup
+\newcommand{\PP}{\mathbb P}
+\begin{abstract}
+You collect data and stop when you like. What may you claim about the next point? The data are independent with one law without atoms. We predict that the next point lies below the $j$-th largest one so far, as in split conformal prediction. At a fixed sample size $n$ this fails with probability $j/(n+1)$, but at a stopping time $T\ge n_0$ it can fail more often than the mean of $j/(T+1)$. Consider claims that are fixed in advance as a function of the sample size and hold on average at every stopping time $T\ge n_0$. We prove that a claim that is exact at $n_0$ can never fall below its first value, and we give the exact exchange between a higher start and a lower end. For $j=1$ let an adversary who knows the population pay $r/(T+1)$ for stopping at $T$, where $r=c-1+e^{-c}$. The largest net gain is $(1+c)e^{-c}/n_0$ to first order as $n_0\to\infty$, so no constant factor protects. With a horizon $N$ the largest ratio of the mean miss to the mean of $1/T$ is $\log(N/n_0)-1+o(1)$, for $n_0\to\infty$ and then $N/n_0\to\infty$. For each rule that does not know the population there is a population in which it gains almost nothing. At a fixed level $\alpha$ the largest mean miss over stopping times $T\ge n_0$ is $\alpha+(0.5607\ldots+o(1))\sqrt{\alpha(1-\alpha)/n_0}$, with a constant from Shepp's stopping problem. This gives a first-order correction, without a bound at a given $n_0$; we test it by simulation. We also treat all $j$, for rules that see only the miss, and intervals with two ends.
+\end{abstract}
+\section{Introduction}\label{sec:an-early-claim-cannot-improve--intro}\ReaderFocus{thm:an-early-claim-cannot-improve--floor}
+
+You collect data, look at them, and stop when you like. What may you claim about the next point?
+
+Take the simplest prediction. After $n$ independent points from one law without atoms, predict that the next point lies below the largest one so far. If $n$ was fixed in advance, this fails with probability $\frac1{n+1}$, because each of the $n+1$ points is equally likely to be the largest. Now suppose that you stopped at a size $T$ that depends on what you saw. May you still claim $\frac1{T+1}$?
+
+In general you may not. Somebody who knows the population can wait until the largest point is unusually low for the size of the sample, and stop there. For instance, take at least $n_0$ points, and stop at the first size $n$ at which the probability of a miss, given the sample, is at least $\frac2n$. Such a size comes sooner or later with probability one. For large $n_0$ the next point is then missed with probability about $0.76/n_0$, while the claim $\frac1{T+1}$ has mean about $0.31/n_0$. The claim is too small by a factor of $2.4$, and with a number larger than $2$ in the rule the factor grows beyond every bound.
+
+There is a claim that is always safe. Before sampling, fix the smallest size $n_0$ at which you might stop, and claim $\frac1{n_0+1}$ wherever you stop. More data can only lower the probability of a miss. This looks wasteful, since after $100\,n_0$ points a miss is typically about a hundred times less likely. We prove that it cannot be improved by a claim that is fixed in advance as a function of the sample size: if such a claim is exact at $n_0$ and holds for all stopping times, it may never fall below its first value. We also compute what every excess at the start buys later, what an adversary gains against the claim $\frac1{T+1}$, and the correction, to first order, that a prediction set of a fixed level such as $90\%$ needs.
+
+\subsection{The setting}\label{sec:an-early-claim-cannot-improve--setting}
+
+Let $X_1,X_2,\dots$ be independent real points with a common law $\mu$ without atoms. The points are adapted to a filtration $(\mathcal F_n)$ such that $X_{n+1}$ is independent of $\mathcal F_n$; here $\mathcal F_n$ is what is known when $n$ points have been taken. A \emph{stopping time} $T$ is a random sample size such that the decision to stop at $n$ is made from $\mathcal F_n$. So it may use the positions of the points, the law $\mu$ and extra randomness, but not the points to come. All stopping times are finite almost surely.
+
+Fix a rank $j\ge1$. For $n\ge j$ we predict that the next point lies below the $j$-th largest of $X_1,\dots,X_n$. Let $M_n$ be the \emph{miss}, the probability given the sample that this is false. It is the $\mu$-mass above the $j$-th largest point. With
+\begin{equation}\label{eq:an-early-claim-cannot-improve--uniform-scale}
+  U_i=\mu(X_i,\infty)
+\end{equation}
+the $U_i$ are independent and uniform on $[0,1]$, and $M_n$ is the $j$-th smallest of $U_1,\dots,U_n$. So all statements below hold for every $\mu$ without atoms with the same constants, and $\E M_n=\frac j{n+1}$, the \emph{nominal miss} of the size $n$. For $j=1$ the prediction is ``below the sample maximum'', and
+\[
+  M_n=\min(U_1,\dots,U_n).
+\]
+The letter $M_n$ always means the miss and never the sample maximum, which we write $X^*_n$. For $j=1$ we have $M_n=\mu(X^*_n,\infty)$. The sequence $M_n$ does not increase, and it tends to $0$.
+
+At a stopping time $T$ the next point $X_{T+1}$ is independent of the sample, so the prediction fails with probability $\E M_T$.
+
+Conformal prediction is of this form. Let a score be fixed before the calibration data are seen, and let the $X_i$ be the scores of the calibration points. The split conformal prediction set consists of all points whose score is at most the $j$-th largest calibration score. It misses a new point with conditional probability $M_n$ and with probability $\frac j{n+1}$, if the scores have no atoms.
+
+\subsection{Claims fixed in advance}\label{sec:an-early-claim-cannot-improve--claims}
+
+A \emph{claim from $n_0$ on} is a sequence $(a_n)_{n\ge n_0}$ of numbers in $[0,\infty)$. It is a function of the sample size alone, fixed before the data are seen. The user who stops at $T$ states that the next point is missed with probability at most $a_T$. The claim is \emph{valid} if this is true on average whenever the user stops, that is, if
+\begin{equation}\label{eq:an-early-claim-cannot-improve--valid}
+  \E M_T\le\E a_T\qquad\text{for all stopping times }T\ge n_0 .
+\end{equation}
+
+\begin{theorem}[The floor]\label{thm:an-early-claim-cannot-improve--floor}
+Let $n_0\ge j$, let $(a_n)$ be a valid claim from $n_0$ on, a sequence of numbers fixed in advance, and let $a=\inf_{n\ge n_0}a_n$. Then
+\begin{equation}\label{eq:an-early-claim-cannot-improve--floor}
+  a\ \ge\ \E\bigl(M_{n_0}-(a_{n_0}-a)\bigr)^+ .
+\end{equation}
+In particular, if $a_{n_0}=j/(n_0+1)$, then $a_n\ge a_{n_0}$ for all $n\ge n_0$. The constant claim $a_n=j/(n_0+1)$ is valid.
+The bound is sharp: for $0<t<1$, $a=\E(M_{n_0}-t)^+$ and every $\eta>0$ there is a valid claim with $a_{n_0}=a+t$ and $a_n=a+\eta$ for all large $n$.
+
+For $j=1$ inequality~\eqref{eq:an-early-claim-cannot-improve--floor} reads $(n_0+1)\,a\ge\bigl(1-(a_{n_0}-a)\bigr)^{n_0+1}$ if $a_{n_0}-a\le 1$. So, as $n_0\to\infty$, a claim that
+is ever as low as $e^{-b}/n_0$, with $b\ge0$ fixed, must start at least at $(b+e^{-b}+o(1))/n_0$. Exactly: with $m=n_0+1$ and $b\ge0$, a claim that is ever as low as $e^{-b}/m$ must start at least at
+\begin{equation}\label{eq:an-early-claim-cannot-improve--exact-start}
+  1-e^{-b/m}+\frac{e^{-b}}m .
+\end{equation}
+\end{theorem}\uses{sec:an-early-claim-cannot-improve--setting,eq:an-early-claim-cannot-improve--valid}
+
+For example, let $j=1$ and $n_0=10$. The nominal miss is $\frac1{11}=0.091$. A user who wants to be able to claim half of it for some larger size must start with $0.107$, which is $17$ per cent more than the nominal miss.
+
+The reason is a stopping rule with only two possible sizes. If the claim drops at some large $n$, look at the first $n_0$ points. If the miss is large now, stop now. If it is small, go on to $n$, where the claim is lower than it should be on average. The proof is in Section~\ref{sec:an-early-claim-cannot-improve--floor}.
+
+\subsection{The other results}\label{sec:an-early-claim-cannot-improve--overview}
+
+\emph{The price of the naive claim.} For $j=1$ allow an adversary to stop anywhere from $n_0$ on, but charge $\frac r{T+1}$ for stopping at $T$. Theorem~\ref{thm:an-early-claim-cannot-improve--price} gives the largest net gain: with $r=c-1+e^{-c}$ it is $(1+c)e^{-c}/n_0$ to first order, for every $c>0$. So no constant factor $r$ makes the claim $\frac r{T+1}$ valid (Corollary~\ref{cor:an-early-claim-cannot-improve--no-factor}). If $T$ may not exceed a horizon $N$, the largest ratio of $\E M_T$ to $\E\frac1T$ is about $\log(N/n_0)-1$ (Theorem~\ref{thm:an-early-claim-cannot-improve--horizon}).
+
+\emph{Who has to pay.} The optimal rules compare the miss with a threshold, so \emph{they need to know the population}. For each single rule that does not know the population there are populations in which it gains almost nothing (Theorem~\ref{thm:an-early-claim-cannot-improve--unknown}). A rule that uses only the relative order of the points gains nothing in any.
+
+\emph{A fixed level.} If the level $\alpha$ is held fixed while the sample grows, the largest mean miss over all stopping times $T\ge n_0$ is $\alpha+0.5607\sqrt{\alpha(1-\alpha)/n_0}$ to first order (Theorem~\ref{thm:an-early-claim-cannot-improve--fixed-level}). The constant comes from Shepp's problem of optimal stopping for Brownian motion.
+
+\emph{Every rank, and two ends.} Theorem~\ref{thm:an-early-claim-cannot-improve--level-price} extends the price to all $j$, for rules that see only the miss. An interval between two order statistics behaves exactly like a one-sided prediction with the same number of points left out (Proposition~\ref{prop:an-early-claim-cannot-improve--two-ends}).
+
+\subsection{What a user can do}\label{sec:an-early-claim-cannot-improve--user}
+
+\begin{itemize}
+\item \emph{Fix $n_0$ first.} Before sampling, fix the smallest size $n_0$ at which you might stop. Then either state the miss $\frac j{n_0+1}$ of that size, however many points you take in the end, or keep the prediction set that was made from the first $n_0$ points. Both are exact guarantees for every $n_0$ and every stopping time $T\ge n_0$. By Theorem~\ref{thm:an-early-claim-cannot-improve--floor} no claim fixed in advance that starts at $\frac j{n_0+1}$ does better than the first.
+\item \emph{A fixed level.} If you update the prediction set and want a mean miss of at most $\alpha$, calibrate at every size $n\ge n_0$ at the lower level
+\[
+  \alpha-0.561\,\sqrt{\frac{\alpha(1-\alpha)}{n_0}} .
+\]
+For $\alpha=0.1$ this is $0.083$ if $n_0=100$ and $0.0947$ if $n_0=1000$. The correction is of first order: Corollary~\ref{cor:an-early-claim-cannot-improve--correction} is a limit statement, and we prove no error term. In the simulations of Section~\ref{sec:an-early-claim-cannot-improve--simulation} none of the rules that we tried broke it. This is evidence, not a guarantee at a given $n_0$. If you need a guarantee, use one of the two exact ways above.
+\item \emph{If only the order counts.} If the decision to stop uses only the relative order of the points, for instance the times at which records occur, no correction is needed: $\E M_T=\E\frac j{T+1}$ exactly (Theorem~\ref{thm:an-early-claim-cannot-improve--unknown}).
+\end{itemize}
+All this holds for independent data from one law, for claims fixed in advance, and for stopping times. A sample size that is chosen after looking at later points is not a stopping time, and none of the statements covers it.
+
+\subsection{Related work}\label{sec:an-early-claim-cannot-improve--related}
+
+\emph{Conformal prediction with a growing sample.} The closest work is by Scharfstein and Kuchibhotla \cite{an-early-claim-cannot-improve--scharfstein-kuchibhotla}, who ask the same question for conformal prediction. They note that, if $T\ge t_0$, the prediction set of size $t_0$ can be returned at the random time $T$ and has the right coverage. This is the idea of the constant claim in Theorem~\ref{thm:an-early-claim-cannot-improve--floor}. They also point out that it is wasteful when $T$ is much larger than $t_0$. They show by simulation that split conformal prediction sets lose their coverage if it is required uniformly in the sample size, and they give a corrected method whose proof is a union bound over all sample sizes \cite[Theorem~2.2]{an-early-claim-cannot-improve--scharfstein-kuchibhotla}. Their requirement is stronger than ours: it is for all random times, also those that look ahead, and it is equivalent to a bound for the mean of the largest miss \cite[Proposition~1]{an-early-claim-cannot-improve--scharfstein-kuchibhotla}. What we add is the converse side for stopping times: lower bounds for claims, and exact constants. Before this paper and the next one, Avelin \cite{an-early-claim-cannot-improve--avelin} gave sequential prediction intervals with a guarantee that holds with high probability; we know this work from its abstract and from the account in \cite{an-early-claim-cannot-improve--scharfstein-kuchibhotla}.
+
+Hultberg, Zachariah and Ribeiro \cite{an-early-claim-cannot-improve--hultberg-zachariah-ribeiro} ask that with high probability the miss stay below $\alpha$ for all sample sizes. They prove that every deterministic correction of smaller order than $\sqrt{\log\log n/n}$ fails for this purpose \cite[Proposition~4.12]{an-early-claim-cannot-improve--hultberg-zachariah-ribeiro}. This is the analogue, at a fixed level and for the miss given the sample, of the fact that no constant factor protects. The mean miss at a stopping time needs less, a correction of order $1/\sqrt{n_0}$.
+
+\emph{Extremes.} That $nM_n$ exceeds every constant infinitely often for $j=1$ belongs to the law of the iterated logarithm for maxima and minima, see Robbins and Siegmund \cite[Theorem~1 and Corollary~1]{an-early-claim-cannot-improve--robbins-siegmund} and Klass \cite{an-early-claim-cannot-improve--klass}. Corollary~\ref{cor:an-early-claim-cannot-improve--no-factor} follows from it at once. The martingale in the proof of Theorem~\ref{thm:an-early-claim-cannot-improve--price} is also due to Robbins and Siegmund, in the limit of large samples \cite[Section~4]{an-early-claim-cannot-improve--robbins-siegmund}. They derive exact crossing probabilities from it. A payoff that is linear in the miss, as in Theorem~\ref{thm:an-early-claim-cannot-improve--price}, does not occur in the sections that we have seen.
+
+\emph{Optimal stopping.} Shepp \cite{an-early-claim-cannot-improve--shepp} and, independently, Walker \cite{an-early-claim-cannot-improve--walker} solved the problem of the largest mean of $B_\tau/\tau$ for Brownian motion, with the constant $0.8399\ldots$ that appears in Theorem~\ref{thm:an-early-claim-cannot-improve--fixed-level}. Our proof includes a solution of the case that we need. The step from rules that do not know the population to rules that use only the order, by Ramsey's theorem, is that of Correa, D\"utting, Fischer and Schewior \cite{an-early-claim-cannot-improve--correa-dfs} for prophet inequalities.
+
+\emph{Tolerance regions.} Saunders \cite{an-early-claim-cannot-improve--saunders} studied sequential tolerance regions for stopping rules that use only the order of the points. The coverage then follows a mixture of Beta laws, with the law of the sample size as weights \cite[Theorem~4.2]{an-early-claim-cannot-improve--saunders}. This contains the last statement of Theorem~\ref{thm:an-early-claim-cannot-improve--unknown}, on the mean. Rules that use the positions of the points are not treated there.
+
+In a bounded search we located no earlier source for the lower bound~\eqref{eq:an-early-claim-cannot-improve--floor}, for Theorem~\ref{thm:an-early-claim-cannot-improve--price} with Corollary~\ref{cor:an-early-claim-cannot-improve--frontier}, for Theorems~\ref{thm:an-early-claim-cannot-improve--horizon} and~\ref{thm:an-early-claim-cannot-improve--level-price}, for the first statement of Theorem~\ref{thm:an-early-claim-cannot-improve--unknown}, for Proposition~\ref{prop:an-early-claim-cannot-improve--two-ends}, or for the constant $2\varphi(\beta)$ of Theorem~\ref{thm:an-early-claim-cannot-improve--fixed-level} and its use in Corollary~\ref{cor:an-early-claim-cannot-improve--correction}. The search did not include the works that cite these sources.\footnote{We have not yet seen Shepp \cite{an-early-claim-cannot-improve--shepp}, Walker \cite{an-early-claim-cannot-improve--walker} or Klass \cite{an-early-claim-cannot-improve--klass}, and are still tracking them down. We know the results of Shepp and Walker from later accounts, for Shepp that of H\"aggstr\"om and W\"astlund \cite{an-early-claim-cannot-improve--haggstrom-wastlund}. Shepp may contain the average over the starting point that gives $2\varphi(\beta)$. Of the papers \cite{an-early-claim-cannot-improve--scharfstein-kuchibhotla}, \cite{an-early-claim-cannot-improve--hultberg-zachariah-ribeiro}, \cite{an-early-claim-cannot-improve--robbins-siegmund}, \cite{an-early-claim-cannot-improve--saunders} and \cite{an-early-claim-cannot-improve--correa-dfs} we have seen the parts used here, not every proof. If one of these works has a result given here, we will correct the credits.}
+\section{Why the claim cannot fall}\label{sec:an-early-claim-cannot-improve--floor}\ReaderPartOf{thm:an-early-claim-cannot-improve--floor}
+
+We prove Theorem~\ref{thm:an-early-claim-cannot-improve--floor}. The rank $j\ge1$ is arbitrary.
+
+\begin{proof}[Proof of Theorem~\ref{thm:an-early-claim-cannot-improve--floor}]
+\emph{The bound.} Let $t=a_{n_0}-a\ge0$. If $t=0$, then \eqref{eq:an-early-claim-cannot-improve--floor} is validity for $T=n_0$. Otherwise let
+$0<\eta<t$ and choose $n>n_0$ with $a_n\le a+\eta$. Let $T=n_0$ if $M_{n_0}\ge t$, and $T=n$ if not. As $M_n\ge0$,
+\begin{align*}
+  0\ \ge\ \E[M_T-a_T]\ &\ge\ \E[M_{n_0}-a_{n_0};\,M_{n_0}\ge t]-(a+\eta)\,\PP(M_{n_0}<t)\\
+  &\ge\ \E\max(M_{n_0}-a_{n_0},-a)-\eta
+  =\E(M_{n_0}-t)^+-a-\eta .
+\end{align*}
+Let $\eta\to0$. If $a_{n_0}=\E M_{n_0}$ and $t>0$, then $\E(M_{n_0}-t)^+>\E M_{n_0}-t=a$, since $\PP(M_{n_0}<t)>0$. This contradicts~\eqref{eq:an-early-claim-cannot-improve--floor}, so $t=0$.
+The constant claim is valid since $M_n$ does not increase with $n$, so $\E M_T\le\E M_{n_0}$.
+
+\emph{Sharpness.} If $\eta\ge t$, let $a_{n_0}=a+t$ and $a_n=a+\eta$ for $n>n_0$. This claim is at least the constant $a+t\ge\E M_{n_0}$, so it is valid. Let $\eta<t$. Let $a_n=a+t$ for $n<n_1$ and $a_n=a+\eta$ for $n\ge n_1$, where $n_1>n_0$. For every $T\ge n_0$ we have
+$M_T-a_T\le\max(M_{n_0}-a-t,\ M_{n_1}-a-\eta)$, so
+\[
+  \E[M_T-a_T]\le\E\max\bigl(M_{n_0}-a-t,\,-a-\tfrac\eta2\bigr)+\E\bigl(M_{n_1}-\tfrac\eta2\bigr)^+ .
+\]
+The first term is $\E(M_{n_0}-t+\frac\eta2)^+-a-\frac\eta2\le-\frac\eta2\,\PP(M_{n_0}\le t-\frac\eta2)<0$, and it does not depend on $n_1$. The
+second tends to $0$ as $n_1\to\infty$. So the claim is valid for large $n_1$.
+
+\emph{Rank one.} For $j=1$ the law of $M_{n_0}$ gives $\E(M_{n_0}-t)^+=(1-t)^{n_0+1}/(n_0+1)$ for $0\le t\le1$. This is the stated form of~\eqref{eq:an-early-claim-cannot-improve--floor}. With $m=n_0+1$ it says that
+$a_{n_0}\ge1-(ma)^{1/m}+a$ if $t\le1$. The right side does not increase in $a$ as long as $ma\le1$, since its derivative is $1-(ma)^{1/m-1}$. So $ma\le e^{-b}$ implies that $a_{n_0}$ is at least the number~\eqref{eq:an-early-claim-cannot-improve--exact-start}. If $t>1$, then $a_{n_0}>1$, and~\eqref{eq:an-early-claim-cannot-improve--exact-start} is at most $1$, because $e^{-b}/m\le e^{-b/m}$.
+
+For the limit let $n_0a\le e^{-b}$. If $n_0t$ stays bounded along a sequence,
+\eqref{eq:an-early-claim-cannot-improve--floor} gives $e^{-b}\ge n_0a\ge e^{-n_0t}-o(1)$, so $n_0t\ge b-o(1)$, and $n_0a_{n_0}=n_0t+n_0a\ge n_0t+e^{-n_0t}-o(1)\ge b+e^{-b}-o(1)$, as
+$x+e^{-x}$ increases on $[0,\infty)$. If $n_0t\to\infty$ there is nothing to prove.
+\end{proof}\proves{thm:an-early-claim-cannot-improve--floor}\uses{sec:an-early-claim-cannot-improve--setting,eq:an-early-claim-cannot-improve--floor}
+
+\begin{remark}[Other predictions]\label{rem:an-early-claim-cannot-improve--other-predictions}
+The proof of~\eqref{eq:an-early-claim-cannot-improve--floor} and of its sharpness uses only that $M_n\ge0$ does not increase with $n$ and tends to $0$ in mean, and for the statement on claims that are exact at $n_0$ and for the sharpness that $0$ is in the support of $M_{n_0}$. So Theorem~\ref{thm:an-early-claim-cannot-improve--floor} holds for every prediction that leaves out
+a fixed number $i$ of points below and $k$ above, with $j=i+k$. There the miss at $n_0$ has the same law.
+\end{remark}
+
+The theorem is about claims that are fixed in advance. It says nothing about a number that is computed from the data.
+\section{The price of the naive claim}\label{sec:an-early-claim-cannot-improve--price}\ReaderFocus{thm:an-early-claim-cannot-improve--price}
+
+In this section $j=1$. The prediction is ``below the sample maximum'', $M_n=\min(U_1,\dots,U_n)$, and the nominal miss of the size $n$ is $\frac1{n+1}$. The process $M_n$ is Markov: from the
+value $y$ it moves to $\min(y,U_{n+1})$. How much can an adversary gain who stops at a time $T\ge n_0$ and pays $\frac r{T+1}$ for it? We write the factor $r>0$ in terms of another number,
+\begin{equation}\label{eq:an-early-claim-cannot-improve--factor}
+  c>0,\qquad r=c-1+e^{-c}.
+\end{equation}
+The map $c\mapsto r$ is an increasing bijection of $(0,\infty)$, so every factor is covered. It will turn out that $c$ is the threshold: the adversary should stop as soon as $nM_n\ge c$. This compares $M_n$ with a number, and \emph{to know $M_n$ one has to know the population $\mu$}. So the theorem is about the worst stopping rule, for instance one that is fitted to a known population. Section~\ref{sec:an-early-claim-cannot-improve--unknown} treats rules that do not know $\mu$.
+
+\begin{theorem}[The price]\label{thm:an-early-claim-cannot-improve--price}
+Let $j=1$, let the points be independent with a common law without atoms, and let $c$ and $r$ be as in~\eqref{eq:an-early-claim-cannot-improve--factor}. For all $n_0>c$ and all stopping times $T\ge n_0$
+\begin{equation}\label{eq:an-early-claim-cannot-improve--finite}
+  n_0\,\E\Bigl[M_T-\frac rT\Bigr]\le
+  e^{-c}\,n_0\log\frac{1}{1-c/n_0}+\frac{n_0}{n_0+1}\Bigl(1-\frac c{n_0}\Bigr)^{n_0+1}.
+\end{equation}
+As $n_0\to\infty$,
+\[
+  n_0\sup_{T\ge n_0}\E\Bigl[M_T-\frac r{T+1}\Bigr]\ \longrightarrow\ (1+c)\,e^{-c},
+\]
+and the same limit holds with $r/T$ in place of $r/(T+1)$. The rule
+$T_c=\min\{n\ge n_0:nM_n\ge c\}$ attains this limit. This is a statement on the limit only: the optimal rule at a finite $n_0$ is that of Proposition~\ref{prop:an-early-claim-cannot-improve--threshold}.
+\end{theorem}\uses{sec:an-early-claim-cannot-improve--setting,eq:an-early-claim-cannot-improve--factor}
+
+For the claim $\frac1{T+1}$ itself, $r=1$ and $c=1.841$, and the largest gain is $0.451/n_0$ to first order.
+
+The proof bounds the gain by a martingale that is a mixture of likelihood ratios, known in the limit of large samples from Robbins and Siegmund \cite{an-early-claim-cannot-improve--robbins-siegmund}. In that limit the bound touches the gain at the threshold.
+
+\begin{lemma}[The martingale]\label{lem:an-early-claim-cannot-improve--martingale}
+Let $Z_n(y)=\frac1n\bigl((1-y)^{-n}-1\bigr)$ for $n\ge1$, $0\le y<1$. Then $Z_n(y)=\E Z_{n+1}(\min(y,U))$ for $U$ uniform on $[0,1]$. Moreover, with $c$ and $r$ as in~\eqref{eq:an-early-claim-cannot-improve--factor},
+\begin{equation}\label{eq:an-early-claim-cannot-improve--dominate}
+  y-\frac rn\le e^{-c}Z_n(y)\qquad(n\ge1,\ 0\le y<1).
+\end{equation}
+\end{lemma}\ReaderCites{an-early-claim-cannot-improve--robbins-siegmund}\uses{eq:an-early-claim-cannot-improve--factor}
+
+\begin{proof}
+Let $J(y)=(1-y)Z_{n+1}(y)+\int_0^yZ_{n+1}(u)\,\dd u$ be the right side of the first claim. Then $J(0)=0=Z_n(0)$ and
+$J'(y)=(1-y)Z_{n+1}'(y)=(1-y)^{-n-1}=Z_n'(y)$. For~\eqref{eq:an-early-claim-cannot-improve--dominate} put $x=ny$. Since $(1-y)^{-n}\ge e^{x}$, it is
+enough that $x-r\le e^{-c}(e^x-1)$, that is, $x-c+1\le e^{x-c}$.
+\end{proof}
+
+So $Z_n(M_n)$, $n\ge n_0$, is a nonnegative martingale \emph{given the first $n_0$ points}. Without this condition it is not a martingale, since $\E Z_n(M_n)=\infty$ for every $n$. The proof below uses it only given $M_{n_0}$.
+
+In the limit of large samples this is a martingale of Robbins and Siegmund \cite[Section~4]{an-early-claim-cannot-improve--robbins-siegmund}. For the limit $v_t$ of the scaled minimum of uniform points they show that $\int_{0<y<v_t}e^{yt}\,\dd F(y)$ is a martingale for every measure $F$ for which it is finite, and derive exact crossing probabilities from it. For Lebesgue measure $F$, a choice that they make at the start of their Section~5, it is $(e^{tv_t}-1)/t$.
+
+\begin{lemma}[Monotone gain]\label{lem:an-early-claim-cannot-improve--monotone}
+Let $j=1$, let $\delta_n\ge 0$ be a sequence with $\delta_n\to0$, and for $n\ge1$, $0\le y\le1$ let $v_n(y)$ be the supremum of
+$\E[M_T-\delta_T\mid M_n=y]$ over stopping times $T\ge n$. Then
+\[
+ v_n(y)=\max\bigl(y-\delta_n,\ \E v_{n+1}(\min(y,U))\bigr),
+\]
+with $U$ uniform on $[0,1]$, and $y\mapsto v_n(y)-y$ is nonincreasing.
+\end{lemma}\uses{sec:an-early-claim-cannot-improve--price}
+
+\begin{proof}
+Let $v_n^N$ be the same supremum over stopping times $n\le T\le N$. Backward induction gives $v_N^N(y)=y-\delta_N$ and the
+stated recursion for $v_n^N$. For $T\ge n$ and $T'=\min(T,N)$ we have $M_T-\delta_T\le M_{T'}-\delta_{T'}+\sup_{m\ge N}\delta_m$, since
+$M$ does not increase. So $v_n^N\to v_n$ uniformly, and the recursion passes to the limit. It is enough to prove
+monotonicity for $v_n^N$. It is clear for $n=N$. If $v_{n+1}^N(y)-y$ is nonincreasing, then with $m=\min(y,U)$
+\[
+  \E v_{n+1}^N(m)-y=\E\bigl[v_{n+1}^N(m)-m\bigr]-\E(y-U)^+
+\]
+is nonincreasing in $y$, and so is its maximum with $-\delta_n$.
+\end{proof}
+
+For a filtration as in Section~\ref{sec:an-early-claim-cannot-improve--setting}, the recursion shows that $v_n(M_n)$, $n\ge n_0$, is a bounded supermartingale with $v_n(M_n)\ge M_n-\delta_n$. Hence
+\begin{equation}\label{eq:an-early-claim-cannot-improve--general-filtration}
+  \E[M_T-\delta_T\mid\mathcal F_{n_0}]\le v_{n_0}(M_{n_0})
+\end{equation}
+for every stopping time $T\ge n_0$: apply optional stopping to $\min(T,N)$ and let $N$ tend to infinity.
+
+\begin{proof}[Proof of Theorem~\ref{thm:an-early-claim-cannot-improve--price}]
+\emph{Upper bound.} Use Lemma~\ref{lem:an-early-claim-cannot-improve--monotone} with $\delta_n=r/n$. Let $y<1$ and $T\ge n_0$. By
+Lemma~\ref{lem:an-early-claim-cannot-improve--martingale}, $Z_{n}(M_{n})$, $n\ge n_0$, given $M_{n_0}=y$, is a nonnegative martingale, so
+$\E[M_T-r/T\mid M_{n_0}=y]\le e^{-c}\E[Z_T(M_T)\mid M_{n_0}=y]\le e^{-c}Z_{n_0}(y)$. So $v_{n_0}(y)\le e^{-c}Z_{n_0}(y)$.
+Let $y_c=c/n_0<1$. For $y\ge y_c$, Lemma~\ref{lem:an-early-claim-cannot-improve--monotone} gives
+\begin{equation}\label{eq:an-early-claim-cannot-improve--above-threshold}
+v_{n_0}(y)\le y-y_c+v_{n_0}(y_c)\le y-y_c+e^{-c}Z_{n_0}(y_c).
+\end{equation}
+The density of $M_{n_0}$ is $n_0(1-y)^{n_0-1}$. With
+$p_c=(1-y_c)^{n_0}=\PP(M_{n_0}\ge y_c)$,
+\begin{align*}
+  n_0\int_0^{y_c}e^{-c}Z_{n_0}(y)\,n_0(1-y)^{n_0-1}\dd y
+   &=e^{-c}\Bigl(n_0\log\frac1{1-y_c}-(1-p_c)\Bigr),\\
+  n_0\,e^{-c}Z_{n_0}(y_c)\,p_c&=e^{-c}(1-p_c),\\
+  n_0\int_{y_c}^1(y-y_c)\,n_0(1-y)^{n_0-1}\dd y&=\frac{n_0}{n_0+1}(1-y_c)^{n_0+1}.
+\end{align*}
+By~\eqref{eq:an-early-claim-cannot-improve--general-filtration} the sum bounds the left side of~\eqref{eq:an-early-claim-cannot-improve--finite}, and it equals the right side. Its limit is $ce^{-c}+e^{-c}$. As $0\le r/T-r/(T+1)\le r/n_0^2$, the upper limit for $r/(T+1)$ is the same.
+
+\emph{Lower bound.} First, $T_c<\infty$ almost surely. The variable $\limsup_n nM_n$ is not
+changed by the first points, since $M_n\to0$, so it is constant almost surely by Kolmogorov's law. For every $b>0$,
+$\PP(nM_n\ge b)=(1-b/n)^n\to e^{-b}>0$, so $\PP(nM_n\ge b\text{ infinitely often})>0$, and the constant is $\infty$.
+
+Write $T=T_c$ and let $\varepsilon_{n_0}$ denote quantities, possibly different at each place, that tend to $0$ as $n_0\to\infty$ and do not depend on the sample.
+If $T>n_0$, then $c/T\le M_T\le M_{T-1}<c/(T-1)$, so
+\begin{equation}\label{eq:an-early-claim-cannot-improve--creep}
+  |TM_T-c|\le\varepsilon_{n_0},\qquad |TZ_T(M_T)-(e^c-1)|\le\varepsilon_{n_0}.
+\end{equation}
+Given $M_{n_0}=y<y_c$, the martingale $Z_n(M_n)$ stopped at $T$ is bounded for $n_0>c+2$, because $M_n<c/n$ before $T$. So
+\begin{equation}\label{eq:an-early-claim-cannot-improve--stopped}
+  \E[Z_T(M_T)\mid M_{n_0}=y]=Z_{n_0}(y)\qquad(y<c/n_0).
+\end{equation}
+As $n_0\to\infty$ the law of $n_0M_{n_0}$ tends to the exponential law with mean $1$, with convergent means, and $n_0Z_{n_0}(x/n_0)\to e^x-1$ uniformly for $x\in[0,c]$. By
+\eqref{eq:an-early-claim-cannot-improve--creep} and~\eqref{eq:an-early-claim-cannot-improve--stopped}
+\begin{equation}\label{eq:an-early-claim-cannot-improve--mean-level}
+  \E\Bigl[\frac{n_0}{T};T>n_0\Bigr]\to\frac1{e^c-1}\int_0^c(e^x-1)e^{-x}\dd x=\frac{c-1+e^{-c}}{e^c-1}=\frac r{e^c-1},
+\end{equation}
+and $\PP(T=n_0)\to e^{-c}$.
+Hence $n_0\E[M_T-r/T]$ tends to
+\[
+  (c-r)\frac r{e^c-1}+\int_c^\infty(x-r)e^{-x}\dd x=re^{-c}+(c+1-r)e^{-c}=(1+c)e^{-c},
+\]
+because $c-r=1-e^{-c}=e^{-c}(e^c-1)$. Again $r/T$ may be replaced by $r/(T+1)$.
+\end{proof}\proves{thm:an-early-claim-cannot-improve--price}\uses{lem:an-early-claim-cannot-improve--martingale,lem:an-early-claim-cannot-improve--monotone,eq:an-early-claim-cannot-improve--general-filtration}
+
+\subsection{No constant factor protects}\label{sec:an-early-claim-cannot-improve--frontier}
+
+\begin{corollary}[No constant factor protects]\label{cor:an-early-claim-cannot-improve--no-factor}
+Let $j=1$. For every $c>0$ and $n_0\ge1$ the stopping time $T_c=\min\{n\ge n_0:nM_n\ge c\}$ is finite almost surely and satisfies $\E M_{T_c}\ge c\,\E[1/T_c]$.
+\end{corollary}\uses{thm:an-early-claim-cannot-improve--price}
+
+\begin{proof}
+$T_cM_{T_c}\ge c$ by definition, and $T_c<\infty$ almost surely, as shown in the proof of Theorem~\ref{thm:an-early-claim-cannot-improve--price}.
+\end{proof}\uses{thm:an-early-claim-cannot-improve--price}
+
+A large ratio has its cost: the rule waits long, so both means are small. The next statement gives the exact exchange.
+
+\begin{corollary}[The frontier]\label{cor:an-early-claim-cannot-improve--frontier}
+Let $j=1$. For $c>0$ let $\ell(c)=\dfrac{c}{e^c-1}$, a decreasing bijection from $(0,\infty)$ to $(0,1)$. Let $T_{n_0}\ge n_0$ be stopping times with
+$n_0\E[1/T_{n_0}]\to\ell(c)$. Then
+\[
+  \limsup_{n_0\to\infty}\frac{\E M_{T_{n_0}}}{\E[1/T_{n_0}]}\le c+\frac{1-e^{-c}}c ,
+\]
+with equality for $T_{n_0}=T_c$.
+\end{corollary}\uses{thm:an-early-claim-cannot-improve--price}
+
+\begin{proof}
+By~\eqref{eq:an-early-claim-cannot-improve--mean-level}, for $T_c$ the number $n_0\E[1/T]$ tends to $\frac r{e^c-1}+e^{-c}=\frac{c}{e^c-1}$. By Theorem~\ref{thm:an-early-claim-cannot-improve--price},
+$\limsup n_0\E M_{T_{n_0}}\le(1+c)e^{-c}+r\ell(c)$, with equality and a limit for $T_c$. Divide by $\ell(c)$:
+$\frac{(1+c)(1-e^{-c})}{c}+c-1+e^{-c}=c+\frac{1-e^{-c}}c$.
+\end{proof}\uses{thm:an-early-claim-cannot-improve--price,eq:an-early-claim-cannot-improve--mean-level}
+
+For $c=2$ the two sides are the numbers of the introduction: $\ell(2)=0.313$, the ratio is $2.43$, and $n_0\E M_{T_2}\to0.761$.
+
+\begin{remark}[Where the price comes from]\label{rem:an-early-claim-cannot-improve--poisson}
+Let $N_c$ be a Poisson variable with mean $c$ and $Y$ an exponential variable with mean $1$. Then
+\begin{gather*}
+  r=\E(N_c-1)^+,\qquad (1+c)e^{-c}=\PP(N_c\le1)=\E[Y;Y>c],\\
+  \lim n_0\E\frac1{T_c}=\PP(N_c=1\mid N_c\ge1).
+\end{gather*}
+$\E[Y;Y>c]$ is the scaled miss of the samples on which $T_c$ stops at once. The nominal
+cost of these samples is $re^{-c}$, and this is exactly the net gain
+of the samples on which $T_c$ waits, namely $(c-r)\frac{r}{e^c-1}=re^{-c}$. So the price is the miss collected by stopping at once.
+\end{remark}
+
+\subsection{The optimal rule}\label{sec:an-early-claim-cannot-improve--optimal}
+
+\begin{proposition}[The optimal rule is a threshold]\label{prop:an-early-claim-cannot-improve--threshold}
+Let $j=1$ and let $c$ and $r$ be as in~\eqref{eq:an-early-claim-cannot-improve--factor}. For each $n_0\ge1$ the supremum of $\E[M_T-r/(T+1)]$ over stopping times $T\ge n_0$ is attained by
+$T=\min\{n\ge n_0:M_n\ge b_n\}$ for numbers $b_n\in[0,\infty]$ that do not depend on $n_0$, and $nb_n\to c$.
+\end{proposition}\uses{thm:an-early-claim-cannot-improve--price}
+
+\begin{proof}
+Use Lemma~\ref{lem:an-early-claim-cannot-improve--monotone} with $\delta_n=r/(n+1)$, and let $G_n(y)=v_n(y)-y+\delta_n\ge0$. It is nonincreasing and
+continuous in $y$, since $v_n$ is a uniform limit of continuous functions. So $\{G_n=0\}=\{y\in[0,1]:y\ge b_n\}$ with $b_n$ its least
+element, or $b_n=\infty$ if it is empty.
+
+\emph{Limit from below.} Let $0<z<c$. By~\eqref{eq:an-early-claim-cannot-improve--creep} and~\eqref{eq:an-early-claim-cannot-improve--stopped} for $T_c$ started at the size $n$ from $z/n$,
+$\liminf_n nv_n(z/n)\ge(c-r)\frac{e^z-1}{e^c-1}=e^{-c}(e^z-1)>z-r$, by the strict form of the
+inequality in the proof of Lemma~\ref{lem:an-early-claim-cannot-improve--martingale}. So $G_n(z/n)>0$ and $b_n>z/n$ for all large $n$.
+
+\emph{Limit from above.} Write $o(1)$ for bounds that tend to $0$ as $n\to\infty$, uniformly in $y$. As $\delta_n\ge r/n-r/n^2$, Lemma~\ref{lem:an-early-claim-cannot-improve--martingale} gives
+$v_n(y)\le e^{-c}Z_n(y)+r/n^2$, hence
+\[
+  nG_n(x/n)\le e^{-c}(e^x-1)-x+r+o(1)\quad(0\le x\le c),\qquad nG_n(y)\le o(1)\quad(y\ge c/n),
+\]
+the second by monotonicity, since the first bound is $o(1)$ at $x=c$. If $y<b_n$, then
+$v_n(y)=\E v_{n+1}(\min(y,U))$, and with $\E\min(y,U)=y-y^2/2$ and $\delta_n-\delta_{n+1}=\frac r{(n+1)(n+2)}$
+\[
+  G_n(y)=(1-y)G_{n+1}(y)+\int_0^yG_{n+1}(u)\,\dd u-\frac{y^2}2+\frac r{(n+1)(n+2)} .
+\]
+Let $x=ny\ge c$. The integral is at most $\frac1{n^2}\bigl(\int_0^c(e^{-c}(e^u-1)-u+r)\,\dd u+o(1)(1+x)\bigr)$, and
+\[
+  \int_0^c\bigl(e^{-c}(e^u-1)-u+r\bigr)\dd u=1-(1+c)e^{-c}-\frac{c^2}2+c(c-1+e^{-c})=\frac{c^2}2-r .
+\]
+Therefore, for $x=ny\ge c$ and $y<b_n$,
+\[
+  G_n(y)\le G_{n+1}(y)-\frac1{n^2}\Bigl(\frac{x^2-c^2}2-o(1)(1+x)\Bigr).
+\]
+Let $\epsilon>0$. There is $n_1$ such that for $n\ge n_1$ and $ny\ge c+\epsilon$ the bracket is positive. Suppose that
+$n\ge n_1$, $(c+\epsilon)/n\le y<1$ and $y<b_n$. Then $G_n(y)<G_{n+1}(y)-\zeta$ for some $\zeta>0$. Also $(n+1)y\ge c+\epsilon$, so either
+$G_{n+1}(y)=0$ or $y<b_{n+1}$ and $G_{n+1}(y)\le G_{n+2}(y)$, and so on. As $G_m(y)\to0$ for $m\to\infty$, we get $G_n(y)\le-\zeta<0$, a contradiction. So
+$b_n\le(c+\epsilon)/n$ for all $n\ge n_1$ with $(c+\epsilon)/n<1$.
+
+\emph{Optimality.} Let $T$ be the stated time. It is finite almost surely since $nb_n\to c$ and $\limsup nM_n=\infty$. By the recursion
+$\E v_{\min(T,N)}(M_{\min(T,N)})=\E v_{n_0}(M_{n_0})$ for all $N\ge n_0$. As $|v_N(y)|\le y+\delta_N$ and $M_N\to0$, letting $N\to\infty$ gives
+$\E[M_T-\delta_T]=\E v_{n_0}(M_{n_0})$. By~\eqref{eq:an-early-claim-cannot-improve--general-filtration} no stopping time does better.
+\end{proof}\uses{lem:an-early-claim-cannot-improve--martingale,lem:an-early-claim-cannot-improve--monotone,thm:an-early-claim-cannot-improve--price,eq:an-early-claim-cannot-improve--creep,eq:an-early-claim-cannot-improve--stopped}
+
+The numbers $b_n$ refer to $M_n$, so the optimal rule, like $T_c$, can be used only by somebody who knows the population.
+\section{A horizon}\label{sec:an-early-claim-cannot-improve--horizon}\ReaderFocus{thm:an-early-claim-cannot-improve--horizon}
+
+By Corollary~\ref{cor:an-early-claim-cannot-improve--no-factor} the ratio $\E M_T/\E\frac1T$ has no bound over all stopping times. Real sampling ends at some largest size $N$. How large can the ratio be then? Again $j=1$, the number $c>0$ determines $r=c-1+e^{-c}$, and $\ell(c)=c/(e^c-1)$. The optimal rules below, too, need to know the population.
+
+We collect what was proved in Section~\ref{sec:an-early-claim-cannot-improve--price}.
+\begin{itemize}
+\item[(i)] Given $M_{n_0}=y<1$, $Z_n(M_n)$ is a martingale for $n\ge n_0$. Moreover $e^{-c}Z_n(y)-y+\frac rn\ge\frac1n\bigl(e^{ny-c}-(ny-c)-1\bigr)\ge0$. This is the proof of~\eqref{eq:an-early-claim-cannot-improve--dominate}.
+\item[(ii)] With $y_c=c/n_0<1$, $\E[M_T-r/T\mid\mathcal F_{n_0}]\le M_{n_0}-y_c+e^{-c}Z_{n_0}(y_c)$ on $\{M_{n_0}\ge y_c\}$, for all $T\ge n_0$, by~\eqref{eq:an-early-claim-cannot-improve--general-filtration} and~\eqref{eq:an-early-claim-cannot-improve--above-threshold}. The mean of this bound on that event plus
+$e^{-c}\E[Z_{n_0}(M_{n_0});M_{n_0}<y_c]$ is the right side of~\eqref{eq:an-early-claim-cannot-improve--finite} divided by $n_0$, that is, $((1+c)e^{-c}+o(1))/n_0$.
+\item[(iii)] $T_c=\min\{n\ge n_0:nM_n\ge c\}$ is finite, $n_0\E[1/T_c]\to\ell(c)$ and $n_0\E M_{T_c}\to\ell(c)\bigl(c+\frac{1-e^{-c}}c\bigr)$, by Corollary~\ref{cor:an-early-claim-cannot-improve--frontier} and its proof.
+\end{itemize}
+
+\begin{theorem}[The largest ratio with a horizon]\label{thm:an-early-claim-cannot-improve--horizon}
+Let $j=1$ and let the points be independent with a common law without atoms. For $n_0\le N$ let $\rho(n_0,N)=\sup\E M_T/\E[1/T]$ over stopping times $n_0\le T\le N$. For fixed $L>0$ let
+$\underline\rho(L)$ and $\overline\rho(L)$ be the lower and upper limits of $\rho(n_0,\lfloor e^Ln_0\rfloor)$ as $n_0\to\infty$. Then
+\[
+  \underline\rho(L)>L-1\quad\text{for all }L>0,\qquad \overline\rho(L)\le L-1+O\Bigl(\frac{\log L}L\Bigr)\quad(L\to\infty).
+\]
+So the largest ratio is $\log(N/n_0)-1+o(1)$, where first $n_0\to\infty$ with $N/n_0$ fixed and then $N/n_0\to\infty$. In the same limits the rule $\min(T_L,N)$ attains it up to $o(1)$.
+\end{theorem}\uses{sec:an-early-claim-cannot-improve--setting,sec:an-early-claim-cannot-improve--horizon}
+
+\begin{proof}
+\emph{Lower bound.} Let $c=L$, $N=\lfloor e^Ln_0\rfloor$ and $T=\min(T_c,N)$. Then $M_T\ge M_{T_c}$ and $\frac1T\le\frac1{T_c}+\frac1N$. By (iii) the
+lower limit of $\E M_T/\E[1/T]$ is at least
+\[
+  \frac{\ell(c)\bigl(c+\frac{1-e^{-c}}c\bigr)}{\ell(c)+e^{-L}}>\frac L{1+e^{-L}/\ell(L)}\ge\frac{L}{1+1/L}=\frac{L^2}{L+1}>L-1,
+\]
+since $e^{-L}/\ell(L)=(1-e^{-L})/L\le1/L$.
+
+\emph{Upper bound.} Let $c>1$, $n_0>c$ and $n_0\le T\le N$. Let $\Omega=\{M_{n_0}<c/n_0\}$. As $T$ is bounded, (i) and optional stopping give on $\Omega$
+\[
+  \E\Bigl[M_T-\frac rT\Bigm|\mathcal F_{n_0}\Bigr]\le e^{-c}Z_{n_0}(M_{n_0})-\E\Bigl[\frac{(c-1-TM_T)^+}T\Bigm|\mathcal F_{n_0}\Bigr],
+\]
+and $\frac1T\ge\frac1N$. Let $Q=\max_{n_0\le n\le N}nM_n$. With (ii) on the complement of $\Omega$,
+\[
+  n_0\,\E\Bigl[M_T-\frac rT\Bigr]\le(1+c)e^{-c}+o(1)-\frac{n_0}N\bigl((c-1)\PP(\Omega)-\E Q\bigr),
+\]
+with $o(1)$ uniform in $T$. We bound $\E Q$. For $2^kn_0\le n<2^{k+1}n_0$ we have $nM_n\le2\,(2^kn_0M_{2^kn_0})$. There are at most $K=\lfloor L/\log2\rfloor+1$ such blocks for $n\le N$, and
+$\PP(mM_m\ge x)\le\bigl((1-x/m)^+\bigr)^m\le e^{-x}$. So $\E Q\le2\int_0^\infty\min(1,Ke^{-x})\dd x=2(1+\log K)$. Also $\PP(\Omega)\to1-e^{-c}$. Multiply by $N/n_0\to e^L$: the upper limit of
+$N\sup_T\E[M_T-r/T]$ is at most
+\[
+  (1+c)e^{L-c}-(c-1)(1-e^{-c})+2+2\log K .
+\]
+Put $c=L+\epsilon$ with $\epsilon=C\log L/L$, $L$ large. As $e^{-\epsilon}\le1-\epsilon+\epsilon^2$, the first term is at most $L+1-C\log L+o(\log L)$, and the second is $-L+1+o(1)$. As $K=O(L)$, the
+sum is negative for $C=3$ and all large $L$. Then $\E M_T\le r\,\E[1/T]$ for all $T$ and all large $n_0$, so
+$\overline\rho(L)\le r=L+\epsilon-1+e^{-c}$.
+\end{proof}\uses{sec:an-early-claim-cannot-improve--horizon,eq:an-early-claim-cannot-improve--dominate,eq:an-early-claim-cannot-improve--finite,cor:an-early-claim-cannot-improve--frontier}
+
+The mean of the largest value of $nM_n$ up to the horizon grows at most like $\log\log(N/n_0)$, by the bound for $\E Q$ in the proof. The ratio of the means is much larger, because $\frac1T$ gives little weight to samples on which one stops late. The best threshold is so high that before $N$ it is seldom crossed. For fixed $n_0$ and $N\to\infty$ the theorem states no rate.
+\section{Rules that do not know the population}\label{sec:an-early-claim-cannot-improve--unknown}\ReaderFocus{thm:an-early-claim-cannot-improve--unknown}
+
+The rules of the last two sections compare the miss $M_n$ with a number. A user who does not know $\mu$ cannot see $M_n$. What can such a user, or an adversary with the same ignorance, do to the claim $\frac j{T+1}$? The rank $j\ge1$ is arbitrary again.
+
+\begin{theorem}[A rule that does not know the population]\label{thm:an-early-claim-cannot-improve--unknown}
+Let $j\ge1$, $n_0\ge j$, and let $T\ge n_0$ be one stopping rule that uses the positions $X_1,\dots,X_n$ of independent points with common law $\mu$ and extra randomness independent of them, and
+is finite almost surely for every law $\mu$ with a bounded density on $[0,1]$. For every $\varepsilon>0$ there is such a law $\mu$ with
+\[
+  \Bigl|\E_\mu M_T-\E_\mu\frac j{T+1}\Bigr|\le\varepsilon .
+\]
+If $T$ uses only the relative order of the points and extra randomness, then $\E_\mu M_T=\E_\mu[j/(T+1)]$ for every law $\mu$ without atoms.
+\end{theorem}\ReaderCites{an-early-claim-cannot-improve--correa-dfs,an-early-claim-cannot-improve--saunders}\uses{sec:an-early-claim-cannot-improve--setting}
+
+\begin{proof}
+Let $s_n(x_1,\dots,x_n)=\PP(T=n\mid X_1=x_1,\dots,X_n=x_n)$, a measurable function on $[0,1]^n$ that does not depend on $\mu$. If $T$ uses only the order,
+$s_n(X_1,\dots,X_n)$ is a function of the order pattern of the points. This pattern is independent of $M_n$, so
+$\E[M_n;T=n]=\frac j{n+1}\PP(T=n)$. Sum over $n$. This is the last claim.
+
+In general fix $N\ge n_0$, $\eta>0$ and an integer $K\ge1$. Almost every sequence $a_1,a_2,\dots$ of independent uniform points is such that all entries are distinct and every tuple
+of $n\le N$ distinct entries is a Lebesgue point of $s_n$. Fix one. Colour each $n$-subset of $\{a_1,a_2,\dots\}$ by the list of the integers
+$\lfloor s_n/\eta\rfloor$ over the $n!$ orders of the subset, indexed by order patterns. Ramsey's theorem for $n=1,\dots,N$ in turn gives $K$ of
+these points such that $s_n$ at $n$ distinct chosen points differs by at most $\eta$ from a function $\sigma_n$ of the order pattern only. Take disjoint intervals of equal
+small length inside $(0,1)$ around the $K$ points, so small that they keep the order of the points and the mean of $|s_n-s_n(a)|$ over the product of any $n\le N$ distinct intervals,
+with centre $a$, is at most $\eta$. Let $\mu$ be the uniform law on their union.
+
+The probability that two of the first $N$ points lie in one interval is at most $\delta=N^2/(2K)$. Let $R_n$ be the order pattern of the first $n$ points. Then for $n\le N$ the numbers
+$\E[M_n;T=n]=\E[M_ns_n(X_1,\dots,X_n)]$ and $\E[M_n\sigma_n(R_n)]=\frac j{n+1}\E\sigma_n(R_n)$ differ by at most $2\eta+\delta$, and so do $\frac j{n+1}\PP(T=n)$ and
+$\frac j{n+1}\E\sigma_n(R_n)$ (choose $\sigma_n\in[0,1]$). On $T>N$ both $M_T\le M_N$ and $j/(T+1)\le j/(N+1)$ have mean at most $j/(N+1)$. The difference in the
+theorem is therefore at most $2N(2\eta+\delta)+j/(N+1)$. Choose $N$ large, then $\eta$ small and $K$ large.
+\end{proof}\uses{sec:an-early-claim-cannot-improve--setting}
+
+\begin{remark}[What this does and does not say]\label{rem:an-early-claim-cannot-improve--unknown}
+So no rule that does not know the population exceeds the mean claim by a fixed amount in every population. It may still exceed it in some, for instance if it was fitted to them or learns them from the data. The bad law in the theorem depends on the rule and on $\varepsilon$, and it is a uniform law on many tiny intervals. The theorem says nothing about one smooth population that is given in advance. The Ramsey step is the one of Correa, D\"utting, Fischer and Schewior \cite{an-early-claim-cannot-improve--correa-dfs} for prophet inequalities. For rules that use only the order Saunders \cite[Theorem~4.2]{an-early-claim-cannot-improve--saunders} has the whole law of the coverage.
+\end{remark}
+\section{A fixed level}\label{sec:an-early-claim-cannot-improve--fixed}\ReaderFocus{thm:an-early-claim-cannot-improve--fixed-level}
+
+Most prediction sets are made for a fixed level such as $\alpha=0.1$, and the number of points left out grows with the sample. Now the miss is close to $\alpha$ for every large sample, and an adversary can only gain from its fluctuations, which are of order $n^{-1/2}$.
+
+\subsection{The setting}\label{sec:an-early-claim-cannot-improve--fixed-setting}
+
+The points are independent with a common law $\mu$ without atoms, and stopping times are as in Section~\ref{sec:an-early-claim-cannot-improve--setting}. Let $\alpha_1,\alpha_2\ge0$, $\alpha=\alpha_1+\alpha_2\in(0,1)$ and
+\[
+  \sigma=\sqrt{\alpha(1-\alpha)}.
+\]
+Let $i_n,k_n$ be
+integers with $|i_n-\alpha_1n|\le C$, $|k_n-\alpha_2n|\le C$ for a constant $C$, and $i_n=0$ if $\alpha_1=0$, $k_n=0$ if $\alpha_2=0$. Let $D_n$ be the $\mu$-mass outside the
+interval from the $i_n$-th smallest to the $k_n$-th largest of $X_1,\dots,X_n$, with an infinite end if the index is $0$. This is the miss, given the sample, of the usual prediction interval with
+nominal miss $\alpha$, for instance of split conformal prediction with a score that is fixed in advance and has no atoms. We write $D_n$ and not $M_n$, since the number of points left out is no longer fixed.
+
+Let $\varphi,\Phi$ be the density
+and distribution function of the standard normal law.
+
+\begin{lemma}\label{lem:an-early-claim-cannot-improve--normal}
+Let $H(x)=\Phi(x)/\varphi(x)=\int_0^\infty e^{\lambda x-\lambda^2/2}\dd\lambda$. Then $H$ is convex and increasing, and $H'(x)=1+xH(x)$. The function
+$g(c)=c-H(c)/H'(c)$ increases from $-\infty$ to $\infty$, and its zero is the solution $\beta=0.8399\ldots$ of
+$\beta\,\varphi(\beta)=(1-\beta^2)\Phi(\beta)$.
+\end{lemma}\uses{sec:an-early-claim-cannot-improve--fixed-setting}
+
+\begin{proof}
+All derivatives of $H$ are positive, by the integral. $g'=HH''/H'^2>0$. For $c\to\infty$, $H'/H=c+1/H$, so $g(c)\to\infty$. For $c\to-\infty$, $H,H'>0$ give $g(c)<c$. The equation $g(\beta)=0$ is $\beta(1+\beta H(\beta))=H(\beta)$.
+\end{proof}
+
+\begin{theorem}[The price at a fixed level]\label{thm:an-early-claim-cannot-improve--fixed-level}
+Let the points be independent with a common law without atoms, let $\alpha\in(0,1)$, $\sigma$ and $D_n$ be as in Section~\ref{sec:an-early-claim-cannot-improve--fixed-setting}, and $\beta$ and $g$ as in Lemma~\ref{lem:an-early-claim-cannot-improve--normal}. Let $c\ge\beta$ and $g=g(c)\ge0$. As $n_0\to\infty$, with the supremum over stopping times,
+\[
+  \sqrt{n_0}\,\sup_{T\ge n_0}\E\Bigl[D_T-\alpha-\frac{g\,\sigma}{\sqrt T}\Bigr]\ \longrightarrow\ \sigma\bigl(2\varphi(c)-g\,(1-\Phi(c))\bigr).
+\]
+In particular
+\[
+  \sup_{T\ge n_0}\E D_T=\alpha+\bigl(2\varphi(\beta)+o(1)\bigr)\sqrt{\frac{\alpha(1-\alpha)}{n_0}},\qquad 2\varphi(\beta)=0.5607\ldots
+\]
+The limit is attained by the rule that stops at the first $n\ge n_0$ at which at most $\alpha n-c\sigma\sqrt n$ sample points lie in the union of the lower tail of $\mu$ with mass $\alpha_1$ and the upper tail with mass $\alpha_2$.
+\end{theorem}\ReaderCites{an-early-claim-cannot-improve--shepp,an-early-claim-cannot-improve--walker}\uses{sec:an-early-claim-cannot-improve--fixed-setting,lem:an-early-claim-cannot-improve--normal}
+
+This rule, too, needs to know the population, since it counts the sample points in two tails of $\mu$.
+
+The proof replaces the miss by a random walk and the walk by a Brownian motion $B$. For $g=0$ what remains is to maximise the mean of $B_\tau/\tau$ over stopping times $\tau\ge1$. That is Shepp's problem \cite{an-early-claim-cannot-improve--shepp,an-early-claim-cannot-improve--walker}, here with the start $B_1$ from the normal law. The proof includes the solution.
+
+\begin{proof}
+\emph{Step 1: a random walk.} Let $\mathcal R$ be the union of the lower tail of $\mu$ with mass $\alpha_1$ and the upper tail with mass $\alpha_2$, and
+$\xi_i=(\alpha-\mathbf 1\{X_i\in\mathcal R\})/\sigma$. These are independent, bounded, with mean $0$ and variance $1$. Let $S_n=\xi_1+\dots+\xi_n$. We show that
+\begin{equation}\label{eq:an-early-claim-cannot-improve--walk}
+  \sqrt{n_0}\,\sup_{n\ge n_0}\Bigl|D_n-\alpha-\sigma\frac{S_n}n\Bigr|\to0\quad\text{in mean.}
+\end{equation}
+Let $q$ be a sample quantile with index $k$, $|k-pn|\le C$, on the uniform scale, and $\widehat F_n$ the empirical distribution function. Then
+\[
+  q-p=\Bigl(\frac kn-p\Bigr)-(\widehat F_n(p)-p)-\bigl[(\widehat F_n(q)-q)-(\widehat F_n(p)-p)\bigr].
+\]
+By Hoeffding's inequality $|q-p|\le n^{-1/2}\log n$ outside an event of probability at most $2e^{-c_1\log^2n}$, for large $n$, with a constant $c_1>0$. By Bernstein's inequality at the points $p+i/n$, $|i|\le n^{1/2}\log n+1$, and monotonicity between them, the bracket is then at most $n^{-5/8}+2/n$ in absolute value outside an event of probability at most $C'n\,e^{-c_2n^{1/4}/\log n}$, with constants $C',c_2>0$: the variance of an increment of $\widehat F_n$ is at most about $n^{-3/2}\log n$, and the deviation is $n^{-5/8}$. These bounds are summable and do not depend on $p$. Apply this to the lower quantile with $p=\alpha_1$ and, after a reflection, to the upper one with $p=\alpha_2$. The two terms $\widehat F_n(p)-p$ add up to $-\sigma S_n/n$. So the left side of~\eqref{eq:an-early-claim-cannot-improve--walk} tends to $0$ in probability, uniformly in the level.
+
+Let $\Delta_n$ be the largest distance between the empirical and the true distribution function. Then
+$|D_n-\alpha|\le2\Delta_n+C''/n$ and $|\sigma S_n/n|\le2\Delta_n$. The sequence $\Delta_n$ is a reverse submartingale, so by Doob's inequality
+$\E\sup_{n\ge m}\Delta_n^2\le4\,\E\Delta_m^2=O(1/m)$. Hence the left side of~\eqref{eq:an-early-claim-cannot-improve--walk} is bounded in $L^2$, and it tends to $0$ in mean. It is
+enough to prove the theorem for $\sqrt{n_0}\,\E[S_T/T-g/\sqrt T]$, with $\sigma$ divided out.
+
+\emph{Step 2: Brownian motion.} Let $B$ be a Brownian motion from $B_0=0$ and $\tau\ge1$ a finite stopping time, possibly with extra randomness independent of $B$. We show
+\begin{equation}\label{eq:an-early-claim-cannot-improve--brownian}
+  \E\Bigl[\frac{B_\tau}\tau-\frac g{\sqrt\tau}\Bigr]\le V:=2\varphi(c)-g(1-\Phi(c)).
+\end{equation}
+For every $x$ and $W_t=B_t-B_1$ the process $\int_0^\infty e^{\lambda(x+W_t)-\lambda^2t/2}\dd\lambda=H\bigl((x+W_t)/\sqrt t\bigr)/\sqrt t$, $t\ge1$, is a nonnegative martingale. The tangent of the convex function $H$ at $c$ gives $u-g\le H(u)/H'(c)$ for all $u$. So
+\begin{equation}\label{eq:an-early-claim-cannot-improve--started}
+  \E\Bigl[\frac{x+W_\tau}\tau-\frac g{\sqrt\tau}\Bigm|B_1\Bigr]\le\frac{H(x)}{H'(c)} .
+\end{equation}
+Use this with $x=B_1$ if $B_1<c$. If $B_1\ge c$, use it with $x=c$: as $(B_1-c)/\tau\le B_1-c$, the conditional mean in~\eqref{eq:an-early-claim-cannot-improve--brownian} given $B_1$ is at most $B_1-c+H(c)/H'(c)=B_1-g$. With $H\varphi=\Phi$ the mean is at most
+\[
+  \frac1{H'(c)}\int_{-\infty}^c\Phi(x)\dd x+\int_c^\infty(x-g)\varphi(x)\dd x
+  =\frac{c\,\Phi(c)+\varphi(c)}{1+c\,\Phi(c)/\varphi(c)}+\varphi(c)-g(1-\Phi(c))=V .
+\]
+
+\emph{Step 3: upper bound.} The mean for $T$ depends only on the functions $\PP(T=n\mid X_1,\dots,X_n)$. So we may build the points as follows. By Skorokhod's embedding there are stopping times $0=\tau_0\le\tau_1\le\cdots$ of $B$ with
+$B(\tau_n)=S_n$, where the $\tau_n-\tau_{n-1}$ are independent and identically distributed with mean $1$ and finite variance. Then draw $X_n$ given $\xi_n$, and the decisions of $T$, with randomness independent of $B$. Then $\tau_T$
+is a stopping time of $B$ with extra randomness. Let $\epsilon\in(0,1)$ and $\tau=\max(\tau_T,(1-\epsilon)n_0)$. By scaling and Step 2,
+$\sqrt{n_0}\,\E[B_\tau/\tau-g/\sqrt\tau]\le V/\sqrt{1-\epsilon}$. On the event $\sup_{n\ge n_0}|\tau_n/n-1|\le\epsilon$, whose probability tends to $1$, we have $\tau=\tau_T$ and the integrands for $T$ and $\tau$ differ by at most
+$\frac{\epsilon}{1-\epsilon}\sup_{n\ge n_0}|S_n|/n+\frac{g\epsilon}{(1-\epsilon)\sqrt{n_0}}$. The variables $\sqrt{n_0}\sup_{n\ge n_0}|S_n|/n$ and $\sqrt{n_0}\sup_{t\ge(1-\epsilon)n_0}|B_t|/t$ are
+bounded in $L^2$. So the means differ by $O(\epsilon)+o(1)$ after multiplication by $\sqrt{n_0}$. Let $n_0\to\infty$, then $\epsilon\to0$.
+
+\emph{Step 4: lower bound.} Let $T=\min\{n\ge n_0:S_n\ge c\sqrt n\}$, the rule in the theorem, and $\theta=\min\{t\ge1:B_t\ge c\sqrt t\}$. Both are finite almost surely, since $\limsup S_n/\sqrt n=\infty$ and the same for $B$. At times arbitrarily close after
+$\theta$ the path $B_t$ exceeds $c\sqrt t$. So by Donsker's theorem on $[1,K]$ the variables $(T/n_0,\sqrt{n_0}\,S_T/T)$ converge in law to
+$(\theta,B_\theta/\theta)$ on $\{\theta<K\}$. The part $T\ge Kn_0$ contributes at most $\sqrt{n_0}\,\E\sup_{n\ge Kn_0}(|S_n|/n+g/\sqrt n)=O(1/\sqrt K)$. With the bounds in $L^2$,
+$\sqrt{n_0}\,\E[S_T/T-g/\sqrt T]\to\E[B_\theta/\theta-g/\sqrt\theta]$. On $\{B_1<c\}$ we have $B_\theta=c\sqrt\theta$, and the martingale of Step 2 stopped at $\theta$ is bounded by $H(c)$. So
+$H(c)\,\E[\theta^{-1/2};B_1<c]=\E[H(B_1);B_1<c]=\int_{-\infty}^c\Phi$. This part gives $(c-g)\int_{-\infty}^c\Phi/H(c)=\int_{-\infty}^c\Phi/H'(c)$. The part $B_1\ge c$ gives $\int_c^\infty(x-g)\varphi$. The sum is $V$.
+\end{proof}\uses{lem:an-early-claim-cannot-improve--normal,sec:an-early-claim-cannot-improve--fixed-setting}
+
+\begin{remark}[Two equal parts]\label{rem:an-early-claim-cannot-improve--two-parts}
+For $g=0$ the Brownian problem is Shepp's \cite{an-early-claim-cannot-improve--shepp}, with the constant that is here called $\beta$. The two parts are then equal: the samples on which the rule stops at once give
+$\varphi(\beta)$, and the samples on which it waits give $\varphi(\beta)$. For the maximum of the sample the corresponding identity is that waiting pays exactly the nominal cost of stopping at once (Remark~\ref{rem:an-early-claim-cannot-improve--poisson}).
+\end{remark}
+
+\subsection{A correction for the user}\label{sec:an-early-claim-cannot-improve--correction}
+
+\begin{corollary}[A correction that is enough to first order]\label{cor:an-early-claim-cannot-improve--correction}
+Let the points be independent with a common law without atoms, let $\alpha\in(0,1)$ and $\kappa>2\varphi(\beta)$. For each $n_0$ let $\alpha'=\alpha-\kappa\sqrt{\alpha(1-\alpha)/n_0}$, and calibrate at every $n\ge n_0$ at the nominal level $\alpha'$ (with $\alpha_i$ replaced by $\alpha_i\alpha'/\alpha$), with indices rounded as in Section~\ref{sec:an-early-claim-cannot-improve--fixed-setting}. Then for all large $n_0$ the mean miss is at most $\alpha$
+at every stopping time $T\ge n_0$. For $\kappa<2\varphi(\beta)$ this fails for all large $n_0$. The statement is a limit. It gives no bound at a given $n_0$.
+\end{corollary}\uses{thm:an-early-claim-cannot-improve--fixed-level}
+
+\begin{proof}
+Theorem~\ref{thm:an-early-claim-cannot-improve--fixed-level} with $g=0$ holds uniformly for levels $\alpha'\to\alpha$. In Step 1 the bound in probability and the bounds in $L^2$ are uniform in the level. In Steps 3 and 4 the laws of $\xi_i$ depend continuously on the level and are uniformly bounded, so the variance of $\tau_1$ is bounded as well. So the supremum
+of the mean miss is $\alpha'+(2\varphi(\beta)+o(1))\sqrt{\alpha(1-\alpha)/n_0}$.
+\end{proof}\uses{thm:an-early-claim-cannot-improve--fixed-level}
+
+The constant is the smallest one only among corrections that do not change with $n$. At $\kappa=2\varphi(\beta)$ exactly the corollary says nothing.
+
+\subsection{A simulation}\label{sec:an-early-claim-cannot-improve--simulation}
+
+How good is the first-order correction at sizes that occur in practice? We simulated the mean miss for $\alpha=0.1$ and a one-sided prediction whose index at the level $\alpha'$ is $\lfloor\alpha'(n+1)\rfloor$, with and without the correction $\alpha'=\alpha-0.5607\sqrt{\alpha(1-\alpha)/n_0}$. The optimal rule for a finite $n_0$ is not known to us. We tried three families of rules, all of which know the population:
+\begin{itemize}
+\item[A.] the rule of Theorem~\ref{thm:an-early-claim-cannot-improve--fixed-level}, at the level in use;
+\item[B.] stop when $D_n\ge\alpha'+c\sqrt{\alpha'(1-\alpha')/n}$;
+\item[C.] the rule B, but only at sizes $n$ at which the index has just gone up.
+\end{itemize}
+Each was run with the seven values $c=0.4$, $0.55$, $0.7$, $0.84$, $1$, $1.15$, $1.3$, and stopped at the latest at $400\,n_0$ for $n_0=100$ and at $200\,n_0$ for $n_0=1000$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}rlccc@{}}
+\toprule
+$n_0$ & level in use & nominal miss at $n_0$ & rule A, $c=0.84$ & best rule tried\\
+\midrule
+$100$ & $0.1$, no correction & $0.0990$ & $0.1146$ & $0.1170$\\
+$100$ & $0.0832$, corrected & $0.0792$ & $0.0957$ & $0.0982$\\
+\midrule
+$1000$ & $0.1$, no correction & $0.0999$ & $0.1050$ & $0.1053$\\
+$1000$ & $0.0947$, corrected & $0.0939$ & $0.0994$ & $0.0998$\\
+\bottomrule
+\end{tabular}
+\caption{Simulated mean miss at a stopping time $T\ge n_0$, for the target $\alpha=0.1$. The last column is the best of three families of rules with seven thresholds each, so it is a \emph{lower bound} for the largest mean miss over all stopping times, up to the simulation error. Standard errors are at most $0.00003$ in the last two columns.}
+\label{tab:an-early-claim-cannot-improve--simulation}
+\end{table}
+
+\begin{remark}[What the simulation shows]\label{rem:an-early-claim-cannot-improve--simulation}\evidence{stopsim}
+Without the correction the best rule tried has mean miss $0.1170$ for $n_0=100$ and $0.1053$ for $n_0=1000$. The first-order values are $0.1168$ and $0.1053$. With the correction no rule that we tried exceeds $0.1$. This is numerical evidence and not a proof: for $n_0=1000$ the margin is only $0.0002$, and a better rule might use it up. For $n_0=100$ the best excess without the correction is $0.566\,\sigma/\sqrt{n_0}$, slightly more than the limit $0.5607\,\sigma/\sqrt{n_0}$. So the constant is not an upper bound at finite sizes. Part of the margin with the correction comes from rounding the index down.
+\end{remark}\uses{thm:an-early-claim-cannot-improve--fixed-level,cor:an-early-claim-cannot-improve--correction}
+\section{Every rank, and two ends}\label{sec:an-early-claim-cannot-improve--rank}\ReaderFocus{thm:an-early-claim-cannot-improve--level-price}
+
+We return to a fixed number $j\ge1$ of points left out, with $M_n$ the $j$-th smallest of $U_1,\dots,U_n$ as in Section~\ref{sec:an-early-claim-cannot-improve--setting}. For $j\ge2$ an adversary who sees all points knows more than the miss: the smaller values among the $U_i$ show how the miss will move. We give the exact price for the smaller class of rules without this knowledge. In this section a rule \emph{sees only the miss} if it is a stopping time of the filtration
+generated by $M_{n}$, $n\ge n_0$, and extra randomness independent of the points. Such a rule, too, needs to know the population. For $x>0$ let
+\[
+  f(x)=\frac{x^{j-1}e^{-x}}{(j-1)!},\qquad F(x)=\int_0^xf(u)\dd u,\qquad
+  \psi(x)=\frac{F(x)}{f(x)}=x\int_0^1e^{xv}(1-v)^{j-1}\dd v .
+\]
+
+\begin{lemma}\label{lem:an-early-claim-cannot-improve--psi}
+$\psi$ is a power series with positive coefficients and without constant term. The map $c\mapsto r=\frac1j\bigl(c-\psi(c)/\psi'(c)\bigr)$ is an increasing bijection of $(0,\infty)$.
+\end{lemma}\uses{sec:an-early-claim-cannot-improve--rank}
+
+\begin{proof}
+The first claim is clear from the integral. So $\psi,\psi',\psi''>0$ on $(0,\infty)$, and $c-\psi/\psi'$ has the derivative $\psi\psi''/\psi'^2>0$. At $c\to0$ it tends to $0$. From
+$f\psi=F$ and $f'/f=(j-1)/x-1$ we get $\psi'=1+\psi\,(1-(j-1)/x)$. As $\psi(x)\to\infty$, $\psi/\psi'\to1$ and $c-\psi/\psi'\to\infty$.
+\end{proof}
+
+\begin{lemma}[The martingale at rank $j$]\label{lem:an-early-claim-cannot-improve--level-martingale}
+Let $Z_n(y)=\int_0^y(1-h)^{-n-1}(1-h/y)^{j-1}\dd h$ for $0<y<1$ and $Z_n(0)=0$. Given $M_{n_0}=y<1$, the process $Z_n(M_n)$, $n\ge n_0$, is a martingale in the filtration of a rule that sees only the miss. Let $r$ and
+$c$ be related as in Lemma~\ref{lem:an-early-claim-cannot-improve--psi}. Then
+\begin{equation}\label{eq:an-early-claim-cannot-improve--level-dominate}
+  y-\frac{rj}n\le\frac{Z_n(y)}{\psi'(c)}\qquad(n\ge j,\ 0<y<1).
+\end{equation}
+\end{lemma}\uses{sec:an-early-claim-cannot-improve--rank,lem:an-early-claim-cannot-improve--psi}
+
+\begin{proof}
+Given $M_{n_0},\dots,M_n$ with $M_n=y$, the $j-1$ smaller points are independent and uniform on $[0,y]$. So with probability $1-y$ the value stays, and with probability $y$ it
+moves to the maximum of $j$ independent uniform points on $[0,y]$, with density $ju^{j-1}/y^j$. This also shows that the description of the smaller points
+persists. For fixed $h$ let
+\[
+  \Lambda_n(y)=(1-h)^{-n-1}(1-h/y)^{j-1}\quad\text{if }y>h,\qquad \Lambda_n(y)=0\quad\text{otherwise.}
+\]
+For $y>h$
+\begin{align*}
+  (1-y)\Lambda_{n+1}(y)&+y\int_h^y\frac{ju^{j-1}}{y^j}\Lambda_{n+1}(u)\dd u\\
+  &=(1-h)^{-n-2}y^{1-j}\Bigl((1-y)(y-h)^{j-1}+\int_h^yj(u-h)^{j-1}\dd u\Bigr)\\
+  &=(1-h)^{-n-2}y^{1-j}(y-h)^{j-1}(1-h)=\Lambda_n(y).
+\end{align*}
+Integrate over $h$. Next, $(1-h)^{-n-1}\ge e^{nh}$ gives $nZ_n(y)\ge\psi(ny)$. By convexity $\psi(x)\ge\psi(c)+\psi'(c)(x-c)=\psi'(c)(x-rj)$. Take $x=ny$.
+\end{proof}\uses{lem:an-early-claim-cannot-improve--psi}
+
+\begin{theorem}[The price at rank $j$ for a rule that sees only the miss]\label{thm:an-early-claim-cannot-improve--level-price}
+Let $j\ge1$, let the points be independent with a common law without atoms, let $c>0$ and $rj=c-\psi(c)/\psi'(c)$. As $n_0\to\infty$, over stopping rules $T\ge n_0$ that see only the miss,
+\[
+  n_0\sup_T\E\Bigl[M_T-\frac{rj}{T+1}\Bigr]\ \longrightarrow\
+  \frac1{\psi'(c)}\int_0^cF(x)\dd x+\int_c^\infty(x-rj)f(x)\dd x .
+\]
+The rule $T_c=\min\{n\ge n_0:nM_n\ge c\}$ attains the limit. For stopping rules that see all points the lower limit of the left side is at least the right side.
+\end{theorem}\uses{sec:an-early-claim-cannot-improve--rank,lem:an-early-claim-cannot-improve--psi}
+
+For $j=1$ we have $\psi(x)=e^x-1$, $r=c-1+e^{-c}$, and the limit is $(1+c)e^{-c}$, as in Theorem~\ref{thm:an-early-claim-cannot-improve--price}.
+
+\begin{proof}
+As $0\le\frac{rj}T-\frac{rj}{T+1}\le rj/n_0^2$, we may use $rj/T$.
+
+\emph{Upper bound.} Let $v_n(y)$ be the supremum of $\E[M_T-rj/T\mid M_n=y]$ over $T\ge n$. The function $v_n(y)-y$ is nonincreasing in $y$. To see this, use backward induction over a finite horizon $N$, then
+let $N\to\infty$; stopping at $\min(T,N)$ costs at most $rj/N$. In the step let $y'$ be the random next value from $y$. We have
+\[
+  v_{n}(y)-y=\max\Bigl(-\frac{rj}n,\ \E[v_{n+1}(y')-y']+\E y'-y\Bigr),
+\]
+and $\E y'-y=-y^2/(j+1)$. Moreover $\PP(y'>u)=1-u^jy^{1-j}$ for $u<y$ is nondecreasing in $y$, so $y'$ is stochastically nondecreasing in
+$y$. The step follows. By Lemma~\ref{lem:an-early-claim-cannot-improve--level-martingale} and optional stopping for nonnegative martingales
+\[
+  v_{n_0}(y)\le\frac{Z_{n_0}(y)}{\psi'(c)},\qquad v_{n_0}(y)\le y-y_c+\frac{Z_{n_0}(y_c)}{\psi'(c)}\quad\text{for }y\ge y_c=\frac c{n_0}.
+\]
+The law of $n_0M_{n_0}$ tends to the one with density $f$, with convergence of means. Uniformly for $x$ in $[0,c]$ we have $n_0Z_{n_0}(x/n_0)\to\psi(x)$. So the upper limit is at most
+\[
+  \frac1{\psi'(c)}\int_0^c\psi f\dd x+\int_c^\infty\Bigl(x-c+\frac{\psi(c)}{\psi'(c)}\Bigr)f\dd x,
+\]
+which is the stated value, since $\psi f=F$ and $c-\psi(c)/\psi'(c)=rj$.
+
+\emph{Lower bound.} $T=T_c$ is finite almost surely, because $M_n$ is at least $\min(U_1,\dots,U_n)$, for which this was shown in the proof of Theorem~\ref{thm:an-early-claim-cannot-improve--price}. If $T>n_0$, then $c/T\le M_T\le M_{T-1}<c/(T-1)$. So $TM_T\to c$ and
+$TZ_T(M_T)\to\psi(c)$, uniformly. For $n_0>c+2$ the martingale stopped at $T$ is bounded on $\{n_0M_{n_0}<c\}$. So
+\[
+  \E\Bigl[\frac{n_0}T;T>n_0\Bigr]\to\frac1{\psi(c)}\int_0^c\psi f\dd x,
+\]
+and the part $T>n_0$ contributes
+\[
+  (c-rj)\frac1{\psi(c)}\int_0^cF\dd x=\frac1{\psi'(c)}\int_0^cF\dd x .
+\]
+The part $T=n_0$ contributes $\int_c^\infty(x-rj)f\dd x$. A rule that sees only the miss is also a rule that sees all points.
+\end{proof}\uses{lem:an-early-claim-cannot-improve--level-martingale,lem:an-early-claim-cannot-improve--psi}
+
+Many prediction sets are intervals with two finite ends. Their total miss behaves like a one-sided one.
+
+\begin{proposition}[Two ends cost the same as one]\label{prop:an-early-claim-cannot-improve--two-ends}
+Let the points be independent with a common law $\mu$ without atoms. Let $i,k\ge0$, $i+k=j\ge1$. For $n\ge j$ let $W_n$ be the $\mu$-mass outside the interval from the $i$-th smallest to the $k$-th largest of $X_1,\dots,X_n$ (with end
+$-\infty$ or $+\infty$ if $i=0$ or $k=0$). Then $(W_n)$ and $(M_n)$ have the same law as processes. So Theorem~\ref{thm:an-early-claim-cannot-improve--level-price} holds for
+$W$ in place of $M$, for rules that see only the total miss $W$.
+\end{proposition}\uses{sec:an-early-claim-cannot-improve--rank,thm:an-early-claim-cannot-improve--level-price}
+
+\begin{proof}
+Let $i,k\ge1$; the other cases are the definition of $M$, up to a reflection. Join the ends $0$ and $1$ of the scale of the $U$'s. The part outside the interval becomes an arc of
+length $W_n$. It contains the mark $0\equiv1$ and $j-2$ sample points, so it has $j$ gaps. We claim: given $W_{n_0},\dots,W_n$, the vector of
+the $j$ gaps divided by $W_n$ is uniform on the simplex. For $n=n_0$ this holds because all $n_0+1$ gaps of the circle, cut at the $n_0$ points and the mark, are uniform on the
+simplex. In the step the new point misses the arc with probability $1-W_n$ and changes nothing. Otherwise it is uniform on the arc. By the claim the $j-1$ marks in the arc are distributed as
+independent uniform points, listed in order. With the new point there are $j$ of them, and the $j+1$ new gaps are uniform on the simplex and
+independent of the rank of the new point among the $j$. This rank alone decides on which side of the mark $0\equiv1$ the new point lies, so it decides which of the two extreme gaps leaves
+the arc. The gap that leaves is a fraction $D$ of the arc, of law $\mathrm{Beta}(1,j)$, the other gaps divided by their sum are uniform on the simplex, and they are independent of $D$. So the
+claim persists, and $W_{n+1}=(1-D)W_n$ with $1-D$ of law $\mathrm{Beta}(j,1)$. This is the transition of $M$, and $W_{n_0}$, $M_{n_0}$ both have the law $\mathrm{Beta}(j,n_0+1-j)$.
+\end{proof}\uses{sec:an-early-claim-cannot-improve--rank}
+
+An adversary who watches the two ends separately has more information than $W$. For such rules the proposition gives only the lower bound of Theorem~\ref{thm:an-early-claim-cannot-improve--level-price}.
+\section{Conclusion and limits}\label{sec:an-early-claim-cannot-improve--conclusion}\ReaderFocus{thm:an-early-claim-cannot-improve--floor}
+
+More data make a prediction better, but a claim that is fixed in advance and holds at every stopping time cannot say so. If it is exact at the smallest size $n_0$ at which one may stop, it can never fall. The reason is that an adversary decides after seeing the first $n_0$ points whether the early claim or a later one is tested. The gain of such an adversary against the nominal miss $\frac1{T+1}$ comes from waiting for a bad moment, and a martingale measures it exactly: to first order the largest net gain is $(1+c)e^{-c}/n_0$ when the nominal miss is charged $c-1+e^{-c}$ times. At a fixed level the same argument, with the normal law in place of the exponential one, gives the correction $0.5607\sqrt{\alpha(1-\alpha)/n_0}$.
+
+The limits are these.
+\begin{itemize}
+\item The points are independent with a common law without atoms.
+\item Theorem~\ref{thm:an-early-claim-cannot-improve--floor} concerns claims that are fixed in advance as a function of the sample size. A number computed from the data is not such a claim.
+\item All statements are for stopping times. A sample size chosen with knowledge of later points is not covered.
+\item The guarantee is for the mean miss, over all samples and the new point. It is not a statement on the miss given the sample.
+\item The prices are those of the worst stopping rule, and the optimal rules need to know the population. Theorem~\ref{thm:an-early-claim-cannot-improve--unknown} shows for each rule without this knowledge one population in which it gains almost nothing. It does not bound what such a rule gains in a given population.
+\item The limits in Theorems~\ref{thm:an-early-claim-cannot-improve--price}, \ref{thm:an-early-claim-cannot-improve--horizon}, \ref{thm:an-early-claim-cannot-improve--fixed-level} and~\ref{thm:an-early-claim-cannot-improve--level-price} are for $n_0\to\infty$. A bound for every $n_0>c$ is proved only for $j=1$, in~\eqref{eq:an-early-claim-cannot-improve--finite}. In Theorem~\ref{thm:an-early-claim-cannot-improve--horizon} the ratio $N/n_0$ tends to infinity after $n_0$.
+\item The correction of Corollary~\ref{cor:an-early-claim-cannot-improve--correction} is of first order, without an error term. Table~\ref{tab:an-early-claim-cannot-improve--simulation} shows the best of three families of rules, which is a lower bound for the largest mean miss.
+\item For $j\ge2$ the price in Theorem~\ref{thm:an-early-claim-cannot-improve--level-price} is exact for rules that see only the miss, and a lower bound for rules that see all points.
+\end{itemize}
+\endgroup

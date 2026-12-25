@@ -1,5 +1,13 @@
 # Categories, Logic and Discrete Structures: changes
 
+## v0.76.0
+
+Credits to earlier work brought up to date in:
+
+- Fractional Edge Colourings of Multigraphs: A Share for Each Edge.
+
+No released statement or number has changed.
+
 ## v0.72.0
 
 One new chapter.
