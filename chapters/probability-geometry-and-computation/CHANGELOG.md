@@ -1,5 +1,17 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.83.0
+
+Extended:
+
+- Three Boxes and the Arrow of Time. New Section 7: for every number n >= 4 of states, the best share of the entropy production that some three boxes are sure to keep, if their whole sequence is seen, is exactly 2/(n(n-2)), as for the counts of jumps.
+
+A credit to recent work of Aznagulov added in:
+
+- Driven Markov Chains That Hide the Arrow of Time from Every Yes/No Question.
+
+One released statement has changed: Theorem 5.2 of the chapter on three boxes no longer has its lower bound 2/(n(n-1)), because the new Section 7 proves the larger and exact value 2/(n(n-2)). Nothing released was false.
+
 ## v0.82.0
 
 One new chapter:

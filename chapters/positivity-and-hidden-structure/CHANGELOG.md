@@ -1,5 +1,13 @@
 # Positivity and Hidden Structure: changes
 
+## v0.83.0
+
+Extended:
+
+- Compatible Pair Laws on a Cycle of n Finite Variables Have a Signed Joint Law with Negative Mass at Most 1/(n-2). A theorem on triangles, with sharp constants: the least negative mass is bounded by the distance of one pair law from the one that the two others give through a Markov chain. A credit to Sun for two partitions.
+
+No released statement or number has changed.
+
 ## v0.81.0
 
 Extended:

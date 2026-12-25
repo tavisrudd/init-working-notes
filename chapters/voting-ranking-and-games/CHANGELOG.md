@@ -1,5 +1,13 @@
 # Voting, Ranking and Games: changes
 
+## v0.83.0
+
+Extended:
+
+- Bounded Deterministic Symmetric Scores with a Distribution-Free Mean Take Finitely Many Values. A theorem on stable compression schemes of constant size: the probability that a further point changes the choice has a common law for all populations if and only if points that change nothing one at a time change nothing together, and then this law is a Beta law.
+
+No released statement or number has changed.
+
 ## v0.79.0
 
 Cross-references to related chapters and short remarks added in:

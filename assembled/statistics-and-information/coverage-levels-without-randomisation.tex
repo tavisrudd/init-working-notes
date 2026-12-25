@@ -1,0 +1,399 @@
+\part{Without Randomisation, the Supremum of the Coverage Error of a Symmetric Rule over All Populations with a Density Is at Least the Distance from the Level to the Multiples of 1/(m+1)}\label{part:coverage-levels-without-randomisation}
+\begingroup
+\begin{abstract}
+The usual conformal rule with $m$ calibration points and no ties has the same coverage for all populations, and this coverage is a multiple of $\frac1{m+1}$. Is there another rule without randomisation whose coverage is nearer to a level between these multiples, for all populations? We consider rules that are symmetric in $m$ independent sample points and use no coin. The coverage is the mean coverage, averaged over the sample and the new point, and the populations are all laws with a bounded density with respect to one law without atoms, with no common bound. We prove that for every level the supremum over all populations of the error is at least the distance from the level to the multiples of $\frac1{m+1}$. If the coverage is at least $1-\alpha$ for all populations, then its supremum is at least $\lceil(1-\alpha)(m+1)\rceil/(m+1)$. Order-statistic rules attain both bounds. These are statements about suprema: we give rules for which no single population reaches them. Symmetry is needed, since the order of the sample can act as a coin. We also prove that the coverage is either the same multiple of $\frac1{m+1}$ for all populations, or varies by at least a number $g_m>0$ that depends on $m$ alone. We give bounds for $g_m$ for all $m$, and $g_m=m!/(m+1)^{m+1}$ for $m\le8$, where the cases $m\ge3$ use computed certificates that are checked in exact arithmetic. The joint law of the coverages of several labelled sets is either a Dirichlet law with integer parameters for all populations, or some moment of bounded order varies by at least an explicit amount. A coin with $B$ equally likely outcomes divides the spacing of the levels by $B$. For populations whose densities are below one fixed bound there is neither a gap nor a restriction of the levels: every level can be nearly reached without a coin. The gap $g_m$ is exponentially small in $m$. In practice the spacing of the levels is what counts.
+\end{abstract}
+\section{Introduction}\label{sec:coverage-levels-without-randomisation--intro}\ReaderFocus{thm:coverage-levels-without-randomisation--levels}
+
+A conformal prediction set comes with a promise: whatever the population, a new point falls into the set with probability at least $90$ per cent, or another level that the user has chosen. The probability is an average over the calibration points and the new point. If there are no ties, the usual split conformal rule with $m$ calibration points does better than promised in one respect. Its coverage is the same number for all populations. But this number is always a multiple of $\frac1{m+1}$. With $m=100$ points and the level $0.9$ it is $\frac{91}{101}$.
+
+One way to reach other levels is known: one can toss a coin. Suppose that no coin is wanted, but that the coverage may depend a little on the population. Is there a cleverer rule, perhaps one that refits a model for every sample, whose coverage is close to $0.9$ for all populations, much closer than the nearest multiple of $\frac1{m+1}$?
+
+This chapter shows that there is none among the rules that treat the $m$ points alike, if all populations with a density are allowed. The largest error in the coverage, more exactly its supremum over all populations, is at least the distance from the level to the multiples of $\frac1{m+1}$, and the usual rule, set to the nearest multiple, has no larger error. A rule that treats the points differently can do better, for a simple reason: the order of independent points is random, and it can serve as a coin.
+
+\subsection{One sample point, by hand}\label{sec:coverage-levels-without-randomisation--one-point}
+
+Let $m=1$. For each point $s$ a rule chooses a set $B(s)$. The sample point $s$ and the new point $r$ are independent with the same law, and the coverage is the probability of $r\in B(s)$. For two different points $x,y$ let $h(x,y)$ be the number of true statements among $y\in B(x)$ and $x\in B(y)$. It is $0$, $1$ or $2$. The new point is equally likely to be the one or the other, so the coverage is half the mean of $h$.
+
+\emph{The usual rule.} On the line let $B(s)$ be the set of all points up to $s$. Then $h=1$ for all pairs, and the coverage is $\frac12$ for every population without atoms.
+
+\emph{Another rule.} Cut the line into two parts, and add to $B(s)$ all points of the part that does not contain $s$. Then $h=2$ for two points in different parts and $h=1$ otherwise. If the population has the shares $t$ and $1-t$ in the two parts, the coverage is $\frac12+t(1-t)$. So it varies between $\frac12$ and $\frac34$.
+
+\emph{Any rule.} Suppose somebody asks for a coverage near $0.7$ for all populations. Take infinitely many points, chosen at random, and colour each pair of them with $h=0$, $1$ or $2$. By Ramsey's theorem infinitely many of the points have only one colour among them. Take many of these, and let the population be spread evenly over tiny neighbourhoods of them. Its coverage is close to $0$, $\frac12$ or $1$. So the error is at least nearly $0.2$ for some population, for every rule.
+
+\subsection{The setting}\label{sec:coverage-levels-without-randomisation--setting}
+
+Let $X$ be a standard Borel space, for instance $\R^d$, with a probability measure $\lambda$ without atoms, and let $\mathcal P$ be the set of all probability measures on $X$ with a bounded density with respect to $\lambda$. Each $\mu\in\mathcal P$ has its own bound. We call the elements of $\mathcal P$ \emph{populations}. In regression or classification a point of $X$ is a pair of a feature and a response.
+
+Let $m\ge1$ and $n\ge1$. A \emph{rule} $\beta$ of sample size $m$ with labels $0,\dots,n$ gives a label $\beta(S,r)\in\{0,\dots,n\}$ to each $m$-element set $S\subset X$ and each $r\in X\setminus S$, measurably in $(S,r)$. It is \emph{symmetric}, since $S$ is a set and has no order, and it uses no coin. For a population $\mu$ let $S$ consist of $m$ independent points with law $\mu$. The \emph{coverages} are the random numbers $D_i=\mu\{r:\beta(S,r)=i\}$.
+
+For prediction there are two labels, $n=1$, and the label $1$ means that $r$ lies in the prediction set made from $S$. Then
+\[
+ \pi(\mu)=\E D_1
+\]
+is the \emph{mean coverage}, also called marginal coverage: the probability that a new point with law $\mu$, independent of $S$, is covered. Split conformal prediction with a score fixed in advance is such a rule, and so is full conformal prediction with a model that is fitted without randomness and does not depend on the order of its data.
+
+An \emph{order rule} is given by a Borel isomorphism of $X$ with a subset of the line and an integer $0\le k\le m+1$. It gives the label $1$ to $r$ if $r$ is among the $k$ smallest points of $S\cup\{r\}$. By symmetry $\pi(\mu)=\frac k{m+1}$ for all $\mu\in\mathcal P$. This is the \emph{usual rule}, with the points ordered by their scores. The \emph{oscillation} of a real function is its supremum minus its infimum.
+
+\subsection{Results}\label{sec:coverage-levels-without-randomisation--results}
+
+\begin{enumerate}
+\item \emph{Levels} (Theorem~\ref{thm:coverage-levels-without-randomisation--levels}). For every rule there is an integer $k$ such that $\pi(\mu)$ comes as near to $\frac k{m+1}$ as one likes. So for every level the largest error is at least the distance from the level to the multiples of $\frac1{m+1}$. A rule that covers with probability at least $1-\alpha$ for all populations has, for some of them, a coverage as near as one likes to $\lceil(1-\alpha)(m+1)\rceil/(m+1)$, or larger. This is the coverage of the usual rule. Both statements are about suprema. Examples~\ref{ex:coverage-levels-without-randomisation--not-reached} and~\ref{ex:coverage-levels-without-randomisation--guarantee-not-reached} show that no single population need reach them.
+\item \emph{A gap} (Theorems~\ref{thm:coverage-levels-without-randomisation--coverage-gap}, \ref{thm:coverage-levels-without-randomisation--gap-values} and~\ref{thm:coverage-levels-without-randomisation--gap-eight}). Either $\pi(\mu)=\frac k{m+1}$ for all populations, or the oscillation of $\pi$ is at least a number $g_m>0$ that depends on $m$ alone. We have $g_m=m!/(m+1)^{m+1}$ for $m\le8$, with computed certificates for $m\ge3$, and bounds for all $m$. The joint law of several coverages has a gap too (Theorem~\ref{thm:coverage-levels-without-randomisation--joint-gap}).
+\item \emph{Coins} (Section~\ref{sec:coverage-levels-without-randomisation--coins}). A coin with $B$ equally likely outcomes divides the spacing of the levels by $B$, and for $m\le8$ also the gap. The order of the sample acts like a coin with $m!$ outcomes. If the number of outcomes is not bounded, there is no gap.
+\item \emph{Bounded densities} (Proposition~\ref{prop:coverage-levels-without-randomisation--bounded-density}). If the densities are bounded by one number that is known in advance, neither the first result nor the second holds: every level is nearly reached.
+\end{enumerate}
+
+\emph{What matters in practice.} The gap $g_m$ is tiny. It is $\frac14$ for one point, $0.0026$ for $m=5$, and for $m=99$ it is less than $10^{-44}$. It says that a rule cannot be almost, but not exactly, distribution-free by less than this amount, and no user will notice it. The spacing $\frac1{m+1}$ of the levels is what counts. With $m=9$ points and no coin a coverage of $0.85$ is missed by nearly $0.05$ for some population, or by more, whatever the rule, if it treats the points alike. With $m=99$ no level is further than $0.005$ from a multiple of $\frac1{100}$. If this is too much, a coin removes the error.
+
+\subsection{How the proofs go}\label{sec:coverage-levels-without-randomisation--proof-idea}
+
+Take $m+1$ points, and let each of them in turn play the new one. The number of times that it is covered is an integer $h$ between $0$ and $m+1$, and the mean coverage is the mean of $h/(m+1)$. If the population is spread over tiny neighbourhoods of finitely many points, only the values of $h$ at these points matter. By Ramsey's theorem we can choose many points such that $h$ is constant on them. This gives the levels.
+
+For the gap we group the chosen points into clusters, such that $h$ depends only on the number of points in each cluster. The mean of $h$ is then a polynomial in the masses of the clusters. Its coefficients are integers times multinomial coefficients. If they are not all equal, the polynomial cannot be nearly constant, since finite differences recover each coefficient from the values. The exact gap is the solution of a finite problem about such polynomials, and for small $m$ it is solved by hand or with a certificate that a short program checks.
+
+\subsection{Related work}\label{sec:coverage-levels-without-randomisation--related}
+
+\emph{Exchangeable data.} A rule that is symmetric in its sample and has coverage at least $1-\alpha$ for all exchangeable data is a full conformal rule. This is due to Vovk, Gammerman and Shafer \cite{coverage-levels-without-randomisation--vovk-gammerman-shafer}; see Angelopoulos, Barber and Bates \cite[Theorem~9.7]{how-bad-can-a-calibration-sample-be--angelopoulos-barber-bates}. For such data the count in \cite[Lemma~9.8]{how-bad-can-a-calibration-sample-be--angelopoulos-barber-bates} gives the rounding up to a multiple of $\frac1{m+1}$ at once, for every law. We assume validity for independent data only, and then only the supremum is forced.
+
+\emph{Independent data.} Vovk \cite{coverage-levels-without-randomisation--vovk-randomness} compares predictors that are valid for independent data with conformal predictors, and bounds what can be gained. We ask a different question: how nearly constant can the coverage be? The event behind the upper bound for the gap, that $m+1$ independent points meet all $m+1$ parts of a partition, and its largest probability $(m+1)!/(m+1)^{m+1}$ are used by Vovk \cite{coverage-levels-without-randomisation--vovk-sequences} to separate exchangeable from independent data. He proves that this ratio is extremal.
+
+\emph{Exact levels.} For the split conformal rule and scores without ties the levels $\frac k{m+1}$ are in Lemma~3.1 of Solari and Djordjilovi\'c \cite{coverage-levels-without-randomisation--solari-djordjilovic}. That a coverage which is exactly the same for all populations must have such a level follows from the completeness of the order statistic, a classical fact; see Fraser \cite{coverage-with-independent-coordinates--fraser-completeness}. With a coin the coverage can be exactly $1-\alpha$. This is the smoothed conformal predictor of Vovk, Gammerman and Shafer, see \cite[Section~9.1.2]{how-bad-can-a-calibration-sample-be--angelopoulos-barber-bates}. That a prediction interval without randomisation covers a point mass with probability $0$ or $1$ is noted by Amann \cite[Section~2.2]{coverage-levels-without-randomisation--amann}.
+
+\emph{Other limits.} Known impossibility theorems of Lei and Wasserman \cite[Lemma~1]{empty-prediction-sets-in-every-group--lei-wasserman} and of Barber, Cand\`es, Ramdas and Tibshirani \cite{empty-prediction-sets-in-every-group--barber-candes} are about coverage given the features and about the size of the sets. For tolerance regions Fraser and Guttman \cite[Theorem~3.2]{coverage-levels-without-randomisation--fraser-guttman} characterise, by moments, the regions whose content has the same law for all laws of a class.
+
+\emph{Ramsey's theorem.} Correa, D\"utting, Fischer and Schewior \cite{an-early-claim-cannot-improve--correa-dfs} use the infinite form of Ramsey's theorem for a similar purpose in optimal stopping. For independent draws from an unknown law they replace a stopping rule by one that, on an infinite set of values and up to a small error, does not depend on the values seen.
+
+\emph{Polynomials.} In one variable the lattice spanned by the Bernstein polynomials of one degree, with integer coefficients, is studied by G\"unt\"urk and Li \cite{coverage-levels-without-randomisation--gunturk-li} for the approximation of functions. Here we need the smallest oscillation of its elements that are not constant, in several variables.
+
+\emph{This volume.} The rules whose coverages have exactly the same joint law for all populations are the subject of the chapter ``\href{https://tavisrudd.github.io/init-working-notes/voting-ranking-and-games.pdf\#nameddest=part.C17}{Distribution-Free Dirichlet Block Coverages}'' and of the chapter ``\href{https://tavisrudd.github.io/init-working-notes/voting-ranking-and-games.pdf\#nameddest=part.C26}{How Many Points, Laws and Moments Decide That Block Coverages Are Dirichlet}''. That only Dirichlet laws occur is proved in the chapter ``\href{https://tavisrudd.github.io/init-working-notes/voting-ranking-and-games.pdf\#nameddest=part.C25}{Bounded Deterministic Symmetric Scores with a Distribution-Free Mean Take Finitely Many Values}''. The second chapter also proves that the law is a Dirichlet law if finitely many moments are the same for all populations. New in Theorem~\ref{thm:coverage-levels-without-randomisation--joint-gap} is the amount by which one of these moments varies otherwise. We use a finite test from the second chapter for this theorem only.
+
+A bounded search located no earlier source for Theorem~\ref{thm:coverage-levels-without-randomisation--levels} and its corollary, for independent data and all symmetric rules without coins, for the gap and its values, for its form for the joint law, or for the statement on bounded densities.\footnote{We have not yet read several of the sources and are still tracking them down. We know the book of Vovk, Gammerman and Shafer \cite{coverage-levels-without-randomisation--vovk-gammerman-shafer} and the paper of Ramsey \cite{coverage-levels-without-randomisation--ramsey} from later accounts, and the paper of G\"unt\"urk and Li \cite{coverage-levels-without-randomisation--gunturk-li} from its abstract. We know the papers of Fraser \cite{coverage-with-independent-coordinates--fraser-completeness} and of Fraser and Guttman \cite{coverage-levels-without-randomisation--fraser-guttman} in part. If one of these sources has a result given here, we will correct the credits.}
+\section{The levels}\label{sec:coverage-levels-without-randomisation--levels}\ReaderFocus{thm:coverage-levels-without-randomisation--levels}
+
+For a set $T$ of $m+1$ points let $h(T)$ be the number of $r\in T$ with $\beta(T\setminus\{r\},r)=1$. The $m+1$ points of a sample with one new point are exchangeable, so
+\begin{equation}\label{eq:coverage-levels-without-randomisation--count-mean}
+ \pi(\mu)=\frac1{m+1}\int h\,\dd\mu^{m+1} .
+\end{equation}
+We evaluate such integrals for populations on small neighbourhoods of a few points. All standard Borel spaces with a probability measure without atoms are isomorphic to $[0,1]$ with Lebesgue measure. So we may take $X=[0,1]$ with $\lambda$ the Lebesgue measure whenever this helps. For $0<x<1$ and small $\rho>0$ let $\lambda_x^\rho$ be the uniform law on the interval of radius $\rho$ around $x$.
+
+\begin{lemma}[Populations near chosen points]\label{lem:coverage-levels-without-randomisation--spikes}
+Let $X=[0,1]$ with Lebesgue measure $\lambda$, let $M\ge1$, let $h$ be a bounded symmetric measurable function on $X^M$, and let $x_1,x_2,\dots$ be independent points with law $\lambda$. Almost surely the following holds for all $J\ge1$, all sets $I$ of $J$ indices and all weights $q_i\ge0$, $i\in I$, with sum $1$. The populations $\mu_\rho=\sum_{i\in I}q_i\lambda_{x_i}^\rho$ satisfy
+\[
+ \limsup_{\rho\to0}\,\Bigl|\int h\,\dd\mu_\rho^M-\E\,\hat h(i_1,\dots,i_M)\Bigr|\le\binom M2\max_iq_i\cdot\sup|h| ,
+\]
+where $i_1,\dots,i_M$ are independent indices with the weights $q_i$, and $\hat h(i_1,\dots,i_M)$ is $h(x_{i_1},\dots,x_{i_M})$ if the indices are different and $0$ otherwise.
+\end{lemma}\uses{sec:coverage-levels-without-randomisation--levels,sec:coverage-levels-without-randomisation--setting}
+
+\begin{proof}
+By Lebesgue's theorem on cubes, for $\lambda^M$-almost all $(y_1,\dots,y_M)$ the integral of $h$ with respect to $\lambda_{y_1}^\rho\otimes\dots\otimes\lambda_{y_M}^\rho$ tends to $h(y_1,\dots,y_M)$ as $\rho\to0$. Any $M$ different points of the sequence have the law $\lambda^M$. So almost surely this holds for all choices of $M$ different points of the sequence. Expand $\mu_\rho^M$ into products. The terms with different indices tend to their part of $\E\hat h$. The indices are not all different with probability at most $\binom M2\sum_iq_i^2\le\binom M2\max_iq_i$, and the other terms contribute at most $\sup|h|$ times this.
+\end{proof}\uses{sec:coverage-levels-without-randomisation--levels}
+
+\begin{theorem}[The supremum of the error is at least the distance to the multiples of $\frac1{m+1}$]\label{thm:coverage-levels-without-randomisation--levels}
+Let $X$ be a standard Borel space with a probability measure $\lambda$ without atoms, let $\mathcal P$ be the set of all probability measures with a bounded density with respect to $\lambda$, and let $m\ge1$. Let $\beta$ be a measurable rule with labels $0,1$ that is symmetric in its $m$ sample points and uses no coin, with mean coverage $\pi(\mu)$. Then there is an integer $k$ with $0\le k\le m+1$ such that for every $\varepsilon>0$ some $\mu\in\mathcal P$ has $|\pi(\mu)-\frac k{m+1}|<\varepsilon$. Hence for every $\alpha\in[0,1]$
+\[
+ \sup_{\mu\in\mathcal P}|\pi(\mu)-\alpha|\;\ge\;\min_{0\le k\le m+1}\Bigl|\alpha-\frac k{m+1}\Bigr| .
+\]
+Equality holds for an order rule.
+\end{theorem}\uses{sec:coverage-levels-without-randomisation--setting}\ReaderCites{coverage-levels-without-randomisation--ramsey}
+
+\begin{proof}
+Put $M=m+1$ and take $X=[0,1]$. Choose a sequence of points as in Lemma~\ref{lem:coverage-levels-without-randomisation--spikes}, for the function $h$ of \eqref{eq:coverage-levels-without-randomisation--count-mean}. The points are almost surely different. Colour each set $T$ of $M$ of these points by $h(T)\in\{0,\dots,M\}$. By Ramsey's theorem \cite{coverage-levels-without-randomisation--ramsey} there is an infinite set of the points on which $h$ has one value $k$. Take $J$ of its points with weights $\frac1J$. In the lemma $|\E\hat h-k|\le\binom M2\frac kJ$, since $\hat h=k$ if the indices are different. So for small $\rho$ the population $\mu_\rho$ has $|\pi(\mu_\rho)-\frac kM|\le\frac3J\binom M2$. Let $J\to\infty$.
+
+The second statement follows, since $|\pi(\mu)-\alpha|\ge|\alpha-\frac kM|-|\pi(\mu)-\frac kM|$. For equality take the order rule for which $\frac kM$ is a multiple of $\frac1M$ nearest to $\alpha$.
+\end{proof}\uses{lem:coverage-levels-without-randomisation--spikes,eq:coverage-levels-without-randomisation--count-mean}
+
+The supremum is over all populations, and no single one need reach it.
+
+\begin{example}[The error is smaller for every single population]\label{ex:coverage-levels-without-randomisation--not-reached}
+Let $m=1$, $\alpha=\frac14$ and $X=[0,1]$ with Lebesgue measure. Call a pair of different points \emph{even} if the first binary digit in which they differ has an even place. Let $\beta(\{s\},r)=1$ if $r<s$ and the pair is even, and $0$ otherwise. Then $\pi(\mu)$ is half the probability that two independent points with law $\mu$ form an even pair. Let $\mu\in\mathcal P$, and let $A$ be the set where its density is positive. Near a Lebesgue point of $A$ there are binary intervals that $A$ fills up to a share as small as one likes. In such an interval $A$ has positive measure in both halves, and in both halves of one half. So pairs that separate at two consecutive places both have positive probability, and $0<\pi(\mu)<\frac12$. Hence $|\pi(\mu)-\frac14|<\frac14$ for every $\mu\in\mathcal P$, while $\frac14$ is the distance from $\alpha$ to $\{0,\frac12,1\}$. By the theorem the supremum of the error is $\frac14$.
+\end{example}\uses{thm:coverage-levels-without-randomisation--levels,sec:coverage-levels-without-randomisation--setting}
+
+This is why we say that an error is at least \emph{nearly} so large for some population. The theorem also says what a guarantee costs.
+
+\begin{corollary}[The cost of a guarantee]\label{cor:coverage-levels-without-randomisation--ceiling}
+Let $\beta$ be a rule as in Theorem~\ref{thm:coverage-levels-without-randomisation--levels}, let $0\le\alpha\le1$, and suppose that $\pi(\mu)\ge1-\alpha$ for all $\mu\in\mathcal P$. Then
+\[
+ \sup_{\mu\in\mathcal P}\pi(\mu)\ge\frac{\lceil(1-\alpha)(m+1)\rceil}{m+1} .
+\]
+The order rule with $k=\lceil(1-\alpha)(m+1)\rceil$, whose set is all of $X$ if $k=m+1$, satisfies the assumption, and its coverage is equal to the right side for all $\mu\in\mathcal P$.
+\end{corollary}\uses{thm:coverage-levels-without-randomisation--levels}
+
+\begin{proof}
+The number $\frac k{m+1}$ of the theorem is a limit of values of $\pi$. So $\frac k{m+1}\ge1-\alpha$, hence $k\ge\lceil(1-\alpha)(m+1)\rceil$, and $\sup\pi\ge\frac k{m+1}$.
+\end{proof}\uses{thm:coverage-levels-without-randomisation--levels}
+
+Here too the supremum cannot be replaced by a single population.
+
+\begin{example}[A guarantee below the rounded level for every population]\label{ex:coverage-levels-without-randomisation--guarantee-not-reached}
+Let $m=2$ and $1-\alpha=\frac7{12}$, so the rounded level is $\frac23$. Let $X=[0,1]$ with Lebesgue measure. For $x\ne y$, with the digits $p$ and $q$ at the first place where their expansions in base $3$ differ, let $x\to y$ if $q\equiv p+1$ modulo $3$. Three points form a cycle exactly if all three digits occur at the first place where the points are not all equal. Among three points let the two smallest be covered by the two others if there is no cycle, and only the smallest if there is one. Then $\pi(\mu)=\frac23-\frac13c(\mu)$, where $c(\mu)$ is the probability of a cycle.
+
+For $\mu\in\mathcal P$ we have $c(\mu)>0$, by a Lebesgue point as before. And $c(\mu)\le\frac14$. To see this let $c_l(\mu)$ be the probability of a cycle that separates at one of the first $l$ places. If $u_1,u_2,u_3$ are the masses of the three thirds of $[0,1]$, then $c_l(\mu)=6u_1u_2u_3+\sum_iu_i^3\,c^{(i)}$, where $c^{(i)}$ is a number $c_{l-1}$ for the law $\mu$ on the $i$-th third. By induction $c^{(i)}\le\frac14$, and
+\[
+ 1-\sum_iu_i^3=3(u_1+u_2)(u_2+u_3)(u_3+u_1)\ge24u_1u_2u_3
+\]
+gives $c_l(\mu)\le\frac14$. Let $l\to\infty$. So $\frac7{12}\le\pi(\mu)<\frac23$ for every $\mu\in\mathcal P$: the guarantee holds, no population has the coverage $\frac23$, and by the corollary the supremum is $\frac23$.
+\end{example}\uses{cor:coverage-levels-without-randomisation--ceiling,ex:coverage-levels-without-randomisation--not-reached}
+
+For exchangeable data this cannot happen, as said in Section~\ref{sec:coverage-levels-without-randomisation--related}. By the measure of mean coverage alone, the usual rule cannot be improved in the worst case. For $m=5$ and $1-\alpha=0.9$ every such rule covers with probability as near to $1$ as one likes for some population, and for $m=15$ with probability at least nearly $\frac{15}{16}$. The corollary does not compare the sizes of the prediction sets.
+\section{The gap}\label{sec:coverage-levels-without-randomisation--gap}\ReaderFocus{thm:coverage-levels-without-randomisation--coverage-gap}
+
+A rule with $\pi(\mu)=\frac k{m+1}$ for all $\mu\in\mathcal P$ is exact. Could a rule be nearly exact, with a mean coverage that varies very little? It can, but there is a limit that depends on $m$ alone. Put
+\begin{equation}\label{eq:coverage-levels-without-randomisation--sigma}
+ \Sigma_M=\sum_{s=1}^M\binom Mss^M .
+\end{equation}
+
+\subsection{Integer counts on clusters}\label{sec:coverage-levels-without-randomisation--clusters}
+
+For $j\ge1$ and an array $h=(h_a)$ of real numbers, indexed by the $a\in\Z_{\ge0}^j$ with sum $M$, let
+\begin{equation}\label{eq:coverage-levels-without-randomisation--cluster-polynomial}
+ P_h(t)=\sum_a\frac{M!}{\prod_ia_i!}\,h_a\prod_it_i^{a_i},\qquad t_i\ge0,\ \sum_it_i=1 .
+\end{equation}
+This is the mean of $h_a$ if $M$ independent points fall into $j$ clusters of masses $t_1,\dots,t_j$ and $a_i$ is the number of points in cluster $i$. If the array is constant, so is $P_h$.
+
+\begin{lemma}[Coefficients from values]\label{lem:coverage-levels-without-randomisation--extraction}
+Let $j,M\ge1$, let $d$ be a real array as above, and let $|P_d|\le\eta$ on the simplex. Then $|d_c|\le\frac{\Sigma_M}{M!}\,\eta$ for all $c$. If $h$ is a nonconstant integer array, the oscillation of $P_h$ on the simplex is at least $M!/\Sigma_M$.
+\end{lemma}\uses{eq:coverage-levels-without-randomisation--sigma,eq:coverage-levels-without-randomisation--cluster-polynomial}
+
+\begin{proof}
+Let $Q(b)=\sum_a\frac{M!}{\prod a_i!}d_a\prod b_i^{a_i}$ for all $b\in\R^j$. This is a form of degree $M$. So for integer $b\ge0$ with sum $s$ we have $|Q(b)|\le s^M\eta$. Take the finite difference of order $c_i$ in the variable $b_i$ for all $i$, at $0$. It sends $\prod b_i^{a_i}$ to $0$ if $a_i<c_i$ for one $i$, and $\prod b_i^{c_i}$ to $\prod c_i!$. Since $a$ and $c$ have the same sum, only $a=c$ is left, and
+\[
+ M!\,d_c=\sum_{0\le b\le c}(-1)^{M-\sum b_i}\prod_i\binom{c_i}{b_i}\,Q(b) .
+\]
+By Vandermonde's identity $\sum_{b\le c,\,\sum b_i=s}\prod_i\binom{c_i}{b_i}=\binom Ms$. This gives the first statement.
+
+For the second let $k$ be the value of $P_h$ at the first vertex of the simplex, an integer. Some $h_c-k$ is not $0$. By the first statement, for $d=h-k$, we get $\max|P_h-k|\ge M!/\Sigma_M$, and $k$ is a value of $P_h$.
+\end{proof}\uses{eq:coverage-levels-without-randomisation--sigma,eq:coverage-levels-without-randomisation--cluster-polynomial}
+
+\begin{lemma}[From populations to clusters]\label{lem:coverage-levels-without-randomisation--clusters}
+Let $X$, $\lambda$ and $\mathcal P$ be as in Section~\ref{sec:coverage-levels-without-randomisation--setting}, let $M\ge1$, and let $h$ be a bounded symmetric measurable function on $X^M$ with integer values that is not almost everywhere constant. Then the oscillation of $\mu\mapsto\int h\,\dd\mu^M$ over $\mathcal P$ is at least the smallest oscillation of $P_{h'}$, where $h'$ runs through the nonconstant arrays with $j=2M$ and values among those of $h$.
+\end{lemma}\uses{sec:coverage-levels-without-randomisation--setting,eq:coverage-levels-without-randomisation--cluster-polynomial}\ReaderCites{coverage-levels-without-randomisation--ramsey}
+
+\begin{proof}
+There are finitely many such arrays, so the minimum exists. We take $X=[0,1]$ with Lebesgue measure. Two values $w\ne w'$ of $h$ are taken on sets of positive measure in $X^M$. Choose Lebesgue density points $z$ and $z'$ of these sets such that all their $2M$ coordinates are different. Let $J\ge M$, and let $R$ be a large number. Take disjoint intervals $I_1,\dots,I_M$ of one length around the coordinates of $z$ and $I_{M+1},\dots,I_{2M}$ around those of $z'$, so short that $h=w$ on $I_1\times\dots\times I_M$ and $h=w'$ on $I_{M+1}\times\dots\times I_{2M}$ outside a share $\frac14R^{-M}$. Draw $R$ points $x^i_1,\dots,x^i_R$ in each $I_i$, uniformly and independently. With probability at least $\frac12$, $h=w$ for all choices of one point from each of the first $M$ groups, and $h=w'$ for the last $M$ groups. The law of the drawn points has a density. So almost surely the conclusion of Lemma~\ref{lem:coverage-levels-without-randomisation--spikes} holds for them too. Fix points with both properties.
+
+Colour the set $k_1<\dots<k_M$ of indices by the function $(i_1,\dots,i_M)\mapsto h(x^{i_1}_{k_1},\dots,x^{i_M}_{k_M})$ on $\{1,\dots,2M\}^M$. If $R$ is large, Ramsey's theorem \cite{coverage-levels-without-randomisation--ramsey} gives a set of $2MJ$ indices all of whose $M$-element subsets have the same colour. Cut it into consecutive parts $H_1<\dots<H_{2M}$ with $J$ indices each, and let $Y_i=\{x^i_k:k\in H_i\}$. If $U$ has $M$ points and $a_i$ of them are in $Y_i$, for each $i$, then the indices of its points are different, and in increasing order they belong to the groups $1,\dots,2M$ in increasing order, with multiplicities $a_i$. So $h(U)$ depends on $a$ only. Call it $h'_a$. The array $h'$ has both values $w$ and $w'$.
+
+For $t$ in the simplex give the weight $t_i/J$ to each point of $Y_i$, for each $i$. If $M$ points are drawn with these weights, $a$ has the multinomial law of \eqref{eq:coverage-levels-without-randomisation--cluster-polynomial}. So by Lemma~\ref{lem:coverage-levels-without-randomisation--spikes} the populations $\mu_\rho$ satisfy, for small $\rho$,
+\[
+ \Bigl|\int h\,\dd\mu_\rho^M-P_{h'}(t)\Bigr|\le\frac{3M^2}J\sup|h| .
+\]
+This holds for all $J\ge M$, and there are only finitely many arrays $h'$. The claim follows as $J\to\infty$.
+\end{proof}\uses{lem:coverage-levels-without-randomisation--spikes,eq:coverage-levels-without-randomisation--cluster-polynomial}
+
+\subsection{The theorem}\label{sec:coverage-levels-without-randomisation--gap-theorem}
+
+\begin{theorem}[The mean coverage is constant or varies by a fixed amount]\label{thm:coverage-levels-without-randomisation--coverage-gap}
+Let $X$ be a standard Borel space with a probability measure $\lambda$ without atoms, let $\mathcal P$ be the set of all probability measures with a bounded density with respect to $\lambda$, and let $m\ge1$. Let $g_m$ be the largest number such that every measurable rule with labels $0,1$ that is symmetric in its $m$ sample points and uses no coin has one of the following properties: either there is an integer $k$ such that $\pi(\mu)=\frac k{m+1}$ for all $\mu\in\mathcal P$, or $\pi$ has oscillation at least $g_m$ on $\mathcal P$. Then
+\[
+ \frac{m!}{\Sigma_{m+1}}\le g_m\le\frac{m!}{(m+1)^{m+1}} .
+\]
+\end{theorem}\uses{sec:coverage-levels-without-randomisation--setting,eq:coverage-levels-without-randomisation--sigma}
+
+\begin{proof}
+Put $M=m+1$ and use \eqref{eq:coverage-levels-without-randomisation--count-mean}. If $h$ is almost everywhere constant, its value is an integer $k$, and $\pi=\frac kM$ on $\mathcal P$. If not, Lemmas~\ref{lem:coverage-levels-without-randomisation--clusters} and~\ref{lem:coverage-levels-without-randomisation--extraction} show that $\pi$ has oscillation at least $\frac1M\cdot\frac{M!}{\Sigma_M}$.
+
+For the upper bound cut $X$ into $M$ sets of positive measure, identify $X$ with $[0,1]$, and let $0\le k\le m$. In a set $T$ of $M$ points let $\beta(T\setminus\{r\},r)=1$ for the $k$ smallest points, and for the $k+1$ smallest if $T$ meets all $M$ parts. If $t_i$ are the masses of the parts, $\pi(\mu)=\frac kM+\frac{M!}M\prod_it_i$. This has the least value $\frac kM$ and the largest value $\frac kM+\frac{m!}{M^M}$.
+\end{proof}\uses{lem:coverage-levels-without-randomisation--clusters,lem:coverage-levels-without-randomisation--extraction,eq:coverage-levels-without-randomisation--count-mean}
+
+For $m=1$ and $k=1$ the example is the second rule of Section~\ref{sec:coverage-levels-without-randomisation--one-point}.
+
+\begin{remark}[The gap is attained]\label{rem:coverage-levels-without-randomisation--attained}
+The number $g_m$ is the smallest oscillation of $\frac1MP_h$ over the nonconstant arrays with $M=m+1$, $j=2M$ and values in $\{0,\dots,M\}$, and some rule attains it. Lemma~\ref{lem:coverage-levels-without-randomisation--clusters} gives one inequality. For the other cut $X$, ordered as $[0,1]$, into $2M$ parts of positive measure, and if $T$ has $a_i$ points in part $i$ for each $i$, give the label $1$ to its $h_a$ smallest points. Then $\pi=\frac1MP_h$ at the masses of the parts.
+\end{remark}
+
+\begin{remark}[All laws without atoms]\label{rem:coverage-levels-without-randomisation--atomless}
+Theorem~\ref{thm:coverage-levels-without-randomisation--coverage-gap} holds with the same $g_m$ if $\mathcal P$ is replaced by the set of all laws without atoms on $X$. If $\pi$ is constant on the laws with a bounded density with respect to $\lambda$, for each law $\lambda$ without atoms, then the constants for $\lambda_1$ and $\lambda_2$ are both equal to the one for $\frac12(\lambda_1+\lambda_2)$. So a rule whose $\pi$ is not constant on all laws without atoms is not constant for some $\lambda$, and there the theorem applies. The rules that attain the gap use no more than an order and a partition. Theorem~\ref{thm:coverage-levels-without-randomisation--levels} holds for this larger class of populations too, since a supremum over more populations is not smaller.
+\end{remark}
+
+\subsection{Exact values for small samples}\label{sec:coverage-levels-without-randomisation--gap-values}
+
+\begin{theorem}[The gap for at most seven sample points]\label{thm:coverage-levels-without-randomisation--gap-values}\evidence{small-samples}
+Let $1\le m\le7$. Then the number $g_m$ of Theorem~\ref{thm:coverage-levels-without-randomisation--coverage-gap} is $\frac{m!}{(m+1)^{m+1}}$. In particular $g_1=\frac14$, $g_2=\frac2{27}$ and $g_3=\frac3{128}$. More generally, for $M=m+1$ and all $j\ge1$, each nonconstant integer array $h$ has a polynomial $P_h$ with oscillation at least $M!/M^M$ on the simplex. The cases $3\le m\le7$ use a computed certificate.
+\end{theorem}\uses{thm:coverage-levels-without-randomisation--coverage-gap,eq:coverage-levels-without-randomisation--cluster-polynomial}
+
+\begin{proof}
+Put $\kappa=M!/M^M$. By Lemma~\ref{lem:coverage-levels-without-randomisation--clusters} and \eqref{eq:coverage-levels-without-randomisation--count-mean} the last statement gives $g_m\ge\frac\kappa M$, and Theorem~\ref{thm:coverage-levels-without-randomisation--coverage-gap} gives the other inequality. Let $h$ be a nonconstant integer array. If the values of $P_h$ at two vertices differ, the oscillation is at least $1$. Otherwise let $k$ be the common value and $d=h-k$. Then $0$ is a value of $P_d$, so the oscillation is at least $\max|P_d|$. Choose an index $c$ with $d_c\ne0$ and as few positive entries as possible, and restrict $P_d$ to the face of these variables. Let $j$ now be their number. On this face $d_a=0$ unless all $a_i\ge1$, and $j\ge2$. If $j=M$, then $P_d=M!\,d_c\prod t_i$ has absolute value at least $\kappa$ at the centre.
+
+For $m=1$ only $j=M$ occurs. Let $m=2$ and $j=2$. Then $P_d=3t_1t_2(d_{21}t_1+d_{12}t_2)$. If $d_{21}+d_{12}\neq0$, the value at $t=(\frac12,\frac12)$ is at least $\frac38>\frac29=\kappa$ in absolute value. Otherwise it is $3d_{21}t_1t_2(t_1-t_2)$, with maximum at least $\frac1{2\sqrt3}>\frac29$.
+
+Let $3\le m\le7$ and $2\le j\le M-1$. The certificate shows $\max|P_d|>\kappa$ for all nonzero integer arrays $d$ on the vectors $a$ with all $a_i\ge1$. Suppose $|P_d|\le\kappa$. By Lemma~\ref{lem:coverage-levels-without-randomisation--extraction} $|d_a|\le\lfloor\kappa\,\Sigma_M/M!\rfloor$ for all $a$. We may assume that the first nonzero entry in a fixed order is positive. For each place of the first nonzero entry the certificate has integers $w_b$ and rational points $t^b$ of the simplex such that
+\begin{equation}\label{eq:coverage-levels-without-randomisation--certificate}
+ \sum_bw_b\,P_d(t^b)>\kappa\sum_b|w_b|
+\end{equation}
+for all real $d$ in the box that is given by these bounds. The left side is linear in $d$, so its minimum over the box is a sum over the entries, and it is computed in rational arithmetic. This contradicts $|P_d|\le\kappa$.
+\end{proof}\uses{lem:coverage-levels-without-randomisation--clusters,lem:coverage-levels-without-randomisation--extraction,thm:coverage-levels-without-randomisation--coverage-gap,eq:coverage-levels-without-randomisation--count-mean}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+$m$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$\\
+\midrule
+spacing $\frac1{m+1}$ & $0.500$ & $0.333$ & $0.250$ & $0.200$ & $0.167$ & $0.143$ & $0.125$ & $0.111$\\
+gap $g_m$ & $0.25$ & $0.074$ & $0.023$ & $0.0077$ & $0.0026$ & $0.00087$ & $0.00030$ & $0.00010$\\
+bound $m!/\Sigma_{m+1}$ & $0.17$ & $0.037$ & $0.0088$ & $0.0022$ & $0.00055$ & $0.00014$ & $0.00004$ & $0.00001$\\
+\bottomrule
+\end{tabular}
+\caption{The spacing of the levels, the gap, and the lower bound for the gap that holds for all $m$, rounded. The spacing matters to a user, the gap does not.}
+\label{tab:coverage-levels-without-randomisation--gap}
+\end{table}
+
+For all $m$ the upper bound $m!/(m+1)^{m+1}$ is about $e^{-m-1}\sqrt{2\pi/m}$. So for large samples there are rules without coins that are very nearly, and not exactly, distribution-free in the mean.
+\subsection{Eight sample points}\label{sec:coverage-levels-without-randomisation--gap-eight}
+
+For $m=8$ the boxes of the last proof are too large. A second certificate begins with the largest entry.
+
+\begin{theorem}[The gap for eight sample points]\label{thm:coverage-levels-without-randomisation--gap-eight}\evidence{sample-size-eight}
+The number $g_8$ of Theorem~\ref{thm:coverage-levels-without-randomisation--coverage-gap} is $\frac{8!}{9^9}$. For $M=9$ and all $j\ge1$, each nonconstant integer array $h$ has a polynomial $P_h$ with oscillation at least $9!/9^9$ on the simplex. The proof uses a computed certificate.
+\end{theorem}\uses{thm:coverage-levels-without-randomisation--coverage-gap,eq:coverage-levels-without-randomisation--cluster-polynomial}
+
+\begin{proof}
+As in the proof of Theorem~\ref{thm:coverage-levels-without-randomisation--gap-values}, with $\kappa=9!/9^9$, it suffices that $\max|P_d|\ge\kappa$ for all nonzero integer arrays $d$ on the vectors $a$ of length $j$ with sum $9$ and all $a_i\ge1$, for $2\le j\le8$. Let $D$ be the largest $|d_a|$. After a permutation of the variables and a change of sign $d_c=D$ for a vector $c$ with nonincreasing entries. For each such $c$ the certificate has integers $w_b$ and rational points $t^b$ with which one of two things is checked in integer arithmetic. Either \eqref{eq:coverage-levels-without-randomisation--certificate} holds for all real $d$ with $d_c=1$ and all $|d_a|\le1$. By scaling this settles all $D\ge1$. Or it holds for these $d$ with $\frac\kappa2$ in place of $\kappa$. Then $\max|P_d|>\kappa$ for $D\ge2$. For $D=1$ all entries are $-1$, $0$ or $1$. A finite tree splits one entry after another into these three cases, and at each leaf \eqref{eq:coverage-levels-without-randomisation--certificate} holds for all real values in $[-1,1]$ of the entries that are not yet fixed.
+\end{proof}\uses{thm:coverage-levels-without-randomisation--gap-values,eq:coverage-levels-without-randomisation--certificate}
+\section{The joint law of several coverages}\label{sec:coverage-levels-without-randomisation--joint-law}\ReaderFocus{thm:coverage-levels-without-randomisation--joint-gap}
+
+Now let the rule have labels $0,\dots,n$, for instance ``below'', ``inside'' and ``above'' an interval. The coverages $D_0,\dots,D_n$ are random numbers with sum $1$. If the sample is ordered on a line and $p_i$ of its $m+1$ gaps have the label $i$, then $(D_0,\dots,D_n)$ has the law $\mathrm{Dirichlet}(p_0,\dots,p_n)$ for all populations without atoms. A parameter $0$ means that $D_i=0$. There is no other law that is the same for all populations, and here we show that there is none that is nearly the same.
+
+For a finite set $T\subset X$ with $m+N$ points and $c\in\Z_{\ge0}^{n+1}$ with sum $N$ let $F_T(c)$ be the number of $m$-element sets $S\subset T$ such that exactly $c_i$ points of $T\setminus S$ have the label $i$, for each $i$. If $\beta$ is given by labelled gaps as above, then $F_T=A_p$ with
+\begin{equation}\label{eq:coverage-levels-without-randomisation--dirichlet-table}
+ A_p(c)=\prod_i\binom{p_i-1+c_i}{c_i} ,\qquad\tbinom{-1}0=1,\quad\tbinom{c_i-1}{c_i}=0\ \text{ for }c_i\ge1,
+\end{equation}
+since $S$ is known from the numbers of other points in the gaps, and the $c_i$ points with the label $i$ are distributed over $p_i$ gaps.
+
+We use the following \emph{finite test}, a theorem of the chapter ``\href{https://tavisrudd.github.io/init-working-notes/voting-ranking-and-games.pdf\#nameddest=part.C26}{How Many Points, Laws and Moments Decide That Block Coverages Are Dirichlet}'' of this volume. There is an explicit number $L=L(m,n)\ge1$, for fixed $n$ at most a constant times $m$, such that for every rule on a finite set $T$ and every integer vector $p\ge0$ with sum $m+1$: if $F_{T'}=A_p$ for all $T'\subset T$ with at least $m$ and at most $m+L$ points, then this holds for all $T'\subset T$ with at least $m$ points.
+
+\begin{theorem}[The joint law is a Dirichlet law or varies by a fixed amount]\label{thm:coverage-levels-without-randomisation--joint-gap}
+Let $X$ be a standard Borel space with a probability measure $\lambda$ without atoms, let $\mathcal P$ be the set of all probability measures with a bounded density with respect to $\lambda$, and let $m,n\ge1$. Let $\beta$ be a measurable rule with labels $0,\dots,n$ that is symmetric in its $m$ sample points and uses no coin. Then one of two things holds.
+\begin{enumerate}
+\item There is an integer vector $p\ge0$ with sum $m+1$ such that $(D_0,\dots,D_n)$ has the law $\mathrm{Dirichlet}(p)$ for every $\mu\in\mathcal P$.
+\item For some $c\in\Z_{\ge0}^{n+1}$ with sum $N$, $1\le N\le L(m,n)$, the moment $\E\prod_iD_i^{c_i}$ has oscillation at least $m!\prod_ic_i!/\Sigma_{m+N}$ on $\mathcal P$. Then the laws of $(D_0,\dots,D_n)$ for some two populations differ in total variation by at least $\frac12\,m!/\Sigma_{m+L}$.
+\end{enumerate}
+\end{theorem}\uses{sec:coverage-levels-without-randomisation--setting,sec:coverage-levels-without-randomisation--joint-law,eq:coverage-levels-without-randomisation--sigma}\ReaderCites{coverage-levels-without-randomisation--ramsey}
+
+\begin{proof}
+Given the first $m$ of $m+N$ independent points, the others get the label $i$ independently with probability $D_i$. So by exchangeability
+\begin{align}\label{eq:coverage-levels-without-randomisation--moment-count}
+ \E\prod_iD_i^{c_i}&=\frac{\prod_ic_i!}{N!}\binom{m+N}N^{-1}\int F_T(c)\,\dd\mu^{m+N}(T)\notag\\
+ &=\frac{m!\prod_ic_i!}{(m+N)!}\int F_T(c)\,\dd\mu^{m+N}(T).
+\end{align}
+
+Suppose first that for all $c$ with sum $N$, $1\le N\le L$, the number $F_T(c)$ is almost everywhere constant. This case is also contained in the theorem on finitely many moments of the chapter just named. Here is a direct proof. Let $x_1,x_2,\dots$ be independent points with law $\lambda$. Almost surely all their subsets with at most $m+L$ points have these constant tables. Colour the sets of $m+1$ of the points, listed by increasing index, by the labels that each of them gets from the $m$ others. By Ramsey's theorem \cite{coverage-levels-without-randomisation--ramsey} there is an infinite set of points with one colour. On it the label of $r$ depends only on the number of points of $S$ with a smaller index, so $\beta$ is given by labelled gaps, and $F_T=A_p$ for one $p$. Hence the constant tables are those of $A_p$. By the finite test $F_T=A_p$ for all finite subsets of the sequence. So for all $N$ this holds for almost all sets $T$ of $m+N$ points. By \eqref{eq:coverage-levels-without-randomisation--moment-count} all moments of the coverages are the same for all $\mu\in\mathcal P$, and equal to those for $m+1$ gaps on a line with $p_i$ gaps of label $i$. The masses of the gaps between $m$ independent points are uniform on the simplex, so the law is $\mathrm{Dirichlet}(p)$.
+
+Otherwise some $F_T(c)$ with $1\le N\le L$ is not almost everywhere constant. It is an integer function of $m+N$ points. By Lemmas~\ref{lem:coverage-levels-without-randomisation--clusters} and~\ref{lem:coverage-levels-without-randomisation--extraction} its integral has oscillation at least $(m+N)!/\Sigma_{m+N}$. With \eqref{eq:coverage-levels-without-randomisation--moment-count} this is the first claim of (2). The moment is the mean of a function with values in $[0,1]$. So two populations whose moments differ by $\delta$ have laws that differ in total variation by at least $\delta$. We have $\prod c_i!\ge1$, and $\Sigma_M$ increases with $M$. Some two populations reach half of the oscillation.
+\end{proof}\uses{lem:coverage-levels-without-randomisation--clusters,lem:coverage-levels-without-randomisation--extraction,eq:coverage-levels-without-randomisation--dirichlet-table,eq:coverage-levels-without-randomisation--sigma}
+
+For $n=1$ and $c=(0,1)$ the moment is the mean coverage, and the bound is that of Theorem~\ref{thm:coverage-levels-without-randomisation--coverage-gap}.
+\section{Coins, order and simple sets}\label{sec:coverage-levels-without-randomisation--coins}\ReaderFocus{thm:coverage-levels-without-randomisation--coins}
+
+What changes if one of the assumptions on the rule is weakened or strengthened? We keep $X$, $\lambda$ and $\mathcal P$ of Section~\ref{sec:coverage-levels-without-randomisation--setting}.
+
+\subsection{Coins}\label{sec:coverage-levels-without-randomisation--coin-rules}
+
+A rule \emph{with a coin} of $B$ equally likely outcomes consists of $B$ measurable symmetric rules $\beta_1,\dots,\beta_B$ with labels $0,1$ and the same sample size $m$. One of them is chosen by the coin, independently of the sample and of the new point. Its mean coverage $\pi(\mu)$ is the average of theirs.
+
+\begin{theorem}[Coins]\label{thm:coverage-levels-without-randomisation--coins}
+Let $m,B\ge1$, and let $\mathcal P$ be the set of all probability measures with a bounded density with respect to a law $\lambda$ without atoms on a standard Borel space.
+\begin{enumerate}
+\item For each symmetric rule with a coin of $B$ equally likely outcomes, and for each $\alpha\in[0,1]$, the supremum of $|\pi(\mu)-\alpha|$ over $\mu\in\mathcal P$ is at least the distance from $\alpha$ to the multiples of $\frac1{B(m+1)}$. Equality holds for some such rule.
+\item For these rules either $\pi$ is constant on $\mathcal P$, and a multiple of $\frac1{B(m+1)}$, or its oscillation is at least $\frac{m!}{B\,\Sigma_{m+1}}$. The largest lower bound for the oscillation is at most $\frac{m!}{B(m+1)^{m+1}}$, and it is equal to this for $m\le8$.
+\item If the number of outcomes is not bounded, there is no gap: for every $\varepsilon>0$ some symmetric rule with a coin has a mean coverage that is not constant on $\mathcal P$ and has oscillation less than $\varepsilon$.
+\end{enumerate}
+\end{theorem}\uses{sec:coverage-levels-without-randomisation--setting,sec:coverage-levels-without-randomisation--coin-rules,eq:coverage-levels-without-randomisation--sigma}
+
+\begin{proof}
+Put $M=m+1$, let $h_b$ be the function $h$ of \eqref{eq:coverage-levels-without-randomisation--count-mean} for $\beta_b$, and let $h=\sum_bh_b$. This is a symmetric function with integer values between $0$ and $BM$, and $\pi(\mu)=\frac1{BM}\int h\,\dd\mu^M$.
+
+(1) The proof of Theorem~\ref{thm:coverage-levels-without-randomisation--levels} gives an integer $k$ such that $\pi$ comes as near to $\frac k{BM}$ as one likes. For equality let $\frac k{BM}$ be nearest to $\alpha$, write $k=k_1+\dots+k_B$ with integers $0\le k_b\le M$, and take the order rules with the numbers $k_b$.
+
+(2) The lower bounds follow from Lemmas~\ref{lem:coverage-levels-without-randomisation--clusters} and~\ref{lem:coverage-levels-without-randomisation--extraction}, and for $m\le8$ from Lemma~\ref{lem:coverage-levels-without-randomisation--clusters} with the last statements of Theorems~\ref{thm:coverage-levels-without-randomisation--gap-values} and~\ref{thm:coverage-levels-without-randomisation--gap-eight}, which hold for all integer arrays. For the upper bound let $\beta_1$ be the rule in the proof of Theorem~\ref{thm:coverage-levels-without-randomisation--coverage-gap}, and let the other $\beta_b$ be order rules.
+
+(3) With the same rules the oscillation is $\frac{m!}{BM^M}$, and $B$ is as large as we like.
+\end{proof}\uses{thm:coverage-levels-without-randomisation--levels,lem:coverage-levels-without-randomisation--clusters,lem:coverage-levels-without-randomisation--extraction,thm:coverage-levels-without-randomisation--gap-values,thm:coverage-levels-without-randomisation--gap-eight,thm:coverage-levels-without-randomisation--coverage-gap,eq:coverage-levels-without-randomisation--count-mean}
+
+A coin whose outcomes have suitable probabilities removes the error altogether: choose between the order rules with $k$ and $k+1$ such that the mean is $\alpha$. This is the known randomised form of conformal prediction. A fair coin with ten outcomes is enough to bring the error for $m=9$ from at most $\frac1{20}$ to at most $\frac1{200}$.
+
+\subsection{The order of the sample}\label{sec:coverage-levels-without-randomisation--ordered}
+
+A rule may also treat the sample points differently, for example if it fits a model to the first half of them and calibrates it with the second half. Let $\beta(s_1,\dots,s_m;r)\in\{0,1\}$ be measurable and defined for different points.
+
+\begin{proposition}[Rules that use the order]\label{prop:coverage-levels-without-randomisation--ordered}
+Let $m\ge1$, let $\mathcal P$ be as in Theorem~\ref{thm:coverage-levels-without-randomisation--coins}, and consider all measurable rules with labels $0,1$ that may use the order of the $m$ sample points, but no coin.
+\begin{enumerate}
+\item For $\alpha\in[0,1]$ the supremum of $|\pi(\mu)-\alpha|$ over $\mu\in\mathcal P$ is at least the distance from $\alpha$ to the multiples of $\frac1{(m+1)!}$. Equality holds for some such rule.
+\item Either $\pi$ is constant on $\mathcal P$, and a multiple of $\frac1{(m+1)!}$, or its oscillation is at least $\frac1{\Sigma_{m+1}}$. The largest lower bound for the oscillation is at most $(m+1)^{-(m+1)}$, and it is equal to this for $m\le8$.
+\end{enumerate}
+\end{proposition}\uses{sec:coverage-levels-without-randomisation--setting,sec:coverage-levels-without-randomisation--ordered,eq:coverage-levels-without-randomisation--sigma}
+
+\begin{proof}
+Put $M=m+1$. For a set $T$ of $M$ points let $h(T)$ be the number of ways to list $T$ as $(s_1,\dots,s_m,r)$ such that $\beta(s_1,\dots,s_m;r)=1$. It is an integer between $0$ and $M!$, and $\pi(\mu)=\frac1{M!}\int h\,\dd\mu^M$. The lower bounds follow as for Theorem~\ref{thm:coverage-levels-without-randomisation--coins}. For equality in (1) identify $X$ with $[0,1]$. Let the label depend only on which of the $M!$ orders on the line the list $(s_1,\dots,s_m,r)$ has, and let it be $1$ for $k$ of them. Then $\pi=\frac k{M!}$ on $\mathcal P$. For the upper bound in (2) cut $X$ into $M$ parts of positive measure, and let the label be $1$ if $r$ is in the first part and $s_i$ in the part $i+1$ for each $i$. Then $\pi(\mu)$ is the product of the masses of the parts, with minimum $0$ and maximum $M^{-M}$.
+\end{proof}\uses{thm:coverage-levels-without-randomisation--levels,thm:coverage-levels-without-randomisation--coins,lem:coverage-levels-without-randomisation--clusters,lem:coverage-levels-without-randomisation--extraction,thm:coverage-levels-without-randomisation--gap-values,thm:coverage-levels-without-randomisation--gap-eight}
+
+So symmetry cannot be dropped in Theorem~\ref{thm:coverage-levels-without-randomisation--levels}. The order of $m$ independent points is independent of the set of these points and of the new point, and all $m!$ orders are equally likely. It serves as a coin.
+
+\subsection{Half-lines and intervals}\label{sec:coverage-levels-without-randomisation--half-lines}
+
+The rules that vary so little might use strange sets. This is not so. Prediction sets that are half-lines on the real line are enough.
+
+\begin{proposition}[The gap for half-lines]\label{prop:coverage-levels-without-randomisation--half-lines}
+Let $X=\R$, let $\lambda$ have no atoms, and let $\mathcal P$ be the set of all probability measures with a bounded density with respect to $\lambda$. For $m\ge1$ let $g_m'$ be the largest lower bound for the oscillation of $\pi$ on $\mathcal P$, over all measurable symmetric rules without a coin whose set $\{r:\beta(S,r)=1\}$ is empty or a half-line $(-\infty,b]$, without the points of $S$, and for which $\pi$ is not constant on $\mathcal P$. Then $g_m\le g_m'\le\frac{m!}{(m+1)^{m+1}}$, and all three are equal for $m\le8$.
+\end{proposition}\uses{sec:coverage-levels-without-randomisation--setting,thm:coverage-levels-without-randomisation--coverage-gap}
+
+\begin{proof}
+The first inequality holds since the class of rules is smaller. For the second cut the line into $m+1$ intervals $I_1<\dots<I_{m+1}$ of positive measure. If $S$ has one point in each of $I_2,\dots,I_{m+1}$, let the set be the half-line that ends at the right end of $I_1$. Otherwise let it be empty. Among $m+1$ points one is covered by the others exactly if each interval has one of the points, and it is the point in $I_1$. So $\pi(\mu)$ is $m!$ times the product of the masses of the intervals. The last statement is Theorems~\ref{thm:coverage-levels-without-randomisation--gap-values} and~\ref{thm:coverage-levels-without-randomisation--gap-eight}.
+\end{proof}\uses{thm:coverage-levels-without-randomisation--coverage-gap,thm:coverage-levels-without-randomisation--gap-values,thm:coverage-levels-without-randomisation--gap-eight}
+
+The same holds for all classes of rules between these and all rules, for instance if the sets are intervals. The example has mean coverage near $0$, and by exchanging the labels one near $1$ is obtained, with sets that are upper half-lines or the whole line.
+\section{Other classes of populations}\label{sec:coverage-levels-without-randomisation--classes}\ReaderFocus{prop:coverage-levels-without-randomisation--bounded-density}
+
+\subsection{Densities below a known bound}\label{sec:coverage-levels-without-randomisation--bounded-density}
+
+In the proofs the populations sit on tiny neighbourhoods of a few points. Their densities are bounded, but not by one number. If such a number is known in advance, both the levels and the gap disappear.
+
+\begin{proposition}[Bounded densities]\label{prop:coverage-levels-without-randomisation--bounded-density}
+Let $X$ be a standard Borel space with a probability measure $\lambda$ without atoms, and let $m\ge1$. For all $\alpha\in[0,1]$, $C\ge1$ and $\varepsilon>0$ there is a measurable rule $\beta$ with labels $0,1$ that is symmetric in its $m$ sample points, uses no coin, and has $|\pi(\mu)-\alpha|\le\varepsilon$ for all $\mu$ whose density with respect to $\lambda$ is at most $C$.
+\end{proposition}\uses{sec:coverage-levels-without-randomisation--setting}
+
+\begin{proof}
+Cut $X$ into $v$ cells of measure $\frac1v$. Let $\omega(A,i)$ be independent random labels, $1$ with probability $\alpha$ and $0$ otherwise, for all $m$-element sets $A$ of cells and all cells $i\notin A$. If the points of $S\cup\{r\}$ lie in different cells, let $\beta(S,r)$ be $\omega$ of the cells of $S$ and the cell of $r$; otherwise let it be $0$. Let $\mu$ have density at most $C$. The cells have masses $w_i\le C/v$. So $m+1$ independent points with law $\mu$ lie in different cells outside an event of probability at most $\binom{m+1}2\frac Cv$, and $\pi(\mu)$ differs from $\alpha$ by at most this plus $|\Lambda(w,\dots,w)|$, where
+\[
+ \Lambda(w^0,\dots,w^m)=\sum_{A,i}(\omega(A,i)-\alpha)\,w^0_i\sum_\tau\prod_{l=1}^mw^l_{\tau(l)},
+\]
+$\tau$ running through the bijections from $\{1,\dots,m\}$ to $A$. This is linear in each $w^l$. So on the cube $0\le w^l_i\le C/v$ it takes its largest absolute value at one of $2^{v(m+1)}$ vertices. At a vertex it is a sum of at most $v^{m+1}/m!$ independent terms with mean $0$, each in an interval of length at most $m!(C/v)^{m+1}$. By Hoeffding's inequality it exceeds $\frac\varepsilon2$ in absolute value with probability at most
+\[
+ 2\exp\Bigl(-\frac{\varepsilon^2v^{m+1}}{2\,m!\,C^{2m+2}}\Bigr).
+\]
+Since $m+1\ge2$, the sum of these numbers over all vertices tends to $0$ as $v\to\infty$. So for large $v$ some choice of the labels $\omega$ will do.
+\end{proof}\uses{sec:coverage-levels-without-randomisation--setting}
+
+So there is no gap for this class: take an $\alpha$ that is not a multiple of $\frac1{m+1}$ and let $\varepsilon\to0$. The rule depends on $C$ and $\varepsilon$. By Theorem~\ref{thm:coverage-levels-without-randomisation--coverage-gap} each of these rules with small $\varepsilon$ has oscillation at least $g_m$ on the class of all populations, and by Theorem~\ref{thm:coverage-levels-without-randomisation--levels} it comes near to a multiple of $\frac1{m+1}$ for populations of higher density. The labels of the rule are as good as random. The proposition shows which assumption the theorems need, and it is not a method.
+
+\subsection{Populations with atoms}\label{sec:coverage-levels-without-randomisation--atoms}
+
+If ties are possible, the sample is a multiset, and the new point may be equal to a sample point. Then a rule without a coin has even fewer levels. For a population that sits at one point, the new point is covered always or never, as Amann \cite[Section~2.2]{coverage-levels-without-randomisation--amann} notes for prediction intervals. So a rule without a coin that has a positive mean coverage for every population, however small, has coverage $1$ for some. The next proposition says that only two trivial rules are exact.
+
+\begin{proposition}[Atoms]\label{prop:coverage-levels-without-randomisation--atoms}
+Let $m\ge1$, let $X$ be a standard Borel space with at least $m+1$ points, and let $\beta(S,r)\in\{0,1\}$ be measurable and defined for all multisets $S$ of $m$ points of $X$ and all $r\in X$. Let $\pi(\mu)$ be the probability of $\beta(S,r)=1$ for a sample $S$ of $m$ independent points with law $\mu$ and one more such point $r$. If $\beta$ is not constant, then $\pi$ has oscillation at least $m!/\Sigma_{m+1}$ over the laws $\mu$ with at most $2(m+1)$ points in their support. Some rule that is not constant has oscillation at most $m!/(m+1)^{m+1}$ over all laws $\mu$ on $X$.
+\end{proposition}\uses{sec:coverage-levels-without-randomisation--atoms,eq:coverage-levels-without-randomisation--sigma}
+
+\begin{proof}
+Put $M=m+1$. For a multiset $T=\{t_1,\dots,t_M\}$ let $h(T)$ be the number of places $i$ such that $t_i$ gets the label $1$ from the other $m$ places. As before $\pi(\mu)=\frac1M\int h\,\dd\mu^M$. If all $t_i$ are equal, $h(T)$ is $0$ or $M$. So if $h$ is constant, it is $0$ or $M$, and all labels are equal. If $h$ is not constant, take the points of two multisets with different values of $h$, at most $2M$ points $y_1,\dots,y_j$. For the laws with masses $t_1,\dots,t_j$ at these points $\int h\,\dd\mu^M=P_{h'}(t)$, where $h'_a$ is the value of $h$ at the multiset that has $a_i$ copies of $y_i$ for each $i$. This array is not constant, and Lemma~\ref{lem:coverage-levels-without-randomisation--extraction} applies.
+
+For the last statement cut $X$ into $M$ nonempty Borel parts, and let the label of $r$ be $1$ if $r$ lies in the first part and each other part contains a point of $S$. Then $\pi(\mu)$ is $m!$ times the product of the masses of the parts.
+\end{proof}\uses{lem:coverage-levels-without-randomisation--extraction,eq:coverage-levels-without-randomisation--cluster-polynomial}
+\section{Conclusion and limits}\label{sec:coverage-levels-without-randomisation--conclusion}\ReaderFocus{thm:coverage-levels-without-randomisation--levels}
+
+A prediction rule that treats its $m$ sample points alike and tosses no coin counts, among $m+1$ points, how many are covered by the others. The count is an integer. A population that sits near suitable points makes the count visible, and so the levels $\frac k{m+1}$ of the usual rule are not a defect of this rule. They bind every rule of this kind. A guarantee of $90$ per cent for all populations costs more: there are populations whose coverage comes as near as one likes to $90$ per cent rounded up to a multiple of $\frac1{m+1}$, or exceeds it. If such a rule is not exact, its mean coverage varies by at least a fixed amount, but this amount is so small that only the levels matter in practice.
+
+The limits are these.
+\begin{itemize}
+\item All statements are about the mean coverage, or about moments and the joint law of the coverages. They are averages over the sample. They say nothing about the coverage given one sample or given the features, or about the size of the sets.
+\item The sample points and the new point are independent with the same law, and the sample size is fixed.
+\item All populations with a bounded density with respect to one law without atoms are allowed, with no common bound. The populations in the proofs are concentrated on very small sets. If a bound for the density is known, Theorems~\ref{thm:coverage-levels-without-randomisation--levels} and~\ref{thm:coverage-levels-without-randomisation--coverage-gap} fail. For one given population they say nothing.
+\item The rules are symmetric in the sample and use no coin. With the order of the sample, or with a coin, the levels are finer (Theorem~\ref{thm:coverage-levels-without-randomisation--coins} and Proposition~\ref{prop:coverage-levels-without-randomisation--ordered}). A split into training and calibration points that is part of the rule uses the order. If the split is made beforehand and the trained model is taken as given, $m$ is the number of calibration points.
+\item The bounds in Theorem~\ref{thm:coverage-levels-without-randomisation--levels} and Corollary~\ref{cor:coverage-levels-without-randomisation--ceiling} are for suprema over populations. By Examples~\ref{ex:coverage-levels-without-randomisation--not-reached} and~\ref{ex:coverage-levels-without-randomisation--guarantee-not-reached} no single population need reach them.
+\item The exact values of the gap are for $m\le8$, and those for $m\ge3$ use computed certificates. The bounds of Theorem~\ref{thm:coverage-levels-without-randomisation--coverage-gap} hold for all $m$.
+\end{itemize}
+
+\emph{Computations.} All values for $3\le m\le8$ rest on certificates that short programs check with integers and fractions, those for $m\le7$ by two separate programs. The search that found the certificates does not have to be trusted. The commands are in \texttt{verification/README.md}.
+\endgroup

@@ -1,5 +1,13 @@
 # Statistics and Information: changes
 
+## v0.83.0
+
+One new chapter:
+
+- Without Randomisation, the Supremum of the Coverage Error of a Symmetric Rule over All Populations with a Density Is at Least the Distance from the Level to the Multiples of 1/(m+1).
+
+No released statement or number has changed.
+
 ## v0.82.0
 
 Extended:

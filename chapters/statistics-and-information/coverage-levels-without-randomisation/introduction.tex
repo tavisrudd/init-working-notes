@@ -1,0 +1,66 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{thm:levels}
+
+A conformal prediction set comes with a promise: whatever the population, a new point falls into the set with probability at least $90$ per cent, or another level that the user has chosen. The probability is an average over the calibration points and the new point. If there are no ties, the usual split conformal rule with $m$ calibration points does better than promised in one respect. Its coverage is the same number for all populations. But this number is always a multiple of $\frac1{m+1}$. With $m=100$ points and the level $0.9$ it is $\frac{91}{101}$.
+
+One way to reach other levels is known: one can toss a coin. Suppose that no coin is wanted, but that the coverage may depend a little on the population. Is there a cleverer rule, perhaps one that refits a model for every sample, whose coverage is close to $0.9$ for all populations, much closer than the nearest multiple of $\frac1{m+1}$?
+
+This chapter shows that there is none among the rules that treat the $m$ points alike, if all populations with a density are allowed. The largest error in the coverage, more exactly its supremum over all populations, is at least the distance from the level to the multiples of $\frac1{m+1}$, and the usual rule, set to the nearest multiple, has no larger error. A rule that treats the points differently can do better, for a simple reason: the order of independent points is random, and it can serve as a coin.
+
+\subsection{One sample point, by hand}\label{sec:one-point}
+
+Let $m=1$. For each point $s$ a rule chooses a set $B(s)$. The sample point $s$ and the new point $r$ are independent with the same law, and the coverage is the probability of $r\in B(s)$. For two different points $x,y$ let $h(x,y)$ be the number of true statements among $y\in B(x)$ and $x\in B(y)$. It is $0$, $1$ or $2$. The new point is equally likely to be the one or the other, so the coverage is half the mean of $h$.
+
+\emph{The usual rule.} On the line let $B(s)$ be the set of all points up to $s$. Then $h=1$ for all pairs, and the coverage is $\frac12$ for every population without atoms.
+
+\emph{Another rule.} Cut the line into two parts, and add to $B(s)$ all points of the part that does not contain $s$. Then $h=2$ for two points in different parts and $h=1$ otherwise. If the population has the shares $t$ and $1-t$ in the two parts, the coverage is $\frac12+t(1-t)$. So it varies between $\frac12$ and $\frac34$.
+
+\emph{Any rule.} Suppose somebody asks for a coverage near $0.7$ for all populations. Take infinitely many points, chosen at random, and colour each pair of them with $h=0$, $1$ or $2$. By Ramsey's theorem infinitely many of the points have only one colour among them. Take many of these, and let the population be spread evenly over tiny neighbourhoods of them. Its coverage is close to $0$, $\frac12$ or $1$. So the error is at least nearly $0.2$ for some population, for every rule.
+
+\subsection{The setting}\label{sec:setting}
+
+Let $X$ be a standard Borel space, for instance $\R^d$, with a probability measure $\lambda$ without atoms, and let $\mathcal P$ be the set of all probability measures on $X$ with a bounded density with respect to $\lambda$. Each $\mu\in\mathcal P$ has its own bound. We call the elements of $\mathcal P$ \emph{populations}. In regression or classification a point of $X$ is a pair of a feature and a response.
+
+Let $m\ge1$ and $n\ge1$. A \emph{rule} $\beta$ of sample size $m$ with labels $0,\dots,n$ gives a label $\beta(S,r)\in\{0,\dots,n\}$ to each $m$-element set $S\subset X$ and each $r\in X\setminus S$, measurably in $(S,r)$. It is \emph{symmetric}, since $S$ is a set and has no order, and it uses no coin. For a population $\mu$ let $S$ consist of $m$ independent points with law $\mu$. The \emph{coverages} are the random numbers $D_i=\mu\{r:\beta(S,r)=i\}$.
+
+For prediction there are two labels, $n=1$, and the label $1$ means that $r$ lies in the prediction set made from $S$. Then
+\[
+ \pi(\mu)=\E D_1
+\]
+is the \emph{mean coverage}, also called marginal coverage: the probability that a new point with law $\mu$, independent of $S$, is covered. Split conformal prediction with a score fixed in advance is such a rule, and so is full conformal prediction with a model that is fitted without randomness and does not depend on the order of its data.
+
+An \emph{order rule} is given by a Borel isomorphism of $X$ with a subset of the line and an integer $0\le k\le m+1$. It gives the label $1$ to $r$ if $r$ is among the $k$ smallest points of $S\cup\{r\}$. By symmetry $\pi(\mu)=\frac k{m+1}$ for all $\mu\in\mathcal P$. This is the \emph{usual rule}, with the points ordered by their scores. The \emph{oscillation} of a real function is its supremum minus its infimum.
+
+\subsection{Results}\label{sec:results}
+
+\begin{enumerate}
+\item \emph{Levels} (Theorem~\ref{thm:levels}). For every rule there is an integer $k$ such that $\pi(\mu)$ comes as near to $\frac k{m+1}$ as one likes. So for every level the largest error is at least the distance from the level to the multiples of $\frac1{m+1}$. A rule that covers with probability at least $1-\alpha$ for all populations has, for some of them, a coverage as near as one likes to $\lceil(1-\alpha)(m+1)\rceil/(m+1)$, or larger. This is the coverage of the usual rule. Both statements are about suprema. Examples~\ref{ex:not-reached} and~\ref{ex:guarantee-not-reached} show that no single population need reach them.
+\item \emph{A gap} (Theorems~\ref{thm:coverage-gap}, \ref{thm:gap-values} and~\ref{thm:gap-eight}). Either $\pi(\mu)=\frac k{m+1}$ for all populations, or the oscillation of $\pi$ is at least a number $g_m>0$ that depends on $m$ alone. We have $g_m=m!/(m+1)^{m+1}$ for $m\le8$, with computed certificates for $m\ge3$, and bounds for all $m$. The joint law of several coverages has a gap too (Theorem~\ref{thm:joint-gap}).
+\item \emph{Coins} (Section~\ref{sec:coins}). A coin with $B$ equally likely outcomes divides the spacing of the levels by $B$, and for $m\le8$ also the gap. The order of the sample acts like a coin with $m!$ outcomes. If the number of outcomes is not bounded, there is no gap.
+\item \emph{Bounded densities} (Proposition~\ref{prop:bounded-density}). If the densities are bounded by one number that is known in advance, neither the first result nor the second holds: every level is nearly reached.
+\end{enumerate}
+
+\emph{What matters in practice.} The gap $g_m$ is tiny. It is $\frac14$ for one point, $0.0026$ for $m=5$, and for $m=99$ it is less than $10^{-44}$. It says that a rule cannot be almost, but not exactly, distribution-free by less than this amount, and no user will notice it. The spacing $\frac1{m+1}$ of the levels is what counts. With $m=9$ points and no coin a coverage of $0.85$ is missed by nearly $0.05$ for some population, or by more, whatever the rule, if it treats the points alike. With $m=99$ no level is further than $0.005$ from a multiple of $\frac1{100}$. If this is too much, a coin removes the error.
+
+\subsection{How the proofs go}\label{sec:proof-idea}
+
+Take $m+1$ points, and let each of them in turn play the new one. The number of times that it is covered is an integer $h$ between $0$ and $m+1$, and the mean coverage is the mean of $h/(m+1)$. If the population is spread over tiny neighbourhoods of finitely many points, only the values of $h$ at these points matter. By Ramsey's theorem we can choose many points such that $h$ is constant on them. This gives the levels.
+
+For the gap we group the chosen points into clusters, such that $h$ depends only on the number of points in each cluster. The mean of $h$ is then a polynomial in the masses of the clusters. Its coefficients are integers times multinomial coefficients. If they are not all equal, the polynomial cannot be nearly constant, since finite differences recover each coefficient from the values. The exact gap is the solution of a finite problem about such polynomials, and for small $m$ it is solved by hand or with a certificate that a short program checks.
+
+\subsection{Related work}\label{sec:related}
+
+\emph{Exchangeable data.} A rule that is symmetric in its sample and has coverage at least $1-\alpha$ for all exchangeable data is a full conformal rule. This is due to Vovk, Gammerman and Shafer \cite{vovk-gammerman-shafer}; see Angelopoulos, Barber and Bates \cite[Theorem~9.7]{angelopoulos-barber-bates}. For such data the count in \cite[Lemma~9.8]{angelopoulos-barber-bates} gives the rounding up to a multiple of $\frac1{m+1}$ at once, for every law. We assume validity for independent data only, and then only the supremum is forced.
+
+\emph{Independent data.} Vovk \cite{vovk-randomness} compares predictors that are valid for independent data with conformal predictors, and bounds what can be gained. We ask a different question: how nearly constant can the coverage be? The event behind the upper bound for the gap, that $m+1$ independent points meet all $m+1$ parts of a partition, and its largest probability $(m+1)!/(m+1)^{m+1}$ are used by Vovk \cite{vovk-sequences} to separate exchangeable from independent data. He proves that this ratio is extremal.
+
+\emph{Exact levels.} For the split conformal rule and scores without ties the levels $\frac k{m+1}$ are in Lemma~3.1 of Solari and Djordjilovi\'c \cite{solari-djordjilovic}. That a coverage which is exactly the same for all populations must have such a level follows from the completeness of the order statistic, a classical fact; see Fraser \cite{fraser1954}. With a coin the coverage can be exactly $1-\alpha$. This is the smoothed conformal predictor of Vovk, Gammerman and Shafer, see \cite[Section~9.1.2]{angelopoulos-barber-bates}. That a prediction interval without randomisation covers a point mass with probability $0$ or $1$ is noted by Amann \cite[Section~2.2]{amann}.
+
+\emph{Other limits.} Known impossibility theorems of Lei and Wasserman \cite[Lemma~1]{lei-wasserman} and of Barber, Cand\`es, Ramdas and Tibshirani \cite{barber-candes} are about coverage given the features and about the size of the sets. For tolerance regions Fraser and Guttman \cite[Theorem~3.2]{fraser-guttman} characterise, by moments, the regions whose content has the same law for all laws of a class.
+
+\emph{Ramsey's theorem.} Correa, D\"utting, Fischer and Schewior \cite{correa-et-al} use the infinite form of Ramsey's theorem for a similar purpose in optimal stopping. For independent draws from an unknown law they replace a stopping rule by one that, on an infinite set of values and up to a small error, does not depend on the values seen.
+
+\emph{Polynomials.} In one variable the lattice spanned by the Bernstein polynomials of one degree, with integer coefficients, is studied by G\"unt\"urk and Li \cite{gunturk-li} for the approximation of functions. Here we need the smallest oscillation of its elements that are not constant, in several variables.
+
+\emph{This volume.} The rules whose coverages have exactly the same joint law for all populations are the subject of the chapter ``Distribution-Free Dirichlet Block Coverages'' and of the chapter ``How Many Points, Laws and Moments Decide That Block Coverages Are Dirichlet''. That only Dirichlet laws occur is proved in the chapter ``Bounded Deterministic Symmetric Scores with a Distribution-Free Mean Take Finitely Many Values''. The second chapter also proves that the law is a Dirichlet law if finitely many moments are the same for all populations. New in Theorem~\ref{thm:joint-gap} is the amount by which one of these moments varies otherwise. We use a finite test from the second chapter for this theorem only.
+
+A bounded search located no earlier source for Theorem~\ref{thm:levels} and its corollary, for independent data and all symmetric rules without coins, for the gap and its values, for its form for the joint law, or for the statement on bounded densities.\footnote{We have not yet read several of the sources and are still tracking them down. We know the book of Vovk, Gammerman and Shafer \cite{vovk-gammerman-shafer} and the paper of Ramsey \cite{ramsey} from later accounts, and the paper of G\"unt\"urk and Li \cite{gunturk-li} from its abstract. We know the papers of Fraser \cite{fraser1954} and of Fraser and Guttman \cite{fraser-guttman} in part. If one of these sources has a result given here, we will correct the credits.}
