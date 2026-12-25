@@ -1,0 +1,85 @@
+\section{Trackers and what they dissipate}\label{sec:trackers}
+
+All logarithms are natural, and $D(\mu|\nu)$ is relative entropy. A \emph{signal} is a stationary Markov process
+$X$ on a Polish space with law $\pi$ and transition kernels $p_h$. It is \emph{finite} if its state space is
+a finite set $S$ with at least two points and its generator $Q$ is irreducible. No reversibility is assumed:
+$Q(x,x')>0$ and $Q(x',x)=0$ may occur together. Gaussian signals are defined in Section~\ref{sec:gaussian}.
+
+\begin{definition}[Tracker]\label{def:tracker}
+A \emph{tracker} of a finite signal $X$ is a process $Y$ on a Polish space such that $(X,Y)$ is stationary and Markov and
+\begin{enumerate}
+\item (no back-action) the law of $X_h$ given $(X_0,Y_0)$ is $p_h(X_0,\cdot)$ for every $h>0$;
+\item (no joint jumps) if $x\ne x'$ and $Q(x,x')>0$, the law of $Y_h$ given $X_0=x$, $X_h=x'$ converges
+weakly, as $h\to0$, to the law $K_x$ of $Y_0$ given $X_0=x$.
+\end{enumerate}
+A tracker of a Gaussian signal satisfies (1) and, in place of (2), the condition of Definition~\ref{def:joint-motion}.
+Write $\rho$ for the law of $Y_0$, $\nu_y$ for the law of $X_0$ given $Y_0=y$, called the \emph{posterior}, and $I=I(X_0;Y_0)$ for the mutual information.
+\end{definition}\uses{sec:trackers}
+
+A \emph{finite tracker} of a finite signal has a finite state space $T$. While $X=x$ it jumps from $y$ to $y'$ at rate $W_x(y,y')$, which is positive if and only if $W_x(y',y)$ is, and $(X,Y)$ is irreducible.
+It satisfies both conditions, because $Y$ moves during $[0,h]$ with probability $O(h)$ given the path of $X$.
+
+\begin{definition}[Dissipation of a tracker]\label{def:dissipation}
+Let $d_h$ be the relative entropy of the law of $(Y_0,Y_h)$ given $(X_0,X_h)$ with respect to the same conditional law for the
+reversed process $(X_{h-t},Y_{h-t})_{0\le t\le h}$, averaged over $(X_0,X_h)$. The \emph{dissipation} is $\sigma=\liminf_{h\to0}d_h/h\in[0,\infty]$.
+\end{definition}\uses{def:tracker}
+
+By the chain rule $d_h$ is the time-irreversibility of $(X,Y)$ over a step minus that of $X$, whenever the latter is finite. So the cost of driving the signal is not counted. Conditioning on $X$ also makes sense when the signal has one-way jumps and its own irreversibility is infinite.
+
+\begin{proposition}[Dissipation is the heat of the tracker]\label{prop:heat}
+Let $Y$ be a finite tracker of a finite signal $X$, and put $P(x,y)=\pi(x)K_x(y)$. Then the limit in Definition~\ref{def:dissipation} exists and
+\[
+\sigma=\sum_{x,\,y\ne y'}P(x,y)W_x(y,y')\ln\frac{W_x(y,y')}{W_x(y',y)}
+=\sum_{x\ne x'}\pi(x)Q(x,x')D(K_x|K_{x'})+\sigma_{\rm loc},
+\]
+\[
+\sigma_{\rm loc}=\tfrac12\sum_{x,\,y\ne y'}(u-v)\ln\frac uv\ \ge0,\qquad u=P(x,y)W_x(y,y'),\quad v=P(x,y')W_x(y',y).
+\]
+Pairs with $u=v=0$ are omitted.
+\end{proposition}\uses{def:tracker,def:dissipation}
+
+The first formula is the heat per unit time in units of $kT$, if each pair $W_x(y,y')$, $W_x(y',y)$ belongs to one reaction that obeys local detailed balance with a reservoir at temperature $T$.
+
+\begin{proof}
+$P$ is positive. Let $p_h$ also denote the transition probabilities of $(X,Y)$. For $i=(x,y)$, $j=(x',y')$,
+\[
+d_h=\sum_{i,j}P(i)p_h(i,j)\ln\frac{P(i)p_h(i,j)\,\pi(x')p_h(x',x)}{P(j)p_h(j,i)\,\pi(x)p_h(x,x')} .
+\]
+By irreducibility every transition probability is at least a constant times a power of $h$, so each logarithm is $O(\ln(1/h))$.
+Terms with $i=j$ vanish. If $x\neq x'$ and $y\ne y'$, two jumps are needed and the term is $O(h^2\ln(1/h))$. The same holds when
+$i\to j$ would need a jump of rate $0$. If $x=x'$ and $W_x(y,y')>0$, the term is $h\,u\ln(u/v)+o(h)$.
+
+Let $y=y'$ and $Q(x,x')>0$. Let $w$ bound the
+total jump rate of $Y$. Given the path of $X$, the tracker moves during $[0,h]$ with probability at most $wh$. Therefore
+$(1-wh)\,p_h(x',x)\le p_h(j,i)\le p_h(x',x)$, and likewise for $i\to j$. This holds also if $Q(x',x)=0$. The term is
+$h P(i)Q(x,x')\ln\frac{P(i)\pi(x')}{P(j)\pi(x)}+o(h)$. The sum over $y$ of the coefficients of $h$ is $\pi(x)Q(x,x')D(K_x|K_{x'})$.
+This proves the second formula, and $\sigma_{\rm loc}\ge0$ because $(u-v)\ln(u/v)\ge0$.
+
+In the stationary state
+$\sum F(i,j)\ln(P(i)/P(j))=0$, where $F$ runs over all fluxes of $(X,Y)$, and $\sum_{x\ne x'}\pi(x)Q(x,x')\ln(\pi(x)/\pi(x'))=0$. Subtract the
+two identities. The part of the first from jumps of $X$ minus the second is $\sum\pi(x)Q(x,x')D(K_x|K_{x'})$, so
+$\sum_{x,y\neq y'}u\ln(P(x,y)/P(x,y'))=-\sum\pi(x)Q(x,x')D(K_x|K_{x'})$. Insert $\ln(u/v)=\ln(P(x,y)/P(x,y'))+\ln(W_x(y,y')/W_x(y',y))$
+in $\sigma_{\rm loc}=\sum u\ln(u/v)$. This gives the first formula.
+\end{proof}\uses{def:tracker,def:dissipation}
+
+\begin{remark}[Several reactions, several readouts]\label{rem:channels}
+If $W_x=\sum_rW_x^r$ and each reaction $r$ has its own reservoir, the heat is $\sum P W^r_x\ln(W^r_x/\widetilde W^{r}_x)$, with
+$\widetilde W^r_x$ the rate of the reversed reaction. By the log-sum inequality it is at least $\sigma$. So lower bounds on $\sigma$ hold for the full heat.
+The information $I$ counts all internal states of the tracker. If only a function of them is read out, the information read is smaller.
+\end{remark}
+
+\begin{example}[Both conditions are needed]\label{ex:conditions}
+Let $Y$ copy $X$ at every instant, by joint jumps. Then $I$ is the entropy of $\pi$ and $\sigma=0$. With back-action allowed, every positive law on $S\times T$ is the stationary law of a reversible chain
+without joint jumps, which has entropy production $0$. So neither condition can be dropped from the results below.
+\end{example}
+
+\begin{lemma}[One step]\label{lem:one-step}
+For every tracker of a finite or Gaussian signal and every $h>0$, $d_h\ge I(X_0;Y_h\,|\,X_h)$. Only stationarity and the absence of back-action are used.
+\end{lemma}\uses{def:tracker,def:dissipation}
+
+\begin{proof}
+Relative entropy decreases when only the second coordinate of $(Y_0,Y_h)$ is kept. In the forward process this coordinate has the law of $Y_h$
+given $X_0=x$, $X_h=x'$. In the reversed process it has the law of $Y_0$ given $X_h=x$, $X_0=x'$, which is $K_{x'}$ since $Y_0$ and $X_h$
+are independent given $X_0$. By stationarity $K_{x'}$ is the law of $Y_h$ given $X_h=x'$. The averaged relative entropy of the first law with respect to the second is
+$I(X_0;Y_h|X_h)$.
+\end{proof}\uses{def:tracker,def:dissipation}

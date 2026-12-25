@@ -1,5 +1,13 @@
 # Statistics and Information: changes
 
+## v0.61.0
+
+Three new chapters.
+
+- The Price of a Nat: Tracking a Stationary Signal without Back-Action or Joint Motion.
+- Curiosity That Never Loses by a Free Clue.
+- Under Gaussian Noise, Constant Finite Posterior Entropy Forces a Gaussian Signal.
+
 ## v0.60.0
 
 The working notes now have one PDF for each part. The numbers of chapters, sections, theorems and equations are unchanged. Tables and figures are numbered within each part.

@@ -1,5 +1,15 @@
 # Categories, Logic and Discrete Structures: changes
 
+## v0.61.0
+
+Three new chapters, one chapter extended, and credits added in another.
+
+- For Every Connected Space, Some Small Category Sees Exactly Its Connected Coverings and the Point.
+- A Finite Real Reflection Group with All Its Reflections as Generators Has Diagonal Magnitude Homology If and Only If Its Arrangement Is Supersolvable.
+- Every Family of Finite Groups Closed under Subgroups Is Seen by Finite Structures.
+- Extended: Finitely Generated Algebraic Theories Model All Homotopy Types If Some Nonempty Algebra Has No One-Element Subalgebra, and Only Then. New sections on choice for pairs of different elements and on loops. No released number has changed.
+- Three Laws of Logic as Choice from Pairs: credits to Mielke and Mostowski, and references to the new results. No statement has changed.
+
 ## v0.60.0
 
 The working notes now have one PDF for each part. The numbers of chapters, sections, theorems and equations are unchanged. Tables and figures are numbered within each part. Four new chapters.

@@ -1,0 +1,109 @@
+\section{How much quadratic curiosity can lose}\label{sec:price}\ReaderFocus{thm:bounded-loss}
+
+The \emph{loss} from a clue $C$ in a model is $V(b)-V^{\mathrm{clue}}(b)$, in the notation of Definition~\ref{def:clue}. Write
+$\Phi_2(b)=1-\sum_sb(s)^2$ for quadratic curiosity, and $I(\cdot;\cdot)$ for mutual information in nats. By Corollary~\ref{cor:behaviour}, on three or
+more states $\Phi_2$ loses by some free clues. How much?
+
+\subsection*{One transition}
+Let $L_n$ be the largest loss of $\Phi_2$ in the models of \eqref{eq:one-step-loss}: nothing is seen at time $1$,
+one stochastic matrix acts, and then the state is shown. The prior, the matrix and the clue are arbitrary.
+
+\begin{theorem}[Largest one-step loss]\label{thm:one-step-loss}
+$L_2=0$ and $L_3=\frac18$. For $n\ge4$,
+\[
+ L_n\le\Bigl(1-\frac1{\sqrt n}\Bigr)^2,
+\]
+with equality when $n$ is a square.
+\end{theorem}\uses{def:clue,eq:one-step-loss,sec:price}
+
+\begin{proof}
+Put $x_C=b_C-b$, so that $\E x_C=0$. By \eqref{eq:one-step-loss} the loss is $\E|Px_C|^2-\E|x_C|^2$. It is convex in $P$, so it
+is largest at an extreme point of the set of stochastic matrices, a map of the states. Let the
+map have fibres $g$ of sizes $k_g$, $\sum_gk_g=n$, and let $B_g=\sum_{s\in g}b_C(s)$ and $\beta_g=\E B_g$. The loss
+is $\sum_g\operatorname{Var}B_g-\sum_s\operatorname{Var}b_C(s)$. By the Cauchy--Schwarz inequality
+$\operatorname{Var}B_g\le k_g\sum_{s\in g}\operatorname{Var}b_C(s)$. Also $\operatorname{Var}B_g\le\beta_g(1-\beta_g)$ as
+$0\le B_g\le1$. So the loss is at most
+\begin{equation}\label{eq:loss-bound}
+ \sum_g\beta_g(1-\beta_g)\Bigl(1-\frac1{k_g}\Bigr).
+\end{equation}
+If $n=2$ this is $0$. If $n=3$, only a fibre of size $2$ gives a positive value, at most $\frac14\cdot\frac12$; and the
+prior $(\frac14,\frac14,\frac12)$ with the clue ``is it state 3?'' attains $\frac18$ when states 1 and 2 merge.
+
+Let $n\ge4$. For $a,d\in[0,1]$ we have $(1-a)(1-d)\le(1-\sqrt{ad})^2$. With $a=\beta_g$, $d=1/k_g$ and
+$y_s=\beta_g/k_g$ for $s\in g$, \eqref{eq:loss-bound} is at most $\sum_sh(y_s)$ with $h(y)=y(1-\sqrt y)^2$ and $\sum_sy_s=1$.
+We have $h'(y)=(1-\sqrt y)(1-2\sqrt y)$ and $h''(y)=2-\frac32y^{-1/2}$. So $h$ is concave on $[0,\frac9{16}]$ and
+convex on $[\frac9{16},1]$. Let $\ell_n$ be the tangent of $h$ at $1/n\le\frac14$. Its slope is nonnegative, so
+$\ell_n\ge h$ on $[0,\frac9{16}]$, and $\ell_n(1)\geq\ell_n(1/n)>0=h(1)$; by convexity $\ell_n\ge h$ on $[\frac9{16},1]$ too. Hence
+$\sum_sh(y_s)\le\sum_s\ell_n(y_s)=nh(1/n)=(1-1/\sqrt n)^2$.
+
+If $n=m^2$, take $m$ fibres of size $m$, a uniform prior, and the clue that names the fibre. Then
+$\E|b_C|^2=1/m$, $\E|Pb_C|^2=1$, $|b|^2=1/m^2$ and $|Pb|^2=1/m$, and the loss is
+$(1-\frac1m)-(\frac1m-\frac1{m^2})=(1-\frac1m)^2$.
+\end{proof}\uses{eq:one-step-loss}
+
+\subsection*{Any horizon}
+For a sensor $A$ and a belief $q$ let $g_A(q)=\Phi_2(q)-\sum_op(o)\Phi_2(q^{A,o})$ be the expected quadratic gain, where
+$p(o)=\sum_sA(o|s)q(s)$, $q^{A,o}(s)=A(o|s)q(s)/p(o)$, and let $Aq=(p(o))_o$. The next lemma compares this gain with
+$H(Aq)$, the Shannon entropy of the observation.
+
+\begin{lemma}[Quadratic gain is almost convex]\label{lem:almost-convex}
+Let $n\geq2$ and $K_n=6-2/n$. For every sensor $A$ on $n$ states the function $q\mapsto g_A(q)-K_nH(Aq)$ is
+convex on $\Delta_n$. For $n\ge3$ no smaller constant has this property for all sensors.
+\end{lemma}\uses{sec:price}
+
+\begin{proof}
+Both functions are continuous on $\Delta_n$, so let $q$ be interior, and drop observations of probability zero. Then
+$g_A(q)=\sum_s\bigl(\sum_oA(o|s)^2q(s)^2/p(o)-q(s)^2\bigr)$. Let $x$ satisfy $\sum_sx_s=0$ and put
+$r_o=(Ax)_o/p(o)$. Let $\E$ be the expectation for $o$ with law $p$, and put
+$\eta_s(o)=A(o|s)/p(o)-1$ and $\hat q_s(o)=q^{A,o}(s)=q(s)(1+\eta_s(o))$. Then $\E\eta_s=0$ and $\E r=\sum_sx_s=0$. Along a line on which $y$ and $p$ are affine, with derivatives $\dot y$ and $\dot p$, the second derivative of
+$y^2/p$ is $2(\dot y-y\dot p/p)^2/p$, so
+\[
+ \tfrac12\nabla^2g_A(q)[x,x]=\sum_s\bigl(\E z_s^2-x_s^2\bigr),\qquad z_s=(1+\eta_s)(x_s-q(s)r).
+\]
+Let $u_s=\eta_sx_s$, so $z_s-x_s=u_s-\hat q_sr$ and $\E(z_s-x_s)=-q(s)\E(\eta_sr)$. Hence
+\begin{align*}
+ \E z_s^2-x_s^2&=2x_s\E(z_s-x_s)+\E(z_s-x_s)^2=\E\bigl[-2q(s)u_sr+(u_s-\hat q_sr)^2\bigr]\\
+ &=\E\bigl[(u_s-\hat q_sr-q(s)r)^2-(2q(s)\hat q_s+q(s)^2)r^2\bigr].
+\end{align*}
+Now $\sum_su_s=\sum_s(1+\eta_s)x_s=r$ and $\sum_s\hat q_s=\sum_sq(s)=1$. So the numbers $u_s-\hat q_sr-q(s)r$ have the sum
+$-r$, and the sum of their squares is at least $r^2/n$. Also $\sum_sq(s)\hat q_s\le1$ and $\sum_sq(s)^2\le1$. Therefore
+\[
+ \nabla^2g_A(q)[x,x]\ge-2\bigl(3-\tfrac1n\bigr)\E r^2=-K_n\sum_o\frac{(Ax)_o^2}{p(o)}=K_n\nabla^2\bigl(H(Aq)\bigr)[x,x].
+\]
+
+\emph{Sharpness.} Let $n\ge3$, $0<\epsilon<1/2$, $q=(1-\epsilon,0,\epsilon,0,\dots,0)$, and let $o$ take the values $\pm1$ with $p(o)=\frac12$.
+Put $A(o|s)=\frac12(1+c_so)$ with
+\begin{gather*}
+ c_s=\tfrac12\ (s\ge3),\qquad c_1=-\frac{\epsilon}{2(1-\epsilon)},\qquad c_2=-\frac1{nx_2},\\
+ x_s=-\tfrac2n\ (s\ge3),\qquad x_1=\Bigl(2-\frac1n\Bigr)\frac1{c_1},\qquad x_2=-\sum_{s\ne2}x_s.
+\end{gather*}
+For small $\epsilon$, $x_2>0$ is large and $|c_s|\le\frac12$. Then $\sum_sq(s)c_s=0$, so $Aq=p$; $\sum_sx_s=0$; and
+$r_o=\sum_sc_sx_so=(2-\frac1n-\frac1n-\frac{n-2}n)o=o$. The formulas above hold at this $q$ by continuity. As $\epsilon\to0$, $q\to e_1$ and $\hat q\to e_1$, while
+$u_1=(2-\frac1n)r$ and $u_s=-\frac1nr$ for $s\ge2$. So
+$\frac12\nabla^2g_A[x,x]\to n\cdot\frac1{n^2}-3$, with $\E r^2=1$. The quotient of $\nabla^2g_A[x,x]$ by $\E r^2$ tends to $-(6-\frac2n)$. If a smaller constant
+worked for all sensors on the whole simplex, the second derivatives would satisfy the corresponding inequality at interior points, and by
+continuity at these $q$.
+\end{proof}
+
+\begin{theorem}[The total loss of quadratic curiosity is bounded]\label{thm:bounded-loss}
+In every model of Definition~\ref{def:model} on $n\ge2$ states, with any horizon, sensors and transitions, and for
+every clue $C$, the loss of $\Phi_2$ is at most
+\[
+ \Bigl(6-\frac2n\Bigr)I(C;S_1)-\bigl(\Phi_2(b)-\E\Phi_2(b_C)\bigr)\le\Bigl(6-\frac2n\Bigr)\ln n .
+\]
+\end{theorem}\uses{def:model,def:clue,sec:price}
+
+\begin{proof}
+Let $\sigma$ be an optimal policy without the clue. The agent that knows $C$ can follow it. The joint law of states and
+observations is then the same. Let $\omega=(O_1,\dots,O_{t-1})$, let $q_\omega$ be the law of $S_t$ given $\omega$, and $q_{\omega,C}$ the law given
+$\omega$ and $C$. Then $\E[q_{\omega,C}|\omega]=q_\omega$. If $A$ is the sensor chosen after $\omega$, the expected gains at time $t$ are $g_A(q_\omega)$ and
+$\E[g_A(q_{\omega,C})|\omega]$. By Lemma~\ref{lem:almost-convex},
+\[
+ g_A(q_\omega)-\E[g_A(q_{\omega,C})|\omega]\le K_n\bigl(H(Aq_\omega)-\E[H(Aq_{\omega,C})|\omega]\bigr)=K_nI(C;O_t|\omega),
+\]
+where the last term is the information conditional on this value of $\omega$. Take expectations and sum over $t$. By the chain rule the sum is $K_nI(C;O_1,\dots,O_T)\le K_nI(C;S_1)$, because $C$ and the
+observations are independent given $S_1$. The clue itself is credited with $\Phi_2(b)-\E\Phi_2(b_C)\geq0$.
+\end{proof}\uses{lem:almost-convex}
+
+The bound does not grow with the horizon. The constant $6-2/n$ is best possible in Lemma~\ref{lem:almost-convex} for $n\ge3$. We do not claim that it is best possible in
+Theorem~\ref{thm:bounded-loss}.

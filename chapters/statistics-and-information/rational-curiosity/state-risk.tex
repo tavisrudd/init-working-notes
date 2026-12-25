@@ -1,0 +1,90 @@
+\section{Risk over states charges for information}\label{sec:state-risk}\ReaderFocus{thm:state-risk}\ReaderCites{friston-sophisticated}
+
+In active inference an agent chooses actions with small \emph{expected free energy}, the sum of a \emph{risk}, the divergence of predictions from preferences, and an
+\emph{ambiguity}, the expected entropy of the observation given the state. The literature has several forms. They differ in whether the risk is about
+states or about observations, and in whether predictions use the observations made on the way. This decides what an observation costs.
+
+\subsection*{Two recursive forms}
+Friston, Da Costa, Hafner, Hesp and Parr \cite{friston-sophisticated} define a recursive form, in which the agent anticipates its own later beliefs. We use the equation numbers of
+the arXiv version. Equation (1.11) reads
+\begin{align*}
+ G(o_\tau,u_\tau)={}&\E_{P(o_{\tau+1}|s_{\tau+1})Q(s_{\tau+1}|u_{<\tau+1})}\bigl[\ln Q(s_{\tau+1}|u_{<\tau+1})-\ln P(s_{\tau+1})-\ln P(o_{\tau+1}|s_{\tau+1})\bigr]\\
+ &+\E_{Q(u_{\tau+1}|o_{\tau+1})Q(o_{\tau+1}|u_{\le\tau})}\bigl[G(o_{\tau+1},u_{\tau+1})\bigr].
+\end{align*}
+Here $s$, $o$ and $u$ are states, observations and actions, and by (1.10) $Q(s_\tau|u_{<\tau})$ is the prediction given the earlier observations. The first two terms in the bracket are the
+risk, here over states, and the last is the ambiguity. In matrix form this is (1.13), where the next step contributes $\mathbf s\cdot[\ln\mathbf s+\mathbf C+\mathbf H]$ with $\mathbf s$ the predicted law of the
+state and, by (1.14), $\mathbf C=-\ln P(s_\tau)$. For preferences over outcomes the authors give (1.15), where the next step contributes
+$\mathbf o\cdot[\ln\mathbf o+\mathbf C]+\mathbf s\cdot\mathbf H$, with $\mathbf o$ the predicted law of the observation. We read $\mathbf C$ in (1.15) with the sign that it has in (1.14), as minus the logarithm of the preferred law.
+
+We state the two forms for the model of Definition~\ref{def:model} and a given policy. Let $\Gamma_t$ be a strictly positive probability vector on the states, the preference at time $t$, and
+$D(q\|\Gamma)=\sum_sq(s)\ln(q(s)/\Gamma(s))$. Let $A_t$ be the sensor in use, $q_t$ the prediction before the observation $O_t$, and $H(O_t|S_t,A_t)=\sum_sq_t(s)\bigl(-\sum_oA_t(o|s)\ln A_t(o|s)\bigr)$.
+The \emph{recursive expected free energy with risk over states} is
+\begin{equation}\label{eq:state-form}
+ G=\E\sum_{t=1}^T\Bigl(D(q_t\|\Gamma_t)+H(O_t|S_t,A_t)\Bigr).
+\end{equation}
+It is to be
+minimised. In (1.11) later actions are averaged with a softmax rule. We compare fixed policies, for which this plays no part.
+A \emph{null} sensor has one value. A policy is \emph{open-loop} if its choices do not depend on the observations.
+
+\begin{theorem}[Risk over states charges for information]\label{thm:state-risk}
+Consider the quantity $G$ of \eqref{eq:state-form} in the model of Definition~\ref{def:model}, with strictly positive preferences $\Gamma_t$.
+\begin{enumerate}
+\item Fix an open-loop policy and let a clue $C$ about $S_1$ be heard before time $1$, itself without a charge, so that all predictions $q_t$ use $C$ as well. Then $G$ increases by
+exactly $\sum_{t=1}^TI(S_t;C|O_1,\dots,O_{t-1})\ge0$.
+\item Let $T\ge2$, let the hidden state be static, $S_t=S$, and let $Y$ be the reading of a sensor. Reading $Y$ at time $1$ and using the null
+sensor at times $2,\dots,T$ has a larger $G$ than the null sensor at all times, by exactly
+\[
+ H(Y|S)+(T-1)I(S;Y).
+\]
+For $T=2$ this is $H(Y)$.
+\end{enumerate}
+\end{theorem}\uses{def:model,def:clue,eq:state-form}
+
+\begin{proof}
+For finite random variables $S,Z$ and fixed $\Gamma$, $\E D(P_{S|Z}\|\Gamma)=D(P_S\|\Gamma)+I(S;Z)$, where $P_{S|Z}$ is the law of $S$ given $Z$. For item 1 apply this
+conditionally on $O_1,\dots,O_{t-1}$ with $Z=C$. The laws of states and observations and the terms $H(O_t|S_t,A_t)$ do not change. For item 2 the term at time $1$ increases by $H(Y|S)$, and each of
+the $T-1$ later terms by $I(S;Y)$. Finally $H(Y|S)+I(S;Y)=H(Y)$.
+\end{proof}
+
+So over a static state an agent that scores (1.11) or (1.13) pays for an observation on which it does not act, and pays again at each later step. If later actions depend on
+the observation, their benefit can outweigh the charge.
+
+\subsection*{The form that does not repeat the charge}
+The form (1.15), with risk over outcomes, does not charge again at later steps. Let $\Gamma^{\mathrm o}_t$ be a strictly positive preference over the values of $O_t$. Then
+\begin{equation}\label{eq:outcome-form}
+\begin{aligned}
+ \E\sum_{t=1}^T\Bigl(D(Aq_t\|\Gamma^{\mathrm o}_t)&+H(O_t|S_t,A_t)\Bigr)\\
+ &=-\sum_{t=1}^TI(S_t;O_t|O_1,\dots,O_{t-1})-\E\sum_{t=1}^T\ln\Gamma^{\mathrm o}_t(O_t),
+\end{aligned}
+\end{equation}
+for an open-loop policy, where $Aq_t$ is the predicted law of $O_t$ under the sensor in use. This holds because $\E D(Aq_t\|\Gamma^{\mathrm o}_t)=-H(O_t|O_1,\dots,O_{t-1})-\E\ln\Gamma^{\mathrm o}_t(O_t)$. The right side is minus Shannon curiosity, minus a reward for preferred
+outcomes. A null sensor has one value, which has preference $1$, and contributes $0$. So in the comparison of item 2 of Theorem~\ref{thm:state-risk} the later steps contribute nothing, and the
+reading $Y$ raises the sum by $D(P_Y\|\Gamma^{\mathrm o}_1)+H(Y|S)\ge0$, once, where $P_Y$ is the law of $Y$. In the setting of item 1 the clue raises the sum by
+$\sum_tI(O_t;C|O_1,\dots,O_{t-1})=I(C;O_1,\dots,O_T)\le I(C;S_1)$, whatever the horizon. The form (1.10), which looks one step
+ahead, has risk over states but no later steps: there only the ambiguity $H(Y|S)$ of a reading is charged.
+
+\subsection*{Sums along a plan that ignores its own observations}
+A second way to go wrong is to add up gains of information that are each computed from the prediction without the observations made on the way.
+
+\begin{proposition}[Open-loop sums count news several times]\label{prop:total-correlation}
+Fix an open-loop policy in the model of Definition~\ref{def:model}. Then $I(S_t;O_t)$ is the information gain at time $t$ computed from the law of $S_t$ without conditioning on observations. The
+sum of these gains exceeds the expected sum of the gains along the sequence of posteriors by the total
+correlation of the observations:
+\[
+ \sum_tI(S_t;O_t)-\sum_tI(S_t;O_t|O_1,\dots,O_{t-1})=\sum_tH(O_t)-H(O_1,\dots,O_T)\ge0 .
+\]
+If the state is static, $S_t=S$, the subtracted sum is $I(S;O_1,\dots,O_T)$. If in addition the same finite set of sensors is available at all times, then $\sum_tI(S;O_t)$ is maximised over open-loop choices by
+using one and the same sensor at all times. If that sensor is deterministic, all readings after the first teach nothing.
+\end{proposition}\uses{def:model}
+
+\begin{proof}
+Given $S_t$, $O_t$ is independent of the earlier observations. So the two sums are
+$\sum_t(H(O_t)-H(O_t|S_t))$ and $\sum_t(H(O_t|O_1,\dots,O_{t-1})-H(O_t|S_t))$. Use the chain rule. In the static case
+$\sum_tI(S;O_t|O_1,\dots,O_{t-1})=I(S;O_1,\dots,O_T)$, and each term $I(S;O_t)$ is maximised separately, by the same sensor.
+\end{proof}
+
+\begin{example}\label{ex:same-question}
+Let $S$ have the law $(0.4,0.35,0.25)$ and let sensor $i\in\{1,2\}$ answer ``is it state $i$?''. For two readings the open-loop sum is
+$2H(0.4,0.6)\approx1.346$ for sensor 1 twice and $H(0.4,0.6)+H(0.35,0.65)\approx1.320$ for the two different questions. The first choice teaches
+$H(0.4,0.6)\approx0.673$ nats and the second $H(S)\approx1.081$ nats.
+\end{example}

@@ -1,0 +1,129 @@
+\section{Free clues and scored forecasts}\label{sec:model}\ReaderFocus{thm:equivalence}
+
+Let $\Delta_n$ be the simplex of probability vectors on $n\ge 2$ states, with
+vertices $e_1,\dots,e_n$. A stochastic matrix $P$ has $P_{ji}\ge 0$ equal to the
+probability of moving from state $i$ to state $j$, so a belief $b\in\Delta_n$
+becomes $Pb$. Logarithms are natural.
+
+\begin{definition}[Controlled hidden Markov model]\label{def:model}
+Fix a nonempty set $\mathcal P$ of stochastic matrices. A \emph{model} over $\mathcal P$
+has a horizon $T\ge 1$, for each time $t\le T$ a finite nonempty set $\mathcal A_t$ of
+sensors, and a finite nonempty subset of $\mathcal P$. A sensor $A$ is a finite family of probabilities $A(o|s)$
+with $\sum_o A(o|s)=1$. The hidden state $S_1$ has law $b$. At time
+$t=1,\dots,T$ the agent chooses a sensor in $\mathcal A_t$, using all earlier observations, and sees
+$O_t$ drawn from $A(\cdot|S_t)$. If $t<T$ it then chooses a transition $P_t$ in the finite subset, using
+$O_1,\dots,O_t$, and $S_{t+1}$ is drawn from $P_t$. Let $q_t$ be the conditional law of
+$S_t$ before $O_t$ is seen and $b_t$ the conditional law after it. Thus $q_1=b$ and
+$q_{t+1}=P_tb_t$.
+\end{definition}
+
+\begin{definition}[Curiosity and free clues]\label{def:clue}
+Let $\Phi:\Delta_n\to\R$ be any function. The \emph{total curiosity} of a policy
+$\sigma$ is $V^\sigma(b)=\E\sum_{t=1}^{T}\bigl(\Phi(q_t)-\Phi(b_t)\bigr)$, and
+$V(b)=\max_\sigma V^\sigma(b)$. A \emph{clue} is a finite random variable $C$ that depends
+on $S_1$ only: given $S_1$, it is independent of everything else in the model. Let
+$b_C$ be the law of $S_1$ given $C$. The agent that hears $C$ first and is credited
+with what it learns from it obtains
+\[
+ V^{\mathrm{clue}}(b)=\Phi(b)-\E\Phi(b_C)+\E V(b_C).
+\]
+We say that $\Phi$ \emph{never loses by a free clue} over $\mathcal P$ if
+$V^{\mathrm{clue}}(b)\ge V(b)$ for every model over $\mathcal P$, every $b$ and every clue.
+\end{definition}
+
+The credit is part of the definition. The clue is paid for like any other observation, and nothing is charged for it.
+For a stochastic matrix $P$ put
+\begin{equation}\label{eq:drop}
+ J_P(b)=\Phi(b)-\Phi(Pb).
+\end{equation}
+
+\begin{definition}[Forecast representation]\label{def:forecast}
+A \emph{forecast problem} is a set $F$ of forecasts with payoffs
+$u(f,s)\in[-\infty,\infty)$. An agent with belief $b$ obtains
+$\sup_{f\in F}\sum_s b(s)u(f,s)$, where $0\cdot(-\infty)=0$. The function $\Phi$
+\emph{has a forecast representation} over $\mathcal P$ if there are forecast problems
+with values $U_P$ $(P\in\mathcal P)$ and $U_{\mathrm{end}}$, all real-valued, such
+that for every model over $\mathcal P$, every $b$ and every policy $\sigma$,
+\[
+ V^\sigma(b)=\Phi(b)+\E\Bigl[\sum_{t=1}^{T-1}U_{P_t}(b_t)+U_{\mathrm{end}}(b_T)\Bigr].
+\]
+\end{definition}
+
+So the agent acts as if it had to forecast the state after each observation, with a scoring rule that depends only on the
+transition chosen next.
+
+\begin{lemma}[Convex functions are values of forecast problems]\label{lem:forecast}
+A function $U:\Delta_n\to\R$ is convex if and only if it is the value of a forecast
+problem. No continuity is needed.
+\end{lemma}\uses{def:forecast}
+
+\begin{proof}
+Let $U$ be the value of a forecast problem. Each function $b\mapsto\sum_sb(s)u(f,s)$ is convex into $[-\infty,\infty)$: it is affine on
+the face where it is finite, and it is $-\infty$ elsewhere. If its value at an interior point of a
+segment is finite, then both ends lie in that face, and if the value is $-\infty$ there is
+nothing to prove. A real-valued supremum of such functions is convex.
+
+Conversely let $U$ be convex and $c\in\Delta_n$. Let $Z$ be the set of states $s$ with
+$c(s)>0$. On the simplex over $Z$ the point $c$ is relatively interior, so there is an
+affine function $\ell\le U$ on this simplex with $\ell(c)=U(c)$. Let $u(c,s)=\ell(e_s)$
+for $s\in Z$ and $u(c,s)=-\infty$ otherwise. This forecast has value $\ell(b)\le U(b)$
+when $b$ is carried by $Z$ and $-\infty$ otherwise. The supremum over $c$ is $U$, and it
+is attained.
+\end{proof}
+
+\begin{theorem}[Free clues, forecasts and concavity]\label{thm:equivalence}
+Let $\mathcal P$ be a nonempty set of stochastic $n\times n$ matrices, $n\ge2$, and $\Phi:\Delta_n\to\R$ any
+function. The following are equivalent.
+\begin{enumerate}
+\item $\Phi$ never loses by a free clue over $\mathcal P$.
+\item $\Phi$ is concave, and $J_P$ is concave for every $P\in\mathcal P$.
+\item $\Phi$ has a forecast representation over $\mathcal P$.
+\end{enumerate}
+If $\mathcal P$ contains a matrix with all columns equal, the concavity of $\Phi$ follows
+from that of the $J_P$. In item 1 it suffices to consider horizons $1$ and $2$ and
+clues with two values.
+\end{theorem}\uses{def:model,def:clue,def:forecast,eq:drop}
+
+\begin{proof}
+Since $q_{t+1}=P_tb_t$, the sum telescopes for every policy:
+\begin{equation}\label{eq:telescope}
+ V^\sigma(b)=\Phi(b)-\E\Bigl[\sum_{t=1}^{T-1}J_{P_t}(b_t)+\Phi(b_T)\Bigr].
+\end{equation}
+
+\emph{2 implies 3.} The functions $-J_P$ and $-\Phi$ are convex. Apply
+Lemma~\ref{lem:forecast} and \eqref{eq:telescope}.
+
+\emph{3 implies 2.} Take $T=1$ and a sensor with one value. Then $V^\sigma=0$, so
+$U_{\mathrm{end}}=-\Phi$. Take $T=2$, two such sensors and the transition $P$. Then
+$V^\sigma=0$ again and $0=\Phi(b)+U_P(b)-\Phi(Pb)$, so $U_P=-J_P$. Values of forecast
+problems are convex.
+
+\emph{2 implies 1.} Put $W=V-\Phi$. Then
+$V^{\mathrm{clue}}(b)-V(b)=\E W(b_C)-W(b)$, and $\E b_C=b$, so it suffices that $W$ is
+convex. By \eqref{eq:telescope}, $W$ is computed backwards as follows. Let
+$X_T=-\Phi$ on posteriors. Given $X_t$ on posteriors, the value before the sensor is
+$Y_t(q)=\max_{A\in\mathcal A_t}\sum_o p_A(o)X_t(q^{A,o})$, where $p_A(o)=\sum_sA(o|s)q(s)$ and
+$q^{A,o}(s)=A(o|s)q(s)/p_A(o)$; terms with $p_A(o)=0$ are omitted. For $t<T$,
+$X_t(b)=\max_P\bigl(-J_P(b)+Y_{t+1}(Pb)\bigr)$. Finally $W=Y_1$. If $X_t$ is convex, let
+$\hat X_t(\lambda b)=\lambda X_t(b)$ for $\lambda\ge0$; this extension to the cone is
+convex, and $Y_t(q)=\max_{A\in\mathcal A_t}\sum_o\hat X_t\bigl((A(o|s)q(s))_s\bigr)$ is a maximum of sums of
+convex functions composed with linear maps. So $Y_t$ is convex, and then so is $X_{t-1}$.
+
+\emph{1 implies 2.} Let $b=\alpha b'+(1-\alpha)b''$ with $0<\alpha<1$. The clue with
+values $1,2$ and $\Pr(C=1|S_1=s)=\alpha b'(s)/b(s)$ where $b(s)>0$ has $b_1=b'$ and
+$b_2=b''$. With $T=1$ and a sensor with one value, $V=0$, and item 1 says
+$\Phi(b)\ge\alpha\Phi(b')+(1-\alpha)\Phi(b'')$. So $\Phi$ is concave. Now take $T=2$, the
+only transition $P$, only a sensor with one value at time $1$, and only the sensor that
+shows the state at time $2$. Then $V(b)=\Phi(Pb)-\sum_j(Pb)_j\Phi(e_j)$, whose second
+term is affine in $b$. Hence
+\begin{equation}\label{eq:one-step-loss}
+ V(b)-V^{\mathrm{clue}}(b)=\E J_P(b_C)-J_P(b),
+\end{equation}
+and item 1 gives $J_P(b)\ge\alpha J_P(b')+(1-\alpha)J_P(b'')$.
+
+If all columns of $P$ equal $p$, then $J_P=\Phi-\Phi(p)$, which proves the remark
+on $\Phi$. The remark on item 1 is what the proof used.
+\end{proof}\uses{lem:forecast}
+
+The step from item 1 to item 2 uses that the sensors may depend on the time: nothing can be seen at time 1, and the state is
+shown at time 2.
