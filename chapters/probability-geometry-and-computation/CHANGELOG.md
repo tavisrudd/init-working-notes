@@ -1,5 +1,14 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.100.0
+
+Two new chapters:
+
+- Exact Quasi-Stationary Ensembles under Finite Free Deconvolution.
+- Adaptive Finite Free Deconvolutions, Selection-Bias Rigidity, and Coupled Stream-Function Policies.
+
+No released statement or number has changed.
+
 ## v0.99.0
 
 One new chapter:

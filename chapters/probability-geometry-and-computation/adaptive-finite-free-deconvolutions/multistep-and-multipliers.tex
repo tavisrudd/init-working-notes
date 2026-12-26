@@ -1,0 +1,96 @@
+\section{Multi-Step Predictable Sequences and Martingales}\label{sec:multistep}\ReaderFocus{thm:multistep-predictable}
+
+Iterating Theorem~\ref{thm:triangular-adaptive} yields exact multi-step survival laws, a nonnegative martingale, and valid optional stopping---provided the filtration reveals only past survival bits and auxiliary randomness, never the surviving characteristic polynomial itself.
+
+\begin{theorem}[Multi-step predictable adaptive deconvolution]\label{thm:multistep-predictable}
+Fix an integer $p \ge 2$ and $q' \in (p - 1, \infty]$. On a probability space $(\Omega, \mathcal{F}, \Prob)$, let $\chi_0$ be the characteristic polynomial of $S \sim \mathrm{Wishart}_p(p + 1, I_p)$, and let $(\mathcal{E}_t)_{t \ge 0}$ be a sequence of auxiliary random variables jointly independent of $\chi_0$. Set $A_0 \coloneqq \Omega$ and $\mathcal{H}_0 \coloneqq \sigma(\mathcal{E}_0)$, and inductively for $t \ge 1$:
+\begin{itemize}
+\item let $s_1^{(t)} \ge 0$ be an $\mathcal{H}_{t-1}$-measurable random variable, and for $2 \le j \le p$ let $s_j^{(t)} : \R^{j-1} \times \Omega \to \R$ be $\mathcal{B}(\R^{j-1}) \otimes \mathcal{H}_{t-1}$-measurable such that for every $\omega \in \Omega$ and every $u \in \mathcal{H}_p((0, \infty))$ with $u_1 > s_1^{(t)}(\omega)$, the polynomial
+\[
+r_t(u, \omega)(x) \coloneqq x^p - s_1^{(t)}(\omega) x^{p-1} + \sum_{j=2}^p (-1)^j s_j^{(t)}(u_1, \dots, u_{j-1}; \omega)\, x^{p-j}
+\]
+lies in $\overline{\mathcal{H}}_p((0, \infty))$;
+\item on $A_{t-1}$, put $\chi_t \coloneqq T_{r_t(\chi_{t-1}, \cdot)}(\chi_{t-1})$ and $A_t \coloneqq A_{t-1} \cap \{\chi_t \in \overline{\mathcal{H}}_p((0, \infty))\}$; define the filtration $\mathcal{H}_t \coloneqq \sigma(\1_{A_1}, \dots, \1_{A_t}, \mathcal{E}_0, \dots, \mathcal{E}_t)$.
+\end{itemize}
+Then:
+\begin{enumerate}
+\item[(1)] For every $t \ge 1$, $\Prob(A_t \mid \mathcal{H}_{t-1}) = \1_{A_{t-1}}\, e^{-s_1^{(t)}/2}$ almost surely, and for every bounded Borel $h : \mathcal{H}_p((0, \infty)) \to \R$ (extended arbitrarily to $N$), $\E[h(\chi_t)\,\1_{A_t} \mid \mathcal{H}_t] = \1_{A_t}\,\E[h(\chi_0)]$ almost surely (with $\Prob(A_t \cap \{\chi_t \in N\}) = 0$). In particular, whenever $\Prob(A_t) > 0$, $\chi_t$ given $A_t$ is independent of $\mathcal{H}_t$ with exact law $\chi_t \stackrel{d}{=} \chi_0$.
+\item[(2)] The process $M_t \coloneqq \1_{A_t} \exp\bigl(\frac{1}{2}\sum_{k=1}^t s_1^{(k)}\bigr)$ ($M_0 \coloneqq 1$) is a nonnegative $\mathcal{H}_t$-martingale with $\E[M_t] = 1$ for all $t \ge 0$.
+\item[(3)] Let $\sigma$ be an $\mathcal{H}_t$-stopping time such that $\sigma < \infty$ almost surely and either $\sigma$ is bounded or the cumulative trace budget satisfies $\sum_{k=1}^\sigma s_1^{(k)} \le B$ almost surely for a deterministic constant $B < \infty$. Then $\E\bigl[\1_{A_\sigma}\exp\bigl(\frac{1}{2}\sum_{k=1}^\sigma s_1^{(k)}\bigr)\bigr] = 1$ (hence $\Prob(A_\sigma) > 0$, with $\Prob(A_\sigma) \ge e^{-B/2}$ in the bounded-budget case), and conditioned on $A_\sigma$, $\chi_\sigma \stackrel{d}{=} \chi_0$. Moreover, if $s_1^{(k)} \equiv \delta > 0$ is constant, then the exit time $\tau \coloneqq \inf\{t \ge 1 : \chi_t \notin \overline{\mathcal{H}}_p((0, \infty))\}$ (with $\inf \emptyset \coloneqq \infty$, so $A_t = \{\tau > t\}$) follows $\mathrm{Geom}(1 - e^{-\delta/2})$ ($\Prob(\tau > t) = e^{-\delta t/2}$ for all $t \ge 0$), invariant across all predictable choices of $s_j^{(t)}$ ($j \ge 2$) and independent of $(\mathcal{E}_t)_{t \ge 0}$.
+\end{enumerate}
+\end{theorem}\uses{thm:triangular-adaptive}
+
+\begin{proof}
+Introduce the enlarged filtration $\mathcal{G}_t \coloneqq \sigma(\1_{A_1}, \dots, \1_{A_t}, \mathcal{E}_0, \mathcal{E}_1, \dots)$ for $t \ge 0$ (so $\mathcal{H}_t \subseteq \mathcal{G}_t$ and $\mathcal{G}_0 = \sigma(\mathcal{E}_k : k \ge 0)$ is independent of $\chi_0$). We prove by induction on $t \ge 0$ that $\Prob(A_t \cap \{\chi_t \in N\}) = 0$ and $\E[h(\chi_t)\,\1_{A_t} \mid \mathcal{G}_t] = \1_{A_t}\,\E[h(\chi_0)]$ almost surely for every bounded Borel $h : \mathcal{H}_p((0, \infty)) \to \R$. At $t = 0$, $A_0 = \Omega$ and $\chi_0$ is independent of $\mathcal{G}_0$, giving the base case. Assume the claim holds at step $t - 1$. Since $s_1^{(t)}$ and $s_j^{(t)}$ are $\mathcal{H}_{t-1}$-measurable (hence $\mathcal{G}_{t-1}$-measurable) and jointly measurable in $(u_1, \dots, u_{j-1}, \omega)$, applying a monotone-class (freezing) argument together with Theorem~\ref{thm:triangular-adaptive}(1)--(2) fiberwise yields $\Prob(A_t \cap \{\chi_t \in N\}) = 0$ and
+\[
+\E\bigl[h(\chi_t)\,\1_{A_t} \mid \mathcal{G}_{t-1}\bigr]
+= \1_{A_{t-1}}\, e^{-s_1^{(t)}/2}\,\E[h(\chi_0)] \qquad \text{almost surely.}
+\]
+Setting $h \equiv 1$ gives $\Prob(A_t \mid \mathcal{G}_{t-1}) = \1_{A_{t-1}}\, e^{-s_1^{(t)}/2}$ almost surely. Checking against all generating sets $C \cap A_t$ and $C \cap A_t^c$ ($C \in \mathcal{G}_{t-1}$) shows $\E[h(\chi_t)\,\1_{A_t} \mid \mathcal{G}_t] = \1_{A_t}\,\E[h(\chi_0)]$ almost surely, completing the induction. Conditioning down from $\mathcal{G}_{t-1}$ to $\mathcal{H}_{t-1}$ and from $\mathcal{G}_t$ to $\mathcal{H}_t$ yields~(1), and because $\exp(\frac{1}{2}\sum_{k=1}^t s_1^{(k)})$ is $\mathcal{H}_{t-1}$-measurable, $\Prob(A_t \mid \mathcal{H}_{t-1}) = \1_{A_{t-1}}\, e^{-s_1^{(t)}/2}$ gives $\E[M_t \mid \mathcal{H}_{t-1}] = M_{t-1}$ almost surely (with $M_t \ge 0$ and $\E[M_t] = \E[M_0] = 1$), proving~(2).
+
+For~(3), if $\sigma$ is bounded (say $\sigma \le T$), then $\E[M_\sigma] = \E[M_0] = 1$ by standard discrete optional stopping. If instead $\sigma < \infty$ almost surely and $\sum_{k=1}^\sigma s_1^{(k)} \le B$, then $0 \le M_{t \wedge \sigma} \le e^{B/2}$ for all $t$ and $M_{t \wedge \sigma} \to M_\sigma$ almost surely as $t \to \infty$, so dominated convergence gives $\E[M_\sigma] = \lim_{t \to \infty} \E[M_{t \wedge \sigma}] = 1$ (and hence $\Prob(A_\sigma) \ge e^{-B/2} > 0$, while in both cases $\E[M_\sigma] = 1$ with $M_\sigma = 0$ on $A_\sigma^c$ forces $\Prob(A_\sigma) > 0$). For every bounded Borel $h$, since $\{\sigma = k\} \in \mathcal{H}_k$ and $\sigma < \infty$ almost surely,
+\[
+\E\bigl[h(\chi_\sigma)\,\1_{A_\sigma}\bigr]
+= \sum_{k=0}^\infty \E\bigl[h(\chi_k)\,\1_{A_k \cap \{\sigma = k\}}\bigr]
+= \sum_{k=0}^\infty \Prob(A_k \cap \{\sigma = k\})\,\E[h(\chi_0)]
+= \Prob(A_\sigma)\,\E[h(\chi_0)].
+\]
+When $s_1^{(k)} \equiv \delta > 0$, iterating $\Prob(A_t \mid \mathcal{G}_{t-1}) = \1_{A_{t-1}} e^{-\delta/2}$ and conditioning on $\mathcal{G}_0 = \sigma(\mathcal{E}_k : k \ge 0)$ gives $\Prob(\tau > t \mid \mathcal{G}_0) = \Prob(A_t \mid \mathcal{G}_0) = e^{-\delta t/2}$ for every $t \ge 0$, proving the geometric law, its independence from $(\mathcal{E}_t)_{t \ge 0}$, and invariance across all predictable choices of $s_j^{(t)}$ ($j \ge 2$).
+\end{proof}\uses{thm:triangular-adaptive}
+
+Two pitfalls clarify the scope of Theorem~\ref{thm:multistep-predictable}:
+\begin{itemize}
+\item \emph{History dependence.} If step~$1$ uses a deterministic trace $s_1^{(1)}$, then a step-$2$ rule $s_2^{(2)} = g(\chi_{0,1})$ stays admissible because $\chi_{0,1} = \chi_{1,1} + s_1^{(1)}$ is $\mathcal{B}(\R) \otimes \mathcal{H}_1$-measurable. By contrast, $s_2^{(2)} = g(\chi_{0,2})$ leaks $\chi_{1,2}$ (via $\chi_{0,2} = \chi_{1,2} + c_{1,1}^{(p,q')} s_1^{(1)}\chi_{1,1} + s_2^{(1)}$) and breaks triangularity.
+\item \emph{State-dependent stopping.} Stopping at $\sigma = \inf\{t \ge 1 : \chi_{t,1} > 8\}$ is not an $\mathcal{H}_t$-stopping time and produces severe bias (in our $60{,}000$-sample Bartlett simulation at $p = 2, q = 3, q' = 5$ truncated at $t = 3$, $\E[v_1 \mid \mathrm{surv}] \approx 7.513 \neq 6$, whereas the three-step $\mathcal{H}_t$-martingale gives $\E[M_t] \approx 0.9993, 0.9997, 0.9843$ and $\E[v_1 \mid A_t] \approx 6.001, 6.009, 6.050$).
+\end{itemize}
+
+\section{Adaptive Diagonal P\'olya--Schur Multipliers}\label{sec:multipliers}\ReaderFocus{thm:adaptive-multipliers}
+
+We close with the multiplicative analogue of Theorem~\ref{thm:triangular-adaptive} under $\boxtimes_p$, given for two monic degree-$p$ polynomials by $(P \boxtimes_p Q)(x) = \sum_{k=0}^p (-1)^k \binom{p}{k}^{-1} e_k(P) e_k(Q) x^{p-k}$. Remarkably, unlike additive rectangular deconvolution (which locks exact quasi-stationarity to $q = p + 1$), triangular adaptive multiplicative deconvolution works for \emph{every} real $q > p - 1$ and \emph{every} Dyson index $\beta > 0$ once $p \ge 3$.
+
+\begin{theorem}[Fixed diagonal preservers and adaptive multiplicative deconvolution]\label{thm:adaptive-multipliers}
+Fix an integer $p \ge 2$, a real parameter $q > p - 1$ (so $a \coloneqq (q - p - 1)/2 > -1$), and $\beta > 0$. Let $\chi$ be the characteristic polynomial of the $\beta$-Laguerre ensemble with weight $w(x) = x^a e^{-\beta x/2}$ on $(0, \infty)$, so $\chi$ has coefficient-space density proportional to $|\Delta(\mathcal{V}^{-1}(u))|^{\beta - 1} u_p^a e^{-\beta u_1/2}\,\1_{\mathcal{H}_p((0, \infty))}(u)$ (reducing to $\mathrm{Wishart}_p(q, I_p)$ at $\beta = 1$).
+\begin{enumerate}
+\item[(1)] \emph{Classification of fixed invertible diagonal preservers.} An invertible diagonal linear map $S(e_k) = c_k e_k$ ($c_0 = 1$, $c_k \in \R \setminus \{0\}$) on monic degree-$p$ polynomials preserves $\overline{\mathcal{H}}_p((0, \infty))$ if and only if $S(P) = P \boxtimes_p Q$ for a monic polynomial $Q(x) = \sum_{k=0}^p (-1)^k \binom{p}{k} c_k x^{p-k} \in \overline{\mathcal{H}}_p((0, \infty))$ with $e_p(Q) = c_p > 0$ (hence $c_k > 0$ for all $1 \le k \le p$). Scaling the weight $W(u) = u_p^a e^{-\beta u_1/2}$ by a constant forces $c_1 = 1$ (i.e., $e_1(Q) = p$), yielding exact survival probability at $\beta = 1$---and the right-hand side weight constant for general $\beta > 0$, independent of $\beta$---equal to
+\[
+c_p^a \prod_{k=2}^p c_k = c_p^{(q - p + 1)/2} \prod_{k=2}^{p-1} c_k.
+\]
+\item[(2)] \emph{Triangular adaptive multiplicative deconvolution ($p \ge 3$).} Assume $p \ge 3$ and fix $\kappa \in (0, 1]$. Set $c_1 \equiv 1$, let $c_k : \R^{k-1} \to (0, \infty)$ ($2 \le k \le p - 1$) be Borel measurable functions, and define
+\[
+c_p(u_1, \dots, u_{p-1}) \coloneqq \left(\frac{\kappa}{\prod_{k=2}^{p-1} c_k(u_1, \dots, u_{k-1})}\right)^{2/(q - p + 1)} > 0,
+\]
+such that for every $u \in \mathcal{H}_p((0, \infty))$, the polynomial
+\[
+Q(u)(x) \coloneqq \sum_{k=0}^p (-1)^k \binom{p}{k} c_k(u_1, \dots, u_{k-1})\, x^{p-k}
+\]
+lies in $\overline{\mathcal{H}}_p((0, \infty))$. Replace $c_k$ by $1$ ($2 \le k \le p - 1$) and $c_p$ by $\kappa^{2/(q - p + 1)}$ outside $\pi_{k-1}(\mathcal{H}_p((0, \infty)))$, and put $\Psi(u) \coloneqq \bigl(u_1,\ u_2/c_2(u_1),\ \dots,\ u_p/c_p(u_1, \dots, u_{p-1})\bigr) = u \boxtimes_p Q(u)^{\boxtimes_p(-1)}$. Then $\Prob(\Psi(\chi) \in N) = 0$ and, for every bounded Borel $h : \mathcal{H}_p((0, \infty)) \to \R$,
+\[
+\E\!\left[h(\Psi(\chi))\left(\frac{|\Delta(\mu)|}{|\Delta(\lambda)|}\right)^{\beta - 1} \1_{\{\Psi(\chi) \in \mathcal{H}_p((0, \infty))\}}\right] = \kappa\,\E[h(\chi)],
+\]
+where $\lambda = \mathcal{V}^{-1}(\chi)$ and $\mu = \mathcal{V}^{-1}(\Psi(\chi))$. In particular, at $\beta = 1$ ($\mathrm{Wishart}_p(q, I_p)$ for every real $q > p - 1$), $\Prob(\Psi(\chi) \in \overline{\mathcal{H}}_p((0, \infty))) = \kappa$ and $\Psi(\chi) \mid \{\Psi(\chi) \in \overline{\mathcal{H}}_p((0, \infty))\} \stackrel{d}{=} \chi$. (Non-constant adaptive choices exist whenever $\kappa \in (0, 1)$, whereas at $\kappa = 1$ Maclaurin's inequality forces $c_k \equiv 1$ and $Q(x) = (x - 1)^p$. Sharpness: at $p = 2$, the condition $c_2^{(q-1)/2} = \kappa$ forces $c_2 = \kappa^{2/(q-1)}$ to be constant.)
+\end{enumerate}
+\end{theorem}\uses{lem:projected-boundary}\ReaderCites{forrester-2010,marcus-spielman-srivastava-2022,borcea-branden-2009}
+
+\begin{proof}
+(1) If $S(e_k) = c_k e_k$ ($c_0 = 1$, $c_k \neq 0$) preserves $\overline{\mathcal{H}}_p((0, \infty))$, applying $S$ to $(x - 1)^p \in \overline{\mathcal{H}}_p((0, \infty))$ gives $Q(x) = \sum_{k=0}^p (-1)^k \binom{p}{k} c_k x^{p-k} \in \overline{\mathcal{H}}_p((0, \infty))$, and clearly $S(P) = P \boxtimes_p Q$. Invertibility gives $e_p(Q) = c_p \neq 0$, so all roots of $Q$ are strictly positive and $c_k = e_k(Q)/\binom{p}{k} > 0$ for all $1 \le k \le p$. Conversely, if $Q \in \overline{\mathcal{H}}_p((0, \infty))$ has $e_p(Q) > 0$, then $P \mapsto P \boxtimes_p Q$ preserves $\overline{\mathcal{H}}_p((0, \infty))$ by Szeg\H{o}'s theorem (1922), as restated in~\cite[Theorem~1.6]{marcus-spielman-srivastava-2022}. Scaling $W(u) = u_p^a e^{-\beta u_1/2}$ requires $e^{-\beta c_1 u_1/2} = \mathrm{const}\cdot e^{-\beta u_1/2}$, forcing $c_1 = 1$, and $W(S(u))|\det DS| = \bigl(c_p^a \prod_{k=2}^p c_k\bigr) W(u) = \bigl(c_p^{(q-p+1)/2}\prod_{k=2}^{p-1} c_k\bigr) W(u)$.
+
+(2) Define $\Phi : \R^p \to \R^p$ recursively by $u_1 \coloneqq v_1$ and $u_k \coloneqq c_k(u_1, \dots, u_{k-1}) v_k$ ($2 \le k \le p$). Because every $c_k$ is strictly positive and Borel measurable on all of $\R^{k-1}$, each truncation $\Phi^{(k)}(v_1, \dots, v_k) = (u_1, \dots, u_k)$ is a global Borel bijection of $\R^k$. For any nonnegative Borel $G : \R^k \to [0, \infty]$, applying Tonelli's theorem and the one-dimensional scaling $\dd u_m = c_m\,\dd v_m$ from $m = k$ down to $m = 2$ gives
+\[
+\int_{\R^k} G(u_1, \dots, u_k)\,\dd u_1 \cdots \dd u_k
+= \int_{\R^k} G(\Phi^{(k)}(v)) \left(\prod_{m=2}^k c_m\bigl(\Phi^{(m-1)}(v)\bigr)\right) \dd v_1 \cdots \dd v_k.
+\]
+Since the Jacobian product is strictly positive everywhere, $\Phi^{(k)}$ and $(\Phi^{(k)})^{-1}$ both preserve the $\lambda_k$-null ideal for every $1 \le k \le p$. At $k = p$, this implies $\lambda_p(\Psi^{-1}(N)) = \lambda_p(\Phi(N)) = 0$, hence $\Prob(\Psi(\chi) \in N) = 0$.
+
+Repeat the inductive boundary argument of Theorem~\ref{thm:triangular-adaptive} using Lemma~\ref{lem:projected-boundary}(a) and Szeg\H{o}'s theorem (\cite[Theorem~1.6]{marcus-spielman-srivastava-2022}): for $k = 1$, $u_1 = v_1 > 0$ (take $E_1 = \emptyset$); for $2 \le k \le p$, set $E_k \coloneqq \bigl((E_{k-1} \times \R) \cup (\Phi^{(k)})^{-1}(D_k)\bigr) \cap \pi_k(\mathcal{H}_p((0, \infty)))$ where $D_k = \partial \pi_k(\overline{\mathcal{H}}_p((0, \infty)))$. Then $\lambda_k(E_k) = 0$, and for any $v \in \mathcal{H}_p((0, \infty))$ with $\pi_k(v) \notin E_k$, choosing $P \in \mathcal{H}_p((0, \infty))$ with $\pi_{k-1}(P) = \Phi^{(k-1)}(\pi_{k-1}(v))$ yields $Q(P) \in \overline{\mathcal{H}}_p((0, \infty))$ and hence $v \boxtimes_p Q(P) \in \overline{\mathcal{H}}_p((0, \infty))$ with first $k$ coordinates $\Phi^{(k)}(\pi_k(v))$; avoiding $D_k$ forces $\Phi^{(k)}(\pi_k(v)) \in \pi_k(\mathcal{H}_p((0, \infty)))$. At $k = p$, setting $\mathcal{S} \coloneqq \mathcal{H}_p((0, \infty)) \cap \Psi^{-1}(\mathcal{H}_p((0, \infty)))$ gives $\mathcal{H}_p((0, \infty)) \setminus E_p \subseteq \Phi^{-1}(\mathcal{S}) \subseteq \mathcal{H}_p((0, \infty))$.
+
+Finally, applying the Radon--Nikodym change of variables at $k = p$ with normalizing constant $Z_{\beta, a} \in (0, \infty)$ cancels $|\Delta(\lambda)|^{\beta - 1}$ on $\mathcal{S}$ and pulls out $c_p^a \prod_{m=2}^p c_m = c_p^{(q - p + 1)/2}\prod_{m=2}^{p-1} c_m \equiv \kappa$ identically:
+\begin{align*}
+&\E\!\left[h(\Psi(\chi))\left(\frac{|\Delta(\mu)|}{|\Delta(\lambda)|}\right)^{\beta - 1} \1_{\{\Psi(\chi) \in \mathcal{H}_p((0, \infty))\}}\right] \\
+&\qquad = \frac{1}{Z_{\beta, a}} \int_{\mathcal{S}} h(\Psi(u))\,|\Delta(\mathcal{V}^{-1}(\Psi(u)))|^{\beta - 1}\, u_p^a\, e^{-\beta u_1/2}\,\dd u \\
+&\qquad = \frac{1}{Z_{\beta, a}} \int_{\Phi^{-1}(\mathcal{S})} h(v)\,|\Delta(\mathcal{V}^{-1}(v))|^{\beta - 1} \left(c_p^{a+1}\prod_{m=2}^{p-1} c_m\right) v_p^a\, e^{-\beta v_1/2}\,\dd v \\
+&\qquad = \kappa\,\E[h(\chi)].
+\end{align*}
+(Note the factor $\kappa$ is independent of $\beta$.) At $\beta = 1$, taking $h \equiv 1$ gives exact survival $\kappa$ and exact reset for every real $q > p - 1$. At $p = 2$, the product $\prod_{m=2}^{p-1} c_m$ is empty, so $c_2^{(q-1)/2} = \kappa$ forces $c_2 = \kappa^{2/(q-1)}$ to be constant.
+\end{proof}\uses{lem:projected-boundary}\ReaderCites{forrester-2010,marcus-spielman-srivastava-2022,borcea-branden-2009}
+
+Note that part~(1) recovers the multiplicative deconvolution law of the companion chapter (``Hyperbolicity Pullback, Exponential Survival, and Finite Free Deconvolution for Classical Beta-Ensembles'') and shows that fixed invertible diagonal preservers with $c_0 = c_1 = 1$ form no wider class; the adaptive triangular family of part~(2) is the genuine extension. As a numerical check at $p = 3$, $q = 5$ ($\neq p + 1 = 4$), and $\kappa = \frac{1}{4}$, switching between $(c_2, c_3) = (0.75, 3^{-2/3})$ for $u_1 < 15$ and $(c_2, c_3) = (0.85, (5/17)^{2/3})$ for $u_1 \ge 15$ (both yielding strictly positive simple-rooted cubic polynomials $Q$, with discriminants $0.2499$ and $0.0511$) gives $80{,}000$-sample Bartlett estimates $\widehat P = 0.25120 \pm 0.00153$ (exact $0.25000$) and $\widehat\E[v \mid \mathrm{surv}] = (14.95, 59.59, 59.09)$ (exact $(15, 60, 60)$).

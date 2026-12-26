@@ -1,5 +1,13 @@
 # Positivity and Hidden Structure: changes
 
+## v0.100.0
+
+One new chapter:
+
+- Exact Quasi-Stationarity on Symmetric Cones, Lorentz Cones, and Multivariate Real-Stable and Hyperbolic Polynomials.
+
+No released statement or number has changed.
+
 ## v0.99.0
 
 Correction in the chapter on Paley distance kernels: the hexagon was missing from the list of connected Taylor graphs with positive semidefinite kernels on [0,1], which has six graphs and not five.

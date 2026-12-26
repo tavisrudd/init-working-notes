@@ -1,0 +1,142 @@
+\section{Projected Boundaries and Triangular Adaptive Deconvolution}\label{sec:triangular}\ReaderFocus{thm:triangular-adaptive}
+
+Fix an integer $p \ge 2$ and a rectangular parameter $q' \in (p - 1, \infty]$. For an open interval $I \subseteq \R$, let $\Omega_p(I) \coloneqq \{\lambda = (\lambda_1, \dots, \lambda_p) \in I^p : \lambda_1 < \dots < \lambda_p\}$ be the ordered root simplex and $\Delta(\lambda) \coloneqq \prod_{1 \le i < j \le p}(\lambda_j - \lambda_i)$ the Vandermonde determinant. We identify each monic degree-$p$ polynomial $P(x) = \sum_{k=0}^p (-1)^k u_k x^{p-k}$ ($u_0 \coloneqq 1$) with its elementary symmetric coefficient vector $u = (u_1, \dots, u_p) \in \R^p$. Throughout this chapter, we reserve $\mathcal{V} : \Omega_p(I) \to \mathcal{H}_p(I)$ for the Vieta root-to-coefficient diffeomorphism $\lambda \mapsto (e_1(\lambda), \dots, e_p(\lambda))$, whose image $\mathcal{H}_p(I)$ consists of monic degree-$p$ polynomials with $p$ simple roots in $I$; we write $\overline{\mathcal{H}}_p(I)$ for its closure in $\R^p$ (all roots in $\overline{I}$, counted with multiplicity) and $N \coloneqq \overline{\mathcal{H}}_p((0, \infty)) \setminus \mathcal{H}_p((0, \infty))$ for the boundary. The letter $\Phi$ is reserved exclusively for forward adaptive convolution maps.
+
+Writing $(z)_k \coloneqq \prod_{\ell=0}^{k-1}(z - \ell)$ with $(z)_0 \coloneqq 1$, define for $i, j \ge 0$ with $i + j \le p$ the positive rectangular convolution coefficients
+\begin{equation}\label{eq:rect-conv}
+c_{i,j}^{(p,q')} \coloneqq
+\begin{cases}
+\dfrac{(p)_{i+j}\,(q')_{i+j}}{(p)_i\,(p)_j\,(q')_i\,(q')_j}, & p - 1 < q' < \infty, \\[10pt]
+\dfrac{(p)_{i+j}}{(p)_i\,(p)_j} = \dfrac{(p-i)!\,(p-j)!}{p!\,(p-i-j)!}, & q' = \infty.
+\end{cases}
+\end{equation}
+Notice $c_{k,0}^{(p,q')} = c_{0,k}^{(p,q')} = 1$ and $c_{1,1}^{(p,q')} = \frac{(p-1)(q'-1)}{p q'} \in (0, \frac{p-1}{p}]$ (with $c_{1,1}^{(p,\infty)} = \frac{p-1}{p}$). For monic $v = (v_1, \dots, v_p)$ and $r = (s_1, \dots, s_p)$ ($v_0 = s_0 = 1$), the forward convolution $S_r(v) = v \boxplus_{p, q'} r$ (which reduces to the square convolution $\boxplus_p$ at $q' = \infty$) has components
+\begin{equation}\label{eq:rect-components}
+S_r(v)_k = v_k + \sum_{j=1}^{k-1} c_{k-j,j}^{(p,q')} s_j v_{k-j} + s_k \qquad (1 \le k \le p).
+\end{equation}
+Because $S_r$ is a lower-unitriangular affine map with $\det D S_r \equiv 1$, its inverse $T_r \coloneqq S_r^{-1}$ (denoted $u \mapsto u \boxplus_{p, q'} r^{\boxplus_{p, q'}(-1)}$) is a global $C^\infty$ affine diffeomorphism of $\R^p$ for every monic $r$. Note also that $\operatorname{int}(\overline{\mathcal{H}}_p((0, \infty))) = \mathcal{H}_p((0, \infty))$: a polynomial with a real root $r_0$ of multiplicity at least $2$ can be perturbed via $(x - r_0)^2 \mapsto (x - r_0)^2 + \varepsilon$ to produce non-real roots, and a polynomial with a simple root at $0$ can be perturbed via $x \mapsto x + \varepsilon$ to produce a negative root.
+
+Let $S \sim \mathrm{Wishart}_p(p + 1, I_p)$ ($\beta = 1$ Laguerre ensemble with $a = (q - p - 1)/2 = 0$), and let $\chi$ be its characteristic polynomial. Because the Vieta Jacobian satisfies $|\det D\mathcal{V}(\lambda)| = |\Delta(\lambda)|$ (see Forrester~\cite{forrester-2010} and the companion chapter ``Hyperbolicity Pullback, Exponential Survival, and Finite Free Deconvolution for Classical Beta-Ensembles''), the Vandermonde repulsion cancels identically and $\chi$ has coefficient-space Lebesgue density
+\begin{equation}\label{eq:wishart-density}
+g(u) = Z_p^{-1} e^{-u_1/2}\,\1_{\mathcal{H}_p((0, \infty))}(u) \qquad (Z_p \in (0, \infty)).
+\end{equation}
+For $1 \le k \le p$, let $\lambda_k$ denote $k$-dimensional Lebesgue measure and $\pi_k(u_1, \dots, u_p) \coloneqq (u_1, \dots, u_k)$ the coordinate projection onto the first $k$ elementary symmetric coefficients.
+
+\subsection*{Projected hyperbolicity boundaries}
+
+In an inductive proof on coordinates $u_1, \dots, u_k$, root preservation guarantees that a convolved polynomial lands in $\overline{\mathcal{H}}_p((0, \infty))$, so its projection lies in $\pi_k(\overline{\mathcal{H}}_p((0, \infty)))$. The next lemma shows that the boundary excess over $\pi_k(\mathcal{H}_p((0, \infty)))$ has Lebesgue measure zero---both globally in $\R^k$ and on every fixed-$u_1$ slice in $\R^{k-1}$.
+
+\begin{lemma}[Nullity of projected hyperbolicity boundaries]\label{lem:projected-boundary}
+Fix an integer $p \ge 2$.
+\begin{enumerate}
+\item[(a)] For every $k \in \{1, \dots, p\}$, put $B_k \coloneqq \pi_k(\overline{\mathcal{H}}_p((0, \infty))) \setminus \pi_k(\mathcal{H}_p((0, \infty)))$. Then $B_k \subseteq \partial \pi_k(\overline{\mathcal{H}}_p((0, \infty)))$, and $\lambda_k(\partial \pi_k(\overline{\mathcal{H}}_p((0, \infty)))) = 0$; in particular, $\lambda_k(B_k) = 0$.
+\item[(b)] For every $k \in \{2, \dots, p\}$ and every fixed $u_1 > 0$, define the $(k-1)$-dimensional slices
+\begin{align*}
+S_{k, u_1} &\coloneqq \bigl\{(u_2, \dots, u_k) \in \R^{k-1} : (u_1, u_2, \dots, u_k) \in \pi_k(\overline{\mathcal{H}}_p((0, \infty)))\bigr\}, \\
+S_{k, u_1}^\circ &\coloneqq \bigl\{(u_2, \dots, u_k) \in \R^{k-1} : (u_1, u_2, \dots, u_k) \in \pi_k(\mathcal{H}_p((0, \infty)))\bigr\},
+\end{align*}
+and $B_{k, u_1} \coloneqq S_{k, u_1} \setminus S_{k, u_1}^\circ$. Then $B_{k, u_1} \subseteq \partial_{\R^{k-1}} S_{k, u_1}$ and $\lambda_{k-1}(\partial_{\R^{k-1}} S_{k, u_1}) = 0$; in particular, $\lambda_{k-1}(B_{k, u_1}) = 0$.
+\end{enumerate}
+\end{lemma}\uses{eq:rect-conv}\ReaderCites{marcus-spielman-srivastava-2022}
+
+\begin{proof}
+We first show that for every $t > 0$, the backward Hermite operator $S_t^{(1)} \coloneqq \exp(-t \partial_x^2)$ maps $\overline{\mathcal{H}}_p(\R)$ into $\mathcal{H}_p(\R)$. Note that $H_{p,t}(x) \coloneqq \exp(-t \partial_x^2)(x^p) = \sum_{j=0}^{\lfloor p/2 \rfloor} \frac{(-t)^j}{j!}(p)_{2j} x^{p-2j} = (2t)^{p/2}\mathrm{He}_p(x/\sqrt{2t})$ (where $\mathrm{He}_p$ is the degree-$p$ probabilists' Hermite polynomial, which has $p$ simple real roots), and a direct coefficient expansion gives $S_t^{(1)}(Q) = Q \boxplus_p H_{p,t}$. By~\cite[Theorem~1.3]{marcus-spielman-srivastava-2022}, $S_t^{(1)}(Q) \in \overline{\mathcal{H}}_p(\R)$ for every $Q \in \overline{\mathcal{H}}_p(\R)$. Write $f \coloneqq S_t^{(1)}(Q)$, and suppose for contradiction that $f$ has a real root $x_0$ of multiplicity $m \ge 2$, so $f(x) = \sum_{r=m}^p a_r (x - x_0)^r$ with $a_m \neq 0$. For $0 < s < t$, we have $f_s \coloneqq \exp(s\partial_x^2) f = S_{t-s}^{(1)}(Q) \in \overline{\mathcal{H}}_p(\R)$. Rescaling $g_s(y) \coloneqq s^{-m/2} f_s(x_0 + \sqrt{s}\,y)$ yields
+\[
+g_s(y) = \sum_{r=m}^p a_r s^{(r-m)/2} \sum_{j=0}^{\lfloor r/2 \rfloor} \frac{r!}{j!(r-2j)!}\, y^{r-2j}
+\xrightarrow{s \downarrow 0} a_m P_m(y),
+\]
+uniformly on compact subsets of $\C$, where $P_m(y) \coloneqq \exp(\partial_y^2)(y^m)$. Setting $z = \ii y$ (so $\partial_y^2 = -\partial_z^2$) gives $P_m(y) = (-\ii)^m \exp(-\partial_z^2)(z^m) = (-\ii)^m 2^{m/2}\mathrm{He}_m(\ii y/\sqrt{2})$. Because $m \ge 2$, $\mathrm{He}_m$ has $m$ simple real roots, so at least one root $z_0$ is nonzero, producing a non-real root $y_0 = -\ii\sqrt{2}\,z_0$ of $P_m$ with $|\operatorname{Im} y_0| = \sqrt{2}\,|z_0| > 0$. By Hurwitz's theorem on a small disk around $y_0$ disjoint from $\R$, $g_s$ has a non-real root for sufficiently small $s \in (0, t)$, contradicting $f_s \in \overline{\mathcal{H}}_p(\R)$.
+
+Next, for $0 < t < (\log 2 / p^2)^2$, define $A_t(P)(x) \coloneqq \exp(-t\partial_x^2)\bigl(P(x - t^{1/4})\bigr)$. For any $P \in \overline{\mathcal{H}}_p((0, \infty))$, the shifted polynomial $Q(x) \coloneqq P(x - t^{1/4}) = \prod_{j=1}^p (x - \mu_j)$ satisfies $\mu_j \ge t^{1/4}$ for all $j$. By the previous paragraph, $A_t(P) \in \mathcal{H}_p(\R)$. For every $x \le 0$, we have $(-1)^p Q(x) = \prod_{j=1}^p (\mu_j - x) > 0$ and
+\[
+\frac{Q^{(2j)}(x)}{Q(x)} = (2j)! \sum_{|J| = 2j} \prod_{\ell \in J} \frac{1}{\mu_\ell - x} \in \bigl(0,\ (p)_{2j}\, t^{-j/2}\bigr].
+\]
+Since $(p)_{2j} \le p^{2j}$ and $p^2 t^{1/2} < \log 2$, it follows that for all $x \le 0$,
+\[
+\frac{A_t(P)(x)}{Q(x)} = 1 + \sum_{j=1}^{\lfloor p/2 \rfloor} \frac{(-t)^j}{j!} \frac{Q^{(2j)}(x)}{Q(x)}
+\ge 1 - \sum_{j=1}^{\lfloor p/2 \rfloor} \frac{(p^2 t^{1/2})^j}{j!}
+> 1 - (e^{p^2 t^{1/2}} - 1) > 0.
+\]
+Hence every root of $A_t(P)$ is strictly positive and simple: $A_t(\overline{\mathcal{H}}_p((0, \infty))) \subseteq \mathcal{H}_p((0, \infty))$.
+
+(a) Both $P(x) \mapsto P(x - t^{1/4})$ and $\exp(-t\partial_x^2)$ act on $(e_1, \dots, e_p)$ as lower-unitriangular affine maps tending to the identity as $t \downarrow 0$ (explicitly, $e_j(Q) = \sum_{m=0}^j \binom{p-m}{j-m} t^{(j-m)/4} e_m(P)$ and $e_j(A_t(P)) = e_j(Q) + \sum_{r=1}^{\lfloor j/2 \rfloor} \frac{(-t)^r}{r!}(p - j + 2r)_{2r} e_{j-2r}(Q)$). Consequently, $\pi_k(A_t(P))$ depends only on $\pi_k(P)$ and defines an invertible lower-unitriangular affine map $\tilde A_{t,k} : \R^k \to \R^k$ with $\tilde A_{t,k} \to \mathrm{id}_{\R^k}$ as $t \downarrow 0$. If $w \in \operatorname{int}(\pi_k(\overline{\mathcal{H}}_p((0, \infty))))$, pick $t \in (0, (\log 2 / p^2)^2)$ small enough that $\tilde A_{t,k}^{-1}(w) \in \pi_k(\overline{\mathcal{H}}_p((0, \infty)))$, and choose $P \in \overline{\mathcal{H}}_p((0, \infty))$ with $\pi_k(P) = \tilde A_{t,k}^{-1}(w)$. Then $A_t(P) \in \mathcal{H}_p((0, \infty))$ and $\pi_k(A_t(P)) = w$, so $w \in \pi_k(\mathcal{H}_p((0, \infty)))$. Thus $B_k \subseteq \partial \pi_k(\overline{\mathcal{H}}_p((0, \infty)))$. Because $\pi_k(\overline{\mathcal{H}}_p((0, \infty)))$ is the image of the closed polyhedral cone $\{0 \le \lambda_1 \le \dots \le \lambda_p\}$ under the polynomial map $\pi_k \circ \mathcal{V}$, it is semialgebraic by Tarski--Seidenberg. The topological boundary of a semialgebraic set in $\R^k$ has dimension at most $k - 1$ and therefore $\lambda_k$-measure zero. (For $k = p$, $B_p = N$ also lies in the zero set of the discriminant times $e_p$, giving $\lambda_p(B_p) = 0$ directly.)
+
+(b) Fix $u_1 > 0$ and $k \in \{2, \dots, p\}$. For $0 < t < (\log 2 / p^2)^2$, put $\gamma_t \coloneqq u_1 / (u_1 + p t^{1/4}) \in (0, 1)$ and define the trace-preserving rescaled flow
+\[
+\widehat A_t(P)(x) \coloneqq \gamma_t^p\, A_t(P)(x / \gamma_t).
+\]
+Because $A_t$ sends $\overline{\mathcal{H}}_p((0, \infty))$ into $\mathcal{H}_p((0, \infty))$ and positive root dilation preserves $\mathcal{H}_p((0, \infty))$, we have $\widehat A_t(\overline{\mathcal{H}}_p((0, \infty))) \subseteq \mathcal{H}_p((0, \infty))$. Since $e_1(Q) = e_1(P) + p t^{1/4}$, $\exp(-t\partial_x^2)$ fixes $e_1$, and $x \mapsto x/\gamma_t$ multiplies $e_j$ by $\gamma_t^j$, any $P$ with $e_1(P) = u_1$ satisfies $e_1(\widehat A_t(P)) = \gamma_t(u_1 + p t^{1/4}) = u_1$. Moreover, on $(e_2, \dots, e_k)$ at fixed $e_1 = u_1$, $\widehat A_t$ induces an invertible lower-triangular affine map $\widehat A_{t,k,u_1} : \R^{k-1} \to \R^{k-1}$ with positive diagonal entries $(\gamma_t^2, \dots, \gamma_t^k)$, converging to $\mathrm{id}_{\R^{k-1}}$ as $t \downarrow 0$. For any $w' \in \operatorname{int}_{\R^{k-1}}(S_{k, u_1})$, choosing $t$ small enough that $\widehat A_{t,k,u_1}^{-1}(w') \in S_{k, u_1}$ and picking $P \in \overline{\mathcal{H}}_p((0, \infty))$ with $\pi_k(P) = (u_1, \widehat A_{t,k,u_1}^{-1}(w'))$ gives $\widehat A_t(P) \in \mathcal{H}_p((0, \infty))$ with $\pi_k(\widehat A_t(P)) = (u_1, w')$, so $w' \in S_{k, u_1}^\circ$. Hence $B_{k, u_1} \subseteq \partial_{\R^{k-1}} S_{k, u_1}$. As a coordinate slice of the semialgebraic set $\pi_k(\overline{\mathcal{H}}_p((0, \infty)))$, $S_{k, u_1}$ is semialgebraic in $\R^{k-1}$, so its boundary has dimension at most $k - 2$ and $\lambda_{k-1}$-measure zero. (When $k = 2$, $S_{2, u_1} = [0, \frac{p-1}{2p} u_1^2]$ has boundary of cardinality $2$.)
+\end{proof}\uses{eq:rect-conv}\ReaderCites{marcus-spielman-srivastava-2022}
+
+\subsection*{Exact triangular adaptive deconvolution}
+
+\begin{theorem}[Exact triangular adaptive deconvolution]\label{thm:triangular-adaptive}
+Fix an integer $p \ge 2$ and $q' \in (p - 1, \infty]$. Let $S \sim \mathrm{Wishart}_p(p + 1, I_p)$ with characteristic polynomial $\chi$, and fix a constant $s_1 \ge 0$. Suppose $s_j : \R^{j-1} \to \R$ ($2 \le j \le p$) are Borel measurable functions such that for every $u \in \mathcal{H}_p((0, \infty))$ with $u_1 > s_1$, the monic polynomial
+\[
+r(u)(x) \coloneqq x^p - s_1 x^{p-1} + \sum_{j=2}^p (-1)^j s_j(u_1, \dots, u_{j-1})\, x^{p-j}
+\]
+lies in $\overline{\mathcal{H}}_p((0, \infty))$. Replace $s_j$ by $0$ outside $\pi_{j-1}(\mathcal{H}_p((0, \infty)))$, and put $\Psi(u) \coloneqq T_{r(u)}(u) = u \boxplus_{p, q'} r(u)^{\boxplus_{p, q'}(-1)}$. Then:
+\begin{enumerate}
+\item[(1)] $\Prob\bigl(\Psi(\chi) \in \overline{\mathcal{H}}_p((0, \infty)) \setminus \mathcal{H}_p((0, \infty))\bigr) = 0$;
+\item[(2)] for every bounded Borel function $h : \mathcal{H}_p((0, \infty)) \to \R$ (extended arbitrarily to $N$, which does not affect the left-hand side by~(1)),
+\[
+\E\bigl[h(\Psi(\chi))\,\1_{\{\Psi(\chi) \in \overline{\mathcal{H}}_p((0, \infty))\}}\bigr] = e^{-s_1/2}\,\E[h(\chi)].
+\]
+In particular, $\Prob(\Psi(\chi) \in \overline{\mathcal{H}}_p((0, \infty))) = e^{-s_1/2}$ (independent of $q'$ and of $s_2, \dots, s_p$), and conditioned on survival, $\Psi(\chi) \stackrel{d}{=} \chi$ with zero selection bias.
+\item[(3)] \emph{(Related classical ensembles.)}
+\begin{itemize}
+\item \emph{$\beta$-Laguerre at $a = 0$:} For all $\beta > 0$, $p \ge 2$, and $q' \in (p - 1, \infty]$, replacing~\eqref{eq:wishart-density} by $g_\beta(u) \propto |\Delta(\mathcal{V}^{-1}(u))|^{\beta - 1} e^{-\beta u_1/2}\,\1_{\mathcal{H}_p((0, \infty))}(u)$ gives $\Prob(\Psi(\chi) \in N) = 0$ and
+\[
+\E\!\left[h(\Psi(\chi))\left(\frac{|\Delta(\mu)|}{|\Delta(\lambda)|}\right)^{\beta - 1} \1_{\{\Psi(\chi) \in \mathcal{H}_p((0, \infty))\}}\right] = e^{-\beta s_1/2}\,\E[h(\chi)],
+\]
+where $\lambda = \mathcal{V}^{-1}(\chi)$ and $\mu = \mathcal{V}^{-1}(\Psi(\chi))$.
+\item \emph{$\mathrm{GOE}_p$ ($p \ge 2$, $q' = \infty$):} For $\chi$ the characteristic polynomial of $\mathrm{GOE}_p$ (eigenvalue weight $e^{-x^2/4}$, density $g(u) \propto e^{-(u_1^2 - 2u_2)/4}\,\1_{\mathcal{H}_p(\R)}(u)$), fixed $s_1 = 0$ and $s_2 \le 0$, and arbitrary Borel $s_j(u_1, \dots, u_{j-1})$ ($3 \le j \le p$; none when $p = 2$) with $r(u) \in \overline{\mathcal{H}}_p(\R)$ on $\mathcal{H}_p(\R)$, we have $\Prob(\Psi(\chi) \in \overline{\mathcal{H}}_p(\R)) = e^{s_2/2} = \exp\bigl(-\frac{1}{4}\sum_{i=1}^p r_i^2\bigr)$ (where $r_1, \dots, r_p$ are the roots of $r(u)$) and $\Psi(\chi) \mid \{\Psi(\chi) \in \overline{\mathcal{H}}_p(\R)\} \stackrel{d}{=} \chi$.
+\item \emph{Quadratic-potential family $W_{\lambda, \sigma}$ ($p \ge 2$, $q' = \infty$):} For $\sigma \ge 0$ and $\lambda > 0$, let $\chi$ have coefficient density proportional to
+\[
+W_{\lambda, \sigma}(u) \coloneqq \exp\bigl(-\sigma((p-1)u_1^2 - 2p u_2) - \lambda u_1\bigr)\,\1_{\mathcal{H}_p((0, \infty))}(u)
+\]
+(equivalently, matrix density proportional to $\exp(-\sigma p \operatorname{tr}(W_0^2) - \lambda \operatorname{tr} W)\,\1_{W \succ 0}$ with traceless part $W_0 = W - \frac{\operatorname{tr} W}{p} I_p$). Fix $s_1 \ge 0$ and $s_2 \in [0, \frac{p-1}{2p} s_1^2]$, and let $s_j(u_1, \dots, u_{j-1})$ ($3 \le j \le p$; none when $p = 2$) be Borel with $r(u) \in \overline{\mathcal{H}}_p((0, \infty))$ on $\mathcal{H}_p((0, \infty)) \cap \{u_1 > s_1\}$. Then $\Prob(\Psi(\chi) \in \overline{\mathcal{H}}_p((0, \infty))) = \exp\bigl(-\sigma((p-1)s_1^2 - 2p s_2) - \lambda s_1\bigr)$ and $\Psi(\chi) \mid \{\Psi(\chi) \in \overline{\mathcal{H}}_p((0, \infty))\} \stackrel{d}{=} \chi$. (At the degenerate endpoints $s_1 = 0$, $s_2 = 0$, or $s_2 = \frac{p-1}{2p} s_1^2$, admissibility forces $r(u)$ to be constant: $x^p$, $x^{p-1}(x - s_1)$, or $(x - s_1/p)^p$, respectively.)
+\end{itemize}
+\end{enumerate}
+\end{theorem}\uses{eq:rect-conv,eq:rect-components,eq:wishart-density,lem:projected-boundary}\ReaderCites{forrester-2010,marcus-spielman-srivastava-2022,gribinski-marcus-2022,perales-2026}
+
+\begin{proof}
+Define $\Phi : \R^p \to \R^p$ recursively by $u_1 \coloneqq v_1 + s_1$ and
+\[
+u_k \coloneqq v_k + \sum_{j=1}^{k-1} c_{k-j,j}^{(p,q')} s_j(u_1, \dots, u_{j-1})\, v_{k-j} + s_k(u_1, \dots, u_{k-1}) \qquad (2 \le k \le p),
+\]
+writing $F_k(v_1, \dots, v_{k-1}) \coloneqq u_k - v_k$ (with $F_1 \equiv s_1$). By induction on $k$, each coordinate $\Phi_k(v_1, \dots, v_k) = u_k$ and each shift $F_k$ is Borel measurable, $\Phi$ and $\Psi$ are mutually inverse global Borel bijections of $\R^p$, and every truncation $\Phi^{(k)}(v_1, \dots, v_k) \coloneqq (u_1, \dots, u_k)$ is a global Borel bijection of $\R^k$.
+
+\emph{Measure preservation.} For any $k \in \{1, \dots, p\}$ and any nonnegative Borel function $G : \R^k \to [0, \infty]$, write $u' \coloneqq (u_1, \dots, u_{k-1})$ and $\widetilde F_k(u') \coloneqq F_k\bigl((\Phi^{(k-1)})^{-1}(u')\bigr)$ (with $\widetilde F_1 \equiv s_1$). Applying Tonelli's theorem, translation invariance of $\lambda_1$ on each one-dimensional fiber (with integration variable $v_k = u_k - \widetilde F_k(u')$), and the inductive hypothesis $\Phi^{(k-1)}_* \lambda_{k-1} = \lambda_{k-1}$ (substituting $u' = \Phi^{(k-1)}(v')$) gives
+\begin{align*}
+\int_{\R^k} G(u_1, \dots, u_k)\,\dd u_1 \cdots \dd u_k
+&= \int_{\R^{k-1}} \left(\int_{\R} G\bigl(u', v_k + \widetilde F_k(u')\bigr)\,\dd v_k\right) \dd u' \\
+&= \int_{\R^k} G(\Phi^{(k)}(v))\,\dd v_1 \cdots \dd v_k.
+\end{align*}
+Thus $\Phi^{(k)}_* \lambda_k = \lambda_k$ and $(\Phi^{(k)})^{-1}_* \lambda_k = \lambda_k$ for every $1 \le k \le p$. At $k = p$, this implies $\lambda_p(\Psi^{-1}(N)) = \lambda_p(\Phi(N)) = \lambda_p(N) = 0$, proving~(1).
+
+\emph{Almost-everywhere survival inclusion.} We show by induction on $k = 1, \dots, p$ that there exists a Borel set $E_k \subseteq \pi_k(\mathcal{H}_p((0, \infty)))$ with $\lambda_k(E_k) = 0$ such that every $(v_1, \dots, v_k) \in \pi_k(\mathcal{H}_p((0, \infty))) \setminus E_k$ satisfies $\Phi^{(k)}(v_1, \dots, v_k) \in \pi_k(\mathcal{H}_p((0, \infty)))$ and $u_1 > s_1$.
+\begin{itemize}
+\item For $k = 1$, take $E_1 = \emptyset$: if $v_1 > 0$, then $u_1 = v_1 + s_1 > s_1 \ge 0$, so $u_1 \in (0, \infty) = \pi_1(\mathcal{H}_p((0, \infty)))$.
+\item For $k - 1 \to k$ ($2 \le k \le p$), let $D_k \coloneqq \partial \pi_k(\overline{\mathcal{H}}_p((0, \infty)))$, which is closed (hence Borel) and $\lambda_k$-null by Lemma~\ref{lem:projected-boundary}(a), and put
+\[
+E_k \coloneqq \bigl((E_{k-1} \times \R) \cup (\Phi^{(k)})^{-1}(D_k)\bigr) \cap \pi_k(\mathcal{H}_p((0, \infty))).
+\]
+Then $E_k$ is Borel and $\lambda_k(E_k) = 0$ because $\lambda_{k-1}(E_{k-1}) = 0$ and $\Phi^{(k)}_* \lambda_k = \lambda_k$. Take any $v \in \mathcal{H}_p((0, \infty))$ with $\pi_k(v) \notin E_k$. Since $\pi_{k-1}(v) \notin E_{k-1}$, the inductive hypothesis gives $(u_1, \dots, u_{k-1}) = \Phi^{(k-1)}(\pi_{k-1}(v)) \in \pi_{k-1}(\mathcal{H}_p((0, \infty)))$ with $u_1 > s_1$. Choose any $P \in \mathcal{H}_p((0, \infty))$ with $\pi_{k-1}(P) = (u_1, \dots, u_{k-1})$. By assumption, $r_k^* \coloneqq r(P) \in \overline{\mathcal{H}}_p((0, \infty))$, and its first $k$ elementary symmetric coefficients are $(s_1, s_2(u_1), \dots, s_k(u_1, \dots, u_{k-1}))$. By root preservation of $\boxplus_{p, q'}$ (\cite[Theorem~2.3]{gribinski-marcus-2022} for integer $q' \ge p$; \cite[Theorem~2]{perales-2026} for all real $q' > p - 1$; \cite[Theorem~1.3]{marcus-spielman-srivastava-2022} for $q' = \infty$), the polynomial $Q_k \coloneqq v \boxplus_{p, q'} r_k^*$ lies in $\overline{\mathcal{H}}_p((0, \infty))$. Since the first $k$ coefficients of $Q_k$ depend only on $\pi_k(v)$ and $\pi_k(r_k^*)$, we obtain $\pi_k(Q_k) = \Phi^{(k)}(\pi_k(v)) \in \pi_k(\overline{\mathcal{H}}_p((0, \infty)))$. Because $\pi_k(v) \notin (\Phi^{(k)})^{-1}(D_k)$, Lemma~\ref{lem:projected-boundary}(a) forces $\Phi^{(k)}(\pi_k(v)) \in \pi_k(\mathcal{H}_p((0, \infty)))$, with $u_1 = v_1 + s_1 > s_1$.
+\end{itemize}
+
+At $k = p$, $\lambda_p(E_p) = 0$ and $\Phi(\mathcal{H}_p((0, \infty)) \setminus E_p) \subseteq \mathcal{H}_p((0, \infty))$. Put $\mathcal{S} \coloneqq \mathcal{H}_p((0, \infty)) \cap \Psi^{-1}(\mathcal{H}_p((0, \infty)))$, so $\mathcal{H}_p((0, \infty)) \setminus E_p \subseteq \Phi^{-1}(\mathcal{S}) \subseteq \mathcal{H}_p((0, \infty))$ (notice $u_1 = v_1 + s_1 > s_1$ throughout $\mathcal{S}$ and $\Phi(\mathcal{H}_p((0, \infty)) \setminus E_p)$, so the zero extension outside $\pi_{j-1}(\mathcal{H}_p((0, \infty)))$ is never invoked there). By~(1) and $\Phi_* \lambda_p = \lambda_p$, for every bounded Borel $h : \mathcal{H}_p((0, \infty)) \to \R$,
+\begin{align*}
+\E\bigl[h(\Psi(\chi))\,\1_{\{\Psi(\chi) \in \overline{\mathcal{H}}_p((0, \infty))\}}\bigr]
+&= \frac{1}{Z_p} \int_{\mathcal{S}} h(\Psi(u))\, e^{-u_1/2}\,\dd u \\
+&= \frac{1}{Z_p} \int_{\Phi^{-1}(\mathcal{S})} h(v)\, e^{-(v_1 + s_1)/2}\,\dd v \\
+&= \frac{e^{-s_1/2}}{Z_p} \int_{\mathcal{H}_p((0, \infty))} h(v)\, e^{-v_1/2}\,\dd v = e^{-s_1/2}\,\E[h(\chi)].
+\end{align*}
+Setting $h \equiv 1$ yields $\Prob(\Psi(\chi) \in \overline{\mathcal{H}}_p((0, \infty))) = e^{-s_1/2}$ and exact conditional reset, proving~(2).
+
+For~(3), in the $\beta$-Laguerre case at $a = 0$, the Vandermonde factor $|\Delta(\mathcal{V}^{-1}(u))|^{\beta - 1}$ in $g_\beta(u)$ cancels $|\Delta(\lambda)|^{\beta - 1}$ on $\mathcal{S}$ exactly as in the square pullback theorem, leaving $e^{-\beta u_1/2} = e^{-\beta s_1/2} e^{-\beta v_1/2}$. For $\mathrm{GOE}_p$ at $q' = \infty$, the same proof applies using $A_t = S_t^{(1)}$ directly in Lemma~\ref{lem:projected-boundary}(a) (no shift is needed since $I = \R$, giving $\Prob(\Psi(\chi) \in \overline{\mathcal{H}}_p(\R) \setminus \mathcal{H}_p(\R)) = 0$), together with the identity $u_1^2 - 2 u_2 = (v_1^2 - 2 v_2) - 2 s_2$ when $s_1 = 0$ and $\sum_{i=1}^p r_i^2 = s_1^2 - 2 s_2 = -2 s_2$ (for $p = 2$, $r$ is deterministic and the claim reduces to the fixed convolution law). For $W_{\lambda, \sigma}$ at $q' = \infty$, since $c_{1,1}^{(p,\infty)} = \frac{p-1}{p}$, we have $u_1 = v_1 + s_1$ and $u_2 = v_2 + \frac{p-1}{p} s_1 v_1 + s_2$, whence
+\[
+(p-1)u_1^2 - 2p u_2 = \bigl[(p-1)v_1^2 - 2p v_2\bigr] + \bigl[(p-1)s_1^2 - 2p s_2\bigr].
+\]
+The second bracket is constant for fixed $(s_1, s_2)$, while $(p-1)u_1^2 - 2p u_2 = \sum_{1 \le i < j \le p}(\lambda_j - \lambda_i)^2 \ge 0$ guarantees $W_{\lambda, \sigma}(u) \le e^{-\lambda u_1}$ is integrable on $\mathcal{H}_p((0, \infty))$. At the endpoints $s_1 = 0$, $s_2 = 0$, or $s_2 = \frac{p-1}{2p} s_1^2$, Maclaurin's inequalities force $r(u)$ to equal $x^p$, $x^{p-1}(x - s_1)$, or $(x - s_1/p)^p$, respectively.
+\end{proof}\uses{eq:rect-conv,eq:rect-components,eq:wishart-density,lem:projected-boundary}\ReaderCites{forrester-2010,marcus-spielman-srivastava-2022,gribinski-marcus-2022,perales-2026}
