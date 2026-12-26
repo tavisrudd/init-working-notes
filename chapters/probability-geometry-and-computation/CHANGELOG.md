@@ -1,5 +1,15 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.106.0
+
+Changed:
+
+- Near-Torsion Sensitivity, Dual-Slack Laws, and Conditioning of Optimal Polynomial Designs: credits added for the approximation of sets of intervals by polynomial inverse images, to Bogatyrëv, Totik and Peherstorfer.
+
+- Symmetric Four-Interval Rational Designs, Design-Cube Faces, and Higher-Genus Pullbacks: the credit to Imhof and Studden names their case of two intervals.
+
+No released statement or number has changed.
+
 ## v0.105.0
 
 Two new chapters:

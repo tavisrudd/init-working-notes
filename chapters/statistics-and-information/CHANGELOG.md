@@ -1,5 +1,13 @@
 # Statistics and Information: changes
 
+## v0.106.0
+
+One new chapter:
+
+- Partner Extensions, Arimoto–Rényi Less-Noisy Orders, and Marginals Modulo Prime Powers: when comparing two channels beside every independent partner is the same as comparing them at every prior, which values detect sufficiency through a zero gain, and an order of channels by Rényi entropy with auxiliary variables, with the binary erasure channel as its largest element at order two.
+
+No released statement or number has changed.
+
 ## v0.104.0
 
 One new chapter:

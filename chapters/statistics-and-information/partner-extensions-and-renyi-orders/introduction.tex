@@ -1,0 +1,132 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{thm:biso-phase-transition}
+
+When does one statistical observation already supply everything another provides, even when embedded in a larger context? In finite-state statistical decision theory, Blackwell's theorem~\cite{Blackwell1953} answers this question over all decision problems simultaneously: a channel $K : \Theta \to \mathcal{P}(\mathcal{X})$ dominates $L : \Theta \to \mathcal{P}(\mathcal{Y})$ if and only if $L = K M$ for a stochastic post-processing kernel $M$. Two weaker and operationally distinct contextual criteria arise when one restricts either the evaluation functional or the class of context extensions:
+\begin{enumerate}[label=(\roman*),nosep]
+ \item \emph{Post-coupled partner extensions} $K \otimes_\Theta E$: placing an independent side channel $E : \Theta \to \mathcal{P}(\mathcal{Z})$ beside $K$ and comparing a single fixed posterior-convex functional $\Phi_\phi$ at a fixed interior prior $\pi \in \intr(\Delta(\Theta))$ (for instance, maximum-a-posteriori accuracy $\PMAP$).
+ \item \emph{Pre-composition context extensions} $A - \Theta - (K, L)$: coupling $\Theta$ to an arbitrary finite auxiliary variable $A$ and comparing Arimoto's conditional R\'enyi entropy $H_\alpha^{\Ar}(A \mid K) \le H_\alpha^{\Ar}(A \mid L)$ for a fixed order $\alpha \in [1, \infty]$, defining the \emph{$\alpha$-less-noisy} preorder $K \succeq_{\alpha\text{-}\LN} L$.
+\end{enumerate}
+Alongside these two probabilistic axes, integer marginal-incidence maps $S$ on finite supports carry an arithmetic axis: exact recovery over $\R$ (or exact Markov supply) may coexist with persistent torsion ambiguity over finite-precision quotient rings $\Z/p^k\Z$.
+
+Let $\Theta$ be a finite state space of cardinality $d := |\Theta| \ge 2$, and let $\Delta(\Theta) := \{q \in \R_{\ge 0}^d : \sum_{\theta \in \Theta} q(\theta) = 1\}$. A finite channel $K : \Theta \to \mathcal{P}(\mathcal{X})$ is identified with its row-stochastic $d \times |\mathcal{X}|$ matrix, with columns $K_{\bullet, x} \in \R_{\ge 0}^d$ summing to $\one_d$. Given a prior $\pi \in \Delta(\Theta)$, we write $P_\pi(x) := \sum_{\theta} \pi(\theta) K(\theta, x)$ and, whenever $P_\pi(x) > 0$, denote the posterior distribution by $\pi_{\mid x}(\theta) := \pi(\theta) K(\theta, x) / P_\pi(x)$. Given a finite partner channel $E : \Theta \to \mathcal{P}(\mathcal{Z})$, the conditionally independent product channel $K \otimes_\Theta E : \Theta \to \mathcal{P}(\mathcal{X} \times \mathcal{Z})$ has entries $(K \otimes_\Theta E)(\theta, (x, z)) := K(\theta, x) E(\theta, z)$.
+
+For a continuous convex function $\phi : \Delta(\Theta) \to \R$ vanishing on every vertex ($\phi(e_\theta) = 0$ for all $\theta \in \Theta$; this normalization is without loss of generality, since subtracting the unique affine function matching $\phi$ on vertices shifts $\Phi_\phi(q; K)$ by a $K$-independent quantity), define the posterior value
+\begin{equation}\label{eq:posterior-value}
+ \Phi_\phi(\pi; K) := \sum_{x : P_\pi(x) > 0} P_\pi(x)\,\phi(\pi_{\mid x}).
+\end{equation}
+Taking $\phi(q) = \max_{\theta \in \Theta} q(\theta) - 1$ gives $\Phi_\phi(\pi; K) = \PMAP(\pi; K) - 1$, where $\PMAP(\pi; K) := \sum_{x} \max_{\theta \in \Theta} \pi(\theta) K(\theta, x)$ is maximum-a-posteriori guessing accuracy (Bayes vulnerability in~\cite{Alvim2012,McIver2014}).
+
+\begin{theorem}[Post-coupled partner-extension dichotomy]\label{thm:partner-dichotomy}
+Fix $|\Theta| = d \ge 2$, an interior prior $\pi \in \intr(\Delta(\Theta))$, and a continuous convex function $\phi : \Delta(\Theta) \to \R$ with $\phi(e_\theta) = 0$ for every $\theta \in \Theta$.
+\begin{enumerate}[label=(\alph*),nosep]
+ \item For any finite channels $K, L$ on $\Theta$,
+ \begin{equation}\label{eq:partner-reduction}
+  \Phi_\phi(\pi; K \otimes_\Theta E) \ge \Phi_\phi(\pi; L \otimes_\Theta E) \quad \forall \text{ finite } E
+  \iff
+  \Phi_\phi(q; K) \ge \Phi_\phi(q; L) \quad \forall q \in \Delta(\Theta).
+ \end{equation}
+ Every strict failure $\Phi_\phi(q_0; K) < \Phi_\phi(q_0; L)$ is witnessed by a single partner channel $E$ with at most $d$ outcomes.
+ \item The coupled zero-increment implication
+ \begin{equation}\label{eq:coupled-supply}
+  \Bigl[\forall \text{ finite partner } E,\; \Phi_\phi\bigl(\pi; (X, Y) \otimes_\Theta E\bigr) = \Phi_\phi\bigl(\pi; X \otimes_\Theta E\bigr)\Bigr]
+  \implies \Theta - X - Y
+ \end{equation}
+ holds for every finite joint law $(\Theta, X, Y)$ with $\Theta$-marginal $\pi$ if and only if $\phi$ is not affine on any edge $\Delta(\{\theta_1, \theta_2\})$ ($\theta_1 \ne \theta_2$) of $\Delta(\Theta)$. In particular, for $\PMAP$, coupled zero-increment supply across partner channels characterizes exact Markov sufficiency $\Theta - X - Y$ for every $d \ge 2$, with a witness $E$ of at most $d$ outcomes.
+ \item For uncoupled partner-$\PMAP$ dominance ($\PMAP(\pi; K \otimes_\Theta E) \ge \PMAP(\pi; L \otimes_\Theta E)$ for all finite $E$): when $d = 2$, it is equivalent to Blackwell sufficiency $K \succeq_{\Blk} L$; when $d \ge 3$, it is strictly weaker than Blackwell sufficiency, does not imply $K \succeq_{\alpha\text{-}\LN} L$ for any $\alpha \in [1, \infty]$, and is mutually incomparable with $K \succeq_{\alpha\text{-}\LN} L$ for $\alpha \in \{1, 2\}$. Explicitly, for $d = 3$, $K = \frac{1}{3}\circmat(2, 1, 0)$, and $L_t = t K^\top + \frac{1 - t}{3} J_3$ ($t \in [0, 1]$),
+ \begin{align*}
+  K \succeq_{\Blk} L_t &\iff t \le \tfrac{1}{2}, \\
+  \PMAP(\pi; K \otimes_\Theta E) \ge \PMAP(\pi; L_t \otimes_\Theta E)\;\forall E &\iff t \le \tfrac{2}{3},
+ \end{align*}
+ while at $t = \frac{2}{3}$ we have $K \not\succeq_{1\text{-}\LN} L_{2/3}$ (hence $K \not\succeq_{\alpha\text{-}\LN} L_{2/3}$ for all $\alpha \in [1, \infty]$), witnessed by the interior Fisher-information difference $-\frac{5}{57} < 0$ at $p = (\frac{1}{30}, \frac{28}{30}, \frac{1}{30})$ along $v = (1, 1, -2)$.
+\end{enumerate}
+\end{theorem}\uses{sec:intro,eq:posterior-value}\ReaderCites{Blackwell1953,Alvim2012,McIver2014}
+
+Turning to pre-composition context extensions $A - \Theta - (K, L)$, for $\alpha \in (1, \infty)$ Arimoto's conditional R\'enyi entropy~\cite{Arimoto1977} of a finite auxiliary variable $A$ given the output $X$ of $K$ is
+\begin{equation}\label{eq:arimoto-def}
+ H_\alpha^{\Ar}(A \mid X)
+ := \frac{\alpha}{1 - \alpha}\log \sum_{x \in \mathcal{X}} \left(\sum_{a \in \mathcal{A}} P(A = a, X = x)^\alpha\right)^{1/\alpha}
+ = \frac{\alpha}{1 - \alpha}\log \sum_{x \in \mathcal{X}} \|U K_{\bullet, x}\|_\alpha,
+\end{equation}
+where $U \in \R_{\ge 0}^{|\mathcal{A}| \times d}$ is the joint law $U_{a, \theta} := P(A = a, \Theta = \theta)$. By positive $1$-homogeneity of $\|\cdot\|_\alpha$, defining $K \succeq_{\alpha\text{-}\LN} L$ by $H_\alpha^{\Ar}(A \mid K) \le H_\alpha^{\Ar}(A \mid L)$ for every finite $A - \Theta - (K, L)$ is equivalent to
+\begin{equation}\label{eq:alpha-ln-matrix}
+ \forall k \ge 1,\;\forall U \in \R_{\ge 0}^{k \times d}, \qquad
+ \sum_{x \in \mathcal{X}} \|U K_{\bullet, x}\|_\alpha \;\ge\; \sum_{y \in \mathcal{Y}} \|U L_{\bullet, y}\|_\alpha.
+\end{equation}
+Taking $\alpha \to 1^+$ in~\eqref{eq:arimoto-def} recovers the conditional Shannon entropy $H(A \mid X)$, which defines the classical Shannon less-noisy preorder $K \succeq_{1\text{-}\LN} L$ of K\"orner and Marton~\cite{KornerMarton1975} (note that Theorem~\ref{thm:renyi-hierarchy-cp}(c) shows the preorder itself is discontinuous at $\alpha = 1$), while $\alpha \to \infty$ yields $\sum_x \|U K_{\bullet, x}\|_\infty \ge \sum_y \|U L_{\bullet, y}\|_\infty$ for all $U \in \R_{\ge 0}^{k \times d}$, which is Blackwell sufficiency $K \succeq_{\Blk} L$. That the less-noisy order with conditional min-entropy in place of Shannon entropy is degradation is a theorem of Buscemi~\cite[Corollary~3]{Buscemi2016}. Restricting to $A = \Theta$ ($U$ diagonal) yields the $\alpha$-more-capable preorder $K \succeq_{\alpha\text{-}\MC} L$ studied for binary input symmetric output ($\BISO$) channels by Hirche~\cite{Hirche2025BISO}; he defines it by Sibson's mutual information of order $\alpha$, which at the input law $P$ equals Arimoto's at the law proportional to $P^{1/\alpha}$, so that for $\alpha \in (1, \infty)$ the two definitions give the same preorder.
+
+\begin{theorem}[Arimoto--R\'enyi $\alpha$-less-noisy hierarchy, $\CP_d$ cone, and zero-likelihood rigidity]\label{thm:renyi-hierarchy-cp}
+For every $d \ge 2$ and every $\alpha \in (1, \infty]$:
+\begin{enumerate}[label=(\alph*),nosep]
+ \item \emph{Universal sandwich:}
+ \[
+  K \succeq_{\Blk} L \iff K \succeq_{\infty\text{-}\LN} L \implies K \succeq_{\alpha\text{-}\LN} L \implies K \succeq_{1\text{-}\LN} L \implies K \succeq_{1\text{-}\MC} L.
+ \]
+ \item \emph{Completely positive cone at $\alpha = 2$:} Letting $\CP_d := \{U^\top U : k \ge 1,\; U \in \R_{\ge 0}^{k \times d}\}$ denote the cone of $d \times d$ completely positive matrices,
+ \begin{equation}\label{eq:cp-characterization}
+  K \succeq_{2\text{-}\LN} L
+  \iff
+  \forall M \in \CP_d, \qquad
+  \sum_{x \in \mathcal{X}} \sqrt{K_{\bullet, x}^\top M K_{\bullet, x}}
+  \;\ge\;
+  \sum_{y \in \mathcal{Y}} \sqrt{L_{\bullet, y}^\top M L_{\bullet, y}}.
+ \end{equation}
+ Consequently, testing $K \succeq_{2\text{-}\LN} L$ requires an auxiliary alphabet of size at most the maximal cp-rank $\cprank_d \le \binom{d + 1}{2}$, independent of $|\mathcal{X}|$ and $|\mathcal{Y}|$ (with $\cprank_d = d$ for $d \le 4$ and $\cprank_d \le \binom{d + 1}{2} - 4$ for $d \ge 4$, see~\cite{ShakedMonderer2015}).
+ \item \emph{Zero-likelihood rigidity:} For every $\theta_0 \ne \theta_1$, $K \succeq_{\alpha\text{-}\MC} L$ (and a fortiori $K \succeq_{\alpha\text{-}\LN} L$) implies
+ \begin{equation}\label{eq:zero-likelihood}
+  \sum_{x : K(\theta_0, x) = 0} K(\theta_1, x)
+  \;\ge\;
+  \sum_{y : L(\theta_0, y) = 0} L(\theta_1, y).
+ \end{equation}
+ In particular, for every $p \in (0, \tfrac{1}{2})$ and every $\alpha \in (1, \infty]$, $\BSC(p) \succeq_{\alpha\text{-}\MC} \BEC(\varepsilon) \iff \BSC(p) \succeq_{\alpha\text{-}\LN} \BEC(\varepsilon) \iff \varepsilon = 1$.
+\end{enumerate}
+\end{theorem}\uses{sec:intro,eq:arimoto-def,eq:alpha-ln-matrix}\ReaderCites{Arimoto1977,KornerMarton1975,vanDijk1997,MakurPolyanskiy2018,Buscemi2016,MaxfieldMinc1962,BarioliBerman2003,ShakedMonderer2015}
+
+In~\cite{Hirche2025BISO}, Hirche proved for every $\alpha > 1$ that among $\BISO$ channels of equal $\alpha$-capacity $C_\alpha$ the binary erasure channel $\BEC$ is the largest and the binary symmetric channel $\BSC$ the smallest in the $\alpha$-more-capable order, which extends the case $\alpha = 1$ of Geng, Nair, Shamai, and Wang~\cite{Geng2013}. He names as directions for further work channels that are not $\BISO$, auxiliary random variables ``akin to the less noisy ordering'', and quantum settings. For $\alpha > 1$ and $p \in (0, \frac{1}{2})$ ($q := 1 - p$), the $\alpha$-capacity threshold matching $C_\alpha(\BEC(\varepsilon)) = C_\alpha(\BSC(p))$ is
+\begin{equation}\label{eq:eps-mc}
+ \varepsilon_{\MC}(\alpha, p) := \frac{1 - (q^\alpha + p^\alpha)^{1/\alpha}}{1 - 2^{1/\alpha - 1}},
+ \qquad
+ \varepsilon_2(p) := \varepsilon_{\MC}(2, p) = (2 + \sqrt{2})\bigl(1 - \sqrt{1 - 2p(1 - p)}\bigr).
+\end{equation}
+With auxiliary variables, the next theorem shows that the statement about $\BEC$ remains true at $\alpha = 2$ and that for every $\alpha \in (1, 2)$ it fails for $\BSC(p)$ with $p$ small. Orders $\alpha \in (2, \infty)$ remain open, and the statement about $\BSC$ is not treated.
+
+\begin{theorem}[$\BISO$ extremality of $\BEC$ at $\alpha = 2$ and its failure below $\alpha = 2$]\label{thm:biso-phase-transition}
+Let $W = \bigoplus_{i=1}^m \lambda_i\,\BSC(p_i)$ ($\lambda_i > 0$, $\sum_{i=1}^m \lambda_i = 1$, $p_i \in [0, \frac{1}{2}]$) be any finite $\BISO$ channel, and let $h_2(p) := -p\log_2 p - (1-p)\log_2(1-p)$.
+\begin{enumerate}[label=(\alph*),nosep]
+ \item \emph{Universal $2$-less-noisy extremality of $\BEC$:} For every $\varepsilon \in [0, 1]$,
+ \begin{equation}\label{eq:biso-extremal}
+  \begin{aligned}
+   \BEC(\varepsilon) \succeq_{2\text{-}\LN} W
+   &\iff C_2(\BEC(\varepsilon)) \ge C_2(W) \\
+   &\iff \varepsilon \le (2 + \sqrt{2})\Biggl(1 - \sum_{i=1}^m \lambda_i \sqrt{(1 - p_i)^2 + p_i^2}\Biggr).
+  \end{aligned}
+ \end{equation}
+ For $W = \BSC(p)$ ($p \in (0, \frac{1}{2})$) the threshold $\varepsilon_2(p)$ lies strictly between the known thresholds $2p$ for degradation and $4p(1 - p)$ for less noisy, which with $h_2(p)$ for more capable are due to Nair~\cite{Nair2010}:
+ \begin{equation}\label{eq:four-way-chain}
+  2p\;(\text{Blackwell})
+  \;<\;
+  \varepsilon_2(p)\;(2\text{-}\LN)
+  \;<\;
+  4p(1 - p)\;(1\text{-}\LN)
+  \;<\;
+  h_2(p)\;(1\text{-}\MC).
+ \end{equation}
+ \item \emph{Failure for every $\alpha \in (1, 2)$ at small $p$:} For every $\alpha \in (1, 2)$ and every $p \in (0, \frac{1}{2})$ satisfying $p^{2 - \alpha} \le \frac{1}{2}(2^{1 - 1/\alpha} - 1)$, we have $\BEC(\varepsilon_{\MC}(\alpha, p)) \not\succeq_{\alpha\text{-}\LN} \BSC(p)$, witnessed by the binary auxiliary matrix $U_r = \bigl(\begin{smallmatrix} 1 & r \\ r & 1 \end{smallmatrix}\bigr)$ for small $r > 0$. Moreover, for every $\alpha \in (1, \alpha_*)$, where $\alpha_* \approx 1.5782162189$ is the unique root of $(\alpha + 1)2^{1/\alpha} = 4$ on $(1, 2)$, one has $\varepsilon_{\MC}(\alpha, p) > 4p(1 - p)$ for all $p \in (0, \frac{1}{2})$ sufficiently close to $\frac{1}{2}$, so $\BEC(\varepsilon_{\MC}(\alpha, p)) \not\succeq_{1\text{-}\LN} \BSC(p)$ and a fortiori $\not\succeq_{\alpha\text{-}\LN} \BSC(p)$.
+\end{enumerate}
+\end{theorem}\uses{sec:intro,eq:eps-mc,thm:renyi-hierarchy-cp}\ReaderCites{Hirche2025BISO,HircheShaya2025,Nair2010,KornerMarton1975}
+
+Finally, we record the arithmetic counterpart, which follows from the Smith normal form and from the total unimodularity of bipartite incidence matrices, both standard, for linear marginal-incidence maps $S \in \Z^{r_{\mathrm{rows}} \times j}$, complementing the real and monoid exactness criteria in the chapters ``Two Exact Reductions Force Their Common Refinement Exactly When the Graph of Their Cell Intersections Is a Forest or the Refinement Separates All Points'' and ``Three Exact Reductions of a Markov Chain That Each Forget a Different One of Three Coordinates Force the Triple If Every State Has at Most Three Successors'' of this volume.
+
+\begin{theorem}[Finite-precision $\Z/p^k\Z$ missing length and $3$-bit parity torsion]\label{thm:finite-precision-smith}
+Let $S \in \Z^{r_{\mathrm{rows}} \times j}$ have rank $r$ over~$\Q$ and nonzero Smith invariant factors $d_1 \mid d_2 \mid \cdots \mid d_r$.
+\begin{enumerate}[label=(\alph*),nosep]
+ \item For every prime $p$ and integer $k \ge 1$, the kernel of $S : (\Z/p^k\Z)^j \to (\Z/p^k\Z)^{r_{\mathrm{rows}}}$ has cardinality $p^{L_p(S; k)}$, where the exact base-$p$ missing length is
+ \begin{equation}\label{eq:smith-missing-length}
+  L_p(S; k) = k(j - r) + \sum_{i=1}^r \min\bigl(k,\, v_p(d_i)\bigr).
+ \end{equation}
+ \item If $S$ is the cell-incidence matrix of two partitions of a finite set, then $S$ is totally unimodular, so $d_i = 1$ for all $1 \le i \le r$ and $L_p(S; k) = k(j - r)$ for every prime $p$ and every $k \ge 1$.
+ \item On the $4$-element $3$-bit even-parity support $\{000, 011, 101, 110\} \subset \{0, 1\}^3$, the $4 \times 4$ matrix $A$ recording the total sum and the three single-bit marginals has Smith normal form $\diag(1, 1, 1, 2)$ ($\det A = 2$). Consequently $j - r = 0$ (unique real reconstruction), whereas $|\ker(A \bmod 2^k)| = 2$ for every $k \ge 1$ and $|\ker(A \bmod p^k)| = 1$ for every odd prime~$p$.
+\end{enumerate}
+\end{theorem}\uses{sec:intro}
+
+\subsection*{Related work}
+
+In quantitative information flow, Alvim, Chatzikokolakis, Palamidessi, and Smith~\cite{Alvim2012} and McIver, Morgan, Smith, Espinoza, and Meinicke~\cite{McIver2014} compare channels by posterior Bayes vulnerability ($\PMAP$) at all priors and by generalized $g$-leakage, and give a pair of channels on three states that is ordered by the first and not by Blackwell refinement. For two states the two orders agree: according to Torgersen~\cite{Torgersen1970}, Blackwell~\cite{Blackwell1953} proved that for two states comparison by testing problems is comparison by all decision problems. McIver, Meinicke, and Morgan~\cite{McIver2010} proved that refinement of programs with a hidden state is the largest relation that respects Bayes risk in every program context; their contexts may change the hidden state at random after the observation, which a partner channel does not do. Brooks, Frankel, and Kamenica~\cite{Brooks2024} compare signals beside every other signal, which may be correlated with them, over all decision problems, and find the order ``reveal-or-refine''; here the partner is conditionally independent and the value is fixed. For $\PMAP$ and two states, that equality of the Bayes errors at all priors characterizes sufficiency is due to Pfanzagl~\cite{Pfanzagl1974}, according to Jen\v{c}ov\'a~\cite{Jencova2010}; since pairwise sufficiency implies sufficiency, the statement for all priors and finite $\Theta$ follows. Theorem~\ref{thm:partner-dichotomy}(b) replaces all priors by the partners of one fixed interior prior and determines for which $\phi$ the characterization holds. Theorem~\ref{thm:partner-dichotomy} contrasts this uncoupled failure directly with coupled zero-increment supply under the same partner-extension class $K \otimes_\Theta E$ and functional $\PMAP$, characterizes exact Markov sufficiency via edge non-affinity with a $\le d$-outcome witness, and shows via the $3 \times 3$ circulant family that uncoupled partner-$\PMAP$ dominance fails to imply $\alpha$-less-noisy for any $\alpha \in [1, \infty]$ and is mutually incomparable with $\alpha$-less-noisy for $\alpha \in \{1, 2\}$. For channel preorders, Makur and Polyanskiy~\cite{MakurPolyanskiy2018} and van Dijk~\cite{vanDijk1997} characterized classical $1$-less-noisy via $\chi^2$/Fisher-information domination, and Makur and Polyanskiy~\cite[Proposition~7]{MakurPolyanskiy2018} proved that a symmetric channel with positive noise is never less noisy than an erasure channel with erasure probability in $(0, 1)$, which with Theorem~\ref{thm:renyi-hierarchy-cp}(a) already gives the less-noisy half of the last statement of Theorem~\ref{thm:renyi-hierarchy-cp}(c) for these erasure probabilities; Am\'erico, Khouzani, and Malacaria~\cite{Americo2021} studied channel-supermodular entropies (including Arimoto--R\'enyi conditional entropies) for capacity/more-capable preorders, Hirche and Shaya~\cite{HircheShaya2025} established $\BEC/\BSC$ extremality for classical $1$-less-noisy (at fixed KL contraction) and Blackwell degradability (at fixed Dobrushin coefficient), and Hirche~\cite{Hirche2025BISO} established $\BEC/\BSC$ extremality for $\alpha$-more-capable at fixed $C_\alpha$, with the roles of the two channels exchanged for $\alpha \in (\frac{1}{3}, \frac{1}{2})$. Hassani, Kudekar, Mondelli, and Urbanke~\cite{Hassani2026} extend Hirche's comparison from one bit to every distribution on binary words sent bit by bit through the channel. There every input bit is a function of the word whose entropy is measured, whereas in the $\alpha$-less-noisy order the input may depend on the auxiliary variable at random; Theorem~\ref{thm:biso-phase-transition}(b) shows that for $\alpha \in (1, 2)$ this makes a difference. In a bounded search we located no earlier source for the criterion in Theorem~\ref{thm:partner-dichotomy}(b), for the description of the $2$-less-noisy order by $\CP_d$, or for Theorem~\ref{thm:biso-phase-transition}. Finally, the completely positive cone $\CP_d$ appearing in Theorem~\ref{thm:renyi-hierarchy-cp}(b) is the same cone whose $d = 4$ vs $d = 5$ Maxfield--Minc separation~\cite{MaxfieldMinc1962} governs harmless partner experiments in the chapter ``The Worst Failure of Joint Tests Is a Shannon Capacity'' of this volume.

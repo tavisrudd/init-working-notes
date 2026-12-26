@@ -1,0 +1,462 @@
+\part{Partner Extensions, Arimoto–Rényi Less-Noisy Orders, and Marginals Modulo Prime Powers}\label{part:partner-extensions-and-renyi-orders}
+\begingroup
+\newcommand{\CP}{\mathcal{CP}}
+\newcommand{\DNN}{\mathcal{DNN}}
+\newcommand{\PSD}{\mathrm{PSD}}
+\newcommand{\PMAP}{P_{\mathrm{MAP}}}
+\newcommand{\Blk}{\mathrm{Blk}}
+\newcommand{\LN}{\mathrm{LN}}
+\newcommand{\MC}{\mathrm{MC}}
+\newcommand{\BEC}{\mathrm{BEC}}
+\newcommand{\BSC}{\mathrm{BSC}}
+\newcommand{\BISO}{\mathrm{BISO}}
+\newcommand{\Ar}{\mathrm{Ar}}
+\newcommand{\cprank}{\operatorname{cp}}
+\newcommand{\circmat}{\operatorname{circ}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\intr}{\operatorname{int}}
+\begin{abstract}
+We characterize statistical sufficiency and channel domination under two natural classes of positivity-preserving context extensions on a finite state space $\Theta$ of size $d \ge 2$, together with finite-precision marginal supply over $\Z/p^k\Z$. First, for independent post-coupled partner extensions $K \otimes_\Theta E$ at any fixed interior prior $\pi \in \operatorname{int}(\Delta(\Theta))$, dominance in a vertex-vanishing posterior-convex value $\Phi_\phi$ reduces to all-prior dominance with a partner witness of at most $d$ outcomes. Coupled zero-increment supply $\Phi_\phi(\pi; (X, Y) \otimes_\Theta E) = \Phi_\phi(\pi; X \otimes_\Theta E)$ for all finite $E$ characterizes exact Markov sufficiency $\Theta - X - Y$ if and only if $\phi$ is not affine on any edge of $\Delta(\Theta)$; in particular, maximum-a-posteriori accuracy $P_{\mathrm{MAP}}$ characterizes Markov sufficiency for every $d \ge 2$. By contrast, uncoupled partner-$P_{\mathrm{MAP}}$ dominance coincides with Blackwell sufficiency at $d = 2$, is strictly weaker for every $d \ge 3$, fails to imply any Arimoto--R\'enyi $\alpha$-less-noisy order ($\alpha \in [1, \infty]$), and is mutually incomparable with $1$-less-noisy and $2$-less-noisy, as witnessed by the $3 \times 3$ circulant family $K = \frac{1}{3}\operatorname{circ}(2, 1, 0)$ against $L_t = t K^\top + \frac{1 - t}{3} J_3$, whose exact thresholds are $t_{\mathrm{Blk}} = \frac{1}{2}$ and $t_{\mathrm{PMAP}} = \frac{2}{3}$ while $K \not\succeq_{1\text{-}\mathrm{LN}} L_{2/3}$ with an explicit interior Fisher-information violation $-\frac{5}{57} < 0$ at $t = \frac{2}{3}$. Second, for pre-composition context extensions $A - \Theta - (K, L)$, the Arimoto--R\'enyi $\alpha$-less-noisy order ($\alpha \in (1, \infty]$) always sits between Blackwell sufficiency ($\alpha = \infty$) and classical Shannon less noisy ($\alpha = 1$), satisfies exact zero-likelihood rigidity (forcing $\mathrm{BSC}(p) \succeq_{\alpha\text{-}\mathrm{MC}} \mathrm{BEC}(\varepsilon) \iff \mathrm{BSC}(p) \succeq_{\alpha\text{-}\mathrm{LN}} \mathrm{BEC}(\varepsilon) \iff \varepsilon = 1$ for every $p \in (0, 1/2)$), and at $\alpha = 2$ is characterized by the completely positive matrix cone $\mathcal{CP}_d$ with an output-independent auxiliary alphabet bound $|\mathcal{A}| \le \operatorname{cp}_d \le \binom{d+1}{2}$. Hirche (2025) proposed to include auxiliary variables in the comparison of BISO channels of equal $\alpha$-capacity. We prove that at $\alpha = 2$ the binary erasure channel $\mathrm{BEC}(\varepsilon)$ is the $2$-less-noisy maximum among all finite BISO channels of fixed $2$-capacity $C_2$, and that its threshold against $\mathrm{BSC}(p)$ lies strictly between the known thresholds for degradation and for less noisy, $2p < (2+\sqrt{2})(1 - \sqrt{1 - 2p(1-p)}) < 4p(1-p) < h_2(p)$ for every $p \in (0, 1/2)$, whereas for every $\alpha \in (1, 2)$ the $\alpha$-less-noisy threshold strictly falls below Hirche's $\alpha$-capacity threshold $\varepsilon_{\mathrm{MC}}(\alpha, p)$ for all sufficiently small $p > 0$ (and near $p = 1/2$ for $\alpha \in (1, \alpha_*)$ with $\alpha_* \approx 1.5782$). Third, for integer marginal-incidence maps $S$ of rank $r$ and Smith invariant factors $d_1 \mid \cdots \mid d_r$, the exact base-$p$ missing length over $\Z/p^k\Z$ is $k(j - r) + \sum_{i=1}^r \min(k, v_p(d_i))$, where the sum vanishes for the incidence matrix of two partitions, while there is a persistent $1$-bit mod-$2^k$ ambiguity alongside unique real reconstruction on the $3$-bit even-parity support.
+\end{abstract}
+\section{Introduction}\label{sec:partner-extensions-and-renyi-orders--intro}\ReaderFocus{thm:partner-extensions-and-renyi-orders--biso-phase-transition}
+
+When does one statistical observation already supply everything another provides, even when embedded in a larger context? In finite-state statistical decision theory, Blackwell's theorem~\cite{partner-extensions-and-renyi-orders--Blackwell1953} answers this question over all decision problems simultaneously: a channel $K : \Theta \to \mathcal{P}(\mathcal{X})$ dominates $L : \Theta \to \mathcal{P}(\mathcal{Y})$ if and only if $L = K M$ for a stochastic post-processing kernel $M$. Two weaker and operationally distinct contextual criteria arise when one restricts either the evaluation functional or the class of context extensions:
+\begin{enumerate}[label=(\roman*),nosep]
+ \item \emph{Post-coupled partner extensions} $K \otimes_\Theta E$: placing an independent side channel $E : \Theta \to \mathcal{P}(\mathcal{Z})$ beside $K$ and comparing a single fixed posterior-convex functional $\Phi_\phi$ at a fixed interior prior $\pi \in \intr(\Delta(\Theta))$ (for instance, maximum-a-posteriori accuracy $\PMAP$).
+ \item \emph{Pre-composition context extensions} $A - \Theta - (K, L)$: coupling $\Theta$ to an arbitrary finite auxiliary variable $A$ and comparing Arimoto's conditional R\'enyi entropy $H_\alpha^{\Ar}(A \mid K) \le H_\alpha^{\Ar}(A \mid L)$ for a fixed order $\alpha \in [1, \infty]$, defining the \emph{$\alpha$-less-noisy} preorder $K \succeq_{\alpha\text{-}\LN} L$.
+\end{enumerate}
+Alongside these two probabilistic axes, integer marginal-incidence maps $S$ on finite supports carry an arithmetic axis: exact recovery over $\R$ (or exact Markov supply) may coexist with persistent torsion ambiguity over finite-precision quotient rings $\Z/p^k\Z$.
+
+Let $\Theta$ be a finite state space of cardinality $d := |\Theta| \ge 2$, and let $\Delta(\Theta) := \{q \in \R_{\ge 0}^d : \sum_{\theta \in \Theta} q(\theta) = 1\}$. A finite channel $K : \Theta \to \mathcal{P}(\mathcal{X})$ is identified with its row-stochastic $d \times |\mathcal{X}|$ matrix, with columns $K_{\bullet, x} \in \R_{\ge 0}^d$ summing to $\one_d$. Given a prior $\pi \in \Delta(\Theta)$, we write $P_\pi(x) := \sum_{\theta} \pi(\theta) K(\theta, x)$ and, whenever $P_\pi(x) > 0$, denote the posterior distribution by $\pi_{\mid x}(\theta) := \pi(\theta) K(\theta, x) / P_\pi(x)$. Given a finite partner channel $E : \Theta \to \mathcal{P}(\mathcal{Z})$, the conditionally independent product channel $K \otimes_\Theta E : \Theta \to \mathcal{P}(\mathcal{X} \times \mathcal{Z})$ has entries $(K \otimes_\Theta E)(\theta, (x, z)) := K(\theta, x) E(\theta, z)$.
+
+For a continuous convex function $\phi : \Delta(\Theta) \to \R$ vanishing on every vertex ($\phi(e_\theta) = 0$ for all $\theta \in \Theta$; this normalization is without loss of generality, since subtracting the unique affine function matching $\phi$ on vertices shifts $\Phi_\phi(q; K)$ by a $K$-independent quantity), define the posterior value
+\begin{equation}\label{eq:partner-extensions-and-renyi-orders--posterior-value}
+ \Phi_\phi(\pi; K) := \sum_{x : P_\pi(x) > 0} P_\pi(x)\,\phi(\pi_{\mid x}).
+\end{equation}
+Taking $\phi(q) = \max_{\theta \in \Theta} q(\theta) - 1$ gives $\Phi_\phi(\pi; K) = \PMAP(\pi; K) - 1$, where $\PMAP(\pi; K) := \sum_{x} \max_{\theta \in \Theta} \pi(\theta) K(\theta, x)$ is maximum-a-posteriori guessing accuracy (Bayes vulnerability in~\cite{partner-extensions-and-renyi-orders--Alvim2012,partner-extensions-and-renyi-orders--McIver2014}).
+
+\begin{theorem}[Post-coupled partner-extension dichotomy]\label{thm:partner-extensions-and-renyi-orders--partner-dichotomy}
+Fix $|\Theta| = d \ge 2$, an interior prior $\pi \in \intr(\Delta(\Theta))$, and a continuous convex function $\phi : \Delta(\Theta) \to \R$ with $\phi(e_\theta) = 0$ for every $\theta \in \Theta$.
+\begin{enumerate}[label=(\alph*),nosep]
+ \item For any finite channels $K, L$ on $\Theta$,
+ \begin{equation}\label{eq:partner-extensions-and-renyi-orders--partner-reduction}
+  \Phi_\phi(\pi; K \otimes_\Theta E) \ge \Phi_\phi(\pi; L \otimes_\Theta E) \quad \forall \text{ finite } E
+  \iff
+  \Phi_\phi(q; K) \ge \Phi_\phi(q; L) \quad \forall q \in \Delta(\Theta).
+ \end{equation}
+ Every strict failure $\Phi_\phi(q_0; K) < \Phi_\phi(q_0; L)$ is witnessed by a single partner channel $E$ with at most $d$ outcomes.
+ \item The coupled zero-increment implication
+ \begin{equation}\label{eq:partner-extensions-and-renyi-orders--coupled-supply}
+  \Bigl[\forall \text{ finite partner } E,\; \Phi_\phi\bigl(\pi; (X, Y) \otimes_\Theta E\bigr) = \Phi_\phi\bigl(\pi; X \otimes_\Theta E\bigr)\Bigr]
+  \implies \Theta - X - Y
+ \end{equation}
+ holds for every finite joint law $(\Theta, X, Y)$ with $\Theta$-marginal $\pi$ if and only if $\phi$ is not affine on any edge $\Delta(\{\theta_1, \theta_2\})$ ($\theta_1 \ne \theta_2$) of $\Delta(\Theta)$. In particular, for $\PMAP$, coupled zero-increment supply across partner channels characterizes exact Markov sufficiency $\Theta - X - Y$ for every $d \ge 2$, with a witness $E$ of at most $d$ outcomes.
+ \item For uncoupled partner-$\PMAP$ dominance ($\PMAP(\pi; K \otimes_\Theta E) \ge \PMAP(\pi; L \otimes_\Theta E)$ for all finite $E$): when $d = 2$, it is equivalent to Blackwell sufficiency $K \succeq_{\Blk} L$; when $d \ge 3$, it is strictly weaker than Blackwell sufficiency, does not imply $K \succeq_{\alpha\text{-}\LN} L$ for any $\alpha \in [1, \infty]$, and is mutually incomparable with $K \succeq_{\alpha\text{-}\LN} L$ for $\alpha \in \{1, 2\}$. Explicitly, for $d = 3$, $K = \frac{1}{3}\circmat(2, 1, 0)$, and $L_t = t K^\top + \frac{1 - t}{3} J_3$ ($t \in [0, 1]$),
+ \begin{align*}
+  K \succeq_{\Blk} L_t &\iff t \le \tfrac{1}{2}, \\
+  \PMAP(\pi; K \otimes_\Theta E) \ge \PMAP(\pi; L_t \otimes_\Theta E)\;\forall E &\iff t \le \tfrac{2}{3},
+ \end{align*}
+ while at $t = \frac{2}{3}$ we have $K \not\succeq_{1\text{-}\LN} L_{2/3}$ (hence $K \not\succeq_{\alpha\text{-}\LN} L_{2/3}$ for all $\alpha \in [1, \infty]$), witnessed by the interior Fisher-information difference $-\frac{5}{57} < 0$ at $p = (\frac{1}{30}, \frac{28}{30}, \frac{1}{30})$ along $v = (1, 1, -2)$.
+\end{enumerate}
+\end{theorem}\uses{sec:partner-extensions-and-renyi-orders--intro,eq:partner-extensions-and-renyi-orders--posterior-value}\ReaderCites{partner-extensions-and-renyi-orders--Blackwell1953,partner-extensions-and-renyi-orders--Alvim2012,partner-extensions-and-renyi-orders--McIver2014}
+
+Turning to pre-composition context extensions $A - \Theta - (K, L)$, for $\alpha \in (1, \infty)$ Arimoto's conditional R\'enyi entropy~\cite{partner-extensions-and-renyi-orders--Arimoto1977} of a finite auxiliary variable $A$ given the output $X$ of $K$ is
+\begin{equation}\label{eq:partner-extensions-and-renyi-orders--arimoto-def}
+ H_\alpha^{\Ar}(A \mid X)
+ := \frac{\alpha}{1 - \alpha}\log \sum_{x \in \mathcal{X}} \left(\sum_{a \in \mathcal{A}} P(A = a, X = x)^\alpha\right)^{1/\alpha}
+ = \frac{\alpha}{1 - \alpha}\log \sum_{x \in \mathcal{X}} \|U K_{\bullet, x}\|_\alpha,
+\end{equation}
+where $U \in \R_{\ge 0}^{|\mathcal{A}| \times d}$ is the joint law $U_{a, \theta} := P(A = a, \Theta = \theta)$. By positive $1$-homogeneity of $\|\cdot\|_\alpha$, defining $K \succeq_{\alpha\text{-}\LN} L$ by $H_\alpha^{\Ar}(A \mid K) \le H_\alpha^{\Ar}(A \mid L)$ for every finite $A - \Theta - (K, L)$ is equivalent to
+\begin{equation}\label{eq:partner-extensions-and-renyi-orders--alpha-ln-matrix}
+ \forall k \ge 1,\;\forall U \in \R_{\ge 0}^{k \times d}, \qquad
+ \sum_{x \in \mathcal{X}} \|U K_{\bullet, x}\|_\alpha \;\ge\; \sum_{y \in \mathcal{Y}} \|U L_{\bullet, y}\|_\alpha.
+\end{equation}
+Taking $\alpha \to 1^+$ in~\eqref{eq:partner-extensions-and-renyi-orders--arimoto-def} recovers the conditional Shannon entropy $H(A \mid X)$, which defines the classical Shannon less-noisy preorder $K \succeq_{1\text{-}\LN} L$ of K\"orner and Marton~\cite{partner-extensions-and-renyi-orders--KornerMarton1975} (note that Theorem~\ref{thm:partner-extensions-and-renyi-orders--renyi-hierarchy-cp}(c) shows the preorder itself is discontinuous at $\alpha = 1$), while $\alpha \to \infty$ yields $\sum_x \|U K_{\bullet, x}\|_\infty \ge \sum_y \|U L_{\bullet, y}\|_\infty$ for all $U \in \R_{\ge 0}^{k \times d}$, which is Blackwell sufficiency $K \succeq_{\Blk} L$. That the less-noisy order with conditional min-entropy in place of Shannon entropy is degradation is a theorem of Buscemi~\cite[Corollary~3]{partner-extensions-and-renyi-orders--Buscemi2016}. Restricting to $A = \Theta$ ($U$ diagonal) yields the $\alpha$-more-capable preorder $K \succeq_{\alpha\text{-}\MC} L$ studied for binary input symmetric output ($\BISO$) channels by Hirche~\cite{partner-extensions-and-renyi-orders--Hirche2025BISO}; he defines it by Sibson's mutual information of order $\alpha$, which at the input law $P$ equals Arimoto's at the law proportional to $P^{1/\alpha}$, so that for $\alpha \in (1, \infty)$ the two definitions give the same preorder.
+
+\begin{theorem}[Arimoto--R\'enyi $\alpha$-less-noisy hierarchy, $\CP_d$ cone, and zero-likelihood rigidity]\label{thm:partner-extensions-and-renyi-orders--renyi-hierarchy-cp}
+For every $d \ge 2$ and every $\alpha \in (1, \infty]$:
+\begin{enumerate}[label=(\alph*),nosep]
+ \item \emph{Universal sandwich:}
+ \[
+  K \succeq_{\Blk} L \iff K \succeq_{\infty\text{-}\LN} L \implies K \succeq_{\alpha\text{-}\LN} L \implies K \succeq_{1\text{-}\LN} L \implies K \succeq_{1\text{-}\MC} L.
+ \]
+ \item \emph{Completely positive cone at $\alpha = 2$:} Letting $\CP_d := \{U^\top U : k \ge 1,\; U \in \R_{\ge 0}^{k \times d}\}$ denote the cone of $d \times d$ completely positive matrices,
+ \begin{equation}\label{eq:partner-extensions-and-renyi-orders--cp-characterization}
+  K \succeq_{2\text{-}\LN} L
+  \iff
+  \forall M \in \CP_d, \qquad
+  \sum_{x \in \mathcal{X}} \sqrt{K_{\bullet, x}^\top M K_{\bullet, x}}
+  \;\ge\;
+  \sum_{y \in \mathcal{Y}} \sqrt{L_{\bullet, y}^\top M L_{\bullet, y}}.
+ \end{equation}
+ Consequently, testing $K \succeq_{2\text{-}\LN} L$ requires an auxiliary alphabet of size at most the maximal cp-rank $\cprank_d \le \binom{d + 1}{2}$, independent of $|\mathcal{X}|$ and $|\mathcal{Y}|$ (with $\cprank_d = d$ for $d \le 4$ and $\cprank_d \le \binom{d + 1}{2} - 4$ for $d \ge 4$, see~\cite{partner-extensions-and-renyi-orders--ShakedMonderer2015}).
+ \item \emph{Zero-likelihood rigidity:} For every $\theta_0 \ne \theta_1$, $K \succeq_{\alpha\text{-}\MC} L$ (and a fortiori $K \succeq_{\alpha\text{-}\LN} L$) implies
+ \begin{equation}\label{eq:partner-extensions-and-renyi-orders--zero-likelihood}
+  \sum_{x : K(\theta_0, x) = 0} K(\theta_1, x)
+  \;\ge\;
+  \sum_{y : L(\theta_0, y) = 0} L(\theta_1, y).
+ \end{equation}
+ In particular, for every $p \in (0, \tfrac{1}{2})$ and every $\alpha \in (1, \infty]$, $\BSC(p) \succeq_{\alpha\text{-}\MC} \BEC(\varepsilon) \iff \BSC(p) \succeq_{\alpha\text{-}\LN} \BEC(\varepsilon) \iff \varepsilon = 1$.
+\end{enumerate}
+\end{theorem}\uses{sec:partner-extensions-and-renyi-orders--intro,eq:partner-extensions-and-renyi-orders--arimoto-def,eq:partner-extensions-and-renyi-orders--alpha-ln-matrix}\ReaderCites{partner-extensions-and-renyi-orders--Arimoto1977,partner-extensions-and-renyi-orders--KornerMarton1975,partner-extensions-and-renyi-orders--vanDijk1997,partner-extensions-and-renyi-orders--MakurPolyanskiy2018,partner-extensions-and-renyi-orders--Buscemi2016,two-draws-detect-positivity--MaxfieldMinc,partner-extensions-and-renyi-orders--BarioliBerman2003,partner-extensions-and-renyi-orders--ShakedMonderer2015}
+
+In~\cite{partner-extensions-and-renyi-orders--Hirche2025BISO}, Hirche proved for every $\alpha > 1$ that among $\BISO$ channels of equal $\alpha$-capacity $C_\alpha$ the binary erasure channel $\BEC$ is the largest and the binary symmetric channel $\BSC$ the smallest in the $\alpha$-more-capable order, which extends the case $\alpha = 1$ of Geng, Nair, Shamai, and Wang~\cite{partner-extensions-and-renyi-orders--Geng2013}. He names as directions for further work channels that are not $\BISO$, auxiliary random variables ``akin to the less noisy ordering'', and quantum settings. For $\alpha > 1$ and $p \in (0, \frac{1}{2})$ ($q := 1 - p$), the $\alpha$-capacity threshold matching $C_\alpha(\BEC(\varepsilon)) = C_\alpha(\BSC(p))$ is
+\begin{equation}\label{eq:partner-extensions-and-renyi-orders--eps-mc}
+ \varepsilon_{\MC}(\alpha, p) := \frac{1 - (q^\alpha + p^\alpha)^{1/\alpha}}{1 - 2^{1/\alpha - 1}},
+ \qquad
+ \varepsilon_2(p) := \varepsilon_{\MC}(2, p) = (2 + \sqrt{2})\bigl(1 - \sqrt{1 - 2p(1 - p)}\bigr).
+\end{equation}
+With auxiliary variables, the next theorem shows that the statement about $\BEC$ remains true at $\alpha = 2$ and that for every $\alpha \in (1, 2)$ it fails for $\BSC(p)$ with $p$ small. Orders $\alpha \in (2, \infty)$ remain open, and the statement about $\BSC$ is not treated.
+
+\begin{theorem}[$\BISO$ extremality of $\BEC$ at $\alpha = 2$ and its failure below $\alpha = 2$]\label{thm:partner-extensions-and-renyi-orders--biso-phase-transition}
+Let $W = \bigoplus_{i=1}^m \lambda_i\,\BSC(p_i)$ ($\lambda_i > 0$, $\sum_{i=1}^m \lambda_i = 1$, $p_i \in [0, \frac{1}{2}]$) be any finite $\BISO$ channel, and let $h_2(p) := -p\log_2 p - (1-p)\log_2(1-p)$.
+\begin{enumerate}[label=(\alph*),nosep]
+ \item \emph{Universal $2$-less-noisy extremality of $\BEC$:} For every $\varepsilon \in [0, 1]$,
+ \begin{equation}\label{eq:partner-extensions-and-renyi-orders--biso-extremal}
+  \begin{aligned}
+   \BEC(\varepsilon) \succeq_{2\text{-}\LN} W
+   &\iff C_2(\BEC(\varepsilon)) \ge C_2(W) \\
+   &\iff \varepsilon \le (2 + \sqrt{2})\Biggl(1 - \sum_{i=1}^m \lambda_i \sqrt{(1 - p_i)^2 + p_i^2}\Biggr).
+  \end{aligned}
+ \end{equation}
+ For $W = \BSC(p)$ ($p \in (0, \frac{1}{2})$) the threshold $\varepsilon_2(p)$ lies strictly between the known thresholds $2p$ for degradation and $4p(1 - p)$ for less noisy, which with $h_2(p)$ for more capable are due to Nair~\cite{partner-extensions-and-renyi-orders--Nair2010}:
+ \begin{equation}\label{eq:partner-extensions-and-renyi-orders--four-way-chain}
+  2p\;(\text{Blackwell})
+  \;<\;
+  \varepsilon_2(p)\;(2\text{-}\LN)
+  \;<\;
+  4p(1 - p)\;(1\text{-}\LN)
+  \;<\;
+  h_2(p)\;(1\text{-}\MC).
+ \end{equation}
+ \item \emph{Failure for every $\alpha \in (1, 2)$ at small $p$:} For every $\alpha \in (1, 2)$ and every $p \in (0, \frac{1}{2})$ satisfying $p^{2 - \alpha} \le \frac{1}{2}(2^{1 - 1/\alpha} - 1)$, we have $\BEC(\varepsilon_{\MC}(\alpha, p)) \not\succeq_{\alpha\text{-}\LN} \BSC(p)$, witnessed by the binary auxiliary matrix $U_r = \bigl(\begin{smallmatrix} 1 & r \\ r & 1 \end{smallmatrix}\bigr)$ for small $r > 0$. Moreover, for every $\alpha \in (1, \alpha_*)$, where $\alpha_* \approx 1.5782162189$ is the unique root of $(\alpha + 1)2^{1/\alpha} = 4$ on $(1, 2)$, one has $\varepsilon_{\MC}(\alpha, p) > 4p(1 - p)$ for all $p \in (0, \frac{1}{2})$ sufficiently close to $\frac{1}{2}$, so $\BEC(\varepsilon_{\MC}(\alpha, p)) \not\succeq_{1\text{-}\LN} \BSC(p)$ and a fortiori $\not\succeq_{\alpha\text{-}\LN} \BSC(p)$.
+\end{enumerate}
+\end{theorem}\uses{sec:partner-extensions-and-renyi-orders--intro,eq:partner-extensions-and-renyi-orders--eps-mc,thm:partner-extensions-and-renyi-orders--renyi-hierarchy-cp}\ReaderCites{partner-extensions-and-renyi-orders--Hirche2025BISO,partner-extensions-and-renyi-orders--HircheShaya2025,partner-extensions-and-renyi-orders--Nair2010,partner-extensions-and-renyi-orders--KornerMarton1975}
+
+Finally, we record the arithmetic counterpart, which follows from the Smith normal form and from the total unimodularity of bipartite incidence matrices, both standard, for linear marginal-incidence maps $S \in \Z^{r_{\mathrm{rows}} \times j}$, complementing the real and monoid exactness criteria in the chapters ``\href{https://tavisrudd.github.io/init-working-notes/categories-and-discrete-structures.pdf\#nameddest=part.E22}{Two Exact Reductions Force Their Common Refinement Exactly When the Graph of Their Cell Intersections Is a Forest or the Refinement Separates All Points}'' and ``Three Exact Reductions of a Markov Chain That Each Forget a Different One of Three Coordinates Force the Triple If Every State Has at Most Three Successors'' of this volume.
+
+\begin{theorem}[Finite-precision $\Z/p^k\Z$ missing length and $3$-bit parity torsion]\label{thm:partner-extensions-and-renyi-orders--finite-precision-smith}
+Let $S \in \Z^{r_{\mathrm{rows}} \times j}$ have rank $r$ over~$\Q$ and nonzero Smith invariant factors $d_1 \mid d_2 \mid \cdots \mid d_r$.
+\begin{enumerate}[label=(\alph*),nosep]
+ \item For every prime $p$ and integer $k \ge 1$, the kernel of $S : (\Z/p^k\Z)^j \to (\Z/p^k\Z)^{r_{\mathrm{rows}}}$ has cardinality $p^{L_p(S; k)}$, where the exact base-$p$ missing length is
+ \begin{equation}\label{eq:partner-extensions-and-renyi-orders--smith-missing-length}
+  L_p(S; k) = k(j - r) + \sum_{i=1}^r \min\bigl(k,\, v_p(d_i)\bigr).
+ \end{equation}
+ \item If $S$ is the cell-incidence matrix of two partitions of a finite set, then $S$ is totally unimodular, so $d_i = 1$ for all $1 \le i \le r$ and $L_p(S; k) = k(j - r)$ for every prime $p$ and every $k \ge 1$.
+ \item On the $4$-element $3$-bit even-parity support $\{000, 011, 101, 110\} \subset \{0, 1\}^3$, the $4 \times 4$ matrix $A$ recording the total sum and the three single-bit marginals has Smith normal form $\diag(1, 1, 1, 2)$ ($\det A = 2$). Consequently $j - r = 0$ (unique real reconstruction), whereas $|\ker(A \bmod 2^k)| = 2$ for every $k \ge 1$ and $|\ker(A \bmod p^k)| = 1$ for every odd prime~$p$.
+\end{enumerate}
+\end{theorem}\uses{sec:partner-extensions-and-renyi-orders--intro}
+
+\subsection*{Related work}
+
+In quantitative information flow, Alvim, Chatzikokolakis, Palamidessi, and Smith~\cite{partner-extensions-and-renyi-orders--Alvim2012} and McIver, Morgan, Smith, Espinoza, and Meinicke~\cite{partner-extensions-and-renyi-orders--McIver2014} compare channels by posterior Bayes vulnerability ($\PMAP$) at all priors and by generalized $g$-leakage, and give a pair of channels on three states that is ordered by the first and not by Blackwell refinement. For two states the two orders agree: according to Torgersen~\cite{partner-extensions-and-renyi-orders--Torgersen1970}, Blackwell~\cite{partner-extensions-and-renyi-orders--Blackwell1953} proved that for two states comparison by testing problems is comparison by all decision problems. McIver, Meinicke, and Morgan~\cite{partner-extensions-and-renyi-orders--McIver2010} proved that refinement of programs with a hidden state is the largest relation that respects Bayes risk in every program context; their contexts may change the hidden state at random after the observation, which a partner channel does not do. Brooks, Frankel, and Kamenica~\cite{partner-extensions-and-renyi-orders--Brooks2024} compare signals beside every other signal, which may be correlated with them, over all decision problems, and find the order ``reveal-or-refine''; here the partner is conditionally independent and the value is fixed. For $\PMAP$ and two states, that equality of the Bayes errors at all priors characterizes sufficiency is due to Pfanzagl~\cite{partner-extensions-and-renyi-orders--Pfanzagl1974}, according to Jen\v{c}ov\'a~\cite{partner-extensions-and-renyi-orders--Jencova2010}; since pairwise sufficiency implies sufficiency, the statement for all priors and finite $\Theta$ follows. Theorem~\ref{thm:partner-extensions-and-renyi-orders--partner-dichotomy}(b) replaces all priors by the partners of one fixed interior prior and determines for which $\phi$ the characterization holds. Theorem~\ref{thm:partner-extensions-and-renyi-orders--partner-dichotomy} contrasts this uncoupled failure directly with coupled zero-increment supply under the same partner-extension class $K \otimes_\Theta E$ and functional $\PMAP$, characterizes exact Markov sufficiency via edge non-affinity with a $\le d$-outcome witness, and shows via the $3 \times 3$ circulant family that uncoupled partner-$\PMAP$ dominance fails to imply $\alpha$-less-noisy for any $\alpha \in [1, \infty]$ and is mutually incomparable with $\alpha$-less-noisy for $\alpha \in \{1, 2\}$. For channel preorders, Makur and Polyanskiy~\cite{partner-extensions-and-renyi-orders--MakurPolyanskiy2018} and van Dijk~\cite{partner-extensions-and-renyi-orders--vanDijk1997} characterized classical $1$-less-noisy via $\chi^2$/Fisher-information domination, and Makur and Polyanskiy~\cite[Proposition~7]{partner-extensions-and-renyi-orders--MakurPolyanskiy2018} proved that a symmetric channel with positive noise is never less noisy than an erasure channel with erasure probability in $(0, 1)$, which with Theorem~\ref{thm:partner-extensions-and-renyi-orders--renyi-hierarchy-cp}(a) already gives the less-noisy half of the last statement of Theorem~\ref{thm:partner-extensions-and-renyi-orders--renyi-hierarchy-cp}(c) for these erasure probabilities; Am\'erico, Khouzani, and Malacaria~\cite{partner-extensions-and-renyi-orders--Americo2021} studied channel-supermodular entropies (including Arimoto--R\'enyi conditional entropies) for capacity/more-capable preorders, Hirche and Shaya~\cite{partner-extensions-and-renyi-orders--HircheShaya2025} established $\BEC/\BSC$ extremality for classical $1$-less-noisy (at fixed KL contraction) and Blackwell degradability (at fixed Dobrushin coefficient), and Hirche~\cite{partner-extensions-and-renyi-orders--Hirche2025BISO} established $\BEC/\BSC$ extremality for $\alpha$-more-capable at fixed $C_\alpha$, with the roles of the two channels exchanged for $\alpha \in (\frac{1}{3}, \frac{1}{2})$. Hassani, Kudekar, Mondelli, and Urbanke~\cite{partner-extensions-and-renyi-orders--Hassani2026} extend Hirche's comparison from one bit to every distribution on binary words sent bit by bit through the channel. There every input bit is a function of the word whose entropy is measured, whereas in the $\alpha$-less-noisy order the input may depend on the auxiliary variable at random; Theorem~\ref{thm:partner-extensions-and-renyi-orders--biso-phase-transition}(b) shows that for $\alpha \in (1, 2)$ this makes a difference. In a bounded search we located no earlier source for the criterion in Theorem~\ref{thm:partner-extensions-and-renyi-orders--partner-dichotomy}(b), for the description of the $2$-less-noisy order by $\CP_d$, or for Theorem~\ref{thm:partner-extensions-and-renyi-orders--biso-phase-transition}. Finally, the completely positive cone $\CP_d$ appearing in Theorem~\ref{thm:partner-extensions-and-renyi-orders--renyi-hierarchy-cp}(b) is the same cone whose $d = 4$ vs $d = 5$ Maxfield--Minc separation~\cite{two-draws-detect-positivity--MaxfieldMinc} governs harmless partner experiments in the chapter ``The Worst Failure of Joint Tests Is a Shannon Capacity'' of this volume.
+\section{Post-coupled partner extensions and the dichotomy}\label{sec:partner-extensions-and-renyi-orders--partner}
+
+We prove Theorem~\ref{thm:partner-extensions-and-renyi-orders--partner-dichotomy} in three lemmas corresponding to parts~(a), (b), and~(c).
+
+\begin{lemma}[Partner reduction and $\le d$-outcome ray-projection witness]\label{lem:partner-extensions-and-renyi-orders--partner-reduction}
+Under the hypotheses of Theorem~\ref{thm:partner-extensions-and-renyi-orders--partner-dichotomy}, for any finite channels $K, L$ on $\Theta$ and any finite partner channel $E : \Theta \to \mathcal{P}(\mathcal{Z})$,
+\begin{equation}\label{eq:partner-extensions-and-renyi-orders--bayes-splitting}
+ \Phi_\phi(\pi; K \otimes_\Theta E) = \sum_{z : P_\pi^E(z) > 0} P_\pi^E(z)\,\Phi_\phi(\pi_{\mid Z = z}; K).
+\end{equation}
+Consequently~\eqref{eq:partner-extensions-and-renyi-orders--partner-reduction} holds, and whenever $\Phi_\phi(q_0; K) < \Phi_\phi(q_0; L)$ for some $q_0 \in \Delta(\Theta)$, there exists a partner channel $E$ with at most $d$ outcomes satisfying $\Phi_\phi(\pi; K \otimes_\Theta E) < \Phi_\phi(\pi; L \otimes_\Theta E)$.
+\end{lemma}\uses{sec:partner-extensions-and-renyi-orders--intro,eq:partner-extensions-and-renyi-orders--posterior-value}
+
+\begin{proof}
+Because $X$ (from $K$) and $Z$ (from $E$) are conditionally independent given $\Theta$, for every $(x, z)$ with $P_\pi^{K \otimes_\Theta E}(x, z) > 0$ we have $P_\pi^E(z) > 0$, $P_\pi^{K \otimes_\Theta E}(x, z) = P_\pi^E(z) P_{\pi_{\mid Z = z}}^K(x)$, and the joint posterior $\pi_{\mid X = x, Z = z}$ equals the posterior $(\pi_{\mid Z = z})_{\mid X = x}$ of $K$ under prior $q_z := \pi_{\mid Z = z}$. Summing over $x$ for each fixed $z$ gives~\eqref{eq:partner-extensions-and-renyi-orders--bayes-splitting}. The right-to-left implication in~\eqref{eq:partner-extensions-and-renyi-orders--partner-reduction} follows immediately because $P_\pi^E(z) \ge 0$.
+
+For the converse, suppose $\Phi_\phi(q_0; K) < \Phi_\phi(q_0; L)$ for some $q_0 \in \Delta(\Theta)$. If $q_0 = \pi$, the deterministic $1$-outcome partner channel $E$ witnesses the failure. Otherwise, since $\pi \in \intr(\Delta(\Theta))$, the ray $\{q_0 + s(\pi - q_0) : s \ge 1\}$ exits the compact simplex $\Delta(\Theta)$ at a unique boundary point $b = q_0 + s(\pi - q_0) \in \partial\Delta(\Theta)$ with $s > 1$; solving for $\pi$ gives $\pi = \lambda q_0 + (1 - \lambda) b$ with $\lambda := 1 - 1/s \in (0, 1)$. Because $b$ lies in a proper face of $\Delta(\Theta)$, we can write $(1 - \lambda) b = \sum_{j = 1}^{d - 1} c_j e_{\theta_j}$ for $d - 1$ distinct states $\theta_1, \dots, \theta_{d - 1} \in \Theta$ and weights $c_j \ge 0$ with $\lambda + \sum_{j=1}^{d-1} c_j = 1$, giving
+\[
+ \pi = \lambda q_0 + \sum_{j=1}^{d-1} c_j e_{\theta_j}.
+\]
+Define a $d$-outcome partner channel $E : \Theta \to \mathcal{P}(\{0, 1, \dots, d - 1\})$ by
+\[
+ E(\theta, 0) := \frac{\lambda q_0(\theta)}{\pi(\theta)} \quad (\theta \in \Theta),
+ \qquad
+ E(\theta_j, j) := \frac{c_j}{\pi(\theta_j)} \quad (1 \le j \le d - 1),
+\]
+and $E(\theta, j) := 0$ for all other pairs $(\theta, j)$. Every entry is nonnegative (since $\pi(\theta) > 0$), and for every $\theta \in \Theta$ the row sum is $\bigl(\lambda q_0(\theta) + \sum_{j : \theta_j = \theta} c_j\bigr)/\pi(\theta) = \pi(\theta)/\pi(\theta) = 1$. Under $E$, outcome $z = 0$ has probability $\lambda$ and posterior $q_0$, while each outcome $j \ge 1$ with $c_j > 0$ has probability $c_j$ and degenerate posterior $e_{\theta_j}$. For every vertex $e_\theta$, every observable outcome of any channel leaves the posterior at $e_\theta$, so $\Phi_\phi(e_\theta; K) = \phi(e_\theta) = 0 = \Phi_\phi(e_\theta; L)$. Applying~\eqref{eq:partner-extensions-and-renyi-orders--bayes-splitting} yields
+\[
+ \Phi_\phi(\pi; K \otimes_\Theta E) - \Phi_\phi(\pi; L \otimes_\Theta E)
+ = \lambda\bigl(\Phi_\phi(q_0; K) - \Phi_\phi(q_0; L)\bigr) < 0. \qedhere
+\]
+\end{proof}\proves{lem:partner-extensions-and-renyi-orders--partner-reduction}\uses{lem:partner-extensions-and-renyi-orders--partner-reduction,eq:partner-extensions-and-renyi-orders--bayes-splitting}
+
+\begin{lemma}[Edge non-affinity characterizes coupled zero-increment Markov sufficiency]\label{lem:partner-extensions-and-renyi-orders--coupled-markov}
+Under the hypotheses of Theorem~\ref{thm:partner-extensions-and-renyi-orders--partner-dichotomy}, the coupled zero-increment implication~\eqref{eq:partner-extensions-and-renyi-orders--coupled-supply} holds for all finite joint laws $(\Theta, X, Y)$ with $\Theta$-marginal $\pi$ if and only if $\phi$ is not affine on any edge $\Delta(\{\theta_1, \theta_2\})$ ($\theta_1 \ne \theta_2$) of $\Delta(\Theta)$.
+\end{lemma}\uses{lem:partner-extensions-and-renyi-orders--partner-reduction,eq:partner-extensions-and-renyi-orders--coupled-supply}
+
+\begin{proof}
+Suppose first that $\phi$ is affine on some edge $\Delta(\{\theta_1, \theta_2\})$ with $\theta_1 \ne \theta_2$. Define a joint law $(\Theta, X, Y)$ with $\Theta$-marginal $\pi$ as follows: let $X$ reveal $\Theta$ deterministically whenever $\Theta \notin \{\theta_1, \theta_2\}$, and merge $\{\theta_1, \theta_2\}$ into a single symbol $x_*$; conditioned on $\Theta$, let $Y \in \{0, 1\}$ satisfy $P(Y = 0 \mid \theta_1) = \frac{3}{4}$, $P(Y = 0 \mid \theta_2) = \frac{1}{4}$, and $P(Y = 0 \mid \theta) = \frac{1}{2}$ for $\theta \notin \{\theta_1, \theta_2\}$. Since $\pi(\theta_1), \pi(\theta_2) > 0$, the conditional law of $Y$ given $(X = x_*, \Theta)$ depends on $\Theta$, so $\Theta - X - Y$ fails. Yet for \emph{every} prior $q \in \Delta(\Theta)$ and every $x$ with $P_q(x) > 0$: if $x \ne x_*$, then $q_{\mid x}$ is a vertex $e_\theta$ and $q_{\mid x, y} = e_\theta$ for all $y$; if $x = x_*$, then $q_{\mid x_*}$ and every $q_{\mid x_*, y}$ lie on the edge $\Delta(\{\theta_1, \theta_2\})$, where $\phi$ is affine, so $\sum_y P_q(y \mid x_*)\,\phi(q_{\mid x_*, y}) = \phi(q_{\mid x_*})$. Summing over $x$ gives $\Phi_\phi(q; (X, Y)) = \Phi_\phi(q; X)$ for all $q \in \Delta(\Theta)$, and Lemma~\ref{lem:partner-extensions-and-renyi-orders--partner-reduction} implies $\Phi_\phi(\pi; (X, Y) \otimes_\Theta E) = \Phi_\phi(\pi; X \otimes_\Theta E)$ for every finite partner $E$.
+
+Conversely, assume $\phi$ is not affine on any edge of $\Delta(\Theta)$, and let $(\Theta, X, Y)$ be a finite joint law with $\Theta$-marginal $\pi \in \intr(\Delta(\Theta))$ for which $\Theta - X - Y$ fails. (Note that whenever $\Theta - X - Y$ does hold, $(X, Y)$ is a post-processing of $X$ alone, so $q_{\mid x, y} = q_{\mid x}$ for every $q \in \Delta(\Theta)$ and hence $\Phi_\phi(\pi; (X, Y) \otimes_\Theta E) = \Phi_\phi(\pi; X \otimes_\Theta E)$ for every finite $E$.) Then there exist $x_0$ with $P_\pi(x_0) > 0$, distinct states $\theta_1 \ne \theta_2$ with $P(x_0 \mid \theta_1) > 0$ and $P(x_0 \mid \theta_2) > 0$, and outcomes $y_1, y_2$ such that $P(y_1 \mid x_0, \theta_1) \ne P(y_1 \mid x_0, \theta_2)$ (and hence there exist $y_1, y_2$ with $P(y_1 \mid x_0, \theta_1) > P(y_1 \mid x_0, \theta_2)$ and $P(y_2 \mid x_0, \theta_1) < P(y_2 \mid x_0, \theta_2)$ because both distributions sum to~$1$). Consider the convex function $f(t) := \phi\bigl((1 - t)e_{\theta_1} + t e_{\theta_2}\bigr)$ on $[0, 1]$. Since $f$ is convex and not affine on $[0, 1]$, its right derivative $f'_+(t)$ is nondecreasing and non-constant on $(0, 1)$, so there exists $t_0 \in (0, 1)$ such that $f'_+(t_0 - \delta) < f'_+(t_0 + \delta)$ for every sufficiently small $\delta > 0$ (for example, any point of increase of the Stieltjes measure $df'_+$ in $(0, 1)$). Define the edge prior $q_0 \in \Delta(\{\theta_1, \theta_2\})$ by
+\[
+ q_0(\theta_1) := \frac{(1 - t_0) / P(x_0 \mid \theta_1)}{(1 - t_0) / P(x_0 \mid \theta_1) + t_0 / P(x_0 \mid \theta_2)},
+ \qquad
+ q_0(\theta_2) := 1 - q_0(\theta_1).
+\]
+By construction $P_{q_0}(x_0) > 0$ and the posterior given $X = x_0$ is exactly $q_{0 \mid x_0} = (1 - t_0) e_{\theta_1} + t_0 e_{\theta_2}$. Since $t_0 \in (0, 1)$ and $P(y_1 \mid x_0, \theta_1) > P(y_1 \mid x_0, \theta_2) \ge 0$, we have $P_{q_0}(y_1 \mid x_0) \ge (1 - t_0) P(y_1 \mid x_0, \theta_1) > 0$, and similarly $P_{q_0}(y_2 \mid x_0) \ge t_0 P(y_2 \mid x_0, \theta_2) > 0$. Writing $q_{0 \mid x_0, y} = (1 - t_y) e_{\theta_1} + t_y e_{\theta_2}$ for each $y$ with $P_{q_0}(y \mid x_0) > 0$, we have $\sum_y P_{q_0}(y \mid x_0)\, t_y = t_0$, while $0 \le t_{y_1} < t_0 < t_{y_2} \le 1$. Letting $m \in [f'_-(t_0), f'_+(t_0)]$ be any supporting slope of $f$ at $t_0$, the fact that $f'_+(t_0 - \delta) < f'_+(t_0 + \delta)$ for all sufficiently small $\delta > 0$ implies that at least one of $f(t_{y_1}) > f(t_0) + m(t_{y_1} - t_0)$ or $f(t_{y_2}) > f(t_0) + m(t_{y_2} - t_0)$ holds strictly. Averaging over $y$ gives $\sum_y P_{q_0}(y \mid x_0)\,f(t_y) > f(t_0)$. For all other $x \ne x_0$, convexity of $\phi$ gives $\sum_y P_{q_0}(y \mid x)\,\phi(q_{0 \mid x, y}) \ge \phi(q_{0 \mid x})$. Hence $\Phi_\phi(q_0; (X, Y)) > \Phi_\phi(q_0; X)$, and Lemma~\ref{lem:partner-extensions-and-renyi-orders--partner-reduction} yields a partner $E$ with at most $d$ outcomes satisfying $\Phi_\phi(\pi; (X, Y) \otimes_\Theta E) > \Phi_\phi(\pi; X \otimes_\Theta E)$.
+\end{proof}\proves{lem:partner-extensions-and-renyi-orders--coupled-markov}\uses{lem:partner-extensions-and-renyi-orders--coupled-markov,lem:partner-extensions-and-renyi-orders--partner-reduction}
+
+For $\PMAP$, $\phi(q) = \max_\theta q(\theta) - 1$ restricts on every edge to $\max(1 - t, t) - 1$, which has a strict kink at $t_0 = \frac{1}{2}$; thus coupled zero-increment $\PMAP$ supply across partner channels characterizes exact Markov sufficiency for every $d \ge 2$. Without partner extensions this fails even for $d = 2$: if $\pi = (\frac{4}{5}, \frac{1}{5})$, $X$ is constant, and $Y = \BSC(\frac{1}{4})(\Theta)$, then $\PMAP(\pi; X) = \frac{4}{5} = \PMAP(\pi; (X, Y))$ has zero increment at $\pi$, whereas the $2$-outcome partner $E = \bigl(\begin{smallmatrix} 1/4 & 3/4 \\ 1 & 0 \end{smallmatrix}\bigr)$ balances $\pi$ to $(\frac{1}{2}, \frac{1}{2})$ with weight $\frac{2}{5}$ and produces $\PMAP(\pi; (X, Y) \otimes_\Theta E) - \PMAP(\pi; X \otimes_\Theta E) = \frac{1}{10} > 0$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:partner-extensions-and-renyi-orders--partner-dichotomy}(c)]
+For $d = 2$, write $q = (c, 1 - c)$ with $c \in [0, 1]$. For any finite channel $K$ on $\{0, 1\}$, set $w_x := \frac{1}{2}(K(0, x) + K(1, x))$ and (for $w_x > 0$) $t_x := K(1, x) / (2 w_x) \in [0, 1]$, and let $T_K$ be the random variable taking value $t_x$ with probability $w_x$. Using the identity $\max(c(1 - t), (1 - c) t) = (1 - c) t + (c - t)_+$ and $\sum_x 2 w_x t_x = \sum_x K(1, x) = 1$, we obtain
+\[
+ \PMAP\bigl((c, 1 - c); K\bigr)
+ = \sum_x 2 w_x \max\bigl(c(1 - t_x),\, (1 - c) t_x\bigr)
+ = (1 - c) + 2\,\E\bigl[(c - T_K)_+\bigr].
+\]
+By Lemma~\ref{lem:partner-extensions-and-renyi-orders--partner-reduction}, partner-$\PMAP$ dominance at any interior $\pi$ holds iff $\E[(c - T_K)_+] \ge \E[(c - T_L)_+]$ for all $c \in [0, 1]$, which is the exact Blackwell--Sherman--Stein convex-order characterization of $K \succeq_{\Blk} L$ for $d = 2$~\cite{partner-extensions-and-renyi-orders--Blackwell1953}.
+
+Now set $d = 3$ and consider the $3 \times 3$ circulant family
+\[
+ K := \frac{1}{3}\begin{pmatrix} 2 & 1 & 0 \\ 0 & 2 & 1 \\ 1 & 0 & 2 \end{pmatrix},
+ \qquad
+ L_t := t K^\top + \frac{1 - t}{3} J_3
+ = \frac{1}{3}\begin{pmatrix} 1 + t & 1 - t & 1 \\ 1 & 1 + t & 1 - t \\ 1 - t & 1 & 1 + t \end{pmatrix}
+ \qquad (t \in [0, 1]).
+\]
+\emph{Step 1: $K \succeq_{\Blk} L_t \iff t \le \frac{1}{2}$.}
+At $t = \frac{1}{2}$, direct matrix multiplication verifies $L_{1/2} = K M_{1/2}$ for the row-stochastic matrix $M_{1/2} := \frac{1}{2}\circmat(1, 0, 1)$; for any $t \in [0, \frac{1}{2}]$, $L_t = 2t L_{1/2} + (1 - 2t)\frac{1}{3} J_3 = K\bigl(2t M_{1/2} + (1 - 2t)\frac{1}{3} J_3\bigr)$, so $K \succeq_{\Blk} L_t$. Conversely, for any $3 \times 3$ payoff matrix $G = (G_{\theta, a})$ and prior $\pi$, write $V_G(\pi; K) := \sum_x \max_a \sum_\theta \pi(\theta) K(\theta, x) G_{\theta, a}$ for the optimal Bayes value. Taking the uniform prior $\pi = (\frac{1}{3}, \frac{1}{3}, \frac{1}{3})$ and the $3$-action payoff matrix $G := 3 K^\top = \circmat(2, 0, 1)$, each column $K_{\bullet, x}$ (a cyclic shift of $(\frac{2}{3}, 0, \frac{1}{3})^\top$) has inner products $(\frac{4}{3}, \frac{1}{3}, \frac{4}{3})$ with the columns of $G$, so $V_G(\pi; K) = \frac{4}{3}$. Each column of $L_t$ has inner products $(1 + \frac{2t}{3}, 1 - \frac{t}{3}, 1 - \frac{t}{3})$ with the columns of $G$, so $V_G(\pi; L_t) = 1 + \frac{2t}{3}$ for every $t \ge 0$. Hence $V_G(\pi; L_t) - V_G(\pi; K) = \frac{2t - 1}{3} > 0$ for every $t > \frac{1}{2}$, refuting $K \succeq_{\Blk} L_t$.
+
+\emph{Step 2: $\PMAP(q; K) \ge \PMAP(q; L_t)\;\forall q \in \Delta_3 \iff t \le \frac{2}{3}$.}
+On $\Delta_3$, $\PMAP(q; K) = \frac{1}{3}\bigl(\max(2q_0, q_2) + \max(q_0, 2q_1) + \max(q_1, 2q_2)\bigr)$ is piecewise affine, with regions separated by the three hyperplanes $2q_0 = q_2$, $q_0 = 2q_1$, and $q_1 = 2q_2$ together with the three boundary faces $q_i = 0$. On each closed cell of this arrangement, $\PMAP(\cdot; K)$ is affine and $-\PMAP(\cdot; L_t)$ is concave, so $q \mapsto \PMAP(q; K) - \PMAP(q; L_t)$ attains its global minimum on $\Delta_3$ at a vertex of the arrangement. Pairwise intersections of the six defining planes in $\Delta_3$ yield exactly $9$ vertices, forming three cyclic orbits:
+\begin{enumerate}[label=(\roman*),nosep]
+ \item $(1, 0, 0)$ (cyclic): $\PMAP(q; K) = 1 = \PMAP(q; L_{2/3})$;
+ \item $(\frac{2}{3}, \frac{1}{3}, 0)$ (cyclic): $\PMAP(q; K) = \frac{7}{9} = \PMAP(q; L_{2/3})$;
+ \item $(\frac{4}{7}, \frac{2}{7}, \frac{1}{7})$ (cyclic): $\PMAP(q; K) = \frac{2}{3} = \PMAP(q; L_{2/3})$.
+\end{enumerate}
+Hence $\PMAP(q; K) \ge \PMAP(q; L_{2/3})$ for all $q \in \Delta_3$, and by convexity of $\PMAP(q; L_t)$ in $t$ (with $\PMAP(q; L_0) = \max_i q_i \le \PMAP(q; K)$), the inequality holds for all $t \in [0, \frac{2}{3}]$. Conversely, for every $t \in (\frac{2}{3}, 1]$ (noting $2(1 + t) > 4(1 - t)$ since $t > \frac{1}{3}$), evaluating at $q_0 = (\frac{4}{7}, \frac{2}{7}, \frac{1}{7})$ gives
+\[
+ \PMAP(q_0; L_t)
+ = \frac{1}{21}\bigl(4(1 + t) + 2(1 + t) + 4\bigr)
+ = \frac{10 + 6t}{21}
+ = \frac{2}{3} + \frac{2}{7}\Bigl(t - \frac{2}{3}\Bigr)
+ > \PMAP(q_0; K).
+\]
+(For instance, at $t = \frac{3}{4}$ and uniform $\pi$, the $3$-outcome ray-projection partner $E$ of Lemma~\ref{lem:partner-extensions-and-renyi-orders--partner-reduction} decomposes $\pi = \frac{7}{12} q_0 + \frac{1}{6} e_1 + \frac{1}{4} e_2$ and yields $\PMAP(\pi; K \otimes_\Theta E) - \PMAP(\pi; L_{3/4} \otimes_\Theta E) = -\frac{1}{72}$.)
+
+\emph{Step 3: $K \not\succeq_{1\text{-}\LN} L_{2/3}$ (hence $K \not\succeq_{\alpha\text{-}\LN} L_{2/3}$ for all $\alpha \in [1, \infty]$).}
+Take the interior prior $p = (\frac{1}{30}, \frac{28}{30}, \frac{1}{30}) \in \intr(\Delta_3)$ and tangent vector $v = (1, 1, -2)$ ($\sum_i v_i = 0$). Under $K$, the column inner products are $K_{\bullet, 0}^\top v = 0$, $K_{\bullet, 1}^\top v = 1$, $K_{\bullet, 2}^\top v = -1$, with $K_{\bullet, 1}^\top p = \frac{19}{30}$ and $K_{\bullet, 2}^\top p = \frac{1}{3}$, so the directional Fisher information (defined in~\eqref{eq:partner-extensions-and-renyi-orders--fisher-dir} below) is
+\[
+ F_K(p; v) = 0 + \frac{1^2}{19/30} + \frac{(-1)^2}{1/3} = \frac{30}{19} + 3 = \frac{87}{19}.
+\]
+Under $L_{2/3} = \frac{1}{9}\circmat(5, 1, 3)$, we have $L_{\bullet, 0}^\top v = \frac{2}{3}$, $L_{\bullet, 1}^\top v = 0$, $L_{\bullet, 2}^\top v = -\frac{2}{3}$, with $L_{\bullet, 0}^\top p = \frac{1}{3}$ and $L_{\bullet, 2}^\top p = \frac{2}{15}$, so
+\[
+ F_{L_{2/3}}(p; v) = \frac{(2/3)^2}{1/3} + 0 + \frac{(-2/3)^2}{2/15} = \frac{4}{3} + \frac{10}{3} = \frac{14}{3}.
+\]
+Therefore $F_K(p; v) - F_{L_{2/3}}(p; v) = \frac{87}{19} - \frac{14}{3} = -\frac{5}{57} < 0$. By van Dijk's and Makur--Polyanskiy's characterization of $1$-less-noisy~\cite{partner-extensions-and-renyi-orders--vanDijk1997,partner-extensions-and-renyi-orders--MakurPolyanskiy2018} and Theorem~\ref{thm:partner-extensions-and-renyi-orders--renyi-hierarchy-cp}(a), $K \not\succeq_{\alpha\text{-}\LN} L_{2/3}$ for every $\alpha \in [1, \infty]$. Finally, for $d > 3$, appending an identity block $I_{d - 3}$ on the remaining $d - 3$ states preserves all-prior $\PMAP$ dominance (by positive $1$-homogeneity on the first three coordinates) and preserves the $1$-LN violation at the interior prior $\bigl((1 - \eta)p, \frac{\eta}{d - 3}, \dots, \frac{\eta}{d - 3}\bigr)$ with tangent $(v, 0, \dots, 0)$ (for any $\eta \in (0, 1)$), so partner-$\PMAP$ dominance never implies $\alpha$-LN for any $\alpha \in [1, \infty]$. In the reverse direction, appending an identity block $I_{d - 2}$ to $\BEC(\varepsilon)$ vs $\BSC(p)$ for $\varepsilon \in (2p, \varepsilon_2(p)]$ (Theorem~\ref{thm:partner-extensions-and-renyi-orders--biso-phase-transition}(a) and Theorem~\ref{thm:partner-extensions-and-renyi-orders--renyi-hierarchy-cp}(a)) yields channels satisfying both $2$-LN and $1$-LN that fail partner-$\PMAP$ dominance (since $\PMAP$ on priors supported on the first two states reduces to $d = 2$, hence Blackwell sufficiency), establishing mutual incomparability for $\alpha \in \{1, 2\}$.
+\end{proof}\proves{thm:partner-extensions-and-renyi-orders--partner-dichotomy}\uses{thm:partner-extensions-and-renyi-orders--partner-dichotomy,lem:partner-extensions-and-renyi-orders--partner-reduction,thm:partner-extensions-and-renyi-orders--renyi-hierarchy-cp,thm:partner-extensions-and-renyi-orders--biso-phase-transition}\ReaderCites{partner-extensions-and-renyi-orders--Blackwell1953,partner-extensions-and-renyi-orders--vanDijk1997,partner-extensions-and-renyi-orders--MakurPolyanskiy2018}
+\section{Pre-composition extensions and the completely positive cone}\label{sec:partner-extensions-and-renyi-orders--renyi}
+
+We now prove Theorem~\ref{thm:partner-extensions-and-renyi-orders--renyi-hierarchy-cp}. Throughout, for a channel $K : \Theta \to \mathcal{P}(\mathcal{X})$, an interior prior $p \in \intr(\Delta(\Theta))$, and a tangent vector $v \in \R^d$ with $\sum_{\theta \in \Theta} v(\theta) = 0$, taking the output Shannon entropy $H(K^\top p) := -\sum_x (K^\top p)_x \ln(K^\top p)_x$ in nats, the directional Fisher information (the second directional derivative of $-H(K^\top p)$ along~$v$) is
+\begin{equation}\label{eq:partner-extensions-and-renyi-orders--fisher-dir}
+ F_K(p; v) := \sum_{\substack{x \in \mathcal{X} \\ K_{\bullet, x}^\top p > 0}} \frac{(K_{\bullet, x}^\top v)^2}{K_{\bullet, x}^\top p}.
+\end{equation}
+Recall from~\cite{partner-extensions-and-renyi-orders--vanDijk1997,partner-extensions-and-renyi-orders--MakurPolyanskiy2018} that $K \succeq_{1\text{-}\LN} L$ holds if and only if $p \mapsto H(L^\top p) - H(K^\top p)$ is convex on $\Delta(\Theta)$ (equivalently, $p \mapsto H(K^\top p) - H(L^\top p)$ is concave on $\Delta(\Theta)$), which is equivalent to $F_K(p; v) \ge F_L(p; v)$ for all $p \in \intr(\Delta(\Theta))$ and all $v \in \R^d$ with $\sum_\theta v(\theta) = 0$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:partner-extensions-and-renyi-orders--renyi-hierarchy-cp}]
+\emph{Part (a).} If $K \succeq_{\Blk} L$, write $L = K M$ with $M$ row-stochastic ($\sum_y M_{x, y} = 1$, $M_{x, y} \ge 0$). For any $\alpha \in (1, \infty]$, $k \ge 1$, and $U \in \R_{\ge 0}^{k \times d}$, the triangle inequality for $\|\cdot\|_\alpha$ gives
+\[
+ \sum_y \|U L_{\bullet, y}\|_\alpha
+ = \sum_y \Bigl\|\sum_x M_{x, y}\, U K_{\bullet, x}\Bigr\|_\alpha
+ \le \sum_y \sum_x M_{x, y}\,\|U K_{\bullet, x}\|_\alpha
+ = \sum_x \|U K_{\bullet, x}\|_\alpha,
+\]
+so $K \succeq_{\alpha\text{-}\LN} L$. At $\alpha = \infty$,~\eqref{eq:partner-extensions-and-renyi-orders--alpha-ln-matrix} says $\sum_x \max_a (U K)_{a, x} \ge \sum_y \max_a (U L)_{a, y}$ for every $k \ge 1$ and $U \in \R_{\ge 0}^{k \times d}$. Since adding a constant $c$ to every entry of a bounded payoff matrix $V \in \R^{k \times d}$ shifts both sides by $c \sum_\theta \pi(\theta)$ under any prior $\pi$ (absorbing $\pi$ into the columns of $U$), $\infty$-LN is equivalent to Blackwell sufficiency~\cite{partner-extensions-and-renyi-orders--Blackwell1953}; this is Corollary~3 of Buscemi~\cite{partner-extensions-and-renyi-orders--Buscemi2016}.
+
+To prove $K \succeq_{\alpha\text{-}\LN} L \implies K \succeq_{1\text{-}\LN} L$ for any $\alpha \in (1, \infty)$, fix $p \in \intr(\Delta(\Theta))$ and $v \in \R^d$ with $\sum_\theta v(\theta) = 0$. For all sufficiently small $\eta > 0$, both $p + \eta v$ and $p - \eta v$ lie in $\R_{\ge 0}^d$, so the $2 \times d$ matrix
+\[
+ U_\eta := \begin{pmatrix} (p + \eta v)^\top \\ (p - \eta v)^\top \end{pmatrix} \in \R_{\ge 0}^{2 \times d}
+\]
+is admissible in~\eqref{eq:partner-extensions-and-renyi-orders--alpha-ln-matrix}. For each output $x$ with $a_x := K_{\bullet, x}^\top p > 0$, set $b_x := K_{\bullet, x}^\top v$ (any column with $a_x = 0$ is identically zero since $p > 0$ and $K \ge 0$, contributing $0$). Expanding $(1 \pm u)^\alpha = 1 \pm \alpha u + \frac{\alpha(\alpha - 1)}{2} u^2 + O(u^3)$ as $u = \eta b_x / a_x \to 0$,
+\begin{align*}
+ \|U_\eta K_{\bullet, x}\|_\alpha
+ &= a_x \Bigl((1 + u)^\alpha + (1 - u)^\alpha\Bigr)^{1/\alpha} \\
+ &= 2^{1/\alpha} a_x \left(1 + \frac{\alpha(\alpha - 1)}{2} u^2 + O(u^4)\right)^{1/\alpha}
+ = 2^{1/\alpha}\left(a_x + \frac{\alpha - 1}{2}\eta^2 \frac{b_x^2}{a_x} + O(\eta^4)\right).
+\end{align*}
+Summing over $x$ and using $\sum_x a_x = \one_d^\top p = 1$ yields
+\begin{equation}\label{eq:partner-extensions-and-renyi-orders--alpha-to-fisher}
+ \sum_{x \in \mathcal{X}} \|U_\eta K_{\bullet, x}\|_\alpha
+ = 2^{1/\alpha}\left(1 + \frac{\alpha - 1}{2}\eta^2 F_K(p; v) + O(\eta^4)\right).
+\end{equation}
+Comparing~\eqref{eq:partner-extensions-and-renyi-orders--alpha-to-fisher} for $K$ and $L$, dividing by $2^{1/\alpha}\frac{\alpha - 1}{2}\eta^2 > 0$, and letting $\eta \to 0^+$ gives $F_K(p; v) \ge F_L(p; v)$ for all $p \in \intr(\Delta(\Theta))$ and $v \perp \one_d$, hence $K \succeq_{1\text{-}\LN} L$. That $K \succeq_{1\text{-}\LN} L \implies K \succeq_{1\text{-}\MC} L$ is immediate by taking $A = \Theta$~\cite{partner-extensions-and-renyi-orders--KornerMarton1975}.
+
+\emph{Part (b).} When $\alpha = 2$, $\|U K_{\bullet, x}\|_2 = \sqrt{K_{\bullet, x}^\top (U^\top U) K_{\bullet, x}}$. As $k \ge 1$ and $U \in \R_{\ge 0}^{k \times d}$ range freely, the Gram matrix $M = U^\top U$ sweeps out precisely the cone $\CP_d$ of $d \times d$ completely positive matrices, proving~\eqref{eq:partner-extensions-and-renyi-orders--cp-characterization}. Since $\CP_d$ is the conic hull of $\{u u^\top : u \in \R_{\ge 0}^d\}$ inside the $\binom{d + 1}{2}$-dimensional real vector space $\Sym_d(\R)$, Carath\'eodory's theorem for cones immediately ensures that every $M \in \CP_d$ has a factorization $M = U^\top U$ with $U \in \R_{\ge 0}^{k \times d}$ and $k \le \binom{d + 1}{2}$; thus an auxiliary alphabet of size $|\mathcal{A}| \le \cprank_d \le \binom{d + 1}{2}$ suffices independently of $|\mathcal{X}|$ and $|\mathcal{Y}|$. For $d \le 4$ we have $\CP_d = \DNN_d$ by~\cite{two-draws-detect-positivity--MaxfieldMinc} and $\cprank_d = d$, see~\cite{partner-extensions-and-renyi-orders--ShakedMonderer2015}. Barioli and Berman~\cite{partner-extensions-and-renyi-orders--BarioliBerman2003} proved $\cprank_d \le \binom{d + 1}{2} - 1$ for $d \ge 3$, and Shaked-Monderer, Berman, Bomze, Jarre, and Schachinger~\cite{partner-extensions-and-renyi-orders--ShakedMonderer2015} proved $\cprank_d \le \binom{d + 1}{2} - 4$ for $d \ge 5$; for $d = 4$ the last bound is $6 \ge 4$.
+
+\emph{Part (c).} Fix distinct states $\theta_0 \ne \theta_1$ and $\alpha \in (1, \infty]$, and test $A = \Theta$ with the diagonal matrix $U_t \in \R_{\ge 0}^{d \times d}$ putting weight $1$ on $\theta_0$, weight $t > 0$ on $\theta_1$, and $0$ on all other states. For every output $x$ with $K(\theta_0, x) > 0$, as $t \to 0^+$ we have $\|U_t K_{\bullet, x}\|_\alpha = K(\theta_0, x) + O(t^\alpha) = K(\theta_0, x) + o(t)$ for $\alpha \in (1, \infty)$ (since $\alpha > 1$) and $\|U_t K_{\bullet, x}\|_\infty = K(\theta_0, x)$ identically for all sufficiently small $t > 0$. For every output $x$ with $K(\theta_0, x) = 0$, we have $\|U_t K_{\bullet, x}\|_\alpha = t K(\theta_1, x)$ for all $\alpha \in (1, \infty]$. Summing over $x$ and using $\sum_x K(\theta_0, x) = 1$ gives
+\[
+ \sum_{x \in \mathcal{X}} \|U_t K_{\bullet, x}\|_\alpha
+ = 1 + t \sum_{x : K(\theta_0, x) = 0} K(\theta_1, x) + o(t).
+\]
+Comparing $K$ and $L$ and dividing by $t \to 0^+$ establishes~\eqref{eq:partner-extensions-and-renyi-orders--zero-likelihood}. When $K = \BSC(p)$ ($p \in (0, \frac{1}{2})$) and $L = \BEC(\varepsilon)$, every entry of $K$ is strictly positive so the left-hand side of~\eqref{eq:partner-extensions-and-renyi-orders--zero-likelihood} is $0$, while the right-hand side is $1 - \varepsilon$, forcing $\varepsilon = 1$ already under $\alpha$-more-capable (and hence under $\alpha$-less-noisy).
+\end{proof}\proves{thm:partner-extensions-and-renyi-orders--renyi-hierarchy-cp}\uses{thm:partner-extensions-and-renyi-orders--renyi-hierarchy-cp,eq:partner-extensions-and-renyi-orders--fisher-dir,eq:partner-extensions-and-renyi-orders--alpha-ln-matrix,eq:partner-extensions-and-renyi-orders--cp-characterization,eq:partner-extensions-and-renyi-orders--zero-likelihood}\ReaderCites{partner-extensions-and-renyi-orders--Blackwell1953,partner-extensions-and-renyi-orders--Buscemi2016,partner-extensions-and-renyi-orders--KornerMarton1975,partner-extensions-and-renyi-orders--vanDijk1997,partner-extensions-and-renyi-orders--MakurPolyanskiy2018,two-draws-detect-positivity--MaxfieldMinc,partner-extensions-and-renyi-orders--BarioliBerman2003,partner-extensions-and-renyi-orders--ShakedMonderer2015}
+\section{BISO extremality of the binary erasure channel at order two and its failure below}\label{sec:partner-extensions-and-renyi-orders--biso}
+
+Recall that a finite binary-input symmetric-output ($\BISO$) channel $W$ decomposes into a direct sum (output-labelled mixture) of binary symmetric subchannels $W = \bigoplus_{i=1}^m \lambda_i\,\BSC(p_i)$ with $\lambda_i > 0$, $\sum_{i=1}^m \lambda_i = 1$, and $p_i \in [0, \frac{1}{2}]$ (an erasure output with equal transition probabilities from inputs $0$ and $1$ is the case $p_i = \frac{1}{2}$). For any $\alpha > 1$, the $\alpha$-capacity of $W$ is attained by the uniform input distribution~\cite{partner-extensions-and-renyi-orders--Hirche2025BISO} and is a strictly increasing function of
+\begin{equation}\label{eq:partner-extensions-and-renyi-orders--dC-biso}
+ d_C^{(\alpha)}(W) := \sum_{i=1}^m \lambda_i \bigl((1 - p_i)^\alpha + p_i^\alpha\bigr)^{1/\alpha},
+\end{equation}
+with $d_C^{(\alpha)}(\BEC(\varepsilon)) = (1 - \varepsilon) + \varepsilon \cdot 2^{1/\alpha - 1} = 1 - \varepsilon(1 - 2^{1/\alpha - 1})$. In particular, $C_\alpha(\BEC(\varepsilon)) \ge C_\alpha(W)$ holds if and only if
+\[
+ \varepsilon \le \frac{1 - d_C^{(\alpha)}(W)}{1 - 2^{1/\alpha - 1}}
+ = \sum_{i=1}^m \lambda_i\,\varepsilon_{\MC}(\alpha, p_i).
+\]
+
+\begin{lemma}[Core $\ell_2$ inequality for $\BEC(\varepsilon_2(p))$ vs $\BSC(p)$]\label{lem:partner-extensions-and-renyi-orders--alpha2-core}
+For every $p \in (0, \frac{1}{2})$ ($q := 1 - p$), every $k \ge 1$, and all vectors $u, v \in \R_{\ge 0}^k$,
+\begin{equation}\label{eq:partner-extensions-and-renyi-orders--alpha2-core}
+ \|q u + p v\|_2 + \|p u + q v\|_2
+ \;\le\;
+ \bigl(1 - \varepsilon_2(p)\bigr)\bigl(\|u\|_2 + \|v\|_2\bigr) + \varepsilon_2(p)\,\|u + v\|_2,
+\end{equation}
+where $\varepsilon_2(p) = (2 + \sqrt{2})\bigl(1 - \sqrt{q^2 + p^2}\bigr)$.
+\end{lemma}\uses{sec:partner-extensions-and-renyi-orders--intro,eq:partner-extensions-and-renyi-orders--eps-mc}
+
+\begin{proof}
+If $u = v = 0$, both sides vanish. Otherwise set $a := \|u\|_2 \ge 0$, $b := \|v\|_2 \ge 0$, $R := \|u + v\|_2 > 0$, $w := (a + b)/R$, and $\delta := (a - b)/R$. Since $u, v \in \R_{\ge 0}^k$ implies $\langle u, v \rangle \ge 0$, we have $a^2 + b^2 \le R^2 \le (a + b)^2$. Dividing by $R^2$ gives
+\[
+ 1 \le w \le \sqrt{2},
+ \qquad
+ w^2 + \delta^2 = \frac{2(a^2 + b^2)}{R^2} \le 2,
+\]
+and hence $\delta^2 \le 2 - w^2 \le w^2$ (as $w^2 \ge 1$). Set $s := (q - p)^2 = 1 - 4pq \in (0, 1)$, $X := \|q u + p v\|_2$, and $Y := \|p u + q v\|_2$. Substituting $2\langle u, v \rangle = R^2 - a^2 - b^2$ into $X^2 = q^2 a^2 + p^2 b^2 + 2pq\langle u, v \rangle$ and $Y^2 = p^2 a^2 + q^2 b^2 + 2pq\langle u, v \rangle$ yields
+\[
+ X^2 + Y^2 = s(a^2 + b^2) + 2pq R^2 = R^2\left(\frac{1 - s}{2} + \frac{s}{2}(w^2 + \delta^2)\right),
+\]
+\[
+ X^2 - Y^2 = (q^2 - p^2)(a^2 - b^2) = (q - p)(a + b)(a - b) = \sqrt{s}\, R^2 w \delta.
+\]
+Define
+\begin{align*}
+ S &:= \frac{X^2 + Y^2}{2 R^2} = \frac{1 - s + s(w^2 + \delta^2)}{4},
+ \qquad
+ S_0 := \frac{1 - s + s w^2}{4}, \\
+ D &:= \left(\frac{X^2 - Y^2}{2 R^2}\right)^2 = \frac{s w^2 \delta^2}{4}.
+\end{align*}
+Note that $S^2 - D = (X Y / R^2)^2 \ge 0$, and $2 S_0 - S = \frac{1 - s + s(w^2 - \delta^2)}{4} > 0$ because $1 - s = 4pq > 0$ and $\delta^2 \le w^2$. A direct factorization gives
+\begin{equation}\label{eq:partner-extensions-and-renyi-orders--S0-reduction}
+ \begin{aligned}
+  (2 S_0 - S)^2 - (S^2 - D)
+  &= D - 4 S_0(S - S_0) \\
+  &= \frac{s w^2 \delta^2}{4} - \frac{1 - s + s w^2}{4}\cdot s\delta^2
+   = \frac{s\delta^2}{4}(1 - s)(w^2 - 1) \ge 0.
+ \end{aligned}
+\end{equation}
+Taking square roots yields $\sqrt{S^2 - D} \le 2 S_0 - S$, so $(X + Y)^2 / R^2 = 2 S + 2\sqrt{S^2 - D} \le 4 S_0$, i.e.,
+\[
+ \frac{X + Y}{R} \;\le\; 2\sqrt{S_0} = \sqrt{4pq + (q - p)^2 w^2} =: h(w).
+\]
+On $[1, \sqrt{2}]$, the function $h$ is strictly convex since $h''(w) = 4pq(q - p)^2 / h(w)^3 > 0$. Therefore $h(w)$ lies below its secant line joining $(1, h(1)) = (1, 1)$ and $(\sqrt{2}, h(\sqrt{2})) = (\sqrt{2}, \sqrt{2(q^2 + p^2)})$, which is
+\[
+ 1 + \frac{\sqrt{2(q^2 + p^2)} - 1}{\sqrt{2} - 1}(w - 1)
+ = \bigl(1 - \varepsilon_2(p)\bigr) w + \varepsilon_2(p).
+\]
+Multiplying $\frac{X + Y}{R} \le (1 - \varepsilon_2(p)) w + \varepsilon_2(p)$ by $R = \|u + v\|_2$ gives~\eqref{eq:partner-extensions-and-renyi-orders--alpha2-core}.
+\end{proof}\proves{lem:partner-extensions-and-renyi-orders--alpha2-core}\uses{lem:partner-extensions-and-renyi-orders--alpha2-core,eq:partner-extensions-and-renyi-orders--alpha2-core,eq:partner-extensions-and-renyi-orders--S0-reduction}
+
+\begin{remark}[Role of nonnegativity: $\CP_2$ versus $\PSD_2$]\label{rem:partner-extensions-and-renyi-orders--psd2-vs-cp2}
+The hypothesis $u, v \in \R_{\ge 0}^k$ enters Lemma~\ref{lem:partner-extensions-and-renyi-orders--alpha2-core} solely through $\langle u, v \rangle \ge 0$ (i.e., $M = U^\top U \in \CP_2$). If one replaces $\CP_2$ in~\eqref{eq:partner-extensions-and-renyi-orders--cp-characterization} by $\PSD_2$ (allowing $\langle u, v \rangle < 0$), then setting $u = -v \ne 0$ gives $\|u + v\|_2 = 0$ and $\|q u + p v\|_2 + \|p u + q v\|_2 = (1 - 2p)(\|u\|_2 + \|v\|_2)$, which forces $1 - \varepsilon \ge 1 - 2p$, i.e., $\varepsilon \le 2p$ (Blackwell sufficiency). Thus restricting the quadratic-root test from $\PSD_2$ to $\CP_2$ is precisely what opens the strict interval $(2p, \varepsilon_2(p)]$.
+\end{remark}\uses{lem:partner-extensions-and-renyi-orders--alpha2-core,thm:partner-extensions-and-renyi-orders--renyi-hierarchy-cp}
+
+\begin{proof}[Proof of Theorem~\ref{thm:partner-extensions-and-renyi-orders--biso-phase-transition}]
+\emph{Part (a).} For any finite $\BISO$ channel $W = \bigoplus_{i=1}^m \lambda_i\,\BSC(p_i)$ and any $U \in \R_{\ge 0}^{k \times 2}$ with columns $u, v \in \R_{\ge 0}^k$, applying Lemma~\ref{lem:partner-extensions-and-renyi-orders--alpha2-core} to each component $\BSC(p_i)$ (for $p_i = 0$ and $p_i = \frac{1}{2}$,~\eqref{eq:partner-extensions-and-renyi-orders--alpha2-core} holds trivially as an equality with $\varepsilon_2(0) = 0$ and $\varepsilon_2(\frac{1}{2}) = 1$) and summing with weights $\lambda_i$ yields
+\begin{align*}
+ \sum_{y} \|U W_{\bullet, y}\|_2
+ &= \sum_{i=1}^m \lambda_i \bigl(\|(1 - p_i)u + p_i v\|_2 + \|p_i u + (1 - p_i) v\|_2\bigr) \\
+ &\le (1 - \bar{\varepsilon})\bigl(\|u\|_2 + \|v\|_2\bigr) + \bar{\varepsilon}\|u + v\|_2
+ = \sum_{x} \|U \BEC(\bar{\varepsilon})_{\bullet, x}\|_2,
+\end{align*}
+where $\bar{\varepsilon} := \sum_{i=1}^m \lambda_i\,\varepsilon_2(p_i) = (2 + \sqrt{2})(1 - d_C^{(2)}(W))$. Since $\BEC(\varepsilon) \succeq_{\Blk} \BEC(\bar{\varepsilon})$ for $\varepsilon \le \bar{\varepsilon}$, this proves $\varepsilon \le \bar{\varepsilon} \implies \BEC(\varepsilon) \succeq_{2\text{-}\LN} W$. Conversely, evaluating~\eqref{eq:partner-extensions-and-renyi-orders--alpha-ln-matrix} at $U = I_2$ (uniform prior, $A = \Theta$) forces $d_C^{(2)}(\BEC(\varepsilon)) \ge d_C^{(2)}(W)$, i.e., $\varepsilon \le \bar{\varepsilon}$, proving~\eqref{eq:partner-extensions-and-renyi-orders--biso-extremal}.
+
+For the strict chain~\eqref{eq:partner-extensions-and-renyi-orders--four-way-chain} on $p \in (0, \frac{1}{2})$, set $u := 4p(1 - p) \in (0, 1)$ and $s := 2p \in (0, 1)$. First, $f(u) := (2 + \sqrt{2})(1 - \sqrt{1 - u/2})$ is strictly convex on $[0, 1]$ ($f''(u) = (2 + \sqrt{2})/(16(1 - u/2)^{3/2}) > 0$) with $f(0) = 0$ and $f(1) = 1$, so $\varepsilon_2(p) = f(u) < u = 4p(1 - p)$. Second, $1 - 2p(1 - p) = 1 - s + \frac{1}{2}s^2$ and $1 - (1 - 1/\sqrt{2}) s > 0$, while
+\[
+ \Bigl(1 - \Bigl(1 - \frac{1}{\sqrt{2}}\Bigr)s\Bigr)^2 - \Bigl(1 - s + \frac{s^2}{2}\Bigr)
+ = (\sqrt{2} - 1) s(1 - s) > 0,
+\]
+so $\sqrt{1 - 2p(1 - p)} < 1 - (1 - 1/\sqrt{2}) s$, which rearranges to $2p = s < \varepsilon_2(p)$. Third, $g(p) := h_2(p) - 4p(1 - p)$ satisfies $g(0) = g(\frac{1}{2}) = g'(\frac{1}{2}) = 0$, $g'(0^+) = +\infty$, and $g''(p) = 8 - (p(1 - p)\ln 2)^{-1}$, which changes sign exactly once on $(0, \frac{1}{2})$ (from $-$ to $+$); hence $g'$ decreases to a negative minimum and rises to $0$ at $\frac{1}{2}$, crossing $0$ once from $+$ to $-$, so $g(p) > 0$ on $(0, \frac{1}{2})$.
+
+\emph{Part (b).} Fix $\alpha \in (1, 2)$, $p \in (0, \frac{1}{2})$, $q = 1 - p$, and $\varepsilon := \varepsilon_{\MC}(\alpha, p)$. Evaluate~\eqref{eq:partner-extensions-and-renyi-orders--alpha-ln-matrix} on the binary auxiliary matrix $U_r := \bigl(\begin{smallmatrix} 1 & r \\ r & 1 \end{smallmatrix}\bigr)$ ($r \ge 0$) and define
+\begin{align*}
+ \Delta(r) := \frac{1}{2}\Bigl[&(1 - \varepsilon)\cdot 2(1 + r^\alpha)^{1/\alpha} + \varepsilon \cdot 2^{1/\alpha}(1 + r) \\
+ &- 2\bigl((q + p r)^\alpha + (p + q r)^\alpha\bigr)^{1/\alpha}\Bigr].
+\end{align*}
+By definition of $\varepsilon_{\MC}(\alpha, p)$, $\Delta(0) = 0$. Since $\alpha > 1$, $(1 + r^\alpha)^{1/\alpha} = 1 + o(r)$ as $r \to 0^+$, so differentiating at $r = 0^+$ yields
+\[
+ C_1(\alpha, p) := \Delta'(0^+)
+ = \varepsilon_{\MC}(\alpha, p)\,2^{1/\alpha - 1}
+   - (q^\alpha + p^\alpha)^{1/\alpha - 1}\bigl(q^{\alpha - 1} p + p^{\alpha - 1} q\bigr).
+\]
+For every $p \in (0, \frac{1}{2})$ and $\alpha \in (1, 2)$, three non-asymptotic bounds hold: (i) $(q^\alpha + p^\alpha)^{1/\alpha} > q = 1 - p$, hence $1 - (q^\alpha + p^\alpha)^{1/\alpha} < p$; (ii) $q^\alpha + p^\alpha < q + p = 1$ and $1/\alpha - 1 < 0$, hence $(q^\alpha + p^\alpha)^{1/\alpha - 1} > 1$; and (iii) $q^{\alpha - 1} p + p^{\alpha - 1} q > (1 - p) p^{\alpha - 1} > \frac{1}{2} p^{\alpha - 1}$. Combining (i)--(iii) gives
+\[
+ C_1(\alpha, p)
+ < \frac{2^{1/\alpha - 1}}{1 - 2^{1/\alpha - 1}}\, p - \frac{1}{2} p^{\alpha - 1}
+ = p^{\alpha - 1}\left(\frac{p^{2 - \alpha}}{2^{1 - 1/\alpha} - 1} - \frac{1}{2}\right) \le 0
+\]
+whenever $p^{2 - \alpha} \le \frac{1}{2}(2^{1 - 1/\alpha} - 1)$. For every such $p$, $\Delta(r) < 0$ for sufficiently small $r > 0$, proving $\BEC(\varepsilon_{\MC}(\alpha, p)) \not\succeq_{\alpha\text{-}\LN} \BSC(p)$.
+
+Finally, set $p = \frac{1 - \delta}{2}$ and $q = \frac{1 + \delta}{2}$ as $\delta \to 0^+$. Then $4p(1 - p) = 1 - \delta^2$, whereas
+\begin{align*}
+ (q^\alpha + p^\alpha)^{1/\alpha}
+ &= 2^{1/\alpha - 1}\left(1 + \frac{\alpha(\alpha - 1)}{2}\delta^2 + O(\delta^4)\right)^{1/\alpha} \\
+ &= 2^{1/\alpha - 1}\left(1 + \frac{\alpha - 1}{2}\delta^2 + O(\delta^4)\right),
+\end{align*}
+so $\varepsilon_{\MC}(\alpha, p) = 1 - \frac{(\alpha - 1) 2^{1/\alpha - 1}}{2(1 - 2^{1/\alpha - 1})}\delta^2 + O(\delta^4)$. The coefficient of $\delta^2$ is strictly less than $1$ iff $(\alpha + 1) 2^{1/\alpha} < 4$. On $[1, 2]$, $\frac{d}{d\alpha}\log\bigl((\alpha + 1)2^{1/\alpha}\bigr) = \frac{1}{\alpha + 1} - \frac{\ln 2}{\alpha^2}$ changes sign exactly once from $-$ to $+$, while $(\alpha + 1)2^{1/\alpha}$ equals $4$ at $\alpha = 1$ and $3\sqrt{2} > 4$ at $\alpha = 2$. Hence $(\alpha + 1)2^{1/\alpha} < 4$ holds precisely on $(1, \alpha_*)$ ($\alpha_* \approx 1.5782162189$), where $\varepsilon_{\MC}(\alpha, p) > 4p(1 - p)$ for all sufficiently small $\delta > 0$. Evaluating~\eqref{eq:partner-extensions-and-renyi-orders--fisher-dir} at $p_0 = (\frac{1}{2}, \frac{1}{2})$ along $v = (1, -1)$ gives $F_{\BEC(\varepsilon)}(p_0; v) = 4(1 - \varepsilon)$ and $F_{\BSC(p)}(p_0; v) = 4(1 - 2p)^2 = 4(1 - 4p(1 - p))$, so $F_{\BEC(\varepsilon)}(p_0; v) - F_{\BSC(p)}(p_0; v) = 4(4p(1 - p) - \varepsilon) < 0$, refuting $1$-LN and (by Theorem~\ref{thm:partner-extensions-and-renyi-orders--renyi-hierarchy-cp}(a)) $\alpha$-LN.
+\end{proof}\proves{thm:partner-extensions-and-renyi-orders--biso-phase-transition}\uses{thm:partner-extensions-and-renyi-orders--biso-phase-transition,lem:partner-extensions-and-renyi-orders--alpha2-core,thm:partner-extensions-and-renyi-orders--renyi-hierarchy-cp,eq:partner-extensions-and-renyi-orders--dC-biso,eq:partner-extensions-and-renyi-orders--four-way-chain}\ReaderCites{partner-extensions-and-renyi-orders--Hirche2025BISO,partner-extensions-and-renyi-orders--KornerMarton1975}
+\section{Finite-precision marginal supply and torsion ambiguity}\label{sec:partner-extensions-and-renyi-orders--smith}
+
+We prove Theorem~\ref{thm:partner-extensions-and-renyi-orders--finite-precision-smith}, connecting integer marginal-incidence maps to the exactness criteria in the chapters ``\href{https://tavisrudd.github.io/init-working-notes/categories-and-discrete-structures.pdf\#nameddest=part.E22}{Two Exact Reductions Force Their Common Refinement Exactly When the Graph of Their Cell Intersections Is a Forest or the Refinement Separates All Points}'' and ``Three Exact Reductions of a Markov Chain That Each Forget a Different One of Three Coordinates Force the Triple If Every State Has at Most Three Successors'' of this volume.
+
+\begin{proof}[Proof of Theorem~\ref{thm:partner-extensions-and-renyi-orders--finite-precision-smith}]
+\emph{Part (a).} By the Smith normal form over the principal ideal domain~$\Z$, there exist unimodular matrices $P \in \GL_{r_{\mathrm{rows}}}(\Z)$ and $Q \in \GL_j(\Z)$ such that $P S Q = D$, where $D_{i, i} = d_i$ for $1 \le i \le r$ ($d_1 \mid d_2 \mid \cdots \mid d_r$, $d_i > 0$) and all other entries of $D$ are $0$. Reducing modulo $p^k$, $P \bmod p^k$ and $Q \bmod p^k$ are automorphisms of $(\Z/p^k\Z)^{r_{\mathrm{rows}}}$ and $(\Z/p^k\Z)^j$, respectively. Setting $y = Q^{-1} x \in (\Z/p^k\Z)^j$, the congruence $S x \equiv 0 \pmod{p^k}$ is equivalent to
+\[
+ d_i y_i \equiv 0 \pmod{p^k} \quad (1 \le i \le r),
+\]
+with $y_{r + 1}, \dots, y_j \in \Z/p^k\Z$ unconstrained. For each $1 \le i \le r$, the congruence $d_i y_i \equiv 0 \pmod{p^k}$ has exactly $\gcd(d_i, p^k) = p^{\min(k, v_p(d_i))}$ solutions in $\Z/p^k\Z$, while each of the $j - r$ free coordinates has $p^k$ choices. Multiplying yields $|\ker(S \bmod p^k)| = p^{L_p(S; k)}$ with $L_p(S; k) = k(j - r) + \sum_{i = 1}^r \min(k, v_p(d_i))$.
+
+\emph{Part (b).} Let $\mathcal{P}_1, \mathcal{P}_2$ be two partitions of a finite set, and let $S$ be the incidence matrix whose columns index the nonempty intersection cells $C \in \mathcal{P}_1 \vee \mathcal{P}_2$ and whose rows index the blocks of $\mathcal{P}_1$ and $\mathcal{P}_2$. Each column of $S$ has exactly two entries equal to~$1$—one in the $\mathcal{P}_1$-rows and one in the $\mathcal{P}_2$-rows—and all other entries~$0$. Thus $S$ is the vertex--edge incidence matrix of a bipartite graph, which is totally unimodular: every square submatrix has determinant in $\{0, \pm 1\}$. Since $\prod_{i=1}^r d_i$ is the greatest common divisor of all nonzero $r \times r$ minors of~$S$, we obtain $d_1 = \cdots = d_r = 1$, so $v_p(d_i) = 0$ for every prime~$p$ and $L_p(S; k) = k(j - r)$ for all $p$ and $k \ge 1$.
+
+\emph{Part (c).} Order the $4$-element $3$-bit even-parity support as $(000, 011, 101, 110)$. The $4 \times 4$ matrix recording the total mass and the three single-bit marginals ($b_1 = 1$, $b_2 = 1$, $b_3 = 1$) is
+\[
+ A := \begin{pmatrix}
+  1 & 1 & 1 & 1 \\
+  0 & 0 & 1 & 1 \\
+  0 & 1 & 0 & 1 \\
+  0 & 1 & 1 & 0
+ \end{pmatrix},
+\]
+and the three complementary $b_i = 0$ marginals are $\Z$-linear combinations of the rows of~$A$ (total mass minus $b_i = 1$), so $A$ encodes the full single-bit marginal system over~$\Z$. With the unimodular matrices
+\[
+ P := \begin{pmatrix}
+  1 & 0 & 0 & 0 \\
+  0 & 1 & 0 & 0 \\
+  0 & 0 & 1 & 0 \\
+  0 & 1 & 1 & -1
+ \end{pmatrix},
+ \qquad
+ Q := \begin{pmatrix}
+  1 & -1 & -1 & 1 \\
+  0 & 0 & 1 & -1 \\
+  0 & 1 & 0 & -1 \\
+  0 & 0 & 0 & 1
+ \end{pmatrix},
+\]
+we have $\det P = -1$, $\det Q = -1$, and direct multiplication gives $P A Q = \diag(1, 1, 1, 2)$, hence $\det A = 2$ and $r = j = 4$. Thus $j - r = 0$ (unique real reconstruction of weight vectors on the $4$-element support from the three single-bit views and total mass), while part~(a) gives $L_2(A; k) = \min(k, 1) = 1$ (so $|\ker(A \bmod 2^k)| = 2$, generated by $(2^{k-1}, 2^{k-1}, 2^{k-1}, 2^{k-1})^\top \bmod 2^k$) for every $k \ge 1$ and $L_p(A; k) = 0$ for every odd prime~$p$.
+\end{proof}\proves{thm:partner-extensions-and-renyi-orders--finite-precision-smith}\uses{thm:partner-extensions-and-renyi-orders--finite-precision-smith,eq:partner-extensions-and-renyi-orders--smith-missing-length}
+\section{Limits and open questions}\label{sec:partner-extensions-and-renyi-orders--limits}
+
+Two questions at the boundaries of the theorems in this chapter remain open.
+
+\begin{enumerate}[label=(\arabic*),nosep]
+ \item \emph{Arimoto $\alpha$-less-noisy extremality for $\alpha > 2$.} Theorem~\ref{thm:partner-extensions-and-renyi-orders--biso-phase-transition} establishes that $\BEC(\varepsilon_{\MC}(\alpha, p)) \succeq_{\alpha\text{-}\LN} \BSC(p)$ (and hence universal $\BISO$ extremality of $\BEC$ at fixed $C_\alpha$) holds at $\alpha = 2$ and fails for every $\alpha \in (1, 2)$ at all sufficiently small $p$, while at $\alpha = \infty$ it holds by Blackwell sufficiency (Theorem~\ref{thm:partner-extensions-and-renyi-orders--renyi-hierarchy-cp}(a) and~\cite{partner-extensions-and-renyi-orders--HircheShaya2025}). The proof of Lemma~\ref{lem:partner-extensions-and-renyi-orders--alpha2-core} relies on the $\CP_2$ Gram reduction specific to $\alpha = 2$. Whether $\BEC(\varepsilon_{\MC}(\alpha, p)) \succeq_{\alpha\text{-}\LN} \BSC(p)$ holds for all $\alpha \in (2, \infty)$ remains open. The other end, whether every $\BISO$ channel dominates the $\BSC$ of equal $C_\alpha$ in the $\alpha$-less-noisy order, is not treated here for finite $\alpha > 1$.
+
+ \item \emph{Separation of $\CP_5$ and $\DNN_5$ in $2$-less-noisy domination.} By Theorem~\ref{thm:partner-extensions-and-renyi-orders--renyi-hierarchy-cp}(b) and the Maxfield--Minc theorem~\cite{two-draws-detect-positivity--MaxfieldMinc}, for $d \le 4$ the cone $\CP_d$ equals the doubly nonnegative cone $\DNN_d$, so replacing $\CP_d$ by $\DNN_d$ in~\eqref{eq:partner-extensions-and-renyi-orders--cp-characterization} leaves the $2$-less-noisy order unchanged. At $d = 5$, $\CP_5 \subsetneq \DNN_5$ (for example, $M_{\mathrm{dnn}} = \frac{1 + \sqrt{5}}{2} I_5 + A(C_5) \in \DNN_5 \setminus \CP_5$, separated from $\CP_5$ by the Horn matrix). Whether testing~\eqref{eq:partner-extensions-and-renyi-orders--cp-characterization} over $\DNN_5$ defines a strictly stronger preorder than $2$-less-noisy at $d = 5$ remains open.
+\end{enumerate}
+
+\noindent\textbf{Computational verification.} All finite exact rational checks in Theorems~\ref{thm:partner-extensions-and-renyi-orders--partner-dichotomy} and~\ref{thm:partner-extensions-and-renyi-orders--finite-precision-smith} and the $60$-digit \texttt{Decimal} checks for Theorems~\ref{thm:partner-extensions-and-renyi-orders--renyi-hierarchy-cp} and~\ref{thm:partner-extensions-and-renyi-orders--biso-phase-transition} are replayed by the pure standard-library Python script \texttt{verification/verify\_partner\_renyi.py}.
+\endgroup

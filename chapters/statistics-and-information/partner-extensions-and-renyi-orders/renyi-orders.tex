@@ -1,0 +1,45 @@
+\section{Pre-composition extensions and the completely positive cone}\label{sec:renyi}
+
+We now prove Theorem~\ref{thm:renyi-hierarchy-cp}. Throughout, for a channel $K : \Theta \to \mathcal{P}(\mathcal{X})$, an interior prior $p \in \intr(\Delta(\Theta))$, and a tangent vector $v \in \R^d$ with $\sum_{\theta \in \Theta} v(\theta) = 0$, taking the output Shannon entropy $H(K^\top p) := -\sum_x (K^\top p)_x \ln(K^\top p)_x$ in nats, the directional Fisher information (the second directional derivative of $-H(K^\top p)$ along~$v$) is
+\begin{equation}\label{eq:fisher-dir}
+ F_K(p; v) := \sum_{\substack{x \in \mathcal{X} \\ K_{\bullet, x}^\top p > 0}} \frac{(K_{\bullet, x}^\top v)^2}{K_{\bullet, x}^\top p}.
+\end{equation}
+Recall from~\cite{vanDijk1997,MakurPolyanskiy2018} that $K \succeq_{1\text{-}\LN} L$ holds if and only if $p \mapsto H(L^\top p) - H(K^\top p)$ is convex on $\Delta(\Theta)$ (equivalently, $p \mapsto H(K^\top p) - H(L^\top p)$ is concave on $\Delta(\Theta)$), which is equivalent to $F_K(p; v) \ge F_L(p; v)$ for all $p \in \intr(\Delta(\Theta))$ and all $v \in \R^d$ with $\sum_\theta v(\theta) = 0$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:renyi-hierarchy-cp}]
+\emph{Part (a).} If $K \succeq_{\Blk} L$, write $L = K M$ with $M$ row-stochastic ($\sum_y M_{x, y} = 1$, $M_{x, y} \ge 0$). For any $\alpha \in (1, \infty]$, $k \ge 1$, and $U \in \R_{\ge 0}^{k \times d}$, the triangle inequality for $\|\cdot\|_\alpha$ gives
+\[
+ \sum_y \|U L_{\bullet, y}\|_\alpha
+ = \sum_y \Bigl\|\sum_x M_{x, y}\, U K_{\bullet, x}\Bigr\|_\alpha
+ \le \sum_y \sum_x M_{x, y}\,\|U K_{\bullet, x}\|_\alpha
+ = \sum_x \|U K_{\bullet, x}\|_\alpha,
+\]
+so $K \succeq_{\alpha\text{-}\LN} L$. At $\alpha = \infty$,~\eqref{eq:alpha-ln-matrix} says $\sum_x \max_a (U K)_{a, x} \ge \sum_y \max_a (U L)_{a, y}$ for every $k \ge 1$ and $U \in \R_{\ge 0}^{k \times d}$. Since adding a constant $c$ to every entry of a bounded payoff matrix $V \in \R^{k \times d}$ shifts both sides by $c \sum_\theta \pi(\theta)$ under any prior $\pi$ (absorbing $\pi$ into the columns of $U$), $\infty$-LN is equivalent to Blackwell sufficiency~\cite{Blackwell1953}; this is Corollary~3 of Buscemi~\cite{Buscemi2016}.
+
+To prove $K \succeq_{\alpha\text{-}\LN} L \implies K \succeq_{1\text{-}\LN} L$ for any $\alpha \in (1, \infty)$, fix $p \in \intr(\Delta(\Theta))$ and $v \in \R^d$ with $\sum_\theta v(\theta) = 0$. For all sufficiently small $\eta > 0$, both $p + \eta v$ and $p - \eta v$ lie in $\R_{\ge 0}^d$, so the $2 \times d$ matrix
+\[
+ U_\eta := \begin{pmatrix} (p + \eta v)^\top \\ (p - \eta v)^\top \end{pmatrix} \in \R_{\ge 0}^{2 \times d}
+\]
+is admissible in~\eqref{eq:alpha-ln-matrix}. For each output $x$ with $a_x := K_{\bullet, x}^\top p > 0$, set $b_x := K_{\bullet, x}^\top v$ (any column with $a_x = 0$ is identically zero since $p > 0$ and $K \ge 0$, contributing $0$). Expanding $(1 \pm u)^\alpha = 1 \pm \alpha u + \frac{\alpha(\alpha - 1)}{2} u^2 + O(u^3)$ as $u = \eta b_x / a_x \to 0$,
+\begin{align*}
+ \|U_\eta K_{\bullet, x}\|_\alpha
+ &= a_x \Bigl((1 + u)^\alpha + (1 - u)^\alpha\Bigr)^{1/\alpha} \\
+ &= 2^{1/\alpha} a_x \left(1 + \frac{\alpha(\alpha - 1)}{2} u^2 + O(u^4)\right)^{1/\alpha}
+ = 2^{1/\alpha}\left(a_x + \frac{\alpha - 1}{2}\eta^2 \frac{b_x^2}{a_x} + O(\eta^4)\right).
+\end{align*}
+Summing over $x$ and using $\sum_x a_x = \one_d^\top p = 1$ yields
+\begin{equation}\label{eq:alpha-to-fisher}
+ \sum_{x \in \mathcal{X}} \|U_\eta K_{\bullet, x}\|_\alpha
+ = 2^{1/\alpha}\left(1 + \frac{\alpha - 1}{2}\eta^2 F_K(p; v) + O(\eta^4)\right).
+\end{equation}
+Comparing~\eqref{eq:alpha-to-fisher} for $K$ and $L$, dividing by $2^{1/\alpha}\frac{\alpha - 1}{2}\eta^2 > 0$, and letting $\eta \to 0^+$ gives $F_K(p; v) \ge F_L(p; v)$ for all $p \in \intr(\Delta(\Theta))$ and $v \perp \one_d$, hence $K \succeq_{1\text{-}\LN} L$. That $K \succeq_{1\text{-}\LN} L \implies K \succeq_{1\text{-}\MC} L$ is immediate by taking $A = \Theta$~\cite{KornerMarton1975}.
+
+\emph{Part (b).} When $\alpha = 2$, $\|U K_{\bullet, x}\|_2 = \sqrt{K_{\bullet, x}^\top (U^\top U) K_{\bullet, x}}$. As $k \ge 1$ and $U \in \R_{\ge 0}^{k \times d}$ range freely, the Gram matrix $M = U^\top U$ sweeps out precisely the cone $\CP_d$ of $d \times d$ completely positive matrices, proving~\eqref{eq:cp-characterization}. Since $\CP_d$ is the conic hull of $\{u u^\top : u \in \R_{\ge 0}^d\}$ inside the $\binom{d + 1}{2}$-dimensional real vector space $\Sym_d(\R)$, Carath\'eodory's theorem for cones immediately ensures that every $M \in \CP_d$ has a factorization $M = U^\top U$ with $U \in \R_{\ge 0}^{k \times d}$ and $k \le \binom{d + 1}{2}$; thus an auxiliary alphabet of size $|\mathcal{A}| \le \cprank_d \le \binom{d + 1}{2}$ suffices independently of $|\mathcal{X}|$ and $|\mathcal{Y}|$. For $d \le 4$ we have $\CP_d = \DNN_d$ by~\cite{MaxfieldMinc1962} and $\cprank_d = d$, see~\cite{ShakedMonderer2015}. Barioli and Berman~\cite{BarioliBerman2003} proved $\cprank_d \le \binom{d + 1}{2} - 1$ for $d \ge 3$, and Shaked-Monderer, Berman, Bomze, Jarre, and Schachinger~\cite{ShakedMonderer2015} proved $\cprank_d \le \binom{d + 1}{2} - 4$ for $d \ge 5$; for $d = 4$ the last bound is $6 \ge 4$.
+
+\emph{Part (c).} Fix distinct states $\theta_0 \ne \theta_1$ and $\alpha \in (1, \infty]$, and test $A = \Theta$ with the diagonal matrix $U_t \in \R_{\ge 0}^{d \times d}$ putting weight $1$ on $\theta_0$, weight $t > 0$ on $\theta_1$, and $0$ on all other states. For every output $x$ with $K(\theta_0, x) > 0$, as $t \to 0^+$ we have $\|U_t K_{\bullet, x}\|_\alpha = K(\theta_0, x) + O(t^\alpha) = K(\theta_0, x) + o(t)$ for $\alpha \in (1, \infty)$ (since $\alpha > 1$) and $\|U_t K_{\bullet, x}\|_\infty = K(\theta_0, x)$ identically for all sufficiently small $t > 0$. For every output $x$ with $K(\theta_0, x) = 0$, we have $\|U_t K_{\bullet, x}\|_\alpha = t K(\theta_1, x)$ for all $\alpha \in (1, \infty]$. Summing over $x$ and using $\sum_x K(\theta_0, x) = 1$ gives
+\[
+ \sum_{x \in \mathcal{X}} \|U_t K_{\bullet, x}\|_\alpha
+ = 1 + t \sum_{x : K(\theta_0, x) = 0} K(\theta_1, x) + o(t).
+\]
+Comparing $K$ and $L$ and dividing by $t \to 0^+$ establishes~\eqref{eq:zero-likelihood}. When $K = \BSC(p)$ ($p \in (0, \frac{1}{2})$) and $L = \BEC(\varepsilon)$, every entry of $K$ is strictly positive so the left-hand side of~\eqref{eq:zero-likelihood} is $0$, while the right-hand side is $1 - \varepsilon$, forcing $\varepsilon = 1$ already under $\alpha$-more-capable (and hence under $\alpha$-less-noisy).
+\end{proof}\proves{thm:renyi-hierarchy-cp}\uses{thm:renyi-hierarchy-cp,eq:fisher-dir,eq:alpha-ln-matrix,eq:cp-characterization,eq:zero-likelihood}\ReaderCites{Blackwell1953,Buscemi2016,KornerMarton1975,vanDijk1997,MakurPolyanskiy2018,MaxfieldMinc1962,BarioliBerman2003,ShakedMonderer2015}
