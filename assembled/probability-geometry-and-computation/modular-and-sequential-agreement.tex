@@ -1,0 +1,420 @@
+\part{Agreement without Communication under Exact Coarse Projections, Multi-Modulus Marginals, and Zero-Delay Sequential Protocols}\label{part:modular-and-sequential-agreement}
+\begingroup
+\newcommand{\Pb}{\mathbb{P}}
+\newcommand{\dTV}{d_{\mathrm{TV}}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\Rone}{\mathcal{R}_1}
+\newcommand{\Rtri}{\mathcal{R}_\triangle}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\im}{\operatorname{im}}
+\begin{abstract}
+Finitely many observers with private randomness each see some of finitely many independent classical sources, at least one, and are to name the same value without communicating. Let $W > 1$ be the fractional cover number of the observers by the sources. By the companion chapter \emph{How Often Observers of Independent Classical Sources Can Agree without Communication: The Best Chance for Every Law of the Common Output, up to a Constant Factor}, the best chance of agreement for $n$ copies of a law $q$ has the exponent $(W - 1) H_{1/W}(q)$, with the R\'enyi entropy of order $1/W$, if the law of the common output must be exact, and $(W - 1) H(q)$, with the Shannon entropy, if a fixed total variation error is allowed. We add two kinds of conditions. First, let $X \sim q$ and let $\pi$ be a map on the countable alphabet, such as reduction modulo an integer. If the law may be missed by a fixed error, but its image under $\pi$, applied to each copy, must be exact, the exponent is $(W - 1)\max(H(X), H_{1/W}(\pi(X)))$. If $\pi(X)$ has finite support and $H(\pi(X)) < H(X) < \ln|\operatorname{supp}(\pi(X))|$, the exact image costs nothing to first order up to a critical value of $W$, and something above it. If $H_{1/W}(\pi(X)) = \infty$, agreement is impossible. We also treat two exponentially small errors, and conditions on all coordinates of a finite product at once, by a known greedy coupling and an elementary bound for it. Second, let the alphabet be finite, and let the observers name one value after the other, each from fresh sources, knowing only the earlier common values. For a fixed error the exponent is $\min_r D_{\mathrm{KL}}(q \| r)$ over the compact set of vectors $r$ of one-step agreement chances. It equals $(W - 1) H(q)$ if and only if the law proportional to $q^W$ attains the one-step upper bound of the companion chapter. On an odd cycle this forces all $\sqrt{q(x)}$ to be rational. For $M + 1$ sources watched in pairs and the uniform law on $M^2$ values it holds if and only if there is a projective plane of order $M$. On the triangle it fails for every law on exactly two values. For a fair bit the exponent there lies between $0.5347$ and $0.5859$, against $\frac{1}{2}\ln 2 = 0.3465\ldots$ for long blocks, which blocks of two steps already reach.
+\end{abstract}
+\section{Introduction and setup}\label{sec:modular-and-sequential-agreement--intro}\ReaderFocus{thm:modular-and-sequential-agreement--modular-agreement}
+
+In the companion chapter \emph{How Often Observers of Independent Classical Sources Can Agree without Communication: The Best Chance for Every Law of the Common Output, up to a Constant Factor}, finitely many observers with private randomness each observe a nonempty subset of finitely many independent classical sources and must produce a common output (or abstain) without communicating. The fractional cover number $W \ge 1$ of the observers by the sources governs the optimal agreement probability up to a constant factor. For $W > 1$ and $n$ independent copies $q^n$ of a target law $q$, reproducing $q^n$ \emph{exactly} costs $(W - 1) H_{1/W}(q)$ per copy in the exponent, with the R\'enyi entropy of order $1/W$. If the law may be missed by a fixed total variation distance $\varepsilon \in (0, 1)$, the cost is $(W - 1) H(q)$ with the Shannon entropy, which is smaller if $H(q)$ is finite and $q$ is not uniform on its support. This rests on the first-order behaviour of the smooth R\'enyi entropy of Renner and Wolf \cite{modular-and-sequential-agreement--renner-wolf}, which is due to Koga \cite{modular-and-sequential-agreement--koga}, according to Sakai and Tan \cite[Remark~4]{price-of-agreement--sakai-tan}.
+
+That sharp drop from R\'enyi entropy to Shannon entropy relies on two freedoms that many structured settings withhold:
+\begin{enumerate}
+\item \emph{Coarse or arithmetic exactness.} One may tolerate a small total variation error on the full outcome while demanding exactness (or a much tighter exponential tolerance) on a deterministic coarse projection $\pi(X)$, such as the residue class of an integer-valued output modulo $p$ or $p^k$, or simultaneously across several coprime moduli $M_1, \dots, M_d$.
+\item \emph{Causal zero-delay execution.} Block coding over $n$ copies requires the observers to hold all $n$ source realizations before outputting any symbol. In a causal streaming setting, the observers must output $x_1, x_2, \dots, x_n$ sequentially from fresh independent sources at each step, conditioning step $t$ only on the agreed past transcript $x^{t-1}$.
+\end{enumerate}
+
+This chapter establishes exact exponential rates, one-shot bounds, and rigidity obstructions for both strengthenings.
+
+\begin{definition}[Independent-source agreement setup]\label{def:modular-and-sequential-agreement--setup}
+Fix finitely many independent classical sources $S$, whose probability spaces and laws may be chosen freely, and finitely many observers $I$ with private randomness, each observer $i \in I$ seeing a nonempty subset $e_i \subseteq S$. In a \emph{one-step rule} each observer says an element of a countable set $\mathcal{X}$ or abstains, as a function of the sources that it sees and of its private randomness. Let $r(x)$ be the probability that all observers say $x$. The observers \emph{agree} with probability $p = \sum_x r(x)$, and for $p > 0$ the law of the common output given agreement is $r/p$. The \emph{fractional cover number} is
+\[
+W := \min\Bigl\{\sum_{s \in S} y_s : y_s \ge 0,\ \sum_{s \in e_i} y_s \ge 1 \text{ for all } i \in I\Bigr\}.
+\]
+We assume $W > 1$, put $\beta := 1/W \in (0, 1)$, and let $m$ be the number of distinct inclusion-minimal sets among $\{e_i : i \in I\}$. Write $\Delta(\mathcal{X})$ for the set of probability laws on $\mathcal{X}$. For any probability law $q$ on a countable set $\mathcal{X}$, write
+\[
+B(q) := \Bigl(\sum_{x \in \mathcal{X}} q(x)^{1/W}\Bigr)^{-W} \in [0, 1]
+\]
+(read as $0$ if the sum diverges), and let $p^*(q)$ be the supremum of $p$ over all one-step rules whose law given agreement is exactly $q$, and $0$ if there is none. Throughout, logarithms are natural (units are nats), the R\'enyi entropy of order $\alpha \in (0, 1)$ is $H_\alpha(q) := \frac{1}{1-\alpha}\ln\sum_{x \in \mathcal{X}} q(x)^\alpha \in [0, \infty]$, Shannon entropy is $H(q) := -\sum_{x \in \mathcal{X}} q(x)\ln q(x)$, and Hartley entropy is $H_0(q) := \ln|\supp(q)|$. Total variation distance is $\dTV(q', q) := \frac{1}{2}\sum_{x \in \mathcal{X}} |q'(x) - q(x)| = 1 - \sum_{x \in \mathcal{X}} \min(q'(x), q(x))$. For any law $\nu$ on a countable set and $\varepsilon \in [0, 1)$, the unconstrained smooth $\beta$-sum is
+\[
+S_\varepsilon(\nu) := \inf\Bigl\{\sum_z g(z)^\beta : 0 \le g \le \nu,\ \sum_z g(z) \ge 1 - \varepsilon\Bigr\}.
+\]
+\end{definition}
+
+From the companion chapter \emph{How Often Observers of Independent Classical Sources Can Agree without Communication: The Best Chance for Every Law of the Common Output, up to a Constant Factor}, we import four core facts:
+\begin{itemize}
+\item For every law $q'$ on a countable set, $(W/m)^W B(q') \le p^*(q') \le B(q')$, and every one-step rule satisfies the Kraft inequality $\sum_x r(x)^{1/W} \le 1$ (proved via Finner's generalized H\"older inequality \cite{price-of-agreement--finner}).
+\item For finite support $\mathcal{X}$, the set $\Rone(\mathcal{X}) \subset [0, 1]^{\mathcal{X}}$ of achievable one-step agreement vectors is compact (via Carath\'eodory's theorem, as in Rosset, Gisin, and Wolfe \cite{price-of-agreement--rosset-gisin-wolfe}), so $p^*(q)$ is attained.
+\item For $n$ independent copies of a non-degenerate law $q$ and fixed $\varepsilon \in (0, 1)$, $\frac{W}{n}\ln S_\varepsilon(q^n) \to (W - 1) H(q) \in (0, \infty]$, while for exponential tolerance $\varepsilon_n = e^{-rn}$ ($r > 0$), $\frac{W}{n}\ln S_{e^{-rn}}(q^n)$ tends to the exponential-error curve $E_q(r) := \inf_{1/W \le a < 1}\bigl((W - 1)H_a(q) + r\frac{Wa - 1}{1 - a}\bigr)$ (read as $\infty$ if $H_a(q) = \infty$ for all $a < 1$).
+\item Exact one-step attainment $p^*(q) = B(q)$ obeys sharp arithmetic and combinatorial obstructions on odd cycles, pair-watched complete graphs (projective planes), and the triangle.
+\end{itemize}
+
+\subsection*{Summary of results}
+Section~\ref{sec:modular-and-sequential-agreement--modular} treats a coarse projection $\pi$. Theorem~\ref{thm:modular-and-sequential-agreement--modular-agreement} bounds the constrained problem for one copy from both sides, up to a constant factor in the exact case, and gives the exponent $(W - 1)\max(H(X), H_{1/W}(\pi(X)))$ for a constant error with exact projection. If $\supp(\pi_*(q))$ is finite and $H(\pi(X)) < H(X) < H_0(\pi(X))$, there is a critical value $W_c$ of the cover number up to which the exact projection costs nothing to first order; this happens already on $3$ states. On a countable alphabet the exact projection can make agreement impossible although the cost without it is finite. For two exponentially small errors the exponent is $\max(E_X(r_2), E_{\pi(X)}(r_1))$. Section~\ref{sec:modular-and-sequential-agreement--multimodulus} extends this to all $d$ coordinates of a finite product at once (Theorem~\ref{thm:modular-and-sequential-agreement--multimodulus-greedy}) and contrasts it with deterministic recording under two priors (Proposition~\ref{prop:modular-and-sequential-agreement--two-prior-contrast}). Section~\ref{sec:modular-and-sequential-agreement--sequential} proves that the exponent of transcript-conditioned zero-delay protocols on a finite alphabet is $\delta_{\Rone}(q) = \min_{r \in \Rone(\mathcal{X})} \DKL(q \| r)$ (Theorem~\ref{thm:modular-and-sequential-agreement--sequential-agreement}). It equals $(W - 1) H(q)$ if and only if the law $\tilde{q}(x) \propto q(x)^W$ attains the one-step bound, and there is a lower bound for exponentially small errors. Section~\ref{sec:modular-and-sequential-agreement--triangle} draws consequences for odd cycles, for sources watched in pairs, and for laws on two values on the triangle (Theorem~\ref{thm:modular-and-sequential-agreement--triangle-consequences}). Section~\ref{sec:modular-and-sequential-agreement--limits} states the limits.
+
+\subsection*{Earlier work}
+The bounds without a projection, the conditions for equality and the constant $(W/m)^W$ are those of the companion chapter, which names their sources. The greedy coupling of Section~\ref{sec:modular-and-sequential-agreement--multimodulus} is the $d$-dimensional northwest corner rule of Bein, Brucker, Park, and Pathak \cite{modular-and-sequential-agreement--bein-et-al}, according to Erickson \cite[Section~3]{modular-and-sequential-agreement--erickson}, who prints it. For another greedy coupling, which always uses the largest remaining atoms, Kocaoglu, Dimakis, Vishwanath, and Hassibi \cite[Section~3.3]{modular-and-sequential-agreement--kocaoglu-et-al} give the same bound on the size of the support. Cicalese, Gargano, and Vaccaro \cite{modular-and-sequential-agreement--cicalese-gargano-vaccaro} construct couplings whose Shannon entropy is within a constant of the least one, and Wang \cite{modular-and-sequential-agreement--wang-couplings} treats R\'enyi entropies and general concave costs and names earlier work on them. The tools of Section~\ref{sec:modular-and-sequential-agreement--sequential}, namely types, the chain rule and semicontinuity of relative entropy, are standard.
+
+In a bounded search we located no earlier source for the exponents with an exact or tighter condition on a projection or on several marginals, for the inequality~\eqref{eq:modular-and-sequential-agreement--greedy-bound} in the form given here, for Theorem~\ref{thm:modular-and-sequential-agreement--sequential-agreement} as a statement on agreement, or for the consequences in Theorem~\ref{thm:modular-and-sequential-agreement--triangle-consequences}.
+\section{Two-scale and exact modular-projection agreement}\label{sec:modular-and-sequential-agreement--modular}\ReaderFocus{thm:modular-and-sequential-agreement--modular-agreement}
+
+Let $\pi : \mathcal{X} \to \mathcal{Y}$ be a deterministic map on a countable alphabet $\mathcal{X}$, such as reduction modulo a prime $p$ or prime power $p^k$. For a target law $q$ on $\mathcal{X}$ with $X \sim q$, coarse pushforward $\mu := \pi_*(q)$ (the law of $\pi(X)$), and tolerances $0 \le \varepsilon_1 \le \varepsilon_2 < 1$, define
+\[
+S_{\varepsilon_1,\varepsilon_2}^\pi(q) := \inf\Bigl\{\sum_{x \in \mathcal{X}} q'(x)^\beta : q' \in \Delta(\mathcal{X}),\ \dTV(q', q) \le \varepsilon_2,\ \dTV(\pi_*(q'), \mu) \le \varepsilon_1\Bigr\}
+\]
+and let $p^*_{\varepsilon_1,\varepsilon_2;\pi}(q) := \sup\bigl\{p^*(q') : q' \in \Delta(\mathcal{X}),\, \dTV(q', q) \le \varepsilon_2,\, \dTV(\pi_*(q'), \mu) \le \varepsilon_1\bigr\}$. For $n$ copies, $\pi^n : \mathcal{X}^n \to \mathcal{Y}^n$ acts coordinatewise. For a law $\nu$ on a countable set and $r > 0$, define $E_\nu(r) := \inf_{1/W \le a < 1}\bigl((W - 1)H_a(\nu) + r\frac{Wa - 1}{1 - a}\bigr)$ if $\nu$ is non-degenerate (read as $\infty$ if $H_a(\nu) = \infty$ for all $a < 1$), and $E_\nu(r) := 0$ if $\nu$ is a point mass; write $E_X(r) := E_q(r)$ and $E_{\pi(X)}(r) := E_\mu(r)$.
+
+\begin{theorem}[Two-scale and exact modular-projection agreement]\label{thm:modular-and-sequential-agreement--modular-agreement}
+Under the setup of Definition~\ref{def:modular-and-sequential-agreement--setup} ($W > 1$, $\beta = 1/W$), let $q$ be a probability law on a countable set $\mathcal{X}$ with $X \sim q$, let $\pi : \mathcal{X} \to \mathcal{Y}$ be deterministic with $\mu = \pi_*(q)$, and let $0 \le \varepsilon_1 \le \varepsilon_2 < 1$.
+\begin{enumerate}
+\item \emph{One-shot bounds.}
+\begin{equation}\label{eq:modular-and-sequential-agreement--one-shot-sandwich}
+\max\bigl(S_{\varepsilon_2}(q),\, S_{\varepsilon_1}(\mu)\bigr) \;\le\; S_{\varepsilon_1,\varepsilon_2}^\pi(q) \;\le\; S_{\varepsilon_2}(q) + S_{\varepsilon_1}(\mu) + \varepsilon_1^{1/W},
+\end{equation}
+and consequently $(W/m)^W \bigl(S_{\varepsilon_1,\varepsilon_2}^\pi(q)\bigr)^{-W} \le p^*_{\varepsilon_1,\varepsilon_2;\pi}(q) \le \bigl(S_{\varepsilon_1,\varepsilon_2}^\pi(q)\bigr)^{-W}$ (read as $0$ if $S_{\varepsilon_1,\varepsilon_2}^\pi(q) = \infty$).
+\item \emph{Constant total variation error with exact coarse projection.} For any fixed $\varepsilon \in (0, 1)$ and $\varepsilon_1 = 0$,
+\[
+\lim_{n \to \infty} -\frac{1}{n}\ln p^*_{0,\varepsilon;\pi^n}(q^n) = (W - 1)\max\bigl(H(X),\, H_{1/W}(\pi(X))\bigr) \in [0, \infty],
+\]
+where $H_{1/W}(\mu) = \infty$ implies $p^*_{0,\varepsilon;\pi^n}(q^n) = 0$ for every $n \ge 1$. When $\supp(\mu)$ is finite and $H(\pi(X)) < H(X) < H_0(\pi(X))$, there is a unique critical cover number $W_c \in (1, \infty)$ solving $H_{1/W_c}(\pi(X)) = H(X)$: the exact coarse projection is asymptotically free for $1 < W \le W_c$ and strictly increases the exponent for $W > W_c$.
+\item \emph{Two-scale exponential errors.} For $\varepsilon_1 = e^{-r_1 n}$ and $\varepsilon_2 = e^{-r_2 n}$ with $r_1 \ge r_2 > 0$,
+\[
+\lim_{n \to \infty} -\frac{1}{n}\ln p^*_{e^{-r_1 n}, e^{-r_2 n}; \pi^n}(q^n) = \max\bigl(E_X(r_2),\, E_{\pi(X)}(r_1)\bigr).
+\]
+\end{enumerate}
+\end{theorem}\uses{def:modular-and-sequential-agreement--setup}
+
+\begin{proof}
+\emph{(1)} Let $q' \in \Delta(\mathcal{X})$ be feasible. Setting $g := \min(q', q)$ gives $0 \le g \le q$ and $\sum_x g(x) = 1 - \dTV(q', q) \ge 1 - \varepsilon_2$, so $\sum_x q'(x)^\beta \ge \sum_x g(x)^\beta \ge S_{\varepsilon_2}(q)$. Because $u \mapsto u^\beta$ is subadditive on $[0, \infty)$ for $\beta \in (0, 1)$,
+\[
+\sum_{x \in \mathcal{X}} q'(x)^\beta = \sum_{y \in \mathcal{Y}} \sum_{x \in \pi^{-1}(y)} q'(x)^\beta \ge \sum_{y \in \mathcal{Y}} \pi_*(q')(y)^\beta.
+\]
+Applying the same $\min(\pi_*(q'), \mu)$ bound on $\mathcal{Y}$ gives $\sum_y \pi_*(q')(y)^\beta \ge S_{\varepsilon_1}(\mu)$. Taking the infimum over feasible $q'$ proves the left inequality in~\eqref{eq:modular-and-sequential-agreement--one-shot-sandwich}.
+
+For the right inequality, assume $S_{\varepsilon_2}(q) < \infty$ and $S_{\varepsilon_1}(\mu) < \infty$ (otherwise the inequality is trivial). Fix $\eta > 0$ and pick $0 \le g_X \le q$ with $\sum_x g_X(x) \ge 1 - \varepsilon_2$ and $\sum_x g_X(x)^\beta \le S_{\varepsilon_2}(q) + \eta$, and $0 \le g_Y \le \mu$ with $\sum_y g_Y(y) \ge 1 - \varepsilon_1$ and $\sum_y g_Y(y)^\beta \le S_{\varepsilon_1}(\mu) + \eta$. For each $y \in \mathcal{Y}$, set
+\[
+m_X(y) := \sum_{x \in \pi^{-1}(y)} g_X(x) \le \mu(y), \qquad h(y) := \max\bigl(m_X(y),\, g_Y(y)\bigr).
+\]
+Then $g_Y(y) \le h(y) \le \mu(y)$ for all $y \in \mathcal{Y}$, so $1 - \varepsilon_1 \le \sum_y h(y) \le 1$, and $\Delta := 1 - \sum_y h(y) \in [0, \varepsilon_1]$. Put $\delta_y := h(y) - m_X(y) = (g_Y(y) - m_X(y))_+ \in [0, g_Y(y)]$. Whenever $\delta_y > 0$, we have $\mu(y) \ge g_Y(y) > 0$, so the fiber $\pi^{-1}(y)$ is nonempty; choose one representative $x^*(y) \in \pi^{-1}(y)$. Fix an arbitrary point $x_0 \in \mathcal{X}$ with $y_0 = \pi(x_0)$, and define
+\[
+q'(x) := g_X(x) + \sum_{y : x = x^*(y)} \delta_y + \Delta\,\one_{x = x_0}.
+\]
+Then $q' \ge 0$ and $\sum_x q'(x) = \sum_x g_X(x) + \sum_y (h(y) - m_X(y)) + (1 - \sum_y h(y)) = 1$. Since $q' \ge g_X$ and $q \ge g_X$, we have $\dTV(q', q) \le 1 - \sum_x g_X(x) \le \varepsilon_2$. Likewise, $\pi_*(q')(y) = m_X(y) + \delta_y + \Delta\,\one_{y = y_0} = h(y) + \Delta\,\one_{y = y_0} \ge h(y)$ while $\mu(y) \ge h(y)$, so $\dTV(\pi_*(q'), \mu) \le 1 - \sum_y h(y) = \Delta \le \varepsilon_1$. By subadditivity $(u + v + w)^\beta \le u^\beta + v^\beta + w^\beta$,
+\begin{align*}
+\sum_{x \in \mathcal{X}} q'(x)^\beta
+&\le \sum_{x \in \mathcal{X}} g_X(x)^\beta + \sum_{y \in \mathcal{Y}} \delta_y^\beta + \Delta^\beta \\
+&\le \sum_{x \in \mathcal{X}} g_X(x)^\beta + \sum_{y \in \mathcal{Y}} g_Y(y)^\beta + \varepsilon_1^\beta
+\le S_{\varepsilon_2}(q) + S_{\varepsilon_1}(\mu) + \varepsilon_1^\beta + 2\eta.
+\end{align*}
+Letting $\eta \downarrow 0$ yields~\eqref{eq:modular-and-sequential-agreement--one-shot-sandwich}. The probability bounds follow immediately from $(W/m)^W B(q') \le p^*(q') \le B(q')$ for every $q' \in \Delta(\mathcal{X})$ (from the companion chapter \emph{How Often Observers of Independent Classical Sources Can Agree without Communication: The Best Chance for Every Law of the Common Output, up to a Constant Factor}).
+
+\emph{(2)} Apply (1) to $q^n$ and $\pi^n$ with $\varepsilon_1 = 0$ and $\varepsilon_2 = \varepsilon$. Note $S_0(\mu^n) = (\sum_y \mu(y)^{1/W})^n = e^{n(1 - 1/W) H_{1/W}(\mu)}$. If $H_{1/W}(\mu) = \infty$, then $S_0(\mu^n) = \infty$, so $S_{0,\varepsilon}^{\pi^n}(q^n) = \infty$ and $p^*_{0,\varepsilon;\pi^n}(q^n) = 0$ for every $n \ge 1$. If $q$ is a point mass, all terms vanish. Otherwise $q$ is non-degenerate and $H_{1/W}(\mu) < \infty$, so the companion chapter's constant-error theorem gives $\frac{W}{n}\ln S_\varepsilon(q^n) \to (W - 1) H(X) \in (0, \infty]$. Since $\varepsilon_1^{1/W} = 0$, \eqref{eq:modular-and-sequential-agreement--one-shot-sandwich} reads
+\[
+\max\bigl(S_\varepsilon(q^n),\, S_0(\mu^n)\bigr) \le S_{0,\varepsilon}^{\pi^n}(q^n) \le 2\max\bigl(S_\varepsilon(q^n),\, S_0(\mu^n)\bigr).
+\]
+Taking $\frac{W}{n}\ln$ and noting $\frac{1}{n}\ln((W/m)^W) \to 0$ gives $(W - 1)\max(H(X), H_{1/W}(\mu))$. When $\supp(\mu)$ is finite and $H(\mu) < H(X) < H_0(\mu)$, the law $\mu$ is non-uniform on its finite support, so $\alpha \mapsto H_\alpha(\mu)$ is finite, continuous, and strictly decreasing on $(0, 1)$ with $\lim_{\alpha \uparrow 1} H_\alpha(\mu) = H(\mu)$ and $\lim_{\alpha \downarrow 0} H_\alpha(\mu) = H_0(\mu)$. Thus $W \mapsto H_{1/W}(\mu)$ increases continuously and strictly from $H(\mu)$ to $H_0(\mu)$ on $(1, \infty)$, yielding a unique critical root $W_c \in (1, \infty)$.
+
+\emph{(3)} Apply (1) with $\varepsilon_1 = e^{-r_1 n}$ and $\varepsilon_2 = e^{-r_2 n}$. For every $0 \le g \le q^n$ with $\sum g \ge 1 - \varepsilon_2$, subadditivity gives $\sum g(x)^\beta \ge (\sum g(x))^\beta \ge (1 - \varepsilon_2)^\beta$, hence $S_{\varepsilon_2}(q^n) \ge (1 - \varepsilon_2)^\beta \to 1$, whereas $\varepsilon_1^\beta = e^{-r_1 n/W} \to 0$. Therefore $\varepsilon_1^\beta \le S_{\varepsilon_2}(q^n)$ for all sufficiently large $n$, giving
+\[
+\max\bigl(S_{\varepsilon_2}(q^n),\, S_{\varepsilon_1}(\mu^n)\bigr) \le S_{\varepsilon_1,\varepsilon_2}^{\pi^n}(q^n) \le 3\max\bigl(S_{\varepsilon_2}(q^n),\, S_{\varepsilon_1}(\mu^n)\bigr).
+\]
+By the companion chapter's exponential-error theorem (together with direct evaluation $S_\varepsilon(\nu^n) = (1-\varepsilon)^\beta \to 1$ when $\nu$ is a point mass), $\frac{W}{n}\ln S_{\varepsilon_2}(q^n) \to E_X(r_2)$ and $\frac{W}{n}\ln S_{\varepsilon_1}(\mu^n) \to E_{\pi(X)}(r_1)$. Taking $\frac{W}{n}\ln$ gives $\max(E_X(r_2), E_{\pi(X)}(r_1))$.
+\end{proof}
+
+\begin{example}[A critical cover number on three states]\label{ex:modular-and-sequential-agreement--three-state-wc}\evidence{verify_modular_sequential}
+Let $\mathcal{X} = \{0, 1, 2\}$ with $q = (0.8, 0.1, 0.1)$ and binary projection $\pi(0) = 0$, $\pi(1) = \pi(2) = 1$, so $\mu = (0.8, 0.2)$. Then
+\[
+H(\pi(X)) = 0.500402\ldots < H(X) = 0.639031\ldots < H_0(\pi(X)) = \ln 2 = 0.693147\ldots,
+\]
+and solving $H_{1/W_c}(\mu) = H(X)$ gives $W_c = 4.02636145\ldots$. For every system with $1 < W \le 4$ (such as the triangle $W = 3/2$ or $K_4$ pairs $W = 2$), enforcing the exact coarse projection $\pi^n_*(q') = \mu^n$ is asymptotically free; for $W \ge 5$, it strictly raises the exponential agreement cost above $(W - 1) H(X)$. On $n = 2$ copies at $W = 2$ with $\varepsilon_2 = 1/4$ and $\varepsilon_1 = 0$, the exact rational fiberwise top-up distribution of Theorem~\ref{thm:modular-and-sequential-agreement--modular-agreement}(1) achieves $\sum_{x^2} q'(x^2)^{1/2} = 1.93376\ldots$, sandwiched between $\max(S_{1/4}(q^2), S_0(\mu^2)) = 1.80000$ (exact) and $S_{1/4}(q^2) + S_0(\mu^2) = 3.05604\ldots$.
+\end{example}\uses{thm:modular-and-sequential-agreement--modular-agreement}
+
+\begin{example}[Countable-alphabet impossibility jump]\label{ex:modular-and-sequential-agreement--countable-jump}
+Let $\mathcal{X} = \{2, 3, \dots\} \times \{0, 1\}$ with $\pi(k, b) = k$, $\mu(k) = c\,k^{-1}(\ln k)^{-3}$ ($c > 0$ normalizing), and $b \sim \Unif\{0, 1\}$ independent of $k$. Since $\sum_{k \ge 2} k^{-1}(\ln k)^{-2} < \infty$, the Shannon entropy $H(X) = H(\mu) + \ln 2$ is finite, so the unconstrained constant-error rate is finite and equal to $(W - 1) H(X)$. Yet for every $W > 1$, $\sum_{k \ge 2} \mu(k)^{1/W} = c^{1/W}\sum_{k \ge 2} k^{-1/W}(\ln k)^{-3/W} = \infty$. By Theorem~\ref{thm:modular-and-sequential-agreement--modular-agreement}(2), demanding exact agreement on the coarse coordinate $\pi^n_*(q') = \mu^n$ collapses the best agreement chance to $p^*_{0,\varepsilon;\pi^n}(q^n) = 0$ for every $n \ge 1$. In particular, $H(\pi(X)) < H(X) < \infty = H_0(\pi(X))$ holds without any finite $W_c$, illustrating why finite $\supp(\mu)$ is assumed in the last clause of Theorem~\ref{thm:modular-and-sequential-agreement--modular-agreement}(2).
+\end{example}\uses{thm:modular-and-sequential-agreement--modular-agreement}
+\section{Multi-modulus product marginals via greedy coupling}\label{sec:modular-and-sequential-agreement--multimodulus}\ReaderFocus{thm:modular-and-sequential-agreement--multimodulus-greedy}
+
+Suppose now that the output alphabet decomposes as a finite Cartesian product $\mathcal{X} = \prod_{j=1}^d \mathcal{Y}_j$ with coordinate projections $\pi_j : \mathcal{X} \to \mathcal{Y}_j$, for example the Chinese Remainder Theorem isomorphism $\Z/(M_1\cdots M_d)\Z \cong \prod_{j=1}^d \Z/M_j\Z$ for pairwise coprime moduli $M_1, \dots, M_d$. A law $q'$ approximating $q$ must now repair its residual deficit simultaneously across all $d$ marginals. For this we use the $d$-dimensional northwest corner rule of Bein, Brucker, Park, and Pathak \cite{modular-and-sequential-agreement--bein-et-al}; see Erickson \cite[Section~3]{modular-and-sequential-agreement--erickson}. Greedy couplings of small Shannon entropy, which choose the atoms differently, are due to Kocaoglu, Dimakis, Vishwanath, and Hassibi \cite{modular-and-sequential-agreement--kocaoglu-et-al} and to Cicalese, Gargano, and Vaccaro \cite{modular-and-sequential-agreement--cicalese-gargano-vaccaro}. We need no optimality, only an elementary bound for every nondecreasing function $f$ with $f(0) = 0$, in particular $u \mapsto u^\beta$. It extends Theorem~\ref{thm:modular-and-sequential-agreement--modular-agreement} to conditions on all coordinates at once.
+
+For $q \in \Delta(\prod_{j=1}^d \mathcal{Y}_j)$ with $X \sim q$, coordinate marginals $\mu_j := (\pi_j)_*(q)$, and tolerances $0 \le \varepsilon_j \le \varepsilon < 1$ ($j = 1, \dots, d$), write
+\begin{multline*}
+S_{\varepsilon_1,\dots,\varepsilon_d;\varepsilon}^{\pi_1,\dots,\pi_d}(q) := \inf\Bigl\{\sum_{x \in \mathcal{X}} q'(x)^\beta : q' \in \Delta(\mathcal{X}),\\
+\dTV(q', q) \le \varepsilon,\ \dTV((\pi_j)_*(q'), \mu_j) \le \varepsilon_j\ \text{for } 1 \le j \le d\Bigr\}
+\end{multline*}
+and let $p^*_{\varepsilon_1,\dots,\varepsilon_d;\varepsilon;\pi_1,\dots,\pi_d}(q)$ be the corresponding supremum of $p^*(q')$.
+
+\begin{theorem}[Multi-modulus greedy coupling and product-alphabet agreement]\label{thm:modular-and-sequential-agreement--multimodulus-greedy}
+\leavevmode
+\begin{enumerate}
+\item \emph{$d$-way northwest-corner greedy coupling.} Let $\delta_1, \dots, \delta_d$ be nonnegative vectors on finite sets $\mathcal{Y}_1, \dots, \mathcal{Y}_d$ with common total mass $M := \sum_{y_j \in \mathcal{Y}_j} \delta_j(y_j) \ge 0$. There exists an explicit coupling $\gamma$ on $\prod_{j=1}^d \mathcal{Y}_j$ with marginals $(\pi_j)_*(\gamma) = \delta_j$ ($j = 1, \dots, d$), support size
+\[
+|\supp(\gamma)| \;\le\; \max\Bigl(0,\, \sum_{j=1}^d |\supp(\delta_j)| - d + 1\Bigr),
+\]
+and such that for every nondecreasing function $f : [0, \infty) \to [0, \infty)$ with $f(0) = 0$ (in particular $f(u) = u^\beta$ for every $\beta > 0$),
+\begin{equation}\label{eq:modular-and-sequential-agreement--greedy-bound}
+\sum_{x \in \prod_{j=1}^d \mathcal{Y}_j} f\bigl(\gamma(x)\bigr) \;\le\; \sum_{j=1}^d \sum_{y_j \in \mathcal{Y}_j} f\bigl(\delta_j(y_j)\bigr).
+\end{equation}
+\item \emph{Multi-modulus agreement.} Under Definition~\ref{def:modular-and-sequential-agreement--setup} ($W > 1$, $\beta = 1/W$), let $\mathcal{X} = \prod_{j=1}^d \mathcal{Y}_j$ be finite, let $q \in \Delta(\mathcal{X})$ with $X \sim q$ have marginals $\mu_j = (\pi_j)_*(q)$, and let $0 \le \varepsilon_j \le \varepsilon < 1$ ($j = 1, \dots, d$). Then
+\begin{equation}\label{eq:modular-and-sequential-agreement--multimodulus-sandwich}
+\max\Bigl(S_\varepsilon(q),\, \max_{1 \le j \le d} S_{\varepsilon_j}(\mu_j)\Bigr)
+\le S_{\varepsilon_1,\dots,\varepsilon_d;\varepsilon}^{\pi_1,\dots,\pi_d}(q)
+\le S_\varepsilon(q) + \sum_{j=1}^d \bigl(S_{\varepsilon_j}(\mu_j) + \varepsilon_j^{1/W}\bigr).
+\end{equation}
+Consequently, for $n$ independent copies on $\mathcal{X}^n = \prod_{j=1}^d \mathcal{Y}_j^n$:
+\begin{itemize}
+\item For fixed $\varepsilon \in (0, 1)$ and exact coordinate marginals ($\varepsilon_1 = \dots = \varepsilon_d = 0$),
+\begin{multline*}
+\lim_{n \to \infty} -\frac{1}{n}\ln p^*_{0,\dots,0;\varepsilon;\pi_1^n,\dots,\pi_d^n}(q^n) \\
+= (W - 1)\max\bigl(H(X),\, H_{1/W}(\mu_1), \dots, H_{1/W}(\mu_d)\bigr).
+\end{multline*}
+\item For multi-scale exponential tolerances $\varepsilon = e^{-rn}$ and $\varepsilon_j = e^{-r_j n}$ ($r_j \ge r > 0$),
+\begin{multline*}
+\lim_{n \to \infty} -\frac{1}{n}\ln p^*_{e^{-r_1 n},\dots,e^{-r_d n}; e^{-rn}; \pi_1^n,\dots,\pi_d^n}(q^n) \\
+= \max\bigl(E_X(r),\, E_{\mu_1}(r_1), \dots, E_{\mu_d}(r_d)\bigr).
+\end{multline*}
+\end{itemize}
+\end{enumerate}
+\end{theorem}\uses{def:modular-and-sequential-agreement--setup,thm:modular-and-sequential-agreement--modular-agreement}
+
+\begin{proof}
+\emph{(1)} If $M = 0$, take $\gamma \equiv 0$. Otherwise restrict to the nonempty supports $A_j := \supp(\delta_j) = \{y_{j,1}, \dots, y_{j,k_j}\}$. Initialize residual vectors $r_j \leftarrow \delta_j$ on $A_j$ and pointers $i_j \leftarrow 1$ for $j = 1, \dots, d$. At step $t = 1, 2, \dots$, while $i_j \le k_j$ for all $j$, assign
+\[
+w_t := \min_{1 \le j \le d} r_j(y_{j,i_j}) > 0, \qquad \gamma(y_{1,i_1}, \dots, y_{d,i_d}) := w_t,
+\]
+subtract $w_t$ from $r_j(y_{j,i_j})$ for all $j$, and advance every pointer $i_j$ whose residual has reached $0$. Because the total remaining mass $\sum_{u \ge i_j} r_j(y_{j,u})$ is equal across all $j$ at every step, all $d$ coordinates exhaust simultaneously on the final step $T$. Every step $t < T$ advances at least $1$ pointer and step $T$ advances all $d$ pointers, so $(T - 1) + d \le \sum_{j=1}^d k_j$, i.e., $T \le \sum_{j=1}^d |A_j| - d + 1$. By construction, $(\pi_j)_*(\gamma) = \delta_j$ for every $j$.
+
+To prove~\eqref{eq:modular-and-sequential-agreement--greedy-bound}, charge each step $t \in \{1, \dots, T\}$ to one coordinate pair $(j_t, y_{j_t, i_{j_t}})$ exhausted at step $t$. Because an exhausted coordinate is never revisited, the charged pairs are pairwise distinct, and $w_t = r_{j_t}(y_{j_t, i_{j_t}}) \le \delta_{j_t}(y_{j_t, i_{j_t}})$ since residuals are nonincreasing. Monotonicity of $f$ with $f(0) = 0$ therefore yields
+\[
+\sum_x f(\gamma(x)) = \sum_{t=1}^T f(w_t) \le \sum_{t=1}^T f\bigl(\delta_{j_t}(y_{j_t, i_{j_t}})\bigr) \le \sum_{j=1}^d \sum_{y_j \in \mathcal{Y}_j} f\bigl(\delta_j(y_j)\bigr).
+\]
+
+\emph{(2)} The lower bound in~\eqref{eq:modular-and-sequential-agreement--multimodulus-sandwich} follows from Theorem~\ref{thm:modular-and-sequential-agreement--modular-agreement}(1) applied to each projection $\pi_j$. For the upper bound, fix $\eta > 0$, choose $0 \le g_X \le q$ with $\sum_x g_X(x) \ge 1 - \varepsilon$ and $\sum_x g_X(x)^\beta \le S_\varepsilon(q) + \eta$, and for each $j$ choose $0 \le g_j \le \mu_j$ with $\sum_{y_j} g_j(y_j) \ge 1 - \varepsilon_j$ and $\sum_{y_j} g_j(y_j)^\beta \le S_{\varepsilon_j}(\mu_j) + \eta$. Set $m_j := (\pi_j)_*(g_X) \le \mu_j$, $h_j := \max(m_j, g_j) \le \mu_j$, and $\Delta_j := 1 - \sum_{y_j} h_j(y_j) \in [0, \varepsilon_j]$. Fixing an arbitrary $y_j^0 \in \mathcal{Y}_j$, define the probability vector $\tilde{h}_j := h_j + \Delta_j\,\one_{y_j^0}$ and the nonnegative residual vector
+\[
+\delta_j := \tilde{h}_j - m_j = (g_j - m_j)_+ + \Delta_j\,\one_{y_j^0}.
+\]
+Every $\delta_j$ has the same total mass $M := 1 - \sum_x g_X(x) \in [0, \varepsilon]$, and subadditivity gives $\sum_{y_j} \delta_j(y_j)^\beta \le \sum_{y_j} g_j(y_j)^\beta + \Delta_j^\beta \le S_{\varepsilon_j}(\mu_j) + \eta + \varepsilon_j^\beta$. Let $\gamma$ be the $d$-way northwest-corner greedy coupling of $(\delta_1, \dots, \delta_d)$ on $\mathcal{X} = \prod_{j=1}^d \mathcal{Y}_j$ from part (1), and set $q' := g_X + \gamma$. Then $q' \in \Delta(\mathcal{X})$, $q' \ge g_X$ implies $\dTV(q', q) \le \varepsilon$, and $(\pi_j)_*(q') = m_j + \delta_j = \tilde{h}_j$ satisfies $\dTV((\pi_j)_*(q'), \mu_j) \le \Delta_j \le \varepsilon_j$ for every $j$. Applying subadditivity of $u \mapsto u^\beta$ and~\eqref{eq:modular-and-sequential-agreement--greedy-bound} gives
+\[
+\sum_{x \in \mathcal{X}} q'(x)^\beta \le \sum_{x \in \mathcal{X}} g_X(x)^\beta + \sum_{x \in \mathcal{X}} \gamma(x)^\beta \le S_\varepsilon(q) + \sum_{j=1}^d \bigl(S_{\varepsilon_j}(\mu_j) + \varepsilon_j^\beta\bigr) + (d + 1)\eta.
+\]
+Letting $\eta \downarrow 0$ proves~\eqref{eq:modular-and-sequential-agreement--multimodulus-sandwich}. Applying~\eqref{eq:modular-and-sequential-agreement--multimodulus-sandwich} to $q^n$ on $\mathcal{X}^n = \prod_{j=1}^d \mathcal{Y}_j^n$ (with fixed upper-bound factors $d + 1$ for exact marginals and $2d + 1$ for multi-scale exponential tolerances, since $\varepsilon_j^\beta \le S_\varepsilon(q^n)$ for large $n$, both independent of $n$) yields both asymptotic limits exactly as in Theorem~\ref{thm:modular-and-sequential-agreement--modular-agreement}(2)--(3).
+\end{proof}
+
+\begin{remark}[Finite CRT verification]\label{rem:modular-and-sequential-agreement--crt-verif}\evidence{verify_modular_sequential}
+On $\Z/30\Z \cong \Z/2\Z \times \Z/3\Z \times \Z/5\Z$ with exact rational residuals of common mass $1/2$, the $3$-way greedy coupling of Theorem~\ref{thm:modular-and-sequential-agreement--multimodulus-greedy}(1) attains exact marginals with support size $8 = 2 + 3 + 5 - 2$ and satisfies~\eqref{eq:modular-and-sequential-agreement--greedy-bound} across $\beta \in \{0.2, 0.5, 2/3, 0.85\}$. On $\Z/6\Z \cong \Z/2\Z \times \Z/3\Z$ with non-product rational law $q$, $W = 2$, $\varepsilon = 1/4$, and $\varepsilon_1 = \varepsilon_2 = 1/10$, the multi-scale construction of Theorem~\ref{thm:modular-and-sequential-agreement--multimodulus-greedy}(2) achieves $\sum_x q'(x)^{1/2} = 1.92259\ldots \le 5.25161\ldots$.
+\end{remark}\uses{thm:modular-and-sequential-agreement--multimodulus-greedy}
+
+By contrast with Theorems~\ref{thm:modular-and-sequential-agreement--modular-agreement} and~\ref{thm:modular-and-sequential-agreement--multimodulus-greedy}---where exact coarse marginals force a R\'enyi-order-$1/W$ term alongside Shannon entropy---imposing constant-error tolerances under two different priors in deterministic recording produces a pure maximum of Shannon entropies, whose incremental differences can mask an entire hidden bit.
+
+\begin{proposition}[Two-prior deterministic recording contrast]\label{prop:modular-and-sequential-agreement--two-prior-contrast}\evidence{verify_modular_sequential}
+Let $\mathcal{X}$ be a finite set, let $P, Q \in \Delta(\mathcal{X})$, let $h : \mathcal{X} \to \mathcal{Z}$ be any deterministic map (such as an integral map into $\Z^k$), and fix $\varepsilon, \delta \in (0, 1)$. Let $R_n$ be the minimum cardinality of a subset $E_n \subseteq \im(h)^n$ satisfying simultaneously $P^n(h^n \in E_n) \ge 1 - \varepsilon^2$ (corresponding to $P^n$-weighted Frobenius error at most $\varepsilon$ on the recording matrix $\sum_{x^n} \sqrt{P^n(x^n)}\,e_{x^n} \otimes e_{h^n(x^n)}$) and $Q^n(h^n \in E_n) \ge 1 - \delta$. Then
+\[
+\lim_{n \to \infty} \frac{1}{n}\ln R_n = \max\bigl(H_P(h),\, H_Q(h)\bigr),
+\]
+where $H_P(h)$ denotes the Shannon entropy of $h(X)$ for $X \sim P$. In particular, for $\mathcal{X} = \{0, 1\}^2$, $P = \Unif\{(0,0), (0,1)\}$, $Q = \Unif\{(0,0), (1,0)\}$, $g(x,y) = x$, and $f(x,y) = y$, the incremental asymptotic recording cost $\max(H_P(g,f), H_Q(g,f)) - \max(H_P(g), H_Q(g)) = \ln 2 - \ln 2 = 0$ vanishes even though $H_P(f \mid g) = \ln 2 > 0$.
+\end{proposition}\uses{def:modular-and-sequential-agreement--setup}
+
+\begin{proof}
+By the asymptotic equipartition property for $h(X)$ under $P$ and under $Q$, any set $E_n$ with $P^n(h^n \in E_n) \ge 1 - \varepsilon^2$ must satisfy $|E_n| \ge e^{n(H_P(h) - o(1))}$, and similarly $Q^n(h^n \in E_n) \ge 1 - \delta$ forces $|E_n| \ge e^{n(H_Q(h) - o(1))}$. Conversely, taking $E_n$ to be the union of the $P$-typical and $Q$-typical sets for $h^n$ satisfies both mass bounds for all large $n$ and has cardinality at most $e^{n(H_P(h)+o(1))} + e^{n(H_Q(h)+o(1))} = e^{n(\max(H_P(h), H_Q(h)) + o(1))}$. The subtraction witness follows by direct evaluation: $H_P(g) = 0$, $H_P(g,f) = \ln 2$, and $H_Q(g) = H_Q(g,f) = \ln 2$.
+\end{proof}
+\section{Exact exponent of zero-delay sequential agreement}\label{sec:modular-and-sequential-agreement--sequential}\ReaderFocus{thm:modular-and-sequential-agreement--sequential-agreement}
+
+We now turn to the causal constraint: observers must emit $x_1, \dots, x_n \in \mathcal{X}$ sequentially from fresh independent copies of the sources at each step, without buffering raw past source realizations.
+
+\begin{definition}[Transcript-conditioned sequential protocols and $\delta_{\Rone}$]\label{def:modular-and-sequential-agreement--sequential}
+Under Definition~\ref{def:modular-and-sequential-agreement--setup} ($W > 1$) with a finite output alphabet $\mathcal{X}$, let $\Rone(\mathcal{X}) \subset [0, 1]^{\mathcal{X}}$ be the set of all achievable one-step agreement probability vectors $r = (r(x))_{x \in \mathcal{X}}$. An \emph{$n$-step transcript-conditioned sequential (zero-delay) protocol} on $\mathcal{X}^n$ uses fresh independent copies of the sources (and private randomness) at steps $t = 1, \dots, n$; given that all observers agreed on the past transcript $x^{t-1} = (x_1, \dots, x_{t-1}) \in \mathcal{X}^{t-1}$, they execute a one-step rule depending only on $x^{t-1}$, yielding a step-$t$ agreement vector $r_t(\cdot \mid x^{t-1}) \in \Rone(\mathcal{X})$. The $n$-step agreement probability on $x^n \in \mathcal{X}^n$ is therefore
+\[
+r(x^n) = \prod_{t=1}^n r_t(x_t \mid x^{t-1}), \qquad r_t(\cdot \mid x^{t-1}) \in \Rone(\mathcal{X}),
+\]
+with total agreement probability $p = \sum_{x^n} r(x^n)$ and conditional law $q'(x^n) = r(x^n)/p$ (when $p > 0$). Let $p^*_{\mathrm{seq},\varepsilon}(q^n)$ be the supremum of $p$ over all $n$-step transcript-conditioned sequential protocols satisfying $\dTV(q', q^n) \le \varepsilon$. For $u \in \Delta(\mathcal{X})$ and $r \in [0, 1]^{\mathcal{X}}$, write $\DKL(u \| r) := \sum_{x \in \supp(u)} u(x)\ln(u(x)/r(x))$ (read as $+\infty$ if $r(x) = 0$ for some $x \in \supp(u)$), and define
+\[
+\delta_{\Rone}(u) := \min_{r \in \Rone(\mathcal{X})} \DKL(u \| r).
+\]
+\end{definition}\uses{def:modular-and-sequential-agreement--setup}
+
+Two structural properties of $\Rone(\mathcal{X})$ make $\delta_{\Rone}$ well-behaved:
+\begin{itemize}
+\item \emph{Compactness.} As recalled in Section~\ref{sec:modular-and-sequential-agreement--intro} from the companion chapter via Carath\'eodory's theorem \cite{price-of-agreement--rosset-gisin-wolfe}, every $r \in \Rone(\mathcal{X})$ is realized with each source supported on at most $|\mathcal{X}| + 1$ points, so $\Rone(\mathcal{X})$ is the continuous image of a compact product of simplices and stochastic matrices, hence compact.
+\item \emph{Downward closure.} If $r \in \Rone(\mathcal{X})$ and $0 \le r' \le r$ entrywise, then observer $1$ can privately abstain on each proposed output $x$ (with $r(x) > 0$) with probability $1 - r'(x)/r(x)$, realizing $r' \in \Rone(\mathcal{X})$.
+\end{itemize}
+
+\begin{theorem}[Zero-delay sequential agreement exponent and optimality dichotomy]\label{thm:modular-and-sequential-agreement--sequential-agreement}
+Under Definition~\ref{def:modular-and-sequential-agreement--sequential} ($W > 1$, finite $\mathcal{X}$), let $q \in \Delta(\mathcal{X})$.
+\begin{enumerate}
+\item \emph{The sequential exponent.} For every sequence $\varepsilon_n \in (0, 1)$ satisfying $\frac{1}{n}\ln\frac{1}{1-\varepsilon_n} \to 0$ and $\frac{1}{n}\ln\frac{1}{\varepsilon_n} \to 0$ (in particular, every fixed $\varepsilon \in (0, 1)$),
+\[
+\lim_{n \to \infty} -\frac{1}{n}\ln p^*_{\mathrm{seq},\varepsilon_n}(q^n) = \delta_{\Rone}(q).
+\]
+\item \emph{Exact zero-delay optimality dichotomy.} We have $\delta_{\Rone}(q) \ge (W - 1) H(q)$, with equality if and only if $(q(x)^W)_{x \in \mathcal{X}} \in \Rone(\mathcal{X})$, equivalently if and only if the order-$W$ tilted law $\tilde{q}(x) := q(x)^W / \sum_{y \in \mathcal{X}} q(y)^W$ attains the Kraft bound $p^*(\tilde{q}) = B(\tilde{q})$ in one step.
+\item \emph{Exponential-error sequential lower bound.} For every $\rho > 0$,
+\[
+\liminf_{n \to \infty} -\frac{1}{n}\ln p^*_{\mathrm{seq}, e^{-\rho n}}(q^n) \;\ge\; \sup_{\substack{t \in \Delta(\mathcal{X}) \\ \DKL(t \| q) \le \rho}} \bigl(\delta_{\Rone}(t) - \DKL(t \| q)\bigr).
+\]
+\end{enumerate}
+\end{theorem}\uses{def:modular-and-sequential-agreement--setup,def:modular-and-sequential-agreement--sequential}
+
+\begin{proof}
+We first verify that $\delta_{\Rone}$ is finite, attained, and lower semicontinuous on $\Delta(\mathcal{X})$. For $u, r \ge 0$, the variational identity $u\ln(u/r) = \sup_{a \in \R}(a u - r e^{a-1})$ (using $0\ln(0/r) = 0$ and $u\ln(u/0) = +\infty$ for $u > 0$) writes $\DKL(u \| r)$ as a pointwise supremum of continuous affine functions on $\Delta(\mathcal{X}) \times [0, 1]^{\mathcal{X}}$, so $(u, r) \mapsto \DKL(u \| r)$ is jointly lower semicontinuous. Since $\Rone(\mathcal{X})$ is compact and contains $r = p u$ with $p \ge (W/m)^W B(u) > 0$, the minimum $\delta_{\Rone}(u)$ is finite and attained. If $u_k \to u$ in $\Delta(\mathcal{X})$ and $r_k \in \Rone(\mathcal{X})$ attains $\delta_{\Rone}(u_k)$, passing to a subsequence achieving $\liminf_k \delta_{\Rone}(u_k)$ and a further convergent subsequence $r_{k_j} \to r_\infty \in \Rone(\mathcal{X})$ yields $\liminf_k \delta_{\Rone}(u_k) \ge \DKL(u \| r_\infty) \ge \delta_{\Rone}(u)$. Thus $\delta_{\Rone}$ is lower semicontinuous.
+
+\emph{(2)} Let $r \in \Rone(\mathcal{X})$ satisfy $\supp(q) \subseteq \supp(r)$. By the Kraft inequality $\sum_{x \in \mathcal{X}} r(x)^{1/W} \le 1$, the partial sum $S := \sum_{x \in \supp(q)} r(x)^{1/W}$ lies in $(0, 1]$. Defining the probability distribution $\hat{r}(x) := r(x)^{1/W}/S$ on $\supp(q)$,
+\[
+\DKL(q \| r) - (W - 1) H(q) = \sum_{x \in \supp(q)} q(x)\ln\frac{q(x)^W}{r(x)} = W\,\DKL(q \| \hat{r}) - W\ln S \ge 0.
+\]
+Equality holds if and only if $\DKL(q \| \hat{r}) = 0$ and $S = 1$, which forces $r(x)^{1/W} = q(x)$ on $\supp(q)$ and $r(x) = 0$ outside $\supp(q)$, i.e., $r(x) = q(x)^W$ for all $x \in \mathcal{X}$. For the tilted law $\tilde{q}(x) = q(x)^W / Z_W$ ($Z_W := \sum_y q(y)^W$), we have $B(\tilde{q}) = (\sum_x \tilde{q}(x)^{1/W})^{-W} = Z_W$, so $B(\tilde{q})\,\tilde{q}(x) = q(x)^W$. Since $p^*(\tilde{q})$ is attained, $(q(x)^W)_{x \in \mathcal{X}} \in \Rone(\mathcal{X})$ if and only if $p^*(\tilde{q}) = B(\tilde{q})$. Notice in particular that $\delta_{\Rone}(u) \ge (W - 1) H(u) \ge 0$ for every $u \in \Delta(\mathcal{X})$.
+
+\emph{(1), Converse.} Consider any $n$-step sequential protocol with agreement probability $p > 0$ and conditional law $q'$ satisfying $\dTV(q', q^n) \le \varepsilon_n < 1$, where $p q'(x^n) = r(x^n) = \prod_{t=1}^n r_t(x_t \mid x^{t-1})$. Define $g(x^n) := \min(q'(x^n), q^n(x^n))$, $Z := \sum_{x^n} g(x^n) = 1 - \dTV(q', q^n) \ge 1 - \varepsilon_n > 0$, and $\bar{q}'(x^n) := g(x^n)/Z \in \Delta(\mathcal{X}^n)$. Since $\bar{q}'(x^n) \le q'(x^n)/Z = r(x^n)/(pZ)$ for all $x^n$, the chain rule for $\DKL$ (valid identically for subdistributions $r_t$) gives
+\begin{align*}
+-\ln p + \ln\frac{1}{Z}
+&\ge \sum_{x^n} \bar{q}'(x^n)\ln\frac{\bar{q}'(x^n)}{r(x^n)}
+= \sum_{t=1}^n \E_{\bar{q}'}\Bigl[\DKL\bigl(\bar{q}'_t(\cdot \mid X^{t-1}) \,\|\, r_t(\cdot \mid X^{t-1})\bigr)\Bigr] \\
+&\ge \sum_{t=1}^n \E_{\bar{q}'}\bigl[\delta_{\Rone}\bigl(\bar{q}'_t(\cdot \mid X^{t-1})\bigr)\bigr],
+\end{align*}
+where $\bar{q}'_t(\cdot \mid x^{t-1})$ is the conditional law of $X_t$ given $X^{t-1} = x^{t-1}$ under $\bar{q}'$. On the other hand, $\bar{q}'(x^n) \le q^n(x^n)/Z$ yields
+\[
+\frac{1}{n}\sum_{t=1}^n \E_{\bar{q}'}\bigl[\DKL(\bar{q}'_t(\cdot \mid X^{t-1}) \| q)\bigr]
+= \frac{1}{n}\DKL(\bar{q}' \| q^n) \le \frac{1}{n}\ln\frac{1}{Z} \le \frac{1}{n}\ln\frac{1}{1-\varepsilon_n} =: \alpha_n \to 0.
+\]
+Fix $\eta > 0$. By lower semicontinuity of $\delta_{\Rone}$ at $q$, choose $\tau > 0$ such that $\dTV(u, q) \le \tau$ implies $\delta_{\Rone}(u) \ge \delta_{\Rone}(q) - \eta$. Let $I$ be uniform on $\{1, \dots, n\}$ and $U := \bar{q}'_I(\cdot \mid X^{I-1})$. By Pinsker's inequality $2\dTV(U, q)^2 \le \DKL(U \| q)$ and Markov's inequality, $\Pb(\dTV(U, q) > \tau) \le \alpha_n/(2\tau^2)$. Because $\delta_{\Rone} \ge 0$, for all $n$ sufficiently large that $\alpha_n \le 2\tau^2$ we have
+\[
+-\frac{1}{n}\ln p \ge \E[\delta_{\Rone}(U)] - \alpha_n \ge \max\bigl(\delta_{\Rone}(q) - \eta,\, 0\bigr)\Bigl(1 - \frac{\alpha_n}{2\tau^2}\Bigr) - \alpha_n.
+\]
+This bound depends only on $n, \varepsilon_n, q, \eta, \tau$ (not on the protocol); taking the infimum over feasible protocols, then $\liminf_{n \to \infty}$, and finally $\eta \downarrow 0$ yields $\liminf_{n \to \infty} -\frac{1}{n}\ln p^*_{\mathrm{seq},\varepsilon_n}(q^n) \ge \delta_{\Rone}(q)$.
+
+\emph{(1), Achievability.} Let $r^* \in \Rone(\mathcal{X})$ attain $\delta_{\Rone}(q)$ (so $r^*(x) > 0$ on $\supp(q)$). Fix $\eta > 0$ and define the typical set
+\[
+A_\eta := \Bigl\{x^n \in \supp(q)^n : \frac{1}{n}\ln\frac{q^n(x^n)}{(r^*)^n(x^n)} \le \delta_{\Rone}(q) + \eta\Bigr\}.
+\]
+In steps $t = 1, \dots, n - 1$, the observers execute the fixed one-step rule realizing $r^*$. At step $n$, conditioned on the agreed past transcript $x^{n-1}$, they execute $r^*$ while observer $1$ privately accepts proposed output $x_n$ with probability
+\[
+\alpha_n(x_n \mid x^{n-1}) := \one_{A_\eta}(x^{n-1}, x_n)\cdot e^{-n(\delta_{\Rone}(q) + \eta)}\frac{q^n(x^{n-1}, x_n)}{(r^*)^n(x^{n-1}, x_n)} \in [0, 1]
+\]
+and abstains otherwise. By downward closure of $\Rone(\mathcal{X})$, $r_n(\cdot \mid x^{n-1}) := r^*(\cdot)\,\alpha_n(\cdot \mid x^{n-1}) \in \Rone(\mathcal{X})$, so this is a valid $n$-step transcript-conditioned sequential protocol. Its agreement probability on $x^n$ is $r(x^n) = e^{-n(\delta_{\Rone}(q)+\eta)} q^n(x^n)\,\one_{A_\eta}(x^n)$, giving $p = e^{-n(\delta_{\Rone}(q)+\eta)} q^n(A_\eta)$ and conditional law $q'(x^n) = q^n(x^n)\,\one_{A_\eta}(x^n)/q^n(A_\eta)$, whose total variation distance from $q^n$ is $\dTV(q', q^n) = q^n(A_\eta^c)$. By Hoeffding's inequality applied to the bounded independent summands $Z_t = \ln(q(X_t)/r^*(X_t))$ (mean $\delta_{\Rone}(q)$, finite range $M \ge 0$), $q^n(A_\eta^c) = 0$ if $M = 0$ and $q^n(A_\eta^c) \le \exp(-2\eta^2 n / M^2)$ if $M > 0$. Since $\frac{1}{n}\ln\frac{1}{\varepsilon_n} \to 0$, we have $q^n(A_\eta^c) \le \varepsilon_n$ for all large $n$, hence
+\[
+-\frac{1}{n}\ln p^*_{\mathrm{seq},\varepsilon_n}(q^n) \le \delta_{\Rone}(q) + \eta + \frac{1}{n}\ln\frac{1}{1-\varepsilon_n} \to \delta_{\Rone}(q) + \eta.
+\]
+Letting $\eta \downarrow 0$ completes part (1).
+
+\emph{(3)} Fix any $t \in \Delta(\mathcal{X})$ with $\supp(t) \subseteq \supp(q)$ and $\DKL(t \| q) < \rho$. Choose $n$-types $t_n \in \mathcal{P}_n(\mathcal{X})$ with $\supp(t_n) \subseteq \supp(t)$ and $t_n \to t$. The type class $T_n(t_n)$ satisfies $q^n(T_n(t_n)) \ge (n+1)^{-|\mathcal{X}|} e^{-n\DKL(t_n \| q)}$; since $\DKL(t_n \| q) \to \DKL(t \| q) < \rho$, we have $q^n(T_n(t_n)) \ge 2 e^{-\rho n}$ for all sufficiently large $n$. Given any $n$-step sequential protocol with $\dTV(q', q^n) \le e^{-\rho n}$, define $g(x^n) := \min(q'(x^n), q^n(x^n))\,\one_{T_n(t_n)}(x^n)$ and $Z_n := \sum_{x^n} g(x^n)$. Then
+\[
+q^n(T_n(t_n)) - Z_n \le \dTV(q', q^n) \le e^{-\rho n} \le \tfrac{1}{2} q^n(T_n(t_n)),
+\]
+so $Z_n \ge \frac{1}{2}(n+1)^{-|\mathcal{X}|} e^{-n\DKL(t_n \| q)} > 0$. Set $\bar{q}_n := g/Z_n$. Because $q^n(x^n) = t_n^n(x^n) e^{-n\DKL(t_n \| q)}$ identically on $T_n(t_n)$, we have $\bar{q}_n(x^n) \le 2(n+1)^{|\mathcal{X}|} t_n^n(x^n)$ for all $x^n$, hence
+\[
+\frac{1}{n}\DKL(\bar{q}_n \| t_n^n) \le \frac{\ln 2 + |\mathcal{X}|\ln(n+1)}{n} \to 0.
+\]
+Repeating the chain-rule, Pinsker, and lower-semicontinuity argument of part (1) around $t$ (using $\dTV(u, t) \le \dTV(u, t_n) + \dTV(t_n, t)$ and $\max(\delta_{\Rone}(t) - \eta, 0)$) yields a protocol-independent lower bound on $-\frac{1}{n}\ln p$ (since the bounds on $Z_n$ and $\frac{1}{n}\DKL(\bar{q}_n \| t_n^n)$ depend only on $n, |\mathcal{X}|, t_n, \rho$). Taking the infimum over all feasible $n$-step protocols and letting $n \to \infty$ gives
+\[
+\liminf_{n \to \infty} -\frac{1}{n}\ln p^*_{\mathrm{seq}, e^{-\rho n}}(q^n)
+\ge \delta_{\Rone}(t) - \DKL(t \| q).
+\]
+Finally, if $\DKL(t \| q) = \rho$, setting $t_\lambda := (1-\lambda)t + \lambda q$ ($\lambda \in (0, 1)$) gives $\DKL(t_\lambda \| q) < \rho$ by strict convexity, $\DKL(t_\lambda \| q) \to \DKL(t \| q)$, and $\liminf_{\lambda \downarrow 0}\delta_{\Rone}(t_\lambda) \ge \delta_{\Rone}(t)$ by lower semicontinuity; thus the supremum over $\DKL(t \| q) < \rho$ equals the supremum over $\DKL(t \| q) \le \rho$.
+\end{proof}
+\section{Arithmetic, combinatorial, and triangle consequences}\label{sec:modular-and-sequential-agreement--triangle}\ReaderFocus{thm:modular-and-sequential-agreement--triangle-consequences}
+
+Theorem~\ref{thm:modular-and-sequential-agreement--sequential-agreement}(2) turns every one-step equality obstruction from the companion chapter \emph{How Often Observers of Independent Classical Sources Can Agree without Communication: The Best Chance for Every Law of the Common Output, up to a Constant Factor} into a strict exponential penalty for zero-delay sequential agreement. To study finite-delay trade-offs, call a \emph{delay-$L$ sequential protocol} ($L \ge 1$) one that groups $n = Lk$ symbols into $k$ sequential blocks of length $L$, using fresh independent sources per block and conditioning block $j$'s rule only on the agreed transcript from blocks $1, \dots, j - 1$. Because Definition~\ref{def:modular-and-sequential-agreement--setup} permits arbitrary source probability spaces, pooling $L$ independent copies of each source inside a block yields the same achievable set $\Rone(\mathcal{X}^L)$ as a single block-level realization, so by Theorem~\ref{thm:modular-and-sequential-agreement--sequential-agreement}(1) applied to $(\mathcal{X}^L, q^L)$, the exact per-symbol constant-error exponent of delay-$L$ sequential protocols is $\frac{1}{L}\delta_{\Rone(\mathcal{X}^L)}(q^L)$.
+
+\begin{theorem}[Arithmetic, projective-plane, finite-delay, and triangle consequences]\label{thm:modular-and-sequential-agreement--triangle-consequences}\evidence{verify_modular_sequential}
+\leavevmode
+\begin{enumerate}
+\item \emph{Odd cycles and finite-delay rigidity.} Let the sources be the vertices of an odd cycle $C_c$ ($c \ge 3$ odd, $W = c/2$) with one observer on each edge.
+\begin{itemize}
+\item Zero-delay optimality $\delta_{\Rone}(q) = (\frac{c}{2} - 1) H(q)$ holds only if $\sqrt{q(x)} \in \Q$ for every $x \in \supp(q)$.
+\item If $\sqrt{q(x)/q(y)} \notin \Q$ for some $x, y \in \supp(q)$, then \emph{every} finite delay $L \ge 1$ suffers a strict exponential penalty $\frac{1}{L}\delta_{\Rone(\mathcal{X}^L)}(q^L) > (\frac{c}{2} - 1) H(q)$, whereas in every system ($W > 1$) and for every finite-support $q$, $\lim_{L \to \infty}\frac{1}{L}\delta_{\Rone(\mathcal{X}^L)}(q^L) = (W - 1) H(q)$.
+\item On the triangle ($c = 3$, $\Rtri := \Rone$), no law with $N \in \{2, 3, 5, 6\}$ positive outcomes attains zero-delay optimality, while the explicit non-uniform $7$-outcome nested parity-cube law $q_7 = (\frac{1}{4}, \frac{1}{4}, \frac{1}{4}, \frac{1}{16}, \frac{1}{16}, \frac{1}{16}, \frac{1}{16})$ attains exact zero-delay optimality:
+\[
+\delta_{\Rtri}(q_7) = \tfrac{1}{2} H(q_7) = \tfrac{5}{4}\ln 2 = 0.866433\ldots < 0.898676\ldots = \tfrac{1}{2} H_{2/3}(q_7).
+\]
+\end{itemize}
+\item \emph{Projective-plane obstruction.} For $v = M + 1$ sources watched in pairs ($W = (M+1)/2$) and $q = \Unif_{M^2}$ ($M \ge 2$), zero-delay optimality $\delta_{\Rone}(\Unif_{M^2}) = (M - 1)\ln M$ holds if and only if a projective plane of order $M$ exists. In particular, $(v, N) = (7, 36)$ and $(11, 100)$ incur strict exponential zero-delay penalties (both eliminated at delay $L = 4$).
+\item \emph{Quantitative binary triangle bounds, asymmetric threshold advantage, and delay-$1$ vs delay-$2$ transition.} On the triangle ($c = 3$, $W = 3/2$), let $q_\theta = (1-\theta, \theta)$ ($\theta \in (0, 1)$) with binary Shannon entropy $h_2(\theta) := -(1-\theta)\ln(1-\theta) - \theta\ln\theta$. For $\phi \in (0, \pi/2)$ set $g = \cos\phi$, $h = \sin\phi$, $\sigma = g + h \in (1, \sqrt{2}]$, $a(\phi) = 1 + h - g$, $b(\phi) = 1 + g - h$, $C(\phi) = \sigma(\sigma - 1)$, and
+\[
+F_\theta(\phi) := (1-\theta)\ln a(\phi) + \theta\ln b(\phi) - \ln C(\phi).
+\]
+Then every $(r_0, r_1) \in \Rtri(\{0, 1\})$ with $r_0, r_1 > 0$ obeys $a(\phi) r_0 + b(\phi) r_1 \le C(\phi)$ for some $\phi \in (0, \pi/2)$, and
+\[
+\delta_{\Rtri}(q_\theta) \;\ge\; \min_{\phi \in (0, \pi/2)} F_\theta(\phi) \;>\; \tfrac{1}{2} h_2(\theta) \qquad \text{for every } \theta \in (0, 1).
+\]
+For a fair bit ($\theta = 1/2$), $F_{1/2}(\phi)$ is uniquely minimized at $\phi = \pi/4$. Write $\delta_{\Rtri}(\theta) := \delta_{\Rtri}(q_\theta)$. In the \emph{threshold rule} with parameter $a \in (0, 1)$ each source is marked independently with probability $a$, and an observer says $0$ if both its sources are marked and $1$ otherwise; then $r_0(a) = a^3$ and $r_1(a) = (1-a)^2(1+2a)$. These are equal at $a_{\mathrm{sym}} = 1 - 2\sin 10^\circ$. The asymmetric choice $a_* = \frac{1+\sqrt{17}}{8} = 0.64038820\ldots$, with $r_0(a_*) = 0.262621\ldots$ and $r_1(a_*) = 0.294951\ldots$, gives a smaller exponent than $a_{\mathrm{sym}}$:
+\begin{align*}
+\tfrac{1}{2}\ln 2 = 0.346573\ldots
+&< -\ln(2 - \sqrt{2}) = 0.534799\ldots
+\le \delta_{\Rtri}\!\bigl(\tfrac{1}{2}\bigr) \\
+&\le -\ln\!\bigl(2\sqrt{r_0(a_*) r_1(a_*)}\bigr) = 0.585846\ldots \\
+&< 0.586749\ldots = -\ln\!\bigl(2(1-2\sin 10^\circ)^3\bigr).
+\end{align*}
+At block delay $L = 2$, the fair-bit causal penalty vanishes identically:
+\[
+\tfrac{1}{2}\delta_{\Rtri(\{0,1\}^2)}(\Unif_4) = \tfrac{1}{2}\ln 2.
+\]
+\end{enumerate}
+\end{theorem}\uses{def:modular-and-sequential-agreement--setup,def:modular-and-sequential-agreement--sequential,thm:modular-and-sequential-agreement--sequential-agreement}
+
+\begin{proof}
+\emph{(1)} By Theorem~\ref{thm:modular-and-sequential-agreement--sequential-agreement}(2), $\delta_{\Rone}(q) = (c/2 - 1) H(q)$ holds iff $p^*(\tilde{q}) = B(\tilde{q})$ for $\tilde{q}(x) \propto q(x)^{c/2}$. By the odd-cycle rationality theorem of the companion chapter \emph{How Often Observers of Independent Classical Sources Can Agree without Communication: The Best Chance for Every Law of the Common Output, up to a Constant Factor}, attainment of $B(\tilde{q})$ forces
+\[
+\ell_x = \Bigl(\frac{\tilde{q}(x)^{2/c}}{\sum_y \tilde{q}(y)^{2/c}}\Bigr)^{1/2} = \sqrt{q(x)} \in \Q \qquad \text{for every } x \in \supp(q).
+\]
+Applying this to $q^L$ on $\mathcal{X}^L$ shows that delay-$L$ optimality implies $\sqrt{q^L(x^L)} \in \Q$ for all $x^L \in \supp(q)^L$. Taking $x^L = xx\cdots x$ and $y^L = yx\cdots x$ gives $\sqrt{q^L(x^L)}/\sqrt{q^L(y^L)} = \sqrt{q(x)/q(y)} \in \Q$, establishing the strict finite-delay penalty whenever $\sqrt{q(x)/q(y)} \notin \Q$.
+
+For the asymptotic delay limit $\lim_{L \to \infty}\frac{1}{L}\delta_{\Rone(\mathcal{X}^L)}(q^L) = (W - 1) H(q)$ in any system with $W > 1$: the lower bound is Theorem~\ref{thm:modular-and-sequential-agreement--sequential-agreement}(2). For the upper bound, restrict to the finite support $\mathcal{S} := \supp(q)$ of size $K := |\mathcal{S}|$. If $K = 1$, both sides equal $0$ since deterministic constant output attains $r(x^L) = 1$. Assume $K \ge 2$, fix $\eta > 0$, define the typical set
+\[
+A_L := \Bigl\{x^L \in \mathcal{S}^L : \Bigl|\tfrac{1}{L}\ln\tfrac{1}{q^L(x^L)} - H(q)\Bigr| \le \eta\Bigr\}
+\]
+(so $q^L(A_L) \to 1$ and $|A_L| \le e^{L(H(q)+\eta)}$), put $\delta_L := K^{-WL} \in (0, 1)$, and define on $\mathcal{S}^L$
+\[
+u_L(x^L) := (1 - \delta_L)\frac{q^L(x^L)\,\one_{A_L}(x^L)}{q^L(A_L)} + \delta_L K^{-L}.
+\]
+By subadditivity of $u \mapsto u^{1/W}$,
+\begin{align*}
+\sum_{x^L \in \mathcal{S}^L} u_L(x^L)^{1/W}
+&\le q^L(A_L)^{-1/W}|A_L|\,e^{-L(H(q)-\eta)/W} + K^L (\delta_L K^{-L})^{1/W} \\
+&\le q^L(A_L)^{-1/W} e^{L((1 - 1/W) H(q) + (1 + 1/W)\eta)} + 1,
+\end{align*}
+since $K^L (\delta_L K^{-L})^{1/W} = K^{-L/W} \le 1$. Thus $-\frac{1}{L}\ln B(u_L) \le (W - 1) H(q) + (W + 1)\eta + o(1)$. Meanwhile, $u_L \ge (1-\delta_L)q^L$ on $A_L$ and $u_L \ge K^{-(W+1)L}$ on $\mathcal{S}^L \setminus A_L$, so
+\[
+\frac{1}{L}\DKL(q^L \| u_L) \le \frac{1}{L}\ln\frac{1}{1 - \delta_L} + q^L(A_L^c)\,(W + 1)\ln K \to 0.
+\]
+Choosing $r_L = p_L u_L \in \Rone(\mathcal{X}^L)$ (extended by $0$ outside $\mathcal{S}^L$) with $p_L \ge (W/m)^W B(u_L)$ gives
+\[
+\frac{1}{L}\delta_{\Rone(\mathcal{X}^L)}(q^L) \le \frac{1}{L}\DKL(q^L \| u_L) + \frac{1}{L}\ln\frac{1}{p_L} \le (W - 1) H(q) + (W + 1)\eta + o(1);
+\]
+letting $L \to \infty$ and $\eta \downarrow 0$ yields the limit. On the triangle ($c = 3$), the companion chapter's few-outputs theorem rules out $p^*(\tilde{q}) = B(\tilde{q})$ for $N \in \{2, 3, 5, 6\}$ and supplies the nested parity-cube rule for $N = 7$ realizing
+\[
+r = \bigl(\tfrac{1}{8}, \tfrac{1}{8}, \tfrac{1}{8}, \tfrac{1}{64}, \tfrac{1}{64}, \tfrac{1}{64}, \tfrac{1}{64}\bigr) = \bigl(q_7(x)^{3/2}\bigr) \in \Rtri(\{1, \dots, 7\}),
+\]
+proving exact zero-delay optimality for $q_7$.
+
+\emph{(2)} For $q = \Unif_{M^2}$, $\tilde{q} = q$, so Theorem~\ref{thm:modular-and-sequential-agreement--sequential-agreement}(2) and the companion chapter's projective-plane theorem give the equivalence with projective planes of order $M$. Nonexistence for $M = 6$ (Bruck and Ryser \cite{price-of-agreement--bruck-ryser}) and $M = 10$ (Lam, Thiel, and Swiercz \cite{price-of-agreement--lam-thiel-swiercz}, by a computer search) yields strict exponential penalties at $(7, 36)$ and $(11, 100)$. By the companion chapter's finite-copies corollary for pairs of sources, an even delay $L$ attains the bound for $\Unif_N^L$ whenever $b^{L/2} \ge v - 1$ for every exact prime-power divisor $b$ of $N$. For $N = 36 = 4 \cdot 9$ ($v - 1 = 6$) and $N = 100 = 4 \cdot 25$ ($v - 1 = 10$), $L = 4$ gives $4^2 = 16 \ge 10$, clearing both obstructions.
+
+\emph{(3)} Let $(r_0, r_1) \in \Rtri(\{0, 1\})$ with $r_0, r_1 > 0$. Replacing abstention by outputting $0$ lowers neither $r_0$ nor $r_1$. Following the proof of the fair-bit upper bound in the companion chapter, let $f_{12}, f_{13}, f_{23} \in [0, 1]$ be the conditional probabilities of outputting $0$, and set $e := \E f_{23}$. Since $r_0 \le e$ and $r_1 \le 1 - e$, we have $e \in (0, 1)$, so $g := \sqrt{e} = \cos\phi$ and $h := \sqrt{1-e} = \sin\phi$ for a unique $\phi \in (0, \pi/2)$ with $\sigma = g + h \in (1, \sqrt{2}]$. As in that proof, $(r_0, r_1) \le \E[\varphi(u)]$ coordinatewise, where $\varphi(u) = (\min(u^2, e), \min((1-u)^2, 1-e))$ lies on or below the decreasing line through $P_1 = ((1-h)^2, h^2)$ and $P_2 = (g^2, (1-g)^2)$. Using $2gh = \sigma^2 - 1$, one verifies directly that $P_2 - P_1 = (\sigma - 1)(b(\phi), -a(\phi))$ and
+\[
+a(\phi)(1-h)^2 + b(\phi) h^2 = (1 - h) + g(2h - 1) = 1 - \sigma + (\sigma^2 - 1) = \sigma(\sigma - 1) = C(\phi)
+\]
+(and identically at $P_2$). Because $a(\phi), b(\phi) > 0$, $(r_0, r_1) \le \E[\varphi(u)]$ implies $a(\phi) r_0 + b(\phi) r_1 \le C(\phi)$.
+
+For any $r_0, r_1 > 0$ with $a r_0 + b r_1 \le C$, applying Gibbs' inequality to the subdistribution $(a r_0/C, b r_1/C)$ yields
+\[
+\DKL\bigl(q_\theta \,\|\, (r_0, r_1)\bigr) = (1-\theta)\ln\frac{1-\theta}{a r_0/C} + \theta\ln\frac{\theta}{b r_1/C} + F_\theta(\phi) \ge F_\theta(\phi).
+\]
+Observe that $a(\phi) = (\sigma - 1) + 2(1 - g) > \sigma - 1$, so $a(\phi)/C(\phi) > 1/\sigma \ge 1/\sqrt{2}$, and symmetrically $b(\phi)/C(\phi) > 1/\sqrt{2}$ on $(0, \pi/2)$. As $\phi \downarrow 0$, $b(\phi)/C(\phi) \to +\infty$, so $F_\theta(\phi) \to +\infty$; symmetrically $F_\theta(\phi) \to +\infty$ as $\phi \uparrow \pi/2$. Hence $\min_{\phi \in (0, \pi/2)} F_\theta(\phi)$ is attained at an interior point $\phi_*(\theta) \in (0, \pi/2)$. Moreover, for every $\phi \in (0, \pi/2)$,
+\[
+F_\theta(\phi) - \tfrac{1}{2} h_2(\theta) = \frac{1}{2}\Bigl[(1-\theta)\ln\frac{1-\theta}{(C/a)^2} + \theta\ln\frac{\theta}{(C/b)^2}\Bigr] \ge -\frac{1}{2}\ln\Bigl(\frac{C^2}{a^2} + \frac{C^2}{b^2}\Bigr).
+\]
+Since $a + b = 2$, $ab = 2gh = \sigma^2 - 1$, $a^2 + b^2 = 6 - 2\sigma^2$, and $C/(ab) = \sigma/(\sigma + 1)$, direct algebra yields the exact identity
+\[
+1 - C^2\Bigl(\frac{1}{a^2} + \frac{1}{b^2}\Bigr) = 1 - \frac{\sigma^2(6 - 2\sigma^2)}{(\sigma + 1)^2} = \frac{(\sigma - 1)^2(2\sigma^2 + 4\sigma + 1)}{(\sigma + 1)^2} > 0 \qquad (\sigma > 1),
+\]
+proving $F_\theta(\phi) > \frac{1}{2} h_2(\theta)$ throughout $(0, \pi/2)$, and hence at $\phi_*(\theta)$.
+
+At $\theta = 1/2$, $F_{1/2}(\phi) = \frac{1}{2}\ln\frac{ab}{C^2} = -\frac{1}{2}\ln\frac{\sigma^2(\sigma-1)}{\sigma+1}$. Since $\frac{d}{d\sigma}\ln\frac{\sigma^2(\sigma-1)}{\sigma+1} = \frac{2}{\sigma} + \frac{2}{\sigma^2 - 1} > 0$, $F_{1/2}$ is uniquely minimized at $\sigma = \sqrt{2}$ ($\phi = \pi/4$), giving $-\frac{1}{2}\ln(2(\sqrt{2}-1)^2) = -\ln(2 - \sqrt{2})$. For the upper bound, the marking threshold rule (each source marked independently with probability $a \in (0, 1)$, each observer saying $0$ iff both its sources are marked) achieves $r_0(a) = a^3$ and $r_1(a) = (1 - a)^2(1 + 2a)$, giving $\DKL((\frac{1}{2}, \frac{1}{2}) \| (r_0(a), r_1(a))) = -\ln(2\sqrt{r_0(a) r_1(a)})$. Differentiating $\ln(r_0(a) r_1(a))$ gives $\frac{-3(4a^2 - a - 1)}{a(1-a)(1+2a)}$, so $-\ln(2\sqrt{r_0(a) r_1(a)})$ is uniquely minimized in $(0, 1)$ at $a_* = \frac{1+\sqrt{17}}{8}$. At $a_{\mathrm{sym}}$ the value is $-\ln(2a_{\mathrm{sym}}^3)$, which is larger. Among the rules in which all sources have one law, all observers use one symmetric function and nobody abstains, $a_{\mathrm{sym}}$ gives the largest $\min(r_0, r_1)$. This follows from a theorem of Huang, Linial, Naves, Peled, and Sudakov on graphs \cite[Theorem~1.3]{price-of-agreement--hlnps}, as explained in the companion chapter. Finally, at delay $L = 2$, $q^2 = \Unif_4$ attains $p^*(\Unif_4) = B(\Unif_4) = \frac{1}{2}$ via the parity code on $\Z/2\Z$, so $\frac{1}{2}\delta_{\Rtri(\{0,1\}^2)}(\Unif_4) = \frac{1}{2}\ln 2$.
+\end{proof}
+\section{Scope and limits}\label{sec:modular-and-sequential-agreement--limits}\ReaderFocus{thm:modular-and-sequential-agreement--sequential-agreement}
+
+The statements have these limits.
+\begin{itemize}
+\item \emph{The model.} The sources are independent and classical, and there are finitely many. All observers have to agree. The law of the output is prescribed given agreement, and nothing is prescribed when they do not agree.
+\item \emph{First order only.} The exponents are limits of $-\frac{1}{n}\ln$ of the best chance for a fixed law. No rate of convergence and no second-order term is given. For one copy the two sides of~\eqref{eq:modular-and-sequential-agreement--one-shot-sandwich} do not agree in general.
+\item \emph{Alphabets.} Theorem~\ref{thm:modular-and-sequential-agreement--modular-agreement} is for countable sets, with a finite support of $\pi_*(q)$ in the clause on $W_c$. Theorem~\ref{thm:modular-and-sequential-agreement--multimodulus-greedy}(2) is for finite products $\prod_{j=1}^d \mathcal{Y}_j$. The law that its proof constructs can charge points outside the support of $q$, and nothing is claimed if the output must stay in a smaller set. Theorem~\ref{thm:modular-and-sequential-agreement--sequential-agreement} is for finite $\mathcal{X}$.
+\item \emph{Memory.} In Theorem~\ref{thm:modular-and-sequential-agreement--sequential-agreement} the observers keep the agreed past transcript, but not the values of past sources. If they may keep these, the sources of step $1$ can supply the realization of a block code for all $n$ symbols, since their probability spaces are not restricted. The observers then say one symbol at each step, and the exponent is $(W - 1) H(q)$ again. So $\delta_{\Rone}(q) - (W - 1) H(q)$ is the price of not storing sources.
+\item \emph{Sequential protocols.} Theorem~\ref{thm:modular-and-sequential-agreement--sequential-agreement}(1) is for an error in the law of the whole output. No exponent is given for sequential protocols with a condition on a projection. For exponentially small errors Theorem~\ref{thm:modular-and-sequential-agreement--sequential-agreement}(3) is a lower bound on the exponent only.
+\item \emph{Odd cycles and pairs of sources.} That all $\sqrt{q(x)}$ are rational is necessary for zero-delay optimality on an odd cycle. It is not claimed to be sufficient. A delay of $4$ suffices in the two cases of Theorem~\ref{thm:modular-and-sequential-agreement--triangle-consequences}(2). It is not claimed to be the least.
+\item \emph{A fair bit on the triangle.} The two bounds in Theorem~\ref{thm:modular-and-sequential-agreement--triangle-consequences}(3) do not meet. The rule at $a_*$ is the best threshold rule. It is not claimed to be the best rule, and it is compared with the threshold rule at $a_{\mathrm{sym}}$ only, not with every rule for a fair bit.
+\end{itemize}
+\endgroup

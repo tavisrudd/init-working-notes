@@ -1,0 +1,92 @@
+\section{Exact exponent of zero-delay sequential agreement}\label{sec:sequential}\ReaderFocus{thm:sequential-agreement}
+
+We now turn to the causal constraint: observers must emit $x_1, \dots, x_n \in \mathcal{X}$ sequentially from fresh independent copies of the sources at each step, without buffering raw past source realizations.
+
+\begin{definition}[Transcript-conditioned sequential protocols and $\delta_{\Rone}$]\label{def:sequential}
+Under Definition~\ref{def:setup} ($W > 1$) with a finite output alphabet $\mathcal{X}$, let $\Rone(\mathcal{X}) \subset [0, 1]^{\mathcal{X}}$ be the set of all achievable one-step agreement probability vectors $r = (r(x))_{x \in \mathcal{X}}$. An \emph{$n$-step transcript-conditioned sequential (zero-delay) protocol} on $\mathcal{X}^n$ uses fresh independent copies of the sources (and private randomness) at steps $t = 1, \dots, n$; given that all observers agreed on the past transcript $x^{t-1} = (x_1, \dots, x_{t-1}) \in \mathcal{X}^{t-1}$, they execute a one-step rule depending only on $x^{t-1}$, yielding a step-$t$ agreement vector $r_t(\cdot \mid x^{t-1}) \in \Rone(\mathcal{X})$. The $n$-step agreement probability on $x^n \in \mathcal{X}^n$ is therefore
+\[
+r(x^n) = \prod_{t=1}^n r_t(x_t \mid x^{t-1}), \qquad r_t(\cdot \mid x^{t-1}) \in \Rone(\mathcal{X}),
+\]
+with total agreement probability $p = \sum_{x^n} r(x^n)$ and conditional law $q'(x^n) = r(x^n)/p$ (when $p > 0$). Let $p^*_{\mathrm{seq},\varepsilon}(q^n)$ be the supremum of $p$ over all $n$-step transcript-conditioned sequential protocols satisfying $\dTV(q', q^n) \le \varepsilon$. For $u \in \Delta(\mathcal{X})$ and $r \in [0, 1]^{\mathcal{X}}$, write $\DKL(u \| r) := \sum_{x \in \supp(u)} u(x)\ln(u(x)/r(x))$ (read as $+\infty$ if $r(x) = 0$ for some $x \in \supp(u)$), and define
+\[
+\delta_{\Rone}(u) := \min_{r \in \Rone(\mathcal{X})} \DKL(u \| r).
+\]
+\end{definition}\uses{def:setup}
+
+Two structural properties of $\Rone(\mathcal{X})$ make $\delta_{\Rone}$ well-behaved:
+\begin{itemize}
+\item \emph{Compactness.} As recalled in Section~\ref{sec:intro} from the companion chapter via Carath\'eodory's theorem \cite{rosset-gisin-wolfe}, every $r \in \Rone(\mathcal{X})$ is realized with each source supported on at most $|\mathcal{X}| + 1$ points, so $\Rone(\mathcal{X})$ is the continuous image of a compact product of simplices and stochastic matrices, hence compact.
+\item \emph{Downward closure.} If $r \in \Rone(\mathcal{X})$ and $0 \le r' \le r$ entrywise, then observer $1$ can privately abstain on each proposed output $x$ (with $r(x) > 0$) with probability $1 - r'(x)/r(x)$, realizing $r' \in \Rone(\mathcal{X})$.
+\end{itemize}
+
+\begin{theorem}[Zero-delay sequential agreement exponent and optimality dichotomy]\label{thm:sequential-agreement}
+Under Definition~\ref{def:sequential} ($W > 1$, finite $\mathcal{X}$), let $q \in \Delta(\mathcal{X})$.
+\begin{enumerate}
+\item \emph{The sequential exponent.} For every sequence $\varepsilon_n \in (0, 1)$ satisfying $\frac{1}{n}\ln\frac{1}{1-\varepsilon_n} \to 0$ and $\frac{1}{n}\ln\frac{1}{\varepsilon_n} \to 0$ (in particular, every fixed $\varepsilon \in (0, 1)$),
+\[
+\lim_{n \to \infty} -\frac{1}{n}\ln p^*_{\mathrm{seq},\varepsilon_n}(q^n) = \delta_{\Rone}(q).
+\]
+\item \emph{Exact zero-delay optimality dichotomy.} We have $\delta_{\Rone}(q) \ge (W - 1) H(q)$, with equality if and only if $(q(x)^W)_{x \in \mathcal{X}} \in \Rone(\mathcal{X})$, equivalently if and only if the order-$W$ tilted law $\tilde{q}(x) := q(x)^W / \sum_{y \in \mathcal{X}} q(y)^W$ attains the Kraft bound $p^*(\tilde{q}) = B(\tilde{q})$ in one step.
+\item \emph{Exponential-error sequential lower bound.} For every $\rho > 0$,
+\[
+\liminf_{n \to \infty} -\frac{1}{n}\ln p^*_{\mathrm{seq}, e^{-\rho n}}(q^n) \;\ge\; \sup_{\substack{t \in \Delta(\mathcal{X}) \\ \DKL(t \| q) \le \rho}} \bigl(\delta_{\Rone}(t) - \DKL(t \| q)\bigr).
+\]
+\end{enumerate}
+\end{theorem}\uses{def:setup,def:sequential}
+
+\begin{proof}
+We first verify that $\delta_{\Rone}$ is finite, attained, and lower semicontinuous on $\Delta(\mathcal{X})$. For $u, r \ge 0$, the variational identity $u\ln(u/r) = \sup_{a \in \R}(a u - r e^{a-1})$ (using $0\ln(0/r) = 0$ and $u\ln(u/0) = +\infty$ for $u > 0$) writes $\DKL(u \| r)$ as a pointwise supremum of continuous affine functions on $\Delta(\mathcal{X}) \times [0, 1]^{\mathcal{X}}$, so $(u, r) \mapsto \DKL(u \| r)$ is jointly lower semicontinuous. Since $\Rone(\mathcal{X})$ is compact and contains $r = p u$ with $p \ge (W/m)^W B(u) > 0$, the minimum $\delta_{\Rone}(u)$ is finite and attained. If $u_k \to u$ in $\Delta(\mathcal{X})$ and $r_k \in \Rone(\mathcal{X})$ attains $\delta_{\Rone}(u_k)$, passing to a subsequence achieving $\liminf_k \delta_{\Rone}(u_k)$ and a further convergent subsequence $r_{k_j} \to r_\infty \in \Rone(\mathcal{X})$ yields $\liminf_k \delta_{\Rone}(u_k) \ge \DKL(u \| r_\infty) \ge \delta_{\Rone}(u)$. Thus $\delta_{\Rone}$ is lower semicontinuous.
+
+\emph{(2)} Let $r \in \Rone(\mathcal{X})$ satisfy $\supp(q) \subseteq \supp(r)$. By the Kraft inequality $\sum_{x \in \mathcal{X}} r(x)^{1/W} \le 1$, the partial sum $S := \sum_{x \in \supp(q)} r(x)^{1/W}$ lies in $(0, 1]$. Defining the probability distribution $\hat{r}(x) := r(x)^{1/W}/S$ on $\supp(q)$,
+\[
+\DKL(q \| r) - (W - 1) H(q) = \sum_{x \in \supp(q)} q(x)\ln\frac{q(x)^W}{r(x)} = W\,\DKL(q \| \hat{r}) - W\ln S \ge 0.
+\]
+Equality holds if and only if $\DKL(q \| \hat{r}) = 0$ and $S = 1$, which forces $r(x)^{1/W} = q(x)$ on $\supp(q)$ and $r(x) = 0$ outside $\supp(q)$, i.e., $r(x) = q(x)^W$ for all $x \in \mathcal{X}$. For the tilted law $\tilde{q}(x) = q(x)^W / Z_W$ ($Z_W := \sum_y q(y)^W$), we have $B(\tilde{q}) = (\sum_x \tilde{q}(x)^{1/W})^{-W} = Z_W$, so $B(\tilde{q})\,\tilde{q}(x) = q(x)^W$. Since $p^*(\tilde{q})$ is attained, $(q(x)^W)_{x \in \mathcal{X}} \in \Rone(\mathcal{X})$ if and only if $p^*(\tilde{q}) = B(\tilde{q})$. Notice in particular that $\delta_{\Rone}(u) \ge (W - 1) H(u) \ge 0$ for every $u \in \Delta(\mathcal{X})$.
+
+\emph{(1), Converse.} Consider any $n$-step sequential protocol with agreement probability $p > 0$ and conditional law $q'$ satisfying $\dTV(q', q^n) \le \varepsilon_n < 1$, where $p q'(x^n) = r(x^n) = \prod_{t=1}^n r_t(x_t \mid x^{t-1})$. Define $g(x^n) := \min(q'(x^n), q^n(x^n))$, $Z := \sum_{x^n} g(x^n) = 1 - \dTV(q', q^n) \ge 1 - \varepsilon_n > 0$, and $\bar{q}'(x^n) := g(x^n)/Z \in \Delta(\mathcal{X}^n)$. Since $\bar{q}'(x^n) \le q'(x^n)/Z = r(x^n)/(pZ)$ for all $x^n$, the chain rule for $\DKL$ (valid identically for subdistributions $r_t$) gives
+\begin{align*}
+-\ln p + \ln\frac{1}{Z}
+&\ge \sum_{x^n} \bar{q}'(x^n)\ln\frac{\bar{q}'(x^n)}{r(x^n)}
+= \sum_{t=1}^n \E_{\bar{q}'}\Bigl[\DKL\bigl(\bar{q}'_t(\cdot \mid X^{t-1}) \,\|\, r_t(\cdot \mid X^{t-1})\bigr)\Bigr] \\
+&\ge \sum_{t=1}^n \E_{\bar{q}'}\bigl[\delta_{\Rone}\bigl(\bar{q}'_t(\cdot \mid X^{t-1})\bigr)\bigr],
+\end{align*}
+where $\bar{q}'_t(\cdot \mid x^{t-1})$ is the conditional law of $X_t$ given $X^{t-1} = x^{t-1}$ under $\bar{q}'$. On the other hand, $\bar{q}'(x^n) \le q^n(x^n)/Z$ yields
+\[
+\frac{1}{n}\sum_{t=1}^n \E_{\bar{q}'}\bigl[\DKL(\bar{q}'_t(\cdot \mid X^{t-1}) \| q)\bigr]
+= \frac{1}{n}\DKL(\bar{q}' \| q^n) \le \frac{1}{n}\ln\frac{1}{Z} \le \frac{1}{n}\ln\frac{1}{1-\varepsilon_n} =: \alpha_n \to 0.
+\]
+Fix $\eta > 0$. By lower semicontinuity of $\delta_{\Rone}$ at $q$, choose $\tau > 0$ such that $\dTV(u, q) \le \tau$ implies $\delta_{\Rone}(u) \ge \delta_{\Rone}(q) - \eta$. Let $I$ be uniform on $\{1, \dots, n\}$ and $U := \bar{q}'_I(\cdot \mid X^{I-1})$. By Pinsker's inequality $2\dTV(U, q)^2 \le \DKL(U \| q)$ and Markov's inequality, $\Pb(\dTV(U, q) > \tau) \le \alpha_n/(2\tau^2)$. Because $\delta_{\Rone} \ge 0$, for all $n$ sufficiently large that $\alpha_n \le 2\tau^2$ we have
+\[
+-\frac{1}{n}\ln p \ge \E[\delta_{\Rone}(U)] - \alpha_n \ge \max\bigl(\delta_{\Rone}(q) - \eta,\, 0\bigr)\Bigl(1 - \frac{\alpha_n}{2\tau^2}\Bigr) - \alpha_n.
+\]
+This bound depends only on $n, \varepsilon_n, q, \eta, \tau$ (not on the protocol); taking the infimum over feasible protocols, then $\liminf_{n \to \infty}$, and finally $\eta \downarrow 0$ yields $\liminf_{n \to \infty} -\frac{1}{n}\ln p^*_{\mathrm{seq},\varepsilon_n}(q^n) \ge \delta_{\Rone}(q)$.
+
+\emph{(1), Achievability.} Let $r^* \in \Rone(\mathcal{X})$ attain $\delta_{\Rone}(q)$ (so $r^*(x) > 0$ on $\supp(q)$). Fix $\eta > 0$ and define the typical set
+\[
+A_\eta := \Bigl\{x^n \in \supp(q)^n : \frac{1}{n}\ln\frac{q^n(x^n)}{(r^*)^n(x^n)} \le \delta_{\Rone}(q) + \eta\Bigr\}.
+\]
+In steps $t = 1, \dots, n - 1$, the observers execute the fixed one-step rule realizing $r^*$. At step $n$, conditioned on the agreed past transcript $x^{n-1}$, they execute $r^*$ while observer $1$ privately accepts proposed output $x_n$ with probability
+\[
+\alpha_n(x_n \mid x^{n-1}) := \one_{A_\eta}(x^{n-1}, x_n)\cdot e^{-n(\delta_{\Rone}(q) + \eta)}\frac{q^n(x^{n-1}, x_n)}{(r^*)^n(x^{n-1}, x_n)} \in [0, 1]
+\]
+and abstains otherwise. By downward closure of $\Rone(\mathcal{X})$, $r_n(\cdot \mid x^{n-1}) := r^*(\cdot)\,\alpha_n(\cdot \mid x^{n-1}) \in \Rone(\mathcal{X})$, so this is a valid $n$-step transcript-conditioned sequential protocol. Its agreement probability on $x^n$ is $r(x^n) = e^{-n(\delta_{\Rone}(q)+\eta)} q^n(x^n)\,\one_{A_\eta}(x^n)$, giving $p = e^{-n(\delta_{\Rone}(q)+\eta)} q^n(A_\eta)$ and conditional law $q'(x^n) = q^n(x^n)\,\one_{A_\eta}(x^n)/q^n(A_\eta)$, whose total variation distance from $q^n$ is $\dTV(q', q^n) = q^n(A_\eta^c)$. By Hoeffding's inequality applied to the bounded independent summands $Z_t = \ln(q(X_t)/r^*(X_t))$ (mean $\delta_{\Rone}(q)$, finite range $M \ge 0$), $q^n(A_\eta^c) = 0$ if $M = 0$ and $q^n(A_\eta^c) \le \exp(-2\eta^2 n / M^2)$ if $M > 0$. Since $\frac{1}{n}\ln\frac{1}{\varepsilon_n} \to 0$, we have $q^n(A_\eta^c) \le \varepsilon_n$ for all large $n$, hence
+\[
+-\frac{1}{n}\ln p^*_{\mathrm{seq},\varepsilon_n}(q^n) \le \delta_{\Rone}(q) + \eta + \frac{1}{n}\ln\frac{1}{1-\varepsilon_n} \to \delta_{\Rone}(q) + \eta.
+\]
+Letting $\eta \downarrow 0$ completes part (1).
+
+\emph{(3)} Fix any $t \in \Delta(\mathcal{X})$ with $\supp(t) \subseteq \supp(q)$ and $\DKL(t \| q) < \rho$. Choose $n$-types $t_n \in \mathcal{P}_n(\mathcal{X})$ with $\supp(t_n) \subseteq \supp(t)$ and $t_n \to t$. The type class $T_n(t_n)$ satisfies $q^n(T_n(t_n)) \ge (n+1)^{-|\mathcal{X}|} e^{-n\DKL(t_n \| q)}$; since $\DKL(t_n \| q) \to \DKL(t \| q) < \rho$, we have $q^n(T_n(t_n)) \ge 2 e^{-\rho n}$ for all sufficiently large $n$. Given any $n$-step sequential protocol with $\dTV(q', q^n) \le e^{-\rho n}$, define $g(x^n) := \min(q'(x^n), q^n(x^n))\,\one_{T_n(t_n)}(x^n)$ and $Z_n := \sum_{x^n} g(x^n)$. Then
+\[
+q^n(T_n(t_n)) - Z_n \le \dTV(q', q^n) \le e^{-\rho n} \le \tfrac{1}{2} q^n(T_n(t_n)),
+\]
+so $Z_n \ge \frac{1}{2}(n+1)^{-|\mathcal{X}|} e^{-n\DKL(t_n \| q)} > 0$. Set $\bar{q}_n := g/Z_n$. Because $q^n(x^n) = t_n^n(x^n) e^{-n\DKL(t_n \| q)}$ identically on $T_n(t_n)$, we have $\bar{q}_n(x^n) \le 2(n+1)^{|\mathcal{X}|} t_n^n(x^n)$ for all $x^n$, hence
+\[
+\frac{1}{n}\DKL(\bar{q}_n \| t_n^n) \le \frac{\ln 2 + |\mathcal{X}|\ln(n+1)}{n} \to 0.
+\]
+Repeating the chain-rule, Pinsker, and lower-semicontinuity argument of part (1) around $t$ (using $\dTV(u, t) \le \dTV(u, t_n) + \dTV(t_n, t)$ and $\max(\delta_{\Rone}(t) - \eta, 0)$) yields a protocol-independent lower bound on $-\frac{1}{n}\ln p$ (since the bounds on $Z_n$ and $\frac{1}{n}\DKL(\bar{q}_n \| t_n^n)$ depend only on $n, |\mathcal{X}|, t_n, \rho$). Taking the infimum over all feasible $n$-step protocols and letting $n \to \infty$ gives
+\[
+\liminf_{n \to \infty} -\frac{1}{n}\ln p^*_{\mathrm{seq}, e^{-\rho n}}(q^n)
+\ge \delta_{\Rone}(t) - \DKL(t \| q).
+\]
+Finally, if $\DKL(t \| q) = \rho$, setting $t_\lambda := (1-\lambda)t + \lambda q$ ($\lambda \in (0, 1)$) gives $\DKL(t_\lambda \| q) < \rho$ by strict convexity, $\DKL(t_\lambda \| q) \to \DKL(t \| q)$, and $\liminf_{\lambda \downarrow 0}\delta_{\Rone}(t_\lambda) \ge \delta_{\Rone}(t)$ by lower semicontinuity; thus the supremum over $\DKL(t \| q) < \rho$ equals the supremum over $\DKL(t \| q) \le \rho$.
+\end{proof}

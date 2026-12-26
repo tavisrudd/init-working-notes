@@ -1,5 +1,13 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.108.0
+
+One new chapter:
+
+- Agreement without Communication under Exact Coarse Projections, Multi-Modulus Marginals, and Zero-Delay Sequential Protocols: for finitely many observers of finitely many independent classical sources with cover number W > 1, proves that the exponent of the best chance of agreement on n copies of a law, with a fixed total variation error but an exact image under a coarse map pi, is (W - 1) max(H(X), H_{1/W}(pi(X))), with one-shot bounds, exponentially small errors and conditions on all coordinates of a finite product; proves that for a finite alphabet the exponent of protocols that answer step by step from fresh sources, knowing only the earlier common answers, is the least relative entropy from the law to a vector of one-step agreement chances, and that it equals (W - 1) H(q) if and only if the law proportional to q^W attains the one-step bound; and derives consequences for odd cycles, for sources watched in pairs (projective planes) and for laws on two values on the triangle, with two bounds for a fair bit that do not meet.
+
+No released statement or number has changed.
+
 ## v0.106.0
 
 Changed:
