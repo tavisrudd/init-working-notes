@@ -1,5 +1,15 @@
 # Statistics and Information: changes
 
+## v0.102.0
+
+Two new chapters:
+
+- Differential Operator Orders for Entropy Production in Structured Linear Diffusions: exact minimal orders of the linear differential operators for the scaled cumulant generating function of entropy production, and the Galois groups behind them, for low-rank skew, normal, circulant, block-triangular, Jordan, skew-Hamiltonian, graph-supported and Kronecker drifts.
+
+- Singularity Taxonomy of Differential Operators and Fluctuation Phase Transitions for Linear Diffusions: which singular points of these operators are felt by the generating function, the exponents 1/(2q) at the edge of its domain for general quadratic observables, and when quadratic boundary terms make it diverge before that edge.
+
+No released statement or number has changed.
+
 ## v0.95.0
 
 Extended:
