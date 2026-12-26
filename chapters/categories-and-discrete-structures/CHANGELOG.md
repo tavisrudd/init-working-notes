@@ -1,5 +1,17 @@
 # Categories, Logic and Discrete Structures: changes
 
+## v0.109.1
+
+Changed:
+
+- Centralizer Arity, Copy Number, and Polymorphism Bounds for Finite Clones: the description of the copy number by witnesses inside the clone is credited to Davey, Haviar and Priestley and to Davey, Pitkethly and Willard, and is no longer among the results for which no earlier source was located; the bounds of Burris and Willard are quoted from their paper.
+
+- A Three-Element Multiplication Table Whose Powers Always See Phantom Points in the Next One: the same credit for the criterion.
+
+- Homotopy Types and Finite Choice for Categories of Algebras: credits added to Snowden, for the description of the connected atomic sheaves for Boolean algebras, and to the tables of Kiss, Márki, Pröhle and Tholen.
+
+No released statement or number has changed.
+
 ## v0.109.0
 
 Two new chapters:

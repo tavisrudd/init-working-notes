@@ -1,5 +1,13 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.109.1
+
+Changed:
+
+- Agreement without Communication under Exact Coarse Projections, Multi-Modulus Marginals, and Zero-Delay Sequential Protocols: credits added to Friesecke and Penka and to Yadav and Shkel for the bounds on the greedy coupling; the inequality is no longer among the results for which no earlier source was located.
+
+No released statement or number has changed.
+
 ## v0.108.0
 
 One new chapter:
