@@ -1,5 +1,15 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.99.0
+
+One new chapter:
+
+- Cube-Root Excess Memory for a Fixed Parity Bias in Stationary Finite Markov Chains.
+
+In the chapter on two-band capacity: the formula for the Hankel determinants is credited to Yura (2015) and the recurrence to Wang and Zhang (2024); the normalization of the local height is stated. In the chapter on merging two states: credits for the symplectic half-graph and for a constant from matchings in random trees.
+
+The heading of the theorem on Hankel determinants now names Yura and Wang and Zhang; no released statement or number has changed in content.
+
 ## v0.97.1
 
 In the chapter on Student-t likelihoods: credit for the lists of noncongruence subgroups of small index, which contain the subgroup of index 9.

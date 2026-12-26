@@ -1,5 +1,15 @@
 # Positivity and Hidden Structure: changes
 
+## v0.99.0
+
+Correction in the chapter on Paley distance kernels: the hexagon was missing from the list of connected Taylor graphs with positive semidefinite kernels on [0,1], which has six graphs and not five.
+
+Correction in the chapter on Potts rigidity: the ranks of the planar connection matrices at q = 2 and q = 3 follow from known results on the Temperley-Lieb algebra, for every number of terminals; the chapter had called the case q = 3 open from eight terminals on.
+
+Credits added in the chapters on spheres, on the Lovász number of triangle-free graphs, and on the interface rank of Ising separators.
+
+Two released statements have changed, those of the first two paragraphs.
+
 ## v0.98.0
 
 Two new chapters:

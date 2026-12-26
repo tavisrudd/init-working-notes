@@ -1,0 +1,128 @@
+\section{Exact correction at every split}\label{sec:correction}
+
+At consecutive seams the last $d$ signs of one are the first $d$
+of the next. The two outer marginals are the first $d$ signs at
+seam 1 and the last $d$ at seam $d$.
+
+\begin{lemma}\label{lem:seams}
+Suppose densities $1+V_i$ on the seams \eqref{eq:seam} agree on
+consecutive overlaps and have uniform outer marginals. They can
+be generated on successive visits with uniform ordinary words by
+retaining at most $d$ signs between steps, besides the phase.
+\end{lemma}\uses{eq:seam}
+
+\begin{proof}
+Start with a uniform $A$. Given $A_i,\ldots,A_d,B_1,\ldots,B_{i-1}$,
+sample $B_i$ from the last-coordinate conditional law of seam $i$,
+choosing arbitrarily on null rows. Discard $A_i$. The input for the
+first step is correct by the first outer marginal and the input for
+each next step by overlap agreement. The last outer marginal makes
+$B$ uniform. Use it as the old visit on the next round.
+\end{proof}\uses{eq:seam}
+
+\begin{proposition}\label{prop:upper}
+For fixed $0<u<1$ and large $k$, a stationary finite Markov chain
+in discrete time with deterministic sign output has exact window law
+$Q_{k,u}$ and $\log N\le kJ(u)+O_u(k^{1/3})$.
+\end{proposition}\uses{sec:intro}
+
+\begin{proof}
+Index chunks by $h$ and suppress the split $i$ inside each.
+Use $D_h,G_h$ from Lemma~\ref{lem:list}. Let $D_h^s,D_h^p$ be
+the signed marginals of $D_h$ on the suffix and prefix in the seam,
+obtained by averaging out the missing coordinates. Set
+\[
+ B_h=D_h^s+D_h^p,\quad C_h=D_h^sD_h^p/\delta^2,\quad
+ H_h=G_h-1-B_h,\quad L_h=H_h-v\chi_i .
+\]
+Each of $C_h,H_h,L_h$ agrees on consecutive overlaps and has zero
+outer marginals. Indeed independent visits with density $1+zD_h$
+give seam density $1+zB_h+z^2\delta^2 C_h$. Compare coefficients
+for small real $z$ on the overlaps and in the outer laws $1+zD_h$.
+The outer laws of $G_h$ are $1+D_h$, and $\chi_i$ vanishes on
+averaging out either endpoint. Also
+$\|C_h\|_\infty\le1$, $\|L_h\|_\infty\le3\delta$ and
+$\|H_h\|_\infty\le2$ for large $k$.
+
+At a seam in chunk $h$, the main density differs from $1+v\chi_i$
+by the signed error
+\begin{equation}\label{eq:error}
+ (1+B_h)\prod_{j\ne h}(1+D_j)-1
+ +H_h\biggl(\prod_{j\ne h}(1+D_j)-1\biggr)+L_h .
+\end{equation}
+Give the main component weight one. We add the following components,
+describing their deviations from density one. Unspecified chunks
+use independent fair signs. Auxiliary signs are chosen once and
+retained. Conditional on them the chunks are independent.
+
+\paragraph{Ordinary visits.}
+For each nonempty subset $S$ of chunks take uniform signs $s_j$ on
+$S$ subject to $\prod_{j\in S}s_j=-1$. Use independent visits of
+density $1+s_jD_j/\delta$ in each such chunk. Give this component
+weight $\delta^{|S|}$. Only the empty and full sign products have
+nonzero expectation. If $h\notin S$ the deviation is
+$-\prod_{j\in S}D_j/\delta^{|S|}$. If $h\in S$ it is
+\[
+ C_h-B_h\prod_{j\in S\setminus\{h\}}D_j/\delta^{|S|}.
+\]
+The term $C_h$ survives because the two visits use the same sign.
+Summing with the stated weights cancels the first two terms
+$(1+B_h)\prod_{j\ne h}(1+D_j)-1$ in \eqref{eq:error}, apart from
+these copies of $C_h$.
+
+\paragraph{One dependent pair of visits.}
+For a distinguished chunk $a$ and a nonempty subset $S$ excluding
+$a$, choose uniform signs on $S\cup\{a\}$ with product $-1$.
+Use the same independent visits on $S$ and the seam densities
+$1+s_aH_a/3$ in chunk $a$ by Lemma~\ref{lem:seams}.
+With weight $3\delta^{|S|}$ this cancels
+$H_a\prod_{j\in S}D_j$ at the seam of $a$. At any other seam the
+ordinary word of $a$ is uniform regardless of $s_a$, so the signs
+on $S$ average independently. Only $C_h$ remains if $h\in S$, and
+otherwise the deviation is zero.
+
+\paragraph{Residual errors.}
+Write $\gamma_h$ for the sum of weights contributing $C_h$ in the
+preceding two families. For each $h$ use two further components
+with seam densities in that chunk
+\[
+ 1-L_h/(4\delta)\quad\text{and}\quad 1-C_h/2
+\]
+and weights $4\delta$ and $2\gamma_h$, respectively. They are
+strictly positive and satisfy Lemma~\ref{lem:seams}. At all other
+seams both components give uniform words. This cancels every
+remaining error.
+
+The total auxiliary weight $\omega=O_q(\delta)$ depends only on $q$
+and $\delta$. After division by $1+\omega$ the density is
+$1+v\chi_i/(1+\omega)$. Choose $v=u(1+\omega)$ from the start.
+For large $k$ this lies in the allowed neighbourhood, and
+$k(J(v)-J(u))=o(1)$.
+
+Each auxiliary component retains at most one dependent chunk and
+one partial fresh word. The latter can be sampled by storing its
+prefix and using conditional probabilities. Including the phase and
+signs, each component uses at most $\operatorname{poly}(k)2^{3\lceil k/q\rceil}$
+states. The number of components depends only on $q$, and their state
+counts add to the main count since the mixture chooses a component
+once. The choice of $q$ makes the extra counts exponentially smaller
+than $\exp(kJ(u))$.
+
+At a period boundary use independent uniform old words where required
+by Lemma~\ref{lem:seams}, conditional on the retained choices.
+This boundary law returns after one period. Average its successive
+laws over the $k$ phases to obtain a stationary chain, which emits one
+sign $Y_i$ at each step. Extend it to all integer times. Its state
+together with the latest pair $(Y_{i-1},Y_i)$ is again a stationary
+Markov chain, since the next step depends on the old state alone.
+This costs a factor at most four and makes the product of the pair
+a deterministic label. Every phase has the required
+$(k+1)$-word density, which proves the assertion.
+\end{proof}\uses{lem:seams,lem:list,sec:lists}
+
+\begin{proof}[Proof of Theorem~\ref{thm:overlap}]
+Combine Propositions~\ref{prop:lower} and~\ref{prop:upper} with
+$H(\pi)\le\log N$ and the distance $(t-u)/2$ between the two target
+laws. The same machine for $u$ thus serves every pair $(t,e)$
+with $t-2e=u$.
+\end{proof}\uses{prop:lower,prop:upper}\proves{thm:overlap}
