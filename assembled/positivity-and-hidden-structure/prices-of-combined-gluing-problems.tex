@@ -1,0 +1,452 @@
+\part{Combining Gluing Problems: Prices Multiply for Independent Data, and Correlated Data Can Cost More}\label{part:prices-of-combined-gluing-problems}
+\begingroup
+\begin{abstract}
+Compatible laws of overlapping groups of finitely many variables with finite alphabets may have no joint law. Three prices measure this: the largest mass $F$ of a joint function below the data, the least mass $C$ of one above the data, and the least total variation $V$ of a signed joint law. If two such families on disjoint variables are independent, and the laws of every group on one side together with every group on the other are given, then all three prices multiply. For $F$ this is a theorem of Abramsky, Barbosa and Mansfield. We study what happens if the two sides are correlated. We prove that for laws of all pairs $(x_i,y_j)$ of $m$ bits with $n\ge m$ bits the largest value of $V$ is at most $1/\rho_m$ and that of $C$ at most $2/(1+\rho_m)$, with equality for $n\ge2^{m-1}$, where $\rho_m\sim\sqrt{2/(\pi m)}$ is the mean absolute value of the average of $m$ fair signs. The norm inequality behind the bound for $V$ is known, and so is its best constant for $n\to\infty$. On each side alone the prices are $1$. With arbitrary finite alphabets $m\ge1$ single variables raise the largest $V$ of any other family by a factor of at most $2m-1$, and this constant is the best. If each side consists of the pairs of three bits, correlated data are not worse than independent ones: the largest $V$ is $4=2\cdot2$, by a proof that uses an exact computer check of a finite list. Finally we interpolate between $C$ and $V$. This gives for each $0<t<1$ a price $W_t$ that also multiplies for independent data and does not rise under local processing. In an example, with an exact computation, $W_{1/2}$ shows that a forgotten label cannot be restored at the rate $1$, while $F$, $C$ and $V$ do not see this.
+\end{abstract}
+\section{Introduction}\label{sec:prices-of-combined-gluing-problems--intro}\ReaderFocus{thm:prices-of-combined-gluing-problems--bits}
+
+Two coins $x_1,x_2$ lie in one room and two coins $y_1,y_2$ in another. Somebody prescribes the joint law of each coin on the left with each coin on the right. All coins are fair, and
+\begin{equation}\label{eq:prices-of-combined-gluing-problems--coins}
+ x_1=y_1,\qquad x_2=y_1,\qquad x_1=y_2,\qquad x_2\ne y_2 .
+\end{equation}
+Nobody prescribes anything about $x_1$ together with $x_2$, or about $y_1$ together with $y_2$. In each room alone there is no difficulty, since two coins with given laws always have a joint law. For all four coins there is none: through $y_1$ the two coins on the left must agree, and through $y_2$ they must differ.
+
+If negative probabilities are allowed, a joint law exists. It needs the total variation $2$, as follows. Write the coins as signs. The sum $x_1y_1+x_2y_1+x_1y_2-x_2y_2$ is $2$ or $-2$ at every outcome, while \eqref{eq:prices-of-combined-gluing-problems--coins} asks for the mean $4$. So a signed joint law has total variation at least $2$, and one with total variation $2$ is known (Example~\ref{ex:prices-of-combined-gluing-problems--coins}).
+
+If the laws on the left had been independent of those on the right, there would have been no such message from one room to the other, and no cost. This chapter compares the two situations. For independent data the prices of incompatibility multiply. For correlated data they can be larger than the product, and for single bits on both sides we find by how much.
+
+\subsection*{Data, views and prices}
+
+\begin{definition}[Data]\label{def:prices-of-combined-gluing-problems--data}
+Let $U$ be a finite set of variables with nonempty finite alphabets, and $X$ the set of all strings, one letter for each variable. Let $\mathcal H$ be a nonempty family of nonempty subsets of $U$, called \emph{views}. For $e\in\mathcal H$ let $X_e$ be the set of strings on $e$. For a real function $\mu$ on $X$ let $(M\mu)_e$ be the function on $X_e$ whose value at $a$ is the sum of $\mu$ over all strings that restrict to $a$. A family $p=(p_e)_{e\in\mathcal H}$ of real functions on the sets $X_e$ is \emph{compatible} if $p_e$ and $p_f$ have the same sums over the letters outside $e\cap f$, for all $e,f\in\mathcal H$; for disjoint views this means equal total mass. We call $p$ \emph{data} on $\mathcal H$ if it is compatible and all $p_e\ge0$, and \emph{laws} if the mass is $1$. A \emph{signed joint law} of $p$ is a real function $\mu$ on $X$ with $M\mu=p$. If $\mu\ge0$, it is a \emph{joint law}.
+\end{definition}
+
+\begin{definition}[Three prices]\label{def:prices-of-combined-gluing-problems--prices}
+For data $p$ on $\mathcal H$ let
+\begin{align*}
+ F(p)&=\max\{|f|:f\ge0,\ Mf\le p\},\\
+ C(p)&=\min\{|f|:f\ge0,\ Mf\ge p\},\\
+ V(p)&=\min\{\|\mu\|_1:M\mu=p\},
+\end{align*}
+where $f$ and $\mu$ are functions on $X$, $|f|$ is the sum of the values of $f\ge0$, and $\|\mu\|_1$ the sum of the absolute values.
+\end{definition}
+
+So $F$ says how much of the data a joint law can explain, $C$ how large a population must be to contain the data, and $V$ how much total variation a signed joint law needs. For laws $V(p)=1+2N(p)$, where $N(p)$ is the least mass of the negative part of a signed joint law, and
+\[
+ F(p)\le1\le C(p)\le V(p),
+\]
+with equality everywhere if $p$ has a joint law, and with strict inequality in the first two places if it has none. For the coins above, $F=0$, $C=\frac43$ and $V=2$.
+
+\begin{definition}[Combined family of views]\label{def:prices-of-combined-gluing-problems--combined}
+Let $\mathcal H$ and $\mathcal H'$ be families of views on disjoint sets $U$ and $U'$ of variables. Then $\mathcal H*\mathcal H'$ is the family of all unions $e\cup e'$ with $e\in\mathcal H$ and $e'\in\mathcal H'$, on $U\cup U'$. If $p$ and $p'$ are data on $\mathcal H$ and $\mathcal H'$, then $p\otimes p'$ is the data on $\mathcal H*\mathcal H'$ with $(p\otimes p')_{e\cup e'}(a,a')=p_e(a)p'_{e'}(a')$.
+\end{definition}
+
+Each view of $\mathcal H*\mathcal H'$ shows one view on the left together with one view on the right, and never two views of the same side together, unless a view contains both. For $m$ single variables on the left and $n$ on the right the views are the $mn$ pairs $\{x_i,y_j\}$. Physicists know this case as a Bell scenario with $m$ and $n$ settings.
+
+\subsection*{Results}
+
+For independent data the three prices multiply (Theorem~\ref{thm:prices-of-combined-gluing-problems--rules}):
+\begin{equation}\label{eq:prices-of-combined-gluing-problems--product}
+ F(p\otimes p')=F(p)F(p'),\quad C(p\otimes p')=C(p)C(p'),\quad V(p\otimes p')=V(p)V(p').
+\end{equation}
+For $F$ this is a theorem of Abramsky, Barbosa and Mansfield \cite[Theorem~2]{gluing-all-but-one-bit--contextual-fraction}. General data on $\mathcal H*\mathcal H'$ are not products. The coins have $V=1$ on each side and $V=2$ together. The next theorem says how large this effect can be for bits. For $m\ge1$ let
+\begin{equation}\label{eq:prices-of-combined-gluing-problems--rho}
+ \rho_m=\E\Bigl|\frac1m\sum_{i=1}^m\varepsilon_i\Bigr|=\frac1{4^r}\binom{2r}r,\qquad r=\Bigl\lfloor\frac m2\Bigr\rfloor,
+\end{equation}
+where $\varepsilon_1,\dots,\varepsilon_m$ are independent fair signs. So $\rho_1=1$, $\rho_2=\rho_3=\frac12$, $\rho_4=\rho_5=\frac38$, the sequence does not rise, and $\rho_m\sim\sqrt{2/(\pi m)}$.
+
+\begin{theorem}[Single bits on both sides]\label{thm:prices-of-combined-gluing-problems--bits}
+Let $1\le m\le n$. Let $V_2(m,n)$ and $C_2(m,n)$ be the largest values of $V(p)$ and $C(p)$ over all compatible laws $p$ of the $mn$ pairs $(x_i,y_j)$ of $m$ bits $x_i$ with $n$ bits $y_j$. Then
+\[
+ V_2(m,n)\le\frac1{\rho_m},\qquad C_2(m,n)\le\frac2{1+\rho_m},
+\]
+with equality in both if $n\ge2^{m-1}$, and for odd $m\ge3$ already if $n\ge2^{m-2}$. For all $m\le n$
+\[
+ V_2(m,n)\ge\frac1{\rho_m+\sqrt{(2\ln2)/n}} .
+\]
+So $V_2(m,n)\sim\sqrt{\pi m/2}$ if $m\to\infty$ and $n/m\to\infty$.
+\end{theorem}\uses{def:prices-of-combined-gluing-problems--data,def:prices-of-combined-gluing-problems--prices,def:prices-of-combined-gluing-problems--combined,eq:prices-of-combined-gluing-problems--rho}\ReaderCites{prices-of-combined-gluing-problems--aubrun-et-al,prices-of-combined-gluing-problems--gordon,bell-violations-few-settings--degorre-et-al,prices-of-combined-gluing-problems--jones-masanes}
+
+On each side alone all data have a joint law. Together the total variation can be as large as one over the mean distance from zero of the average of $m$ coin tosses. So no function of $V$ on the two sides bounds $V$ on the combined family. The covering price stays below $2$. Table~\ref{tab:prices-of-combined-gluing-problems--values} has the first values.
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+$m$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$\\
+\midrule
+largest $V$ & $1$ & $2$ & $2$ & $\frac83$ & $\frac83$ & $\frac{16}5$ & $\frac{16}5$ & $\frac{128}{35}$\\
+largest $C$ & $1$ & $\frac43$ & $\frac43$ & $\frac{16}{11}$ & $\frac{16}{11}$ & $\frac{32}{21}$ & $\frac{32}{21}$ & $\frac{256}{163}$\\
+reached for $n\ge$ & $1$ & $2$ & $3$ & $8$ & $8$ & $32$ & $32$ & $128$\\
+\bottomrule
+\end{tabular}
+\caption{The largest prices for laws of all pairs of $m$ bits with $n\ge m$ bits, by Theorem~\ref{thm:prices-of-combined-gluing-problems--bits}. The last row is what the theorem gives. Smaller $n$ may suffice.}\label{tab:prices-of-combined-gluing-problems--values}
+\end{table}
+
+The upper bound uses one idea. To approximate a sign matrix $A$ by matrices $x_iy_j$, choose the signs $x$ at random and each $y_j$ as the best answer. The mean success is governed by $\rho_m$, whatever $A$ is. Equality holds when the columns of $A$ are all sign patterns, because then no choice of $x$ is better than another.
+
+Three further results compare a pair of families with its parts.
+\begin{itemize}
+\item With arbitrary alphabets, $m$ single variables against any family $\mathcal H'$ raise the largest $V$ by a factor of at most $2m-1$, and this constant is the best (Theorem~\ref{thm:prices-of-combined-gluing-problems--singles}).
+\item For two triangles, that is, all pairs of three bits on each side, correlated data are not worse than independent ones: the largest $V$ is $4=2\cdot2$ (Theorem~\ref{thm:prices-of-combined-gluing-problems--triangles}, with a computer).
+\item Between $C$ and $V$ there is a curve of prices $W_t$, $0<t<1$, that obey the same rules (Theorem~\ref{thm:prices-of-combined-gluing-problems--curve}). In one example $W_{1/2}$ sees that a label has been forgotten, which $F$, $C$ and $V$ do not see (Proposition~\ref{prop:prices-of-combined-gluing-problems--forgotten}, with a computer).
+\end{itemize}
+
+\subsection*{Related work}
+
+\emph{The prices.} Abramsky, Barbosa and Mansfield \cite{gluing-all-but-one-bit--contextual-fraction} study $1-F$, the contextual fraction. Their Theorem~2 has the product rule for $F$, the rule for data shown side by side, and that relabelling, translation of measurements and coarse-graining do not lower $F$. Amaral \cite{prices-of-combined-gluing-problems--amaral} surveys the resource theory of contextuality. For Bell scenarios Baek, Ryu and Lee \cite{gluing-all-but-one-bit--baek-ryu-lee} study $C-1$ and $N$ as robustness measures. The proofs of the rules for $C$ and $V$ are standard duality, and we claim no novelty for them.
+
+\emph{Bits.} Degorre, Kaplan, Laplante and Roland \cite[Definition~6, Theorem~4]{bell-violations-few-settings--degorre-et-al} show that for fair bits $V$, if it is larger than $1$, is the norm of the matrix of the means of $x_iy_j$ whose unit ball is the convex hull of the matrices of signs $x_iy_j$. The best constant between this norm and the largest entry is, for $m$ rows and any number of columns, at most $1/\rho_m$, and it tends to $1/\rho_m$ when the number of columns grows: this is contained in Proposition~12 and (C5) of Aubrun, Lami, Palazuelos, Szarek and Winter \cite{prices-of-combined-gluing-problems--aubrun-et-al}, who attribute the constant to Gordon \cite{prices-of-combined-gluing-problems--gordon}. The worst laws of bits are fair or constant by the list of extreme points of Jones and Masanes \cite[Result~1]{prices-of-combined-gluing-problems--jones-masanes}. So the bound for $V$ in Theorem~\ref{thm:prices-of-combined-gluing-problems--bits} and the limit $1/\rho_m$ of $V_2(m,n)$ for $n\to\infty$ follow from these results together. That the largest $V$ for $m$ bits on each side is of order $\sqrt m$ is due to Amr, Palazuelos and Villanueva \cite[Section~2 and Theorem~1.5]{bell-violations-few-settings--amr-palazuelos-villanueva}. A sign matrix with all $2^{m-1}$ patterns as columns gives a known Bell inequality; see Ghorai and Pan \cite{prices-of-combined-gluing-problems--ghorai-pan}. For at most eight bits on each side Oas, Acacio de Barros and Carvalhaes \cite{bell-violations-few-settings--oas-et-al} computed values of $V$.
+
+\emph{Arbitrary alphabets.} For single variables on both sides the constant $2m-1$ is in the chapter ``Two-Party No-Signalling Boxes with S Settings a Side Violate Bell Inequalities by at Most a Factor S, for Any Number of Outcomes'' of this volume. There the upper bound is credited to \cite{bell-violations-few-settings--degorre-et-al}, at least for $m$ a power of two. What Theorem~\ref{thm:prices-of-combined-gluing-problems--singles} adds is the arbitrary family on the other side.
+
+\emph{The curve.} Interpolation on the disc between norms given on the circle, and its duality theorem, are classical; we use the form in Berndtsson, Cordero-Erausquin, Klartag and Rubinstein \cite{prices-of-combined-gluing-problems--berndtsson-et-al}. That the interpolation of two tensor norms is multiplicative on products is used by Moreno-Cuadrado, Perez-Garcia and Palazuelos \cite{prices-of-combined-gluing-problems--moreno-et-al}.
+
+In a bounded search we located no earlier source for the equality $V_2(m,n)=1/\rho_m$ in Theorem~\ref{thm:prices-of-combined-gluing-problems--bits} already for $n\ge2^{m-1}$, for the value of $C$ there, for Theorem~\ref{thm:prices-of-combined-gluing-problems--singles} with an arbitrary second family, or for $W_t$ as a price of data without a joint law. The search did not cover MathSciNet or zbMATH. For two triangles we make no such statement.\footnote{The papers cited in this section are known to us in part, and \cite{prices-of-combined-gluing-problems--gordon} only from \cite{prices-of-combined-gluing-problems--aubrun-et-al}.}
+
+Three other chapters of this volume ask how large $N$ can be for one family of views: ``Compatible Pair Laws on a Cycle of n Finite Variables Have a Signed Joint Law with Negative Mass at Most 1/(n-2)'', called the chapter on pair laws below, ``Gluing All but One of n Bits Costs, at Worst, Negative Mass of Order the Square Root of n'', and ``Gluing the Laws of All k-Subsets of n Variables Costs, at Worst, Negative Mass of Order n to the Power k-1 for Fixed k ≥ 2''. By the second, the largest $V$ for the laws of all $m$-subsets of $m+1$ bits is $4^r/\binom{2r}r$ with $r=\lfloor m/2\rfloor$. This is the same number $1/\rho_m$ as here for $m$ bits against many.
+\section{Rules for the three prices}\label{sec:prices-of-combined-gluing-problems--rules}
+
+\begin{lemma}[Signed joint laws exist]\label{lem:prices-of-combined-gluing-problems--exists}
+A family of real functions on the sets $X_e$, $e\in\mathcal H$, is compatible if and only if it is $M\mu$ for some real function $\mu$ on $X$.
+\end{lemma}\uses{def:prices-of-combined-gluing-problems--data}\ReaderCites{negative-mass-of-pair-laws--abramsky-brandenburger}
+\begin{proof}
+Every $M\mu$ is compatible. Conversely let $p$ be compatible. For a function $\mu$ on $X$ let $P_e\mu$ be the product of $(M\mu)_e$ with the uniform law on the letters outside $e$, and let $\lambda_e$ be the product of $p_e$ with this uniform law. The operators $P_e$ commute, $P_e\lambda_e=\lambda_e$, and $P_e\lambda_f=P_f\lambda_e$ since $p$ is compatible. Number the views $e_1,\dots,e_k$, let $\mu_0=0$ and $\mu_j=\mu_{j-1}+\lambda_{e_j}-P_{e_j}\mu_{j-1}$. Then $P_{e_j}\mu_j=\lambda_{e_j}$. If $P_{e_i}\mu_{j-1}=\lambda_{e_i}$ for some $i<j$, then $P_{e_i}\mu_j=\lambda_{e_i}+P_{e_i}\lambda_{e_j}-P_{e_j}\lambda_{e_i}=\lambda_{e_i}$. So $\mu=\mu_k$ has $P_e\mu=\lambda_e$ for all $e\in\mathcal H$, that is, $M\mu=p$.
+\end{proof}\uses{def:prices-of-combined-gluing-problems--data}
+
+This is well known; see Abramsky and Brandenburger \cite[Theorem~5.9]{negative-mass-of-pair-laws--abramsky-brandenburger}. So the three programmes in Definition~\ref{def:prices-of-combined-gluing-problems--prices} are feasible, and their optima are attained. Linear programming duality gives
+\begin{equation}\label{eq:prices-of-combined-gluing-problems--duals}
+\begin{aligned}
+ F(p)&=\min\{\langle b,p\rangle:b\ge0,\ M^Tb\ge1\},\\
+ C(p)&=\max\{\langle b,p\rangle:b\ge0,\ M^Tb\le1\},\\
+ V(p)&=\max\{\langle b,p\rangle:|M^Tb|\le1\}.
+\end{aligned}
+\end{equation}
+Here $b=(b_e)_{e\in\mathcal H}$ consists of real functions $b_e$ on $X_e$, $\langle b,p\rangle=\sum_e\sum_{a\in X_e}b_e(a)p_e(a)$, and $M^Tb$ is the function $x\mapsto\sum_eb_e(x|_e)$ on $X$.
+
+\begin{definition}[Local processing]\label{def:prices-of-combined-gluing-problems--local}
+A \emph{local processing} from $(X,\mathcal H)$ to $(X',\mathcal H')$ is a pair of matrices $T$ and $\hat T$ with nonnegative entries. $T$ takes functions on $X$ to functions on $X'$ and keeps the sum of the values. $\hat T$ takes families of functions on the views in $\mathcal H$ to such families for $\mathcal H'$. They satisfy $M'T=\hat TM$, where $M'$ is the operator $M$ of $(X',\mathcal H')$. The processing sends data $p$ to the data $\hat Tp$.
+\end{definition}\uses{def:prices-of-combined-gluing-problems--data}
+
+By Lemma~\ref{lem:prices-of-combined-gluing-problems--exists} $\hat Tp$ is compatible, since $p=M\mu$ gives $\hat Tp=M'T\mu$.
+
+\begin{example}[Reading old variables]\label{ex:prices-of-combined-gluing-problems--local}
+Let $s$ be a random seed with finitely many values, independent of the data. Given $s$, let each new variable $v'$ be a function of the old variables in a set $R_s(v')$. Suppose that for each new view $e'$ and each $s$ the union of the sets $R_s(v')$, $v'\in e'$, lies in one old view $e(s,e')$. Then this is a local processing. $T$ is the mean over $s$ of the images of functions under the map from old to new strings. The new law on $e'$ is the mean over $s$ of an image of the old law on $e(s,e')$, which defines $\hat T$. This includes renaming and merging letters, leaving out views, and adding independent variables.
+\end{example}\uses{def:prices-of-combined-gluing-problems--local}
+
+The condition on $R_s$ is what makes the processing local. A new variable that depends on $x_1$ and $x_2$ is not allowed in general if no view contains both.
+
+\begin{theorem}[Rules for the three prices]\label{thm:prices-of-combined-gluing-problems--rules}
+Let $\Phi$ be $F$, $C$ or $V$.
+\begin{enumerate}[label=(\roman*)]
+\item If $p$ and $p'$ are data on families of views $\mathcal H$ and $\mathcal H'$ on disjoint sets of variables, then $\Phi(p\otimes p')=\Phi(p)\Phi(p')$.
+\item Suppose that every view shows a label $k$ with finitely many values, and let $p_k$ be the part of the data $p$ with label $k$. Then $\Phi(p)=\sum_k\Phi(p_k)$. The alphabets of the other variables may depend on $k$.
+\item Local processing does not lower $F$ and does not raise $C$ and $V$.
+\end{enumerate}
+\end{theorem}\uses{def:prices-of-combined-gluing-problems--prices,def:prices-of-combined-gluing-problems--combined,def:prices-of-combined-gluing-problems--local}\ReaderCites{gluing-all-but-one-bit--contextual-fraction}
+\begin{proof}
+(i) The operator $M$ of $\mathcal H*\mathcal H'$ takes $f\otimes f'$ to $Mf\otimes M'f'$, and its transpose takes $b\otimes b'$ to $M^Tb\otimes M'^Tb'$. So in all six programmes of Definition~\ref{def:prices-of-combined-gluing-problems--prices} and \eqref{eq:prices-of-combined-gluing-problems--duals} the product of two feasible points is feasible for $p\otimes p'$, and its value is the product of the values. For $C$ this uses $p,p'\ge0$. The primal programmes give one inequality and the dual ones the other.
+
+(ii) The functions on $X$, the constraints and the values split into the parts with a fixed label.
+
+(iii) If $f\ge0$ and $Mf\le p$, then $Tf\ge0$, $M'Tf=\hat TMf\le\hat Tp$ and $|Tf|=|f|$. The same holds with $\ge$. If $M\mu=p$, then $M'T\mu=\hat Tp$ and $\|T\mu\|_1\le|T|\mu||=\|\mu\|_1$.
+\end{proof}\uses{eq:prices-of-combined-gluing-problems--duals,def:prices-of-combined-gluing-problems--prices,lem:prices-of-combined-gluing-problems--exists}
+
+\begin{corollary}[Bounds for conversion]\label{cor:prices-of-combined-gluing-problems--rates}
+Let $p$ and $p'$ be laws. If local processing turns $n$ independent copies of $p$ into $m$ independent copies of $p'$, that is, $p\otimes\dots\otimes p$ into $p'\otimes\dots\otimes p'$, then
+\[
+ m\log C(p')\le n\log C(p),\qquad m\log V(p')\le n\log V(p),
+\]
+and, if $F(p)>0$, also $F(p')>0$ and $m\log\frac1{F(p')}\le n\log\frac1{F(p)}$.
+\end{corollary}\uses{def:prices-of-combined-gluing-problems--local,def:prices-of-combined-gluing-problems--prices}
+\begin{proof}
+Apply (iii) and then (i) of Theorem~\ref{thm:prices-of-combined-gluing-problems--rules}.
+\end{proof}\uses{thm:prices-of-combined-gluing-problems--rules}
+
+So the prices bound the rate $m/n$ if $p'$ has no joint law. We do not claim that the bounds are reached.
+
+If two sets of data are put side by side and no view shows both, the larger price counts.
+
+\begin{proposition}[Side by side]\label{prop:prices-of-combined-gluing-problems--side-by-side}
+Let $p$ and $p'$ be compatible laws on disjoint sets of variables, and let $p\sqcup p'$ consist of all the laws of both. Then
+\begin{gather*}
+ F(p\sqcup p')=\min(F(p),F(p')),\\
+ C(p\sqcup p')=\max(C(p),C(p')),\qquad V(p\sqcup p')=\max(V(p),V(p')).
+\end{gather*}
+\end{proposition}\uses{def:prices-of-combined-gluing-problems--prices}\ReaderCites{gluing-all-but-one-bit--contextual-fraction}
+\begin{proof}
+A function on $X\times X'$ that is feasible for $p\sqcup p'$ has marginals on $X$ and $X'$ that are feasible for $p$ and $p'$ and not larger in mass or total variation. This gives one inequality in each case.
+
+For the other we use that two nonnegative functions of equal mass, on $X$ and on $X'$, are the marginals of a nonnegative function on $X\times X'$. For $F$ take optimal $f$ and $f'$ and shrink the larger one by a factor to the mass of the smaller. For $C$ add mass to the smaller one. For $V$ let $\mu$ and $\mu'$ be optimal, with negative masses $N\ge N'$ (or exchange the names). Let $\nu\ge0$ be a function of mass $N-N'$ on $X'$. The functions $\mu^+$ and $\mu'^++\nu$ have the mass $1+N$, so they are the marginals of some $\pi_+\ge0$. In the same way $\mu^-$ and $\mu'^-+\nu$, both of mass $N$, are the marginals of some $\pi_-\ge0$. Then $\pi_+-\pi_-$ has the marginals $\mu$ and $\mu'$ and total variation at most $1+2N=V(p)$.
+\end{proof}\uses{def:prices-of-combined-gluing-problems--prices}
+
+For $F$ this is again part of \cite[Theorem~2]{gluing-all-but-one-bit--contextual-fraction}.
+\section{Correlated data}\label{sec:prices-of-combined-gluing-problems--correlated}
+
+For a family of views $\mathcal H$ let $V(\mathcal H)$ be the supremum of $V(p)$ over all compatible laws $p$ on $\mathcal H$ with finite alphabets. In the product rule the data on $\mathcal H*\mathcal H'$ are independent. Now they are arbitrary.
+
+\begin{example}[Four coins]\label{ex:prices-of-combined-gluing-problems--coins}
+Let $\mathcal H=\{\{x_1\},\{x_2\}\}$ and $\mathcal H'=\{\{y_1\},\{y_2\}\}$. Then $V(\mathcal H)=V(\mathcal H')=1$. The views of $\mathcal H*\mathcal H'$ are the four sides of a square, and the data \eqref{eq:prices-of-combined-gluing-problems--coins} have $V=2$: the introduction shows $V\ge2$. For the other inequality give the mass $\frac3{16}$ to each of the eight outcomes at which three of the relations \eqref{eq:prices-of-combined-gluing-problems--coins} hold, and $-\frac1{16}$ to each of the other eight, at which one holds. This signed law, due to Das, Kundu and Sarkar \cite[Section~S7]{negative-mass-of-pair-laws--das-kundu-sarkar}, is computed in the chapter on pair laws. Independent data on $\mathcal H*\mathcal H'$ have $V=1$.
+\end{example}\uses{def:prices-of-combined-gluing-problems--combined,def:prices-of-combined-gluing-problems--prices,eq:prices-of-combined-gluing-problems--coins}
+
+\begin{theorem}[Correlated data can cost more]\label{thm:prices-of-combined-gluing-problems--correlated}
+Let $\mathcal H$ and $\mathcal H'$ be families of views on disjoint sets of variables.
+\begin{enumerate}[label=(\roman*)]
+\item $V(\mathcal H*\mathcal H')\ge V(\mathcal H)V(\mathcal H')$. If $\mathcal H'$ consists of a single view, there is equality, and $V(q)\le V_0$ for all laws $q$ on $\mathcal H*\mathcal H'$, where $V_0$ is the largest $V(p)$ over the compatible laws on $\mathcal H$ with the alphabets of $q$.
+\item If $\mathcal H$ has two variables that lie in no common view, and $\mathcal H'$ too, where each of the four variables lies in some view, then $V(\mathcal H*\mathcal H')\ge2$, already for bits.
+\end{enumerate}
+\end{theorem}\uses{def:prices-of-combined-gluing-problems--combined,def:prices-of-combined-gluing-problems--prices,sec:prices-of-combined-gluing-problems--correlated}
+\begin{proof}
+(i) The inequality is the product rule. For fixed alphabets the compatible laws on $\mathcal H$ form a compact set, and $V$ is a norm on their linear span, so $V_0$ is attained. Let $\mathcal H'=\{e'\}$. For each string $c$ on $e'$ the numbers $q(\,\cdot\,,c)$ are data on $\mathcal H$ with some mass $m_c$, and $\sum_cm_c=1$. They have a signed joint law of total variation at most $V_0m_c$. Together these form a signed joint law of $q$.
+
+(ii) Let $u,v$ be the two variables of $\mathcal H$ and $u',v'$ those of $\mathcal H'$. Let all other variables be constant, and prescribe for the pairs $(u,u')$, $(v,u')$, $(u,v')$, $(v,v')$ the laws \eqref{eq:prices-of-combined-gluing-problems--coins} of $(x_1,y_1)$, $(x_2,y_1)$, $(x_1,y_2)$, $(x_2,y_2)$. A view of $\mathcal H*\mathcal H'$ contains at most one of $u,v$ and at most one of $u',v'$, so these are compatible laws on $\mathcal H*\mathcal H'$. Each of the four pairs lies in a view. So the marginal on the four variables of a signed joint law is a signed joint law of \eqref{eq:prices-of-combined-gluing-problems--coins}, and it has total variation at least $2$.
+\end{proof}\uses{thm:prices-of-combined-gluing-problems--rules,ex:prices-of-combined-gluing-problems--coins,def:prices-of-combined-gluing-problems--combined}
+
+Call a family of views \emph{acyclic} if its views can be ordered such that each view after the first meets the union of the earlier ones in a subset of one earlier view. Then the laws can be glued one after another, each new view being conditionally independent of the earlier variables given the common ones. So $V(\mathcal H)=1$. This is the easy half of a theorem of Vorob'ev \cite{negative-mass-of-pair-laws--vorobev}.
+
+\begin{corollary}[Acyclic families]\label{cor:prices-of-combined-gluing-problems--acyclic}
+Let $\mathcal H$ and $\mathcal H'$ be acyclic, each with at least two views, none of which contains another. Then $V(\mathcal H)=V(\mathcal H')=1$ and $V(\mathcal H*\mathcal H')\ge2$.
+\end{corollary}\uses{thm:prices-of-combined-gluing-problems--correlated}
+\begin{proof}
+Let $e$ be the last view in the order, and $f$ an earlier view that contains the common part of $e$ and the union of the earlier views. Take $u\in e\setminus f$ and $v\in f\setminus e$. Then $u$ lies in no view but $e$, and $v\notin e$. So $u$ and $v$ lie in no common view, and Theorem~\ref{thm:prices-of-combined-gluing-problems--correlated}(ii) applies.
+\end{proof}\uses{thm:prices-of-combined-gluing-problems--correlated,sec:prices-of-combined-gluing-problems--correlated}
+
+So among acyclic families only a single view, up to views inside it, is harmless in every combination.
+
+\subsection*{Single variables against any family}
+
+With arbitrary alphabets the factor can be linear in the number of variables.
+
+\begin{theorem}[Single variables against any family]\label{thm:prices-of-combined-gluing-problems--singles}
+Let $\mathcal S_m$ be the family of $m\ge1$ single variables, and $\mathcal H'$ any family of views on other variables. For all compatible laws $q$ on $\mathcal S_m*\mathcal H'$
+\[
+ V(q)\le(2m-1)V_0,
+\]
+where $V_0$ is the largest $V(r)$ over the compatible laws $r$ on $\mathcal H'$ with the alphabets of $q$. So $V(\mathcal S_m*\mathcal H')\le(2m-1)V(\mathcal H')$. The constant $2m-1$ is the best one, already if $\mathcal H'$ consists of single variables: $V(\mathcal S_m*\mathcal S_n)\to2m-1$ for $n\to\infty$.
+\end{theorem}\uses{def:prices-of-combined-gluing-problems--combined,def:prices-of-combined-gluing-problems--prices,sec:prices-of-combined-gluing-problems--correlated}\ReaderCites{bell-violations-few-settings--degorre-et-al}
+\begin{proof}
+Let $x_1,\dots,x_m$ be the single variables, $p_i$ the law of $x_i$, $r$ the laws on $\mathcal H'$, and $q_i$ the laws on the views $\{x_i\}\cup e'$, $e'\in\mathcal H'$. By Theorem~\ref{thm:prices-of-combined-gluing-problems--correlated}(i), with $\{x_i\}$ as the single view, $q_i$ has a signed joint law $\lambda_i$ with total variation at most $V_0$. Let $\lambda_0$ be a signed joint law of $r$ with total variation at most $V_0$. Put
+\[
+ \mu=\sum_{i=1}^m\lambda_i\otimes\bigotimes_{k\ne i}p_k-(m-1)\,\lambda_0\otimes\bigotimes_kp_k .
+\]
+On the view $\{x_j\}\cup e'$ the term with $i=j$ gives $q_{j}$. Each of the $m-1$ others gives $p_j\otimes r_{e'}$, and the last term removes these. So $\mu$ is a signed joint law of $q$, and its total variation is at most $(m+m-1)V_0$.
+
+For the last statement, the views of $\mathcal S_m*\mathcal S_n$ are the $mn$ edges of a complete bipartite graph on $m+n$ vertices. By the arboricity bound in the chapter on pair laws the supremum of $N$ is at least $\frac{mn}{m+n-1}-1$. So $V(\mathcal S_m*\mathcal S_n)\ge\frac{2mn}{m+n-1}-1$, which tends to $2m-1$.
+\end{proof}\uses{thm:prices-of-combined-gluing-problems--correlated,def:prices-of-combined-gluing-problems--prices}
+
+The matching bounds for single variables on both sides are in the chapter on two-party boxes named in the introduction, where also smaller upper bounds for finite $n$ are proved.
+\section{Single bits on both sides}\label{sec:prices-of-combined-gluing-problems--bits}
+
+We prove Theorem~\ref{thm:prices-of-combined-gluing-problems--bits}. The data are compatible laws of the pairs $(x_i,y_j)$, $i\le m$, $j\le n$, of bits.
+
+First the formula \eqref{eq:prices-of-combined-gluing-problems--rho}. Let $S=\varepsilon_1+\dots+\varepsilon_m$ and $\operatorname{sgn}0=0$. By symmetry $\rho_m=\frac1m\E(S\operatorname{sgn}S)=\E(\varepsilon_1\operatorname{sgn}S)$. Only the cases in which $\varepsilon_1$ can change $\operatorname{sgn}S$ contribute. If $m=2r+1$, these are the cases in which the other $2r$ signs have the sum $0$, and $\rho_m=\binom{2r}r/4^r$. If $m=2r$, the other signs have the sum $\pm1$, the contribution is $\frac12$ each time, and $\rho_m=\binom{2r-1}r/2^{2r-1}=\binom{2r}r/4^r$ again.
+
+\begin{lemma}[Fair or constant]\label{lem:prices-of-combined-gluing-problems--fair}
+At every extreme point of the polytope of compatible laws of the pairs $(x_i,y_j)$ the single bits are fair or constant, and two fair bits $x_i,y_j$ are equal or opposite with probability one.
+\end{lemma}\uses{def:prices-of-combined-gluing-problems--data,sec:prices-of-combined-gluing-problems--bits}\ReaderCites{prices-of-combined-gluing-problems--jones-masanes}
+\begin{proof}
+The laws are given by the numbers $u_i=\Pr(x_i=1)$, $v_j=\Pr(y_j=1)$ and $w_{ij}=\Pr(x_i=y_j=1)$, with
+\[
+ \max(0,u_i+v_j-1)\le w_{ij}\le\min(u_i,v_j)
+\]
+and no other condition. At an extreme point each $w_{ij}$ is one of the two bounds. Suppose that some $u_i$ or $v_j$ is not in $\{0,\frac12,1\}$. Then some $u_i$ or $v_j$ is $s$ or $1-s$ with $0<s<\frac12$. Replace every $s$ among the $u_i,v_j$ by $s+t$ and every $1-s$ by $1-s-t$, and keep for each $w_{ij}$ the choice of the bound. For small $|t|$ the order of $u_i$ and $v_j$ stays, or the two numbers stay equal. Likewise the sign of $u_i+v_j-1$ stays, or the sum stays $1$. So all data are affine in $t$, and the point is the middle of a segment, a contradiction. If $u_i=v_j=\frac12$, then $w_{ij}\in\{0,\frac12\}$.
+\end{proof}\uses{sec:prices-of-combined-gluing-problems--bits}
+
+This is part of the classification by Jones and Masanes \cite[Result~1]{prices-of-combined-gluing-problems--jones-masanes}.
+
+\begin{lemma}[A random choice of signs]\label{lem:prices-of-combined-gluing-problems--key}
+For real numbers $B_{ij}$, $i\le g$, $j\le h$,
+\begin{equation}\label{eq:prices-of-combined-gluing-problems--key}
+ \max_{x,y}\sum_{i,j}B_{ij}x_iy_j\ \ge\ \rho_g\sum_{i,j}|B_{ij}| ,
+\end{equation}
+where $x$ and $y$ run over the vectors of signs.
+\end{lemma}\uses{eq:prices-of-combined-gluing-problems--rho}\ReaderCites{prices-of-combined-gluing-problems--aubrun-et-al,prices-of-combined-gluing-problems--gordon}
+\begin{proof}
+For fixed $x$ the best $y$ gives $\sum_j|\sum_iB_{ij}x_i|$. Its mean over random signs $x$ is $\sum_j\E|\sum_i|B_{ij}|x_i|$. For fixed $j$ this mean does not change when the numbers $|B_{ij}|$ are shifted cyclically in $i$. By the triangle inequality it is at least the mean with all of them replaced by their average, which is $\rho_g\sum_i|B_{ij}|$.
+\end{proof}\uses{eq:prices-of-combined-gluing-problems--rho}
+
+\begin{proof}[Proof of Theorem~\ref{thm:prices-of-combined-gluing-problems--bits}]
+\emph{Reduction.} $V$ and $C$ are convex, so their maxima over the polytope are reached at an extreme point. If one side has only constant bits, there is a joint law. Otherwise a constant bit can be added to a signed joint law, or to a cover, of the others at no cost. By Lemma~\ref{lem:prices-of-combined-gluing-problems--fair} we may assume $g\le m$ bits $x_i$ and $h\ge1$ bits $y_j$, $g\ge1$, with values $\pm1$, all fair, with $x_iy_j=A_{ij}$ almost surely for a sign matrix $A$.
+
+\emph{Upper bound for $V$.} By \eqref{eq:prices-of-combined-gluing-problems--key}, $\sum B_{ij}A_{ij}\le\sum|B_{ij}|\le\frac1{\rho_g}\max_{x,y}\sum B_{ij}x_iy_j$ for all $B$. So by duality $A_{ij}=\sum_kc_kx^k_iy^k_j$ with vectors of signs $x^k,y^k$ and $\sum_k|c_k|\le1/\rho_g$. Changing the sign of $x^k$ makes $c_k\ge0$. Let $c$ be their sum; $c\ge1$, since $|A_{ij}|=1$. Put the mass $\frac{c+1}{4c}c_k$ on each of $(x^k,y^k)$ and $(-x^k,-y^k)$, and $-\frac{c-1}{4c}c_k$ on each of $(-x^k,y^k)$ and $(x^k,-y^k)$. This signed law has mass $1$ and total variation $c$. All single bits are fair, and the mean of $x_iy_j$ is $\bigl(\frac{c+1}{2c}+\frac{c-1}{2c}\bigr)A_{ij}=A_{ij}$. So it is a signed joint law of the data, and $V\le1/\rho_g\le1/\rho_m$.
+
+\emph{Upper bound for $C$.} Apply \eqref{eq:prices-of-combined-gluing-problems--key} to $B_{ij}=w_{ij}A_{ij}$ with weights $w_{ij}\ge0$ of sum $1$. By the minimax theorem there is a random pair $(x,y)$ with $\E A_{ij}x_iy_j\ge\rho_g$ for all $i,j$. Change the signs of $x$ and $y$ together by a fair coin. Then each of the two cells that the data on $(x_i,y_j)$ use has probability at least $\frac{1+\rho_g}4$, and the data give it $\frac12$. So $\frac2{1+\rho_g}$ times this law is a cover.
+
+\emph{Equality.} Let $n\ge h=2^{m-1}$. Let the first $h$ columns of $A$ be the sign vectors of length $m$ with first entry $1$, and the further columns repeat one of them. For all signs $x,y$
+\[
+ \sum_{i\le m,\,j\le h}A_{ij}x_iy_j\le\sum_{j\le h}\Bigl|\sum_iA_{ij}x_i\Bigr|=h\,m\,\rho_m ,
+\]
+since multiplying the rows by the signs $x_i$ permutes these columns up to sign. The data give the left side the mean $hm$. So $V\ge1/\rho_m$. For every $(x,y)$ the share of the pairs $i\le m$, $j\le h$ with $x_iy_j=A_{ij}$ is at most $\frac{1+\rho_m}2$. The data ask for the share $1$, so a cover has mass at least $\frac2{1+\rho_m}$. If $m\ge3$ is odd and $n\ge2^{m-2}$, use these data for $m-1$ of the bits $x_i$ and let the last one be constant. Since $\rho_{m-1}=\rho_m$, this gives the same bounds.
+
+\emph{Lower bound for all $n$.} Let the columns $a_1,\dots,a_n$ of $A$ be independent and uniform on the vectors of $m$ signs. For fixed $x$ the numbers $Z_j=|\langle a_j,x\rangle|$ are independent with mean $m\rho_m$, and a change of one sign in $a_j$ changes $Z_j$ by at most $2$. So $\E e^{\lambda(Z_j-m\rho_m)}\le e^{\lambda^2m/2}$ for all real $\lambda$ \cite{prices-of-combined-gluing-problems--mcdiarmid}, and $\frac1n\sum_jZ_j\ge m\rho_m+s\sqrt m$ has probability at most $e^{-ns^2/2}$ for $s>0$. Up to a common sign there are $2^{m-1}$ vectors $x$. For $s=\sqrt{2(\ln2)m/n}$ the sum of the probabilities is at most $\frac12$. So for some $A$
+\[
+ \sum_{i,j}A_{ij}x_iy_j\le nm\Bigl(\rho_m+\sqrt{(2\ln2)/n}\Bigr)
+\]
+for all $x,y$. The data ask for the mean $mn$, which gives the bound. The asymptotic statement follows from $\rho_m\sim\sqrt{2/(\pi m)}$, since $\sqrt{(2\ln2)/n}$ is of smaller order if $n/m\to\infty$.
+\end{proof}\proves{thm:prices-of-combined-gluing-problems--bits}\uses{lem:prices-of-combined-gluing-problems--fair,lem:prices-of-combined-gluing-problems--key,eq:prices-of-combined-gluing-problems--key,eq:prices-of-combined-gluing-problems--rho,def:prices-of-combined-gluing-problems--prices}
+
+\begin{corollary}[Storing $m$ bits in one bit]\label{cor:prices-of-combined-gluing-problems--codes}
+Let $\sigma_m$ be the largest success probability in the following task, where shared randomness is allowed: $m$ bits are encoded in one bit, and then any one of them, named after the encoding, is to be guessed. For $m\ge1$ and $n\ge2^{m-1}$
+\[
+ V_2(m,n)=\frac1{2\sigma_m-1},\qquad C_2(m,n)=\frac1{\sigma_m}.
+\]
+\end{corollary}\uses{thm:prices-of-combined-gluing-problems--bits}\ReaderCites{prices-of-combined-gluing-problems--ambainis-et-al}
+\begin{proof}
+It is enough that $\sigma_m=\frac{1+\rho_m}2$, which is due to Ambainis, Leung, Mancinska and Ozols \cite[Section~2]{prices-of-combined-gluing-problems--ambainis-et-al}. With shared randomness one may take the bits uniform and the name $i$ uniform and look for the best deterministic strategy. Let the bits be signs $a_i$ and the code $E(a)=\pm1$. The guess for $a_i$ is $\pm E(a)$, or a constant, which is right with probability $\frac12$ and so no better than the better of $\pm E(a)$. After a change of signs of the $a_i$ all guesses are $E(a)$. The mean of $\frac1m\sum_ia_iE(a)$ is at most $\E|\frac1m\sum_ia_i|=\rho_m$, with equality for a majority.
+\end{proof}\uses{thm:prices-of-combined-gluing-problems--bits,eq:prices-of-combined-gluing-problems--rho}
+
+The two prices part ways for large $m$. Let $p^{(m)}$ be data for which both upper bounds in Theorem~\ref{thm:prices-of-combined-gluing-problems--bits} are reached. To make $p^{(m)}$ from $n$ copies of the four coins \eqref{eq:prices-of-combined-gluing-problems--coins} by local processing one needs $n\ge\log_2(1/\rho_m)$ by $V$, which grows like $\frac12\log_2m$. The bound by $C$ is $n\ge\log\frac2{1+\rho_m}/\log\frac43$, which stays below $\log2/\log\frac43<2.41$.
+
+\subsection*{As many bits on the left as on the right}
+
+\begin{proposition}[Hadamard matrices]\label{prop:prices-of-combined-gluing-problems--hadamard}
+If there is a Hadamard matrix of order $m$, then $\sqrt m\le V_2(m,m)\le1/\rho_m$.
+\end{proposition}\uses{thm:prices-of-combined-gluing-problems--bits}
+\begin{proof}
+Let $A$ be the matrix, and prescribe fair bits with $x_iy_j=A_{ij}$. By the inequality of Cauchy and Schwarz and $AA^T=m$, for all signs
+\[
+ \Bigl|\sum_{i,j}A_{ij}x_iy_j\Bigr|\le\sum_j\Bigl|\sum_iA_{ij}x_i\Bigr|\le\sqrt m\,\Bigl(\sum_j\Bigl(\sum_iA_{ij}x_i\Bigr)^2\Bigr)^{1/2}=m^{3/2} .
+\]
+The data ask for the mean $m^2$. The upper bound is Theorem~\ref{thm:prices-of-combined-gluing-problems--bits}.
+\end{proof}\uses{thm:prices-of-combined-gluing-problems--bits,def:prices-of-combined-gluing-problems--prices}
+
+So for these $m$ the order $\sqrt m$ is reached with $n=m$, and the two bounds differ by a factor that tends to $\sqrt{\pi/2}<1.26$. Hadamard matrices need not be the worst case. For four bits on each side the proposition gives $2$, while Oas, Acacio de Barros and Carvalhaes \cite{bell-violations-few-settings--oas-et-al} found data with the value $2.4$ by computation. Our bound is $\frac83$.
+\section{Two triangles of bits}\label{sec:prices-of-combined-gluing-problems--triangles}
+
+Let $\mathcal H$ consist of the three pairs of three bits $x=(x_1,x_2,x_3)$, and $\mathcal H'$ of those of three bits $x'$. If any two of three fair bits differ with probability one, then $V=2$, and this is the largest value for one triangle of bits. So the product rule gives data on $\mathcal H*\mathcal H'$ with $V=4$. For single variables correlated data were worse than independent ones. Here they are not.
+
+The strings $x\in\{0,1\}^3$ are the corners of a cube. A pair of bits with prescribed values, that is, a cell of a view, is an edge of this cube, because one bit is left free. So data on $\mathcal H$ are the sums over the edges of a function on the corners. The functions without edge sums are the multiples of the \emph{parity} $\chi(x)=(-1)^{x_1+x_2+x_3}$. Two corners are \emph{opposite} if they differ in all three bits. Data $q$ on $\mathcal H*\mathcal H'$ give a mass $q(e,e')\ge0$ to each pair of edges $e$, $e'$ of the two cubes.
+
+\begin{lemma}[Harmless columns]\label{lem:prices-of-combined-gluing-problems--harmless}
+Let $y(x,x')$ be a function with values $\pm1$ such that $\sum_xy(x,x')\chi(x)=0$ for all $x'$ and $\sum_{x'}y(x,x')\chi(x')=0$ for all $x$. If for no $x'$ the function $y(\,\cdot\,,x')$ is $-1$ exactly at two opposite corners, then $\langle y,\mu\rangle\le4$ for the signed joint laws $\mu$ of all laws on $\mathcal H*\mathcal H'$.
+\end{lemma}\uses{sec:prices-of-combined-gluing-problems--triangles,def:prices-of-combined-gluing-problems--combined}
+\begin{proof}
+\emph{One cube.} Let $f$ be a function on $\{0,1\}^3$ with $\sum_xf(x)\chi(x)=0$, with nonnegative edge sums and total mass $k$. We show that its negative mass is at most $\frac k2$. No edge joins two corners at which $f<0$. So these corners are two opposite ones, $a$ and $\bar a$, or they all have the same parity. In the first case the three edges at $a$ and the three at $\bar a$ end in the other six corners, once each. The sum over these edges is $3f(a)+3f(\bar a)+(k-f(a)-f(\bar a))\ge0$, so $|f(a)+f(\bar a)|\le\frac k2$. In the second case $f\ge0$ on the four corners of the other parity, whose mass is $\frac k2$, since both parities have the same mass. The three edges at a corner $a$ with $f(a)<0$ give $3|f(a)|\le\frac k2$. There are at most three such corners, because the mass $\frac k2$ of their parity is not negative, unless $f=0$.
+
+\emph{Two cubes.} Let $q$ be laws on $\mathcal H*\mathcal H'$. The functions on pairs of corners without view sums are the sums of functions $\chi(x)g(x')$ and $g(x)\chi(x')$. We can choose the signed joint law $\mu$ orthogonal to all of them, and $\langle y,\mu\rangle$ does not change. For an edge $e$ of the first cube let $\mu(e,x')$ be the sum of $\mu(x,x')$ over the two ends $x$ of $e$. As a function of $x'$ it has the edge sums $q(e,\,\cdot\,)\ge0$ and is orthogonal to the parity. By the first part its negative mass is at most $\frac12k_e$, where $k_e$ is the mass of the cell $e$ under $q$. Over the twelve edges the $k_e$ add up to $3$, one for each view.
+
+Let $Y_{x'}=\{x:y(x,x')=-1\}$. It has equally many corners of each parity, say $j\le4$. In the cube each corner is joined to all corners of the other parity but the opposite one. So $Y_{x'}$ is a union of $j$ disjoint edges, unless $j=1$ and it consists of two opposite corners, which is excluded. For $j\ge2$ this is Hall's theorem: each corner misses at most one partner, and no two miss the same one. Let $E_{x'}$ be this set of edges. Then
+\[
+ \langle y,\mu\rangle=1-2\sum_{x'}\sum_{e\in E_{x'}}\mu(e,x')\le1+2\sum_e\sum_{x'}\max(0,-\mu(e,x'))\le1+2\cdot\tfrac32=4 .\qedhere
+\]
+\end{proof}\uses{sec:prices-of-combined-gluing-problems--triangles}
+
+\begin{theorem}[Two triangles of bits]\label{thm:prices-of-combined-gluing-problems--triangles}\evidence{two_triangles}
+Let $\mathcal H$ and $\mathcal H'$ each consist of the three pairs of three bits. The largest value of $V(q)$ over all compatible laws $q$ on $\mathcal H*\mathcal H'$ is $4$, the product of the largest values $2$ for $\mathcal H$ and for $\mathcal H'$. The proof uses a computer for a finite list of matrices.
+\end{theorem}\uses{def:prices-of-combined-gluing-problems--combined,def:prices-of-combined-gluing-problems--prices}
+\begin{proof}
+\emph{One triangle.} Let any two of three fair bits differ. At every corner at most two of the three pairs differ, and at least none, so $\mathbf 1[x_1\ne x_2]+\mathbf 1[x_1\ne x_3]+\mathbf 1[x_2\ne x_3]-1$ lies between $-1$ and $1$, while the data give it the mean $2$. So $V\ge2$. For all data on a triangle of bits $V\le2$: take a signed joint law orthogonal to the parity; by the first part of the last proof its negative mass is at most $\frac12$. The product rule gives data with $V=4$ on $\mathcal H*\mathcal H'$.
+
+\emph{Reduction.} By \eqref{eq:prices-of-combined-gluing-problems--duals} $V(q)$ is the maximum of $\langle y,\mu\rangle$, with $\mu$ a signed joint law of $q$, over the functions $y$ with values in $[-1,1]$ that are sums of functions of the views. These are the $y$ that satisfy the two orthogonality conditions in Lemma~\ref{lem:prices-of-combined-gluing-problems--harmless}. Put $z(x,x')=\chi(x)\chi(x')y(x,x')$. Then $\frac12(1+z)$ runs through the $8\times8$ matrices with entries in $[0,1]$ and all row and column sums $4$. The extreme points of this polytope have entries $0$ and $1$. So we may take $y$ with values $\pm1$.
+
+By Lemma~\ref{lem:prices-of-combined-gluing-problems--harmless} and its mirror image we may assume that some column of $y$ is $-1$ exactly at two opposite corners, and some row too. By symmetries of the two cubes the column is $x'=000$, with $-1$ at $000$ and $111$. If the row belongs to one of these two corners, we may take $x=000$. It has $-1$ at $x'=000$, hence exactly at $000$ and $111$. If not, the six other rows are equivalent under the symmetries that keep the column, and we may take $x=001$. This row has $+1$ at $x'=000$. The three pairs of opposite corners that remain for it are equivalent under the permutations of the three bits of $x'$, and we may take $001$ and $110$.
+
+\emph{Computation.} This leaves two lists of matrices. By permutations of the bits of $x$ that keep the column and the row, the rows $001,010,100$ can be sorted in the first case and the rows $010,100$ in the second. Then the lists have $8\,230\,257$ and $24\,143\,173$ matrices. For each matrix $y$ of these lists the program finds nonnegative rational coefficients with
+\begin{equation}\label{eq:prices-of-combined-gluing-problems--combination}
+ 4-y(x,x')=\sum_{e,e'}k_{e,e'}\,\mathbf 1[x\in e]\,\mathbf 1[x'\in e'],
+\end{equation}
+where $e$ and $e'$ run over the edges of the two cubes. It checks the identity in integers in all $64$ places. The common denominators are at most $23$. By \eqref{eq:prices-of-combined-gluing-problems--combination} $4-\langle y,\mu\rangle=\sum k_{e,e'}q(e,e')\ge0$ for every signed joint law $\mu$ of laws $q$.
+\end{proof}\uses{lem:prices-of-combined-gluing-problems--harmless,thm:prices-of-combined-gluing-problems--rules,eq:prices-of-combined-gluing-problems--duals,eq:prices-of-combined-gluing-problems--combination}
+
+The numbers of matrices are confirmed by a count that does not list them. The theorem is about bits. We do not know the value for larger alphabets.
+\section{A curve of prices}\label{sec:prices-of-combined-gluing-problems--curve}
+
+The proof of the product rule used only that feasible points multiply in the primal and in the dual programme. For norms this property passes to interpolation. This gives a price $W_t$ for each $t$ between $0$ and $1$.
+
+Let $L$ be the space of compatible families of complex functions on the sets $X_e$, that is, of all $M\mu$ with complex $\mu$. For $l\in L$ let
+\[
+ \|l\|_V=\min\{\|\mu\|_1:M\mu=l\},\qquad \|l\|_C=\min\{|f|:f\ge0,\ Mf\ge|l|\},
+\]
+where $|l|$ consists of the absolute values. These are norms, and $\|l\|_C\le\|l\|_V$, since $f=|\mu|$ is allowed. For data $p$ they are $V(p)$ and $C(p)$; the real part of a complex $\mu$ with $M\mu=p$ is a signed joint law and not larger.
+
+\begin{definition}[Interpolated prices]\label{def:prices-of-combined-gluing-problems--interpolated}
+Let $0<t<1$, let $D$ be the open unit disc in $\C$, and $\Gamma_t$ the arc of all $e^{\ii\theta}$ with $0<\theta<2\pi t$. For $l\in L$ let $W_t(l)$ be the least $c\ge0$ for which there is a bounded analytic function $G:D\to L$ with $G(0)=l$ whose radial limits $G(\zeta)$ satisfy $\|G(\zeta)\|_V\le c$ for almost all $\zeta\in\Gamma_t$ and $\|G(\zeta)\|_C\le c$ for almost all other $\zeta$ on the circle.
+\end{definition}\uses{sec:prices-of-combined-gluing-problems--curve}
+
+It is essential that $G$ is bounded in the whole disc. For $s>0$ the function $\exp\bigl(s\frac{1+z}{1-z}-s\bigr)\,l$ has the value $l$ at $0$ and radial limits of size $e^{-s}|l|$ almost everywhere. If it were admitted, $W_t$ would be $0$. By a rotation one may use any other arc of length $2\pi t$.
+
+For the dual side let $\varphi$ be a linear functional on $L$. It can be written as $\varphi(l)=\langle b,l\rangle$ with a family $b$ of complex functions on the sets $X_e$. The dual norms are
+\begin{equation}\label{eq:prices-of-combined-gluing-problems--dual-norms}
+ \|\varphi\|_{V^*}=\max_{x\in X}\Bigl|\sum_eb_e(x|_e)\Bigr|,\qquad \|\varphi\|_{C^*}=\min_b\max_{x\in X}\sum_e|b_e(x|_e)|,
+\end{equation}
+where $b$ runs over the families that represent $\varphi$; the first expression does not depend on $b$. For the second, extend $\|\cdot\|_C$ by the same formula to all families $l$, compatible or not. There the dual norm of $b$ is $\max_x\sum_e|b_e(x|_e)|$, and by the theorem of Hahn and Banach the dual norm on $L$ is the least of these. Let $W_t^*(\varphi)$ be defined as in Definition~\ref{def:prices-of-combined-gluing-problems--interpolated}, with the dual space of $L$ and the dual norms \eqref{eq:prices-of-combined-gluing-problems--dual-norms} on the same two arcs.
+
+\begin{lemma}[Duality]\label{lem:prices-of-combined-gluing-problems--duality}
+The minima in the definitions of $W_t$ and $W_t^*$ are attained, and
+\[
+ W_t(l)=\max\{|\varphi(l)|:W_t^*(\varphi)\le1\}.
+\]
+\end{lemma}\uses{def:prices-of-combined-gluing-problems--interpolated,eq:prices-of-combined-gluing-problems--dual-norms}\ReaderCites{prices-of-combined-gluing-problems--berndtsson-et-al,prices-of-combined-gluing-problems--duren}
+\begin{proof}
+This is the duality theorem of complex interpolation, see \cite[Section~1]{prices-of-combined-gluing-problems--berndtsson-et-al}. In finite dimension the proof is short. For $|\zeta|=1$ write $\|\cdot\|_\zeta$ for the norm used at $\zeta$ and $\|\cdot\|_{\zeta,*}$ for its dual. Let $\int$ be the mean over the circle.
+
+\emph{Minima.} The functions $G$ from the circle to $L$ with $\operatorname{ess\,sup}\|G(\zeta)\|_\zeta\le c$ form a ball in the dual of the space of integrable functions $h$ from the circle to the dual space $L^*$, with the norm $\int\|h(\zeta)\|_{\zeta,*}$. This ball is weak-$*$ compact. The boundary functions of bounded analytic functions form a weak-$*$ closed subspace, and $G\mapsto G(0)=\int G$ is weak-$*$ continuous. So the minimum is attained. The same holds on the dual side. In particular $W_t$ and $W_t^*$ are norms.
+
+\emph{The inequality $\ge$.} If $G$ is admissible for $l$ with the bound $c$, and $\Phi$ for $\varphi$ with the bound $1$, then $\langle\Phi,G\rangle$ is bounded and analytic. So $|\varphi(l)|\le\int|\langle\Phi,G\rangle|\le c$.
+
+\emph{The inequality $\le$.} Let $l\ne0$. $W_t(l)$ is the distance of the constant function $l$ from the weak-$*$ closed space of the bounded analytic functions that vanish at $0$, in the norm $\operatorname{ess\,sup}\|\cdot\|_\zeta$. So it is the supremum of $|\int\langle h,l\rangle|$ over the integrable $h$ of norm at most $1$ that annihilate this space. These $h$ are the ones with $\int\zeta^nh=0$ for all $n\ge1$, that is, the boundary functions of the Hardy class $H^1$, and the integral is $\langle h(0),l\rangle$. Let $h\ne0$ be one of them and $k(\zeta)=\|h(\zeta)\|_{\zeta,*}$. Then $k$ is integrable. Also $\log k$ is integrable, since $k$ is at least a positive multiple of $|h_i|$ for a coordinate $h_i\ne0$ of $h$ in $H^1$. Let $u$ be the outer function with $|u|=k$ on the circle. The coordinates of $\Phi=h/u$ are quotients of $H^1$ functions with an outer denominator, and their boundary values are bounded. So $\Phi$ is bounded in the disc \cite[Chapter~2]{prices-of-combined-gluing-problems--duren}, and $\|\Phi(\zeta)\|_{\zeta,*}=1$ almost everywhere. By Jensen's inequality $|u(0)|=\exp\int\log k\le\int k\le1$. Hence $|\langle h(0),l\rangle|\le|\langle\Phi(0),l\rangle|$ and $W_t^*(\Phi(0))\le1$. The unit ball of $W_t^*$ is compact, so the maximum is attained.
+\end{proof}\uses{def:prices-of-combined-gluing-problems--interpolated,eq:prices-of-combined-gluing-problems--dual-norms}
+
+\begin{theorem}[A curve of multiplicative prices]\label{thm:prices-of-combined-gluing-problems--curve}
+Let $0<t<1$.
+\begin{enumerate}[label=(\roman*)]
+\item $W_t(p\otimes p')=W_t(p)W_t(p')$ for data $p$, $p'$ on families of views on disjoint sets of variables.
+\item If every view shows a label $k$ with finitely many values, then $W_t(p)=\sum_kW_t(p_k)$ for the parts $p_k$ of the data $p$.
+\item Local processing does not raise $W_t$.
+\item $C(p)\le W_t(p)\le C(p)^{1-t}V(p)^t$ for all data $p$. For laws $p$ one has $W_t(p)=1$ if and only if $p$ has a joint law.
+\item $W_t(p)$ does not fall when $t$ grows, $W_t(p)\to C(p)$ for $t\to0$ and $W_t(p)\to V(p)$ for $t\to1$.
+\end{enumerate}
+\end{theorem}\uses{def:prices-of-combined-gluing-problems--interpolated,def:prices-of-combined-gluing-problems--combined,def:prices-of-combined-gluing-problems--local,def:prices-of-combined-gluing-problems--prices}\ReaderCites{prices-of-combined-gluing-problems--berndtsson-et-al,prices-of-combined-gluing-problems--moreno-et-al}
+\begin{proof}
+(i) If $G$ and $G'$ are admissible for $p$ and $p'$ with the bounds $c$ and $c'$, then $G\otimes G'$ is admissible for $p\otimes p'$ with the bound $cc'$, because $\|l\otimes l'\|\le\|l\|\,\|l'\|$ for both norms. For $C$ this uses $|l\otimes l'|=|l|\otimes|l'|$. So $W_t(p\otimes p')\le W_t(p)W_t(p')$. By \eqref{eq:prices-of-combined-gluing-problems--dual-norms} both dual norms satisfy $\|\varphi\otimes\varphi'\|\le\|\varphi\|\,\|\varphi'\|$, where $\varphi\otimes\varphi'$ is represented by $b\otimes b'$. So in the same way $W_t^*(\varphi\otimes\varphi')\le W_t^*(\varphi)W_t^*(\varphi')$. By Lemma~\ref{lem:prices-of-combined-gluing-problems--duality} there are $\varphi,\varphi'$ with $W_t^*\le1$ and $|\varphi(p)|=W_t(p)$, $|\varphi'(p')|=W_t(p')$. Then $\varphi\otimes\varphi'$ shows $W_t(p\otimes p')\ge W_t(p)W_t(p')$.
+
+(ii) Both norms are sums over the labels, and both dual norms are maxima. Admissible functions $G_k$ for the parts, with bounds $c_k$, together have the bound $\sum_kc_k$. Functionals $\varphi_k$ for the parts with $W_t^*(\varphi_k)\le1$ and $\varphi_k(p_k)=W_t(p_k)$ together have $W_t^*\le1$.
+
+(iii) $\hat T$ is linear on $L$ and raises neither norm: if $M\mu=l$, then $M'T\mu=\hat Tl$ and $\|T\mu\|_1\le\|\mu\|_1$, and if $Mf\ge|l|$, then $M'Tf=\hat TMf\ge\hat T|l|\ge|\hat Tl|$. So $\hat TG$ is admissible for $\hat Tp$ with the same bound.
+
+(iv) Every admissible $G$ has $\|G(\zeta)\|_C\le c$ almost everywhere, and $p=G(0)$ is the mean of its boundary values. So $C(p)\le c$. For the upper bound let $p\ne0$ and $G=e^gp$, where $g$ is analytic in $D$ with bounded real part, $g(0)=0$, and $\operatorname{Re}g$ has the boundary values $(1-t)\log\frac{C(p)}{V(p)}$ on $\Gamma_t$ and $t\log\frac{V(p)}{C(p)}$ on the rest. Their mean is $0$, so $g$ exists. The bound for $G$ is $C(p)^{1-t}V(p)^t$ on both arcs. If $W_t(p)=1$ for laws $p$, then $C(p)=1$, and an optimal cover is a joint law. If there is a joint law, then $C(p)=V(p)=1$.
+
+(v) A longer arc with the larger norm leaves fewer admissible functions. The first limit follows from (iv). Let $K$ be the largest value of $\|l\|_V$ over the $l\in L$ with $\|l\|_C=1$. Take $\varphi$ with $\|\varphi\|_{V^*}=1$ and $\varphi(p)=V(p)$. Then $\|\varphi\|_{C^*}\le K$. With a function $g$ as in (iv), now for the numbers $1$ on $\Gamma_t$ and $K$ on the rest, $e^g\varphi$ shows $W_t^*(\varphi)\le K^{1-t}$. So $W_t(p)\ge K^{t-1}V(p)$, and $W_t(p)\le V(p)$ by (iv).
+\end{proof}\uses{lem:prices-of-combined-gluing-problems--duality,eq:prices-of-combined-gluing-problems--dual-norms,def:prices-of-combined-gluing-problems--interpolated,lem:prices-of-combined-gluing-problems--exists}
+
+By (i) and (iii) $W_t$ bounds conversion rates in the same way as $C$ and $V$ do in Corollary~\ref{cor:prices-of-combined-gluing-problems--rates}. The next example shows that this can give more.
+
+\subsection*{A forgotten label}
+
+Let $a$ be the pair laws of three bits of which any two differ with probability one, each single bit being fair. Let $u$ be the pair laws of the uniform law on the six strings that are not constant. Take $a$ with probability $\frac1{10}$ and $u$ with probability $\frac9{10}$. Let $Q$ be these data together with a label that every view shows and that says which of the two was taken, and let $P$ be the same data without the label. Forgetting the label is a local processing, so $Q$ can be turned into $P$.
+
+\begin{proposition}[A forgotten label]\label{prop:prices-of-combined-gluing-problems--forgotten}\evidence{forgotten_label}
+For these data
+\[
+ F(P)=F(Q)=\tfrac9{10},\qquad C(P)=C(Q)=\tfrac{21}{20},\qquad V(P)=V(Q)=\tfrac{11}{10},
+\]
+but $W_{1/2}(P)<1.0616$ and $W_{1/2}(Q)>1.0622$. If $n$ independent copies of $P$ can be turned into $m$ independent copies of $Q$ by local processing, then $m\le0.978\,n$. The bounds for $W_{1/2}$ use an exact computation.
+\end{proposition}\uses{def:prices-of-combined-gluing-problems--prices,def:prices-of-combined-gluing-problems--interpolated,def:prices-of-combined-gluing-problems--local}
+\begin{proof}
+Averages over the permutations of the bits and the flip of all bits do not spoil feasibility here, so we may use functions $f$ on the strings that are constant on the two classes of the two constant strings and of the six others. Let $f_0$ and $f_1$ be the masses of the classes. Then two given bits agree with mass $f_0+\frac13f_1$ and differ with mass $\frac23f_1$.
+
+\emph{The three prices.} The laws $a$ belong to $(f_0,f_1)=(-\frac12,\frac32)$ and $u$ to $(0,1)$. So $P$ belongs to $(-\frac1{20},\frac{21}{20})$. The kernel of $M$ consists of the multiples of the parity, which changes sign under the flip. So there is only one symmetric signed joint law, and $V(P)=\frac{11}{10}$. Two bits agree in $P$ with mass $\frac3{10}$ and differ with mass $\frac7{10}$. A cover needs $\frac23f_1\ge\frac7{10}$, so $C(P)=\frac{21}{20}$, with $f_0=0$. A function below the data has $f_0+\frac13f_1\le\frac3{10}$, so $f_0+f_1\le\frac9{10}$, and $f_0=0$, $f_1=\frac9{10}$ is allowed. So $F(P)=\frac9{10}$. In the same way $F(a)=0$, $C(a)=\frac32$ and $V(a)=2$, and the three prices of $u$ are $1$. Theorem~\ref{thm:prices-of-combined-gluing-problems--rules}(ii) gives the values for $Q$.
+
+\emph{Bounds for $W_{1/2}$.} A symmetric complex table with class masses $f_0,f_1$ has
+\[
+ \|\cdot\|_V\le|f_0|+|f_1|,\qquad \|\cdot\|_C=\max\bigl(|f_1|,\ |f_0+\tfrac13f_1|+\tfrac23|f_1|\bigr).
+\]
+A functional that gives the weight $\frac13b_0$ to the event that a given pair agrees and $\frac13b_1$ to the event that it differs, for each of the three pairs, has
+\[
+ \|\cdot\|_{V^*}=\max\bigl(|b_0|,\ \tfrac13|b_0+2b_1|\bigr),\qquad \|\cdot\|_{C^*}\le\max\bigl(|b_0|,\ \tfrac13(|b_0|+2|b_1|)\bigr),
+\]
+and its value at $a$ is $b_1$. The directory \texttt{verification} has polynomials $f_0,f_1$ of degree at most $60$ in $z$ with $f_0(0)=-\frac1{20}$, $f_1(0)=\frac{21}{20}$, for which these norms on the two halves of the circle are less than $1.0616$. So $W_{1/2}(P)<1.0616$. It also has polynomials $b_0,b_1$ which, after division by the largest of these dual norms on the two halves of the circle, have $b_1(0)>1.622$. So $W_{1/2}(a)>1.622$ by Lemma~\ref{lem:prices-of-combined-gluing-problems--duality}, and $W_{1/2}(Q)=\frac1{10}W_{1/2}(a)+\frac9{10}>1.0622$ by Theorem~\ref{thm:prices-of-combined-gluing-problems--curve}(ii). The bounds hold on the whole circle: the program evaluates the polynomials in integer arithmetic at $40\,000$ points and bounds the change between them. It gives the sharper numbers $W_{1/2}(P)\le1.061054$ and $W_{1/2}(Q)\ge1.062480$, and from them $\log W_{1/2}(P)<0.978\,\log W_{1/2}(Q)$. The last claim follows from Theorem~\ref{thm:prices-of-combined-gluing-problems--curve}(i) and (iii).
+\end{proof}\uses{thm:prices-of-combined-gluing-problems--curve,thm:prices-of-combined-gluing-problems--rules,lem:prices-of-combined-gluing-problems--duality,def:prices-of-combined-gluing-problems--prices}
+
+As far as $F$, $C$ and $V$ can tell, the label could be restored at the rate $1$. The price $W_{1/2}$ shows that it cannot. We do not know the best rate.
+\section{What is shown and what is not}\label{sec:prices-of-combined-gluing-problems--limits}
+
+Prices multiply when the data on the two sides are independent. This is duality: feasible points multiply in both programmes. It says nothing about data that connect the sides, because a connection can carry a contradiction from one side to the other. For single bits the size of this effect is a mean over coin tosses, and for two triangles of bits there is no such effect. So whether correlated data can cost more depends on the families of views, and we have no criterion that decides it for families that are not acyclic.
+
+\emph{Scope.} All alphabets are finite. The combined family $\mathcal H*\mathcal H'$ always shows a view on the left with a view on the right. If no view shows both sides, Proposition~\ref{prop:prices-of-combined-gluing-problems--side-by-side} applies instead. Theorem~\ref{thm:prices-of-combined-gluing-problems--bits} is exact for $n\ge2^{m-1}$, and for odd $m\ge3$ for $n\ge2^{m-2}$. We do not claim that so many bits are needed. For $n$ of the order of $m$ it gives the order $\sqrt m$ of $V_2(m,n)$ at Hadamard orders $m=n$, but not the constant. Theorem~\ref{thm:prices-of-combined-gluing-problems--singles} has the best constant for all $n$ together. Theorem~\ref{thm:prices-of-combined-gluing-problems--triangles} is about bits only.
+
+\emph{Conversion.} The prices $F$, $C$, $V$ and $W_t$ give upper bounds for the rate at which copies of one set of data can be turned into another by local processing. We do not show that together they determine the rate, and we give no formula for $W_t$ on the triangle.
+
+\emph{Computation.} Two statements rest on a computation: Theorem~\ref{thm:prices-of-combined-gluing-problems--triangles} on a list of $32\,373\,430$ matrices, each with an identity that is checked in integers, and the bounds for $W_{1/2}$ in Proposition~\ref{prop:prices-of-combined-gluing-problems--forgotten} on an evaluation of four polynomials in integer arithmetic. All other results are proved in the text. The programs, their stored output and the commands are in the directory \texttt{verification}.
+\endgroup

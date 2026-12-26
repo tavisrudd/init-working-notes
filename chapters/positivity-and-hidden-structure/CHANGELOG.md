@@ -1,5 +1,13 @@
 # Positivity and Hidden Structure: changes
 
+## v0.93.0
+
+One new chapter:
+
+- Combining Gluing Problems: Prices Multiply for Independent Data, and Correlated Data Can Cost More.
+
+No released statement or number has changed.
+
 ## v0.92.0
 
 One new chapter:
