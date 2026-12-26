@@ -1,5 +1,15 @@
 # Categories, Logic and Discrete Structures: changes
 
+## v0.109.0
+
+Two new chapters:
+
+- Homotopy Types and Finite Choice for Categories of Algebras: proves that the opposite of the category of nontrivial finitely presentable algebras of any one-sorted finitary algebraic theory, if not empty, is either cofiltered, when every finite system of equations has a solution in some nontrivial algebra, or a test category, which is strict if and only if coproducts of two such algebras are nontrivial, with the cases of commutative algebras over a nonzero commutative ring and of finite commutative rings; proves that for finite algebras with embeddings reversed the presheaves see the classifying spaces of all finite groups if some finite algebra has at least two elements, exactly these for finite modules and for finite nonzero Boolean algebras, a set of homotopy types for finite lattices, meet-semilattices and nonzero reduced commutative algebras over a prime field, and a proper class for finite fields of characteristic p, which amalgamate, and for finite rings of characteristic n >= 2, which do not.
+
+- Centralizer Arity, Copy Number, and Polymorphism Bounds for Finite Clones: for a clone C on a finite set, compares the centralizer arity c, the copy number kappa, the least arity e of operations of C whose equations define all graphs of members of C, and the generation arity g; proves c <= kappa <= e <= g and describes kappa <= r by primitive positive definitions with witnesses in C; gives a direct proof that c = kappa = e is 1, 2 or 3 for every clone on two elements, where c = e also follows from a theorem of Kasim-Zade; gives three-element clones with (c, kappa, e, g) = (2, q, q, q) for 3 <= q < infinity, (2, infinity, infinity, infinity) and (1, infinity, infinity, infinity); gives an elementary proof of g <= k - 1 on k elements if a ternary near-unanimity operation commutes with C, and quotes the sharper bound log_2 k of Toth and Waldhauser; and constructs a solvable group of order 4374 whose clone of homomorphisms has c <= 3 and kappa = infinity.
+
+No released statement or number has changed.
+
 ## v0.103.0
 
 Extended:
