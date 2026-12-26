@@ -1,5 +1,19 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.105.0
+
+Two new chapters:
+
+- Symmetric Four-Interval Rational Designs, Design-Cube Faces, and Higher-Genus Pullbacks: which symmetric sets of four intervals with rational endpoints are inverse images of an interval under a polynomial, with elliptic curves for the periods 6 and 8, the dimension of the set of optimal designs, and pullbacks to five intervals.
+
+- Near-Torsion Sensitivity, Dual-Slack Laws, and Conditioning of Optimal Polynomial Designs: how optimal designs on several intervals change near the sets on which they are not unique, which vertex of the design cube is selected, and how far a nearly optimal design can be from an optimal one.
+
+Changed:
+
+- Optimal Polynomial Designs, Periodic Jacobi Rings, and Poncelet Polygons: a paper cited as a preprint is now published, one author order is corrected, and the two-interval equations of Schiefermayr (2007) are credited.
+
+No released statement or number has changed.
+
 ## v0.103.0
 
 One new chapter:
