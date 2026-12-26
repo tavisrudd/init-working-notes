@@ -1,5 +1,15 @@
 # Statistics and Information: changes
 
+## v0.95.0
+
+Extended:
+
+- A Trace-Symmetric Quantum Experiment on Matrices Never Raises the Inflation of Another Exactly When It Is Two Draws from One Random State: valid devices that measure and prepare and still do harm are now given from dimension 3 on, where the released text had them from 5 on, with credit to Tóth and Gühne for an entangled counterexample of size 3 x 3 to the same earlier theorem; new Section 6 gives the supremum of the factors by which a device multiplies the finite inflations of others as the reciprocal of the value of a conic programme, with the exact supremum e-1 for a family in dimension e at least 3 and the exact value for every valid qubit device, and shows that valid devices with a range of dimension at most two are harmless.
+
+- The Worst Failure of Joint Tests Is a Shannon Capacity: added to Section 8, a finite certificate for the statement that one reversible experiment is at most as dangerous as another beside every reversible partner, whose least value is the supremum of the quotient of their inflations; a partner with one outcome more than the first experiment shows any failure, which also improves the number of outcomes in two earlier theorems; and up to three outcomes the two inflations alone decide.
+
+No released statement or number has changed.
+
 ## v0.94.0
 
 Two new chapters:
