@@ -1,5 +1,19 @@
 # Positivity and Hidden Structure: changes
 
+## v0.97.0
+
+Three new chapters:
+
+- No Ghosts for Spheres: Tight Complex Waring Decompositions of Powers of Quadratic Forms.
+- Sharp Trace Bounds and Strongly Regular Extremals for the Lovász Number of Triangle-Free Graphs.
+- Paley, Conference, and Symmetric-Design Distance Kernels.
+
+Extended:
+
+- Gluing the Laws of All k-Subsets of n Variables Costs, at Worst, Negative Mass of Order n to the Power k-1 for Fixed k ≥ 2. New section "Between few letters and many": exact uniform-marginal reduction, explicit (qn)^((k-1)/2) upper bounds for 2 <= q <= n, the complete uniform order of N_q(n,2) for all n >= 3 and q >= 2 (removing the sqrt(ln q) gap and yielding N_n(n,2) = Theta(n ln ln n / ln n)), modular-sum lower bounds, permutation 2-CSP corollaries, and support-q obstruction plus determinant (k-1)-consistent families for k >= 3.
+
+No released statement or number has changed.
+
 ## v0.96.0
 
 One new chapter:

@@ -1,5 +1,18 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.97.0
+
+Two new chapters:
+
+- Two-Band Quartic Logarithmic Capacity and Elliptic Néron Heights.
+- Periods, Picard-Fuchs Order Drops, and a Noncongruence Subgroup in Student-t Marginal Likelihoods.
+
+Extended:
+
+- What It Costs to Merge Two States of a Driven Markov Chain: adds a new section using non-normal symplectic half-graphs, the reduction modulo p of Conway's topograph, depth-k local peeling, bounded-differences concentration, and signless-Laplacian balancing to sharpen both upper bounds on the second term from 2 (liminf) and 2 sqrt(2) (limsup) to limsup at most (sqrt(6) + sqrt(2))/2 (about 1.931852), against a uniform-degree floor of 4 sqrt(2)/3 (about 1.885618) inside this family. Adds exact computer-assisted quadratic-residue witnesses reaching n^(3/2) delta_n at most 1.942705 at n = 264, 1.927470 at n = 480, and 1.897935 at n = 5304, verified by two independent standard-library Python scripts.
+
+No released statement or number has changed.
+
 ## v0.94.0
 
 Two new chapters:

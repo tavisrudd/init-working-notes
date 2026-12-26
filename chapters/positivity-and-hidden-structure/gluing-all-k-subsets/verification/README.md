@@ -14,3 +14,24 @@ Run from this directory, with the Python standard library only. Each program tak
     python3 -B classes.py              # classes.txt
 
 `python3 pairs_bits.py make 9`, with SciPy, writes the file anew. It uses floating-point linear programmes only to find the certificates.
+
+# Alphabet-scaling checks
+
+`alphabet_scaling.py` uses the Python standard library only, runs deterministically in under a second, and reproduces `alphabet_scaling.txt` byte-for-byte. It checks:
+
+- exact rational arithmetic for the uniform-marginal reduction on six skewed marginal vectors and a non-product compatible family on `(n=3, k=2, q=3)` together with a dual view-function identity;
+- the uniform-alphabet Jensen--Khintchine bound by exact enumeration on six test tuples;
+- the exact Lagrange-interpolation bounds `B_{k,d}` (nodes `j/k`) and explicit constants `C_2, ..., C_5` (with `m_d = 2^{d-1}`) and the direct `k=2` constant;
+- the exact multinomial-threshold identity over `Q^t` (including `(n=3, q=2)` and the boundary `tau = t`) on deterministic asymmetric doubly stochastic pair laws, all explicit Gaussian/Poisson/supercritical regime constants (with `Qt <= q(n+1)` and `x <= 32/3`), and a numerical tightness table;
+- the modular-sum Bernstein, Chernoff/Poisson, and constant-recovery inequalities (including the `k=2, delta=1` threshold `e^2/16`);
+- exact `(k-1)`-consistency, proper-subset marginals (`1 <= s <= k-2`), and extension counts for the determinant families, the exact signed joint law proving `N(p) = 1` for `(n=4, k=3, q=3)` rainbow triples, the Turan bounds for `n = 4..9`, and exact comparison against the constant family `x_i + x_j + x_l = 1 (mod 3)`.
+
+Run from this directory:
+
+    python3 -B alphabet_scaling.py            # alphabet_scaling.txt
+    python3 -B alphabet_scaling.py --check   # verify exact match
+
+SHA-256 digests:
+
+- `alphabet_scaling.py`: `20cae19a3115ea0e35073f4a4189b1b2ac6e1552ff790790dc24d3ca6e69b206`
+- `alphabet_scaling.txt`: `a748acad3e78b80780cbe8ea06edee68b098f67c035e392a1ffd40641ad62308`
