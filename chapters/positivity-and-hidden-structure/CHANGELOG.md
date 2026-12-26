@@ -1,5 +1,14 @@
 # Positivity and Hidden Structure: changes
 
+## v0.98.0
+
+Two new chapters:
+
+- Series-Parallel Potts Rigidity and Minimal Compositional Enrichments for Multi-Terminal Gluing.
+- Odd-Walsh Interface Dimension in Zero-Field Ising Models: Planar Full Rank, Hub-Separated Wheels, and Outer-Face Compression.
+
+No released statement or number has changed.
+
 ## v0.97.1
 
 In the chapter on the real symmetric Grothendieck constant: credit to Hirschfeld for the trigonometric approximation of the cut polytope. In the chapter on all k-subsets: a footnote on sources corrected.
