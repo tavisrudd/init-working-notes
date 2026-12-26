@@ -1,5 +1,16 @@
 # Statistics and Information: changes
 
+## v0.94.0
+
+Two new chapters:
+
+- For Given Pair Laws, Mutual Information Summed over Cuts Is Convex up to Five Sites, but Not Always Beyond.
+- No Finite Level of the Sum-of-Squares Hierarchy Makes a Partner Test Safer.
+
+In the chapter on the cheapest dependence between sites: a credit to Buzzi and Zambotti for the functional, the claim of novelty narrowed accordingly, and a pointer to the new chapter on convexity.
+
+No released statement or number has changed.
+
 ## v0.92.0
 
 Extended:

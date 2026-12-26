@@ -1,5 +1,16 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.94.0
+
+Two new chapters:
+
+- What Changes Together Must Be Seen Together: When Exact Partial Views of a Markov Chain Force the Whole to Be Exact.
+- If the Net Flow Connects All States, the Stationary Law and Its Responses to Barriers Reveal All Rates of a Markov Chain up to Clocks.
+
+In the chapter on slowing one step of a driven ring: a remark now says that the question "in state i?" at an end i of the slowed step shows the direction of the net flow through this step without further knowledge of the machine, with credit to earlier sources of the formula.
+
+No released statement or number has changed.
+
 ## v0.92.0
 
 One new chapter:
