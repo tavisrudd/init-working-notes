@@ -1,5 +1,13 @@
 # Statistics and Information: changes
 
+## v0.107.0
+
+Extended:
+
+- For Every m ≥ 2 Some Trace-Symmetric Quantum Device Has Finite Inflation in Fewer than m Copies and Infinite Inflation in m Copies. New Section 7, with Theorems 7.1 and 7.5, Corollary 7.2 and Lemmas 7.3 and 7.4: in dimension three, the devices with finite inflation whose two copies have infinite inflation are exactly those with one explicit Kraus span of dimension five, up to congruence; which products of two different devices behave in this way if neither Kraus span contains a positive definite matrix; and common zeros of full Schmidt rank d, which occur for every d ≥ 4 and for no d ≤ 3. The former Section 7, on limits, is Section 8.
+
+No released statement or theorem number has changed.
+
 ## v0.106.0
 
 One new chapter:
