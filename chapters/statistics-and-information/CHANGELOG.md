@@ -1,5 +1,13 @@
 # Statistics and Information: changes
 
+## v0.104.0
+
+One new chapter:
+
+- For Every m ≥ 2 Some Trace-Symmetric Quantum Device Has Finite Inflation in Fewer than m Copies and Infinite Inflation in m Copies.
+
+No released statement or number has changed.
+
 ## v0.102.0
 
 Two new chapters:
