@@ -1,5 +1,13 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.103.0
+
+One new chapter:
+
+- A Function on the k-Cube with Median Zero Changes by a Share of at Least Order (log k)/k in Some Direction, However Large Its Values.
+
+No released statement or number has changed.
+
 ## v0.101.0
 
 One new chapter:

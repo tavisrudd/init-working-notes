@@ -1,5 +1,11 @@
 # Categories, Logic and Discrete Structures: changes
 
+## v0.103.0
+
+Extended:
+
+- Three Exact Reductions of a Markov Chain That Each Forget a Different One of Three Coordinates Force the Triple If Every State Has at Most Three Successors. New Section 6, with Proposition 6.1 and Theorems 6.2 to 6.4: how far errors grow if the views that forget one coordinate are only nearly exact and every state has few successors. With at most k/2 successors nothing is lost, and with r < 2^(k-1) the factor is at most k/(k - 1 - log2 r), whatever the alphabets. The former Section 6, on limits, is Section 7. No earlier statement or theorem number changes.
+
 ## v0.91.0
 
 Extended:
