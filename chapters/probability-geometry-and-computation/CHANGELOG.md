@@ -1,5 +1,14 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.90.0
+
+Extended:
+
+- Hyperbolicity Pullback, Exponential Survival, and Finite Free Deconvolution for Classical Beta-Ensembles. New Section 5 on rectangular finite free additive deconvolution ⊞_{p,q'}^{-1} for Wishart_p(q, I_p) (q, q' > p − 1), proving the exact pullback identity, the q = p + 1 characterization of quasi-stationarity for r ≠ x^p (with survival probability e^{-s_1/2} independent of q'), strict threshold comparisons P_{q,q'}(r) ≷ e^{-s_1/2}, conditional trace tilting, fixed-s_1 rank-one/isotropic extremality, and exact Exp(p q' / 2) survival under the reversed rectangular finite free heat flow at q = p + 1. The conclusion is now Section 6; no released theorem changes its number or wording.
+- Optimal Polynomial Designs, Periodic Jacobi Rings, and Poncelet Polygons. New Section 6 proving the general-ℓ torsion equivalence E = E_N iff N[∞_+ − ∞_-] = 0, separating symmetric three-interval L_∞ non-uniqueness from the asymmetric case (with explicit rational counterexamples at N = 2 and N = 4), classifying all symmetric rational three-interval sets completely (m = 3 iff e_1 + e_2 = e_3 and m = 4 iff e_1^2 + e_2^2 = e_3^2 only, eliminating m = 6 and m = 8 by 2-isogeny descent), and exhibiting asymmetric integer-endpoint realisations of m = 5 on [0, 1] ∪ [25, 49] ∪ [64, 81] and m = 3. The conclusion is now Section 7; no released theorem changes its number or wording.
+
+No released statement has changed. No released number has moved, except that the sections on limits of the two extended chapters are now Section 6 and Section 7.
+
 ## v0.87.0
 
 One new chapter:

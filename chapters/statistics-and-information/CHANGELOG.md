@@ -1,5 +1,13 @@
 # Statistics and Information: changes
 
+## v0.90.0
+
+Extended:
+
+- Entropy Production of Linear Diffusions and Half-Spin Representations. New Section 8 lifting quadratic observables with nonzero symmetric V of rank ℓ ≥ 1 to an affine element of so(n, n + ℓ) (with ambient signature independent of the inertia of V) and producing affine-in-κ spinor matrices of size 2^(n + ⌊(ℓ − 1)/2⌋) (real for ℓ ≡ 0, 1, 7 mod 8), with explicit 2^n × 2^n fermion formulas on Λ(ℝ^n) (ℓ = 1, real) and Λ(ℝ^n) ⊗ ℂ (ℓ = 2, complex) attaining the sharp Galois lower bound when G = 0 and A is generic stable. The conclusion is now Section 9; no released theorem changes its number or wording.
+
+No released statement has changed. No released number has moved, except that the section on limits of the extended chapter is now Section 9.
+
 ## v0.87.0
 
 Extended:
