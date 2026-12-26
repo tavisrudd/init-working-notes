@@ -1,5 +1,17 @@
 # Positivity and Hidden Structure: changes
 
+## v0.110.0
+
+One new chapter:
+
+- Six-Spin Partial Correlations in Zero-Field Ising Models: A Negative Coupling in the Conditioning Set, Cubic Residuals, and a Case with Mixed Signs: shows that one negative coupling among the four conditioning spins can make the partial correlation of two of six spins negative, on a seven-edge graph and for all strengths of the couplings, which answers Open Problem 2 of Shmalo's five-spin preprint, while for nonnegative couplings the sign is Shmalo's six-spin theorem; gives a closed form for the covariance matrix of the four cubic residuals of an even law on four spins, with the signs of its entries for all pairwise laws, for even laws that are totally positive of order two, and for nonnegative pair couplings with a nonpositive four-body coupling; characterizes when the effective four-body coupling of four spins of a ferromagnet is strictly negative; and proves a pointwise inequality for cubic coefficients, which gives a nonnegative partial correlation for six spins with couplings of any signs inside a set of three.
+
+Changed:
+
+- Planar Ferromagnetic Ising Models Without Field Are Planar Resistor Networks: the later theorem of Shmalo on six spins is cited beside the one on five.
+
+No released statement or number has changed.
+
 ## v0.109.2
 
 Changed:
