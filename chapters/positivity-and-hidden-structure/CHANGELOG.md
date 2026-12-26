@@ -1,5 +1,11 @@
 # Positivity and Hidden Structure: changes
 
+## v0.97.1
+
+In the chapter on the real symmetric Grothendieck constant: credit to Hirschfeld for the trigonometric approximation of the cut polytope. In the chapter on all k-subsets: a footnote on sources corrected.
+
+No released statement or number has changed.
+
 ## v0.97.0
 
 Three new chapters:

@@ -1,5 +1,11 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.97.1
+
+In the chapter on Student-t likelihoods: credit for the lists of noncongruence subgroups of small index, which contain the subgroup of index 9.
+
+No released statement or number has changed.
+
 ## v0.97.0
 
 Two new chapters:
