@@ -1,5 +1,17 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.92.0
+
+One new chapter:
+
+- Independent Sources Watched t at a Time: The Best Chance of Agreement on N Equally Likely Answers.
+
+Extended:
+
+- How Often Observers of Independent Classical Sources Can Agree without Communication: The Best Chance for Every Law of the Common Output, up to a Constant Factor. New at the end of Section 2: the bound for all laws is equivalent to one inequality for single events, and if there is only one optimal packing, to Finner's inequality for this packing; the bound holds for independent quantum sources of finite dimension, by an inequality of Renou et al. and Wang. New at the end of Section 4: uniform laws attain the bound after finitely many copies, and the price if an error in the law is allowed. New at the end of Sections 6 and 7: laws that never attain the bound, coins and dice, and a bound for the constant. No released statement or number has changed.
+
+No released statement or number has changed.
+
 ## v0.91.0
 
 Two new chapters:

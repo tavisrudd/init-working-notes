@@ -1,0 +1,233 @@
+\section{The same exponent from draws of the starting law}\label{sec:draws}\ReaderFocus{thm:log-remainder}
+
+A cooling path needs an exact race. Without an atlas the race can be run with independent draws from the starting law. We compute what this costs, and we ask how many draws are needed to find $\lambda$ if they are used in the best way. One path is a poor way to use them. Counting small losses is a good one, and so are many races that stop at one low temperature. In this section $\rho$ is a probability law, $x_1,x_2,\dots$ are independent with law $\rho$, and $F(a)=\rho\{K\le a\}$, $F_N(a)=\frac1N\#\{i\le N:K(x_i)\le a\}$.
+
+\begin{proposition}[A whole path costs as much as its last sample]\label{prop:path-cost}
+Let $K\ge0$ be measurable, $t>0$ and $Z(t)>0$. Give the draws the heights $y_1<y_2<\cdots$ of a Poisson process of rate $1$ and stop at the first $i$ with $y_i>\min_{j<i}y_je^{tK(x_j)}$. The draws before this one determine the path $n\mapsto(X_n,V_n)$ on $[0,t]$. Their number is geometric with success probability $Z(t)$, so its mean is $1/Z(t)$. The loss of the last draw is not needed.
+\end{proposition}\uses{sec:draws, eq:cooling-race}\ReaderCites{maddison-tarlow-minka}
+
+This is also the law of the number of proposals that plain rejection from $\rho$ needs for one sample of $\mu_t$. For one value of $t$ the equality is due to Maddison, Tarlow and Minka \cite[Section 5]{maddison-tarlow-minka}, for their sampler with one global bound. What we add is that the same draws decide all $n\le t$.
+
+\begin{proof}
+If $y_i>V_t$, then $y_ie^{nK(x_i)}\ge y_i>V_t\ge V_n$ for $n\le t$, so $x_i$ wins at no $n\le t$. The winner at $t$ has height at most $V_t$. So the rule stops at the first height above $V_t$, and the draws before it are those with $y_i\le V_t$. Given $V_t=v$ and the winner at $t$, the other points form a Poisson process with intensity $\rho\otimes\dd y$ on $\{ye^{tK}>v\}$. The part of this set with $y\le v$ has mass $\int(v-ve^{-tK})\,\dd\rho=v(1-Z(t))$. With $Z=Z(t)$, since $V_t$ is exponential with rate $Z$, the probability of $j\ge1$ draws is
+\[
+ \int_0^\infty Ze^{-Zv}\,e^{-v(1-Z)}\frac{(v(1-Z))^{j-1}}{(j-1)!}\,\dd v=Z(1-Z)^{j-1}.\qedhere
+\]
+\end{proof}\uses{eq:cooling-race}
+
+So a path up to $t$ costs $t^{\lambda+o(1)}$ draws, and only about $R(\lambda)\log t$ of them are winners. The estimate of Theorem~\ref{thm:learning-rate} uses the winners and the empty region below them. We now use all draws.
+
+\subsection*{Logarithmic remainders}
+
+Fix $A>0$, a compact interval $\Lambda\subset(0,\infty)$, an integer $\bar m\ge1$ and $\sigma_0,c_0\ge1$. Let $\mathcal F_A$ be the set of distribution functions $F$ on $(0,\infty)$ with
+\begin{equation}\label{eq:log-class}
+ F(e^{-\sigma})=Ce^{-\lambda\sigma}\sigma^{m-1}\bigl(1+r(\sigma)\bigr),\qquad |r(\sigma)|\le\frac A\sigma\qquad(\sigma\ge\sigma_0)
+\end{equation}
+for some $\lambda=\lambda(F)\in\Lambda$, $C\in[c_0^{-1},c_0]$ and integer $m=m(F)\in\{1,\dots,\bar m\}$. This is \eqref{eq:volume-expansion} with a bound for the constant in the remainder. We take $\sigma_0\ge\max(2A,2\bar m/\min\Lambda)$ and then $c_0$ so large that $2c_0^{-1}\sigma_0^{\bar m-1}\le1$.
+
+\emph{The estimate.} Let $k=\lfloor(\log N)^{5/2}\rfloor$, let $\sigma_1=\log(1/a)$ for the $k$-th smallest $a$ of the numbers $K(x_1),\dots,K(x_N)$, and let $Y(\sigma)=\log F_N(e^{-\sigma})$ and $\sigma_2=(\sqrt2-1)\sigma_1$. Let $\hat m-1$ be the integer nearest to $-\bigl(Y(\sigma_1)-3Y(\frac{\sigma_1}2)+2Y(\frac{\sigma_1}4)\bigr)/\log2$, and
+\begin{equation}\label{eq:two-levels}
+ \hat\lambda=\frac{Y(\sigma_2)-Y(\sigma_1)+(\hat m-1)\log(1+\sqrt2)}{\sigma_1-\sigma_2}.
+\end{equation}
+So $\hat\lambda$ compares the number of losses below $a$ and below $a^{\sqrt2-1}$.
+
+\begin{theorem}[The best precision with a logarithmic remainder]\label{thm:log-remainder}
+Let $\epsilon\in(0,1)$.
+\begin{enumerate}
+ \item[(a)] As $N\to\infty$, uniformly for $F\in\mathcal F_A$,
+ \[
+  \mathbb P\Bigl(\hat m=m\ \text{ and }\ |\hat\lambda-\lambda|\le(1+\epsilon)\frac{(1+\sqrt2)^2A\lambda^2}{(\log N)^2}\Bigr)\longrightarrow1 .
+ \]
+ \item[(b)] Let $\lambda_0$ be an interior point of $\Lambda$ and $1\le m\le\bar m$. For every sequence of estimators $\tilde\lambda_N$ that depend on $K(x_1),\dots,K(x_N)$,
+ \[
+  \liminf_{N\to\infty}\ \sup_{F}\ \mathbb P\Bigl(|\tilde\lambda_N-\lambda|\ge(1-\epsilon)\frac{(1+\sqrt2)^2A\lambda_0^2}{(\log N)^2}\Bigr)\ge\frac12 ,
+ \]
+ where the supremum is over $F\in\mathcal F_A$ with this $m$ and $|\lambda(F)-\lambda_0|\le\epsilon$.
+\end{enumerate}
+\end{theorem}\uses{sec:draws, eq:log-class, eq:two-levels}
+
+So precision $d$ takes $\exp\bigl((1+\sqrt2+o(1))\lambda\sqrt{A/d}\bigr)$ draws as $d\to0$, and not fewer in the sense of (b). The estimate of Theorem~\ref{thm:learning-rate} from one path up to $t$ has an error of order $(\log t)^{-3/2}$, and by Proposition~\ref{prop:path-cost} the path takes about $t^\lambda$ draws. For a standard deviation $d$ of the limit law this is $\exp\bigl((1+o(1))\lambda(12\,\mathrm B(\lambda,\frac12))^{1/3}d^{-2/3}\bigr)$, which is much larger.
+
+The constant comes from an extremal problem. Two exponents that differ by $2h$ can give the same $F$ down to the level $e^{-S}$ exactly if $|h\sigma-c|\le A/\sigma$ on $(0,S]$ for some $c$, up to smaller terms. The largest such $h$ is $(1+\sqrt2)^2A/S^2$. The parabola $h\sigma^2-c\sigma$ then touches $-A$ at $\sigma=(\sqrt2-1)S$ and reaches $A$ at $\sigma=S$. These are the two levels in \eqref{eq:two-levels}.
+
+\begin{proof}
+(a) All $o$ and $O$ are uniform on $\mathcal F_A$. For $a'<a$ the conditional mean of $F_N(a')$, given $F_N$ on $[a,\infty)$, is $F_N(a)F(a')/F(a)$. So $F_N(a)/F(a)$ is a martingale as $a$ decreases, and Doob's inequality gives, for $0<p<1$,
+\begin{equation}\label{eq:relative-error}
+ \E\sup_{a:\,F(a)\ge p}\Bigl|\frac{F_N(a)}{F(a)}-1\Bigr|^2\le\frac4{Np} .
+\end{equation}
+Take $p=k/(2N)$. Let $a_p$ be the least $a$ with $F(a)\ge p$. The number of losses below $a_p$ has mean and variance at most $k/2$, so with probability $1-O(1/k)$ it is less than $k$, and then $a=e^{-\sigma_1}\ge a_p$. So $Y(\sigma)=\log F(e^{-\sigma})+O_{\mathbb P}(k^{-1/2})$ uniformly for $\sigma\le\sigma_1$. The same bound for left limits shows that $F(a-)\le(1+o(1))k/N$ with probability tending to $1$. By \eqref{eq:log-class} a jump of $F$ is at most $O(F/\sigma)$. Hence $F(e^{-\sigma_1})=(1+o(1))k/N$, and $\sigma_1=(1+o(1))\lambda^{-1}\log N$ in probability.
+
+For $\sigma\in[\sigma_1/4,\sigma_1]$ we get
+\[
+ Y(\sigma)=\log C-\lambda\sigma+(m-1)\log\sigma+r(\sigma)+O_{\mathbb P}\bigl(\sigma_1^{-5/4}\bigr).
+\]
+The combination in the definition of $\hat m$ removes $\log C$ and $\lambda\sigma$, and $\log\sigma_1-3\log\frac{\sigma_1}2+2\log\frac{\sigma_1}4=-\log2$. So the number to be rounded is $m-1+O_{\mathbb P}(1/\sigma_1)$, and $\mathbb P(\hat m=m)\to1$. If $\hat m=m$, then, since $\sigma_1/\sigma_2=1+\sqrt2$,
+\[
+ \hat\lambda-\lambda=\frac{r(\sigma_2)-r(\sigma_1)+O_{\mathbb P}(\sigma_1^{-5/4})}{\sigma_1-\sigma_2},\qquad
+ \frac{A(\sigma_1^{-1}+\sigma_2^{-1})}{\sigma_1-\sigma_2}=\frac A{\sigma_1^2}\cdot\frac{2+\sqrt2}{2-\sqrt2}=\frac{(1+\sqrt2)^2A}{\sigma_1^2}.
+\]
+
+(b) Let $\epsilon'>0$ be small, $A'=(1-\epsilon')A$, $S=(1+\epsilon')\lambda_0^{-1}\log N$, $h=(1+\sqrt2)^2A'/S^2$ and $c=2\sqrt{A'h}$. Let $g(\sigma)=h\sigma-c$ for $\sigma\le S$ and $g(\sigma)=A'/\sigma$ for $\sigma>S$. Then $|g(\sigma)|\le A'/\sigma$ for all $\sigma>0$: for $\sigma\le S$ because $h\sigma^2-c\sigma+A'=(\sqrt h\sigma-\sqrt{A'})^2\ge0$, and because $h\sigma^2-c\sigma-A'\le0$ up to its positive root $(1+\sqrt2)\sqrt{A'/h}=S$. In particular $g$ is continuous at $S$, and $\sup|g|\to0$ as $N\to\infty$. Let $C_0=\frac32c_0^{-1}$ and
+\[
+ F_\pm(e^{-\sigma})=C_0e^{\pm c}e^{-(\lambda_0\pm h)\sigma}\sigma^{m-1}e^{\pm g(\sigma)}\qquad(\sigma\ge\sigma_0),
+\]
+with the rest of the mass at the loss $1$. For $\sigma\le S$ both are $C_0e^{-\lambda_0\sigma}\sigma^{m-1}$. By the choice of $\sigma_0$ and $c_0$ and for large $N$ they are less than $1$ and decrease with $\sigma$, for $\sigma>S$ since the derivative of the logarithm is $-\lambda_0+O(1/S)$. Moreover $|e^{\pm g}-1|\le e^{\sup|g|}|g|\le A/\sigma$ for large $N$. So $F_\pm\in\mathcal F_A$, with the exponents $\lambda_0\pm h$. The laws of $N$ draws from $F_+$ and $F_-$ agree unless some loss is below $e^{-S}$, and this has probability at most $N(F_++F_-)(e^{-S})\to0$. The events $|\tilde\lambda_N-(\lambda_0\pm h)|<h$ are disjoint, so for one sign the error is at least $h$ with probability at least $\frac12-o(1)$. Let $\epsilon'$ be small.
+\end{proof}\uses{eq:log-class, eq:two-levels, eq:relative-error}
+
+\begin{remark}[A bound on the slope]\label{rem:slope-class}
+Let $m=1$ be known, and in \eqref{eq:log-class} let $r$ be locally absolutely continuous with $|r'(\sigma)|\le A/\sigma^2$ for almost every $\sigma\ge\sigma_0$. Since $r\to0$, this implies $|r|\le A/\sigma$. In this smaller class the best error is $(1+o(1))A\lambda^2/(\log N)^2$, in the same sense as in the theorem. So the factor $(1+\sqrt2)^2$ is the price of a bound on $r$ in place of a bound on its slope.
+
+For the upper bound let $\sigma_1$ belong to $k=\lceil(\log N)^5\rceil$ and take $Y(\sigma_1-1)-Y(\sigma_1)$, the logarithm of the quotient of two counts. Its error is at most the mean of $|r'/(1+r)|$ over $[\sigma_1-1,\sigma_1]$, which is at most $(1+o(1))A/\sigma_1^2$, plus $O_{\mathbb P}(k^{-1/2})=O_{\mathbb P}((\log N)^{-5/2})$. For the lower bound take $S=(1+\epsilon')\lambda_0^{-1}\log N$, $h=(1-\epsilon')A/S^2$ and
+\[
+ F_\pm(e^{-\sigma})=C_0e^{\pm hS}e^{-(\lambda_0\pm h)\sigma}(1+r_\pm(\sigma)),\qquad 1+r_\pm(\sigma)=e^{\pm h\min(\sigma-S,0)} .
+\]
+Both are $C_0e^{-\lambda_0\sigma}$ for $\sigma\le S$. For large $N$ we have $|r_\pm'|\le he^{hS}\le A/S^2\le A/\sigma^2$ there, and $r_\pm=0$ for $\sigma>S$. The rest is as in the proof of (b).
+\end{remark}\uses{thm:log-remainder, eq:log-class, eq:relative-error}
+
+That two laws which agree down to one level bound the error from below is a known device for tail indices, for which $F$ is the distribution function near $0$ of the reciprocal of a variable with a heavy tail. Drees \cite{drees} studies the asymptotic minimax risk of estimates of a tail index under zero-one loss, according to his abstract. As Sasaki and Wang \cite[Section 2.1]{sasaki-wang} describe his classes, they bound the slope of the logarithm of the quantile function. According to Novak \cite[Section 1]{novak} he derives the asymptotic minimax risk for affine estimators, and he indicates a way to compute it for the others. According to Sasaki and Wang \cite[Section 1]{sasaki-wang} he obtains the optimal rate in the worst case over a local nonparametric family of tails. We have not compared the order $(\log N)^{-2}$ and the constants here with his results, and we make no claim of priority for them.
+
+\subsection*{Power remainders and analytic losses}
+
+An analytic loss has a better remainder.
+
+\begin{lemma}[The volume near an analytic zero set]\label{lem:power-remainder}
+Under the hypotheses of Lemma~\ref{lem:analytic-volume} there are $\beta>0$ and a polynomial $P$ of degree $m-1$ with positive leading coefficient such that
+\begin{equation}\label{eq:power-remainder}
+ F(a)=a^\lambda P\bigl(\log\tfrac1a\bigr)+O(a^{\lambda+\beta})\qquad(a\downarrow0).
+\end{equation}
+\end{lemma}\uses{lem:analytic-volume, sec:draws}
+
+\begin{proof}
+We use the charts, the integrals $I(a)$ and the letters $q_i,a_i,\kappa,S,\ell,L$ of the proof of Lemma~\ref{lem:analytic-volume}, and show for smooth $\phi$ of any sign that $I(a)=a^\kappa P_\phi(\log\frac1a)+O(a^{\kappa+\beta})$ with some $\beta>0$ and a polynomial $P_\phi$ of degree at most $\ell-1$. By that proof its coefficient of degree $\ell-1$ is $B>0$ if $\phi\ge0$, $\phi(0)>0$. The sum over the charts then has the asserted form, since terms with larger $\kappa$ belong to the remainder.
+
+Write $\phi(x)=\phi(0,x')+\sum_{i\in S}x_i\psi_i(x)$ with smooth $\psi_i$, and use induction on $\ell$. The factor $x_i$ replaces $a_i$ by $a_i+1$. So for $\ell\ge2$ the terms with $\psi_i$ have the same $\kappa$ and $\ell-1$ in place of $\ell$. For $\ell=1$ they have a larger $\kappa$ and are $O(a^{\kappa+\beta})$ by \eqref{eq:chart-volume} with $|\psi_i|\le C$. For $\phi(0,x')$ the integral over the coordinates in $S$ is $e^{-\kappa L'}P_0(L')$ with a polynomial $P_0$ of degree $\ell-1$ if $L'=L-\sum_{i\notin S}q_iw_i\ge0$, and constant if $L'<0$. If we use $e^{-\kappa L'}P_0(L')$ also for $L'<0$, the integral over $x'$ is $e^{-\kappa L}$ times a polynomial in $L$ of degree at most $\ell-1$. The error is at most
+\[
+ Ce^{-\kappa L}\int_{\sum q_iw_i>L}\Bigl(1+\sum q_iw_i\Bigr)^\ell e^{\kappa\sum q_iw_i}\prod_{i\notin S}e^{-a_iw_i}\,\dd w\le C'e^{-(\kappa+\beta)L},
+\]
+since the integral still converges with $\kappa+2\beta$ in place of $\kappa$ in the exponent if $\beta$ is small, because $a_i>\kappa q_i$ for $i\notin S$.
+\end{proof}\uses{lem:analytic-volume, eq:chart-volume}
+
+Now $\log F$ is not linear in $\sigma$ if $m\ge2$, but $F$ satisfies a linear recurrence up to a small error, since the $m$th difference of $P$ is $0$. Let $k=k_N$ be integers, $a$ the $k$-th smallest of the $N$ losses, and
+\begin{equation}\label{eq:count-polynomial}
+ \hat Q(z)=\sum_{i=0}^m(-1)^i\binom mi F_N\bigl(ae^{m-i}\bigr)z^i .
+\end{equation}
+Let $\check\lambda$ be the logarithm of the largest real zero of $\hat Q$, and define it in any way if there is no positive one. For $m=1$ it is $\log\bigl(F_N(ea)/F_N(a)\bigr)$.
+
+\begin{theorem}[The best power with a power remainder]\label{thm:power-remainder}
+\begin{enumerate}
+ \item[(a)] Let \eqref{eq:power-remainder} hold with $\lambda,\beta>0$ and a polynomial $P$ of degree $m-1$ with positive leading coefficient. If $N^\delta\le k_N\le N^{1-\delta}$ for some $\delta>0$, then
+ \[
+  \check\lambda-\lambda=O_{\mathbb P}\Bigl((\log N)^{m-1}\bigl(k_N^{-1/2}+(k_N/N)^{\beta/\lambda}\bigr)\Bigr).
+ \]
+ For $k_N\approx N^{2\beta/(2\beta+\lambda)}$ this is $O_{\mathbb P}\bigl(N^{-\beta/(2\beta+\lambda)}(\log N)^{m-1}\bigr)$. Both bounds are uniform over all $F$ with $\lambda$ in a compact subset of $(0,\infty)$, coefficients of $P$ in a compact set, leading coefficient at least $p_0>0$, and a remainder of at most $Aa^{\lambda+\beta}$ for $a\le a_0$, with $\beta$, $A$, $p_0$, $a_0$ fixed.
+ \item[(b)] Let $\lambda_0,\beta,A>0$, $m\ge1$, $a_0\in(0,1)$, and let $P_0$ be a polynomial of degree $m-1$ with positive leading coefficient such that $a^{\lambda_0}P_0(\log\frac1a)$ is positive, increasing and less than $1$ on $(0,a_0]$. There is $c>0$ such that for all large $N$ and every estimator $\tilde\lambda$ that depends on $N$ draws there is $F$ with
+ \[
+  \mathbb P\bigl(|\tilde\lambda-\lambda|\ge cN^{-\beta/(2\beta+\lambda_0)}(\log N)^{-(m-1)(\beta+\lambda_0)/(2\beta+\lambda_0)}\bigr)\ge\tfrac14
+ \]
+ and $\bigl|F(a)-a^\lambda P(\log\frac1a)\bigr|\le Aa^{\lambda+\beta}$ for $a\le a_0$, where $|\lambda-\lambda_0|$ and the coefficients of $P-P_0$ tend to $0$ as $N\to\infty$.
+\end{enumerate}
+\end{theorem}\uses{sec:draws, eq:power-remainder, eq:count-polynomial}\ReaderCites{hall-welsh, carpentier-kim}
+
+For $m=1$ the power in both parts is known for tail indices. According to Carpentier and Kim \cite{carpentier-kim} the lower bound is due to Hall and Welsh \cite{hall-welsh}. For $m=1$ and a level fixed in advance, $\check\lambda$ is the estimate (3.1) of Carpentier and Kim, who also show what it costs not to know $\beta$. For $m\ge2$ the logarithms cost only powers of $\log N$. So precision $d$ takes $d^{-(2+\lambda/\beta)}$ draws, up to powers of $\log\frac1d$. By Lemma~\ref{lem:power-remainder} part (a) applies to every analytic loss with the hypotheses of Lemma~\ref{lem:analytic-volume}: the number of draws is at most a power of $\frac1d$, whatever $m$ is. The lower bound is for the class with a power remainder, and we claim none for analytic losses. With $k_N=\lceil\sqrt N\rceil$ one need not know $\beta$, but then the power is not the best one unless $\lambda=2\beta$, and $m$ can be replaced by $\hat m$ as in Theorem~\ref{thm:log-remainder}, computed with this $k_N$.
+
+\begin{proof}
+(a) Let $\sigma=\log\frac1a-m$, so that the arguments in \eqref{eq:count-polynomial} are $e^{-\sigma-i}$. As in the proof of Theorem~\ref{thm:log-remainder}, by \eqref{eq:relative-error}, $F(a)$ is of the order $k_N/N$ with probability tending to $1$, $\sigma$ is of the order $\log N$, and
+\[
+ F_N(e^{-\sigma-i})=e^{-\lambda(\sigma+i)}P(\sigma+i)(1+\delta_i),\qquad \delta:=\max_{0\le i\le m}|\delta_i|=O_{\mathbb P}\bigl(k_N^{-1/2}+(k_N/N)^{\beta/\lambda}\bigr).
+\]
+Here $e^{-\beta\sigma}=O((k_N/N)^{\beta/\lambda})$, since $e^{-\lambda\sigma}P(\sigma)=O(k_N/N)$ and $P(\sigma)$ is bounded below. Let $p>0$ be the leading coefficient of $P$ and put $z=e^{\lambda+v/\sigma}$ with complex $v$. Without the $\delta_i$,
+\[
+ e^{\lambda\sigma}\hat Q(z)=\sum_{i=0}^m(-1)^i\binom mi e^{vi/\sigma}P(\sigma+i)
+\]
+is $(-1)^m$ times the $m$th difference at $x=0$ of $x\mapsto e^{vx/\sigma}P(\sigma+x)$, that is, up to this sign the mean of the $m$th derivative of this function over $x=u_1+\dots+u_m$, $u\in[0,1]^m$. With $x=\sigma(y-1)$ the function is $e^{-v}p\sigma^{m-1}e^{vy}y^{m-1}(1+O(1/\sigma))$ near $y=1$, together with its derivatives in $y$. So, locally uniformly in $v$,
+\[
+ \frac{(-1)^m\sigma}pe^{\lambda\sigma}\hat Q(e^{\lambda+v/\sigma})\longrightarrow e^{-v}\frac{\dd^m}{\dd y^m}\bigl(e^{vy}y^{m-1}\bigr)\Big|_{y=1}=v\sum_{i=0}^{m-1}\binom mi\frac{(m-1)!}{(m-1-i)!}\,v^{m-1-i} .
+\]
+The sum is a polynomial with positive coefficients, so it has no zero in $[0,\infty)$. For every $\sigma$ the function on the left has the zero $v=0$, because the $m$th difference of $P$ is $0$. The $\delta_i$ change it by $O(\sigma^m\delta)$, which tends to $0$ in probability. By Hurwitz's theorem $\hat Q$ has $m$ zeros with bounded $v$, which are all its zeros, since its degree is $m$. Exactly one of them tends to $v=0$. It is real because $\hat Q$ is, and by Rouch\'e's theorem it has $v=O(\sigma^m\delta)$. The other real ones have $v$ negative and bounded away from $0$. So $\check\lambda-\lambda=v/\sigma=O(\sigma^{m-1}\delta)$. All bounds are uniform on the sets of $F$ in (a), since \eqref{eq:relative-error} does not depend on $F$ and the convergence in $v$ is uniform on compact sets of coefficients.
+
+(b) Let $F_0(a)=a^{\lambda_0}P_0(\log\frac1a)$ for $a\le a_0$, with the rest of the mass at $1$. Let $\kappa>0$, let $S=S_N$ solve $e^{(2\beta+\lambda_0)S}S^{m-1}=N$, and $h=\kappa e^{-\beta S}S^{1-m}$. Let $F_1(e^{-\sigma})=F_0(e^{-\sigma})$ for $\sigma\le S$ and $F_1(e^{-\sigma})=e^{-h(\sigma-S)}F_0(e^{-\sigma})$ for $\sigma>S$. With $\lambda=\lambda_0+h$ and $P=e^{hS}P_0$ the remainder of $F_1$ is $0$ for $\sigma>S$. For $\sigma\le S$ its absolute value is
+\[
+ e^{-\lambda_0\sigma}P_0(\sigma)\bigl(e^{h(S-\sigma)}-1\bigr)\le C\kappa\,e^{-(\lambda_0+\beta)\sigma}\Bigl(\frac\sigma S\Bigr)^{m-1}(S-\sigma)e^{-\beta(S-\sigma)}\le C'\kappa\,e^{-(\lambda+\beta)\sigma},
+\]
+as $hS\to0$. This is at most $Ae^{-(\lambda+\beta)\sigma}$ if $\kappa$ is small. The density of $F_1$ with respect to $F_0$ is $1$ for $\sigma\le S$ and $1+O(h(1+\sigma-S))e^{O(h(\sigma-S))}$ for $\sigma>S$. So the $\chi^2$ distance of one draw is $O(h^2F_0(e^{-S}))=O\bigl(\kappa^2e^{-(2\beta+\lambda_0)S}S^{1-m}\bigr)=O(\kappa^2/N)$. For small $\kappa$ the laws of $N$ draws have total variation distance at most $\frac12$, and the exponents differ by $h$. So for one of them the error is at least $h/2$ with probability at least $\frac14$. Finally $e^{-\beta S}S^{1-m}=N^{-\beta/(2\beta+\lambda_0)}S^{(m-1)\beta/(2\beta+\lambda_0)-(m-1)}$ and $S$ is of the order $\log N$.
+\end{proof}\uses{thm:log-remainder, eq:relative-error, eq:count-polynomial}
+
+\subsection*{Several races that stop early}
+
+The exponential price in the comparison with one path is the price of insisting on a single path. For $n>0$ let $\xi_1,\dots,\xi_k$ be independent samples of the law $\mu_n$ with density $e^{-nK}/Z(n)$, made by rejection from draws of $\rho$, or as the ends of $k$ independent races. Put
+\begin{equation}\label{eq:tilted-count}
+ \tilde F(a)=\frac1k\sum_{i\le k}e^{nK(\xi_i)}1\{K(\xi_i)\le a\},\qquad \E\tilde F(a)=\frac{F(a)}{Z(n)} .
+\end{equation}
+
+\begin{proposition}[One low temperature is enough]\label{prop:one-temperature}
+Let \eqref{eq:power-remainder} hold with $\lambda,\beta>0$, where $P$ has degree $m-1$ and positive leading coefficient. Let $\bar\lambda$ be the logarithm of the largest real zero of $\sum_{i=0}^m(-1)^i\binom mi\tilde F(e^{-i}/n)z^i$. If $n\to\infty$ and $k\to\infty$ with $(\log n)^mk^{-1/2}\to0$, then
+\[
+ \bar\lambda-\lambda=O_{\mathbb P}\bigl((\log n)^{m-1}(k^{-1/2}+n^{-\beta})\bigr).
+\]
+With $n=d^{-1/\beta}$ and $k=\lceil d^{-2}\rceil$ this precision is $d$, up to powers of $\log\frac1d$, and the mean number of draws of $\rho$ is $k/Z(n)=O(d^{-2-\lambda/\beta})$, all proposals of the rejection included.
+\end{proposition}\uses{sec:draws, eq:power-remainder, eq:tilted-count, prop:path-cost}
+
+This is the best power of Theorem~\ref{thm:power-remainder}. So cooling itself loses nothing in the power of $d$. What is expensive is one path, because its precision grows only with $\log t$. The temperature is chosen with $\beta$ but without $\lambda$, and $m$ is taken as known. With $0<\beta'<\beta$ in place of $\beta$ in the choice of $n$ the number of draws is $O(d^{-2-\lambda/\beta'})$, still a power of $\frac1d$. If instead the number of draws is given, the best $n$ depends on $\lambda$ as well, like the best $k_N$ in Theorem~\ref{thm:power-remainder}.
+
+\begin{proof}
+Let $\sigma=\log n$. The variables $e^{nK(\xi_i)}1\{nK(\xi_i)\le e^{-l}\}$, $0\le l\le m$, lie in $[0,e]$. By \eqref{eq:power-remainder} $F(e^{-l}/n)/Z(n)$ tends to $e^{-l\lambda}/\Gamma(\lambda+1)>0$. So $\tilde F(e^{-l}/n)=\frac{F(e^{-l}/n)}{Z(n)}(1+O_{\mathbb P}(k^{-1/2}))$, and $F(e^{-\sigma-l})=e^{-\lambda(\sigma+l)}P(\sigma+l)(1+O(n^{-\beta}))$. The factor $1/Z(n)$ does not change the zeros. The rest is the proof of Theorem~\ref{thm:power-remainder}(a), with this $\sigma$ and $\delta=O_{\mathbb P}(k^{-1/2}+n^{-\beta})$, for which $\sigma^m\delta\to0$ in probability. By Proposition~\ref{prop:path-cost} one sample takes $1/Z(n)$ draws on average, and $1/Z(n)=O(n^\lambda)$ since $P$ is bounded below at large arguments.
+\end{proof}\uses{thm:power-remainder, eq:tilted-count, prop:path-cost}
+
+\subsection*{A sampler at every temperature}
+
+Now suppose that exact samples can be had at each temperature, at a cost that does not depend on the temperature. How many are needed, and how cold? A \emph{query} at $n\ge0$ returns the loss $K(\xi)$ of a new independent sample $\xi$ of $\mu_n$. For $n=0$ this is a draw of $\rho$. A \emph{race query} returns the energies and heights $(K(X_n),V_n)$, $0\le n\le e^T$, of a new independent race. The inverse temperature of a query may depend on the earlier answers.
+
+\emph{The estimate.} Let $T$ be a multiple of $4$, and take $M$ independent samples at each $n=e^j$, $\frac T4\le j<T$. Let $\tilde F_j$ be \eqref{eq:tilted-count} for those at $e^j$, let $\tilde Y(T/4)=0$ and
+\begin{equation}\label{eq:chain}
+ \tilde Y(j+1)=\tilde Y(j)+\log\frac{\tilde F_j(e^{-j-1})}{\tilde F_j(e^{-j})}\qquad(\tfrac T4\le j<T).
+\end{equation}
+So $\tilde Y(j)$ estimates $\log F(e^{-j})$ up to a constant. Define $\tilde m$ and $\tilde\lambda$ as $\hat m$ and $\hat\lambda$ in \eqref{eq:two-levels}, with $\tilde Y$ for $Y$, $\sigma_1=T$, $\sigma_2=\lfloor(\sqrt2-1)T\rfloor$ and $\log(\sigma_1/\sigma_2)$ for $\log(1+\sqrt2)$. Let $N=\frac34TM$ be the number of samples.
+
+\begin{theorem}[How cold and how many]\label{thm:sampler-price}
+Let $\mathcal F_A$ be the class \eqref{eq:log-class}, $\lambda_0$ an interior point of $\Lambda$, $1\le m\le\bar m$, and $\epsilon\in(0,1)$.
+\begin{enumerate}
+ \item[(a)] There is $C_\epsilon$ such that, as $T\to\infty$ and $N/T^2\to\infty$,
+ \[
+  \liminf\ \inf_{F\in\mathcal F_A}\mathbb P\Bigl(\tilde m=m(F),\ |\tilde\lambda-\lambda(F)|\le(1+\epsilon)\frac{(1+\sqrt2)^2A}{T^2}+\frac{C_\epsilon}{\sqrt N}\Bigr)\ge1-\epsilon .
+ \]
+ \item[(b)] \emph{Subexponentially many samples do not replace coldness.} Let an estimator use $e^{o(T)}$ queries and race queries at $n\le e^T$ and, in addition, at most $e^{\lambda_0T}$ draws of $\rho$. Then
+ \[
+  \liminf_{T\to\infty}\ \sup_F\ \mathbb P\Bigl(|\text{estimate}-\lambda(F)|\ge(1-\epsilon)\frac{(1+\sqrt2)^2A}{T^2}\Bigr)\ge\tfrac12 ,
+ \]
+ with the supremum over $F\in\mathcal F_A$ with this $m$ and $|\lambda(F)-\lambda_0|\le\epsilon$.
+ \item[(c)] \emph{Coldness does not replace samples.} Let $F_l(a)=a^l$ on $(0,1]$. For every estimator $\lambda^*_N$ from $N$ queries at any $n\ge0$,
+ \[
+  \lim_{r\to\infty}\liminf_{N\to\infty}\sup_{|l-\lambda_0|\le rN^{-1/2}}N\,\E_l(\lambda_N^*-l)^2\ge\frac1{\psi'(\lambda_0)},\qquad\psi'=(\log\Gamma)'' .
+ \]
+\end{enumerate}
+\end{theorem}\uses{sec:draws, eq:log-class, eq:two-levels, eq:tilted-count, eq:chain}
+
+So let exact samples be available at all temperatures. For all $\eta,\epsilon>0$ a number of samples of the order of $d^{-2}$, at temperatures down to $\log n=(1+\sqrt2+\eta)\sqrt{A/d}$, gives $\lambda$ with precision $d$ and probability at least $1-\epsilon$ for small $d$. Neither can be saved. With $\log n\le(1+\sqrt2-\eta)\sqrt{A/d}$ even $e^{o(d^{-1/2})}$ samples are not enough, by (b). And samples without heights must be at least of the order of $d^{-2}$ in number, at whatever temperature, if the mean square error is to be $d^2$ near one exponent, by (c). These are two separate bounds. Both hold in the class $\mathcal F_A$, which contains the laws $F_l$ of (c) for $l\in\Lambda$, but we do not claim that the sum of the two terms in (a) is optimal with its constants. The estimate does not use $A$. How cold one has to go does depend on $A$.
+
+Draws of $\rho$ alone take $\exp\bigl((1+\sqrt2+o(1))\lambda\sqrt{A/d}\bigr)$ by Theorem~\ref{thm:log-remainder}. The two settings agree in one point: both must see the loss at the same level $e^{-S}$, $S=(1+\sqrt2+o(1))\sqrt{A/d}$. Draws reach it at a price $e^{\lambda S}$, a sampler at the inverse temperature $e^S$. Heights do not lower this level, and neither do the coupled samples of a race. The bound in (c) is for samples without heights: two heights far apart give $\lambda$ from $\log Z$ with an error that falls with the distance of their temperatures. Chains of ratios like \eqref{eq:chain} are a standard device for partition functions; see for example \v{S}tefankovi\v{c}, Vempala and Vigoda \cite{stefankovic-vempala-vigoda}.
+
+\begin{proof}
+(a) Let $n=e^j$ with $j\ge T/4$. All bounds are uniform on $\mathcal F_A$. Divide $F(w/n)$ and $Z(n)$ by $Cn^{-\lambda}(\log n)^{m-1}$. By \eqref{eq:log-class} the first quotient tends to $w^\lambda$, uniformly for $w\le1$, and the second to $\Gamma(\lambda+1)$. The variables $e^{nK}1\{nK\le1\}$ and $e^{nK}1\{nK\le e^{-1}\}$ lie in $[0,e]$. Their means are $F(e^{-j})/Z(n)$ and $F(e^{-j-1})/Z(n)$, at least some $c>0$. By Hoeffding's inequality all the averages $\tilde F_j(e^{-j})$ and $\tilde F_j(e^{-j-1})$ differ from their means by at most $c/2$, except with probability at most $4Te^{-c'M}\to0$. On this event $\log(1+x)=x+O(x^2)$ shows that
+\[
+ \tilde Y(i)-\tilde Y(l)=\log\frac{F(e^{-i})}{F(e^{-l})}+\sum_{l\le j<i}(\zeta_j+\zeta_j'),
+\]
+where the $\zeta_j$ are independent with mean $0$ and variance $O(1/M)$, and $\E|\zeta'_j|=O(1/M)$. The sum is $O_{\mathbb P}(\sqrt{T/M}+T/M)=O_{\mathbb P}(\sqrt{T/M})$, since $M/T\to\infty$. The first term is a difference of two values of $\log F$, so the constant left open in \eqref{eq:chain} plays no role. So the number to be rounded for $\tilde m$ is $m-1+O(1/T)+O_{\mathbb P}(\sqrt{T/M})$. As in the proof of Theorem~\ref{thm:log-remainder}(a), if $\tilde m=m$,
+\[
+ |\tilde\lambda-\lambda|\le\frac{A(\sigma_1^{-1}+\sigma_2^{-1})+O(T^{-2})+O_{\mathbb P}(\sqrt{T/M})}{\sigma_1-\sigma_2},
+\]
+and the first term is $(1+o(1))(1+\sqrt2)^2A/T^2$, the last $O_{\mathbb P}((TM)^{-1/2})$.
+
+(b) Take $F_+$ and $F_-$ from the proof of Theorem~\ref{thm:log-remainder}(b) with $S=(1+\epsilon')T$. That proof uses only that $S$ is large. So for large $T$ they are in the class, they agree on $[e^{-S},\infty)$, and their exponents are $\lambda_0\pm h$, $h=(1+\sqrt2)^2(1-\epsilon')A/S^2$. Couple the races for $F_+$ and $F_-$ so that the points with loss above $e^{-S}$ are the same. The energies along a path do not increase with $n$. So the two paths for $n\le e^T$ are equal unless in one of them the energy at $e^T$ is at most $e^{-S}$. For $F_\pm$ this has probability at most $F_\pm(e^{-S})/Z_\pm(e^T)=O(e^{-c\epsilon'T})$ with $c>0$. A single sample at $n\le e^T$ is the energy of such a race. For a draw of $\rho$ the probability is $F_\pm(e^{-S})\le e^{-\lambda_0(1+\epsilon'/2)T}$ for large $T$. As long as all earlier answers agree, the next queries agree. So one can run both experiments on one probability space such that all answers are the same with probability $1-o(1)$. The events $|\text{estimate}-(\lambda_0\pm h)|<h$ are disjoint. Let $\epsilon'$ be small.
+
+(c) At $n\ge0$ the loss has a density proportional to $x^{l-1}e^{-nx}$ on $(0,1]$, with the score $\log x-\E\log x$ for $l$. For $n>0$ the proof of Lemma~\ref{lem:truncated} gives $\log(nx)=\varphi(\log U)$ in law, with a function $\varphi$ that is Lipschitz with constant $1$ and a Gamma variable $U$ of shape $l$. The variance of $\varphi(W)$ is $\frac12\E(\varphi(W)-\varphi(W'))^2$ for independent copies, so the information of the query is at most $\operatorname{Var}\log U=\psi'(l)$. For $n=0$ it is $l^{-2}<\psi'(l)=\sum_{i\ge0}(l+i)^{-2}$. Given the earlier answers the score of a query has mean $0$, so the information of all $N$ is at most $N\psi'(l)$. The inequality of van Trees \cite{gill-levit}, with the prior density $\frac1r\cos^2\frac{\pi z}{2r}$ for $z=N^{1/2}(l-\lambda_0)\in[-r,r]$, bounds the supremum below by $(\sup\psi'+\pi^2/r^2)^{-1}$, with $\sup\psi'$ over $|l-\lambda_0|\le rN^{-1/2}$. Let $N\to\infty$, then $r\to\infty$.
+\end{proof}\uses{thm:log-remainder, lem:truncated, eq:cooling-race, eq:tilted-count, eq:chain}
+
+\begin{remark}[The constant for the number of samples]\label{rem:sample-constant}
+The number $1/\psi'(\lambda)$ in (c) is the variance of a limit law at one very low temperature, for every loss with \eqref{eq:volume-expansion}. Let $\lambda^*$ solve $\psi(\lambda^*)=\frac1N\sum\log(nK(\xi_i))$ for $N$ samples at one $n=n_N$ with $\log n_N/\sqrt N\to\infty$. Then $\sqrt N(\lambda^*-\lambda)$ converges in law to a normal variable with mean $0$ and variance $1/\psi'(\lambda)$. For by Lemma~\ref{lem:rate-from-volume}(b) the mean and variance of $\log(nK(\xi_1))$ are $\psi(\lambda)$ and $\psi'(\lambda)$ up to $O(1/\log n)$, and the moments of higher order are bounded. This uses $\log n$ much larger than $\sqrt N$, that is, than $1/d$. With the chain \eqref{eq:chain} the order $d^{-1/2}$ is enough.
+\end{remark}\uses{thm:sampler-price, lem:rate-from-volume}
+
+\begin{remark}[When the path is worth its price]\label{rem:path-price}
+With a certified atlas a path up to $t$ takes of the order of $\log t$ proposals (Chapter~A30), so precision $d$ costs of the order of $d^{-2/3}$ proposals. Then the path is cheap, but the atlas contains $\lambda$ already. Without an atlas a single path is an exponentially expensive way to use the draws. Several races that stop early are not (Proposition~\ref{prop:one-temperature}).
+
+In simulations with $\lambda=1$ and $N=10^6$ draws the median error was $0.099$ for the path, $0.008$ for \eqref{eq:two-levels} and $0.019$ for $\check\lambda$ for a loss with $m=1$, and $0.071$, $0.023$ and $0.018$ for a loss with $m=2$. Here $m$ was known to all three estimates, the path went to the $t$ with $1/Z(t)=N/5$, and $\check\lambda$ used $k_N=\lfloor\frac32N^{2/3}\rfloor$. The numbers rest on $200$ runs each. No proof uses a simulation.
+\end{remark}\uses{prop:path-cost, thm:learning-rate, eq:two-levels, thm:power-remainder, prop:one-temperature}

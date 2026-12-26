@@ -1,0 +1,84 @@
+\section{Three variables with more letters}\label{sec:letters}\ReaderFocus{thm:sets}
+
+This section leaves the bits. Let $x$, $y$, $z$ have finite alphabets with at least two letters each. A \emph{compatible family} $p$ consists of laws of the three pairs that agree on each single variable. This is the case $n=3$ of Definition~\ref{def:extra}. Signed joint laws exist, as said in the introduction, and $N(p)$ is again the least mass of the negative part of one.
+
+For bits Proposition~\ref{prop:both}(1) says that $N(p)$ is the largest value of $-\mu(U)$ over the balanced sets $U$. So the best lower bound for the negative mass always comes from a set of strings. What takes the place of the balanced sets if there are more letters? Call a set $S$ of strings \emph{additive} if its indicator function is a sum of three functions, each of which depends on two of the variables only. The sum $\mu(S)$ of a signed joint law $\mu$ over an additive set depends only on the pair laws. For three bits the additive sets are the balanced ones, since a function is such a sum if and only if it is orthogonal to the parity.
+
+\begin{theorem}[When sets suffice]\label{thm:sets}\evidence{check_sets}
+Let $p$ be a compatible family of laws of the pairs of three variables with finite alphabets, and let $\mu$ be a signed joint law of $p$.
+\begin{enumerate}
+\item $N(p)\ge-\mu(S)$ for every additive set $S$.
+\item If one of the variables has two letters, or if all three have three letters, then $N(p)$ is the largest value of $-\mu(S)$ over the additive sets $S$.
+\item If the alphabets have at least $3$, $4$ and $4$ letters, there is a compatible family $p$ without a joint law such that $\mu(S)\ge0$ for all additive sets $S$.
+\end{enumerate}
+\end{theorem}\uses{sec:letters,def:extra}
+
+So for alphabets as in (3) no additive set shows that the family $p$ has no joint law. In (2) the case of three letters, and one step in (3), rest on exact computations.
+
+\begin{proof}
+Let $V$ be the space of all sums of three functions of two variables each, and $Q$ the polytope of all $w\in V$ with $0\le w\le1$. The signed joint laws of $p$ are the functions $\mu+\kappa$ with $\kappa$ orthogonal to $V$. So by duality of linear programmes
+\[
+ N(p)=\max_{w\in Q}\bigl(-\langle w,\mu\rangle\bigr),
+\]
+and the maximum is attained at an extreme point of $Q$. This proves (1). If all extreme points of $Q$ are indicator functions of sets, it also proves the equality in (2).
+
+\emph{One bit.} Let $x$ take the values $0$ and $1$. A function $w$ is in $V$ if and only if $w(1,y,z)-w(0,y,z)=g(y)-g'(z)$ for some functions $g$ and $g'$, and we may take $g$ to be $0$ at one fixed letter. So $Q$ is the image, under a linear map with integer coefficients, of the polytope of all $(u,g,g')$ with
+\[
+ 0\le u(y,z)\le1,\qquad 0\le u(y,z)+g(y)-g'(z)\le1 .
+\]
+The rows of these inequalities are unit rows and rows of a unit matrix next to the incidence matrix of a directed graph. Such a matrix is totally unimodular, so the extreme points of the polytope of the $(u,g,g')$ are integral. Every extreme point of $Q$ is the image of one of them. It is therefore an integral function with values in $[0,1]$, that is, the indicator function of a set.
+
+\emph{Three letters.} Renaming the letters of each variable, permuting the variables, and $w\mapsto1-w$ are symmetries of $Q$. We call two extreme points equivalent if such symmetries carry one to the other. The program \texttt{extreme\_points.py} in the directory \texttt{verification} starts at $w=0$ and finds all neighbours, along the edges of $Q$, of one member of each class, until no further class appears. The graph of a polytope is connected, so this finds all extreme points. There are $77$ classes. In $36$ of them the points are indicator functions of sets. In the other $41$ the values are $0$, $\frac12$ and $1$. For one member $w$ of each of these, and also for $1-w$, the file \texttt{mixtures.json} contains an identity
+\[
+ w=\sum_i\lambda_i1_{S_i}+f,
+\]
+with at most two additive sets $S_i$, $\lambda_i\ge0$, $\sum_i\lambda_i=1$, and a sum $f$ of nonnegative functions of two variables. The program \texttt{check\_sets.py} verifies these identities. The pair laws are nonnegative, so $\langle f,\mu\rangle\ge0$ and
+\[
+ -\langle w,\mu\rangle\le\sum_i\lambda_i\bigl(-\mu(S_i)\bigr)\le\max_i\bigl(-\mu(S_i)\bigr).
+\]
+Permuting the variables and renaming letters maps compatible families to compatible families and additive sets to additive sets. So this bound by additive sets holds for all extreme points of $Q$.
+
+\emph{Alphabets with $3$, $4$ and $4$ letters.} Let $x\in\{0,1,2\}$ and $y,z\in\{0,1,2,3\}$, and let $w$ have the following values. In each block of four digits $z=0,1,2,3$, and the blocks belong to $y=0,1,2,3$.
+\[
+\begin{array}{@{}lcccc@{}}
+x=0:&1001&0101&0000&1101\\
+x=1:&0000&0211&0110&0100\\
+x=2:&2011&0000&1010&1000
+\end{array}
+\]
+Let $Z$ be the set of the $29$ strings with $w=0$. The function $w$ is in $V$, and every function in $V$ that vanishes on $Z$ is a multiple of $w$. Both are exact linear algebra, done by \texttt{check\_sets.py}. Let $\rho$ be $1$ at the strings $100$, $201$ and $210$, $-1$ at $200$, and $0$ elsewhere. Its pair sums are nonnegative, since each of the three pair sums that contain $200$ also contains one of the other three strings. Put $\mu=2\cdot1_Z+\rho$. All pair sums of $\mu$ are nonnegative, and the sum of its values is $2\cdot29+2=60$. The function $w$ is $0$ at $100$, $201$ and $210$, and $2$ at $200$. So $\langle w,\mu\rangle=-2$. Let $p$ be the family of the pair sums of $\frac1{60}\mu$. Since $\frac12w\in Q$, we get $N(p)\ge\frac1{60}$, and $p$ has no joint law.
+
+Let $S$ be a nonempty additive set. If $S$ did not meet $Z$, then $1_S$ would be a multiple of $w$, which is impossible, since $w$ takes both values $1$ and $2$. So $S$ meets $Z$, and $\mu(S)\ge2-1>0$.
+
+If the alphabets are larger, give the other letters probability $0$. An additive set on the larger alphabets restricts to an additive set, possibly empty, on the smaller ones, so $\mu(S)\ge0$ for all of them. A nonnegative joint law on the larger alphabets would have mass only on the smaller ones, where there is none.
+\end{proof}\uses{def:extra,sec:letters}
+
+For alphabets with $3$, $3$ and at least $4$ letters the theorem says nothing. In the case of three letters many extreme points of $Q$ are not sets, and the theorem says that they are not needed.
+
+The largest negative mass that three variables with $d$ letters can need is $1-\frac1d$. This is proved in the chapter ``Compatible Pair Laws on a Cycle of n Finite Variables Have a Signed Joint Law with Negative Mass at Most 1/(n-2)'' of this volume. It is reached at a set for every $d$, also when Theorem~\ref{thm:sets}(2) does not apply. The set can be described by a circle. Put $3d$ points on it, in the cyclic order $0,0',0'',1,1',1'',2,\dots$, and take the plain points for the values of $x_0$, those with one dash for $x_1$, and those with two for $x_2$. The set consists of the triples that follow each other on the circle against this order.
+
+\begin{proposition}[Oriented triples]\label{prop:oriented}
+Let $d\ge2$, and let $x_0$, $x_1$, $x_2$ take values in $\{0,\dots,d-1\}$. Let $S_d$ be the set of the triples for which exactly one of the conditions
+\[
+ x_0\le x_1,\qquad x_1\le x_2,\qquad x_2<x_0
+\]
+holds. For all other triples exactly two of them hold, and $S_d$ is an additive set. The largest value of $-\mu(S_d)$, over the signed joint laws $\mu$ of all compatible families of pair laws, is $1-\frac1d$, which is also the largest value of $N(p)$. The set $S_d$ has $\frac12d^2(d-1)$ elements.
+\end{proposition}\uses{sec:letters}
+
+\begin{proof}
+Put $y_i=x_i+\frac i3$. The three conditions say that $y_0<y_1$, $y_1<y_2$ and $y_2<y_0$. The three numbers $y_i$ are different, so one or two of these hold. Hence
+\[
+ 1_{S_d}=2-1_{x_0\le x_1}-1_{x_1\le x_2}-1_{x_2<x_0},
+\]
+and $S_d$ is additive.
+
+Let each $x_i$ be uniform, and prescribe the pair laws in which $x_1=x_0$, $x_2=x_1$, and $x_0=x_2+1$ modulo $d$. The first two conditions hold surely, and the third has probability $1-\frac1d$. So $-\mu(S_d)=1+1+1-\frac1d-2=1-\frac1d$. The value cannot be larger, because $-\mu(S_d)\le N(p)\le1-\frac1d$ for all compatible families, by Theorem~\ref{thm:sets}(1) and the chapter on pair laws.
+
+Two of the conditions hold in three ways. There are $\binom{d+2}3$ triples with $x_0\le x_1\le x_2$. There are $\binom{d+1}3$ with $x_1\le x_2<x_0$, and as many with $x_2<x_0\le x_1$. The other $d^3-\binom{d+2}3-2\binom{d+1}3=\frac12d^2(d-1)$ triples form $S_d$.
+\end{proof}\uses{thm:sets}
+
+For $d=2$ the set is $\{010,101\}$, a pair of opposite vertices of the cube, and the value is $\frac12=\beta_3$. For $d=3$ it has nine elements and the value $\frac23$.
+
+\subsection*{Related work on more letters}
+
+The pair laws of three variables that have a joint law form a cone after scaling. Its facets were studied for the model without three-factor interaction by Eriksson, Fienberg, Rinaldo and Sullivant \cite{eriksson-et-al}, and earlier, as conditions for the existence of a table with given pair sums, by Vlach \cite{vlach}. If one variable is a bit, all facets come from tables with two letters by merging letters. This is \cite[Proposition~11]{eriksson-et-al}, given there as a result of Vlach. It contains the case $N(p)=0$ of Theorem~\ref{thm:sets}(2) for one bit. For three letters they count $207$ facets by computer, and they print a facet for $4$, $4$, $4$ letters that does not come from a smaller table. By their Table~1 there are such facets for $3$, $4$, $4$ letters too. The function $w$ in the proof of part (3) gives one of the facets that they count for these alphabets, since it is nonnegative and the functions in $V$ that vanish on $Z$ are its multiples. A bounded search located no earlier source for Theorem~\ref{thm:sets}(2) in the form for $N(p)$. We make no such statement for part (3), because of this table and because conditions of this kind are the subject of \cite{vlach}.\footnote{We have not yet read Vlach \cite{vlach}, and know the paper from \cite{eriksson-et-al}, which is known to us in part.}

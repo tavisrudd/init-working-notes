@@ -1,5 +1,19 @@
 # Positivity and Hidden Structure: changes
 
+## v0.92.0
+
+One new chapter:
+
+- Gluing m Compatible Laws of at Most k ≥ 2 Variables Each Costs Negative Mass at Most a Constant for k Times m to the Power 1-1/k.
+
+Extended:
+
+- Gluing All but One of n Bits Costs, at Worst, Negative Mass of Order the Square Root of n. The least negative mass of a given family from two sorted lists; for odd n, the evenly split family is the only worst case up to exchanging 0 and 1 in some of the bits; and a new Section 6 on the pair laws of three variables with more letters: the least negative mass is always given by a set of strings if one variable is a bit or all three have three letters (computer-assisted), but not always for at least 3, 4 and 4 letters.
+
+Pointers to the new chapter added in the chapters on pair laws and on all k-subsets.
+
+No released statement or number has changed.
+
 ## v0.91.0
 
 Extended:

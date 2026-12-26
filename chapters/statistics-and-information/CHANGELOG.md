@@ -1,5 +1,17 @@
 # Statistics and Information: changes
 
+## v0.92.0
+
+Extended:
+
+- How Much One Exact Cooling Run Reveals About a Singularity: Log-Cubed Precision and a Ratio of Beta Functions. New Section 5 on the price of approximate samples: the error that no length of the run removes, on both sides, with and without heights. New Section 6 on the cost in draws from the starting law: one path needs exponentially many, while independent samples at one low temperature reach the best power of the precision for volumes with a remainder of power type; and how many exact samples are needed, and how cold, if all temperatures are available. Theorem 3.4(c) now has the second term of the mean number of changes, with Theorem 3.7. The old Sections 5, 6 and 7 are now 7, 8 and 9.
+
+Extended:
+
+- One Random Experiment Gives Exact Samples at Every Temperature, and Its Changes on Cooling Measure the Singularity. The lower bound for the expected number of coin tosses, Theorem 9.1(c), now holds at every real analytic loss with values in [0,1] and minimum 0, also at the loss 0 and at losses with maximum 1, on manifolds of dimension at least 1. Corollary 9.2 no longer asks for a maximum below 1.
+
+Three released statements have changed: Theorem 3.4(c) of the chapter on one cooling run is sharper, and Theorem 9.1(c) and Corollary 9.2 of the chapter on exact samples are more general. In the chapter on one cooling run the old Sections 5, 6 and 7 are now 7, 8 and 9.
+
 ## v0.91.0
 
 Two new chapters:
