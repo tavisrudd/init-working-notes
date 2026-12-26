@@ -1,5 +1,21 @@
 # Statistics and Information: changes
 
+## v0.109.2
+
+Changed:
+
+- How Many Extra Patients Explain the Data?: credits added to Masten and Poirier and to Machado, Shaikh and Vytlacil for measures of a violation.
+
+- When Can Two Adaptive Surveys Be Merged?: credit added to Kellerer for the existence of a signed law.
+
+- How Much One Exact Cooling Run Reveals About a Singularity: Log-Cubed Precision and a Ratio of Beta Functions: the paper of Davis, Mulrow and Resnick is described from its review.
+
+- When Signs of Direct Effects Guarantee Faithfulness: the paper of Wermuth and Cox is described from its text: two examples and two conditions that exclude a cancellation.
+
+- What Experiments Tell about Individuals: credit added to Kellerer for the existence of a signed law.
+
+No released statement or number has changed.
+
 ## v0.107.0
 
 Extended:

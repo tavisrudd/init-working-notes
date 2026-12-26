@@ -1,5 +1,17 @@
 # Voting, Ranking and Games: changes
 
+## v0.109.2
+
+Changed:
+
+- With No More Seats than Sampled Students, College-Optimal Cutoffs of a Random Sample Are Those of All Students with Random Extra Seats: the paper of Chambers and Yenmez is described from its text.
+
+- Different Voting Rules Whose Chance of Passage Has the Same Law for Independent Uniform Voter Probabilities: credit added to Leech.
+
+- When Can Random Lists Serve Every Good? With I.I.D. Lists in a Poisson Stream, the Time Is a Maximum of Sums of Exponentials: the credit to Olkin and Sobel is confirmed from the report version of their paper.
+
+No released statement or number has changed.
+
 ## v0.83.0
 
 Extended:

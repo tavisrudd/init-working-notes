@@ -1,5 +1,13 @@
 # Positivity and Hidden Structure: changes
 
+## v0.109.2
+
+Changed:
+
+- Compatible Pair Laws on a Cycle of n Finite Variables Have a Signed Joint Law with Negative Mass at Most 1/(n-2): credits added to Kellerer for the existence of a signed joint law, and to Oas, Acacio de Barros and Carvalhaes and to de Barros, Dzhafarov, Kujala and Oas for the cases of three and four variables.
+
+No released statement or number has changed.
+
 ## v0.100.0
 
 One new chapter:

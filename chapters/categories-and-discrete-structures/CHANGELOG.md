@@ -1,5 +1,23 @@
 # Categories, Logic and Discrete Structures: changes
 
+## v0.109.2
+
+Changed:
+
+- Stable Colourings Shared by a Graph and One Reversible Chain Can Form Any Closure System in Any Finite Lattice: credits added to Stewart, to Aguiar and Dias, and to Nurakunov.
+
+- Every Family of Finite Groups Closed under Subgroups Is Seen by Finite Structures: Halbeisen and Jech are named for the necessity of the condition over ZF.
+
+- Stable Colourings of Graphs Can Form Any Finite Lattice: the results of Kamei and of Moreira are stated more exactly, and the open problem on congruence lattices of finite algebras is named for contrast.
+
+- Three Laws of Logic as Choice from Pairs in Localic Toposes: Halbeisen and Jech are named for the necessity of the condition over ZF.
+
+- Commuting Idempotent Taylor Theories Collapse Unless They Share a Characteristic: credits added to Gumm, who proved a collapse for congruence modular theories, idempotent or not, and to Kearnes for modes.
+
+- Whole-Number Counts at Every Size Are Whole-Number Combinations of Orders: the abstract of Barnsley, Bessis and Moussa is quoted.
+
+No released statement or number has changed.
+
 ## v0.109.1
 
 Changed:

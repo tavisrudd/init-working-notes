@@ -1,5 +1,13 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.109.2
+
+Changed:
+
+- A Function on the k-Cube with Median Zero Changes by a Share of at Least Order (log k)/k in Some Direction, However Large Its Values: credit added to Cordero-Erausquin and Eskenazis for an inequality without a bound on the function, and a new remark at the end of the section on bands: up to constants the theorems on median zero and on a share of zeros also follow from Talagrand's inequality for real functions.
+
+No released statement or number has changed.
+
 ## v0.109.1
 
 Changed:
