@@ -1,5 +1,13 @@
 # Positivity and Hidden Structure: changes
 
+## v0.96.0
+
+One new chapter:
+
+- The Real Symmetric Grothendieck Constant Is π - 1 and the Negative Mass Price of Semidefinite Pair Data Is π/2 - 1.
+
+No released statement or number has changed.
+
 ## v0.93.0
 
 One new chapter:

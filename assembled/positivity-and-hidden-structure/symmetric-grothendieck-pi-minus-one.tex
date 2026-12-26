@@ -1,0 +1,728 @@
+\part{The Real Symmetric Grothendieck Constant Is π - 1 and the Negative Mass Price of Semidefinite Pair Data Is π/2 - 1}\label{part:symmetric-grothendieck-pi-minus-one}
+\begingroup
+\newcommand{\CUT}{\mathrm{CUT}}
+\newcommand{\SDP}{\mathrm{SDP}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\arccosh}{\operatorname{arccosh}}
+\newcommand{\arcsinh}{\operatorname{arcsinh}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\one}{\mathbf{1}}
+\begin{abstract}
+Let $C$ be a real symmetric positive semidefinite $n\times n$ matrix with diagonal~$1$, and let $N(C)$ be the least negative mass of a signed law on $\{\pm1\}^n$ whose second-moment matrix is~$C$. Put $\nu=\frac{\pi}{2}-1$ and $c=\frac{\pi}{\pi-2}$. We prove that $C=\frac{\pi}{2}A-\nu B$, where $A=\frac{2}{\pi}\arcsin C$ and $B=\frac{2}{\pi}\arcsin q(C)$ (entrywise) both lie in the cut polytope, with $q(t)=\sin\bigl(c(\arcsin t-t)\bigr)$. The mechanism is a positivity lemma showing that $q$ is an odd power series with $q_1=0$, $q_n>0$ for all odd $n\ge3$, and $\sum q_n=1$, proved by combining a keyhole contour tail bound for $n\ge27$ with outward-rounded interval arithmetic for $3\le n\le151$. This implies $N(C)<\nu$ for every $C$, and testing Gram matrices of uniform points on high-dimensional spheres shows $\lim_{n\to\infty}\sup_C N(C)=\nu$. By duality, this is equivalent to the exact value $K_\gamma^{\mathbb R}=\pi-1$ for the real symmetric Grothendieck constant of Friedland and Lim (improving their upper bound $\sinh(\pi/2)\approx2.30130$) and to the sharp semidefinite relaxation bound $\mathrm{SDP}(M)-m^*(M)\le(\frac{\pi}{2}-1)(m^*(M)-m_*(M))$ over all real symmetric matrices~$M$. Non-zero means reduce to $n+1$ fair signs with the same least negative mass, and for arbitrary symmetric matrices with unit diagonal a semidefinite parameter $s(C)$ satisfies $1+2s(C)\le 1+2N(C)<(\pi-1)(1+2s(C))$ sharply, alongside $1+N(C)<\frac{\pi}{2}(1+\lambda)$ where $-\lambda=\min(0,\lambda_{\min}(C))$. For rank-$2$ correlation matrices, an odd M\"obius expansion yields the upper bound $\frac14$; perturbing it by two explicit $\pi$-antiperiodic sign waves certifies $\frac{\pi^2}{8}-1\le\nu_2\le0.241830<0.2422<\frac14$, so $K_{\gamma,1,2}^{\mathbb R}\in[1.4674,1.4844]$. A rank bound for extreme points of the elliptope then gives $N_4\le N_5\le\nu_2<0.2422<\frac14\le N_6$, alongside exact $N_3=\frac18$. We also record a one-line proof of $K_\gamma^{\mathbb C}=\frac{8}{\pi}-1$ from Friedland and Lim (a value stated by Friedland in 2023) and a certified lower bound $K_\Gamma^{\mathbb R}\ge1.963839>K_G^{\mathbb R}$.
+\end{abstract}
+\section{Introduction}\label{sec:symmetric-grothendieck-pi-minus-one--intro}\ReaderFocus{thm:symmetric-grothendieck-pi-minus-one--upper}
+
+Let $C=(C_{ij})$ be a real symmetric positive semidefinite $n\times n$ matrix with every diagonal entry equal to~$1$ (a correlation matrix). Write $\mathcal E_n$ for the set of all such matrices (the elliptope), $\mathcal S_n$ for the space of real symmetric $n\times n$ matrices, and $\mathcal S_n^1$ for the affine subspace of matrices in $\mathcal S_n$ with diagonal~$1$. Let
+\[
+ \CUT_n=\conv\{xx^T:x\in\{\pm1\}^n\}\subset\mathcal E_n
+\]
+be the cut polytope, that is, the set of second-moment matrices of probability laws on $\{\pm1\}^n$. A \emph{signed law} on $\{\pm1\}^n$ is a real function $\mu\colon\{\pm1\}^n\to\R$ with $\sum_x\mu(x)=1$. Its \emph{negative mass} is
+\[
+ N(\mu)=\sum_{x\in\{\pm1\}^n}\max\bigl(0,-\mu(x)\bigr),
+\]
+so its positive mass is $1+N(\mu)$ and its total variation is $\sum_x|\mu(x)|=1+2N(\mu)$. For any $C\in\mathcal S_n^1$, define its \emph{price}
+\begin{equation}\label{eq:symmetric-grothendieck-pi-minus-one--price-def}
+ N(C)=\inf\Bigl\{N(\mu):\sum_{x\in\{\pm1\}^n}\mu(x)=1,\ \sum_{x\in\{\pm1\}^n}\mu(x)\,x_ix_j=C_{ij}\ \text{for all }i,j\Bigr\},
+\end{equation}
+and set $N_n=\sup_{C\in\mathcal E_n}N(C)$. (Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--finiteness} shows that the infimum is finite and attained, and that $N_n$ is a maximum.) Prescribing means $m_i=\E x_i$ alongside second moments $m_{ij}=\E x_ix_j$ whose $(n+1)\times(n+1)$ moment matrix is positive semidefinite reduces to the case of $n+1$ fair signs with the exact same minimum negative mass (Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--finiteness}); note that the implied pair laws need not be nonnegative.
+
+Throughout this chapter put
+\[
+ \nu=\frac{\pi}{2}-1\approx0.57080,\qquad c=\frac{\pi}{\pi-2}=\frac{\pi}{2\nu}\approx2.75194.
+\]
+Our first main result determines $N_n$ asymptotically and identifies the exact decomposition that achieves it.
+
+\begin{theorem}[Decomposition and strict bound]\label{thm:symmetric-grothendieck-pi-minus-one--upper}\evidence{verify_constants}
+For every $n\ge1$ and every $C\in\mathcal E_n$, define the entrywise matrices
+\[
+ A=\frac{2}{\pi}\arcsin C,\qquad B=\frac{2}{\pi}\arcsin q(C),
+\]
+where $q(t)=\sin\bigl(c(\arcsin t-t)\bigr)$ for $t\in[-1,1]$. Then $A,B\in\CUT_n$,
+\begin{equation}\label{eq:symmetric-grothendieck-pi-minus-one--decomp}
+ C=\frac{\pi}{2}A-\nu B,
+\end{equation}
+and $N(C)<\nu$. Consequently $N_n<\nu$ for every $n\ge1$.
+\end{theorem}\uses{eq:symmetric-grothendieck-pi-minus-one--price-def}
+
+\begin{theorem}[Sharpness]\label{thm:symmetric-grothendieck-pi-minus-one--sharp}
+The sequence $(N_n)_{n\ge1}$ is nondecreasing and satisfies
+\[
+ \sup_{n\ge1}N_n=\lim_{n\to\infty}N_n=\nu=\frac{\pi}{2}-1.
+\]
+\end{theorem}\uses{eq:symmetric-grothendieck-pi-minus-one--price-def,thm:symmetric-grothendieck-pi-minus-one--upper}
+
+By duality, Theorems~\ref{thm:symmetric-grothendieck-pi-minus-one--upper} and~\ref{thm:symmetric-grothendieck-pi-minus-one--sharp} evaluate the real symmetric Grothendieck constant $K_\gamma^\R$ introduced by Friedland and Lim~\cite{symmetric-grothendieck-pi-minus-one--friedland-lim-2020} and give the sharp semidefinite relaxation gap measured against the true range over $\{\pm1\}^n$. For $M\in\mathcal S_n$, write
+\[
+ m^*(M)=\max_{x\in\{\pm1\}^n}x^TMx,\qquad m_*(M)=\min_{x\in\{\pm1\}^n}x^TMx,
+\]
+\[
+ \|M\|_\theta^\R=\max_{x\in\{\pm1\}^n}|x^TMx|,\qquad \SDP(M)=\max_{C\in\mathcal E_n}\langle M,C\rangle,
+\]
+where $\langle M,C\rangle=\tr(MC)=\sum_{i,j}M_{ij}C_{ij}$. Recall that $K_\gamma^\R$ is the least constant $K$ such that
+\[
+ |\langle M,C\rangle|\le K\,\|M\|_\theta^\R
+\]
+for all $n\ge1$, $M\in\mathcal S_n$, and $C\in\mathcal E_n$ (equivalently, $\max_{\|v_i\|=1}\sum_{i,j}M_{ij}\langle v_i,v_j\rangle\le K\max_{x_i\in\{\pm1\}}|\sum_{i,j}M_{ij}x_ix_j|$ for all $d\ge n$).
+
+\begin{theorem}[Equivalence and exact constant]\label{thm:symmetric-grothendieck-pi-minus-one--grothendieck}
+For any real number $\alpha\ge0$, the following three statements are equivalent:
+\begin{enumerate}[label=(\roman*),nosep]
+ \item $N(C)\le\alpha$ for all $n\ge1$ and $C\in\mathcal E_n$;
+ \item $\SDP(M)-m^*(M)\le\alpha\bigl(m^*(M)-m_*(M)\bigr)$ for all $n\ge1$ and $M\in\mathcal S_n$;
+ \item $|\langle M,C\rangle|\le(1+2\alpha)\|M\|_\theta^\R$ for all $n\ge1$, $M\in\mathcal S_n$, and $C\in\mathcal E_n$.
+\end{enumerate}
+By Theorems~\ref{thm:symmetric-grothendieck-pi-minus-one--upper} and~\ref{thm:symmetric-grothendieck-pi-minus-one--sharp}, the least admissible $\alpha$ is $\nu=\frac{\pi}{2}-1$; hence $K_\gamma^\R=\pi-1\approx2.14159$, and the inequality $\SDP(M)-m^*(M)\le\bigl(\frac{\pi}{2}-1\bigr)\bigl(m^*(M)-m_*(M)\bigr)$ is sharp.
+\end{theorem}\uses{eq:symmetric-grothendieck-pi-minus-one--price-def,thm:symmetric-grothendieck-pi-minus-one--upper,thm:symmetric-grothendieck-pi-minus-one--sharp}\ReaderCites{symmetric-grothendieck-pi-minus-one--friedland-lim-2020}
+
+For rank-$d$ correlation matrices, put $\nu_d=\sup\{N(C):n\ge1,\ C\in\mathcal E_n,\ \operatorname{rank}C\le d\}$. The unit-sphere lower bound of Theorem~\ref{thm:symmetric-grothendieck-pi-minus-one--sharp} yields $\nu_2\ge\frac{\pi^2}{8}-1\approx0.233701$ in the plane (Corollary~\ref{cor:symmetric-grothendieck-pi-minus-one--dim-d}). An odd M\"obius expansion of $\cos\alpha$ gives $\nu_2\le\frac14$, and perturbing it by two explicit $\pi$-antiperiodic sign waves sharpens this strictly below~$\frac14$, separating five signs from six.
+
+\begin{theorem}[Planar bound and separation of $n=5$ and $n=6$]\label{thm:symmetric-grothendieck-pi-minus-one--plane}\evidence{verify_constants}
+The planar price satisfies
+\[
+ \frac{\pi^2}{8}-1\ \le\ \nu_2\ \le\ 0.241830\ <\ 0.2422\ <\ \frac{1}{4},
+\]
+and consequently the rank-$2$ symmetric Grothendieck constant $K_{\gamma,1,2}^\R$ (restricting $C\in\mathcal E_n$ to $\operatorname{rank}C\le2$) satisfies $K_{\gamma,1,2}^\R=1+2\nu_2\in[\frac{\pi^2}{4}-1,1.4844]\subset[1.4674,1.4844]$. Moreover,
+\[
+ N_4\ \le\ N_5\ \le\ \nu_2\ <\ 0.2422\ <\ \frac{1}{4}\ \le\ N_6.
+\]
+\end{theorem}\uses{eq:symmetric-grothendieck-pi-minus-one--price-def}
+
+\emph{Mechanism.} Nesterov's inequality $\arcsin C-C\succeq0$ yields $C=\frac{\pi}{2}A-\nu G$ with $A\in\CUT_n$ and $G=(\arcsin C-C)/\nu\in\mathcal E_n$. Treating $G$ as an arbitrary correlation matrix leads to the iteration $N\le\nu(1+N)$, which stalls at $N\le\frac{\pi-2}{4-\pi}\approx1.3299$. The key observation is that $G$ itself belongs to $\CUT_n$: writing $G=\frac{2}{\pi}\arcsin q(C)$ with $q(t)=\sin\bigl(c(\arcsin t-t)\bigr)$, we prove that every Taylor coefficient of $q$ is zero at even powers and at $t^1$, and strictly positive at every odd power $t^3,t^5,\dots$, with total sum~$1$ (Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--q-positive}). By the Schur product theorem $q(C)\in\mathcal E_n$, and Grothendieck's identity places $B=\frac{2}{\pi}\arcsin q(C)$ in $\CUT_n$, turning the iteration into the exact identity~\eqref{eq:symmetric-grothendieck-pi-minus-one--decomp}. For sharpness, the Gram matrix $C$ of many independent uniform points on $S^{d-1}$ tested against $M=(d/n^2)C$ gives $1+N(C)\ge(dk_d^2)^{-1}+o(1)\to\frac{\pi}{2}$ as $d\to\infty$. On the plane, $\cos\alpha=\frac{\pi^2}{8}\sum_{k\text{ odd}}\mu(k)k^{-2}T(k\alpha)$ expresses every rank-$2$ correlation matrix in terms of triangle-wave sign correlations $T(k\alpha)=\frac{2}{\pi}\arcsin(\cos k\alpha)$ with negative mass $\frac14$; adding two explicit $\pi$-antiperiodic sign waves cancels most of the terms at $k=3,5,15$ and lowers the certified negative mass to $0.241830$.
+
+\emph{Verification boundary.} The lower bound in Theorem~\ref{thm:symmetric-grothendieck-pi-minus-one--sharp}, the equivalence in Theorem~\ref{thm:symmetric-grothendieck-pi-minus-one--grothendieck}, the reduction to Theorem~\ref{thm:symmetric-grothendieck-pi-minus-one--upper} in Theorem~\ref{thm:symmetric-grothendieck-pi-minus-one--non-psd}, the $2I_n-J_n$ and general conference-matrix arguments in Proposition~\ref{prop:symmetric-grothendieck-pi-minus-one--non-psd-examples}, the M\"obius bound $\nu_2\le\frac14$, Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--extreme-rank}, and the exact value $N_3=\frac18$ are purely analytic (the upper bounds of Theorems~\ref{thm:symmetric-grothendieck-pi-minus-one--sharp}, \ref{thm:symmetric-grothendieck-pi-minus-one--grothendieck}, and~\ref{thm:symmetric-grothendieck-pi-minus-one--non-psd} inherit Theorem~\ref{thm:symmetric-grothendieck-pi-minus-one--upper}). Outward-rounded interval arithmetic (\texttt{mpmath.iv}) certifies the finite range $3\le n\le151$ and the numerical tail inequalities in Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--q-positive}, the tail evaluation in Theorem~\ref{thm:symmetric-grothendieck-pi-minus-one--plane}, and the numerical constant in Remark~\ref{rem:symmetric-grothendieck-pi-minus-one--k-gamma-big}; exact sign-vector enumerations certify the $n=6$ Paley matrix in Proposition~\ref{prop:symmetric-grothendieck-pi-minus-one--non-psd-examples}, the $n=5,6$ bounds in Proposition~\ref{prop:symmetric-grothendieck-pi-minus-one--small-n}, and the $n=7$ example in Remark~\ref{rem:symmetric-grothendieck-pi-minus-one--fl-v1}. All computations are collected in \texttt{verification/verify\_constants.py}.
+
+\subsection*{Related work and priority}
+
+The constant $K_\gamma^\R$ and the symmetric Grothendieck inequality are due to Friedland and Lim~\cite{symmetric-grothendieck-pi-minus-one--friedland-lim-2020}, who proved in equation~(9) and Theorem~4.3 of their July 2020 author copy that
+\[
+ K_G^\R\le K_\Gamma^\R\le K_\gamma^\R\le\sinh(\pi/2)\approx2.30130
+\]
+over~$\R$ (corresponding to negative mass $\frac12(\sinh(\pi/2)-1)\approx0.65065$) and $K_\gamma^\C\le\frac{8}{\pi}-1\approx1.54648$ over~$\C$, where $K_G^\R$ is the real Grothendieck constant~\cite{symmetric-grothendieck-pi-minus-one--grothendieck-1953} and $K_\Gamma^\R$ replaces unit vectors and signs by vectors and scalars of norm at most~$1$.\footnote{An earlier arXiv version~\cite{symmetric-grothendieck-pi-minus-one--friedland-lim-v1} states in Corollary~4.6 that $K_\gamma^\R\le\sqrt2(8/\pi-1)\approx2.18705$, relying on $K_{\gamma,1,2}^\R\le\sqrt2$. Corollary~4.6 is absent from~\cite{symmetric-grothendieck-pi-minus-one--friedland-lim-2020} and~\cite{symmetric-grothendieck-pi-minus-one--friedland-saga-2023}, and the step $K_{\gamma,1,2}^\R\le\sqrt2$ fails on seven equally spaced lines in the plane (Remark~\ref{rem:symmetric-grothendieck-pi-minus-one--fl-v1}). Accordingly $\sinh(\pi/2)\approx2.30130$ is the prior upper bound.} Friedland~\cite{symmetric-grothendieck-pi-minus-one--friedland-saga-2023} states equality $K_\gamma^\C=\frac{8}{\pi}-1$ over~$\C$ without proof; Remark~\ref{rem:symmetric-grothendieck-pi-minus-one--complex} gives the one-line derivation from~\cite[Theorems~4.3 and~5.1]{symmetric-grothendieck-pi-minus-one--friedland-lim-2020}. Friedland and Lim also note that Krivine's scheme~\cite{symmetric-grothendieck-pi-minus-one--krivine-1979} does not apply directly to $K_\gamma^\R$ or $K_\Gamma^\R$.
+
+Nesterov~\cite{symmetric-grothendieck-pi-minus-one--nesterov-1998}, whose statements we take from Chapter~13 of Nesterov, Wolkowicz and Ye~\cite{symmetric-grothendieck-pi-minus-one--nwy-2000}, proved that $\arcsin C-C\succeq0$ for every $C\in\mathcal E_n$ (Corollary~3.2 of~\cite{symmetric-grothendieck-pi-minus-one--nesterov-1998}). This gives $C=\frac{\pi}{2}A-\nu G$ with $A\in\CUT_n$ and $G\in\mathcal E_n$, and implies Theorem~3.3 of~\cite{symmetric-grothendieck-pi-minus-one--nesterov-1998} (Theorem~13.2.1 of~\cite{symmetric-grothendieck-pi-minus-one--nwy-2000}), which in our notation reads $\SDP(M)-m^*(M)\le\nu\bigl(m^*(M)-\SDP_{\min}(M)\bigr)$, where $\SDP_{\min}(M)=\min_{C\in\mathcal E_n}\langle M,C\rangle$. Bounding $m_*(M)-\SDP_{\min}(M)$ by applying Theorem~3.3 to $-M$ loses a factor and yields only $\frac{\pi-2}{4-\pi}\approx1.3299$ when Theorem~3.3 is applied twice. The constant $\nu=\frac{\pi}{2}-1<\frac47$ also appears in Corollary~3.4 of~\cite{symmetric-grothendieck-pi-minus-one--nesterov-1998} (Corollary~13.2.1 of~\cite{symmetric-grothendieck-pi-minus-one--nwy-2000}), where it bounds the error of the convex combination $\frac{2}{\pi}\SDP(M)+(1-\frac{2}{\pi})\SDP_{\min}(M)$ relative to $m^*(M)-m_*(M)$---a different quantity from $\SDP(M)-m^*(M)$. For positive semidefinite forms, the $\frac{\pi}{2}$-theorem goes back to~\cite{symmetric-grothendieck-pi-minus-one--nesterov-1998}, and the spherical test matrices showing sharpness are those of Alon and Naor~\cite{symmetric-grothendieck-pi-minus-one--alon-naor-2006}, who credit the lower bound to Grothendieck~\cite{symmetric-grothendieck-pi-minus-one--grothendieck-1953}. Shifting $M$ by a multiple of the identity follows the proof of~\cite[Theorem~6.5]{symmetric-grothendieck-pi-minus-one--friedland-lim-2020} (which compares $\SDP(M)-\SDP_{\min}(M)$ with $m^*(M)-m_*(M)$ with factor $K_\gamma^\R$, though semidefinite forms force only~$\frac{\pi}{2}$ there). Related remarks on indefinite quadratic forms with loops or zero diagonal appear in~\cite{symmetric-grothendieck-pi-minus-one--ammn-2006,symmetric-grothendieck-pi-minus-one--vershynin-2018}, and semidefinite rounding bounds for cuts with negative weights appear in~\cite{rank-three-copositive-bounds--GW1995}.
+
+For two separate parties, Degorre, Kaplan, Laplante and Roland~\cite[Definition~5]{bell-violations-few-settings--degorre-et-al} define the least total variation $\tilde\nu(p)=\min\{\sum_i|q_i|:p=\sum_iq_ip_i,\ p_i\in L\}$ of affine combinations of local distributions; for fair signs on two separate parties, Grothendieck's constant $K_G^\R$ takes the place of $\pi-1$. For rank-$d$ positive semidefinite forms, Bri\"et, de Oliveira Filho and Vallentin~\cite[Theorems~1 and~2]{symmetric-grothendieck-pi-minus-one--briet-oliveira-vallentin-2010} obtain the ratio $2/(\pi\gamma(d))$, equal to $8/\pi^2$ at $d=2$; its reciprocal minus~$1$ is our planar lower bound $\frac{\pi^2}{8}-1$. In a different direction, Ageron~\cite{symmetric-grothendieck-pi-minus-one--ageron-2021} proves a conjecture of Hirschfeld~\cite{symmetric-grothendieck-pi-minus-one--hirschfeld-2004} that $\sin(\lambda\arcsin t)$ has nonnegative power-series coefficients for $\lambda\in[0,1]$; that function differs from $q(t)=\sin\bigl(c(\arcsin t-t)\bigr)$ and neither result implies the other.
+
+We know of no earlier determination of the real constant $K_\gamma^\R$, nor of a proof that the matrix $G$ in Nesterov's decomposition can always be taken in the cut polytope, nor of an upper bound below $\frac{\pi}{2}-1$ for rank-$2$ correlation matrices. In a bounded search we located no earlier source for these statements; the search did not cover MathSciNet, zbMATH, or full citation closure for~\cite{symmetric-grothendieck-pi-minus-one--friedland-lim-2020}.\footnote{We have not yet seen in full text Nesterov~\cite{symmetric-grothendieck-pi-minus-one--nesterov-1998}, Hirschfeld~\cite{symmetric-grothendieck-pi-minus-one--hirschfeld-2004}, Krivine~\cite{symmetric-grothendieck-pi-minus-one--krivine-1979}, Haagerup~\cite{symmetric-grothendieck-pi-minus-one--haagerup-1987}, Goemans and Williamson~\cite{rank-three-copositive-bounds--GW1995}, Grothendieck~\cite{symmetric-grothendieck-pi-minus-one--grothendieck-1953}, or Vershynin~\cite{symmetric-grothendieck-pi-minus-one--vershynin-2018}. The statements we cite from~\cite{symmetric-grothendieck-pi-minus-one--nesterov-1998} are taken from~\cite{symmetric-grothendieck-pi-minus-one--nwy-2000}; the conjecture of~\cite{symmetric-grothendieck-pi-minus-one--hirschfeld-2004} is taken from~\cite{symmetric-grothendieck-pi-minus-one--ageron-2021}; the constants from~\cite{symmetric-grothendieck-pi-minus-one--krivine-1979,symmetric-grothendieck-pi-minus-one--haagerup-1987} and bibliographic details of~\cite{rank-three-copositive-bounds--GW1995,symmetric-grothendieck-pi-minus-one--grothendieck-1953,symmetric-grothendieck-pi-minus-one--vershynin-2018} are cited as in~\cite{symmetric-grothendieck-pi-minus-one--friedland-lim-2020,symmetric-grothendieck-pi-minus-one--friedland-saga-2023}. The remaining sources were examined in part, with~\cite{symmetric-grothendieck-pi-minus-one--ageron-2021,symmetric-grothendieck-pi-minus-one--friedland-saga-2023} examined in full. Note also that Theorems~\ref{thm:symmetric-grothendieck-pi-minus-one--upper}--\ref{thm:symmetric-grothendieck-pi-minus-one--sharp} and the three equivalent clauses of Theorem~\ref{thm:symmetric-grothendieck-pi-minus-one--grothendieck} are equivalent formulations of a single theorem (Theorem~\ref{thm:symmetric-grothendieck-pi-minus-one--upper} additionally exhibits the explicit decomposition and strict inequality $N(C)<\nu$, slightly stronger than clause~(i), $N(C)\le\nu$).}
+
+Section~\ref{sec:symmetric-grothendieck-pi-minus-one--lemma} proves positivity of the power series $q$. Section~\ref{sec:symmetric-grothendieck-pi-minus-one--main} proves Theorems~\ref{thm:symmetric-grothendieck-pi-minus-one--upper} and~\ref{thm:symmetric-grothendieck-pi-minus-one--sharp}, including non-zero means, singular matrices, and the rank-$d$ lower bound. Section~\ref{sec:symmetric-grothendieck-pi-minus-one--dual} proves Theorem~\ref{thm:symmetric-grothendieck-pi-minus-one--grothendieck} and records remarks on $K_\gamma^\C$ and $K_\Gamma^\R$. Section~\ref{sec:symmetric-grothendieck-pi-minus-one--non-psd} extends the bounds to arbitrary matrices in $\mathcal S_n^1$. Section~\ref{sec:symmetric-grothendieck-pi-minus-one--plane} proves the M\"obius bound, the two-wave sharpening in Theorem~\ref{thm:symmetric-grothendieck-pi-minus-one--plane}, the rank bound for extreme points of $\mathcal E_n$, and the small-$n$ bounds for $n=3,4,5,6$. Section~\ref{sec:symmetric-grothendieck-pi-minus-one--limits} summarizes open problems and limits.
+\section{A positive power series}\label{sec:symmetric-grothendieck-pi-minus-one--lemma}\ReaderFocus{lem:symmetric-grothendieck-pi-minus-one--q-positive}
+
+Write $\Omega=\C\setminus\bigl((-\infty,-1]\cup[1,\infty)\bigr)$ for the doubly cut plane. On the simply connected domain $\Omega$, take the principal branch of the arcsine defined by
+\[
+ \arcsin z=\int_0^z(1-w^2)^{-1/2}\,\dd w,
+\]
+where $(1-w^2)^{1/2}$ is the principal square root (positive on $(-1,1)$). Put $c=\pi/(\pi-2)$ and define the holomorphic functions
+\[
+ u(z)=c(\arcsin z-z),\qquad q(z)=\sin\bigl(u(z)\bigr) \qquad(z\in\Omega).
+\]
+Since the unit disk lies in $\Omega$, $q$ has a convergent Taylor series $q(z)=\sum_{n=0}^\infty q_n z^n$ for $|z|<1$.
+
+\begin{lemma}[Positivity of $q$]\label{lem:symmetric-grothendieck-pi-minus-one--q-positive}\evidence{verify_constants}
+The Taylor coefficients of $q(z)=\sin\bigl(c(\arcsin z-z)\bigr)$ satisfy $q_n=0$ for all even $n\ge0$, $q_1=0$, $q_n>0$ for every odd $n\ge3$, and
+\[
+ \sum_{\substack{n\ge3\\ n\text{ odd}}} q_n=1.
+\]
+Moreover, the series converges absolutely and uniformly on $[-1,1]$.
+\end{lemma}\uses{sec:symmetric-grothendieck-pi-minus-one--lemma}
+
+The proof proceeds in six short steps: parity and initial terms, boundary values along the cuts, a $\delta$-indented keyhole contour formula for $q_n$, an upper bound on the outer circle $|z|=2$, a lower bound on the cut integral for all $n\ge27$, and an interval-arithmetic verification covering $3\le n\le151$.
+
+\begin{proof}
+\emph{Step 1: parity and initial terms.} Both $\arcsin z$ and $z$ are odd on $\Omega$, so $u$ and $q$ are odd; hence $q_n=0$ for all even $n\ge0$. Near $z=0$,
+\[
+ \arcsin z-z=\sum_{k=1}^\infty\frac{\binom{2k}{k}}{4^k(2k+1)}z^{2k+1}=\frac{1}{6}z^3+O(z^5),
+\]
+so $u(z)=\frac{c}{6}z^3+O(z^5)$ and $q(z)=\frac{c}{6}z^3+O(z^5)$, giving $q_1=0$.
+
+\emph{Step 2: boundary values on the cuts.} For $w=1+\rho e^{\ii\theta}$ with $\rho>0$ and $\theta\in(0,\pi)$, we have $1-w=\rho e^{\ii(\theta-\pi)}$ with argument $\theta-\pi\to-\pi^+$ as $\theta\to0^+$, while $1+w\to 2+\rho>0$ and $\operatorname{Im}(1-w^2)=-2\operatorname{Re}(w)\operatorname{Im}(w)<0$ for small $\theta>0$, so $\arg(1-w^2)\to-\pi^+$. Therefore the principal square root satisfies
+\[
+ (1-(t+\ii0^+)^2)^{1/2}=-\ii\sqrt{t^2-1}\qquad(t>1).
+\]
+Since $(-\ii)^{-1}=\ii$ and $\arcsin 1=\pi/2$, integrating from $1$ to $x\ge1$ along the upper edge of $[1,\infty)$ yields
+\[
+ \arcsin(x+\ii0^+)=\frac{\pi}{2}+\ii\arccosh x\qquad(x\ge1).
+\]
+(As a check, $\sin(\frac{\pi}{2}+\ii y)=\cosh y=x$.) Since $\arcsin\bar z=\overline{\arcsin z}$ on $\Omega$, Schwarz reflection gives $\arcsin(x-\ii0^+)=\frac{\pi}{2}-\ii\arccosh x$. Note that $\arcsin$ extends continuously to the upper and lower edges of $[1,\infty)$ and $(-\infty,-1]$, since $(1-w^2)^{-1/2}$ is integrable at $w=\pm1$.
+
+Using $c(\frac{\pi}{2}-1)=\frac{\pi}{2}$, write $d=x-1\ge0$ and $y=\arccosh(1+d)\ge0$. Then
+\[
+ u(x+\ii0^+)=\frac{\pi}{2}-cd+\ii cy,
+\]
+and therefore, by $\sin(\frac{\pi}{2}-\alpha)=\cos\alpha$ and $\cos(a-\ii b)=\cos a\cosh b+\ii\sin a\sinh b$,
+\begin{equation}\label{eq:symmetric-grothendieck-pi-minus-one--q-boundary}
+ q(x+\ii0^+)=\cos(cd)\cosh(cy)+\ii\sin(cd)\sinh(cy)\qquad(x\ge1).
+\end{equation}
+In particular, $\operatorname{Im}q(x+\ii0^+)=\sin(c(x-1))\sinh(c\arccosh x)$ and $q(x-\ii0^+)=\overline{q(x+\ii0^+)}$.
+
+(Observe why the cut integral below has leading order $n^{-5/2}$ rather than $n^{-3/2}$: as $z=1-\delta\to1^-$ with $\delta>0$, we have $u(1-\delta)=\frac{\pi}{2}-c\sqrt{2\delta}+c\delta+O(\delta^{3/2})$, so $q(1-\delta)=\cos\bigl(c\sqrt{2\delta}-c\delta+O(\delta^{3/2})\bigr)=1-c^2\delta+c^2\sqrt2\,\delta^{3/2}+O(\delta^2)$. The $\delta^{1/2}$ term cancels, leaving $c^2\sqrt2\,(1-z)^{3/2}$ as the first singular term.)
+
+\emph{Step 3: keyhole contour integral.} Fix an odd integer $n\ge1$. For $\delta\in(0,1/4)$, let $\Omega_\delta=\{z\in\Omega:|z|<2,\ \operatorname{dist}(z,(-\infty,-1]\cup[1,\infty))>\delta\}$, and let $\Gamma_\delta=\partial\Omega_\delta$ be oriented with $\Omega_\delta$ on the left. Then $\Gamma_\delta$ is a closed contour in $\Omega$ formed by:
+\begin{itemize}[nosep]
+ \item two outer arcs of $|z|=2$ with $|\operatorname{Im}z|\ge\delta$;
+ \item four horizontal segments $\operatorname{Im}z=\pm\delta$ along $[1,\sqrt{4-\delta^2}]$ and $[-\sqrt{4-\delta^2},-1]$;
+ \item two semicircles of radius $\delta$ around $+1$ (in $\operatorname{Re}z\le1$) and $-1$ (in $\operatorname{Re}z\ge-1$).
+\end{itemize}
+By Cauchy's integral formula, $q_n=\frac{1}{2\pi\ii}\int_{\Gamma_\delta}q(z)z^{-n-1}\,\dd z$. On the upper edge of $[1,\sqrt{4-\delta^2}]$, $\Omega_\delta$ lies above the segment, so $\Gamma_\delta$ runs from $1$ to $\sqrt{4-\delta^2}$; on the lower edge it runs from $\sqrt{4-\delta^2}$ to $1$. Since $\arcsin z$ (and hence $q$) is uniformly bounded on $\{z\in\Omega:|z|<2\}$ (as shown in Step~4 below) and uniformly continuous up to each edge of the closed segments $[1,2]$ and $[-2,-1]$, and since $|z|\ge1-\delta\ge3/4$ on the two semicircles, the semicircle integrals are $O(\delta)$ and vanish as $\delta\to0^+$. By dominated convergence, the right-cut contribution converges to
+\[
+ I_+=\frac{1}{2\pi\ii}\int_1^2\bigl(q(x+\ii0^+)-q(x-\ii0^+)\bigr)x^{-n-1}\,\dd x
+ =\frac{1}{\pi}\int_1^2\operatorname{Im}q(x+\ii0^+)\,x^{-n-1}\,\dd x.
+\]
+On the left cut, the substitution $w=-z$ maps the oriented left-cut boundary onto the oriented right-cut boundary (as $z\mapsto-z$ preserves the orientation of $\Gamma_\delta$). Because $q(-w)=-q(w)$ and $n+1$ is even, $q(z)z^{-n-1}\,\dd z=(-q(w))w^{-n-1}(-\dd w)=q(w)w^{-n-1}\,\dd w$, so the left-cut limit equals $I_+$ as well. By~\eqref{eq:symmetric-grothendieck-pi-minus-one--q-boundary},
+\begin{equation}\label{eq:symmetric-grothendieck-pi-minus-one--qn-contour}
+ q_n=\frac{2}{\pi}\int_1^2\sin\bigl(c(x-1)\bigr)\sinh(c\arccosh x)\,x^{-n-1}\,\dd x+E_n,
+\end{equation}
+where $E_n=\frac{1}{2\pi\ii}\lim_{\delta\to0^+}\int_{|z|=2,\,|\operatorname{Im}z|\ge\delta}q(z)z^{-n-1}\,\dd z$ satisfies
+\[
+ |E_n|\le 2^{-n}\sup_{\substack{|z|=2\\ z\ne\pm2}}|q(z)|.
+\]
+
+\emph{Step 4: bound on $|z|=2$.} Let $z\in\Omega$ with $|z|=2$, and write $\zeta=\arcsin z=\alpha+\ii\beta$ with $\alpha,\beta\in\R$, so $z=\sin\zeta=\sin\alpha\cosh\beta+\ii\cos\alpha\sinh\beta$. Then
+\[
+ |z\pm1|^2=(\sin\alpha\cosh\beta\pm1)^2+\cos^2\alpha\sinh^2\beta=(\cosh\beta\pm\sin\alpha)^2.
+\]
+Since $\cosh\beta\ge1\ge|\sin\alpha|$, both factors are nonnegative, so $|z+1|+|z-1|=2\cosh\beta$. By Cauchy--Schwarz and the parallelogram law,
+\[
+ (2\cosh\beta)^2=(|z+1|+|z-1|)^2\le2(|z+1|^2+|z-1|^2)=4(|z|^2+1)=20,
+\]
+whence $\cosh\beta\le\sqrt5$, $\sinh|\beta|\le2$, and $|\operatorname{Im}\arcsin z|=|\beta|\le\arcsinh2$. Because $|\operatorname{Im}z|\le|z|=2$, it follows that $|\operatorname{Im}u(z)|\le c(\arcsinh2+2)$. For all $a,b\in\R$ we have $|\sin(a+\ii b)|^2=\sin^2a+\sinh^2b\le\cosh^2b$, so
+\[
+ \sup_{\substack{|z|=2\\ z\ne\pm2}}|q(z)|\le\cosh\bigl(c(\arcsinh2+2)\bigr).
+\]
+Outward-rounded interval arithmetic at $120$ decimal digits certifies that $\cosh\bigl(c(\arcsinh2+2)\bigr)$ lies in $[6525.8435,6525.8436]<6540$ (see \texttt{verification/verify\_constants.py}).
+
+\emph{Step 5: tail positivity for all odd $n\ge27$.} Since $\pi>3$, we have $c=\pi/(\pi-2)<\pi$, so $0\le c(x-1)\le c<\pi$ and the integrand in~\eqref{eq:symmetric-grothendieck-pi-minus-one--qn-contour} is nonnegative on $[1,2]$. Let $n\ge27$ be odd, and restrict the integral to $d=x-1\in[0,1/n]\subset[0,1]$, writing $y=\arccosh(1+d)$.
+\begin{enumerate}[label=(\alph*),nosep]
+ \item Since $cd\le c/n\le c/27<\pi/2$, concavity of $\sin$ on $[0,\pi/2]$ gives $\sin(cd)\ge\frac{2}{\pi}cd$.
+ \item For all $y\ge0$, $\sinh(cy)\ge cy$.
+ \item We claim that $\arccosh(1+d)\ge\sqrt{2d}\,(1-d/12)$ for all $d\ge0$. Write $d=2\sinh^2t$ with $t\ge0$; then $1+d=\cosh(2t)$, so $y=2t$ and $\sqrt{2d}=2\sinh t$. Consider $g(t)=\sinh t-\frac16\sinh^3t-t$. We have $g(0)=0$, and setting $s=\cosh t\ge1$ (so $\sinh^2t=s^2-1$),
+ \[
+  g'(t)=s\Bigl(1-\frac{s^2-1}{2}\Bigr)-1=-\frac{(s-1)^2(s+2)}{2}\le0.
+ \]
+ Hence $g(t)\le0$, i.e., $t\ge\sinh t\,(1-\frac16\sinh^2t)=\sinh t\,(1-d/12)$, and multiplying by~$2$ gives the claim. For $n\ge27$ and $d\le1/n$, we have $1-d/12\ge323/324>0.95$, so $y\ge0.95\sqrt{2}\,d^{1/2}$.
+ \item Since $\ln(1+d)\le d$ and $(n+1)d\le(n+1)/n\le28/27$, we have $(1+d)^{-(n+1)}\ge e^{-28/27}$.
+\end{enumerate}
+Multiplying (a)--(d) and using $\int_0^{1/n}d^{3/2}\,\dd d=\frac25 n^{-5/2}$ gives
+\[
+ \frac{2}{\pi}\int_1^2\sin\bigl(c(x-1)\bigr)\sinh(c\arccosh x)\,x^{-n-1}\,\dd x\ \ge\ L\,n^{-5/2},
+\]
+where
+\[
+ L=\Bigl(\frac{2}{\pi}\Bigr)^2 c^2\,(0.95\sqrt2)\,e^{-28/27}\cdot\frac{2}{5}.
+\]
+Interval arithmetic certifies $L\in[0.584731,0.584732]>0.584$. At $n=27$,
+\[
+ L\cdot27^{-5/2}\ge1.543644\times10^{-4}>4.862133\times10^{-5}\ge\cosh\bigl(c(\arcsinh2+2)\bigr)\,2^{-27}\ge|E_{27}|,
+\]
+with ratio at least $3.1748>1$. For every $n\ge27$, moving from $n$ to $n+1$ multiplies the ratio of $L n^{-5/2}$ to $2^{-n}\cosh\bigl(c(\arcsinh2+2)\bigr)$ by
+\[
+ 2\Bigl(\frac{n}{n+1}\Bigr)^{5/2}\ge 2\Bigl(\frac{27}{28}\Bigr)^{5/2}\ge1.826183>1.
+\]
+Hence $q_n>0$ for every odd $n\ge27$.
+
+\emph{Step 6: finite range $3\le n\le151$ and total sum.} On $3\le n\le151$ (overlapping Step~5 on $27\le n\le151$), \texttt{verification/verify\_constants.py} computes $q_0,\dots,q_{151}$ in $120$-digit outward-rounded interval arithmetic (\texttt{mpmath.iv}) by two independent methods: first, the odd sine series $\sum_{j=0}^{25}(-1)^ju^{2j+1}/(2j+1)!$ (exact through degree~$151$, since $u(z)=O(z^3)$ implies $u^{2j+1}=O(z^{6j+3})$ and $6\cdot25+3=153>151$); second, the differential-equation recursion $s'=u'\gamma$, $\gamma'=-u's$ for $s=\sin u$ and $\gamma=\cos u$ with $s(0)=0$ and $\gamma(0)=1$. Both methods produce overlapping enclosures of width less than $10^{-70}$ at every $n\le151$, confirm $q_1=0$ and $q_{\text{even}}=0$, and certify $q_n>0$ for all odd $3\le n\le151$ (for instance, $q_3\approx0.458656$, $q_5\approx0.206395$, $q_7\approx0.122854$, and $q_{151}\approx3.41008\times10^{-5}$).
+
+Finally, since $q_n\ge0$ for all $n$ and $q(z)$ is continuous on $[-1,1]$ with $q(1)=\sin\bigl(c(\frac{\pi}{2}-1)\bigr)=\sin(\frac{\pi}{2})=1$, the monotone convergence theorem gives
+\[
+ \sum_{\substack{n\ge3\\ n\text{ odd}}}q_n=\lim_{r\to1^-}\sum_{\substack{n\ge3\\ n\text{ odd}}}q_nr^n=\lim_{r\to1^-}q(r)=1.
+\]
+Since $|q_nt^n|\le q_n$ for $t\in[-1,1]$, the Weierstrass $M$-test gives uniform absolute convergence on $[-1,1]$.
+\end{proof}\proves{lem:symmetric-grothendieck-pi-minus-one--q-positive}\uses{eq:symmetric-grothendieck-pi-minus-one--q-boundary,eq:symmetric-grothendieck-pi-minus-one--qn-contour,sec:symmetric-grothendieck-pi-minus-one--lemma}
+
+As an informal check on the contour formula~\eqref{eq:symmetric-grothendieck-pi-minus-one--qn-contour}, the singular term $c^2\sqrt2\,(1-z)^{3/2}$ noted in Step~2 predicts $q_n\sim\frac{3c^2}{\sqrt{2\pi}}n^{-5/2}$ for large odd~$n$; at $n=151$, the ratio $q_{151}\cdot151^{5/2}/(3c^2/\sqrt{2\pi})$ equals $1.054139$, and direct floating-point quadrature of~\eqref{eq:symmetric-grothendieck-pi-minus-one--qn-contour} matches the Taylor coefficients at $n=27,29,31$ to relative error below $3\times10^{-51}$. (Neither check is used by any proof.)
+\section{Upper bound, strictness, and sharpness}\label{sec:symmetric-grothendieck-pi-minus-one--main}\ReaderFocus{thm:symmetric-grothendieck-pi-minus-one--upper}
+
+We first record two elementary facts about the cut polytope $\CUT_n$ and the price function $N$ defined in~\eqref{eq:symmetric-grothendieck-pi-minus-one--price-def}. Throughout, for matrices $A,B\in\R^{n\times n}$, write $A\circ B=(A_{ij}B_{ij})$ for the Schur (entrywise) product and $A^{\circ k}$ for the $k$-th Schur power.
+
+\begin{lemma}[Grothendieck's identity and signed decompositions]\label{lem:symmetric-grothendieck-pi-minus-one--cut-basic}
+Let $n\ge1$.
+\begin{enumerate}[label=(\roman*),nosep]
+ \item For every $C\in\mathcal E_n$, the entrywise matrix $\frac{2}{\pi}\arcsin C$ belongs to $\CUT_n$. If in addition $C$ is strictly positive definite, then $\frac{2}{\pi}\arcsin C$ is strictly positive definite and is the second-moment matrix of a probability law on $\{\pm1\}^n$ that assigns strictly positive mass to every sign vector.
+ \item For every $C\in\mathcal S_n^1$ and every $t\ge0$, $N(C)\le t$ if and only if there exist $A,B\in\CUT_n$ such that $C=(1+t)A-tB$.
+\end{enumerate}
+\end{lemma}\uses{eq:symmetric-grothendieck-pi-minus-one--price-def}\ReaderCites{symmetric-grothendieck-pi-minus-one--grothendieck-1953}
+\begin{proof}
+(i) Since $C\in\mathcal E_n$ is positive semidefinite (possibly singular), there exists a centered Gaussian vector $Z=(Z_1,\dots,Z_n)\sim N(0,C)$. Put $X_i=\sgn(Z_i)$ (with $\sgn(0)=1$). Since $C_{ii}=1$, $\Pr(Z_i=0)=0$. For any $i,j$, if $C_{ij}=s\in\{\pm1\}$ then $\E[(Z_j-sZ_i)^2]=0$, so $Z_j=sZ_i$ almost surely and $\E[X_iX_j]=s=\frac{2}{\pi}\arcsin s$. If $|C_{ij}|<1$, write $C_{ij}=\sin\varphi$ with $\varphi\in(-\frac{\pi}{2},\frac{\pi}{2})$ and represent $(Z_i,Z_j)=(G_1,G_1\sin\varphi+G_2\cos\varphi)$ with independent standard Gaussians $G_1,G_2$. In polar coordinates $(G_1,G_2)=(r\cos\vartheta,r\sin\vartheta)$, the signs of $\cos\vartheta$ and $\sin(\vartheta+\varphi)=\cos(\vartheta+\varphi-\frac{\pi}{2})$ disagree on two arcs of total length $2(\frac{\pi}{2}-\varphi)=\pi-2\varphi$. Thus
+\[
+ \E[X_iX_j]=1-2\cdot\frac{\pi-2\varphi}{2\pi}=\frac{2\varphi}{\pi}=\frac{2}{\pi}\arcsin C_{ij}.
+\]
+Hence $\frac{2}{\pi}\arcsin C=\E[XX^T]\in\CUT_n$. If $C\succ0$, then $Z\sim N(0,C)$ has a strictly positive continuous density on $\R^n$, so every open orthant $\{z\in\R^n:x_iz_i>0\text{ for all }i\}$ has strictly positive probability, meaning $\Pr(X=x)>0$ for every $x\in\{\pm1\}^n$. Moreover, the series $\frac{2}{\pi}\arcsin t=\frac{2}{\pi}\sum_{k=0}^\infty\frac{(2k)!}{4^k(k!)^2(2k+1)}t^{2k+1}$ has positive linear coefficient $\frac{2}{\pi}$ and nonnegative higher coefficients; by the Schur product theorem and entrywise convergence, $\frac{2}{\pi}\arcsin C\succeq\frac{2}{\pi}C\succ0$.
+
+(ii) Suppose $N(C)\le t$. First suppose a signed law $\mu$ matches $C$ with $N(\mu)\le t$; decomposing $\mu=\mu_+-\mu_-$ with $\mu_+,\mu_-\ge0$ and $\sum_x\mu_-(x)=N(\mu)$. If $N(\mu)>0$ put $r_0(x)=\mu_-(x)/N(\mu)$, and otherwise choose any probability law $r_0$ on $\{\pm1\}^n$. Adding $(t-N(\mu))r_0$ to both $\mu_+$ and $\mu_-$ gives $\tilde\mu_\pm\ge0$ with $\sum\tilde\mu_-=t$, $\sum\tilde\mu_+=1+t$, and $\tilde\mu_+-\tilde\mu_-=\mu$; setting $A=(1+t)^{-1}\sum\tilde\mu_+(x)xx^T$ and $B=t^{-1}\sum\tilde\mu_-(x)xx^T$ (or any $B\in\CUT_n$ when $t=0$) gives $A,B\in\CUT_n$ with $C=(1+t)A-tB$. In general, pick signed laws $\mu_m$ matching $C$ with $N(\mu_m)\le t+1/m$ to obtain $A_m,B_m\in\CUT_n$ with $C=(1+t+1/m)A_m-(t+1/m)B_m$; passing to a convergent subsequence by compactness of $\CUT_n$ gives $A,B\in\CUT_n$ with $C=(1+t)A-tB$. Conversely, if $C=(1+t)A-tB$ with $A=\sum p(x)xx^T$ and $B=\sum r(x)xx^T$, then $\mu=(1+t)p-tr$ is a signed law matching $C$ with
+\begin{equation}\label{eq:symmetric-grothendieck-pi-minus-one--neg-mass-cancel}
+ N(\mu)=\sum_{x\in\{\pm1\}^n}\max\bigl(0,\,t\,r(x)-(1+t)p(x)\bigr)
+ =t-\sum_{x\in\{\pm1\}^n}\min\bigl((1+t)p(x),\,t\,r(x)\bigr)\ \le\ t,
+\end{equation}
+so $N(C)\le t$.
+\end{proof}\uses{eq:symmetric-grothendieck-pi-minus-one--price-def}
+
+\begin{lemma}[Finiteness, continuity, monotonicity, and non-zero means]\label{lem:symmetric-grothendieck-pi-minus-one--finiteness}
+Let $n\ge1$.
+\begin{enumerate}[label=(\roman*),nosep]
+ \item For every $C\in\mathcal S_n^1$, the infimum defining $N(C)$ is finite and attained. The function $N$ is convex and continuous on $\mathcal S_n^1$, so $N_n=\max_{C\in\mathcal E_n}N(C)$ is attained, and $N_n\le N_{n+1}$.
+ \item Given numbers $m_i$ ($1\le i\le n$) and $m_{ij}=m_{ji}$ ($1\le i,j\le n$) with $m_{ii}=1$, let $\widetilde C\in\mathcal S_{n+1}^1$ be the matrix with rows and columns indexed by $\{0,1,\dots,n\}$ given by $\widetilde C_{00}=1$, $\widetilde C_{0i}=m_i$, and $\widetilde C_{ij}=m_{ij}$. The least negative mass of a signed law $\sigma$ on $\{\pm1\}^n$ with $\sum_x\sigma(x)x_i=m_i$ and $\sum_x\sigma(x)x_ix_j=m_{ij}$ equals $N(\widetilde C)$.
+\end{enumerate}
+\end{lemma}\uses{eq:symmetric-grothendieck-pi-minus-one--price-def}
+\begin{proof}
+(i) For $n=1$, $\mathcal S_1^1=\{[1]\}$ and $N([1])=0$. For $n\ge2$, $1\le i<j\le n$, and $a,b\in\{\pm1\}$, let $R_{ij}(a,b)\in\CUT_n$ be the average of $xx^T$ over all $x\in\{\pm1\}^n$ with $x_i=a$ and $x_j=b$. Then $R_{ij}(a,b)$ has diagonal~$1$, entries $ab$ at $(i,j)$ and $(j,i)$, and zeros elsewhere (since every other coordinate is an independent fair sign). Hence every $C\in\mathcal S_n^1$ admits the affine representation
+\[
+ C=\frac{1}{2}\bigl(R_{12}(1,1)+R_{12}(1,-1)\bigr)+\sum_{1\le i<j\le n}\frac{C_{ij}}{2}\bigl(R_{ij}(1,1)-R_{ij}(1,-1)\bigr),
+\]
+whose coefficients sum to~$1$. Thus the linear program minimizing $\sum_x\mu_-(x)$ subject to $\mu_+,\mu_-\ge0$, $\sum_x(\mu_+(x)-\mu_-(x))=1$, and $\sum_x(\mu_+(x)-\mu_-(x))xx^T=C$ is feasible and bounded below by~$0$, so its minimum $N(C)$ is finite and attained.
+
+Convexity follows from Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--cut-basic}(ii): if $C_k=(1+t_k)A_k-t_kB_k$ ($k=1,2$) and $\theta\in[0,1]$, set $t=\theta t_1+(1-\theta)t_2$ and $A=\bigl(\theta(1+t_1)A_1+(1-\theta)(1+t_2)A_2\bigr)/(1+t)\in\CUT_n$; if $t>0$, set $B=(\theta t_1B_1+(1-\theta)t_2B_2)/t\in\CUT_n$ (else choose any $B\in\CUT_n$), so $\theta C_1+(1-\theta)C_2=(1+t)A-tB$ and $N(\theta C_1+(1-\theta)C_2)\le t$. Being a finite convex function on the finite-dimensional affine space $\mathcal S_n^1$, $N$ is continuous on $\mathcal S_n^1$, hence attains a maximum $N_n$ on the compact set $\mathcal E_n$.
+
+For $N_n\le N_{n+1}$, given $C\in\mathcal E_n$, form $\widehat C\in\mathcal E_{n+1}$ by duplicating the $n$-th row and column. Any signed law matching $\widehat C$ marginalizes on the first $n$ coordinates to a signed law matching $C$ with no larger negative mass, so $N(C)\le N(\widehat C)\le N_{n+1}$.
+
+(ii) Given a signed law $\sigma$ on $\{\pm1\}^n$ with moments $(m_i,m_{ij})$, define $\mu$ on $\{\pm1\}^{n+1}$ by $\mu(1,x)=\mu(-1,-x)=\frac12\sigma(x)$. Then $\sum_{x_0,x}\mu(x_0,x)=1$, $N(\mu)=N(\sigma)$, $\sum\mu(x_0,x)x_0x_i=\sum\sigma(x)x_i=m_i$, and $\sum\mu(x_0,x)x_ix_j=\sum\sigma(x)x_ix_j=m_{ij}$, so $N(\widetilde C)\le N(\sigma)$. Conversely, given a signed law $\mu$ on $\{\pm1\}^{n+1}$ matching $\widetilde C$, define $\sigma(x)=\mu(1,x)+\mu(-1,-x)$. Then $\sum_x\sigma(x)=1$, $\sum_x\sigma(x)x_i=\sum_{x_0,x}\mu(x_0,x)x_0x_i=m_i$, $\sum_x\sigma(x)x_ix_j=\sum_{x_0,x}\mu(x_0,x)x_ix_j=m_{ij}$ (since $(-x_i)(-x_j)=x_ix_j$), and
+\begin{align*}
+ N(\sigma)&=\sum_x\max\bigl(0,-\mu(1,x)-\mu(-1,-x)\bigr)\\
+ &\le\sum_x\bigl(\max(0,-\mu(1,x))+\max(0,-\mu(-1,-x))\bigr)=N(\mu).
+\end{align*}
+Thus the two minima agree.
+\end{proof}\uses{eq:symmetric-grothendieck-pi-minus-one--price-def,lem:symmetric-grothendieck-pi-minus-one--cut-basic}
+
+In particular, when $\widetilde C\in\mathcal E_{n+1}$, Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--finiteness}(ii) and Theorem~\ref{thm:symmetric-grothendieck-pi-minus-one--upper} give a signed law for $(m_i,m_{ij})$ with negative mass strictly below~$\nu$, even when some prescribed pair law has negative probability---for example, $n=2$ with $m_1=m_2=m_{12}=-\frac12$ yields the correlation matrix of three signs at~$-\frac12$, for which $\Pr(x_1=x_2=1)=(1+m_1+m_2+m_{12})/4=-\frac18<0$, yet $N(\widetilde C)=\frac18<\nu$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:symmetric-grothendieck-pi-minus-one--upper}]
+Let $C\in\mathcal E_n$. Every entry of $C$ lies in $[-1,1]$. By Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--q-positive}, $q(t)=\sum_{m\ge3\text{ odd}}q_mt^m$ converges uniformly and absolutely on $[-1,1]$ with $q_m>0$ and $\sum q_m=1$. For each odd $m\ge3$, the Schur power $C^{\circ m}$ belongs to $\mathcal E_n$ by the Schur product theorem, and $|(C^{\circ m})_{ij}|\le1$. Hence the partial sums of $\sum_{m\ge3\text{ odd}}q_mC^{\circ m}$ converge entrywise to the matrix $q(C)$, which is therefore positive semidefinite with diagonal $\sum q_m=1$, i.e., $q(C)\in\mathcal E_n$.
+
+By Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--cut-basic}(i), both $A=\frac{2}{\pi}\arcsin C$ and $B=\frac{2}{\pi}\arcsin q(C)$ belong to $\CUT_n$ (even if $C$ is singular or has off-diagonal entries equal to~$\pm1$). On $[-1,1]$, the function $u(t)=c(\arcsin t-t)$ has derivative $u'(t)=c\bigl((1-t^2)^{-1/2}-1\bigr)\ge0$ on $(-1,1)$ (strictly positive on $(-1,1)\setminus\{0\}$) and boundary values $u(\pm1)=\pm c(\frac{\pi}{2}-1)=\pm\frac{\pi}{2}$. Hence $u(t)\in[-\frac{\pi}{2},\frac{\pi}{2}]$ for all $t\in[-1,1]$, so $\arcsin\bigl(q(t)\bigr)=\arcsin\bigl(\sin u(t)\bigr)=u(t)$ identically on $[-1,1]$. Since $\frac{2\nu}{\pi}c=1$, entrywise evaluation yields
+\[
+ \frac{\pi}{2}A_{ij}-\nu B_{ij}=\arcsin C_{ij}-\frac{2\nu}{\pi}u(C_{ij})=\arcsin C_{ij}-(\arcsin C_{ij}-C_{ij})=C_{ij},
+\]
+proving~\eqref{eq:symmetric-grothendieck-pi-minus-one--decomp}. As $\frac{\pi}{2}-\nu=1$, Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--cut-basic}(ii) gives $N(C)\le\nu$.
+
+\emph{Strict inequality.} We prove $N(C)<\nu$ by induction on $n$. For $n=1$, $C=[1]$ and $N(C)=0<\nu$. Suppose $n\ge2$. If $C_{ij}=s\in\{\pm1\}$ for some $i\ne j$, let $C_{-j}\in\mathcal E_{n-1}$ be obtained by deleting row and column~$j$. For $Z\sim N(0,C)$, we have $\E[(Z_j-sZ_i)^2]=0$, so $C_{jk}=sC_{ik}$ for every $k\in\{1,\dots,n\}$. Given any signed law $\sigma$ on $\{\pm1\}^{n-1}$ matching $C_{-j}$, lifting it to $\{\pm1\}^n$ by setting $\mu(x)=\sigma(x_{-j})$ when $x_j=sx_i$ and $0$ otherwise preserves total mass~$1$ and negative mass $N(\sigma)$ and matches all entries of $C$. Thus $N(C)\le N(C_{-j})<\nu$ by the induction hypothesis.
+
+Otherwise $|C_{ij}|<1$ for all $i\ne j$. Then $C^{\circ k}\to I_n\succ0$ entrywise as $k\to\infty$. Since positive definiteness is an open condition in $\mathcal S_n$, there is an odd integer $k\ge3$ with $C^{\circ k}\succ0$. By Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--q-positive}, $q_k>0$ and every term $q_mC^{\circ m}$ ($m\ge3$ odd) is positive semidefinite, so $q(C)\succeq q_kC^{\circ k}\succ0$. By Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--cut-basic}(i), there exist probability laws $p,r$ on $\{\pm1\}^n$ matching $A$ and $B$ respectively, such that $r(x)>0$ for every $x\in\{\pm1\}^n$. Pick any $x_0\in\{\pm1\}^n$ with $p(x_0)>0$. Applying~\eqref{eq:symmetric-grothendieck-pi-minus-one--neg-mass-cancel} with $t=\nu$ and $\mu=\frac{\pi}{2}p-\nu r$ yields
+\[
+ N(C)\le N(\mu)=\nu-\sum_{x\in\{\pm1\}^n}\min\bigl(\tfrac{\pi}{2}p(x),\,\nu r(x)\bigr)\le\nu-\min\bigl(\tfrac{\pi}{2}p(x_0),\,\nu r(x_0)\bigr)<\nu.
+\]
+Finally, since $N_n=\max_{C\in\mathcal E_n}N(C)$ is attained (Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--finiteness}(i)), we have $N_n<\nu$ for every $n\ge1$.
+\end{proof}\proves{thm:symmetric-grothendieck-pi-minus-one--upper}\uses{lem:symmetric-grothendieck-pi-minus-one--q-positive,lem:symmetric-grothendieck-pi-minus-one--cut-basic,lem:symmetric-grothendieck-pi-minus-one--finiteness,eq:symmetric-grothendieck-pi-minus-one--decomp,eq:symmetric-grothendieck-pi-minus-one--neg-mass-cancel}
+
+Next we prove sharpness using the spherical Gram-matrix test of Alon and Naor~\cite{symmetric-grothendieck-pi-minus-one--alon-naor-2006}. We state the fixed-dimension lower bound separately so that Section~\ref{sec:symmetric-grothendieck-pi-minus-one--plane} can invoke it at $d=2$.
+
+\begin{corollary}[Fixed-dimension lower bound]\label{cor:symmetric-grothendieck-pi-minus-one--dim-d}
+For every integer $d\ge1$, let
+\[
+ k_d=\E|\langle e,v\rangle|=\frac{\Gamma(d/2)}{\sqrt{\pi}\,\Gamma((d+1)/2)},
+\]
+where $e\in S^{d-1}$ is fixed and $v$ is uniformly distributed on the unit sphere $S^{d-1}\subset\R^d$. Then
+\[
+ \nu_d=\sup\bigl\{N(C):n\ge1,\ C\in\mathcal E_n,\ \operatorname{rank}C\le d\bigr\}\ \ge\ \frac{1}{dk_d^2}-1=\frac{\pi\gamma(d)}{2}-1,
+\]
+where $\gamma(d)=\frac{2}{d}\bigl(\Gamma((d+1)/2)/\Gamma(d/2)\bigr)^2$ is the constant of~\cite{symmetric-grothendieck-pi-minus-one--briet-oliveira-vallentin-2010}. In particular, $\nu_2\ge\frac{\pi^2}{8}-1\approx0.233701$ and $\nu_3\ge\frac13$.
+\end{corollary}\uses{eq:symmetric-grothendieck-pi-minus-one--price-def}\ReaderCites{symmetric-grothendieck-pi-minus-one--alon-naor-2006,symmetric-grothendieck-pi-minus-one--briet-oliveira-vallentin-2010}
+\begin{proof}
+Let $g=(g_1,\dots,g_d)\sim N(0,I_d)$. Then $v=g/\|g\|$ is uniform on $S^{d-1}$ and independent of $\|g\|$, so $\sqrt{2/\pi}=\E|g_1|=\E\|g\|\cdot k_d$. Passing to spherical coordinates gives
+\[
+ \E\|g\|=\frac{\int_0^\infty r^de^{-r^2/2}\,\dd r}{\int_0^\infty r^{d-1}e^{-r^2/2}\,\dd r}=\sqrt2\,\frac{\Gamma((d+1)/2)}{\Gamma(d/2)},
+\]
+yielding the stated formula for $k_d$ and $dk_d^2=2/(\pi\gamma(d))$. At $d=2$ we get $k_2=2/\pi$ and $(dk_d^2)^{-1}-1=\frac{\pi^2}{8}-1$; at $d=3$ we get $k_3=\frac12$ and $(dk_d^2)^{-1}-1=\frac13$.
+
+Now fix $n\ge1$ and let $v_1,\dots,v_n$ be independent uniform points on $S^{d-1}$. Set $C_{ij}=\langle v_i,v_j\rangle$ (so $C\in\mathcal E_n$ with $\operatorname{rank}C\le d$) and $M=\frac{d}{n^2}C$. Putting $G=\sum_{i=1}^nv_iv_i^T\in\mathcal S_d$, we have $\tr(G)=n$ and, by Cauchy--Schwarz on the eigenvalues of $G$,
+\[
+ \langle M,C\rangle=\frac{d}{n^2}\tr(C^2)=\frac{d}{n^2}\tr(G^2)\ge\frac{d}{n^2}\cdot\frac{(\tr G)^2}{d}=1.
+\]
+For every sign vector $x\in\{\pm1\}^n$,
+\begin{equation}\label{eq:symmetric-grothendieck-pi-minus-one--test-range}
+ 0\le x^TMx=d\Bigl\|\frac{1}{n}\sum_{i=1}^nx_iv_i\Bigr\|^2
+ =d\Bigl(\sup_{e\in S^{d-1}}\frac{1}{n}\sum_{i=1}^nx_i\langle e,v_i\rangle\Bigr)^2
+ \le dk^2,
+\end{equation}
+where $k=\sup_{e\in S^{d-1}}f_n(e)$ and $f_n(e)=\frac{1}{n}\sum_{i=1}^n|\langle e,v_i\rangle|$. Note $k\ge f_n(v_1)\ge1/n>0$. If $C=(1+t)A-tB$ with $t\ge0$ and $A,B\in\CUT_n$, then~\eqref{eq:symmetric-grothendieck-pi-minus-one--test-range} gives $\langle M,A\rangle\le dk^2$ and $\langle M,B\rangle\ge0$, so $1\le\langle M,C\rangle\le(1+t)dk^2$. By Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--cut-basic}(ii), $1+N(C)\ge(dk^2)^{-1}$.
+
+For every $e,e'\in S^{d-1}$, the triangle and Cauchy--Schwarz inequalities give $|f_n(e)-f_n(e')|\le\frac{1}{n}\sum_{i=1}^n|\langle e-e',v_i\rangle|\le\|e-e'\|$, so $f_n$ is $1$-Lipschitz uniformly in $n$ and the sample. Given any $\varepsilon>0$, cover the compact sphere $S^{d-1}$ by finitely many open balls of radius $\varepsilon$ centered at $e_1,\dots,e_m$. By the weak law of large numbers and a union bound, for all sufficiently large $n$ there exists a realization $(v_1,\dots,v_n)$ with $f_n(e_\ell)\le k_d+\varepsilon$ for all $\ell=1,\dots,m$, and hence $k\le k_d+2\varepsilon$. For that realization, $N(C)\ge\bigl(d(k_d+2\varepsilon)^2\bigr)^{-1}-1$. Letting $\varepsilon\to0^+$ yields $\nu_d\ge(dk_d^2)^{-1}-1$.
+\end{proof}\uses{lem:symmetric-grothendieck-pi-minus-one--cut-basic,eq:symmetric-grothendieck-pi-minus-one--test-range}
+
+\begin{proof}[Proof of Theorem~\ref{thm:symmetric-grothendieck-pi-minus-one--sharp}]
+Monotonicity $N_n\le N_{n+1}$ is Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--finiteness}(i), and $N_n<\nu$ is Theorem~\ref{thm:symmetric-grothendieck-pi-minus-one--upper}. For the lower bound, by Corollary~\ref{cor:symmetric-grothendieck-pi-minus-one--dim-d} it suffices to show $dk_d^2\to2/\pi$ as $d\to\infty$. Let $g\sim N(0,I_d)$. Then $\E\|g\|^2=d$ gives $\E\|g\|\le\sqrt d$, while $\E\|g\|^4=3d+d(d-1)=d^2+2d$ gives $\operatorname{Var}(\|g\|^2)=2d$. For every $r\ge0$, $|r-\sqrt d|\le|r-\sqrt d|(r+\sqrt d)/\sqrt d=|r^2-d|/\sqrt d$, so
+\[
+ \bigl(\sqrt d-\E\|g\|\bigr)^2\le\E\bigl[(\|g\|-\sqrt d)^2\bigr]\le\frac{\E\bigl[(\|g\|^2-d)^2\bigr]}{d}=2.
+\]
+Hence $1-\sqrt{2/d}\le\E\|g\|/\sqrt d\le1$, so $\E\|g\|/\sqrt d\to1$. Since $k_d=\sqrt{2/\pi}/\E\|g\|$, we obtain
+\[
+ dk_d^2=\frac{2}{\pi}\cdot\frac{d}{(\E\|g\|)^2}\longrightarrow\frac{2}{\pi}\qquad(d\to\infty),
+\]
+and therefore $\lim_{n\to\infty}N_n=\sup_{n\ge1}N_n\ge\lim_{d\to\infty}\bigl((dk_d^2)^{-1}-1\bigr)=\frac{\pi}{2}-1=\nu$.
+\end{proof}\proves{thm:symmetric-grothendieck-pi-minus-one--sharp}\uses{thm:symmetric-grothendieck-pi-minus-one--upper,lem:symmetric-grothendieck-pi-minus-one--finiteness,cor:symmetric-grothendieck-pi-minus-one--dim-d}
+\section{Dual form and the symmetric Grothendieck constant}\label{sec:symmetric-grothendieck-pi-minus-one--dual}\ReaderFocus{thm:symmetric-grothendieck-pi-minus-one--grothendieck}
+
+Notice that $\|\cdot\|_\theta^\R$ is a seminorm on $\mathcal S_n$: its kernel consists of the trace-zero diagonal matrices, because $x^TMx=0$ for all $x\in\{\pm1\}^n$ forces $M_{ij}=0$ for $i\ne j$ (by averaging over all coordinates outside $\{i,j\}$) and $\tr(M)=0$. Every matrix $C\in\mathcal S_n^1$ pairs to~$0$ with that kernel, since $\langle M,C\rangle=\tr(M)=0$ for diagonal~$M$.
+
+\begin{lemma}[Dual formula for the price]\label{lem:symmetric-grothendieck-pi-minus-one--duality}
+For every $n\ge1$ and every $C\in\mathcal S_n^1$,
+\begin{equation}\label{eq:symmetric-grothendieck-pi-minus-one--dual-price}
+ 1+2N(C)=\max\bigl\{\langle M,C\rangle:M\in\mathcal S_n,\ \|M\|_\theta^\R\le1\bigr\}.
+\end{equation}
+In particular, for every $M\in\mathcal S_n$ with $m^*(M)>m_*(M)$,
+\begin{equation}\label{eq:symmetric-grothendieck-pi-minus-one--lower-test}
+ N(C)\ge\frac{\langle M,C\rangle-m^*(M)}{m^*(M)-m_*(M)}.
+\end{equation}
+\end{lemma}\uses{eq:symmetric-grothendieck-pi-minus-one--price-def}
+\begin{proof}
+Let $P_n=\conv\{\pm xx^T:x\in\{\pm1\}^n\}\subset\mathcal S_n$, which is compact, convex, and centrally symmetric. We first check that $1+2N(C)=\min\{\tau\ge0:C\in\tau P_n\}$. If $\mu$ is a signed law matching $C$ with negative mass $N(\mu)$, write $\mu=\mu_+-\mu_-$ with $\mu_\pm\ge0$ and $\sum(\mu_++\mu_-)=1+2N(\mu)$; then $C=\sum(\mu_+(x)-\mu_-(x))xx^T\in(1+2N(\mu))P_n$. Conversely, if $C=\sum_x(\alpha_x-\beta_x)xx^T$ with $\alpha_x,\beta_x\ge0$ and $\sum_x(\alpha_x+\beta_x)\le\tau$, then taking the $(1,1)$-entry yields $\sum_x(\alpha_x-\beta_x)=C_{11}=1$. Thus $\mu(x)=\alpha_x-\beta_x$ is a signed law matching $C$ with total variation $\sum_x|\mu(x)|\le\tau$, so $1+2N(C)\le\tau$.
+
+For every $M\in\mathcal S_n$, $\max_{X\in P_n}\langle M,X\rangle=\max_{x\in\{\pm1\}^n}|x^TMx|=\|M\|_\theta^\R$. Hence $C\in\tau P_n$ implies $\langle M,C\rangle\le\tau\|M\|_\theta^\R$ for all $M\in\mathcal S_n$, giving $\sup_{\|M\|_\theta^\R\le1}\langle M,C\rangle\le 1+2N(C)$. Conversely, for any $0<\tau<1+2N(C)$, we have $C\notin\tau P_n$. By strict hyperplane separation in $\mathcal S_n$, there exists $M\in\mathcal S_n$ with $\langle M,C\rangle>\tau\max_{X\in P_n}\langle M,X\rangle=\tau\|M\|_\theta^\R\ge0$. Since $\langle M,C\rangle>0$, $M$ does not lie in the kernel of $\|\cdot\|_\theta^\R$, so $\|M\|_\theta^\R>0$; rescaling $M$ yields $\|M\|_\theta^\R=1$ and $\langle M,C\rangle>\tau$. Letting $\tau\uparrow 1+2N(C)$ proves equality, and the supremum is attained because $\|\cdot\|_\theta^\R$ induces a genuine norm on the quotient of $\mathcal S_n$ by the trace-zero diagonal matrices (on which $\langle\cdot,C\rangle$ vanishes).
+
+For~\eqref{eq:symmetric-grothendieck-pi-minus-one--lower-test}, let $t=-\frac{m^*(M)+m_*(M)}{2n}$ and put $\widetilde M=M+tI_n$. Then $x^T\widetilde Mx=x^TMx+nt$ ranges between $-\frac12(m^*(M)-m_*(M))$ and $+\frac12(m^*(M)-m_*(M))$, so $\|\widetilde M\|_\theta^\R=\frac12(m^*(M)-m_*(M))>0$. Since $\langle\widetilde M,C\rangle=\langle M,C\rangle+nt$, applying~\eqref{eq:symmetric-grothendieck-pi-minus-one--dual-price} to $\widetilde M/\|\widetilde M\|_\theta^\R$ gives
+\[
+ 1+2N(C)\ge\frac{2\langle M,C\rangle-m^*(M)-m_*(M)}{m^*(M)-m_*(M)},
+\]
+which rearranges to~\eqref{eq:symmetric-grothendieck-pi-minus-one--lower-test}.
+\end{proof}\uses{lem:symmetric-grothendieck-pi-minus-one--finiteness,eq:symmetric-grothendieck-pi-minus-one--dual-price,eq:symmetric-grothendieck-pi-minus-one--lower-test}
+
+\begin{proof}[Proof of Theorem~\ref{thm:symmetric-grothendieck-pi-minus-one--grothendieck}]
+Fix $\alpha\ge0$. Note that (i) is equivalent to $1+2N(C)\le1+2\alpha$ for all $n\ge1$ and $C\in\mathcal E_n$.
+
+\emph{(i) $\Leftrightarrow$ (iii).} By~\eqref{eq:symmetric-grothendieck-pi-minus-one--dual-price} and symmetry $M\mapsto-M$, for every $n\ge1$ and $C\in\mathcal E_n$,
+\[
+ 1+2N(C)=\max_{\|M\|_\theta^\R\le1}|\langle M,C\rangle|.
+\]
+Thus $1+2N(C)\le1+2\alpha$ for all $C\in\mathcal E_n$ holds if and only if $|\langle M,C\rangle|\le(1+2\alpha)\|M\|_\theta^\R$ for all $M\in\mathcal S_n$ and $C\in\mathcal E_n$.
+
+\emph{(iii) $\Rightarrow$ (ii).} Given $M\in\mathcal S_n$, set $t=-\frac{m^*(M)+m_*(M)}{2n}$ and $\widetilde M=M+tI_n$ as in the proof of Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--duality} (following~\cite[Theorem~6.5]{symmetric-grothendieck-pi-minus-one--friedland-lim-2020}). Then $\|\widetilde M\|_\theta^\R=\frac12(m^*(M)-m_*(M))$ and $\langle\widetilde M,C\rangle=\langle M,C\rangle+nt$ for every $C\in\mathcal E_n$. Applying~(iii) to $\widetilde M$ and taking the maximum over $C\in\mathcal E_n$ gives
+\[
+ \SDP(M)-\frac{m^*(M)+m_*(M)}{2}\le(1+2\alpha)\frac{m^*(M)-m_*(M)}{2},
+\]
+which rearranges to $\SDP(M)-m^*(M)\le\alpha\bigl(m^*(M)-m_*(M)\bigr)$.
+
+\emph{(ii) $\Rightarrow$ (i).} For any $C\in\mathcal E_n$ and any $M\in\mathcal S_n$ with $\|M\|_\theta^\R\le1$, we have $-1\le m_*(M)\le m^*(M)\le1$, so~(ii) gives
+\[
+ \langle M,C\rangle\le\SDP(M)\le(1+\alpha)m^*(M)-\alpha m_*(M)\le(1+\alpha)+\alpha=1+2\alpha.
+\]
+By~\eqref{eq:symmetric-grothendieck-pi-minus-one--dual-price}, $1+2N(C)\le1+2\alpha$, so $N(C)\le\alpha$.
+
+Finally, Theorems~\ref{thm:symmetric-grothendieck-pi-minus-one--upper} and~\ref{thm:symmetric-grothendieck-pi-minus-one--sharp} identify the least admissible $\alpha$ as $\nu=\frac{\pi}{2}-1$, giving $K_\gamma^\R=1+2\nu=\pi-1$. (Direct sharpness of~(ii) is also immediate from the test matrix $M=\frac{d}{n^2}C$ of Corollary~\ref{cor:symmetric-grothendieck-pi-minus-one--dim-d}: since $dk_d^2\to2/\pi<1$, for sufficiently large $d$ and $n$ we have $0\le m_*(M)\le m^*(M)\le dk^2<1$ while $\SDP(M)\ge\langle M,C\rangle\ge1$. Thus $m^*(M)>m_*(M)$---for otherwise $M-\frac{m^*(M)}{n}I_n$ would lie in the kernel of $\|\cdot\|_\theta^\R$, so $M$ would be diagonal and $\langle M,C\rangle=\tr(M)=m^*(M)<1$, contradicting $\langle M,C\rangle\ge1$---and $(\SDP(M)-m^*(M))/(m^*(M)-m_*(M))\ge(1-m^*(M))/m^*(M)\ge(dk^2)^{-1}-1\to\nu$.)
+\end{proof}\proves{thm:symmetric-grothendieck-pi-minus-one--grothendieck}\uses{lem:symmetric-grothendieck-pi-minus-one--duality,thm:symmetric-grothendieck-pi-minus-one--upper,thm:symmetric-grothendieck-pi-minus-one--sharp,cor:symmetric-grothendieck-pi-minus-one--dim-d,eq:symmetric-grothendieck-pi-minus-one--dual-price,eq:symmetric-grothendieck-pi-minus-one--lower-test}
+
+We conclude this section with two remarks on the complex constant $K_\gamma^\C$ and the unit-ball constant $K_\Gamma^\R$ of Friedland and Lim~\cite{symmetric-grothendieck-pi-minus-one--friedland-lim-2020}.
+
+\begin{remark}[The complex constant $K_\gamma^\C=\frac{8}{\pi}-1$]\label{rem:symmetric-grothendieck-pi-minus-one--complex}
+Over $\C$, $K_\gamma^\C$ is the least constant $K$ such that $\max_{\|v_i\|=1}\sum_{i,j}M_{ij}\langle v_i,v_j\rangle\le K\max_{|z_i|=1}|\sum_{i,j}M_{ij}\bar z_iz_j|$ for all $n\ge1$, $d\ge n$, and Hermitian $n\times n$ matrices $M$ (with $v_i\in\C^d$ and $z_i\in\C$). Friedland and Lim~\cite[Theorem~4.3]{symmetric-grothendieck-pi-minus-one--friedland-lim-2020} prove the upper bound $K_\gamma^\C\le\frac{8}{\pi}-1\approx1.54648$ (via Haagerup's inverse-function coefficient signs~\cite{symmetric-grothendieck-pi-minus-one--haagerup-1987}), and Friedland~\cite{symmetric-grothendieck-pi-minus-one--friedland-saga-2023} prints $K_\gamma^\C=\frac{8}{\pi}-1$ without proof. Equality follows in one line from~\cite[Theorem~5.1]{symmetric-grothendieck-pi-minus-one--friedland-lim-2020}, which shows that the ratio $\frac{4}{\pi}$ is sharp for positive semidefinite Hermitian matrices $M$: for any such $M\ne0$, write $m^*=\max_{|z_i|=1}z^*Mz>0$, note $z^*Mz\ge0$ for all $z$, and set $\widetilde M=M-\frac{m^*}{2n}I_n$. Then $|z^*\widetilde Mz|\le\frac{m^*}{2}$ for all $|z_i|=1$, while $\max_{\|v_i\|=1}\sum M_{ij}\langle v_i,v_j\rangle-\frac{m^*}{2}\ge(r-\frac12)m^*$ whenever the positive semidefinite ratio of $M$ is at least~$r$. Letting $r\uparrow\frac{4}{\pi}$ gives $K_\gamma^\C\ge2\cdot\frac{4}{\pi}-1=\frac{8}{\pi}-1$. (The same spherical test as in Corollary~\ref{cor:symmetric-grothendieck-pi-minus-one--dim-d} with $g\sim\C N(0,I_d)$ gives $\E|g_1|=\frac{\sqrt\pi}{2}$ and $\E\|g\|/\sqrt d\to1$, so $d(k_d^\C)^2\to\frac{\pi}{4}$ and $2/(d(k_d^\C)^2)-1\to\frac{8}{\pi}-1$; see \texttt{verification/verify\_constants.py} at $d=1000$.)
+\end{remark}\ReaderCites{symmetric-grothendieck-pi-minus-one--friedland-lim-2020,symmetric-grothendieck-pi-minus-one--friedland-saga-2023,symmetric-grothendieck-pi-minus-one--haagerup-1987}
+
+\begin{remark}[Strict inequality $K_G^\R<K_\Gamma^\R$]\label{rem:symmetric-grothendieck-pi-minus-one--k-gamma-big}\evidence{verify_constants}
+Let $K_\Gamma^\R$ be the least constant $K$ such that $\max_{\|v_i\|\le1}\sum_{i,j}M_{ij}\langle v_i,v_j\rangle\le K\max_{|x_i|\le1}|\sum_{i,j}M_{ij}x_ix_j|$ for all $n\ge1$, $d\ge n$, and $M\in\mathcal S_n$. Clearly $K_G^\R\le K_\Gamma^\R\le K_\gamma^\R=\pi-1$ (the second inequality follows by factoring any positive semidefinite $C$ with $C_{ii}\le1$ as $C=DC'D$ with $D=\operatorname{diag}(\sqrt{C_{ii}})$ and $C'\in\mathcal E_n$). We show that $K_\Gamma^\R>1.9638>K_G^\R$, confirming that $K_G^\R<K_\Gamma^\R$ strictly.
+
+Let $\phi(z)=(2\pi)^{-1/2}e^{-z^2/2}$ and $\Phi(z)=\int_{-\infty}^z\phi(w)\,\dd w$ be the standard normal density and distribution function. For $t>0$, let $f_t(z)=\clip(z/t,-1,1)=\max(-1,\min(1,z/t))$, and for $Z\sim N(0,1)$ compute
+\[
+ a(t)=\E[Zf_t(Z)]=\frac{2\Phi(t)-1}{t},\qquad
+ b(t)=\E[f_t(Z)^2]=\frac{2\Phi(t)-1-2t\phi(t)}{t^2}+2\bigl(1-\Phi(t)\bigr).
+\]
+Then $a\colon(0,\infty)\to(0,\sqrt{2/\pi})$ is strictly decreasing (since $a'(t)=-\frac{2}{t^2}\int_0^t(\phi(v)-\phi(t))\,\dd v<0$) and $b'(t)=\frac{2}{t}a'(t)$. Put $h(t)=2\phi(t)/t-(3-2\Phi(t))$. Outward-rounded interval arithmetic (\texttt{verification/verify\_constants.py}, using a self-contained $40$-term alternating-series enclosure for $\operatorname{erf}$) finds a root $t^*\in[0.436326,0.436327]$ where $h(t^*)=0$. Set $\beta=2\Phi(t^*)-1\in[0.337400,0.337401]$. Then $a(t^*)=\beta/t^*$, $b(t^*)=\beta/(t^*)^2-1$, and $a(t^*)^2-\beta b(t^*)=\beta$. Moreover,
+\[
+ \frac{\dd}{\dd t}\bigl(a(t)^2-\beta b(t)\bigr)=2\Bigl(a(t)-\frac{\beta}{t}\Bigr)a'(t)=\frac{2}{t}\bigl(2\Phi(t)-1-\beta\bigr)a'(t),
+\]
+which is positive for $t<t^*$ and negative for $t>t^*$, so $a(t)^2-\beta b(t)\le\beta$ for all $t>0$.
+
+Now fix $\eta>0$. Since $\frac{2}{\pi}<0.637<0.674<2\beta$, we have $\frac{2}{\pi}-\beta<\beta$. Because $\lim_{t\to0^+}b(t)=1$ and $\lim_{t\to0^+}a(t)=\sqrt{2/\pi}$, pick $t_K>0$ small enough that $\frac{2}{\pi}-\beta b(t_K)<\beta$, and pick $\delta>0$ small enough that $(\sqrt{2/\pi}+\delta)^2-\beta b(t_K)<\beta$. Put $s_K=a(t_K)$ and $\lambda_K=1/t_K$. Choose a partition $0=s_0<s_1<\dots<s_K$ with $s_j=a(t_j)$ and $\lambda_j=1/t_j$ (so $0<\lambda_1<\dots<\lambda_K$) such that $2\beta\lambda_K\max_{1\le j\le K}(s_j-s_{j-1})<\eta/2$.
+
+For any $d\ge1$ and i.i.d.\ uniform points $v_1,\dots,v_n\in S^{d-1}$, let $C_{ij}=\langle v_i,v_j\rangle$ and $M=\frac{d}{n^2}C-\frac{\beta}{n}I_n$. Taking $v_1,\dots,v_n$ themselves gives $\sum_{i,j}M_{ij}\langle v_i,v_j\rangle=\frac{d}{n^2}\tr(G^2)-\beta\ge1-\beta$. For any $x\in[-1,1]^n$, clearly $x^TMx\ge-\frac{\beta}{n}\sum x_i^2\ge-\beta$. For the upper bound, write $x^TMx=\sup_{e\in S^{d-1}}H_n(e,x)$ with
+\[
+ H_n(e,x)=\Bigl(\frac{1}{n}\sum_{i=1}^nx_iz_i\Bigr)^2-\frac{\beta}{n}\sum_{i=1}^nx_i^2,\qquad z_i=\sqrt d\,\langle e,v_i\rangle.
+\]
+By symmetry $x\mapsto-x$, assume $s=\frac{1}{n}\sum x_iz_i\ge0$. For any $\lambda>0$ and $t=1/\lambda$, put $x_i^*=\clip(\lambda z_i,-1,1)$. Pointwise, $(x_i-x_i^*)(x_i^*-\lambda z_i)\ge0$, so $x_i^2-(x_i^*)^2-2\lambda z_i(x_i-x_i^*)=(x_i-x_i^*)^2+2(x_i-x_i^*)(x_i^*-\lambda z_i)\ge0$. Averaging gives
+\[
+ \frac{1}{n}\sum_{i=1}^nx_i^2\ge b_n(e,t)+2\lambda\bigl(s-a_n(e,t)\bigr),
+\]
+where $a_n(e,t)=\frac{1}{n}\sum z_if_t(z_i)$ and $b_n(e,t)=\frac{1}{n}\sum f_t(z_i)^2$. For each fixed $t>0$, the maps $u\mapsto uf_t(u)$ and $u\mapsto f_t(u)^2$ are Lipschitz (with constants at most $2$ and $2/t$), so for fixed~$d$ the functions $e\mapsto a_n(e,t)$ and $e\mapsto b_n(e,t)$ are uniformly Lipschitz on $S^{d-1}$ with constants at most $2\sqrt d$ and $2\sqrt d/t$. Fix $e\in S^{d-1}$ and put $U_d=\sqrt d\,\langle e,v_1\rangle$. As $d\to\infty$, $U_d$ converges in distribution to $Z\sim N(0,1)$ with $\E[U_d^2]=1$ (which gives uniform integrability of $U_df_{t_j}(U_d)$, while $f_{t_j}(U_d)^2\in[0,1]$); thus $\E[U_df_{t_j}(U_d)]\to a(t_j)=s_j$ and $\E[f_{t_j}(U_d)^2]\to b(t_j)$ for each $j=1,\dots,K$, and $\sqrt d\,k_d\to\sqrt{2/\pi}$. Choose $\gamma>0$ small enough (depending only on $\beta,\lambda_K,\delta,\eta$), fix $d$ large enough that all expectations above are within $\gamma/3$ of their limits, then fix a finite net on $S^{d-1}$ whose mesh absorbs the Lipschitz constants $2\sqrt d$ and $2\sqrt d/t_K$ within $\gamma/3$, and finally take $n$ large enough that by the weak law of large numbers and a union bound over the net there is a realization with $s\le\frac{1}{n}\sum|z_i|\le\sqrt{2/\pi}+\delta$ for all $e\in S^{d-1}$ and $x\in[-1,1]^n$, and simultaneously $a_n(e,t_j)$ and $b_n(e,t_j)$ within $\gamma$ of $s_j$ and $b(t_j)$ (uniformly in $e$ and $1\le j\le K$), so that:
+\begin{itemize}[nosep]
+ \item if $s=0$, then $H_n(e,x)\le0<\beta$;
+ \item if $s\in(s_{j-1},s_j]$ ($1\le j\le K$), taking $t=t_j$ gives
+ \begin{align*}
+  H_n(e,x)&\le s_j^2-\beta\bigl(b_n(e,t_j)+2\lambda_j(s_{j-1}-a_n(e,t_j))\bigr)\\
+  &\le\bigl(s_j^2-\beta b(t_j)\bigr)+2\beta\lambda_j(s_j-s_{j-1})+\frac{\eta}{2}\le\beta+\eta;
+ \end{align*}
+ \item if $s\in(s_K,\sqrt{2/\pi}+\delta]$, taking $t=t_K$ gives
+ \[
+  H_n(e,x)\le\Bigl(\sqrt{\frac{2}{\pi}}+\delta\Bigr)^2-\beta\bigl(b_n(e,t_K)+2\lambda_K(s_K-a_n(e,t_K))\bigr)\le\beta.
+ \]
+\end{itemize}
+Therefore $\max_{|x_i|\le1}|x^TMx|\le\beta+\eta$; embedding $\R^d\hookrightarrow\R^n$ isometrically when $n>d$ gives unit vectors in $\R^n$ with the same Gram matrix $C$, so $K_\Gamma^\R\ge(1-\beta)/(\beta+\eta)$. Letting $\eta\to0^+$ yields $K_\Gamma^\R\ge(1-\beta)/\beta\in[1.963839,1.963840]$. By Krivine's upper bound~\cite{symmetric-grothendieck-pi-minus-one--krivine-1979}, $K_G^\R\le\frac{\pi}{2\ln(1+\sqrt2)}<1.7823<1.9638<K_\Gamma^\R$.
+\end{remark}\uses{cor:symmetric-grothendieck-pi-minus-one--dim-d}\ReaderCites{symmetric-grothendieck-pi-minus-one--friedland-lim-2020,symmetric-grothendieck-pi-minus-one--krivine-1979}
+\section{Matrices that are not positive semidefinite}\label{sec:symmetric-grothendieck-pi-minus-one--non-psd}\ReaderFocus{thm:symmetric-grothendieck-pi-minus-one--non-psd}
+
+When $C\in\mathcal S_n^1$ is not positive semidefinite, its price $N(C)$ is controlled up to the sharp factor $\pi-1$ in total variation by a semidefinite program. Define
+\begin{equation}\label{eq:symmetric-grothendieck-pi-minus-one--s-param}
+ s(C)=\min\bigl\{s\ge0:\exists P,Q\in\mathcal E_n,\ C=(1+s)P-sQ\bigr\}.
+\end{equation}
+Equivalently, writing $X=(1+s)P$,
+\[
+ s(C)=\min\bigl\{s\ge0:\exists X\in\mathcal S_n,\ X\succeq0,\ X-C\succeq0,\ \diag(X)=(1+s)\one\bigr\},
+\]
+where $\one\in\R^n$ is the all-ones vector (for $s=0$, $X=C\in\mathcal E_n$ and any $Q\in\mathcal E_n$ serves; for $s>0$, $P=X/(1+s)$ and $Q=(X-C)/s$ lie in $\mathcal E_n$). This semidefinite program is feasible: setting $-\lambda=\min(0,\lambda_{\min}(C))$, where $\lambda_{\min}(C)$ is the least eigenvalue of $C$, the choice $X=C+\lambda I_n$ gives $s(C)\le\lambda$. Since the constraint $P\in\mathcal E_n$ keeps the feasible set closed and bounded for bounded~$s$, the minimum is attained.
+
+\begin{theorem}[Bounds for arbitrary pair data]\label{thm:symmetric-grothendieck-pi-minus-one--non-psd}
+For every $n\ge1$ and every $C\in\mathcal S_n^1$,
+\begin{equation}\label{eq:symmetric-grothendieck-pi-minus-one--non-psd-s}
+ 1+2s(C)\ \le\ 1+2N(C)\ <\ (\pi-1)\bigl(1+2s(C)\bigr),
+\end{equation}
+and the constant $\pi-1$ is best possible. Moreover, letting $-\lambda=\min(0,\lambda_{\min}(C))$ (so $\lambda\ge0$),
+\begin{equation}\label{eq:symmetric-grothendieck-pi-minus-one--non-psd-lam}
+ 1+N(C)\ <\ \frac{\pi}{2}(1+\lambda).
+\end{equation}
+\end{theorem}\uses{eq:symmetric-grothendieck-pi-minus-one--price-def,eq:symmetric-grothendieck-pi-minus-one--s-param,thm:symmetric-grothendieck-pi-minus-one--upper,thm:symmetric-grothendieck-pi-minus-one--sharp}
+\begin{proof}
+For the left inequality of~\eqref{eq:symmetric-grothendieck-pi-minus-one--non-psd-s}, by Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--finiteness}(i) and Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--cut-basic}(ii) there exist $A,B\in\CUT_n$ with $C=(1+N(C))A-N(C)B$. Since $\CUT_n\subset\mathcal E_n$, this is feasible in~\eqref{eq:symmetric-grothendieck-pi-minus-one--s-param}, so $s(C)\le N(C)$.
+
+For the right inequality of~\eqref{eq:symmetric-grothendieck-pi-minus-one--non-psd-s}, let $s=s(C)$ and choose $P,Q\in\mathcal E_n$ with $C=(1+s)P-sQ$. By Theorem~\ref{thm:symmetric-grothendieck-pi-minus-one--upper}, there exist signed laws $\mu_P$ and $\mu_Q$ matching $P$ and $Q$ with negative masses $N(\mu_P)<\nu$ and $N(\mu_Q)<\nu$. Then $\mu=(1+s)\mu_P-s\mu_Q$ is a signed law matching $C$, and by the triangle inequality,
+\begin{align*}
+ 1+2N(C)\le\sum_x|\mu(x)|
+ &\le(1+s)\bigl(1+2N(\mu_P)\bigr)+s\bigl(1+2N(\mu_Q)\bigr)\\
+ &<(1+2s)(1+2\nu)=(\pi-1)(1+2s).
+\end{align*}
+Sharpness of the constant $\pi-1$ follows from Theorem~\ref{thm:symmetric-grothendieck-pi-minus-one--sharp}, since $s(C)=0$ for every $C\in\mathcal E_n$.
+
+For~\eqref{eq:symmetric-grothendieck-pi-minus-one--non-psd-lam}, put $C'=(C+\lambda I_n)/(1+\lambda)$. Since $\lambda_{\min}(C+\lambda I_n)\ge0$ and $\diag(C')=\one$, we have $C'\in\mathcal E_n$, and $C=(1+\lambda)C'-\lambda I_n$. By Theorem~\ref{thm:symmetric-grothendieck-pi-minus-one--upper}, $C'=(1+t)A-tB$ with $A,B\in\CUT_n$ and $0\le t<\nu$. Note that $I_n\in\CUT_n$ is the second-moment matrix of independent fair signs. Hence
+\[
+ C=(1+\lambda)(1+t)A-\bigl((1+\lambda)tB+\lambda I_n\bigr),
+\]
+where the bracketed matrix lies in $\bigl((1+\lambda)t+\lambda\bigr)\CUT_n$ by convexity of $\CUT_n$. By Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--cut-basic}(ii), $N(C)\le(1+\lambda)t+\lambda$, so $1+N(C)\le(1+\lambda)(1+t)<(1+\lambda)(1+\nu)=\frac{\pi}{2}(1+\lambda)$.
+\end{proof}\proves{thm:symmetric-grothendieck-pi-minus-one--non-psd}\uses{lem:symmetric-grothendieck-pi-minus-one--cut-basic,lem:symmetric-grothendieck-pi-minus-one--finiteness,thm:symmetric-grothendieck-pi-minus-one--upper,thm:symmetric-grothendieck-pi-minus-one--sharp,eq:symmetric-grothendieck-pi-minus-one--s-param,eq:symmetric-grothendieck-pi-minus-one--non-psd-s,eq:symmetric-grothendieck-pi-minus-one--non-psd-lam}
+
+Thus the price $N(C)$, defined over $2^n$ sign vectors, is approximated within a factor $\pi-1$ in total variation by the semidefinite program~\eqref{eq:symmetric-grothendieck-pi-minus-one--s-param}. The next proposition shows that the linear dependence on $\lambda$ in~\eqref{eq:symmetric-grothendieck-pi-minus-one--non-psd-lam} has the right order, while admitting no converse linear lower bound in~$\lambda$.
+
+\begin{proposition}[Conference matrices and all-opposite pairs]\label{prop:symmetric-grothendieck-pi-minus-one--non-psd-examples}\evidence{verify_constants}
+\begin{enumerate}[label=(\roman*),nosep]
+ \item If $S$ is a symmetric conference matrix of order $n\ge2$ (so $S\in\mathcal S_n$, $\diag(S)=0$, $S_{ij}=\pm1$ for $i\ne j$, and $S^2=(n-1)I_n$), then $C=I_n+S\in\mathcal S_n^1$ has $\lambda=\sqrt{n-1}-1$ and $N(C)\ge\frac12(\sqrt{n-1}-1)=\lambda/2$. For the Paley conference matrix $S_6$ of order~$6$, we have $N(I_6+S_6)\ge1>(\sqrt5-1)/2=\lambda/2$.
+ \item For every $n\ge3$, the matrix $C=2I_n-J_n\in\mathcal S_n^1$ (where $J_n=\one\one^T$ is the all-ones matrix) has $\lambda=n-2$, whereas $s(C)=(n-2)/n<1$ and $N(C)<\frac{3\pi}{2}-2$.
+\end{enumerate}
+\end{proposition}\uses{eq:symmetric-grothendieck-pi-minus-one--price-def,eq:symmetric-grothendieck-pi-minus-one--s-param,thm:symmetric-grothendieck-pi-minus-one--non-psd}
+\begin{proof}
+(i) The eigenvalues of $S$ lie in $\{\pm\sqrt{n-1}\}$, and since $\tr(S)=0$ both signs occur, so $\lambda_{\min}(I_n+S)=1-\sqrt{n-1}$ and $\lambda=\sqrt{n-1}-1$. For the data of fair signs with $x_ix_j=S_{ij}$ surely, Proposition~(ii) on all pairs of $n$ bits in the chapter ``Gluing the Laws of All $k$-Subsets of $n$ Variables Costs, at Worst, Negative Mass of Order $n$ to the Power $k-1$ for Fixed $k\ge2$'' of this volume gives the lower bound $\frac12(\sqrt{n-1}-1)$. Equivalently, $\langle S,I_n+S\rangle=n(n-1)$ and $\|S\|_\theta^\R\le n\sqrt{n-1}$ (since $\|x\|^2=n$ and $\|S\|_{\mathrm{op}}=\sqrt{n-1}$), so applying~\eqref{eq:symmetric-grothendieck-pi-minus-one--dual-price} to $S/(n\sqrt{n-1})$ gives $1+2N(I_n+S)\ge\sqrt{n-1}$, whence $N(I_n+S)\ge\frac12(\sqrt{n-1}-1)=\lambda/2$.
+
+For $n=6$, let $S_6$ be the Paley conference matrix formed by bordering the $5\times5$ Legendre-symbol matrix $(\chi(i-j))_{i,j\in\Z/5\Z}$ (with $\chi(0)=0$, $\chi(\pm1)=1$, $\chi(\pm2)=-1$) by a row and column of~$1$s with $0$ on the diagonal. Then $S_6^2=5I_6$ and $\langle S_6,I_6+S_6\rangle=30$. Exact enumeration over all $2^5=32$ sign vectors up to global flip (\texttt{verification/verify\_constants.py}) shows $\max_{x\in\{\pm1\}^6}|x^TS_6x|=10$ (strictly below $6\sqrt5\approx13.4164$). By~\eqref{eq:symmetric-grothendieck-pi-minus-one--dual-price}, $1+2N(I_6+S_6)\ge30/10=3$, so $N(I_6+S_6)\ge1>(\sqrt5-1)/2=\lambda/2$.
+
+(ii) On $\one$, $(2I_n-J_n)\one=(2-n)\one$; on $\one^\perp$, $2I_n-J_n$ acts as $2I_n$. Hence $\lambda_{\min}(C)=2-n$ and $\lambda=n-2$. For $s(C)\le(n-2)/n$, set $P=(nI_n-J_n)/(n-1)$ and $Q=J_n$. Both lie in $\mathcal E_n$ (as $nI_n-J_n\succeq0$ has diagonal $n-1$ and $J_n=\one\one^T\succeq0$), and
+\[
+ \Bigl(1+\frac{n-2}{n}\Bigr)P-\frac{n-2}{n}Q
+ =\frac{2(n-1)}{n}\cdot\frac{nI_n-J_n}{n-1}-\frac{n-2}{n}J_n
+ =2I_n-J_n=C.
+\]
+For $s(C)\ge(n-2)/n$, take any $P,Q\in\mathcal E_n$ with $C=(1+s)P-sQ$ and pair with $J_n\succeq0$: we have $\langle J_n,P\rangle\ge0$, $\langle J_n,Q\rangle=\sum_{i,j}Q_{ij}\le n^2$ (since $|Q_{ij}|\le1$), and $\langle J_n,C\rangle=2n-n^2=-n(n-2)$. Thus $-n(n-2)\ge-sn^2$, giving $s\ge(n-2)/n$. Therefore $s(C)=(n-2)/n$, and~\eqref{eq:symmetric-grothendieck-pi-minus-one--non-psd-s} yields $1+2N(C)<(\pi-1)(1+2(n-2)/n)<3(\pi-1)$, i.e., $N(C)<\frac{3\pi}{2}-2$.
+\end{proof}\uses{lem:symmetric-grothendieck-pi-minus-one--duality,thm:symmetric-grothendieck-pi-minus-one--non-psd,eq:symmetric-grothendieck-pi-minus-one--dual-price,eq:symmetric-grothendieck-pi-minus-one--lower-test,eq:symmetric-grothendieck-pi-minus-one--non-psd-s}
+\section{Vectors in the plane and few signs}\label{sec:symmetric-grothendieck-pi-minus-one--plane}\ReaderFocus{thm:symmetric-grothendieck-pi-minus-one--plane}
+
+A rank-$2$ correlation matrix $C\in\mathcal E_n$ has entries $C_{ij}=\cos(\alpha_i-\alpha_j)$ for angles $\alpha_1,\dots,\alpha_n\in\R$. By Corollary~\ref{cor:symmetric-grothendieck-pi-minus-one--dim-d}, the planar price $\nu_2=\sup\{N(C):n\ge1,\ C\in\mathcal E_n,\ \operatorname{rank}C\le2\}$ satisfies $\nu_2\ge\frac{\pi^2}{8}-1\approx0.233701$. Define the $2\pi$-periodic triangle wave
+\[
+ T(\alpha)=\frac{2}{\pi}\arcsin(\cos\alpha)=1-\frac{2}{\pi}|\alpha|\qquad(\alpha\in[-\pi,\pi]).
+\]
+For every odd integer $k\ge1$ and any angles $\alpha_1,\dots,\alpha_n\in\R$, the matrix $\bigl(T(k(\alpha_i-\alpha_j))\bigr)_{i,j}$ belongs to $\CUT_n$, by Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--cut-basic}(i) applied to the rank-$2$ correlation matrix $\bigl(\cos(k(\alpha_i-\alpha_j))\bigr)_{i,j}$.
+
+We first establish an odd M\"obius expansion of $\cos\alpha$ that yields $\nu_2\le\frac14$, then perturb it by two explicit $\pi$-antiperiodic sign waves to prove Theorem~\ref{thm:symmetric-grothendieck-pi-minus-one--plane}.
+
+\begin{proposition}[M\"obius expansion and the bound $\nu_2\le\frac14$]\label{prop:symmetric-grothendieck-pi-minus-one--mobius}
+For every $\alpha\in\R$,
+\begin{equation}\label{eq:symmetric-grothendieck-pi-minus-one--mobius-cos}
+ \cos\alpha=\frac{\pi^2}{8}\sum_{\substack{k\ge1\\ k\text{ odd}}}\frac{\mu(k)}{k^2}\,T(k\alpha),
+\end{equation}
+where $\mu$ is the M\"obius function and the series converges absolutely and uniformly on~$\R$. The positive weights sum to~$\frac54$ and the negative weights sum to~$-\frac14$. Consequently $\nu_2\le\frac14$.
+\end{proposition}\uses{eq:symmetric-grothendieck-pi-minus-one--price-def}
+\begin{proof}
+Since $T$ is continuous, even, $2\pi$-periodic, and $\pi$-antiperiodic ($T(\alpha+\pi)=-T(\alpha)$), only odd cosine modes appear in its Fourier series. For odd $m\ge1$,
+\[
+ \frac{2}{\pi}\int_0^\pi\Bigl(1-\frac{2}{\pi}\alpha\Bigr)\cos(m\alpha)\,\dd\alpha
+ =\frac{4}{\pi^2m^2}\bigl(1-\cos(m\pi)\bigr)=\frac{8}{\pi^2m^2},
+\]
+so $T(\alpha)=\frac{8}{\pi^2}\sum_{m\ge1\text{ odd}}m^{-2}\cos(m\alpha)$ uniformly and absolutely on~$\R$. Since the double sum $\sum_{k,m\text{ odd}}(km)^{-2}$ equals $(\pi^2/8)^2<\infty$, Fubini's theorem gives
+\[
+ \sum_{\substack{k\ge1\\ k\text{ odd}}}\frac{\mu(k)}{k^2}\,T(k\alpha)
+ =\frac{8}{\pi^2}\sum_{\substack{r\ge1\\ r\text{ odd}}}\frac{\cos(r\alpha)}{r^2}\sum_{k\mid r}\mu(k)
+ =\frac{8}{\pi^2}\cos\alpha,
+\]
+since $\sum_{k\mid r}\mu(k)$ equals $1$ if $r=1$ and $0$ otherwise. Multiplying by $\pi^2/8$ yields~\eqref{eq:symmetric-grothendieck-pi-minus-one--mobius-cos}, with uniform absolute convergence on~$\R$.
+
+By multiplicativity of $\mu$ and absolute convergence of the Euler products over odd primes~$p$,
+\[
+ \sum_{\substack{k\ge1\\ k\text{ odd}}}\frac{\mu(k)}{k^2}
+ =\prod_{p>2}\Bigl(1-\frac{1}{p^2}\Bigr)
+ =\Bigl(1-\frac{1}{4}\Bigr)^{-1}\zeta(2)^{-1}
+ =\frac{4}{3}\cdot\frac{6}{\pi^2}=\frac{8}{\pi^2},
+\]
+\[
+ \sum_{\substack{k\ge1\\ k\text{ odd}}}\frac{|\mu(k)|}{k^2}
+ =\prod_{p>2}\Bigl(1+\frac{1}{p^2}\Bigr)
+ =\prod_{p>2}\frac{1-p^{-4}}{1-p^{-2}}
+ =\frac{1-2^{-2}}{1-2^{-4}}\cdot\frac{\zeta(2)}{\zeta(4)}
+ =\frac{4}{5}\cdot\frac{\pi^2/6}{\pi^4/90}=\frac{12}{\pi^2}.
+\]
+Thus the sum of positive weights in~\eqref{eq:symmetric-grothendieck-pi-minus-one--mobius-cos} is $\frac{\pi^2}{8}\cdot\frac{12/\pi^2+8/\pi^2}{2}=\frac54$, and the sum of negative weights is $-\frac{\pi^2}{8}\cdot\frac{12/\pi^2-8/\pi^2}{2}=-\frac14$. For any rank-$2$ correlation matrix $C_{ij}=\cos(\alpha_i-\alpha_j)$, grouping the terms of~\eqref{eq:symmetric-grothendieck-pi-minus-one--mobius-cos} by the sign of $\mu(k)$ writes $C=\frac54A-\frac14B$ with
+\[
+ A=\frac{\pi^2}{10}\sum_{\substack{k\text{ odd}\\ \mu(k)=1}}\frac{1}{k^2}\bigl(T(k(\alpha_i-\alpha_j))\bigr),
+ \qquad
+ B=\frac{\pi^2}{2}\sum_{\substack{k\text{ odd}\\ \mu(k)=-1}}\frac{1}{k^2}\bigl(T(k(\alpha_i-\alpha_j))\bigr).
+\]
+Since $\CUT_n$ is compact and convex and contains each matrix $\bigl(T(k(\alpha_i-\alpha_j))\bigr)$, both $A$ and $B$ belong to $\CUT_n$. By Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--cut-basic}(ii), $N(C)\le\frac14$.
+\end{proof}\uses{lem:symmetric-grothendieck-pi-minus-one--cut-basic,eq:symmetric-grothendieck-pi-minus-one--mobius-cos}
+
+Observe the signs in the residual $B$ above: since $\mu(3)=\mu(5)=\mu(7)=-1$, $\mu(9)=0$, and $\mu(15)=+1$, the residual weight $-\mu(k)/k^2$ is positive at odd primes and negative at $k=15$. Adding a $\pi$-antiperiodic sign wave whose autocorrelation has small positive first harmonic and substantial weight near the third or fifth harmonic cancels most of $-\frac19T(3\alpha)$ and $-\frac1{25}T(5\alpha)$, and also nearly cancels the positive term $+\frac1{225}T(15\alpha)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:symmetric-grothendieck-pi-minus-one--plane}]
+The lower bound $\nu_2\ge\frac{\pi^2}{8}-1$ is Corollary~\ref{cor:symmetric-grothendieck-pi-minus-one--dim-d} at $d=2$.
+
+\emph{Wave perturbation identity.} Let $f\colon\R\to\{\pm1\}$ be an even, $2\pi$-periodic, $\pi$-antiperiodic step function (with finitely many jumps per period). Its $L^2$ Fourier expansion has the form $f(t)\stackrel{L^2}{=}\sum_{m\ge1\text{ odd}}b_m\cos(mt)$; write $b_m=\frac{4}{\pi m}s_m$ and suppose $|s_m|\le M$ for all odd $m\ge1$. Define the autocorrelation
+\[
+ R_f(\alpha)=\frac{1}{2\pi}\int_0^{2\pi}f(w)\,f(w-\alpha)\,\dd w.
+\]
+For any angles $\alpha_1,\dots,\alpha_n\in\R$, let $w$ be uniform on $[0,2\pi)$ and put $x_i(w)=f(w-\alpha_i)\in\{\pm1\}$. Because $f$ is a step function, $w\mapsto x(w)$ takes finitely many values, each on a finite union of intervals, and $\E[x_ix_j]=R_f(\alpha_i-\alpha_j)$. Thus the matrix $\bigl(R_f(\alpha_i-\alpha_j)\bigr)_{i,j}$ belongs to $\CUT_n$.
+
+By Parseval's identity, using $\cos\bigl(m(w-\alpha)\bigr)=\cos(mw)\cos(m\alpha)+\sin(mw)\sin(m\alpha)$,
+\[
+ R_f(\alpha)=\frac{1}{2}\sum_{\substack{m\ge1\\ m\text{ odd}}}b_m^2\cos(m\alpha)
+ =\frac{8}{\pi^2}\sum_{\substack{m\ge1\\ m\text{ odd}}}\frac{s_m^2}{m^2}\cos(m\alpha).
+\]
+For odd $r\ge1$, put
+\[
+ a_r=\frac{1}{r^2}\sum_{d\mid r}s_d^2\,\mu(r/d).
+\]
+For every odd $r>1$, we have $\sum_{d\mid r}\mu(r/d)=0$ and $\sum_{d\mid r}|\mu(r/d)|=2^{\omega(r)}$, where $\omega(r)$ is the number of distinct prime divisors of~$r$, so exactly $2^{\omega(r)-1}$ terms have $\mu(r/d)=+1$ and exactly $2^{\omega(r)-1}$ have $\mu(r/d)=-1$. Since $0\le s_d^2\le M^2$,
+\begin{equation}\label{eq:symmetric-grothendieck-pi-minus-one--ar-bound}
+ |a_r|\le\frac{M^2}{2}\cdot\frac{2^{\omega(r)}}{r^2}\le\frac{M^2}{2}\cdot\frac{d(r)}{r^2}\qquad(r>1\text{ odd}),
+\end{equation}
+where $d(r)$ is the number of positive divisors of~$r$. (Writing $r=\prod p_i^{e_i}$, we have $2^{\omega(r)}=\prod2\le\prod(e_i+1)=d(r)$.) Since $\sum_{r=1}^\infty d(r)/r^2=\zeta(2)^2<\infty$, we have $\sum_{r,m\text{ odd}}|a_r|m^{-2}<\infty$, so Fubini's theorem and M\"obius inversion give
+\[
+ \sum_{\substack{r\ge1\\ r\text{ odd}}}a_r\,T(r\alpha)
+ =\frac{8}{\pi^2}\sum_{\substack{m'\ge1\\ m'\text{ odd}}}\frac{\cos(m'\alpha)}{(m')^2}\sum_{r\mid m'}\sum_{d\mid r}s_d^2\,\mu(r/d)
+ =\frac{8}{\pi^2}\sum_{\substack{m'\ge1\\ m'\text{ odd}}}\frac{s_{m'}^2}{(m')^2}\cos(m'\alpha)
+ =R_f(\alpha),
+\]
+converging uniformly and absolutely on~$\R$. Setting $\alpha=0$ yields $\sum_{r\ge1\text{ odd}}a_r=R_f(0)=1$.
+
+Now take finitely many such waves $f_1,\dots,f_J$ (with bounds $M_1,\dots,M_J$ and coefficients $a_r^{(j)}$) and real weights $c_1,\dots,c_J$. Adding $0=\frac{\pi^2}{8}\sum_{j=1}^Jc_j\bigl(R_{f_j}(\alpha)-\sum_{r\text{ odd}}a_r^{(j)}T(r\alpha)\bigr)$ to~\eqref{eq:symmetric-grothendieck-pi-minus-one--mobius-cos} gives the absolutely and uniformly convergent representation
+\[
+ \cos\alpha=\frac{\pi^2}{8}\sum_{j=1}^Jc_j\,R_{f_j}(\alpha)+\frac{\pi^2}{8}\sum_{\substack{r\ge1\\ r\text{ odd}}}w_r\,T(r\alpha),
+ \qquad w_r=\frac{\mu(r)}{r^2}-\sum_{j=1}^Jc_j\,a_r^{(j)}.
+\]
+The coefficients sum to $1$. Since $\frac{\pi^2}{8}\sum_{r\text{ odd}}|\mu(r)|/r^2=\frac32$ (Proposition~\ref{prop:symmetric-grothendieck-pi-minus-one--mobius}), their absolute values sum to
+\[
+ V=\frac{\pi^2}{8}\Bigl(\sum_{j=1}^J|c_j|+\sum_{\substack{r\ge1\\ r\text{ odd}}}|w_r|\Bigr)
+ =\frac{3}{2}+\frac{\pi^2}{8}\Bigl(\sum_{j=1}^J|c_j|+\sum_{\substack{r\ge1\\ r\text{ odd}}}\Bigl(|w_r|-\frac{|\mu(r)|}{r^2}\Bigr)\Bigr).
+\]
+Grouping positive and negative terms for any rank-$2$ correlation matrix $C_{ij}=\cos(\alpha_i-\alpha_j)$ writes $C$ as an affine combination of elements of the compact convex set $\CUT_n$ with total variation at most~$V$, so Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--cut-basic}(ii) gives $N(C)\le Q:=\frac{V-1}{2}$, that is,
+\begin{equation}\label{eq:symmetric-grothendieck-pi-minus-one--Q-bound}
+ Q=\frac{1}{4}+\frac{\pi^2}{16}\Bigl(\sum_{j=1}^J|c_j|+\sum_{\substack{r\ge1\\ r\text{ odd}}}\Bigl(|w_r|-\frac{|\mu(r)|}{r^2}\Bigr)\Bigr).
+\end{equation}
+
+\emph{Tail bound.} Choose an integer $S\ge1$ and set $R=S^2$. For every odd $r>R$, the triangle inequality and~\eqref{eq:symmetric-grothendieck-pi-minus-one--ar-bound} give $|w_r|-|\mu(r)|/r^2\le\bigl(\sum_{j=1}^J|c_j|M_j^2/2\bigr)d(r)/r^2$. Every pair of positive integers $(u,v)$ with $uv>S^2$ satisfies at least one of $u\le S$ (so $v>\lfloor S^2/u\rfloor$), $v\le S$ (so $u>\lfloor S^2/v\rfloor$), or $\min(u,v)>S$. Using $\sum_{v>m}v^{-2}\le\sum_{v>m}\bigl((v-1)v\bigr)^{-1}=m^{-1}$ for every integer $m\ge1$, we obtain
+\begin{equation}\label{eq:symmetric-grothendieck-pi-minus-one--divisor-tail}
+ \sum_{r>S^2}\frac{d(r)}{r^2}=\sum_{uv>S^2}\frac{1}{u^2v^2}
+ \le 2\sum_{u=1}^S\frac{1}{u^2\lfloor S^2/u\rfloor}+\frac{1}{S^2}.
+\end{equation}
+
+\emph{Two explicit waves.} Take $J=2$, where both $f_1$ and $f_2$ are even, $2\pi$-periodic, $\pi$-antiperiodic, and satisfy $f_j(\pi-t)=-f_j(t)$:
+\begin{itemize}[nosep]
+ \item $f_1(t)=-1$ on $[0,a_1)$ and $+1$ on $[a_1,\pi/2)$, with $a_1=\pi/7$. For odd $m\ge1$, the symmetry $f_1(\pi-t)=-f_1(t)$ and $\cos(m(\pi-t))=-\cos(mt)$ give
+ \[
+  b_m^{(1)}=\frac{4}{\pi}\int_0^{\pi/2}f_1(t)\cos(mt)\,\dd t
+  =\frac{4}{\pi m}\bigl((-1)^{(m-1)/2}-2\sin(ma_1)\bigr),
+ \]
+ so $s_m^{(1)}=(-1)^{(m-1)/2}-2\sin(m\pi/7)$ and $|s_m^{(1)}|\le3=:M_1$ ($M_1^2/2=\frac92$). Note $(s_m^{(1)})^2$ is periodic modulo~$28$.
+ \item $f_2(t)=+1$ on $[0,a_2)$, $-1$ on $[a_2,b_2)$, and $+1$ on $[b_2,\pi/2)$, with $a_2=\frac{\pi}{10}+\frac{4}{100}$ and $b_2=\frac{3\pi}{10}+\frac{6}{100}$ (so $0<a_2<b_2<\pi/2$). For odd $m\ge1$,
+ \[
+  b_m^{(2)}=\frac{4}{\pi m}\bigl((-1)^{(m-1)/2}+2\sin(ma_2)-2\sin(mb_2)\bigr),
+ \]
+ so $s_m^{(2)}=(-1)^{(m-1)/2}+2\sin(ma_2)-2\sin(mb_2)$ and $|s_m^{(2)}|\le5=:M_2$ ($M_2^2/2=\frac{25}{2}$).
+\end{itemize}
+Evaluating~\eqref{eq:symmetric-grothendieck-pi-minus-one--Q-bound} and~\eqref{eq:symmetric-grothendieck-pi-minus-one--divisor-tail} with $S=100$ ($R=10000$) in $30$-digit outward-rounded interval arithmetic (\texttt{verification/verify\_constants.py}) certifies $\sum_{r>10000}d(r)/r^2\le0.001139$. Taking $(c_1,c_2)=(-0.115,0)$ gives tail sum at most $0.000590$ inside the parentheses and $Q\le0.245036<0.2452<\frac14$. Taking $(c_1,c_2)=(-0.115,-0.040)$ gives tail sum at most $0.001159$ inside the parentheses and
+\[
+ \nu_2\le Q\le0.241830<0.2422<\frac{1}{4}.
+\]
+(Note that $R_{f_1}$ is also checked against a $4000$-point grid at $\alpha=0.2,0.7,1.5,\pi$ in the verification script as a floating-point cross-check not used in this proof.)
+
+\emph{Consequences.} By Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--duality} restricted to rank-$2$ correlation matrices, the rank-$2$ constant of Friedland and Lim satisfies $K_{\gamma,1,2}^\R=\sup_n\sup_{C\in\mathcal E_n,\,\operatorname{rank}C\le2}(1+2N(C))=1+2\nu_2$, which lies in $[\frac{\pi^2}{4}-1,\,1+2\cdot0.2422]=[\frac{\pi^2}{4}-1,\,1.4844]\subset[1.4674,1.4844]$. The chain $N_4\le N_5\le\nu_2<0.2422<\frac14\le N_6$ follows immediately from Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--finiteness}(i), Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--extreme-rank}, and Proposition~\ref{prop:symmetric-grothendieck-pi-minus-one--small-n} proved below.
+\end{proof}\proves{thm:symmetric-grothendieck-pi-minus-one--plane}\uses{cor:symmetric-grothendieck-pi-minus-one--dim-d,prop:symmetric-grothendieck-pi-minus-one--mobius,lem:symmetric-grothendieck-pi-minus-one--cut-basic,lem:symmetric-grothendieck-pi-minus-one--duality,lem:symmetric-grothendieck-pi-minus-one--finiteness,lem:symmetric-grothendieck-pi-minus-one--extreme-rank,prop:symmetric-grothendieck-pi-minus-one--small-n,eq:symmetric-grothendieck-pi-minus-one--mobius-cos,eq:symmetric-grothendieck-pi-minus-one--ar-bound,eq:symmetric-grothendieck-pi-minus-one--Q-bound,eq:symmetric-grothendieck-pi-minus-one--divisor-tail}
+
+\begin{lemma}[Rank of extreme points of $\mathcal E_n$]\label{lem:symmetric-grothendieck-pi-minus-one--extreme-rank}
+Every extreme point $C$ of $\mathcal E_n$ of rank $r$ satisfies $r(r+1)/2\le n$. Consequently, $N_n\le\nu_2$ for all $n\le5$.
+\end{lemma}\uses{eq:symmetric-grothendieck-pi-minus-one--price-def}
+\begin{proof}
+Factor $C=V^TV$ with $V\in\R^{r\times n}$ of full row rank~$r$ and columns $v_1,\dots,v_n\in\R^r$. The linear map $H\mapsto(v_i^THv_i)_{i=1}^n$ sends $\mathcal S_r$ (of dimension $r(r+1)/2$) into $\R^n$. If $r(r+1)/2>n$, its kernel contains a nonzero $H\in\mathcal S_r$. For sufficiently small $\varepsilon>0$, both $I_r+\varepsilon H$ and $I_r-\varepsilon H$ are positive definite, so $C_\pm=V^T(I_r\pm\varepsilon H)V$ are positive semidefinite with diagonal $\diag(V^TV)=\one$, i.e., $C_\pm\in\mathcal E_n$. Moreover $C=\frac12(C_++C_-)$, and $C_+\ne C_-$ because $V$ has full row rank~$r$ and $H\ne0$, so $V^THV\ne0$. Thus $C$ is not an extreme point.
+
+For $n\le5$, $r(r+1)/2\le5$ forces $r\le2$ (as $3\cdot4/2=6>5$). Since $\mathcal E_n$ is compact and convex, Minkowski's theorem expresses every $C\in\mathcal E_n$ as a convex combination of extreme points of rank at most~$2$. By convexity of $N$ (Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--finiteness}(i)), $N(C)\le\nu_2$ for every $C\in\mathcal E_n$, hence $N_n\le\nu_2$.
+\end{proof}\uses{lem:symmetric-grothendieck-pi-minus-one--finiteness}
+
+\begin{proposition}[Few signs: $n=3,4,5,6$]\label{prop:symmetric-grothendieck-pi-minus-one--small-n}\evidence{verify_constants}
+The exact price for three signs and explicit lower bounds for four, five, and six signs are as follows:
+\begin{enumerate}[label=(\roman*),nosep]
+ \item $N_3=\frac18$, attained by three lines at $60^\circ$ ($C_{ij}=-\frac12$ for $i\ne j$).
+ \item $N_4\ge\frac{\sqrt2-1}{2}\approx0.207107$ (four lines at $45^\circ$).
+ \item $N_5\ge\frac{15\sqrt5-23}{48}\approx0.219605$ (five lines at $36^\circ$).
+ \item $N_6\ge\frac14$ (the six positive roots of~$A_3$, rank~$3$).
+\end{enumerate}
+\end{proposition}\uses{eq:symmetric-grothendieck-pi-minus-one--price-def}
+\begin{proof}
+(i) For any $C\in\mathcal E_3$, symmetrizing a signed law $\mu\mapsto\frac12(\mu(x)+\mu(-x))$ preserves $C$ and does not increase negative mass, so $N(C)$ is achieved by an even signed law. The four pairs $\{x,-x\}\subset\{\pm1\}^3$ are parametrized by $(e_1,e_2,e_3)=(x_1x_2,x_1x_3,x_2x_3)\in\{\pm1\}^3$ with $e_1e_2e_3=1$. Because the four vectors $(1,e_1,e_2,e_3)$ are mutually orthogonal, the unique even signed law matching $C$ assigns mass
+\[
+ p(e_1,e_2,e_3)=\frac{1}{4}(1+e_1C_{12}+e_2C_{13}+e_3C_{23})
+\]
+to $\{x,-x\}$. The sum of any two distinct class masses equals $\frac12(1\pm C_{ij})\ge0$, so at most one class mass is negative. Flipping a coordinate $x_i\mapsto-x_i$ changes the signs of the two entries involving~$i$ without changing $N(C)$; thus we may assume the smallest mass occurs at $(1,1,1)$. Since $C\succeq0$, we have $\one^TC\one=3+2(C_{12}+C_{13}+C_{23})\ge0$, so $C_{12}+C_{13}+C_{23}\ge-\frac32$ and
+\[
+ p(1,1,1)=\frac{1+C_{12}+C_{13}+C_{23}}{4}\ge-\frac{1}{8}.
+\]
+Hence $N(C)\le\frac18$ for all $C\in\mathcal E_3$. At $C_{12}=C_{13}=C_{23}=-\frac12$ (positive semidefinite, as its eigenvalues are $0$ and $\frac32$), the unique even signed law has masses $-\frac18,\frac38,\frac38,\frac38$, giving $N(C)=\frac18$. Thus $N_3=\frac18$.
+
+(ii) Take $C_{ij}=\cos(\pi(i-j)/4)$ ($0\le i,j\le3$) and the symmetric matrix
+\[
+ M_4=\begin{pmatrix}0&1&0&-1\\ 1&0&1&0\\ 0&1&0&1\\ -1&0&1&0\end{pmatrix}.
+\]
+For $x\in\{\pm1\}^4$, $x^TM_4x=2(x_0x_1+x_1x_2+x_2x_3-x_0x_3)$: the product of the four terms is $-1$, so their sum is $\pm2$, giving $m^*(M_4)=4$ and $m_*(M_4)=-4$. Also $\langle M_4,C\rangle=6\cos(\pi/4)-2\cos(3\pi/4)=8\cos(\pi/4)=4\sqrt2$. By~\eqref{eq:symmetric-grothendieck-pi-minus-one--lower-test}, $N_4\ge N(C)\ge(4\sqrt2-4)/8=(\sqrt2-1)/2$.
+
+(iii) Take $C_{ij}=\cos(4\pi(i-j)/5)$ ($0\le i,j\le4$), and define $M_5\in\mathcal S_5$ with diagonal~$0$, entries $-2$ when $i-j\equiv\pm1\pmod5$, and entries $+1$ when $i-j\equiv\pm2\pmod5$. Exact enumeration over all $2^4=16$ sign vectors up to global flip (\texttt{verification/verify\_constants.py}) gives $m_*(M_5)=-10$ and $m^*(M_5)=14$. Since $-2\cos(4\pi/5)=2\cos(\pi/5)=(1+\sqrt5)/2$ and $\cos(8\pi/5)=\cos(2\pi/5)=(\sqrt5-1)/4$, we have
+\[
+ \langle M_5,C\rangle=10\cdot\frac{1+\sqrt5}{2}+10\cdot\frac{\sqrt5-1}{4}=\frac{5+15\sqrt5}{2}.
+\]
+By~\eqref{eq:symmetric-grothendieck-pi-minus-one--lower-test}, $N_5\ge N(C)\ge\bigl((5+15\sqrt5)/2-14\bigr)/24=(15\sqrt5-23)/48$.
+
+(iv) Take the six positive roots of $A_3$ in $\R^4$: $(1,-1,0,0)$, $(0,1,-1,0)$, $(0,0,1,-1)$, $(1,0,-1,0)$, $(0,1,0,-1)$, and $(1,0,0,-1)$. Each has squared norm~$2$, and all six lie in the $3$-dimensional hyperplane $\sum_{r=1}^4z_r=0$. Let $M_6$ be their Gram matrix and $C=\frac12M_6\in\mathcal E_6$ (rank~$3$). Each root has inner product $\pm1$ with four others and $0$ with one, so $\langle M_6,C\rangle=\frac12\tr(M_6^2)=\frac12(6\cdot4+24\cdot1)=24$. Exact enumeration over all $2^5=32$ sign vectors up to global flip (\texttt{verification/verify\_constants.py}) gives $m_*(M_6)=4$ and $m^*(M_6)=20$. By~\eqref{eq:symmetric-grothendieck-pi-minus-one--lower-test}, $N_6\ge N(C)\ge(24-20)/16=\frac14$.
+\end{proof}\uses{lem:symmetric-grothendieck-pi-minus-one--duality,eq:symmetric-grothendieck-pi-minus-one--lower-test}
+
+Table~\ref{tab:symmetric-grothendieck-pi-minus-one--small-n} summarizes the proved bounds for three to six signs alongside the planar upper bound from Theorem~\ref{thm:symmetric-grothendieck-pi-minus-one--plane}.
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rlll@{}}
+\toprule
+$n$ & Lower bound & Upper bound & Extremal / test matrix\\
+\midrule
+$3$ & $\frac18=0.125000$ & $\frac18$ (exact) & three lines at $60^\circ$\\
+$4$ & $\frac{\sqrt2-1}{2}\approx0.207107$ & $0.241830$ & four lines at $45^\circ$ (CHSH)\\
+$5$ & $\frac{15\sqrt5-23}{48}\approx0.219605$ & $0.241830$ & five lines at $36^\circ$\\
+$6$ & $\frac14=0.250000$ & $<\nu=\frac{\pi}{2}-1$ & six positive roots of $A_3$ (rank~$3$)\\
+\bottomrule
+\end{tabular}
+\caption{Bounds on $N_n$ for $3\le n\le6$. The upper bound for $n=4,5$ comes from Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--extreme-rank} and Theorem~\ref{thm:symmetric-grothendieck-pi-minus-one--plane}, strictly separating $N_5$ from~$N_6$.}\label{tab:symmetric-grothendieck-pi-minus-one--small-n}
+\end{table}
+
+\begin{remark}[Seven lines in the plane and an earlier bound]\label{rem:symmetric-grothendieck-pi-minus-one--fl-v1}\evidence{verify_constants}
+In the first arXiv version~\cite{symmetric-grothendieck-pi-minus-one--friedland-lim-v1}, Corollary~4.6 prints $K_\gamma^\R\le\sqrt2(8/\pi-1)\approx2.18705$, using the bilinear constant $K_{G,1,2}^\R=\sqrt2$ in place of the quadratic constant $K_{\gamma,1,2}^\R$. That corollary is dropped in~\cite{symmetric-grothendieck-pi-minus-one--friedland-lim-2020} and~\cite{symmetric-grothendieck-pi-minus-one--friedland-saga-2023}. In fact $K_{\gamma,1,2}^\R>\sqrt2$ already at $n=7$: taking $C_{ij}=\cos(\pi(i-j)/7)$ ($0\le i,j\le6$, seven equally spaced lines in the plane) and shifting $M=C-tI_7$ with $t=\frac{m^*(C)+m_*(C)}{2n}$, exact interval evaluation over all $2^6=64$ sign vectors up to global flip (\texttt{verification/verify\_constants.py}) gives
+\[
+ K_{\gamma,1,2}^\R\ge\frac{2\langle C,C\rangle-m^*(C)-m_*(C)}{m^*(C)-m_*(C)}\in[1.426262,1.426263]>\sqrt2\approx1.414214.
+\]
+(For $n=5,6$ the same family gives $1.387288$ and $1.411543$, both below~$\sqrt2$; for $n=9,11,13$ it gives $1.442449$, $1.450675$, and $1.455416$, rising toward the planar lower bound $\frac{\pi^2}{4}-1\approx1.467401$.)
+\end{remark}\uses{lem:symmetric-grothendieck-pi-minus-one--duality,thm:symmetric-grothendieck-pi-minus-one--plane}\ReaderCites{symmetric-grothendieck-pi-minus-one--friedland-lim-v1,symmetric-grothendieck-pi-minus-one--friedland-lim-2020,symmetric-grothendieck-pi-minus-one--friedland-saga-2023}
+\section{Conclusion and limits}\label{sec:symmetric-grothendieck-pi-minus-one--limits}
+
+The gap between Nesterov's iterated bound $\frac{\pi-2}{4-\pi}\approx1.3299$ and the exact price $\nu=\frac{\pi}{2}-1\approx0.5708$ came from treating the residual $G=(\arcsin C-C)/\nu$ as a generic correlation matrix. Because $q(t)=\sin\bigl(c(\arcsin t-t)\bigr)$ has nonnegative Taylor coefficients summing to~$1$ with $q_1=0$, the matrix $G$ is itself the sign correlation of a single Gaussian vector with covariance $q(C)$, so the iteration collapses to the identity $C=\frac{\pi}{2}A-\nu B$ with $A,B\in\CUT_n$. Duality identifies the resulting strict upper bound $N(C)<\nu$ and its spherical sharpness with the real symmetric Grothendieck constant $K_\gamma^\R=\pi-1$ and with the sharp semidefinite relaxation gap $\SDP(M)-m^*(M)\le\nu(m^*(M)-m_*(M))$. For non-semidefinite matrices in $\mathcal S_n^1$, the parameter $s(C)$ governs $1+2N(C)$ up to the sharp factor $\pi-1$, whereas the least eigenvalue $\lambda$ admits no converse bound because $C=2I_n-J_n$ has $\lambda=n-2$ and $s(C)=(n-2)/n$. In the plane, adding two explicit $\pi$-antiperiodic sign waves to the odd M\"obius expansion pushes $\nu_2$ below $0.2422<\frac14$, strictly separating $N_5$ from~$N_6$.
+
+\emph{Open problems and scope.} Several questions remain open:
+\begin{itemize}[nosep]
+ \item The exact planar constant $\nu_2$ lies in $[\frac{\pi^2}{8}-1,\,0.241830]\subset[0.233700,0.241830]$. Whether $\nu_2=\frac{\pi^2}{8}-1$, or whether multi-wave perturbations close the remaining gap, is not determined here.
+ \item For each fixed dimension $d\ge3$, Corollary~\ref{cor:symmetric-grothendieck-pi-minus-one--dim-d} gives $\nu_d\ge\frac{\pi\gamma(d)}{2}-1$ (for instance $\nu_3\ge\frac13$), and no matching upper bound below~$\nu$ is proved here.
+ \item The exact values of $N_4$, $N_5$, and $N_6$, and the convergence rate of $\nu-N_n$ as $n\to\infty$, remain open.
+ \item Remark~\ref{rem:symmetric-grothendieck-pi-minus-one--k-gamma-big} gives $K_\Gamma^\R\in[1.963839,\pi-1]$; the exact value of $K_\Gamma^\R$ and whether $K_\Gamma^\R<K_\gamma^\R$ strictly remain open.
+ \item Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--q-positive} establishes $q_n>0$ for all odd $n\ge3$ by combining a contour tail bound with an interval-arithmetic check for $3\le n\le151$; we know no structural or probabilistic proof (for instance, exhibiting a direct positive representation of $q_n$).
+ \item This chapter treats pairwise sign data only (including arbitrary means via Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--finiteness}(ii)); triples and higher-order marginal data lie outside its scope.
+\end{itemize}
+
+\emph{Computation.} Lemma~\ref{lem:symmetric-grothendieck-pi-minus-one--q-positive}, Theorem~\ref{thm:symmetric-grothendieck-pi-minus-one--plane}, Remark~\ref{rem:symmetric-grothendieck-pi-minus-one--k-gamma-big}, Remark~\ref{rem:symmetric-grothendieck-pi-minus-one--fl-v1}, the $n=6$ Paley matrix check in Proposition~\ref{prop:symmetric-grothendieck-pi-minus-one--non-psd-examples}, and the $n=5,6$ enumerations in Proposition~\ref{prop:symmetric-grothendieck-pi-minus-one--small-n} rely on \texttt{verification/verify\_constants.py}, which uses outward-rounded interval arithmetic (\texttt{mpmath.iv}, \texttt{mpmath}~1.4.1) and exact integer/rational enumeration and reproduces \texttt{verification/verify\_constants.txt} byte for byte; replay instructions and the trust boundary are in \texttt{verification/README.md}. (The floating-point keyhole quadrature and $4000$-point $R_{f_1}$ check inside that script are cross-checks not used by any theorem.) All other statements are proved in the text.
+
+\emph{Literature coverage.} As noted in Section~\ref{sec:symmetric-grothendieck-pi-minus-one--intro}, the priority search was bounded and did not cover MathSciNet, zbMATH, or full citation closure for~\cite{symmetric-grothendieck-pi-minus-one--friedland-lim-2020}; we have not yet seen in full text Nesterov~\cite{symmetric-grothendieck-pi-minus-one--nesterov-1998}, Hirschfeld~\cite{symmetric-grothendieck-pi-minus-one--hirschfeld-2004}, Krivine~\cite{symmetric-grothendieck-pi-minus-one--krivine-1979}, Haagerup~\cite{symmetric-grothendieck-pi-minus-one--haagerup-1987}, Goemans and Williamson~\cite{rank-three-copositive-bounds--GW1995}, Grothendieck~\cite{symmetric-grothendieck-pi-minus-one--grothendieck-1953}, or Vershynin~\cite{symmetric-grothendieck-pi-minus-one--vershynin-2018}.
+\endgroup
