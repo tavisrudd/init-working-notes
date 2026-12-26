@@ -1,5 +1,13 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.111.0
+
+One new chapter:
+
+- Dual Log-Partition Compression, Explicit Constants, and Lee--Yang Pinch Points: with A = BR, completing the square identifies uniform log-partition compression on balls of radii B and R with compression of the mixing law of a Gaussian mixture; in one dimension the worst-case number of atoms for error delta is of order sqrt(A log(1/delta)) for large A, with leading constant between 0.450158 and 2.778041 (at most 5.556081 for atoms from the support), the lower bound holding for signed weights and arbitrary real exponents; in dimension d >= 2 there is an explicit lower bound for positive rules, with upper bounds for product measures and a global moment bound; near the Lee--Yang edge of the Ising chain and the Curie--Weiss model, polynomials need a degree whose factor of log(1/epsilon) grows like the inverse edge distance as epsilon tends to 0, a conformal rational quadrature has a logarithmic factor, and for the chain rational functions of degree O(log(1/epsilon)^2) suffice uniformly in the coupling.
+
+No released statement or number has changed.
+
 ## v0.109.2
 
 Changed:
