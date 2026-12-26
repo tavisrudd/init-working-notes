@@ -1,0 +1,109 @@
+\section{Odd-prime Smith factors and universal full rank on trees}\label{sec:odd-prime}
+
+Let $T = (V, E)$ be a finite reduced tree with leaf set $S$ ($s = |S| \ge 2$). Fix a boundary leaf $o \in S$ as root, and write $S' := S \setminus \{o\}$ for the $s - 1$ non-root leaves. Orient every edge $e \in E$ away from~$o$, from its parent $p(e)$ to its child $c(e)$. For each vertex $v \in V$, let $P(v) \subseteq E$ be the unique edge path from $o$ to~$v$ ($P(o) = \emptyset$). For each edge $e \in E$, let $T(e) \subseteq V$ be the vertex set of the subtree below $e$ (the component of $T \setminus \{e\}$ not containing~$o$), and let $L(e) := T(e) \cap S' \subseteq S'$ be its nonempty set of descendant leaves.
+
+Every odd subset $I \in \mathcal{O}_S$ is uniquely determined by $I' := I \cap S' \subseteq S'$, via $I = I'$ if $|I'|$ is odd and $I = I' \cup \{o\}$ if $|I'|$ is even. Let $x(I) = (x_b(I))_{b \in S'} \in \{0, 1\}^{S'}$ be the indicator vector of~$I'$, so $x_b(I) = 1$ if $b \in I$ and $0$ otherwise. For each edge $e \in E$, define the descendant parity bit
+\begin{equation}\label{eq:be-def}
+ b_e(I) := |I \cap L(e)| \bmod 2 \in \{0, 1\}.
+\end{equation}
+Over any field $K$ (or over $\Z_{(p)}$) in which every coupling $t_e$ is invertible, define the $|V| \times 2^{s-1}$ matrix $G_T$ (rows indexed by $V$, columns by $\mathcal{O}_S$) with root row $\one$ (all entries~$1$) and child rows
+\begin{equation}\label{eq:ge-def}
+ (G_T)_{c(e), I} := g_e(I) := b_e(I) \prod_{f \in P(p(e))} t_f^{-2 b_f(I)} \qquad (e \in E,\; I \in \mathcal{O}_S),
+\end{equation}
+where $P(p(e))$ is the set of edges strictly above $e$ on the path from $o$ to $p(e)$.
+
+\begin{lemma}[High-temperature tree reduction]\label{lem:tree-row-reduction}
+Let $T = (V, E)$ be a finite tree with leaf set $S$ ($s = |S| \ge 2$), rooted at $o \in S$, with couplings $t_e \in R^\times$ in a commutative ring $R$ in which $2$ is not a zero-divisor (specifically $R = \Z_{(p)}$ for any prime $p$, or $R = \C$). Then $N$ is equivalent over~$R$ via invertible diagonal row and column rescalings and a unit lower-triangular integral row operation to
+\begin{equation}\label{eq:N-hat}
+ \widehat{N} := \diag\bigl(1, (t_e^{-2} - 1)_{e \in E}\bigr)\, G_T,
+\end{equation}
+where rows are ordered with the root $o$ first and $c(e)$ corresponding to each edge $e \in E$.
+\end{lemma}\uses{eq:be-def,eq:ge-def}
+
+\begin{proof}
+Expanding $W(\sigma) = \sum_{F \subseteq E} \bigl(\prod_{e \in F} t_e\bigr) \prod_{u \in V} \sigma_u^{\deg_F(u)}$ and averaging over $\sigma \in \{-1, 1\}^V$ gives
+\[
+ N_{v, I}
+ = 2^{-|V|} \sum_{\sigma \in \{-1, 1\}^V} \sigma_v \chi_I(\sigma_S) W(\sigma)
+ = \sum_{\substack{F \subseteq E \\ \partial F = I \triangle \{v\}}} \prod_{e \in F} t_e,
+\]
+where $\partial F := \{u \in V : \deg_F(u) \text{ is odd}\}$. Since $|I|$ is odd, the symmetric difference $D := I \triangle \{v\}$ has even cardinality. Because $T$ is a tree (acyclic and connected), there is a unique edge set $F_D \subseteq E$ with $\partial F_D = D$: an edge $e \in E$ belongs to $F_D$ if and only if $|D \cap T(e)|$ is odd (at every vertex $u \ne o$, the subtree $T(e_u)$ partitions into $\{u\}$ and the child subtrees, so $\deg_{F_D}(u) \equiv \one_{u \in D} \pmod 2$; at the leaf $o$, evenness of $|D|$ gives the same congruence on its unique incident edge; uniqueness holds because the symmetric difference of two solutions has empty boundary and hence no edges in a tree). Thus $N_{v, I} = \prod_{e \in F_{I \triangle \{v\}}} t_e$.
+
+For the root $v = o$, every subtree $T(e)$ omits $o$, so $T(e) \cap (I \triangle \{o\}) = L(e) \cap I$. Hence $e \in F_{I \triangle \{o\}}$ if and only if $b_e(I) = 1$, giving
+\[
+ N_{o, I} = \prod_{e \in E} t_e^{b_e(I)} \in R^\times.
+\]
+For any edge $e = (p(e), c(e)) \in E$, the boundaries $I \triangle \{p(e)\}$ and $I \triangle \{c(e)\}$ differ by $\{p(e), c(e)\} = \partial \{e\}$, so $F_{I \triangle \{c(e)\}} = F_{I \triangle \{p(e)\}} \triangle \{e\}$. Since $p(e) \notin T(e)$ and $o \notin T(e)$, we have $T(e) \cap (I \triangle \{p(e)\}) = L(e) \cap I$, so $e \in F_{I \triangle \{p(e)\}}$ if and only if $b_e(I) = 1$. Therefore $N_{c(e), I} = t_e N_{p(e), I}$ when $b_e(I) = 0$ and $N_{c(e), I} = t_e^{-1} N_{p(e), I}$ when $b_e(I) = 1$; uniformly,
+\[
+ N_{c(e), I} = t_e^{1 - 2 b_e(I)} N_{p(e), I}.
+\]
+Inducting along the path $P(v)$ yields $N_{v, I} = N_{o, I} \prod_{f \in P(v)} t_f^{1 - 2 b_f(I)}$.
+
+Divide each column $I$ by the unit $N_{o, I} \in R^\times$, and divide each row $v$ by the unit $\tau_v := \prod_{f \in P(v)} t_f \in R^\times$ ($\tau_o = 1$). The resulting matrix $\widetilde{N}$ has entries $\widetilde{N}_{v, I} = \prod_{f \in P(v)} t_f^{-2 b_f(I)}$, with root row $\widetilde{N}_{o, I} = 1$. Finally, apply the unit lower-triangular integral row operation $L_T$ that leaves row~$o$ fixed and replaces each row $c(e)$ ($e \in E$) by row $c(e)$ minus row $p(e)$ (in bottom-up order, so that the original parent row is subtracted). Because $P(c(e)) = P(p(e)) \cup \{e\}$ and $b_e(I) \in \{0, 1\}$,
+\[
+ \widehat{N}_{c(e), I}
+ = \widetilde{N}_{c(e), I} - \widetilde{N}_{p(e), I}
+ = \bigl(t_e^{-2 b_e(I)} - 1\bigr) \prod_{f \in P(p(e))} t_f^{-2 b_f(I)}
+ = (t_e^{-2} - 1)\, g_e(I).
+\]
+This proves~\eqref{eq:N-hat}.
+\end{proof}\uses{eq:be-def,eq:ge-def}
+
+\begin{lemma}[Path-product factorization $N = M_{V,V} C$]\label{lem:path-product-factorization}
+Let $T = (V, E)$ be a finite reduced tree with leaf set $S$ ($s = |S| \ge 2$), rooted at a leaf $o \in S$, and let $M_{V,V}$ be the $|V| \times |V|$ tree correlation matrix with entries $(M_{V,V})_{u, v} = t_{uv} := \prod_{e \in P(u, v)} t_e$.
+\begin{enumerate}[label=(\alph*),nosep]
+ \item There is a matrix $C \in \Z[t_e : e \in E]^{|V| \times 2^{s-1}}$ of polynomials in the couplings with integer coefficients such that
+ \begin{equation}\label{eq:N-eq-MC}
+  N = M_{V,V} C
+ \end{equation}
+ identically over $\Z[t_e : e \in E]$.
+ \item For every singleton $I = \{a\}$ ($a \in S$), column $\{a\}$ of $C$ is the standard basis vector $\mathbf{e}_a$. For every triple $I = \{a, b, c\} \subseteq S$ of three distinct leaves with unique median vertex $u \in V \setminus S$ (the common vertex of the three paths $P(a, b)$, $P(b, c)$, $P(a, c)$), column $\{a, b, c\}$ of $C$ is
+ \begin{equation}\label{eq:C-triple}
+  C_{\bullet, \{a, b, c\}}
+  = t_{bc}\,\mathbf{e}_a + t_{ac}\,\mathbf{e}_b + t_{ab}\,\mathbf{e}_c
+    - 2\, t_{ua} t_{ub} t_{uc}\,\mathbf{e}_u.
+ \end{equation}
+ \item Choosing for each internal vertex $u \in V \setminus S$ one leaf triple $I_u = \{a_u, b_u, c_u\} \subseteq S$ with median~$u$ (using leaves from three distinct components of $T \setminus \{u\}$, available since $\deg_T(u) \ge 3$), the $|V| \times |V|$ submatrix $C_0$ of $C$ formed by the $s$ singleton columns and the $|V| - s$ triple columns $\{I_u : u \in V \setminus S\}$ has determinant
+ \begin{equation}\label{eq:det-C0}
+  \det(C_0) = \prod_{u \in V \setminus S} \bigl(-2\, t_{u a_u} t_{u b_u} t_{u c_u}\bigr).
+ \end{equation}
+\end{enumerate}
+\end{lemma}\uses{lem:tree-row-reduction}
+
+\begin{proof}
+Work over the polynomial ring $\Z[t_e : e \in E]$ (interpreting $N_{v, I} = \prod_{e \in F_{I \triangle \{v\}}} t_e$ as in the proof of Lemma~\ref{lem:tree-row-reduction}). Let $L \in \GL_{|V|}(\Z[t_e : e \in E])$ be the unit lower-triangular parent--child subtraction matrix fixing row~$o$ and replacing row $c(e)$ by row $c(e)$ minus $t_e$ times row $p(e)$ (in bottom-up order). Direct path-product cancellation gives
+\[
+ L M_{V,V} L^\top = D_0 := \diag\bigl(1, (1 - t_e^2)_{e \in E}\bigr).
+\]
+For any edge $e = (p(e), c(e))$ and any $I \in \mathcal{O}_S$, the proof of Lemma~\ref{lem:tree-row-reduction} shows $N_{c(e), I} = t_e N_{p(e), I}$ when $b_e(I) = 0$ and $N_{p(e), I} = t_e N_{c(e), I}$ when $b_e(I) = 1$. Hence $(L N)_{c(e), I} = 0$ when $b_e(I) = 0$ and $(L N)_{c(e), I} = (1 - t_e^2) N_{c(e), I}$ when $b_e(I) = 1$. Defining $\widetilde{C} \in \Z[t_e : e \in E]^{|V| \times 2^{s-1}}$ by $\widetilde{C}_{o, I} := N_{o, I}$ and $\widetilde{C}_{c(e), I} := b_e(I) N_{c(e), I}$, we have $L N = D_0 \widetilde{C}$. Setting $C := L^\top \widetilde{C} \in \Z[t_e : e \in E]^{|V| \times 2^{s-1}}$ gives $L M_{V,V} C = L M_{V,V} L^\top \widetilde{C} = D_0 \widetilde{C} = L N$, and multiplying on the left by $L^{-1}$ yields~\eqref{eq:N-eq-MC}, proving~(a).
+
+For~(b), since $\det(M_{V,V}) = \prod_{e \in E}(1 - t_e^2) \ne 0$ in $\Z[t_e : e \in E]$, each column of $C$ is uniquely determined by $M_{V,V} C_{\bullet, I} = N_{\bullet, I}$. For $I = \{a\}$ ($a \in S$), $N_{v, \{a\}} = t_{va} = (M_{V,V})_{v, a}$ for every $v \in V$, so $C_{\bullet, \{a\}} = \mathbf{e}_a$. For a triple $I = \{a, b, c\}$ with median $u \in V \setminus S$, set $y := t_{bc}\mathbf{e}_a + t_{ac}\mathbf{e}_b + t_{ab}\mathbf{e}_c - 2 t_{ua} t_{ub} t_{uc}\mathbf{e}_u$. Since $P(u, a)$, $P(u, b)$, $P(u, c)$ are pairwise edge-disjoint, $t_{bc} = t_{ub} t_{uc}$, $t_{ac} = t_{ua} t_{uc}$, and $t_{ab} = t_{ua} t_{ub}$. For any vertex $v \in V$:
+\begin{itemize}[nosep]
+ \item if $v$ lies in the component of $T \setminus \{u\}$ containing $a$, then $P(v, b)$ and $P(v, c)$ both pass through~$u$, so $t_{vb} t_{ac} = t_{vc} t_{ab} = t_{vu} t_{ua} t_{ub} t_{uc}$, leaving $(M_{V,V} y)_v = t_{va} t_{bc} = N_{v, \{a,b,c\}}$ (as $F_{\{a, b, c\} \triangle \{v\}} = P(v, a) \sqcup P(b, c)$, with $P(a, a) = \emptyset$); symmetrically if $v$ lies in the $b$- or $c$-component;
+ \item if $v = u$ or $v$ lies in any other component of $T \setminus \{u\}$, then $P(v, a)$, $P(v, b)$, and $P(v, c)$ all pass through~$u$, so $t_{va} t_{bc} = t_{vb} t_{ac} = t_{vc} t_{ab} = t_{vu} t_{ua} t_{ub} t_{uc}$, leaving $(M_{V,V} y)_v = (1 + 1 + 1 - 2) t_{vu} t_{ua} t_{ub} t_{uc} = N_{v, \{a,b,c\}}$ (as $F_{\{a, b, c\} \triangle \{v\}} = P(v, u) \sqcup P(u, a) \sqcup P(u, b) \sqcup P(u, c)$).
+\end{itemize}
+Thus $M_{V,V} y = N_{\bullet, \{a,b,c\}}$, proving~\eqref{eq:C-triple}.
+
+For~(c), ordering the rows of $C_0$ with the $s$ leaves $S$ first and the $|V| - s$ internal vertices $V \setminus S$ second, part~(b) makes $C_0$ block upper-triangular with upper-left block $I_s$ and lower-right block $\diag\bigl(-2\, t_{u a_u} t_{u b_u} t_{u c_u}\bigr)_{u \in V \setminus S}$, giving~\eqref{eq:det-C0} immediately (an empty product equal to~$1$ when $s = 2$).
+\end{proof}\uses{lem:tree-row-reduction}
+
+\begin{proof}[Proof of Theorem~\ref{thm:odd-prime-tree-snf}]
+(a) Let $p$ be an odd prime such that $v_p(t_e) = 0$ for all $e \in E$. By Lemma~\ref{lem:path-product-factorization}, $N = M_{V,V} C$ with $C \in \Z_{(p)}^{|V| \times 2^{s-1}}$, and the $|V| \times |V|$ submatrix $C_0$ has $\det(C_0) = \prod_{u \in V \setminus S} (-2\, t_{u a_u} t_{u b_u} t_{u c_u}) \in \Z_{(p)}^\times$ since $p$ is odd and every $t_e \in \Z_{(p)}^\times$. Thus $C \bmod p$ has full row rank $|V|$ over $\F_p$, so every $p$-adic Smith invariant factor of $C$ over $\Z_{(p)}$ is a unit and there exists $Q \in \GL_{2^{s-1}}(\Z_{(p)})$ with $C Q = [I_{|V|} \;\; 0]$. Consequently $N Q = M_{V,V} C Q = [M_{V,V} \;\; 0]$, so $N$ has the exact same $\Z_{(p)}$-Smith normal form as $M_{V,V}$. Since $L M_{V,V} L^\top = \diag(1, (1 - t_e^2)_{e \in E})$ with $L \in \GL_{|V|}(\Z_{(p)})$ and $1 - t_e^2 \ne 0$, the multiset of $p$-adic Smith invariant exponents of $N$ is $\{0\} \cup \{v_p(1 - t_e^2) : e \in E\}$. When every $Z(\sigma_S)$ is also a $p$-unit, Proposition~\ref{prop:boundary-factorization}(b) transfers this exact multiset to~$B$.
+
+(b) For arbitrary $t_e \in \C \setminus \{0, \pm 1\}$, we have $\det(M_{V,V}) = \prod_{e \in E}(1 - t_e^2) \ne 0$ and $\det(C_0) = \prod_{u \in V \setminus S}(-2\, t_{u a_u} t_{u b_u} t_{u c_u}) \ne 0$, so $N = M_{V,V} C$ has rank $|V|$. Whenever $\prod_{\sigma_S} Z(\sigma_S) \ne 0$, the factorization $B = N M_Z^{-1}$ in~\eqref{eq:NB-factorization} (whose algebraic proof holds verbatim over~$\C$) gives $\rank(B) = \rank(N) = |V|$. When $t_e \in (-1, 1) \setminus \{0\}$, every edge weight $1 + t_e \sigma_u \sigma_v$ is strictly positive, so $Z(\sigma_S) > 0$ for all $\sigma_S$. For a trivalent tree with $s \ge 2$ leaves and $n_{\inter} = |V| - s$ internal vertices of degree~$3$, the handshaking identity $s + 3 n_{\inter} = 2(|V| - 1)$ gives $|V| = 2s - 2$, so $\rank(B) = 2s - 2$ for every trivalent tree and every choice of couplings $t_e \in (-1, 1) \setminus \{0\}$.
+\end{proof}\proves{thm:odd-prime-tree-snf}\uses{prop:boundary-factorization,lem:path-product-factorization}
+
+\begin{remark}[Degenerate couplings $t_e = \pm 1$, degree-$2$ vertices, and where $p = 2$ enters]\label{rem:degenerate-edges}
+The factorization $N = M_{V,V} C$ holds over $\Z[t_e : e \in E]$ without inverting $1 - t_e^2$: when some edges have $t_e = \pm 1$, each such edge contributes a zero diagonal entry to $L M_{V,V} L^\top = \diag(1, (1 - t_e^2)_{e \in E})$ while $\det(C_0)$ remains nonzero, dropping $\rank(N)$ by~$1$ per $\pm 1$ edge (deterministic clamping $\sigma_{c(e)} = \pm \sigma_{p(e)}$). By contrast, a degree-$2$ internal vertex $u$ violates the reduced hypothesis: no triple of leaves has median~$u$, and indeed its single child edge $e_1 = (u, b)$ has the same descendant parity bit $b_{e_1} = b_{e_u}$ as its parent edge $e_u$, so $g_{e_1} = t_{e_u}^{-2} g_{e_u}$ drops rank. Finally, the factor $-2$ in~\eqref{eq:det-C0} for each internal vertex $u \in V \setminus S$ already signals why $p = 2$ introduces $|V| - s$ extra powers of~$2$ for equal-$w$ couplings in Theorem~\ref{thm:dyadic-tree-branching}, although the general non-uniform binary-matroid formula~\eqref{eq:dyadic-branching} requires all odd leaf subsets and the row reduction of Lemma~\ref{lem:tree-row-reduction}.
+\end{remark}
+
+\begin{example}[Finite odd-prime and trivalent full-rank checks]\label{ex:odd-prime-trees}
+Certified exact computations in \texttt{verification/verify\_tree\_snf.py} confirm~\eqref{eq:odd-prime-snf} and universal full rank across five reduced tree shapes:
+\begin{itemize}[nosep]
+ \item Single edge $K_2$ ($s = 2$, $t = 2/3$): $\rank(N) = \rank(B) = 2$, $5$-adic exponents of $N$ equal $(0, 1)$, and at the good prime $p = 7$ both $N$ and $B$ have exponents $(0, 0)$.
+ \item Tripod $K_{1,3}$ ($s = 3$, $t = (1/4, 1/2, 1/2)$) at $p = 5$: every $Z(\sigma_S)$ is a $5$-unit, $\rank = 4$, and both $N$ and $B$ have $5$-adic exponents $(0, 0, 0, 1)$.
+ \item Star $K_{1,4}$ ($s = 4$, $t = (1/4, 2/3, 7/18, 1/2)$) at $p = 5$: $\rank = 5$, $5$-adic exponents of $N$ equal $(0, 0, 1, 1, 2)$.
+ \item Five-leaf trivalent caterpillar ($s = 5$, $|V| = 8 = 2s - 2$) with edge couplings $1/2$, $1/4$, $2/3$, $1/3$, $7/18$, $1/2$, $1/4$: $\rank(N) = \rank(B) = 8$, and the $5$-adic exponents of $N$ are $0, 0, 0, 0, 1, 1, 1, 2$.
+ \item Five-leaf tree with internal degrees $4$ and $3$ ($s = 5$, $|V| = 7$) and edge couplings $1/4$, $2/3$, $1/2$, $7/18$, $1/3$, $1/4$: $\rank(N) = \rank(B) = 7$, and the $5$-adic exponents of $N$ are $0, 0, 0, 1, 1, 1, 2$.
+\end{itemize}
+\end{example}

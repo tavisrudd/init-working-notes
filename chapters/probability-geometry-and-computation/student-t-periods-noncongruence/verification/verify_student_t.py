@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Exact and high-precision verification script for Student-t marginal likelihoods,
-Beukers-Heckman classification, symmetric Picard-Fuchs order drops, and the
-index-9 noncongruence subgroup of PSL_2(Z).
+Beukers-Heckman classification, symmetric Picard-Fuchs order drops, the index-9
+noncongruence subgroup of PSL_2(Z), rational torsion classification, and the
+2-adic Galois dichotomy on C_2(t).
 
 Pure Python 3 standard library (fractions, decimal, math, collections,
 itertools, hashlib, io, os, sys). Single-threaded and deterministic.
@@ -1538,6 +1539,373 @@ def verify_general_n_and_locscale(emit):
     emit(f"  t_2 loc-scale n=2 @ (0,1): exact = 4 (rational, no pi), diff={err22:.2e}")
 
 
+# ---------------------------------------------------------------------------
+# Section 5: Symmetric n = 3 rational torsion, closed forms, non-CM & Galois
+# ---------------------------------------------------------------------------
+
+def _int_divisors(n):
+    """Exact positive divisors of a positive integer n via trial division."""
+    n = abs(int(n))
+    if n == 0:
+        raise ValueError("divisors of 0")
+    facs = []
+    d = 2
+    while d * d <= n:
+        e = 0
+        while n % d == 0:
+            n //= d
+            e += 1
+        if e:
+            facs.append((d, e))
+        d = 3 if d == 2 else d + 2
+    if n > 1:
+        facs.append((n, 1))
+    divs = [1]
+    for p, e in facs:
+        cur = []
+        pw = 1
+        for _ in range(e + 1):
+            for x in divs:
+                cur.append(x * pw)
+            pw *= p
+        divs = cur
+    return sorted(divs)
+
+
+def poly_rat_roots(poly):
+    """Return sorted list of all rational roots of nonzero poly in Q[t] via Rational Root Theorem."""
+    poly = p_trim(poly)
+    assert poly, "zero polynomial"
+    roots = set()
+    i0 = 0
+    while i0 < len(poly) and poly[i0] == 0:
+        i0 += 1
+    if i0 > 0:
+        roots.add(Fraction(0))
+        poly = poly[i0:]
+    if len(poly) <= 1:
+        return sorted(roots)
+    lcm_den = 1
+    for c in poly:
+        lcm_den = math.lcm(lcm_den, c.denominator)
+    ints = [int(c * lcm_den) for c in poly]
+    g = 0
+    for v in ints:
+        g = math.gcd(g, abs(v))
+    ints = [v // g for v in ints]
+    c0, cd = abs(ints[0]), abs(ints[-1])
+    p_divs = _int_divisors(c0)
+    q_divs = _int_divisors(cd)
+    for p in p_divs:
+        for q in q_divs:
+            if math.gcd(p, q) != 1:
+                continue
+            for sgn in (1, -1):
+                r = Fraction(sgn * p, q)
+                if p_eval(poly, r) == 0:
+                    roots.add(r)
+    return sorted(roots)
+
+
+def vp_rat(x, p=2):
+    """p-adic valuation of nonzero Fraction x."""
+    x = Fraction(x)
+    assert x != 0
+    v = 0
+    n, d = abs(x.numerator), x.denominator
+    while n % p == 0:
+        n //= p
+        v += 1
+    while d % p == 0:
+        d //= p
+        v -= 1
+    return v
+
+
+def verify_n3_torsion_and_galois(emit):
+    emit("\n== SECTION 5: Symmetric n = 3 Mazur torsion, (K, E) collapse, non-CM & Galois ==")
+
+    # 5a. Complete Mazur rational torsion classification on E_t over Q(t)
+    # Cubic model: Y^2 = X^3 + (t^2+3)X^2 + (3-2t)(t+1)^2 X + (t+1)^4, Q = (0, (t+1)^2)
+    # Short Weierstrass: y^2 = x^3 + A_sw x + B_sw with x = X + (t^2+3)/3, y = Y
+    t_rf = RF([Fraction(0), Fraction(1)])
+    one_rf = RF(1)
+    a2_rf = t_rf * t_rf + RF(3)
+    c_sq = (t_rf + one_rf) * (t_rf + one_rf)
+    A_sw = RF(p_scale(p_mul([Fraction(0), Fraction(1)], [Fraction(-12), Fraction(9), Fraction(6), Fraction(1)]), Fraction(-1, 3)))
+
+    def ec_add_rf(P1, P2):
+        x1, y1 = P1
+        x2, y2 = P2
+        if not (x1 - x2):
+            lam = (RF(3) * x1 * x1 + A_sw) / (RF(2) * y1)
+        else:
+            lam = (y2 - y1) / (x2 - x1)
+        x3 = lam * lam - x1 - x2
+        y3 = lam * (x1 - x3) - y1
+        return (x3, y3)
+
+    Q_sw = (a2_rf / RF(3), c_sq)
+    pts = {1: Q_sw}
+    for k in range(2, 7):
+        pts[k] = ec_add_rf(pts[k - 1], Q_sw)
+
+    # Verify explicit 2Q and 3Q in cubic (X, Y) coordinates
+    X2 = pts[2][0] - a2_rf / RF(3)
+    Y2 = pts[2][1]
+    assert X2.num == [Fraction(-3, 4), Fraction(-3)] and X2.den == [Fraction(1)]
+    assert Y2.num == [Fraction(1, 8), Fraction(7, 4), Fraction(-4)] and Y2.den == [Fraction(1)]
+    X3 = pts[3][0] - a2_rf / RF(3)
+    Y3 = pts[3][1]
+    # Check X(3Q) = 8(t+1)^2(2t-1)(16t+1)/(9(4t+1)^2) and Y(3Q) = -(t+1)^2(20t-1)(256t^3+96t+1)/(27(4t+1)^3)
+    exp_X3 = (
+        RF(8) * c_sq * (RF(2) * t_rf - one_rf) * (RF(16) * t_rf + one_rf)
+        / (RF(9) * (RF(4) * t_rf + one_rf) * (RF(4) * t_rf + one_rf))
+    )
+    exp_Y3 = (
+        RF(-1) * c_sq * (RF(20) * t_rf - one_rf) * RF([Fraction(1), Fraction(96), Fraction(0), Fraction(256)])
+        / (RF(27) * (RF(4) * t_rf + one_rf) * (RF(4) * t_rf + one_rf) * (RF(4) * t_rf + one_rf))
+    )
+    assert not (X3 - exp_X3) and not (Y3 - exp_Y3)
+
+    # Exhaustive check of all Mazur orders k in {2, 3, 4, 5, 6, 7, 8, 9, 10, 12}
+    order_exprs = [
+        (2, pts[1][1]),
+        (3, pts[2][0] - pts[1][0]),
+        (4, pts[2][1]),
+        (5, pts[3][0] - pts[2][0]),
+        (6, pts[3][1]),
+        (7, pts[4][0] - pts[3][0]),
+        (8, pts[4][1]),
+        (9, pts[5][0] - pts[4][0]),
+        (10, pts[5][1]),
+        (12, pts[6][1]),
+    ]
+    pos_roots_by_ord = {}
+    for k_ord, expr in order_exprs:
+        rts = [r for r in poly_rat_roots(expr.num) if r > 0]
+        if rts:
+            pos_roots_by_ord[k_ord] = rts
+    assert pos_roots_by_ord == {
+        4: [Fraction(1, 2)],
+        5: [Fraction(1, 8)],
+        6: [Fraction(1, 20)],
+        12: [Fraction(1, 2)],
+    }
+    # Confirm exact orders 4, 5, 6 (not smaller divisors) and sign of Y(2Q) at t = 1/8, 1/20
+    assert p_eval(Y2.num, Fraction(1, 2)) == 0 and p_eval(c_sq.num, Fraction(1, 2)) > 0
+    assert p_eval(Y2.num, Fraction(1, 8)) > 0 and p_eval((pts[3][1] + pts[2][1]).num, Fraction(1, 8)) == 0
+    assert p_eval(Y2.num, Fraction(1, 20)) > 0 and p_eval(Y3.num, Fraction(1, 20)) == 0
+    emit("  Mazur exhaustive check (k in {2..10, 12}): positive rational torsion t ONLY in {1/2 (ord 4), 1/8 (ord 5), 1/20 (ord 6)}")
+
+    # 5b. 2-adic valuation doubling check for integer t in {1, 2, 3, 5}
+    for tv_i in (1, 2, 3, 5):
+        c_val = Fraction((1 + tv_i) ** 2)
+        a2_v = Fraction(tv_i * tv_i + 3)
+        a4_v = Fraction(3 - 2 * tv_i) * c_val
+        P_cur = (Fraction(0), c_val)
+        for r_step in range(1, 5):
+            x_cur, y_cur = P_cur
+            lam = (3 * x_cur * x_cur + 2 * a2_v * x_cur + a4_v) / (2 * y_cur)
+            x_nxt = lam * lam - a2_v - 2 * x_cur
+            y_nxt = lam * (x_cur - x_nxt) - y_cur
+            P_cur = (x_nxt, y_nxt)
+            assert vp_rat(x_nxt, 2) == -2 * r_step
+            assert vp_rat(y_nxt, 2) == -3 * r_step
+    emit("  Integer t in {1, 2, 3, 5}: 2-adic doubling v_2(X(2^r Q)) = -2r, v_2(Y(2^r Q)) = -3r verified for r = 1..4")
+
+    # 5c. Global non-integrality j(C_2(t)) not in Z and 13 rational CM j-invariants check
+    # Check h(n) = (n+1)^2 (n+4) strictly misses {8, 16, 32, 64, 128, 256}
+    h_vals = [(n + 1) ** 2 * (n + 4) for n in range(6)]
+    assert h_vals == [4, 20, 54, 112, 200, 324]
+    for pw in (8, 16, 32, 64, 128, 256):
+        assert pw not in h_vals
+    # Independent check of all 13 rational CM j-invariants via f^3 + (768 - j_0) f^2 + 3*256^2 f + 256^3 = 0
+    cm_js = [
+        0, 1728, -3375, 8000, -32768, 54000, 287496, -884736,
+        -12288000, 16581375, -884736000, -147197952000, -262537412640768000,
+    ]
+    cm_f_hits = []
+    for j0 in cm_js:
+        # Only divisors of 256^3 = 2^24 can be rational roots of this monic integer cubic
+        f_roots = [
+            sgn * (1 << r)
+            for r in range(25)
+            for sgn in (1, -1)
+            if (sgn * (1 << r) + 256) ** 3 == j0 * (1 << (2 * r))
+        ]
+        for fr in f_roots:
+            if fr < -64:
+                cm_f_hits.append((j0, fr))
+                # (t+1)^2 (t+4) + fr/16 = 0
+                t_poly = [Fraction(4) + Fraction(fr, 16), Fraction(9), Fraction(6), Fraction(1)]
+                assert poly_rat_roots(t_poly) == []
+    assert cm_f_hits == [(0, -256), (-3375, -4096)]
+    # Check A_app(t) = 8t^2 - 8t - 1 has no rational roots (disc = 96)
+    assert poly_rat_roots([Fraction(-1), Fraction(-8), Fraction(8)]) == []
+    emit("  Global non-CM & non-integrality: j(C_2(t)) not in Z for all t in Q_{>0} (all 13 CM j-invariants & A_app != 0 verified)")
+
+    # 5d. Exact Griffiths-Dwork reduction in Q(t)[V] for omega_t and d_t omega_t + de Rham basis determinant
+    # f_t(V) = (1+V)(1 + 2(1-t)V + (1+t)^2 V^2) = 1 + (3-2t)V + (t^2+3)V^2 + (t+1)^2 V^3
+    fV = [
+        one_rf,
+        RF([Fraction(3), Fraction(-2)]),
+        RF([Fraction(3), Fraction(0), Fraction(1)]),
+        c_sq,
+    ]
+    fV_dV = [fV[i] * RF(i) for i in range(1, 4)]
+    fV_dt = [c.deriv() for c in fV]
+
+    def rf_poly_add(A, B):
+        n = max(len(A), len(B))
+        return [(A[i] if i < len(A) else RF(0)) + (B[i] if i < len(B) else RF(0)) for i in range(n)]
+
+    def rf_poly_mul(A, B):
+        out = [RF(0)] * (len(A) + len(B) - 1)
+        for i, a in enumerate(A):
+            for j, b in enumerate(B):
+                out[i + j] = out[i + j] + a * b
+        return out
+
+    def rf_poly_deriv(A):
+        return [A[i] * RF(i) for i in range(1, len(A))]
+
+    den0 = RF(p_scale(p_mul([Fraction(0), Fraction(0), Fraction(1)], p_pow([Fraction(4), Fraction(1)], 2)), 8))
+    al0 = RF([Fraction(-12), Fraction(33)]) / den0
+    be0 = RF([Fraction(-12), Fraction(-3), Fraction(-9)]) / den0
+    p0_rf = RF([Fraction(24), Fraction(-2)]) / den0
+    p1_rf = RF([Fraction(48), Fraction(-60), Fraction(2)]) / den0
+    p2_rf = RF(-2) * be0
+    P_gd = [p0_rf, p1_rf, p2_rf]
+    rhs0 = rf_poly_add(
+        rf_poly_add(rf_poly_mul([al0, be0], fV), rf_poly_mul(rf_poly_deriv(P_gd), fV)),
+        [c * RF(Fraction(-1, 2)) for c in rf_poly_mul(P_gd, fV_dV)],
+    )
+    lhs0 = [RF(0), RF(0), RF(0), one_rf]
+    for i in range(max(len(lhs0), len(rhs0))):
+        a = lhs0[i] if i < len(lhs0) else RF(0)
+        b = rhs0[i] if i < len(rhs0) else RF(0)
+        assert not (a - b), f"GD0 mismatch at V^{i}"
+
+    den1 = RF(p_scale(
+        p_mul(p_mul([Fraction(0), Fraction(0), Fraction(0), Fraction(1)], [Fraction(1), Fraction(1)]),
+              p_pow([Fraction(4), Fraction(1)], 3)),
+        16,
+    ))
+    al1 = RF([Fraction(168), Fraction(-18), Fraction(-567), Fraction(-246)]) / den1
+    be1 = RF([Fraction(168), Fraction(414), Fraction(81), Fraction(105), Fraction(54)]) / den1
+    Q_gd = [
+        RF([Fraction(-336), Fraction(-572), Fraction(-170), Fraction(12)]) / den1,
+        RF([Fraction(-1680), Fraction(-1548), Fraction(1518), Fraction(810), Fraction(-36)]) / den1,
+        RF([Fraction(-3360), Fraction(-2712), Fraction(2268), Fraction(-1404), Fraction(-1206), Fraction(36)]) / den1,
+        RF([Fraction(-3360), Fraction(-4568), Fraction(220), Fraction(-408), Fraction(1038), Fraction(702), Fraction(-12)]) / den1,
+        RF([Fraction(-1680), Fraction(-4332), Fraction(-2514), Fraction(432), Fraction(1518), Fraction(240), Fraction(-120)]) / den1,
+        RF([Fraction(-336), Fraction(-1500), Fraction(-2154), Fraction(-1362), Fraction(-690), Fraction(-426), Fraction(-108)]) / den1,
+    ]
+    lhs1 = [c * RF(Fraction(-3, 2)) for c in rf_poly_mul([RF(0), RF(0), RF(0), one_rf], fV_dt)]
+    rhs1 = rf_poly_add(
+        rf_poly_add(rf_poly_mul([al1, be1], rf_poly_mul(fV, fV)), rf_poly_mul(rf_poly_deriv(Q_gd), fV)),
+        [c * RF(Fraction(-3, 2)) for c in rf_poly_mul(Q_gd, fV_dV)],
+    )
+    for i in range(max(len(lhs1), len(rhs1))):
+        a = lhs1[i] if i < len(lhs1) else RF(0)
+        b = rhs1[i] if i < len(rhs1) else RF(0)
+        assert not (a - b), f"GD1 mismatch at V^{i}"
+
+    det_dr = al0 * be1 - be0 * al1
+    exp_det_dr = (
+        RF(p_scale([Fraction(-1), Fraction(-8), Fraction(8)], -27))
+        / RF(p_scale(
+            p_mul(p_mul([Fraction(0), Fraction(0), Fraction(0), Fraction(0), Fraction(1)], [Fraction(1), Fraction(1)]),
+                  p_pow([Fraction(4), Fraction(1)], 3)),
+            64,
+        ))
+    )
+    assert not (det_dr - exp_det_dr)
+    emit("  Exact Q(t)[V] GD certificates for omega_t & d_t omega_t: det = -27(8t^2-8t-1)/(64 t^4(t+1)(t+4)^3)")
+
+    # 5e. Exact Weierstrass zeta torsion offsets c_{1,k} and 80-digit AGM (K, E) closed-form checks
+    def ec_add_w4(P1, P2, A_val):
+        x1, y1 = P1
+        x2, y2 = P2
+        if x1 == x2:
+            lam = (12 * x1 * x1 + 4 * A_val) / (2 * y1)
+        else:
+            lam = (y2 - y1) / (x2 - x1)
+        x3 = lam * lam / 4 - x1 - x2
+        y3 = lam * (x1 - x3) - y1
+        return (x3, y3), lam
+
+    torsion_specs = [
+        (Fraction(1, 2), 4, Fraction(1, 2), Fraction(-32, 81)),
+        (Fraction(1, 8), 5, Fraction(29, 40), Fraction(-1792, 405)),
+        (Fraction(1, 20), 6, Fraction(49, 60), Fraction(-352000, 19683)),
+    ]
+    for t_rat, k_ord, exp_dk, exp_ck in torsion_specs:
+        Av_rat = -t_rat * (t_rat ** 3 + 6 * t_rat ** 2 + 9 * t_rat - 12) / 3
+        Pw = ((t_rat * t_rat + 3) / 3, 2 * (1 + t_rat) ** 2)
+        Pw2, lam11 = ec_add_w4(Pw, Pw, Av_rat)
+        if k_ord == 4:
+            dk = lam11 / 4
+        elif k_ord == 5:
+            _, lam12 = ec_add_w4(Pw, Pw2, Av_rat)
+            dk = (lam11 + lam12 / 2) / 5
+        else:
+            _, lam12 = ec_add_w4(Pw, Pw2, Av_rat)
+            dk = (lam11 + lam12) / 6
+        assert dk == exp_dk
+        al_v = p_eval(al0.num, t_rat) / p_eval(al0.den, t_rat)
+        be_v = p_eval(be0.num, t_rat) / p_eval(be0.den, t_rat)
+        p0_v = p_eval(p0_rf.num, t_rat) / p_eval(p0_rf.den, t_rat)
+        c_val = -2 * be_v / ((1 + t_rat) ** 2) * dk - p0_v
+        assert c_val == exp_ck
+
+        # 80-digit AGM + double-exponential quadrature cross-check of explicit closed form
+        tv_d = frac_to_dec(t_rat)
+        Av_d = (tv_d * (tv_d + 4)).sqrt() / (1 + tv_d)
+        mu_d = Decimal(1) / 2 + (tv_d + 3) / (2 * (1 + tv_d)) * (tv_d / (tv_d + 4)).sqrt()
+        Kv, Ev = eval_K_E_agm(mu_d)
+        Omega_R = 4 * Kv / ((1 + tv_d) * Av_d.sqrt())
+        Eta_R = (4 / ((1 + tv_d) * Av_d.sqrt())) * ((Av_d - 1) * Kv - 2 * Av_d * Ev)
+        closed_val = (frac_to_dec(al_v) * Omega_R + frac_to_dec(be_v) * Eta_R) / Decimal(k_ord) + frac_to_dec(c_val)
+
+        # Also check explicit printed simplified formulas in Theorem thm:n3-torsion-galois(b)
+        if k_ord == 4:
+            K89, E89 = eval_K_E_agm(Decimal(8) / Decimal(9))
+            printed_val = Decimal(2) / 27 * K89 + Decimal(14) / 27 * E89 - Decimal(32) / 81
+        elif k_ord == 5:
+            s33 = Decimal(33).sqrt()
+            q33 = s33.sqrt()
+            mu5 = Decimal(1) / 2 + 25 * s33 / 594
+            K5, E5 = eval_K_E_agm(mu5)
+            printed_val = (
+                Decimal(256) * s33 * q33 * (297 - 89 * s33) / 539055 * K5
+                + Decimal(45568) * q33 / 16335 * E5
+                - Decimal(1792) / 405
+            )
+        else:
+            s21 = Decimal(21).sqrt()
+            K6, E6 = eval_K_E_agm(Decimal(125) / Decimal(189))
+            printed_val = (
+                -Decimal(704000) * s21 / 321489 * K6
+                + Decimal(2164000) * s21 / 321489 * E6
+                - Decimal(352000) / 19683
+            )
+        assert abs(closed_val - printed_val) < Decimal("1e-70")
+
+        # Direct double-exponential quadrature of F_{3,1}(t) = int_{-inf}^{inf} ((1+u^2)((1+u^2+t)^2 - 4tu^2))^{-3/2} du
+        def fn_f31(u_var, c_var):
+            u2 = u_var * u_var
+            q_val = (1 + u2 + tv_d) ** 2 - 4 * tv_d * u2
+            p_val = (1 + u2) * q_val
+            return Decimal(1) / (p_val * p_val.sqrt())
+
+        quad_val = quad_de_R(fn_f31, h=Decimal("0.015"), N=500)
+        err = abs(quad_val - printed_val)
+        assert err < Decimal("1e-65"), f"t={t_rat} err={err}"
+        emit(f"  t={t_rat} (ord {k_ord}): delta_{k_ord}={dk}, c_{{1,{k_ord}}}={c_val}, 80-digit AGM vs DE quad err={err:.2e}")
+
+
 def main():
     buf = io.StringIO()
 
@@ -1550,6 +1918,7 @@ def main():
     verify_n2_all_m(emit)
     verify_n3_symmetric_and_modular(emit)
     verify_general_n_and_locscale(emit)
+    verify_n3_torsion_and_galois(emit)
     emit("\nALL CHECKS PASSED.")
 
     out_bytes = buf.getvalue().encode("utf-8")

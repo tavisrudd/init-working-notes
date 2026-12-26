@@ -1,5 +1,19 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.101.0
+
+One new chapter:
+
+- Exact Local Smith Invariant Factors and Dyadic Branching of Tree Ising Odd-Walsh Interfaces.
+
+Extended:
+
+- Two-Band Quartic Logarithmic Capacity and Elliptic Néron Heights: new Section 6 bounds the Smith invariant factors over the integers of Hankel matrices of integral quadratic formal series with no rational root over any prime residue field (passing across all primes from known field-level bounds to prove integral rectangular primitivity of M(n, n+b) and the sharp half-degree bound on nonunit Smith factors), proves in the integer Somos-4 family that M(n, n+1) admits an integral right inverse if and only if gcd(1 - c, d) = 1 (forcing cyclic Smith normal form with last invariant factor equal to the determinant magnitude), and as an elementary application in the two-band coprime regime realizes the rescaled Hankel blocks as past-future cross-covariances of stationary real Gaussian processes.
+
+- Periods, Picard-Fuchs Order Drops, and a Noncongruence Subgroup in Student-t Marginal Likelihoods: new Section 6 classifies all positive rational parameters where the relative boundary class on the symmetric three-observation elliptic quotient is torsion as t = 1/2, 1/8, and 1/20 (exact orders 4, 5, and 6), gives exact complete elliptic integral closed forms with rational Weierstrass zeta offsets at those three points, proves global non-integrality of the j-invariant (hence non-CM) and places every positive rational parameter into the known 4-versus-6 dimensional 2-adic Galois dichotomy on the relative cohomology, and adds a conditional algebraic-independence corollary depending on Theorem 7.3 of a machine-produced December 2026 OpenAI preprint whose proof we have not checked and for which we know of no independent check.
+
+No released statement or number has changed.
+
 ## v0.100.0
 
 Two new chapters:

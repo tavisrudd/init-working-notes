@@ -9,10 +9,12 @@ It verifies:
 3. Exact algebraic identities and minimal-model isomorphisms $X' = 4X_m$, $Y' = 8Y_m + 4X_m$ ($u = 2$) for the two non-minimal witnesses $(-3,8)$ ($P(t) = (t^2 - 2t - 8)^2 - 64$, $H_n = 2^{n(n+1)}$ for $0 \le n \le 12$, $\Delta_{\min} = 17$ prime, exact $4$-torsion $P_0$) and $(-11,8)$ ($\Delta_{\min} = 443$ prime, $2P_0 = (3,-1)$, $X_m(3P_0) = -2/9$).
 4. 55-digit `mpmath` checks of the Jacobi triple-product sign and derivative, the two-band moment integrals $s_k = \int_E t^k \frac{\sqrt{|P(t)|}}{2\pi|t|}\,dt$ ($0 \le k \le 7$) for all five integral pairs, $\log\mathrm{cap}(E) = -\log\bigl|(\omega_1/\pi)\theta_1(2v_0, q)/\theta_1'(0, q)\bigr| = \hat{\lambda}_\infty(2P_\infty)$, $\Delta = \mathrm{disc}(P)/256$, the duplication identity $\hat{\lambda}_\infty(2z_0) - 4\hat{\lambda}_\infty(z_0) = -\log|\wp'(z_0)|$, and direct gap quadrature cross-checks on all five integral pairs and on the generic real quartic $P(t) = t^4 - \frac{7}{2}t^3 - \frac{6}{5}t^2 + \frac{39}{5}t + \frac{21}{10}$ (all four base roots $t_0$).
 5. Global canonical height checks across multiples $kP_0$ on `37a1` ($1 \le k \le 9$), `141d1` ($1 \le k \le 7$), $(-1,2)$ ($1 \le k \le 7$, with type-$IV$ shift $+\frac{1}{3}\log 2$), $(-3,8)$ (exact gap $\log 2$), and $(-11,8)$ ($1 \le k \le 6$ on $E_{\min}$, gap $\log 2$ to $< 10^{-48}$), plus an independent Tate doubling limit $h(X'(2^m P_0))/4^m$ ($1 \le m \le 5$) on `37a1`.
+6. Self-certified exact integer Smith normal forms (checking $U M V = D$ with $|\det U| = |\det V| = 1$) across the 35-pair Somos-4 grid $c \in [-2, 2]$, $d \in [-3, 3]$ ($1 \le n \le 5$, plus the `37a1` witness $M(2, 3)$), the $b \in \{2, 3, 4\}$ sharp $\lfloor(b+1)/2\rfloor$ bound across six quadratic polynomials ($1 \le n \le 6$, including sharpness at $B(T^{-1}) = T^{-b}$), and the necessity witness $B(T^{-1}) = 1 + T^{-2}$ ($\mathrm{SNF}(M(2, 4)) = (1, 2)$).
+7. Stationary Gaussian Toeplitz positivity for $(c, d) = (0, 1)$ with $L = 5$, $\gamma(0) = 11$ (exact rational Sylvester criterion on all 8 leading principal minors and 55-digit minimum eigenvalue $> 0$), together with $\sum_{j=1}^n \log\sigma_j(\Gamma(n, n)) = \log H_n - n(n - 1)\log L$ for $1 \le n \le 6$.
 
 ## Replay
 
-Run from this directory (single-threaded, about 5 seconds, Python 3.14.3 with `mpmath` 1.4.1):
+Run from this directory (single-threaded, about 3 seconds, under 30 MB RAM, Python with `mpmath`):
 
     uv run -q --no-project --with mpmath python3 verify_capacity.py --check
 
@@ -20,9 +22,9 @@ The output without `--check` must match `verify_capacity.txt` byte for byte.
 
 ## SHA-256
 
-- `verify_capacity.py`: `acb5ef63e449a7e5a9c8694c40684fcdea0ebf6160d290027b38695a83905da9`
-- `verify_capacity.txt`: `a984b0435e51db58ad43adda23262dc028b2bcbafb0197e260a0a4891e8ad7ab`
+- `verify_capacity.py`: `9f76c3deac4ed2aa8a8201b153012b63eca9f3361defd39e096ca4c1ba5ecca0`
+- `verify_capacity.txt`: `5ce054421d9a9bf5b95fb689545529c209a266909863856b534562d78e9462f5`
 
 ## Trust boundary
 
-All theorems in the chapter are proved analytically in the text. This script provides exact rational checks of finite instances and 55-digit floating-point cross-checks (not interval arithmetic) for the numerical values quoted in the examples, the generic quartic check, and the valuation observation $v_2(H_n) = \lfloor(n^2+n+1)/3\rfloor$ for $0 \le n \le 40$.
+All theorems, corollaries, and propositions in the chapter are proved analytically in the text. This script provides exact rational and integer checks (with unimodular Smith-form certificates) of finite instances and 55-digit floating-point cross-checks (not interval arithmetic) for the numerical values quoted in the examples, the generic quartic check, the valuation observation $v_2(H_n) = \lfloor(n^2+n+1)/3\rfloor$ for $0 \le n \le 40$, and the Toeplitz singular-value checks.

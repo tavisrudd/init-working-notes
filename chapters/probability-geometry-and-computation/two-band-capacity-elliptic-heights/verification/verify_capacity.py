@@ -25,6 +25,15 @@ Deterministic, single-threaded, exact integer/rational arithmetic plus 55-digit 
        u = 2, Delta_min = 17, 4-torsion P_0, log cap(E) = log(2), 2*h_BSD(P_0) = 0.
      - Non-minimal infinite-order witness (-11, 8): u = 2, Delta_min = 443, 2*P_0 = (3, -1)
        and 3*P_0 has X_min = -2/9, log cap(E) - 2*h_BSD(P_0) = log(2).
+  5. Rectangular Hankel primitivity, sharp floor((b+1)/2) Smith-factor bound, and Gaussian realization:
+     - Self-certified exact integer Smith normal form (verifying U*M*V = D with |det U| = |det V| = 1).
+     - Exhaustive 35-pair Somos-4 grid c in [-2, 2], d in [-3, 3] for n = 1..5: M(n, n+1) primitive
+       iff gcd(1-c, d) = 1, and cyclic SNF diag(1, ..., 1, |H_n|) whenever gcd(1-c, d) = 1.
+     - Higher-b checks (b = 2, 3, 4) for sharpness B(1/T) = T^{-b} and irreducible examples (n = 1..6),
+       plus necessity witness B(1/T) = 1 + T^{-2} (SNF(M(2, 4)) = (1, 2)).
+     - Stationary Gaussian Toeplitz PSD check for (c, d) = (0, 1) with L = 5, gamma(0) = 11
+       (exact rational Sylvester leading minors and 55-digit minimum eigenvalue > 0), plus
+       sum log sigma_j(Gamma(n, n)) = log H_n - n(n-1) log L for n = 1..6.
 
 Replay (from this directory):
   uv run -q --no-project --with mpmath python3 verify_capacity.py --check
@@ -133,6 +142,111 @@ def is_prime(n):
             return False
         d += 1
     return True
+
+
+def mat_mul_int(A, B):
+    n, k, m = len(A), len(B), len(B[0])
+    return [[sum(A[i][r] * B[r][j] for r in range(k)) for j in range(m)] for i in range(n)]
+
+
+def snf_int(mat):
+    """Exact self-certified Smith normal form over Z: returns invariant factors diag."""
+    n = len(mat)
+    m = len(mat[0])
+    A = [[int(v) for v in row] for row in mat]
+    U = [[1 if i == j else 0 for j in range(n)] for i in range(n)]
+    V = [[1 if i == j else 0 for j in range(m)] for i in range(m)]
+    r_lim = min(n, m)
+    for k in range(r_lim):
+        while True:
+            best = None
+            best_pos = None
+            for i in range(k, n):
+                for j in range(k, m):
+                    val = abs(A[i][j])
+                    if val != 0 and (best is None or val < best):
+                        best = val
+                        best_pos = (i, j)
+            if best is None:
+                break
+            pi, pj = best_pos
+            if pi != k:
+                A[k], A[pi] = A[pi], A[k]
+                U[k], U[pi] = U[pi], U[k]
+            if pj != k:
+                for i in range(n):
+                    A[i][k], A[i][pj] = A[i][pj], A[i][k]
+                for i in range(m):
+                    V[i][k], V[i][pj] = V[i][pj], V[i][k]
+            if A[k][k] < 0:
+                A[k] = [-v for v in A[k]]
+                U[k] = [-v for v in U[k]]
+            piv = A[k][k]
+            changed = False
+            for i in range(k + 1, n):
+                if A[i][k] != 0:
+                    q = A[i][k] // piv
+                    for j in range(k, m):
+                        A[i][j] -= q * A[k][j]
+                    for j in range(n):
+                        U[i][j] -= q * U[k][j]
+                    if A[i][k] != 0:
+                        changed = True
+            if changed:
+                continue
+            for j in range(k + 1, m):
+                if A[k][j] != 0:
+                    q = A[k][j] // piv
+                    for i in range(k, n):
+                        A[i][j] -= q * A[i][k]
+                    for i in range(m):
+                        V[i][j] -= q * V[i][k]
+                    if A[k][j] != 0:
+                        changed = True
+            if changed:
+                continue
+            bad_row = None
+            for i in range(k + 1, n):
+                for j in range(k + 1, m):
+                    if A[i][j] % piv != 0:
+                        bad_row = i
+                        break
+                if bad_row is not None:
+                    break
+            if bad_row is not None:
+                for j in range(k, m):
+                    A[k][j] += A[bad_row][j]
+                for j in range(n):
+                    U[k][j] += U[bad_row][j]
+                continue
+            break
+    # Self-certify unimodularity and divisibility
+    assert mat_mul_int(mat_mul_int(U, mat), V) == A
+    assert abs(det_frac(U)) == 1 and abs(det_frac(V)) == 1
+    for i in range(n):
+        for j in range(m):
+            if i != j:
+                assert A[i][j] == 0
+    diag = [A[i][i] for i in range(r_lim)]
+    for i in range(r_lim):
+        assert diag[i] >= 0
+        if i + 1 < r_lim:
+            if diag[i] == 0:
+                assert diag[i + 1] == 0
+            else:
+                assert diag[i + 1] % diag[i] == 0
+    return diag
+
+
+def quad_hankel_series(B_coeffs, max_idx):
+    # Unique solution F(T) = sum_{k>=0} s_k T^{-k-1} of F^2 + (2 - T)F + sum_{j=0}^b B_j T^{-j} = 0
+    s = [0] * (max_idx + 1)
+    for m in range(max_idx + 1):
+        bm = B_coeffs[m] if m < len(B_coeffs) else 0
+        t2 = 2 * s[m - 1] if m >= 1 else 0
+        conv = sum(s[i] * s[m - 2 - i] for i in range(m - 1)) if m >= 2 else 0
+        s[m] = t2 + conv + bm
+    return s
 
 
 def run_checks(out):
@@ -495,6 +609,99 @@ def run_checks(out):
     h_bsd_37 = mp.mpf("0.0511114082399688402358860997569420216095382022808")
     assert abs(tate_vals[-1] - h_bsd_37) < mp.mpf("1e-3")
     out(f"6. 37a1 Tate limit m=1..5: {[mp.nstr(v, 10) for v in tate_vals]}")
+
+    # 7. Exhaustive 35-pair Somos-4 grid c in [-2, 2], d in [-3, 3], n = 1..5
+    grid_pairs = 0
+    for c_par in range(-2, 3):
+        for d_par in range(-3, 4):
+            s_seq = quad_hankel_series([1 - c_par, -d_par], 12)
+            # Confirm match with series_moments
+            s_ref = [int(v) for v in series_moments(F(c_par), F(d_par), 11)]
+            assert s_seq[:11] == s_ref[:11]
+            g = math.gcd(abs(1 - c_par), abs(d_par))
+            for n in range(1, 6):
+                M_rect = [[s_seq[i + j] for j in range(n + 1)] for i in range(n)]
+                M_sq = [[s_seq[i + j] for j in range(n)] for i in range(n)]
+                snf_r = snf_int(M_rect)
+                snf_s = snf_int(M_sq)
+                Hn = abs(int(det_frac(M_sq)))
+                if g == 1:
+                    assert snf_r == [1] * n
+                    assert snf_s == [1] * (n - 1) + [Hn]
+                elif g == 0:
+                    assert all(v == 0 for row in M_rect for v in row)
+                    assert snf_r == [0] * n
+                else:
+                    assert snf_r != [1] * n
+            grid_pairs += 1
+    # Concrete n=2 witness on 37a1: M(2,3) = [[1,1,3],[1,3,8]]
+    s_37 = quad_hankel_series([1, -1], 6)
+    M23_37 = [[s_37[i + j] for j in range(3)] for i in range(2)]
+    assert M23_37 == [[1, 1, 3], [1, 3, 8]]
+    assert int(det_frac([[1, 1], [1, 3]])) == 2
+    assert int(det_frac([[1, 3], [3, 8]])) == -1
+    out(f"7. Somos-4 Hankel SNF grid c in [-2,2], d in [-3,3] ({grid_pairs} pairs, n=1..5) + 37a1 M(2,3): PASS")
+
+    # 8. Higher-b sharp floor((b+1)/2) bound (b = 2, 3, 4; n = 1..6) and necessity witness B = 1 + T^{-2}
+    s_bad = quad_hankel_series([1, 0, 1], 8)
+    assert s_bad[:5] == [1, 2, 6, 16, 48]
+    M_bad = [[s_bad[i + j] for j in range(4)] for i in range(2)]
+    assert snf_int(M_bad) == [1, 2]
+    higher_b_cases = [
+        (2, [0, 0, 1]),
+        (2, [1, 1, 1]),
+        (2, [3, 1, 2]),
+        (3, [0, 0, 0, 1]),
+        (3, [1, 0, 0, 1]),
+        (4, [0, 0, 0, 0, 1]),
+    ]
+    for b_deg, B_c in higher_b_cases:
+        s_seq = quad_hankel_series(B_c, 20)
+        bound = (b_deg + 1) // 2
+        for n in range(1, 7):
+            M_rect = [[s_seq[i + j] for j in range(n + b_deg)] for i in range(n)]
+            M_sq = [[s_seq[i + j] for j in range(n)] for i in range(n)]
+            assert snf_int(M_rect) == [1] * n
+            snf_s = snf_int(M_sq)
+            nonunits = sum(1 for x in snf_s if x != 1)
+            assert nonunits <= bound
+            if b_deg == 2:
+                assert snf_s == [1] * (n - 1) + [abs(int(det_frac(M_sq)))]
+        if B_c[:-1] == [0] * b_deg and B_c[-1] == 1:
+            assert all(s_seq[j] == 0 for j in range(b_deg))
+            assert s_seq[b_deg] == 1
+            assert all(s_seq[i + j] == 0 for i in range(bound) for j in range(bound))
+    out("8. Higher-b sharp floor((b+1)/2) bound (b=2,3,4; 6 polynomials, n=1..6) + necessity witness B=1+T^{-2} (SNF=(1,2)): PASS")
+
+    # 9. Stationary Gaussian Toeplitz PSD check for (0, 1): R_E = t_4 < 4 < L = 5, gamma(0) = 11 > 10
+    rts01 = sorted(mp.re(z) for z in mp.polyroots([1, -4, 0, 4, 0]))
+    R_E_01 = max(abs(rts01[0]), abs(rts01[3]))
+    assert R_E_01 < mp.mpf(4)
+    L_val = 5
+    gamma0 = 11
+    assert gamma0 > 2 * mp.mpf(1) / (1 - R_E_01 / L_val)
+    s01_g = quad_hankel_series([1, -1], 20)
+    gam_exact = [F(gamma0)] + [F(s01_g[k - 1], L_val ** (k - 1)) for k in range(1, 16)]
+    T8_exact = [[gam_exact[abs(i - j)] for j in range(8)] for i in range(8)]
+    # Exact rational Sylvester criterion on all 8 leading principal minors
+    for k_sz in range(1, 9):
+        sub_k = [[T8_exact[i][j] for j in range(k_sz)] for i in range(k_sz)]
+        assert det_frac(sub_k) > 0
+    T8_mp = mp.matrix([[mp.mpf(T8_exact[i][j].numerator) / mp.mpf(T8_exact[i][j].denominator) for j in range(8)] for i in range(8)])
+    eigs_T8, _ = mp.eigsy(T8_mp)
+    min_eig_T8 = min(eigs_T8)
+    assert min_eig_T8 > 0
+    # Verify Gamma(n, n) = D_n M(n, n) D_n and sum log sigma_j = log H_n - n(n-1) log L for n = 1..6
+    for n in range(1, 7):
+        G_nn = mp.matrix(
+            [[mp.mpf(s01_g[i + j]) / (mp.mpf(L_val) ** (i + j)) for j in range(n)] for i in range(n)]
+        )
+        eigs_G, _ = mp.eigsy(G_nn)
+        sv_sum = sum(mp.log(abs(ev)) for ev in eigs_G)
+        Hn_val = int(det_frac([[s01_g[i + j] for j in range(n)] for i in range(n)]))
+        rhs = mp.log(mp.mpf(Hn_val)) - n * (n - 1) * mp.log(mp.mpf(L_val))
+        assert abs(sv_sum - rhs) < mp.mpf("1e-45")
+    out(f"9. Stationary Gaussian (0,1) L={L_val}, gamma(0)={gamma0}: 8x8 Toeplitz Sylvester>0, min_eig={mp.nstr(min_eig_T8, 10)}, sv_sum n=1..6 PASS")
 
 
 def main():
