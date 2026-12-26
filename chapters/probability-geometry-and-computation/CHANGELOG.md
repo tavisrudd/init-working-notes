@@ -1,5 +1,26 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.91.0
+
+Two new chapters:
+
+- How Many Chances Force a Dirichlet Law of the Shares if a Sample and One Shared Coin Choose the Blocks?
+- Repairing Two Summaries of a Reversible Chain at Once Costs at Most 2π Times the Defect over an Angle Gap, in Operator Norm with Signed Entries.
+
+Extended:
+
+- Any d-1 Observers Can See Only Coin Tosses While All d See the Arrow of Time. Theorem 4.8 now holds for all rates in [0, infinity], where it was stated for finite rates: two yes/no observers of a chain with four states who together determine the state can have any two rates that are at most the rate of both together. New Lemmas 4.9 and 4.10 prove the infinite case.
+
+Extended:
+
+- Every Two-Way Block Law of an Ergodic Record Allows Arbitrarily Small Irreversibility Rates. New Corollary 4.4 and Theorem 4.5: if the joint probability of past and future events of a record is at most a given factor times the product of their probabilities, one word that is more than max(1, factor - 1) times as frequent as its reversal forces a positive irreversibility rate, with an explicit bound. No earlier statement changes.
+
+Extended:
+
+- On a Driven Ring, Every Yes/No Question Shows the Direction of Time Once the Right Step Is Slowed. New Theorem 4.5: the constant in the lower bound for the dissipation of a slow memory that decides between two resting laws is exact as the error tends to 0, if the clock of the memory is not counted. No earlier statement changes.
+
+One released statement has changed, Theorem 4.8 of the chapter on several observers, which is now more general; no released number has changed.
+
 ## v0.90.0
 
 Extended:

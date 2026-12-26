@@ -1,5 +1,14 @@
 # Statistics and Information: changes
 
+## v0.91.0
+
+Two new chapters:
+
+- Functions on a Finite Table with Impossible Cells Split into Interactions Exactly When the Complex of Its Possible Cells Is Cohen-Macaulay.
+- Asymmetric Covariances Force Irreversibility in Stationary Gaussian Records with Bounded Spectral Density.
+
+No released statement or number has changed.
+
 ## v0.90.0
 
 Extended:

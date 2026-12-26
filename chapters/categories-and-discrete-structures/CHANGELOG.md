@@ -1,5 +1,13 @@
 # Categories, Logic and Discrete Structures: changes
 
+## v0.91.0
+
+Extended:
+
+- Three Exact Reductions of a Markov Chain That Each Forget a Different One of Three Coordinates Force the Triple If Every State Has at Most Three Successors. New Proposition 2.4: a quick test by deleting cells of the refinement, which is sufficient for matrices over a cancellative monoid, and the smallest examples where it is not necessary. New Example 4.4: five states on which symmetric chains do not reach the bound of Theorem 4.2. No earlier statement changes.
+
+No released statement or number has changed.
+
 ## v0.86.0
 
 One new chapter:

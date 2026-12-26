@@ -1,5 +1,13 @@
 # Positivity and Hidden Structure: changes
 
+## v0.91.0
+
+Extended:
+
+- Gluing the Laws of All k-Subsets of n Variables Costs, at Worst, Negative Mass of Order n to the Power k-1 for Fixed k ≥ 2. Added the price for several parties with several settings each, the worst pair laws of n bits with bounds for the constant, and the exact values for three to nine bits, which a program checks. No earlier statement changes.
+
+No released statement or number has changed.
+
 ## v0.89.0
 
 One new chapter:
