@@ -18,9 +18,9 @@ Tavis Rudd · Working notes · December 2026
 - **[Part D. Positivity and Hidden Structure](#part-d-positivity-and-hidden-structure)** · 54 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/positivity-and-hidden-structure.pdf)
 - **[Part E. Categories, Logic and Discrete Structures](#part-e-categories-logic-and-discrete-structures)** · 26 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/categories-and-discrete-structures.pdf)
 - **[Part F. Harmonic Analysis and Interpolation](#part-f-harmonic-analysis-and-interpolation)** · 2 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf)
-- **[Part G. Arithmetic Geometry and Representation Theory](#part-g-arithmetic-geometry-and-representation-theory)** · 3 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
+- **[Part G. Arithmetic Geometry and Representation Theory](#part-g-arithmetic-geometry-and-representation-theory)** · 4 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
 
-240 chapters in all.
+241 chapters in all.
 <!-- end -->
 
 [TeX source](main.tex) · [Build](#build)
@@ -289,9 +289,10 @@ This volume collects theorems with complete proofs, one topic to a chapter. Each
 
 ### Part G. Arithmetic Geometry and Representation Theory
 
-1. **[Sparse Relations among Averaged Weyl Densities of Spanning Reduced Subsystems in Type BC](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=4).** Every nonzero rational relation among the averaged Weyl densities of distinct signed-permutation classes of spanning reduced subsystems in type BC has at least five terms. A computer-assisted calculation gives 48 as the minimum of rank times support.
-2. **[Principal Polarizations on Powers of Trace Kernels](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=9).** For a positive-dimensional principally polarized abelian variety and a finite separable extension of degree at least two, we classify principally polarizable powers of the trace kernel when its base variety has only integer endomorphisms over the Galois closure, and mixed powers with the dual for doubly transitive actions of degree at least three.
-3. **[Gaussian Rayleigh Quotients, Adjacent SLE(8) Partition Functions, and Real Periods](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=15).** For 2m distinct ordered real points with m ≥ 2, the normalized gap coefficient determinant of the standard real Gaussian Rayleigh quotient equals the adjacent SLE(8) boundary function divided by π times the fourth root of the Vandermonde, and for a rational spectral polynomial multiplying by 4 to the power m−1 gives the total real Jacobian period in the chosen forms.
+1. **[Sparse Relations among Averaged Weyl Densities of Spanning Reduced Subsystems in Type BC](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=5).** Every nonzero rational relation among the averaged Weyl densities of distinct signed-permutation classes of spanning reduced subsystems in type BC has at least five terms. A computer-assisted calculation gives 48 as the minimum of rank times support.
+2. **[Principal Polarizations on Powers of Trace Kernels](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=10).** For a positive-dimensional principally polarized abelian variety and a finite separable extension of degree at least two, we classify principally polarizable powers of the trace kernel when its base variety has only integer endomorphisms over the Galois closure, and mixed powers with the dual for doubly transitive actions of degree at least three.
+3. **[Gaussian Rayleigh Quotients, Adjacent SLE(8) Partition Functions, and Real Periods](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=16).** For 2m distinct ordered real points with m ≥ 2, the normalized gap coefficient determinant of the standard real Gaussian Rayleigh quotient equals the adjacent SLE(8) boundary function divided by π times the fourth root of the Vandermonde, and for a rational spectral polynomial multiplying by 4 to the power m−1 gives the total real Jacobian period in the chosen forms.
+4. **[Testing Full Symplectic Monodromy by Mean Extension Orders](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=20).** Using qualitative Sato–Tate over a number field, we show that a full symplectic auxiliary of dimension h greater than g ≥ 1 tests full symplectic symmetry of a g-dimensional abelian variety by whether the mean normalized extension order equals binomial(g+h,g).
 <!-- end -->
 
 The table of theorems at the front of each PDF gives the version in which each statement first appeared. New chapters go at the end of their part, so adding one does not change the existing numbers of chapters and theorems.
