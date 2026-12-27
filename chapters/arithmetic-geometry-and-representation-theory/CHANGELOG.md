@@ -25,3 +25,7 @@ The chapter on Weyl densities now classifies the eight-term multiples of the deg
 ## v0.118.0
 
 The Lean companion covers three steps in this part. For Weyl densities it proves a five-term lower bound for polynomial relations under explicit evaluation hypotheses. For trace kernels it deduces cyclicity from an equivariant isomorphism between corresponding positive powers of the augmentation lattice and its dual for a faithful transitive action of a finite group on a nonempty finite set. For Gaussian periods it proves determinant positivity for continuous weights on closed intervals.
+
+## v0.119.0
+
+Transfers of Curve Classes on Powers of Odd Cyclic Trace Kernels (chapter trace-cycle-descent) computes the quotient by transfers on every positive power for a non-CM elliptic curve over ℚ and a cyclic extension of odd degree n greater than one. Mixed intersections of integral Cartier divisors individually defined over ℚ vanish there. The minimal class of any principal polarization over ℚ has order n.

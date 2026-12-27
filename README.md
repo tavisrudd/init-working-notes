@@ -18,9 +18,9 @@ Tavis Rudd · Working notes · December 2026
 - **[Part D. Positivity and Hidden Structure](#part-d-positivity-and-hidden-structure)** · 54 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/positivity-and-hidden-structure.pdf)
 - **[Part E. Categories, Logic and Discrete Structures](#part-e-categories-logic-and-discrete-structures)** · 26 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/categories-and-discrete-structures.pdf)
 - **[Part F. Harmonic Analysis and Interpolation](#part-f-harmonic-analysis-and-interpolation)** · 3 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf)
-- **[Part G. Arithmetic Geometry and Representation Theory](#part-g-arithmetic-geometry-and-representation-theory)** · 5 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
+- **[Part G. Arithmetic Geometry and Representation Theory](#part-g-arithmetic-geometry-and-representation-theory)** · 6 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
 
-243 chapters in all.
+244 chapters in all.
 <!-- end -->
 
 [TeX source](main.tex) · [Build](#build)
@@ -295,6 +295,7 @@ This volume collects theorems with complete proofs, one topic to a chapter. Each
 3. **[Gaussian Rayleigh Quotients, Adjacent SLE(8) Partition Functions, and Real Periods](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=31).** For 2m distinct ordered real points with m ≥ 2, the normalized gap coefficient determinant of the standard real Gaussian Rayleigh quotient equals the adjacent SLE(8) boundary function divided by π times the fourth root of the Vandermonde, and for a rational spectral polynomial multiplying by 4 to the power m−1 gives the total real Jacobian period in the chosen forms.
 4. **[Testing Full Symplectic Monodromy by Mean Extension Orders](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=35).** Using qualitative Sato–Tate over a number field, we show that a full symplectic auxiliary of dimension h greater than g ≥ 1 tests full symplectic symmetry of a g-dimensional abelian variety by whether the mean normalized extension order equals binomial(g+h,g).
 5. **[Zeros from Split-Cubic Counts under the Riemann Hypothesis and Two Prime Estimates for Odd Symmetric Powers](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=40).** Fix a positive odd symmetric power of the elliptic curve attached to a fixed cubic pencil. Under its Riemann hypothesis and two power-saving prime estimates, the triangular sum of split counts equals a quadratic term, a constant and a cosine series up to exponentially small error. Its values on any tail determine all zero multiplicities.
+6. **[Transfers of Curve Classes on Powers of Odd Cyclic Trace Kernels](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=44).** For a non-CM elliptic curve over ℚ and a cyclic extension of odd degree n greater than one, on every positive power of the trace kernel the minimal class of any principal polarization over ℚ has order n modulo transfers from the extension and mixed intersections of integral Cartier divisors individually defined over ℚ.
 <!-- end -->
 
 The table of theorems at the front of each PDF gives the version in which each statement first appeared. New chapters go at the end of their part, so adding one does not change the existing numbers of chapters and theorems.
