@@ -1,0 +1,186 @@
+import TavisRudd.Papers.InitWorkingNotes.PaperInterface
+
+/-!
+# Kernel dependencies and elaborated types of explicitly named public declarations
+-/
+
+#print axioms TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.discreteGreen
+#print axioms TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.discreteGreen_laplacian
+#print axioms TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.cyclicFourGram
+#print axioms TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.cyclicFourRealBlock
+#print axioms TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.cyclicFourRealBlock_diag_even
+#print axioms TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.cyclicFourComplexBlock
+#print axioms TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.cyclicFour_gram_det_factorization
+#print axioms TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.Cocycle1
+#print axioms TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.coboundary1
+#print axioms TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.coboundarySubgroup
+#print axioms TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.H1
+#print axioms TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.H1.map
+#print axioms TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.H1.congr
+#print axioms TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.PermMod
+#print axioms TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.AugKernel
+#print axioms TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.constSubgroup
+#print axioms TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.AugDual
+#print axioms TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.exists_h1_augKernel_order_card
+#print axioms TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.exponent_nsmul_h1_augDual_eq_zero
+#print axioms TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.isCyclic_of_pow_augKernel_equiv_augDual
+#print axioms TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.SpanVar
+#print axioms TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.bVar
+#print axioms TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.cVar
+#print axioms TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.dVar
+#print axioms TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.relR6
+#print axioms TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.relG
+#print axioms TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.relR10
+#print axioms TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.saturation_R10
+#print axioms TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.ExtSpanVar
+#print axioms TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.saturation_R6
+#print axioms TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.relG_support_card
+#print axioms TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.relR6_support_card
+#print axioms TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.relR10_support_card
+#print axioms TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.thX
+#print axioms TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.thB
+#print axioms TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.thC
+#print axioms TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.thD
+#print axioms TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.evalTH
+#print axioms TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.evalTH_relR6
+#print axioms TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.evalTH_relG2
+#print axioms TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.evalTH_relR10
+#print axioms TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.coeffSlice
+#print axioms TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.universal_five_term_support
+#print axioms TavisRudd.Papers.InitWorkingNotes.MinimalKillingModule.fixedSubgroup
+#print axioms TavisRudd.Papers.InitWorkingNotes.MinimalKillingModule.connectingHom
+#print axioms TavisRudd.Papers.InitWorkingNotes.MinimalKillingModule.exact_connecting_map
+#print axioms TavisRudd.Papers.InitWorkingNotes.MinimalKillingModule.card_killing_module_ge
+#print axioms TavisRudd.Papers.InitWorkingNotes.MinimalKillingModule.fixedPullback
+#print axioms TavisRudd.Papers.InitWorkingNotes.MinimalKillingModule.pullback_fixed_quotient
+#print axioms TavisRudd.Papers.InitWorkingNotes.MinimalKillingModule.not_prime_dvd_choose_prime_pow_sub_one
+#print axioms TavisRudd.Papers.InitWorkingNotes.MinimalKillingModule.padicValNat_choose_prime_pow
+#print axioms TavisRudd.Papers.InitWorkingNotes.MinimalKillingModule.unipotentNormPoly
+#print axioms TavisRudd.Papers.InitWorkingNotes.MinimalKillingModule.unipotentNormPoly_coeff
+#print axioms TavisRudd.Papers.InitWorkingNotes.MinimalKillingModule.norm_annihilates_iff
+#print axioms TavisRudd.Papers.InitWorkingNotes.MinimalKillingModule.exact_tower_plateau_iff_rank_zero
+#print axioms TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.MultiaffineCoeff
+#print axioms TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.unitCoeff
+#print axioms TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.vertConv
+#print axioms TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.shiftFactor
+#print axioms TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.shiftCoeff
+#print axioms TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.vertConv_comm
+#print axioms TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.vertConv_assoc
+#print axioms TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.vertConv_unit
+#print axioms TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.vertConv_shiftFactor
+#print axioms TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.shift_vertConv
+#print axioms TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.hyperbolicityCone
+#print axioms TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.hyperbolicityCone_add_subset
+#print axioms TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.elliptope_bound_of_gram
+#print axioms TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.k3_wallach_discriminant
+#print axioms TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.k3_wallach_not_all_real_roots
+#print axioms TavisRudd.Papers.InitWorkingNotes.QuotientWalkMonotonicity.wordWeight
+#print axioms TavisRudd.Papers.InitWorkingNotes.QuotientWalkMonotonicity.evalWord
+#print axioms TavisRudd.Papers.InitWorkingNotes.QuotientWalkMonotonicity.returnWeight
+#print axioms TavisRudd.Papers.InitWorkingNotes.QuotientWalkMonotonicity.quotient_returnWeight_ge
+#print axioms TavisRudd.Papers.InitWorkingNotes.QuotientWalkMonotonicity.quotient_returnWeight_gt_of_kernel_word
+#print axioms TavisRudd.Papers.InitWorkingNotes.QuotientWalkMonotonicity.quotient_logDet_partialSum_ge
+#print axioms TavisRudd.Papers.InitWorkingNotes.QuotientWalkMonotonicity.Heisenberg3
+#print axioms TavisRudd.Papers.InitWorkingNotes.QuotientWalkMonotonicity.heisenbergAb
+#print axioms TavisRudd.Papers.InitWorkingNotes.QuotientWalkMonotonicity.harperGen
+#print axioms TavisRudd.Papers.InitWorkingNotes.QuotientWalkMonotonicity.heisenberg_fourStep_counts
+#print axioms TavisRudd.Papers.InitWorkingNotes.QuotientWalkMonotonicity.heisenberg_fourStep_excess
+#print axioms TavisRudd.Papers.InitWorkingNotes.QuotientWalkMonotonicity.heisenberg_logDet_lower_bound
+#print axioms TavisRudd.Papers.InitWorkingNotes.MCurvePeriodDeterminant.det_lowerBidiag_pm_one
+#print axioms TavisRudd.Papers.InitWorkingNotes.MCurvePeriodDeterminant.det_symplectic_intersection_one
+#print axioms TavisRudd.Papers.InitWorkingNotes.MCurvePeriodDeterminant.densityMatrix
+#print axioms TavisRudd.Papers.InitWorkingNotes.MCurvePeriodDeterminant.det_densityMatrix_eq
+#print axioms TavisRudd.Papers.InitWorkingNotes.MCurvePeriodDeterminant.periodMatrix
+#print axioms TavisRudd.Papers.InitWorkingNotes.MCurvePeriodDeterminant.andreief_vandermonde_pos
+#print axioms TavisRudd.Papers.InitWorkingNotes.MCurvePeriodDeterminant.det_densityMatrix_pos
+
+set_option pp.deepTerms true
+#check @TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.discreteGreen
+#check @TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.discreteGreen_laplacian
+#check @TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.cyclicFourGram
+#check @TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.cyclicFourRealBlock
+#check @TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.cyclicFourRealBlock_diag_even
+#check @TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.cyclicFourComplexBlock
+#check @TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.cyclicFour_gram_det_factorization
+#check @TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.Cocycle1
+#check @TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.coboundary1
+#check @TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.coboundarySubgroup
+#check @TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.H1
+#check @TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.H1.map
+#check @TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.H1.congr
+#check @TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.PermMod
+#check @TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.AugKernel
+#check @TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.constSubgroup
+#check @TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.AugDual
+#check @TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.exists_h1_augKernel_order_card
+#check @TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.exponent_nsmul_h1_augDual_eq_zero
+#check @TavisRudd.Papers.InitWorkingNotes.TraceKernelPolarizability.isCyclic_of_pow_augKernel_equiv_augDual
+#check @TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.SpanVar
+#check @TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.bVar
+#check @TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.cVar
+#check @TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.dVar
+#check @TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.relR6
+#check @TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.relG
+#check @TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.relR10
+#check @TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.saturation_R10
+#check @TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.ExtSpanVar
+#check @TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.saturation_R6
+#check @TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.relG_support_card
+#check @TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.relR6_support_card
+#check @TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.relR10_support_card
+#check @TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.thX
+#check @TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.thB
+#check @TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.thC
+#check @TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.thD
+#check @TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.evalTH
+#check @TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.evalTH_relR6
+#check @TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.evalTH_relG2
+#check @TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.evalTH_relR10
+#check @TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.coeffSlice
+#check @TavisRudd.Papers.InitWorkingNotes.WeylSyzygyIdeal.universal_five_term_support
+#check @TavisRudd.Papers.InitWorkingNotes.MinimalKillingModule.fixedSubgroup
+#check @TavisRudd.Papers.InitWorkingNotes.MinimalKillingModule.connectingHom
+#check @TavisRudd.Papers.InitWorkingNotes.MinimalKillingModule.exact_connecting_map
+#check @TavisRudd.Papers.InitWorkingNotes.MinimalKillingModule.card_killing_module_ge
+#check @TavisRudd.Papers.InitWorkingNotes.MinimalKillingModule.fixedPullback
+#check @TavisRudd.Papers.InitWorkingNotes.MinimalKillingModule.pullback_fixed_quotient
+#check @TavisRudd.Papers.InitWorkingNotes.MinimalKillingModule.not_prime_dvd_choose_prime_pow_sub_one
+#check @TavisRudd.Papers.InitWorkingNotes.MinimalKillingModule.padicValNat_choose_prime_pow
+#check @TavisRudd.Papers.InitWorkingNotes.MinimalKillingModule.unipotentNormPoly
+#check @TavisRudd.Papers.InitWorkingNotes.MinimalKillingModule.unipotentNormPoly_coeff
+#check @TavisRudd.Papers.InitWorkingNotes.MinimalKillingModule.norm_annihilates_iff
+#check @TavisRudd.Papers.InitWorkingNotes.MinimalKillingModule.exact_tower_plateau_iff_rank_zero
+#check @TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.MultiaffineCoeff
+#check @TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.unitCoeff
+#check @TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.vertConv
+#check @TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.shiftFactor
+#check @TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.shiftCoeff
+#check @TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.vertConv_comm
+#check @TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.vertConv_assoc
+#check @TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.vertConv_unit
+#check @TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.vertConv_shiftFactor
+#check @TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.shift_vertConv
+#check @TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.hyperbolicityCone
+#check @TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.hyperbolicityCone_add_subset
+#check @TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.elliptope_bound_of_gram
+#check @TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.k3_wallach_discriminant
+#check @TavisRudd.Papers.InitWorkingNotes.CycleConvolutionCones.k3_wallach_not_all_real_roots
+#check @TavisRudd.Papers.InitWorkingNotes.QuotientWalkMonotonicity.wordWeight
+#check @TavisRudd.Papers.InitWorkingNotes.QuotientWalkMonotonicity.evalWord
+#check @TavisRudd.Papers.InitWorkingNotes.QuotientWalkMonotonicity.returnWeight
+#check @TavisRudd.Papers.InitWorkingNotes.QuotientWalkMonotonicity.quotient_returnWeight_ge
+#check @TavisRudd.Papers.InitWorkingNotes.QuotientWalkMonotonicity.quotient_returnWeight_gt_of_kernel_word
+#check @TavisRudd.Papers.InitWorkingNotes.QuotientWalkMonotonicity.quotient_logDet_partialSum_ge
+#check @TavisRudd.Papers.InitWorkingNotes.QuotientWalkMonotonicity.Heisenberg3
+#check @TavisRudd.Papers.InitWorkingNotes.QuotientWalkMonotonicity.heisenbergAb
+#check @TavisRudd.Papers.InitWorkingNotes.QuotientWalkMonotonicity.harperGen
+#check @TavisRudd.Papers.InitWorkingNotes.QuotientWalkMonotonicity.heisenberg_fourStep_counts
+#check @TavisRudd.Papers.InitWorkingNotes.QuotientWalkMonotonicity.heisenberg_fourStep_excess
+#check @TavisRudd.Papers.InitWorkingNotes.QuotientWalkMonotonicity.heisenberg_logDet_lower_bound
+#check @TavisRudd.Papers.InitWorkingNotes.MCurvePeriodDeterminant.det_lowerBidiag_pm_one
+#check @TavisRudd.Papers.InitWorkingNotes.MCurvePeriodDeterminant.det_symplectic_intersection_one
+#check @TavisRudd.Papers.InitWorkingNotes.MCurvePeriodDeterminant.densityMatrix
+#check @TavisRudd.Papers.InitWorkingNotes.MCurvePeriodDeterminant.det_densityMatrix_eq
+#check @TavisRudd.Papers.InitWorkingNotes.MCurvePeriodDeterminant.periodMatrix
+#check @TavisRudd.Papers.InitWorkingNotes.MCurvePeriodDeterminant.andreief_vandermonde_pos
+#check @TavisRudd.Papers.InitWorkingNotes.MCurvePeriodDeterminant.det_densityMatrix_pos

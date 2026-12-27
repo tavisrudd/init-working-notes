@@ -21,3 +21,7 @@ Zeros from Split-Cubic Counts under the Riemann Hypothesis and Two Prime Estimat
 Expanded Principal Polarizations on Powers of Trace Kernels with exact degree divisors, a fourth-power criterion and a threefold admitting principal polarizations over every completion but none over the rationals.
 
 The chapter on Weyl densities now classifies the eight-term multiples of the degree-six relation and proves the sharp computer-assisted rank bound for compatible conjugacy of connected compact unitary subgroups with equal graph dimension data for identified abelianizations. It applies the bound under OpenAI's abelian-part comparison hypotheses.
+
+## v0.118.0
+
+The Lean companion covers three steps in this part. For Weyl densities it proves a five-term lower bound for polynomial relations under explicit evaluation hypotheses. For trace kernels it deduces cyclicity from an equivariant isomorphism between corresponding positive powers of the augmentation lattice and its dual for a faithful transitive action of a finite group on a nonempty finite set. For Gaussian periods it proves determinant positivity for continuous weights on closed intervals.

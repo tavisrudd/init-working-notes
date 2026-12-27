@@ -17,3 +17,7 @@ Fourier Zeros of Positive Functions on the Line and a Half-Line extends the whol
 Exact Zeros in a Strip and Convolution Roots of Positive Densities (chapter exact-positive-zeros) realizes locally finite nonzero real frequencies in opposite pairs of equal positive integer orders satisfying the strip sum at positive decay rate b as the complete characteristic function zeros with those orders in the open strip of half-width b, with one positive even density comparable to exp(−b abs(x)) admitting exactly the common positive divisors as convolution root orders.
 
 Infinite Divisibility and Critical Exponents for Finite Additive Convolution now credits Arizmendi and Perales for the univariate Hermite classification and explains its implication for the local question.
+
+## v0.118.0
+
+The Lean companion covers the shift identity and strict coefficient positivity for subset convolution in Infinite Divisibility and Critical Exponents for Finite Additive Convolution. The comparison leaves real stability and cumulants outside the formal proof.

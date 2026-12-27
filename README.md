@@ -299,6 +299,10 @@ This volume collects theorems with complete proofs, one topic to a chapter. Each
 
 The table of theorems at the front of each PDF gives the version in which each statement first appeared. New chapters go at the end of their part, so adding one does not change the existing numbers of chapters and theorems.
 
+## Lean companion
+
+The [Lean companion](lean/README.md) compares four formal results with parts of the proofs in Parts F and G. Each comparison states which hypotheses and conclusions the formal proof covers. Two standalone results bound the size of extensions that kill cohomology classes and compare finite return weights under group homomorphisms.
+
 ## Build
 
 With GNU Make and Nix flakes enabled, run `make check`. It assembles the chapters in `chapters/`, compares the result with the tracked files in `assembled/`, rebuilds the PDF of each part in an empty directory and compares it byte for byte with the tracked file. To build one chapter as a paper of its own, run `python3 build.py chapter PART/SLUG --pdf FILE` in the same environment.

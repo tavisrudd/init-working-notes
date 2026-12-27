@@ -1,0 +1,6 @@
+import TavisRudd.Papers.InitWorkingNotes.Algebra.TraceKernelPolarizability
+import TavisRudd.Papers.InitWorkingNotes.Algebra.WeylSyzygyIdeal
+import TavisRudd.Papers.InitWorkingNotes.Algebra.MinimalKillingModule
+import TavisRudd.Papers.InitWorkingNotes.Combinatorics.CycleConvolutionCones
+import TavisRudd.Papers.InitWorkingNotes.Analysis.QuotientWalkMonotonicity
+import TavisRudd.Papers.InitWorkingNotes.Geometry.MCurvePeriodDeterminant
