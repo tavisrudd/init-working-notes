@@ -18,8 +18,9 @@ Tavis Rudd · Working notes · December 2026
 - **[Part D. Positivity and Hidden Structure](#part-d-positivity-and-hidden-structure)** · 54 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/positivity-and-hidden-structure.pdf)
 - **[Part E. Categories, Logic and Discrete Structures](#part-e-categories-logic-and-discrete-structures)** · 26 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/categories-and-discrete-structures.pdf)
 - **[Part F. Harmonic Analysis and Interpolation](#part-f-harmonic-analysis-and-interpolation)** · 1 chapter · [PDF](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf)
+- **[Part G. Arithmetic Geometry and Representation Theory](#part-g-arithmetic-geometry-and-representation-theory)** · 2 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
 
-236 chapters in all.
+238 chapters in all.
 <!-- end -->
 
 [TeX source](main.tex) · [Build](#build)
@@ -284,6 +285,11 @@ This volume collects theorems with complete proofs, one topic to a chapter. Each
 ### Part F. Harmonic Analysis and Interpolation
 
 1. **[Fourier Zeros of Positive Exponentially Decaying Functions](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf#page=3).** For positive b, symmetric locally finite nonzero frequencies with symmetric positive integer minimum orders mγ admit a smooth even majorant of exp(−b times the absolute value of x), with all derivatives bounded at that rate and nonnegative Fourier transform vanishing to at least those orders, exactly when the sum of mγ exp(−π times the absolute value of γ divided by 2b) is finite.
+
+### Part G. Arithmetic Geometry and Representation Theory
+
+1. **[Sparse Relations among Averaged Weyl Densities of Spanning Reduced Subsystems in Type BC](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=4).** Every nonzero rational relation among the averaged Weyl densities of distinct signed-permutation classes of spanning reduced subsystems in type BC has at least five terms. A computer-assisted calculation gives 48 as the minimum of rank times support.
+2. **[Principal Polarizations on Powers of Trace Kernels](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=9).** For a positive-dimensional principally polarized abelian variety and a finite separable extension of degree at least two, we classify principally polarizable powers of the trace kernel when its base variety has only integer endomorphisms over the Galois closure, and mixed powers with the dual for doubly transitive actions of degree at least three.
 <!-- end -->
 
 The table of theorems at the front of each PDF gives the version in which each statement first appeared. New chapters go at the end of their part, so adding one does not change the existing numbers of chapters and theorems.
