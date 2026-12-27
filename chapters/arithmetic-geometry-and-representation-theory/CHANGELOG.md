@@ -13,3 +13,11 @@ Gaussian Rayleigh Quotients, Adjacent SLE(8) Partition Functions, and Real Perio
 ## v0.115.0
 
 Testing Full Symplectic Monodromy by Mean Extension Orders (chapter extension-means) uses qualitative Sato–Tate over a number field to test full symplectic symmetry of a g-dimensional abelian variety (g ≥ 1) by a mean normalized extension order with a full symplectic auxiliary of dimension greater than g, or by the limiting median of partial means with 2 floor(g/2)+1 jointly full abelian surfaces.
+
+## v0.117.0
+
+Zeros from Split-Cubic Counts under the Riemann Hypothesis and Two Prime Estimates for Odd Symmetric Powers (chapter split-counts) gives a quadratic term, a constant and a cosine series with exponentially small remainder for a triangular sum of split counts, and recovers all zero multiplicities from any tail of the sum, assuming the Riemann hypothesis for the fixed positive odd symmetric power of the associated elliptic curve and two power-saving prime estimates.
+
+Expanded Principal Polarizations on Powers of Trace Kernels with exact degree divisors, a fourth-power criterion and a threefold admitting principal polarizations over every completion but none over the rationals.
+
+The chapter on Weyl densities now classifies the eight-term multiples of the degree-six relation and proves the sharp computer-assisted rank bound for compatible conjugacy of connected compact unitary subgroups with equal graph dimension data for identified abelianizations. It applies the bound under OpenAI's abelian-part comparison hypotheses.

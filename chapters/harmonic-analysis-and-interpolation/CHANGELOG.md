@@ -11,3 +11,9 @@ Infinite Divisibility and Critical Exponents for Finite Additive Convolution (ch
 ## v0.116.0
 
 Fourier Zeros of Positive Functions on the Line and a Half-Line extends the whole-line result with the exact half-line criterion for symmetric locally finite nonzero real frequencies and symmetric positive integer minimum orders mγ. At any fixed positive exponential rate, smooth support on the closed positive ray, strict interior positivity, decay of every derivative including order zero at that rate and Fourier zeros of at least these orders are possible exactly when the sum of mγ/(1 + γ²) is finite. For symmetric locally finite nonzero real frequencies whose sum of exp(−|γ|^(1/4)) is finite, strict interior positivity and flat Fourier zeros hold with a real Schwartz function supported on that ray.
+
+## v0.117.0
+
+Exact Zeros in a Strip and Convolution Roots of Positive Densities (chapter exact-positive-zeros) realizes locally finite nonzero real frequencies in opposite pairs of equal positive integer orders satisfying the strip sum at positive decay rate b as the complete characteristic function zeros with those orders in the open strip of half-width b, with one positive even density comparable to exp(−b abs(x)) admitting exactly the common positive divisors as convolution root orders.
+
+Infinite Divisibility and Critical Exponents for Finite Additive Convolution now credits Arizmendi and Perales for the univariate Hermite classification and explains its implication for the local question.

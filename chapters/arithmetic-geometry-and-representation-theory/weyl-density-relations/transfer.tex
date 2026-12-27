@@ -1,0 +1,142 @@
+\section{Transfer from compatible abelian parts}\label{sec:transfer}\ReaderFocus{thm:transfer}
+We use the abelian-part assertion of OpenAI's
+\texttt{monodromy\_independence} \cite[lines 302--313]{Pin}.
+The Lean solution \cite[lines 79--98]{Solution} supplies both assertions
+of that specification. We import the first. The manifest \cite{Manifest} allows
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+The import is the formal theorem at the cited commit. We do not claim
+an independent replay.
+The deductions below are ordinary mathematical proofs.
+The graph argument in \cite[proof of Connected monodromy and the abelian part]{Family} motivates this application.
+The isomorphism assertion alone would not provide graph data.
+
+Fix a number field $K$, its absolute Galois group $G_K$, a number
+field $E\subset\C$, and two rational primes $\ell_i$ with algebra
+structures $\mathbb Q_{\ell_i}\to\C$. At each finite place $v$ let
+$q_v$ be the residue cardinality and use arithmetic Frobenius.
+A complex representation at $\ell_i$ has \emph{weak trace} if its trace
+composed with every $\mathbb Q_{\ell_i}$-linear functional to
+$\mathbb Q_{\ell_i}$ is continuous. A pure integral spectrum of
+weight $w\in\mathbb Z_{\ge0}$ means that every eigenvalue is an algebraic
+integer of modulus $q_v^{w/2}$ under every complex embedding.
+
+\begin{proposition}[Imported abelian-part comparison]\label{prop:pin}
+For each $K$ there is a choice of prolongations and arithmetic Frobenius
+lifts at the finite places with the following property. Let $V_i$ be
+finite-dimensional semisimple complex representations of $G_K$ with
+weak trace at $\ell_i$, unramified outside finite sets. Require each
+to belong to the class obtained by finite sums, duals, integral
+cyclotomic twists and subquotients from representations with pure
+integral spectra at the chosen lifts outside a finite set. Each
+generator has its own fixed nonnegative integer weight.
+Suppose their Frobenius spectra agree as multisets cofinitely, with all
+power sums in $E$ on a common cofinite set. Then their commutator-fixed subrepresentations
+have matching unramified places away from both rational primes
+$\ell_i$, and at every such unramified place their spectra agree with
+power sums in $E$.
+\end{proposition}\uses{sec:transfer}\ReaderCites{Pin,Solution,Manifest}
+
+\begin{lemma}\label{lem:closure}
+Under Proposition~\ref{prop:pin}'s hypotheses the same comparison
+applies after any common finite extension of $K$ and application of
+the same rational algebraic representation $P$ of $\mathrm{GL}_d(\C)$
+to both representations of common dimension $d$.
+\end{lemma}\uses{prop:pin}
+\begin{proof}
+First, every matrix coefficient is weakly continuous. Indeed the complex
+span of the image is a finite-dimensional semisimple algebra because
+its faithful module is semisimple. Trace pairing is nondegenerate by
+the matrix block decomposition with positive multiplicities. Pairing
+with a basis of image elements expresses each coefficient as a linear
+combination of translates of the trace. Multiplication by a fixed complex
+scalar preserves weak continuity. Each coefficient takes values in a
+finite-dimensional $\mathbb Q_{\ell_i}$-subspace: otherwise choose an
+infinite independent sequence of values and a functional unbounded on
+it by basis extension, contrary to compactness. On such subspaces
+continuity is ordinary coordinate continuity. Hence finite sums and
+products retain this property, including inverse entries by inversion
+in $G_K$. This proves weak continuity for all regular matrix functions.
+The Zariski closures are reductive by semisimplicity, and restriction
+to finite index preserves their identity components and reductivity.
+Thus the resulting representations remain semisimple.
+
+Each simple constituent of $V_i$ is a subquotient of a single pure
+input, possibly dualized and twisted. This follows by induction on the
+allowed constructions using exact duality and composition series.
+For an eigenvalue $\alpha$ of weight $w$, $q_v^w/\alpha=\overline\alpha$
+is integral and pure of weight $w$. Thus after an individual cyclotomic
+twist each constituent has pure integral spectra cofinitely. This
+argument uses the original chosen lifts only. The constituents themselves
+are unramified cofinitely since $V_i$ is, so the property then holds
+independently of lifts. Over a finite extension the new spectra at good
+places are powers by residue degree, preserving purity and integrality.
+Tensor products of such pure inputs are pure integral with weights added.
+Distributing tensor products over constituents and using duality as
+above proves the weight condition for mixed tensors and their summands.
+Every rational $\mathrm{GL}_d$ test is a summand of finite sums of these
+by the highest-weight classification. Finally spectra of the tests
+depend symmetrically on the original eigenvalues via Laurent monomials,
+so equality and $E$-rationality persist by symmetric functions and
+Newton identities. Proposition~\ref{prop:pin} applies over the extension.
+\end{proof}\uses{prop:pin}
+
+\begin{theorem}[Embedded comparison, computer-assisted rank bounds]\label{thm:transfer}\evidence{weyl-ranks}
+Let $V_i$ satisfy all the hypotheses of Proposition~\ref{prop:pin}.
+Let $d$ be their common dimension and $M_i$ the identity component
+of the Zariski closure of the image of $V_i$. For maximal compact
+subgroups of $M_1,M_2$ in unitary coordinates there
+is an identification of abelianizations giving equal graph data as in Section~\ref{sec:compact}.
+Consequently the connected groups are conjugate in $\mathrm{GL}_d(\C)$
+under any sufficient condition of Theorem~\ref{thm:simultaneous}.
+Failure of conjugacy with the classical factor bound of Corollary~\ref{cor:budget}
+requires the direct factor and parity obstruction of
+Corollary~\ref{cor:budget} on the compact forms.
+\end{theorem}\uses{prop:pin,thm:simultaneous,cor:budget}
+\begin{proof}
+Pass to a common finite extension $L/K$ on which both images are
+Zariski dense in their connected groups $M_i$. Indeed the preimages
+of the finitely many components are closed by the continuity argument
+of Lemma~\ref{lem:closure}, hence open. The intersection of the two
+identity preimages has finite index, and its closure in each connected
+group is the whole group by irreducibility and the finite coset cover.
+
+Write $X_i$ for the algebraic character lattice of $M_i$.
+For each rational test $P$, let $D_i(P)$ be the multiset of
+one-dimensional constituents of $P|_{M_i}$. They give precisely the
+commutator-fixed part on restriction to $G_L$: density transports
+commutation identities, and semisimple abelian representations split
+into characters. Every character appears in some $D_i(P)$. Indeed the
+coordinate algebra of $M_i$ is generated by matrix entries and inverse
+entries, hence spanned by mixed tensor coefficients. The right translates
+of a character span its line, so complete reducibility gives the assertion.
+
+Choose finitely many tests whose character lists together generate
+both lattices, and adjoin any further finite list of tests. For each
+side take the union of their supports. There are finitely many bijections
+between these finite sets. For each bijection failing to preserve
+integer relations in either direction select one witnessing relation.
+A mismatched relation yields a nontrivial character on the other side.
+Also collect all ratios of distinct characters on the same side.
+
+Choose one common good Frobenius avoiding value one for every collected
+character on both sides. To see existence, each kernel pulls back to a
+closed subgroup of $G_L$ by the continuity argument above, of infinite
+index by density and connectedness. Its interior is empty. The complement
+of the finite union is a nonempty open conjugacy-invariant set. It
+contains the inverse image of a conjugacy class in a finite quotient,
+so Chebotarev gives such a place outside the finitely many exclusions.
+By Lemma~\ref{lem:closure} the evaluated lists agree with multiplicity
+for every chosen test. Separate values now force one bijection respecting
+all lists. A selected mismatched relation would evaluate to one, so the
+bijection respects every integer relation both ways and induces an
+isomorphism $X_1\to X_2$.
+
+Only finitely many such isomorphisms can respect the initial generating
+lists. If none worked for all tests, add a failing test for each to
+obtain a contradiction. Thus one isomorphism works simultaneously.
+By torus duality it identifies the compact abelianizations. Compact
+forms are Zariski dense and every irreducible unitary-group test extends
+to a rational general-linear test. Multiplicities of inverse characters
+in the matched lists are exactly the graph invariant dimensions.
+Apply the compact results and take Zariski closures after conjugation.
+\end{proof}\uses{lem:closure,thm:simultaneous,cor:budget}
