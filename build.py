@@ -424,8 +424,13 @@ def load_parts(volume, only=None):
 
 
 def letter(volume, part):
-    """Parts are lettered in the order of volume.json, which only grows."""
-    names = volume['parts']
+    """Reserve Z for syntheses. Subject parts take A through Y in volume order."""
+    synthesis = 'syntheses-and-compressions'
+    if part == synthesis:
+        return 'Z'
+    names = [name for name in volume['parts'] if name != synthesis]
+    if len(names) + (part not in names) > 25:
+        raise Problem('no subject letter remains before Part Z')
     return string.ascii_uppercase[names.index(part) if part in names else len(names)]
 
 

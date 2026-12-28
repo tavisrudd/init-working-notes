@@ -20,8 +20,9 @@ Tavis Rudd · Working notes · December 2026
 - **[Part F. Harmonic Analysis and Interpolation](#part-f-harmonic-analysis-and-interpolation)** · 23 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf)
 - **[Part G. Arithmetic Geometry and Representation Theory](#part-g-arithmetic-geometry-and-representation-theory)** · 22 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
 - **[Part H. Observation, Inference and Dynamics](#part-h-observation-inference-and-dynamics)** · 26 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf)
+- **[Part Z. Syntheses and Compressions](#part-z-syntheses-and-compressions)** · 1 chapter · [PDF](https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf)
 
-306 chapters in all.
+307 chapters in all.
 <!-- end -->
 
 [TeX source](main.tex) · [Build](#build)
@@ -362,6 +363,10 @@ This volume collects theorems with complete proofs, one topic to a chapter. Each
 24. **[One Prior per Sample Size for Comparing Binary Experiments](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf#page=183).** For labelled binary experiments on standard Borel spaces with a fixed positive bound on absolute log likelihood ratios and a strict frequency gap away from zero under each real tilt, one can prescribe one prior at each of a strictly increasing sequence of sample sizes so that eventual weak Bayes error dominance for independent repetitions forces equivalence or strict Rényi dominance in both directions at every finite positive order exactly when the sum of inverse square roots of the sizes diverges.
 25. **[Marginal Autonomy for Logarithmic Kernel Drift](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf#page=191).** For logarithmic drift on two closed connected positive-dimensional Riemannian factors with a smooth strictly positive kernel balanced at a smooth positive probability density, we classify autonomy of the visible derivative on smooth positive probabilities and distinguish one and two uniform marginal tests for arbitrary probability convolution on two circles.
 26. **[Joint Log-Partition Compression for Ising Models](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf#page=197).** For Ising models on simple graphs of bounded degree with a linear number of edges, we prove that a linear number of positively reweighted energy and magnetization pairs is necessary and sufficient at fixed absolute error in the total log partition over a fixed compact rectangle of coupling and field with positive area.
+
+### Part Z. Syntheses and Compressions
+
+1. **[The Price of Global Positivity](https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf#page=3).** For fair sign pairs with a real correlation matrix, the supremum of amplification over lists of rank at most three and eligible reversible partners equals the qubit identity price, while unrestricted rank gives a unique Gaussian profile with an exact square-root boundary coefficient.
 <!-- end -->
 
 The table of theorems at the front of each PDF gives the version in which each statement first appeared. New chapters go at the end of their part, so adding one does not change the existing numbers of chapters and theorems.
