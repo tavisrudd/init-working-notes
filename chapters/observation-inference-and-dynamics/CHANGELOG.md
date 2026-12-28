@@ -39,3 +39,7 @@ Rank-Two Shadows of Four-Dimensional Hermitian Pencils with One Simple Differenc
 - Added “One Pair of Deterministic Labels on a Finite Stationary Reversible Chain with Free Hidden Law”.
 
 Added a Haar packing formula for the identity price over finite reversible chains with positive law and finite scalar optimum, and an equivalence with the complex double-cap conjecture in dimensions at least three.
+
+## v0.139.0
+
+Added the irregular log-odds mesh test for equivalence or strict finite Rényi comparison of labelled standard Borel binary experiments with bounded log likelihood ratios and strict frequency gaps under every real tilt, using weak error inequalities at covering radius o(sqrt n) on the full feasible range along one unbounded sequence of sample sizes for independent repetitions.

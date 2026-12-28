@@ -71,3 +71,7 @@ Minimax Garbling of Binary Experiments Across Affinity Orders (chapter minimax-g
 Weighted Exponential Completeness Under Logarithmic Perturbations (chapter logarithmic-weights) retains the exponential divergence test for nonzero real frequencies locally finite on the line with finite positive integer orders in weighted Lebesgue norms of finite exponent at least one with measurable norm multiplier and the weighted continuous space vanishing at infinity with continuous norm multiplier when the log norm multiplier equals −b abs(x) up to O(1 + abs(x)/log(e + abs(x))ᵖ) globally for positive b and p greater than one.
 
 Relative Precision for Power Sums from Sparse Equal-Prior Risks (chapter sparse-risk-recovery) bounds power-sum errors from late equal-prior risks at sizes separated by factors of at least two and gives the sharp log-error exponent on receding tails for opposite unit tilts of sums of independent square-biased standard normals with positive scales whose squares sum to a value between distinct fixed positive finite bounds.
+
+## v0.139.0
+
+Sharp Support Radii for Positive Measures with Repeated Fourier Zeros on a Grid (chapter repeated-grid-zeros) gives the sharp centered radius and unique extremizer for probabilities with zeros of order at least m at the first q positive multiples of a positive spacing, for positive integers m and q. For positive measures with unit Fourier response at the first harmonic and zeros of order at least m at harmonics 2 through q+1, it determines the least radius at minimum mass.
