@@ -29,3 +29,7 @@ Recovering a Pencil Polynomial from a Tilted Likelihood Law with Repeated Slopes
 Rank-Two Shadows of Four-Dimensional Hermitian Pencils with One Simple Difference (chapter rank-two-shadows) recovers the pencil polynomial up to simultaneous negation from the first-tilt log likelihood law on complex two-planes for ordered traceless Hermitian pairs when at least one difference has simple spectrum, even if the central slopes coincide.
 
 - Added “The State Cost of Prescribing Time Asymmetry in Deterministic Observations”.
+
+## v0.137.0
+
+- For stationary continuous-time single-flip chains on the binary d-cube with d ≥ 2 and rates between zero and a positive cap B, compare the largest path reversal distance over one-bit deletions with three weighted sums of rapid-flip errors for positive T with (d+1)BT ≤ 1 and bound it above for every finite horizon T.

@@ -73,3 +73,7 @@ Symplectic Spectra from Weighted K3 Reductions with Full Orthogonal Image (chapt
 ## v0.135.0
 
 Conditional Descent for Three Families of Artin Twists (chapter normalized-twists) places normalized leading coefficients in their imaginary quadratic character fields for two nonabelian pairs on elliptic curves over the rationals and primitive quartic twists of positive multiplicity on abelian varieties principally polarized over the rationals, assuming good reduction at ramified primes, ordinary BSD, twist orders, compatible germs and the specified functional equations and root laws, including those for auxiliary constituents.
+
+## v0.137.0
+
+For a non-CM elliptic curve over ℚ and a cyclic extension of degree three or five, on the fourth or second trace-kernel power respectively with any principal polarization over ℚ, an effective integral one-cycle over ℚ of twice minimal class must be one geometrically integral generating curve of multiplicity one and normalization genus 8 to 13.
