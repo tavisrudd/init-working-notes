@@ -25,3 +25,7 @@ The Lean companion covers the shift identity and strict coefficient positivity f
 ## v0.120.0
 
 Exponential Sums for Bilateral Laplace Transforms (chapter bilateral-approximation) compares m real exponential terms with rank m for the midpoint kernel on a fixed nondegenerate compact interval inside (−b,b). For b positive and a measurable density globally comparable almost everywhere to the two-sided exponential of rate b, even signed rules cost a factor of order √m in uniform error.
+
+## v0.121.0
+
+Spherical Fourier Zeros and Simultaneous Derivative Bounds (chapter spherical-fourier-zeros) characterizes exact spheres with even positive orders at positive exponential decay rate in every dimension and gives the integral test for adding all derivative bounds with some finite constant to any already feasible tube divisor with the same two-sided decay and nonnegative real spectrum.

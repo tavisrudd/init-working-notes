@@ -29,3 +29,9 @@ The Lean companion covers three steps in this part. For Weyl densities it proves
 ## v0.119.0
 
 Transfers of Curve Classes on Powers of Odd Cyclic Trace Kernels (chapter trace-cycle-descent) computes the quotient by transfers on every positive power for a non-CM elliptic curve over ℚ and a cyclic extension of odd degree n greater than one. Mixed intersections of integral Cartier divisors individually defined over ℚ vanish there. The minimal class of any principal polarization over ℚ has order n.
+
+## v0.121.0
+
+Joint Symmetry from the Upper Tail of Extension Orders (chapter joint-extension-tails) uses qualitative Sato–Tate over a number field to test full joint symplectic symmetry on finite connected simple bipartite graphs with an edge and individual fullness in every positive dimension with one fixed full elliptic curve.
+
+Cycle Weights on Four or Five Parallel Paths under Artin and Interpolation Hypotheses (chapter parallel-path-packets) identifies the elliptope of normalized cycle weights for effective packets on four or five internally disjoint paths between two distinct terminals in a finite simple graph, at prescribed positive energies with free endpoint masses and adjustable unary poles, assuming Artin holomorphy and critical-line zeros, zero counts and positive interpolation at a finite Galois level over ℚ containing the splitting field of x cubed minus x minus one.
