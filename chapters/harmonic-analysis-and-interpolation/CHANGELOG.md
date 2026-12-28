@@ -47,3 +47,7 @@ The Cost of Fourier Zeros under Two Positivity Constraints (chapter fourier-sign
 ## v0.129.0
 
 First Failure Degrees for Fractional Convolution Powers (chapter convolution-powers) gives a common asymptotic for the first nonreal Appell root, infeasible moment list and negative formal even moment for powers of a fixed sum of independent square-biased standard normals divided by positive zeros, one per occurrence, with nonempty zero set and summable inverse squares counted with multiplicity, near any positive exponent making every scaled multiplicity integral.
+
+## v0.130.0
+
+Prescribed Cumulants at Fixed Strip Zeros (chapter prescribed-cumulants) allows any finite list of higher even cumulants at every sufficiently large variance for a nonempty symmetric divisor of nonzero real frequencies with positive even orders satisfying the strip sum, retaining both positivities and all compatible convolution roots.
