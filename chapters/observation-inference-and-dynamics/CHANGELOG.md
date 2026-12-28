@@ -49,3 +49,9 @@ Added the irregular log-odds mesh test for equivalence or strict finite Rényi c
 - For any Euclidean law of finite second moment and positive information penalty, prove convexity in the covariance of a centred Gaussian for quadratic transport, characterize equality by unchanged compression to the span of support differences and give the sharp uniform strong convexity modulus after debiasing on each operator norm ball of positive radius.
 
 Added sharp asymptotic sizes of positive reweighted subsets for uniform scores and bounded vector attention at fixed positive exponential or Gaussian scale on closed balls of positive radius in fixed dimension d ≥ 1 and unit spheres or their closed nonnegative orthants in fixed ambient dimension d ≥ 2, with Gaussian scores also treated over fixed nondegenerate compact intervals of positive scales.
+
+## v0.141.0
+
+Added the covariance order, range and Gaussian equality criterion for unrestricted quadratic Sinkhorn fits to Euclidean laws of finite second moment at positive information penalty, with prescribed equality subspaces at positive definite Gaussian fits and a zero-covariance threshold before debiasing.
+
+The Haar Price of the Qubit Identity (chapter qubit-contact) gives strict bounds and contact restrictions for the qubit identity against eligible finite reversible classical partners, excludes attainment by any eligible finite partner and bounds the loss with unrestricted positive marginals by a constant times the inverse square root of the state budget.

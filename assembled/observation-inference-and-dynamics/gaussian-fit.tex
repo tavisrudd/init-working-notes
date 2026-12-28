@@ -1,0 +1,418 @@
+\part{Covariance of the Gaussian Fit Under Sinkhorn Divergence}\label{part:gaussian-fit}
+\begingroup
+\begin{abstract}
+We prove that for every probability law on $\mathbb R^d$ with finite second moment, the unrestricted Gaussian fit under Sinkhorn divergence with squared cost and information penalty $2t>0$ is unique. Its covariance has the same range as the target covariance and is bounded above by it in the positive semidefinite order. Equality characterizes Gaussian laws, including singular ones. For finite targets the difference is a regression residual covariance. At any prescribed positive definite fit we construct centered targets realizing any subspace as the kernel of the difference. Before debiasing, zero covariance minimizes the cost exactly when the largest target variance in a unit direction is at most $t$.
+\end{abstract}
+\section{Introduction}\label{sec:gaussian-fit--intro}\ReaderFocus{thm:gaussian-fit--fit}
+
+Which variances does a Gaussian fitted by Sinkhorn divergence retain?
+A symmetric two-point law and a normal law can have the same positive
+variance. The fit retains the variance of the normal law and strictly
+reduces that of the two-point law. In higher dimensions the directions
+of unchanged variance can form any subspace, even one oblique to the
+principal axes of the fit.
+
+For probability laws $\nu,\mu$ on $\mathbb R^d$, $d\ge1$, with finite
+second moments, fix $\varepsilon=2t>0$ and put
+\begin{align*}
+ W_t(\nu,\mu)&=\inf\{\mathbb E|X-Y|^2+2t\,\mathcal{I}(X;Y)\},\\
+ D_t(\nu,\mu)&=W_t(\nu,\mu)-\tfrac12 W_t(\nu,\nu)-\tfrac12 W_t(\mu,\mu).
+\end{align*}
+The infimum runs over couplings of $X\sim\nu$ and $Y\sim\mu$.
+Mutual information $\mathcal{I}$ is relative entropy of the joint law
+against the product in nats, infinite without absolute continuity.
+Call $W_t$ the raw cost and $D_t$ the Sinkhorn divergence.
+Write $m=\mathbb EY$, $\Sigma=\operatorname{Cov}(Y)$,
+$L=\operatorname{range}\Sigma$ and $G_S=N(0,S)$ for $S\succeq0$.
+Matrix inequalities use the positive semidefinite order.
+
+\begin{theorem}\label{thm:gaussian-fit--fit}
+For every probability law $\mu$ on $\mathbb R^d$ with finite second
+moment and every $t>0$, the minimum of $D_t(\nu,\mu)$ over all
+Gaussian laws $\nu$, including singular ones, is attained uniquely.
+The fit has mean $m$ and covariance $S_*$ with
+\[
+ \operatorname{range} S_*=L,\qquad 0\preceq S_*\preceq\Sigma,
+ \qquad S_*=\Sigma\ \Longleftrightarrow\ \mu\text{ is Gaussian}.
+\]
+\end{theorem}\uses{sec:gaussian-fit--intro}
+
+A missing direction costs only quadratically in its added variance
+after subtraction of the self-cost. A change of coupling earns a
+linear gain in that variance. Once the range is known, a regression
+calculation for finite targets expresses the covariance loss as a
+residual covariance. When the loss vanishes in the limit, an
+integration by parts identity determines a conditional Gaussian law.
+
+\begin{theorem}\label{thm:gaussian-fit--kernel}
+Fix $t>0$, a positive definite matrix $S$ on $\mathbb R^d$ and
+a linear subspace $E\subseteq\mathbb R^d$. There is a centered
+probability law $\mu$ with density relative to $G_S$ bounded above
+and bounded away from zero whose unrestricted Gaussian fit under
+$D_t$ has covariance $S_*=S$ and $\ker(\Sigma-S)=E$.
+\end{theorem}\uses{sec:gaussian-fit--intro,thm:gaussian-fit--fit}
+
+If $\Sigma$ and $S$ commute, $S$ preserves this kernel. Choosing
+a line spanned by a non-eigenvector therefore gives noncommuting
+covariances. The construction changes the conditional law in a Gaussian
+coupling while keeping the covariance derivative of the objective zero.
+
+\subsection*{Related work}
+For centered Gaussian data Reshetova, Bai, Wu and {\"O}zg{\"u}r
+\cite[Theorems~1--2]{gaussian-fit--Reshetova} allow a rank cap. Their debiased
+fit keeps the leading principal components up to the cap. The raw
+fit replaces each retained eigenvalue by its excess above $t$, or
+zero if smaller, at their penalty $2t$. Janati, Cuturi and Gramfort
+\cite[Theorems~2--3]{gaussian-covariance--JCG} compare the two objectives for univariate
+Gaussian barycenters. Minh \cite[Theorems~7--8 and 12]{gaussian-covariance--Minh}
+treats Gaussian laws on Hilbert space, including singular covariances
+and the single Gaussian input.
+
+For ordinary quadratic Wasserstein approximation, Zhang and coauthors
+\cite[Theorem~2]{gaussian-fit--Zhang} compare the projected variance of a univariate
+tilted law with moment matching. Wang and Wei
+\cite[Section~3.2 and Appendices E and H]{gaussian-fit--Wang} rule out moment
+matching for non-Gaussian targets and discuss differing eigenvectors
+in an empirical example. We know of no earlier result giving the
+range, covariance order and Gaussian equality criterion together for
+arbitrary targets at positive regularization, or prescribing the fit
+and the kernel of the covariance loss simultaneously.
+
+\section{The price of a missing direction}\label{sec:gaussian-fit--range}\ReaderFocus{thm:gaussian-fit--fit}
+
+Translation preserves mutual information. Centering both marginals
+separates off the squared distance between their means in either
+objective, so the fitted mean must be $m$. Henceforth center the target,
+keeping the notation $\mu,Y$. For $S\succeq0$ write
+\[
+ C_t(S,\mu)=\sup_{X\sim G_S,\ Y\sim\mu}
+  \{\mathbb E[X\cdot Y]-t\,\mathcal{I}(X;Y)\}.
+\]
+We use the covariance convexity theorem in the chapter
+``Covariance Convexity for Entropic Quadratic Transport to a Centred Gaussian''
+of this volume. For any such target, at penalty $2t$, it gives
+convexity of $W_t(G_S,\mu)$ on affine covariance segments, including
+singular endpoints. Since this cost equals
+$\operatorname{tr}S+\mathbb E|Y|^2-2C_t(S,\mu)$, the reward $C_t$
+is concave in $S$.
+
+For $s\ge0$ put $f(s)=\max_{0\le u<1}\{su+(t/2)\log(1-u^2)\}$
+and denote the maximizer by $r(s)$. Then $s(1-r(s)^2)=t\,r(s)$,
+$f'=r$ and $f''=(1-r^2)^2/[t(1+r^2)]>0$. Thus $f(s)=O(s^2)$ at zero.
+
+For scalar Gaussian marginals with positive variances and correlation
+$u$ with $|u|<1$, information is at least $-\frac12\log(1-u^2)$.
+Indeed the joint Gaussian of that correlation gives this value,
+and the excess is relative entropy to it since its log density
+against the product is quadratic. Perfect correlation in absolute
+value costs infinite information. A constant coordinate contributes
+zero. For independent target coordinates the chain rule gives
+$\mathcal{I}(X;Y)\ge\sum_i\mathcal{I}(X;Y_i)\ge\sum_i\mathcal{I}(X_i;Y_i)$.
+Thus in an eigenbasis of $S$, independent optimal Gaussian pairs
+attain $C_t(S,G_S)=\operatorname{tr}f(S)$.
+Expanding the squares leaves the following covariance objective
+up to a target constant,
+\[
+ J(S)=\operatorname{tr} f(S)-2C_t(S,\mu).
+\]
+Here scalar functions act on eigenvalues. On $0\preceq S\preceq M I$
+with $I$ the identity, $f(s)-f''(M)s^2/2$ is convex on $[0,M]$
+since $f''$ decreases. Its trace is convex by scalar Jensen applied
+first to the diagonal entries in an eigenbasis of the mixture, then
+to each diagonal entry as a weighted average of eigenvalues.
+Hence $J$ is strictly convex by reward concavity.
+
+The supremum defining $C_t$ is attained. Couplings are weakly compact,
+relative entropy is lower semicontinuous and the pairing has uniformly
+small tails by Cauchy--Schwarz on each marginal tail. The product
+gives reward zero, so optimizers have finite information.
+Replacing either marginal by conditional sampling from a coupling
+with its replacement cannot increase information, by the chain rule.
+For $T\succeq0$ couple the two Gaussians by a common standard normal.
+For a centered replacement $Y'\sim\nu$ use any coupling with $Y$.
+The pairing bounds in both directions give
+\begin{align*}
+ |C_t(S,\mu)-C_t(T,\mu)|&\le\|\sqrt S-\sqrt T\|_F\|Y\|_2,\\
+ |C_t(S,\mu)-C_t(S,\nu)|&\le\sqrt{\operatorname{tr}S}\,\|Y-Y'\|_2 ,
+\end{align*}
+where the norms are Frobenius and root mean square, respectively.
+Testing $u=1/2$ and bounding the cross term gives
+\[
+ J(S)\ge\tfrac12\operatorname{tr}S+(dt/2)\log(3/4)
+             -2\sqrt{\operatorname{tr}S\operatorname{tr}\Sigma}.
+\]
+Continuity and coercivity now give a unique minimum.
+
+Let $P$ project orthogonally onto $L$. Since $Y\in L$ almost surely,
+projection of $X$ and conditional lifting back from $PX$ show that
+$C_t(PSP,\mu)=C_t(S,\mu)$. Compression weakly decreases each ordered
+eigenvalue after zero padding. Unless $PSP=S$, the trace drops since
+a positive semidefinite matrix of zero compression to $L^\perp$
+annihilates $L^\perp$. Thus strict increase of $f$ gives
+$\operatorname{range} S_*\subseteq L$. This settles the point mass case.
+
+\begin{lemma}\label{lem:gaussian-fit--gain}
+Let $S\succeq0$, $t>0$, and let $(X,Y)$ attain $C_t(S,\mu)$
+for a centered target of finite second moment. For a unit vector
+$h\in L\cap\ker S$ put $U=h\cdot(Y-\mathbb E[Y\mid X])$. Then
+\[
+ \liminf_{s\downarrow0}
+ \frac{C_t(S+s hh^\top,\mu)-C_t(S,\mu)}s
+ \ \ge\ \frac{\mathbb E U^2}{2t}>0.
+\]
+\end{lemma}\uses{sec:gaussian-fit--intro,sec:gaussian-fit--range}
+\begin{proof}
+The optimal density relative to product is positive almost everywhere.
+Otherwise mix in the product with weight $a\in(0,1)$. On a zero set
+of product mass $b>0$ the new density is $a$, so by convexity of
+$x\log x$ elsewhere the new information is at most
+$(1-a)\mathcal{I}(X;Y)+ab\log a$. This beats the $O(a)$ pairing loss
+for small $a$. Hence almost every conditional law of $Y$ given $X$
+is equivalent to $\mu$. As $h^\top\Sigma h>0$, this gives
+$\mathbb E U^2>0$.
+
+Adjoin an independent scalar standard normal $\xi$. Take
+$H=D(\xi)B(X,Y)$ with both factors bounded, $\mathbb ED=0$ and
+$\mathbb E[B\mid X]=0$. Tilt the joint law by $1+\sqrt s H$
+for small $s>0$. The laws of $(X,Y)$ and $(X,\xi)$ stay fixed.
+Thus $X_s=X+\sqrt s h\xi$ has law $G_{S+s hh^\top}$ and determines
+$(X,\xi)$ since $h\cdot X=0$. In computing its information with $Y$
+the old log density integrates unchanged. The increment is
+\[
+ \mathbb E[(1+\sqrt s H)\log(1+\sqrt s H)]
+       =\tfrac12s\mathbb E H^2+o(s),
+\]
+with expectations under the original law. The pairing increases by
+$s\mathbb E[\xi U H]$ by conditional centering. Thus the lower limit
+is at least $\mathbb E[\xi U H]-(t/2)\mathbb E H^2$ for each fixed tilt.
+Symmetrically clip $\xi$ and clip $U/t$ then recenter it given $X$.
+The products tend to $\xi U/t$ in $L^2$ by independence, giving the bound.
+\end{proof}\uses{sec:gaussian-fit--range}
+
+If the range were smaller than $L$, Lemma~\ref{lem:gaussian-fit--gain} at $S_*$
+would contradict minimality since the trace increment is just $f(s)$.
+This proves the range assertion of Theorem~\ref{thm:gaussian-fit--fit}.
+
+\begin{proposition}\label{prop:gaussian-fit--raw}
+For $t>0$ and any target of finite second moment the raw cost $W_t$
+over all Gaussian laws is minimized at covariance zero exactly when
+$\Sigma\preceq tI$. In this case the minimizer is unique.
+\end{proposition}\uses{sec:gaussian-fit--intro,sec:gaussian-fit--range}
+\begin{proof}
+The covariance objective is $\operatorname{tr}S-2C_t(S,\mu)$.
+Lift an optimal pair to $X=\sqrt S Z$ with $Z$ standard Gaussian
+by conditional sampling given $X$, preserving information.
+Put $q=\mathbb E[Z\mid Y]$. Comparing the conditional law of $Z$
+to $N(q,I)$ shows that information exceeds $\mathbb E|q|^2/2$
+by the expected relative entropy to these shifted laws. Hence
+\[
+ C_t(S,\mu)\le\mathbb E[q\cdot\sqrt S Y-t|q|^2/2]
+ \le\operatorname{tr}(S\Sigma)/(2t).
+\]
+Equality throughout requires conditional covariance $I$, forcing
+$q=0$ by total covariance, and also $q=\sqrt S Y/t$.
+If $\Sigma\preceq tI$, a tie with zero requires these equalities
+and $\operatorname{tr}(S\Sigma)=t\operatorname{tr}S$, hence $S=0$.
+Otherwise Lemma~\ref{lem:gaussian-fit--gain} at zero along a top eigendirection
+gives a lower limit above $1/2$, beating the trace penalty.
+\end{proof}\uses{lem:gaussian-fit--gain}
+\section{The covariance deficit}\label{sec:gaussian-fit--deficit}\ReaderFocus{thm:gaussian-fit--fit}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:gaussian-fit--fit}]
+Work on $L$ after centering, with $\dim L>0$. The preceding section
+gives $S=S_*>0$ there. Put $A=\sqrt S$, $R=r(S)$ and $X=AZ$
+with $Z$ standard normal. Thus $tR+RSR=S$.
+
+\paragraph{Finite targets.}
+First let $Y$ have finite support. Take a coupling attaining $C_t$.
+For every real matrix $B$ on $L$, replacing $X$ by $(I+aB)X$
+preserves information for small $|a|$. The resulting upper bound on
+$J$ along this covariance path touches the global minimum at zero.
+The trace differential is $\operatorname{tr}(R\,dS)$, as follows
+first for polynomials by cyclicity, then by approximating $f'$ uniformly
+on a compact interval containing the nearby spectra and integrating.
+Thus
+\[
+ 2\mathbb E[(BX)\cdot Y]
+   =\operatorname{tr}(R(BS+SB^\top)),\qquad
+ \mathbb E[YX^\top]=RS.
+\]
+
+For distinct atoms $y_i$ of masses $p_i>0$, the conditional probabilities
+given $Z=z$ are proportional to $p_i\exp(b_i+y_i\cdot Az/t)$.
+Indeed minimize the expected logarithm of the sum of these weights
+over offsets with $\sum_i p_i b_i=0$. The objective dominates
+$\max_i(b_i+\log p_i)$, hence is coercive there. Its gradient at
+a minimum gives the required masses since the derivatives sum to one.
+The resulting law attains the reward supremum by subtracting the
+expected relative entropy of any competing conditional probabilities
+to these, multiplied by $t$. The offset and normalization terms
+cancel by the marginal constraints. Equality forces the stated law.
+
+Let $M(z)=\mathbb E[Y\mid Z=z]$. Differentiation of the finite sum
+gives $DM(z)=\operatorname{Cov}(Y\mid Z=z)A/t$. Gaussian integration
+by parts yields
+\[
+ RS=\mathbb E[YX^\top]=\mathbb E[DM(Z)]A
+      =\mathbb E[\operatorname{Cov}(Y\mid Z)]S/t .
+\]
+Cancel $S$ on the right. Since $M(Z)-RX$ is uncorrelated with $X$,
+total covariance gives
+\begin{equation}\label{eq:gaussian-fit--deficit}
+ \operatorname{Cov}(M(Z)-RX)=\Sigma-tR-RSR=\Sigma-S .
+\end{equation}
+
+\paragraph{General targets.}
+Approximate $Y$ in $L^2$ by centered finite-valued $Y_j$ in $L$.
+Their covariances $\Sigma_j$ converge to $\Sigma$, hence are positive
+definite on $L$ eventually. The minimizing covariances $S_j$ stay
+bounded by the common coercive bound and the value zero at zero.
+The continuity estimates of Section~\ref{sec:gaussian-fit--range} give locally
+uniform convergence of objectives, so every limit point minimizes
+$J$. By uniqueness $S_j\to S$, and \eqref{eq:gaussian-fit--deficit} yields
+$S\preceq\Sigma$ in the limit.
+
+Suppose $S=\Sigma$. Put $A_j=\sqrt{S_j}$ and $R_j=r(S_j)$.
+Use the optimal joint laws of $(Z,Y_j)$ above, with conditional
+means $M_j(Z)$. By tightness pass to a weakly convergent subsequence
+with limit denoted by $(Z,Y)$. Taking traces in \eqref{eq:gaussian-fit--deficit} gives
+$\mathbb E|M_j(Z)-R_jA_jZ|^2\to0$. We use this before passing to the
+limit, since weak convergence need not preserve conditional means.
+
+For a smooth compactly supported scalar test $\psi$ on $L$ and
+bounded continuous $\phi$ on $L$, differentiate the finite conditional
+average of $\phi(Y_j)$ and integrate by parts against the normal law:
+\[
+ \mathbb E[\phi(Y_j)\nabla\psi(Z)]
+ =\mathbb E[\psi(Z)\phi(Y_j)
+    \{Z-A_j(Y_j-M_j(Z))/t\}].
+\]
+Replace $M_j(Z)$ by $R_j A_j Z$ with vanishing error. Uniform
+second moments control the linear tails in $Y_j$, so truncation
+and weak convergence give, with $K=I+SR/t=(I-R^2)^{-1}$,
+\[
+ \mathbb E[\phi(Y)\nabla\psi(Z)]
+ =\mathbb E[\psi(Z)\phi(Y)(KZ-AY/t)] .
+\]
+Bounded continuous tests separate finite measures in $Y$.
+Taking a countable family of $\psi$ dense in the $C^1$ norm on
+successive compact supports gives, outside a single null set,
+the distributional identity for the conditional law $\nu_y$ of
+$Z$ given $Y=y$,
+\[
+ \nabla\nu_y=-(Kz-Ay/t)\nu_y .
+\]
+Multiplication by $\exp(z^\top Kz/2-z^\top Ay/t)$ gives a measure
+with zero distributional gradient, hence a constant multiple of
+Lebesgue measure. Normalizing and using $K^{-1}A/t=RA^{-1}$ gives
+$\nu_y=N(RA^{-1}y,I-R^2)$. Thus $Z-RA^{-1}Y$ is Gaussian independent
+of $Y$. Dividing the characteristic function of $Z$ by that of this
+noise gives the characteristic function of $N(0,R^2)$ for $RA^{-1}Y$.
+Both factors of $RA^{-1}$ are invertible on $L$. This proves Gaussianity
+there and hence in the ambient space.
+
+\paragraph{Converse.}
+For $\mu=G_\Sigma$ work in an eigenbasis of $\Sigma$. For every
+$T\succeq0$, independence of target coordinates and the scalar
+information bound in Section~\ref{sec:gaussian-fit--range} give
+\[
+ 2C_t(T,G_\Sigma)\le 2\sum_i f(\sqrt{T_{ii}\Sigma_{ii}})
+ \le \sum_i(f(T_{ii})+f(\Sigma_{ii}))
+ \le \operatorname{tr}f(T)+\operatorname{tr}f(\Sigma).
+\]
+The middle inequality uses the arithmetic and geometric means and
+increasing convexity, the last uses scalar Jensen. Equality holds
+at $T=\Sigma$ by the self-reward formula. Hence $S_*=\Sigma$.
+\end{proof}\proves{thm:gaussian-fit--fit}\uses{sec:gaussian-fit--range,lem:gaussian-fit--gain}
+\section{Prescribing the directions of equality}\label{sec:gaussian-fit--kernel}\ReaderFocus{thm:gaussian-fit--kernel}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gaussian-fit--kernel}]
+Put $R=r(S)>0$. We start from $X\sim G_S$ and
+$Y\mid X=x\sim N(Rx,tR)$. Then $Y\sim G_S$ since $tR+RSR=S$.
+We tilt this conditional law in directions that make the nonlinear
+part of its mean span $E^\perp$.
+
+Choose $w_j$ with $w_i^\top Rw_j=\delta_{ij}$ such that the
+$Rw_j$ span $E^\perp$. Take $R^{-1/2}$ times an orthonormal basis
+of $R^{-1/2}E^\perp$. Given $X=x$, the $w_j\cdot Y$ are independent
+normals with means $s_j=w_j\cdot Rx$ and variance $t$.
+For $|a_j|+|b_j|<1/2$ put
+\[
+ h_j(v)=1+a_j\cos v+b_j\cos(2v),\qquad
+ g_j(v)=\log(1+a_j e^{-t/2}\cos v+b_j e^{-2t}\cos(2v)).
+\]
+Multiply the original joint law by
+$\prod_j h_j(w_j\cdot Y)\exp(-g_j(w_j\cdot RX))$, interpreted as
+one for an empty basis. Gaussian integration of each cosine makes
+the conditional expectation of this product one. Each factor lies
+between $1/3$ and $3$, so the new marginal $\mu$ of $Y$ has the
+required density bounds. Simultaneous sign reversal preserves the
+joint law, so $\mu$ is centered.
+
+Write $Z_j=w_j\cdot RX$. Choose the parameters to satisfy
+$\mathbb E g_j''(Z_j)=0$ with each $a_j\ne0$. Indeed the left side
+is smooth near zero by the uniform denominator bound. It vanishes
+at zero and its $b_j$ derivative there equals
+$-4\exp(-2t-2\operatorname{Var}Z_j)\ne0$.
+The implicit function theorem gives $b_j$ for every sufficiently
+small $a_j$. This step needs no independence among the $Z_j$.
+
+The tilted coupling $\pi$ is optimal. Expanding the original Gaussian
+conditional density gives
+\[
+ \log\frac{d\pi}{d(G_S\otimes\mu)}(x,y)
+       =x\cdot y/t+u(x)+v_0(y),
+\]
+where the separated terms grow at most quadratically by the density
+bounds. Thus $\pi$ has finite information and its reward exceeds that
+of any finite-information competitor by $t$ times the competitor's
+relative entropy to $\pi$, since the separated terms cancel.
+
+Denote the tilted conditional mean by $M(x)$. The original conditional
+log density has gradient $(y-Rx)/t$ in $x$, and after normalization
+the gradient becomes $(y-M(x))/t$. Differentiating the log normalizer
+and then the mean gives
+\[
+ M(x)=Rx+t\sum_j Rw_j g_j'(s_j),\qquad
+ DM(x)=\operatorname{Cov}(Y\mid X=x)/t.
+\]
+Gaussian tails justify differentiation locally uniformly in $x$.
+Our choice of parameters gives $\mathbb E DM(X)=R$. Integration by
+parts thus gives $\mathbb E[YX^\top]=RS$.
+
+To see why this suffices for optimality of $S$, take any symmetric
+matrix $D$ and for small real $a$ let
+\[
+ T_a=S^{1/2}(I+aS^{-1/2}DS^{-1/2})^{1/2}S^{-1/2}.
+\]
+Then $T_aST_a^\top=S+aD$ and $T'_0=DS^{-1}/2$. Transporting $X$
+by this invertible map keeps information fixed and gives a smooth
+lower bound on $C_t(S+aD,\mu)$, exact at zero, of derivative
+$\operatorname{tr}(DR)/2$ there. The left derivative of the reward
+is at most this number and the right derivative at least this number.
+Concavity reverses their ordering, so both equal it. Hence the
+directional derivative of $J$ is zero. Strict convexity on segments
+to every other covariance, including singular endpoints, gives $S_*=S$.
+
+Finally $M(X)-RX$ is uncorrelated with $X$. Total covariance gives
+\[
+ \Sigma-S=\operatorname{Cov}(M(X)-RX)
+ =t^2\operatorname{Cov}\Big(\sum_j Rw_j g_j'(Z_j)\Big).
+\]
+The Gaussian vector of $Z_j$ has full support because $S>0$ and
+the $Rw_j$ are linearly independent. A linear combination of
+$g_j'(Z_j)$ constant almost surely is therefore constant everywhere
+by continuity. Each derivative is nonconstant since $g_j$ is periodic
+and $\exp g_j$ has a nonzero first harmonic. Varying one coordinate
+at a time forces every coefficient to vanish. The kernel is precisely
+the orthogonal complement of the span of the $Rw_j$, namely $E$.
+\end{proof}\proves{thm:gaussian-fit--kernel}\uses{sec:gaussian-fit--range,sec:gaussian-fit--deficit}
+
+\section{Conclusion and limits}\label{sec:gaussian-fit--limits}\ReaderFocus{thm:gaussian-fit--fit}
+The fit keeps every direction of positive variance active.
+The residual can nevertheless account for a loss in every such
+direction, or vanish on a prescribed subspace at a positive definite
+fit. The construction prescribes the kernel of the loss, leaving
+its positive eigenvalues unspecified. These conclusions concern
+unrestricted population fits at positive regularization.
+\endgroup
