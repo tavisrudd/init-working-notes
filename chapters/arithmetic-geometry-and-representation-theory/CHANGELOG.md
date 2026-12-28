@@ -49,3 +49,7 @@ Finite Bounds and Growth of Symplectic Extension Means (chapter extension-growth
 Dyadic Signs and Frobenius Angle Ranks uses qualitative Sato–Tate for positive-dimensional abelian varieties over number fields to recover the distribution of reduction angle ranks from tracked sign words, taking the prime limit first. For Haar on USp(2g), g ≥ 1, positive counts at powers m·2^j for fixed integer m ≥ 1 and all j ≥ 0 are independent with common law Bin(g, 1/2) exactly when m > 2g.
 
 Sharp Cutoffs for Determinants of Laurent Interval Sections (chapter finite-section-determinants) characterizes the common positive depths t at which resetting singular values strictly below exp(−t) to one on intervals of N consecutive sites recovers logarithmic Mahler measure from normalized log absolute determinants for every fixed nonzero integral Laurent polynomial. Exactly the depths tending to infinity with t/N tending to zero work.
+
+## v0.128.0
+
+Nef Twists and Euler Polynomials on Products of Curves (chapter nef-twists) proves that on a nonempty product of smooth connected complex projective curves, any fixed finite nonempty list of nef line bundle twists gives a real stable or identically zero Euler polynomial for each base line bundle, with stability for every base exactly when the sum of the twisting classes has positive top self-intersection.

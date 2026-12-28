@@ -18,10 +18,10 @@ Tavis Rudd · Working notes · December 2026
 - **[Part D. Positivity and Hidden Structure](#part-d-positivity-and-hidden-structure)** · 54 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/positivity-and-hidden-structure.pdf)
 - **[Part E. Categories, Logic and Discrete Structures](#part-e-categories-logic-and-discrete-structures)** · 26 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/categories-and-discrete-structures.pdf)
 - **[Part F. Harmonic Analysis and Interpolation](#part-f-harmonic-analysis-and-interpolation)** · 9 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf)
-- **[Part G. Arithmetic Geometry and Representation Theory](#part-g-arithmetic-geometry-and-representation-theory)** · 12 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
+- **[Part G. Arithmetic Geometry and Representation Theory](#part-g-arithmetic-geometry-and-representation-theory)** · 13 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
 - **[Part H. Observation, Inference and Dynamics](#part-h-observation-inference-and-dynamics)** · 4 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf)
 
-260 chapters in all.
+261 chapters in all.
 <!-- end -->
 
 [TeX source](main.tex) · [Build](#build)
@@ -309,6 +309,7 @@ This volume collects theorems with complete proofs, one topic to a chapter. Each
 10. **[Finite Bounds and Growth of Symplectic Extension Means](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=70).** We bound symplectic commutant sums at every width for proper positive-dimensional closed subgroups and, assuming product Sato–Tate equidistribution over a number field, recover the dimension of a proper compact group from prime means of normalized extension orders taken before increasing the dimension of the full symplectic auxiliary.
 11. **[Dyadic Signs and Frobenius Angle Ranks](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=78).** Using qualitative Sato–Tate for a positive-dimensional abelian variety over a number field, we recover the distribution of reduction angle ranks from limiting probabilities of tracked dyadic sign words, taking the prime limit first.
 12. **[Sharp Cutoffs for Determinants of Laurent Interval Sections](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=84).** On intervals of N consecutive integers, resetting singular values strictly below exp(−t) to one makes the normalized log absolute determinant converge to the circle mean of the log modulus for every fixed nonzero integral Laurent polynomial exactly when the common positive depths t tend to infinity and t/N tends to zero.
+13. **[Nef Twists and Euler Polynomials on Products of Curves](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=92).** On a nonempty product of smooth connected complex projective curves, the Euler polynomial of any line bundle under a fixed finite nonempty list of nef line bundle twists is real stable or identically zero, and it is real stable for every base line bundle exactly when the sum of the twisting classes has positive top self-intersection.
 
 ### Part H. Observation, Inference and Dynamics
 
