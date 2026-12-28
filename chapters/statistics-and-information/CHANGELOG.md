@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.146.1
+
+A42 compares the information gained from one observation with the cumulative redundancy studied by Clarke and Barron. It distinguishes the numerical comparison at a fixed horizon from its extrapolation and clarifies how the information gain decays.
+
 ## v0.109.2
 
 Changed:

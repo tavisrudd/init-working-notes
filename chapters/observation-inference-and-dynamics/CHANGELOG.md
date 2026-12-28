@@ -1,5 +1,9 @@
 # Observation, Inference and Dynamics: changes
 
+## v0.146.1
+
+H17 credits Motzkin and Straus for the simplex bound. H21 relates the qubit threshold to Ruskai’s criterion for entanglement breaking.
+
 ## v0.122.0
 
 Added a classification of the shortest asymmetric consecutive words in stationary records under a fixed colouring when all smaller colourings are reversible, with simultaneous examples and bounds on deterministic hidden state counts at the alternating boundary.

@@ -57,5 +57,5 @@ print(f"b_* = {b:.4f}, b_*/2 = {b / 2:.4f}")
 for N, m in ((1600, 15), (6400, 30)):
     s = N**0.5
     upper, lower = bankroll(N, m) / s, two_point(N, 1.259 / s, 0.828 / s, 0.398) / s
-    print(f"N = {N}: bankroll m = {m} has {upper:.5f} sqrt(N); every policy has at least {lower:.5f} sqrt(N); "
+    print(f"N = {N}: bankroll m = {m} has {upper:.5f} sqrt(N); two-coin lower bound rounds to {lower:.5f} sqrt(N); "
           f"ratio {upper / lower:.4f}")

@@ -1,5 +1,9 @@
 # Voting, Ranking and Games: changes
 
+## v0.146.1
+
+C28 cites Gärtner and Welzl on counting bases and Campi and Garatti on compression.
+
 ## v0.109.2
 
 Changed:
