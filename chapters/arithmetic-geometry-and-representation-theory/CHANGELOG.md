@@ -57,3 +57,7 @@ Nef Twists and Euler Polynomials on Products of Curves (chapter nef-twists) prov
 ## v0.129.0
 
 Zeros up to Fixed Height from One Noisy Interval of Split Counts under the Riemann Hypothesis and Two Prime Means (chapter moving-intervals) recovers the central order and exact multiplicities at estimated ordinates through any fixed height for a fixed positive odd symmetric power of the elliptic curve of a cubic pencil, under its Riemann hypothesis and two prime means, from one sufficiently late interval of split counts with small weighted error or from a continuous signed transform using two such intervals with small uniform error in the transform.
+
+## v0.131.0
+
+Using qualitative Sato–Tate over a number field, we recover the local Frobenius polynomial of a fixed abelian variety of dimension g ≥ 1 at density one from g+1 extension orders and the traces of ⌊g/2⌋+1 elliptic probes whose joint compact group with the target is the product of its group and independent SU(2) factors.
