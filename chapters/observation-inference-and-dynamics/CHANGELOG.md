@@ -1,5 +1,9 @@
 # Observation, Inference and Dynamics: changes
 
+## v0.147.0
+
+Added Joint Log-Partition Compression for Ising Models. On bounded-degree simple graphs with a linear number of edges, a linear number of positive terms is necessary and sufficient at fixed absolute error in total log partition on a fixed compact rectangle of coupling and field with positive area.
+
 ## v0.146.1
 
 H17 credits Motzkin and Straus for the simplex bound. H21 relates the qubit threshold to Ruskai’s criterion for entanglement breaking.
