@@ -17,3 +17,7 @@ Stable Recovery from Angular Affinities (chapter angular-affinities) gives linea
 ## v0.133.0
 
 Added the sharp dependence threshold for sums of cosine signs under doubling on the Haar kernel of a primitive integer row of length at least two without zero entries, and the least asymmetric pair degree for rows of three or more unit entries.
+
+## v0.135.0
+
+Sharp Moment Recovery of a Compression Under a Balanced Complex Bingham Tilt (chapter tilted-masks) gives the sharp count min(r, N − r) of consecutive raw moments starting at order one of the squared projection length under a fixed complex Bingham tilt with traceless Hermitian H satisfying H² = cI, for recovery of the compression spectrum over all rank-r orthogonal projections given N, c > 0 and 0 < r < N.

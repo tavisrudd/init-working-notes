@@ -69,3 +69,7 @@ Kernels and Determinants of Two-Branch Jacobian Height Jumps (chapter height-jum
 ## v0.134.0
 
 Symplectic Spectra from Weighted K3 Reductions with Full Orthogonal Image (chapter weighted-brauer-orders) obtains a symplectic spectral law on each determinant component from corrected Brauer orders and arithmetic lattice discriminants over two fields, assuming a polarized K3 surface over a number field, an abelian realization over that field, full special orthogonal or orthogonal compact image and abelian Sato–Tate equidistribution.
+
+## v0.135.0
+
+Conditional Descent for Three Families of Artin Twists (chapter normalized-twists) places normalized leading coefficients in their imaginary quadratic character fields for two nonabelian pairs on elliptic curves over the rationals and primitive quartic twists of positive multiplicity on abelian varieties principally polarized over the rationals, assuming good reduction at ramified primes, ordinary BSD, twist orders, compatible germs and the specified functional equations and root laws, including those for auxiliary constituents.
