@@ -65,3 +65,9 @@ Prescribing the First Failing Degree and the Real-Root Threshold (chapter first-
 Fourier Zeros at the Critical Tube Width (chapter critical-separators) gives an explicit discrete sample in every dimension at least two for which bounded separation on the unit tube from its imaginary slice permits the prescribed zeros while a nonnegative input of positive mass bounded by a multiple of exp(−‖x‖) cannot have them.
 
 Minimax Garbling of Binary Experiments Across Affinity Orders (chapter minimax-garbling) gives sharp inverse-square constants for common finite channels under uniform affinity and log affinity losses over orders from zero to one, for equivalent laws with geometric mean log likelihood density comparable to a two-sided exponential of rate greater than one half.
+
+## v0.138.0
+
+Weighted Exponential Completeness Under Logarithmic Perturbations (chapter logarithmic-weights) retains the exponential divergence test for nonzero real frequencies locally finite on the line with finite positive integer orders in weighted Lebesgue norms of finite exponent at least one with measurable norm multiplier and the weighted continuous space vanishing at infinity with continuous norm multiplier when the log norm multiplier equals −b abs(x) up to O(1 + abs(x)/log(e + abs(x))ᵖ) globally for positive b and p greater than one.
+
+Relative Precision for Power Sums from Sparse Equal-Prior Risks (chapter sparse-risk-recovery) bounds power-sum errors from late equal-prior risks at sizes separated by factors of at least two and gives the sharp log-error exponent on receding tails for opposite unit tilts of sums of independent square-biased standard normals with positive scales whose squares sum to a value between distinct fixed positive finite bounds.

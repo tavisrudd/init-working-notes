@@ -1,0 +1,151 @@
+\section{Computing a risk from a real interval}\label{sec:band}\ReaderFocus{prop:band}
+The inverse estimate assumes risk readings. One way to produce them
+uses stronger data. A single endpoint ratio bounds the growth of a
+promised product on every disk.
+
+\begin{proposition}\label{prop:band}
+Let $a,b>0$ be computable. Assume the exact entire product
+\[
+ \Xi(z)=C z^r\prod_{\gamma>0}(1+z^2/\gamma^2),
+ \quad C\ne0,\quad r\in\Z_{\ge0},\qquad
+ 0<p_1=\sum_{\gamma>0}(a/\gamma)^2<\infty
+\]
+with a list of positive ordinates repeated according to multiplicity.
+Suppose $\Xi(bw)$ is available to arbitrary certified precision at
+rational $w\in[1,2]$. Supply either $r$ or a known finite upper bound
+$U$ on $p_1$. For every positive integer $n$ and rational tolerance
+$\varepsilon>0$, finitely many such evaluations suffice to compute
+$R_n$ of Definition~\ref{def:model} for $\lambda=(a/\gamma)^2$
+within absolute error $\varepsilon$.
+\end{proposition}
+\uses{def:model}
+
+\begin{proof}
+Since $\Xi(b)\ne0$, refinement permits division by it.
+For each occurrence put $x=b^2/\gamma^2$ and $q=x/(1+x)$. Then
+\[
+ F(w)=\frac{\Xi(bw)}{\Xi(b)}=w^r\prod(1-q+qw^2),
+ \qquad F(2)=2^r\prod(1+3q).
+\]
+Obtain a rational $H>F(2)$ and an integer $r_*>\log H/\log 2$.
+We have $r\le r_*$ and $\sum q\le\log H/\log 4$ by concavity of
+$\log(1+3q)$ on $[0,1]$. Thus for $R\ge1$ and $|w|\le R$,
+\[
+ |F(w)|\le B_R=R^{r_*}\exp((R^2-1)\log H/\log4).
+\]
+
+Fix rational radii $\rho\ge1$ and $R>\rho+4$.
+Use $m$ distinct rational nodes $w_i\in[1,2]$ with node polynomial
+$\omega(w)=\prod_{i=1}^m(w-w_i)$. For $|w|\le\rho$ the interpolation
+error is the contour integral
+\[
+ \frac1{2\pi\ii}\int_{|\zeta|=R}
+ \frac{F(\zeta)\omega(w)}{(\zeta-w)\omega(\zeta)}\,\dd\zeta ,
+\]
+as in \cite[(3.3.6)]{DLMF}. Indeed the residue at $w$ is $F(w)$,
+and those at the nodes subtract the interpolation polynomial,
+with node coincidences handled by continuity. Its modulus is at most
+\[
+ \frac{R}{R-\rho}B_R\left(\frac{\rho+2}{R-2}\right)^m.
+\]
+An error $\eta_i$ at a node costs at most
+$\eta_i(\rho+2)^{m-1}/\prod_{\ell\ne i}|w_i-w_\ell|$ by the
+interpolation basis. Choose $m$ first, then the node precisions.
+This gives arbitrarily accurate polynomial approximations on the disk.
+
+Write $f_\ell=[w^\ell]F$. Cauchy's estimate on the unit circle
+controls coefficient errors by the disk error. If $r$ is unknown,
+\[
+ f_\ell=0\quad(\ell<r),\qquad
+ f_r=\prod(1+x)^{-1}\ge\exp(-Ub^2/a^2).
+\]
+Choose a smaller positive rational lower bound. With errors less than
+a quarter of it, the first coefficient through $r_*$ exceeding half
+the bound in estimated modulus identifies $r$. For supplied $r$,
+refine directly until $f_r$ is bounded away from zero.
+Now put $G(w)=F(w)/(f_r w^r)=\prod(1+xw^2)$, with removable value at
+zero. To divide by $w^r$, subtract the approximant's terms below
+degree $r$ first. On $|w|=\rho$, each subtracted term costs at most
+the original disk error after division, by Cauchy's estimate. Thus the
+error grows by at most a factor $r+1$ throughout by the maximum
+principle. Certified division by $f_r$ completes the approximation.
+
+By the product and Lemma~\ref{lem:risk},
+\[
+ p_1=(a/b)^2 f_{r+2}/f_r,\qquad
+ M=e^{p_1/2}G(a/b),\qquad
+ \psi(t)=e^{-p_1t^2/2}G(\ii at/b).
+\]
+Refinement gives a finite upper bound $U$ if needed.
+Outside $[-T,T]$ the risk integral \eqref{eq:risk} costs at most
+$1/(\pi T)$. On this interval $|\psi'|\le\E|Z|\le\sqrt{3U}$, so
+$\psi(t)^n/(1+t^2)$ has Lipschitz constant at most $n\sqrt{3U}+2$.
+A Riemann sum of mesh $\Delta$ therefore incurs error at most
+$2T\Delta(n\sqrt{3U}+2)$ before the prefactor. Assign
+$\varepsilon/3$ each to the tail, mesh and certified evaluations,
+including the prefactor. The disk can be chosen to contain all
+required arguments. This proves the claim.
+\end{proof}
+\uses{lem:risk,def:model}
+\ReaderCites{DLMF}
+
+\section{Limits of the observations}\label{sec:limits}\ReaderFocus{prop:boundary}
+Since $R_n>0$, refinement in Proposition~\ref{prop:band} also gives
+relative accuracy. The real values alone do not certify the product
+assumption. Even within the promised class, moving a pair of zeros
+to the center shows why extra information matters.
+
+\begin{proposition}\label{prop:boundary}
+For fixed $a,b>0$ and positive integer $n$ in
+Proposition~\ref{prop:band}, without a supplied central order or
+upper bound on $p_1$, $R_n$ can be discontinuous in the uniform norm
+on the real band $[b,2b]$, even for completed finite Dirichlet
+polynomials with rational coefficients.
+\end{proposition}
+\uses{prop:band,def:model}
+
+\begin{proof}
+Fix an integer $Q\ge2$. For $0\le\theta<\pi$ with rational
+$\cos\theta$, put $u=z\log Q$ and take
+\[
+ \Xi_\theta(z)=Q^z(1-2\cos\theta\,Q^{-z}+Q^{-2z})
+ =4\sinh((u+\ii\theta)/2)\sinh((u-\ii\theta)/2).
+\]
+To verify the product, for integers $m\ge2$ use
+\[
+ \frac{(1+y/m)^m-(1-y/m)^m}{2y}
+ =\prod_{k=1}^{\lfloor(m-1)/2\rfloor}
+ \left(1+\frac{y^2}{m^2\tan^2(\pi k/m)}\right).
+\]
+The left polynomial has constant term one. Setting
+$(1+y/m)/(1-y/m)$ equal to the $m$th roots of unity other than
+$1$ and $-1$ gives the indicated pairs of roots and exhausts the
+degree. Since $m\tan(\pi k/m)\ge\pi k$ on this range, the summable
+inverse squares control product tails uniformly on compact sets.
+Taking limits gives the product for $\sinh(y)/y$.
+
+For $\theta>0$ the two leading linear factors contribute
+$u^2+\theta^2$. Pairing the two factors at each $k$ gives an even
+quartic with roots $\pm\ii(2\pi k\pm\theta)$, with independent signs.
+After normalization at zero the positive ordinates are therefore
+\[
+ \frac{\theta}{\log Q},\qquad
+ \frac{2\pi k-\theta}{\log Q},\quad
+ \frac{2\pi k+\theta}{\log Q}\qquad(k\ge1).
+\]
+At $\theta=0$ the central order is two and every positive ordinate
+$2\pi k/\log Q$ occurs twice. Both lists have summable inverse squares.
+
+As rational $\cos\theta$ increases to one from below, the functions
+converge uniformly on the band, also after division by their values
+at $b$. Yet $p_1\ge(a\log Q/\theta)^2$ diverges and
+$R_n\le e^{-np_1/2}/2$ tends to zero. At $\theta=0$ the risk is
+positive by \eqref{eq:risk}.
+\end{proof}
+\uses{prop:band,lem:risk}
+
+The discontinuity concerns noisy function values. Exact rational
+coefficients can distinguish $\cos\theta=1$. The forward calculation
+can use information about the center that the inverse risk data lose.
+Neither the quadrature nor the deterministic precision bound supplies
+a sample cost or a law of observations at primes.

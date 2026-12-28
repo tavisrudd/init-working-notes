@@ -33,3 +33,9 @@ Rank-Two Shadows of Four-Dimensional Hermitian Pencils with One Simple Differenc
 ## v0.137.0
 
 - For stationary continuous-time single-flip chains on the binary d-cube with d ≥ 2 and rates between zero and a positive cap B, compare the largest path reversal distance over one-bit deletions with three weighted sums of rapid-flip errors for positive T with (d+1)BT ≤ 1 and bound it above for every finite horizon T.
+
+## v0.138.0
+
+- Added “One Pair of Deterministic Labels on a Finite Stationary Reversible Chain with Free Hidden Law”.
+
+Added a Haar packing formula for the identity price over finite reversible chains with positive law and finite scalar optimum, and an equivalence with the complex double-cap conjecture in dimensions at least three.
