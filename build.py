@@ -50,6 +50,7 @@ SEP = '--'
 DETAILS = False  # set by the commands for one chapter or one part
 KINDS = 'theorem|proposition|lemma|corollary|conjecture|definition|remark|example'
 CITE = r'(\\(?:ReaderCites|cite[tp]?(?:\[[^\]]*\]){0,2})\{)([^}]*)\}'
+REAL_CITE = r'\\cite[tp]?(?:\[[^\]]*\]){0,2}\{([^}]*)\}'
 LABELLED = (r'(\\(?:label|ref|eqref|pageref|autoref|uses|proves|ReaderFocus|ReaderPartOf|ReaderScope)\{)'
             r'([^}]*)\}')
 REQUIRED = ('slug', 'title', 'summary', 'abstract', 'subject', 'keywords', 'theorems', 'related_dois', 'paper_alias')
@@ -116,21 +117,6 @@ def bib_entries(path):
             raise Problem(f'{path}: duplicate key: ' + detail(match[2]))
         found[match[2]] = text[match.start():end + 1]
     return found
-
-
-def source_identities(entry):
-    """The marks of a source. Two entries with a mark in common are the same source."""
-    marks = []
-    doi = re.search(r'\b(10\.\d{4,9}/[^\s},]+)', entry)
-    if doi:
-        marks.append('doi:' + doi[1].lower().rstrip('.'))
-    arxiv = re.search(r'arXiv:\s*([\w.-]+/\d{7}|\d{4}\.\d{4,5})', entry)
-    if arxiv:
-        marks.append('arxiv:' + arxiv[1].lower())
-    title = re.search(r'\btitle\s*=\s*[{"](.*?)[}"]\s*,?\s*\n', entry, re.S)
-    year = re.search(r'\byear\s*=\s*[{"]?(\d{4})', entry)
-    plain = re.sub(r'[^a-z0-9]', '', (title[1] if title else entry).lower())
-    return marks + [f'title:{plain}:{year[1] if year else ""}']
 
 
 def linked(entry):
@@ -211,12 +197,19 @@ class Chapter:
         """The entries of the table of theorems, in the order of the text and so of the numbers."""
         return sorted(self.meta['theorems'], key=lambda item: self.body.index(f'\\label{{{item["label"]}}}'))
 
-    def namespaced(self, keys):
+    def cited_keys(self):
+        """Keys cited in the chapter: (all keys including ReaderCites, sorted LaTeX \\cite keys)."""
+        all_cited = {k.strip() for m in re.finditer(CITE, self.body) for k in m[2].split(',')}
+        real_cited = sorted({k.strip() for m in re.finditer(REAL_CITE, self.body) for k in m[1].split(',')})
+        return all_cited, real_cited
+
+    def namespaced(self):
         def cites(match):
-            try:
-                return match[1] + ','.join(keys[k.strip()] for k in match[2].split(',')) + '}'
-            except KeyError as key:
-                raise Problem(f'{self.name_in_volume}: refs.bib lacks a cited source: ' + detail(str(key))) from None
+            keys = [k.strip() for k in match[2].split(',')]
+            for k in keys:
+                if k not in self.bib:
+                    raise Problem(f'{self.name_in_volume}: refs.bib lacks a cited source: ' + detail(repr(k)))
+            return match[1] + ','.join(f'{self.slug}{SEP}{k}' for k in keys) + '}'
         text = re.sub(CITE, cites, self.labelled(self.body))
         return re.sub(r'(\\includegraphics(?:\[[^\]]*\])?\{)', rf'\1chapters/{self.part}/{self.slug}/', text)
 
@@ -254,28 +247,73 @@ class Chapter:
             + '\\end{document}\n')
 
 
-def merge_sources(chapters):
-    """One entry per source over all chapters, and the key each chapter must use."""
-    merged, seen, keys, notes = {}, {}, {}, []
+def check_sources(chapters):
+    """Report BibTeX entries that a chapter defines but never cites."""
+    notes = []
     for chapter in chapters:
-        used = {k.strip() for m in re.finditer(CITE, chapter.body) for k in m[2].split(',')}
-        keys[chapter.slug] = {}
-        for key, entry in chapter.bib.items():
+        used, _ = chapter.cited_keys()
+        for key in chapter.bib:
             if key not in used:
                 notes.append((chapter.part, f'{chapter.name_in_volume}: source {key} is not cited'))
-                continue
-            marks = source_identities(entry)
-            first = next((seen[mark] for mark in marks if mark in seen), None)
-            if first is None:
-                first = f'{chapter.slug}{SEP}{key}'
-                merged[first] = entry.replace('{' + key + ',', '{' + first + ',', 1)
-            else:
-                plain = lambda text: re.sub(r'\s+', '', re.sub(r'^@\w+\{[^,]*,', '', text)).lower()
-                if plain(merged[first]) != plain(entry):
-                    notes.append((chapter.part, f'{chapter.name_in_volume}: {key} is also cited by an earlier chapter, whose entry is used'))
-            seen.update((mark, seen.get(mark, first)) for mark in marks)
-            keys[chapter.slug][key] = first
-    return merged, keys, notes
+    return notes
+
+
+def bbl_cache_env():
+    """Pinned BibTeX environment for private per-chapter .bbl caching, or None if unpinned."""
+    tools = [shutil.which(t) for t in ('bibtex', 'kpsewhich')]
+    if not all(tool and tool.startswith('/nix/store/') for tool in tools) or (Path.home() / 'texmf').exists():
+        return None
+    env = {k: v for k, v in os.environ.items() if k.startswith(('TEX', 'BIB', 'BST', 'KPATH', 'LC_'))
+           or k in ('LANG', 'TZ', 'LOCPATH')}
+    if any(not key.startswith('LC_') and key not in ('LANG', 'TZ', 'LOCPATH') for key in env):
+        return None
+    bst = subprocess.run([tools[1], 'plainurl.bst'], capture_output=True, text=True)
+    bst_path = bst.stdout.strip()
+    if bst.returncode or not bst_path.startswith('/nix/store/') or not Path(bst_path).is_file():
+        return None
+    search = {p.name: file_hash(p) for p in ROOT.iterdir() if p.is_file() and p.suffix in ('.bst', '.cnf')}
+    return [tools, bst_path, env, search]
+
+
+def render_chapter_bbl(chapter, cited, bib_text, cache_dir=None, cache_env=None):
+    """Run BibTeX on one chapter's cited entries and return (bbl_text, warnings)."""
+    if not cited:
+        return '', []
+    key = None
+    if cache_dir is not None and cache_env is not None:
+        key = fingerprint(['chapter-bbl-v1', chapter.slug, cited, bib_text, cache_env])
+        cached = cache_dir / key
+        try:
+            record = load_json(cached)
+            bbl = record['bbl']
+            if isinstance(bbl, str) and record['seal'] == fingerprint([key, bbl]):
+                return bbl, []
+        except (OSError, ValueError, Problem, TypeError, KeyError):
+            pass
+    if not shutil.which('bibtex'):
+        raise Problem('bibtex not found: run inside the nix shell')
+    env = dict(os.environ, SOURCE_DATE_EPOCH='1767225600', FORCE_SOURCE_DATE='1')
+    with tempfile.TemporaryDirectory() as directory:
+        work = Path(directory)
+        (work / 'refs.bib').write_text(bib_text)
+        aux = ('\\bibstyle{plainurl}\n'
+               + ''.join(f'\\citation{{{chapter.slug}{SEP}{k}}}\n' for k in cited)
+               + '\\bibdata{refs}\n')
+        (work / 'job.aux').write_text(aux)
+        result = subprocess.run(['bibtex', 'job'], cwd=work, env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')
+        if result.returncode:
+            raise Problem(f'{chapter.name_in_volume}: BibTeX failed'
+                          + (': ' + result.stdout[-800:] if DETAILS else ''))
+        found = re.findall(r"(?m)^(?:Warning--|.*error message|I couldn't|Repeated).*$", result.stdout)
+        bbl = (work / 'job.bbl').read_text(errors='replace').strip() if (work / 'job.bbl').is_file() else ''
+    if not found and key is not None:
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        record = dict(bbl=bbl, seal=fingerprint([key, bbl]))
+        with tempfile.NamedTemporaryFile('w', dir=cache_dir, delete=False) as output:
+            json.dump(record, output)
+        os.replace(output.name, cache_dir / key)
+    return bbl, found
 
 
 def released_versions(released, chapters, strict):
@@ -690,8 +728,14 @@ def editions(files, volume, parts):
     return result
 
 
-def assembly(mode='draft', released=None, only=None):
+def validate_receipts(receipts):
+    if receipts and (not receipts.is_absolute() or receipts.resolve().is_relative_to(ROOT)):
+        raise Problem('use an absolute receipt directory outside the volume')
+
+
+def assembly(mode='draft', released=None, only=None, receipts=None):
     """The generated files of the volume, as a map from path to text."""
+    validate_receipts(receipts)
     volume = load_json(ROOT / 'volume.json')
     number(volume['version'])
     released = released or load_json(ROOT / 'released.json')
@@ -700,17 +744,51 @@ def assembly(mode='draft', released=None, only=None):
     notes = []
     history = dict(released, theorems=[e for e in released['theorems'] if only in (None, e['part'])])
     first, changed = released_versions(history, chapters, mode == 'release')
+    cache_dir = receipts / 'chapter-bbl' if receipts else None
+    cache_env = bbl_cache_env() if cache_dir is not None else None
+    bib_jobs = []
+    part_cross = {}
+    for part in parts:
+        cross = CrossLinks(volume, part.name)
+        part_cross[part.name] = cross
+        notes += check_sources(part.chapters)
+        for chapter in part.chapters:
+            _, real_cited = chapter.cited_keys()
+            missing = [k for k in real_cited if k not in chapter.bib]
+            if missing:
+                raise Problem(f'{chapter.name_in_volume}: refs.bib lacks a cited source: ' + detail(repr(missing[0])))
+            bib_text = '\n\n'.join(
+                cross(linked(chapter.bib[k].replace('{' + k + ',', f'{{{chapter.slug}{SEP}{k},', 1)),
+                      f'{chapter.name_in_volume}, sources')
+                for k in real_cited
+            ) + ('\n' if real_cited else '')
+            bib_jobs.append((chapter, real_cited, bib_text))
+    bbls, bib_problems = {}, []
+    if bib_jobs:
+        def one_bbl(job):
+            chapter, real_cited, bib_text = job
+            return chapter.name_in_volume, render_chapter_bbl(chapter, real_cited, bib_text, cache_dir, cache_env)
+        with concurrent.futures.ThreadPoolExecutor(min(4, len(bib_jobs))) as pool:
+            for key, (bbl, found) in pool.map(one_bbl, bib_jobs):
+                bbls[key] = bbl
+                if found:
+                    bib_problems += ([f'{key}: {line}' for line in found] if DETAILS
+                                     else [f'{key}: bibliography: {len(found)} problems'])
+    if bib_problems:
+        raise Problem('\n'.join(bib_problems))
     files = {}
     for part in parts:
         mark, title, front = letter(volume, part.name), part.meta['title'], f'assembled/front/{part.name}'
-        cross, (sources, keys, found) = CrossLinks(volume, part.name), merge_sources(part.chapters)
-        notes += found
+        cross = part_cross[part.name]
         order, table = [f'\\VolumePart{{{mark}}}{{{title}}}\n'], []
         for chapter in part.chapters:
             slug = chapter.slug
+            bbl = bbls[chapter.name_in_volume]
+            bib_block = (f'{{\\microtypesetup{{protrusion=false}}\n{bbl}\n}}\n' if bbl else '')
             files[f'assembled/{part.name}/{slug}.tex'] = (
                 f'\\part{{{chapter.meta["title"]}}}\\label{{part:{slug}}}\n\\begingroup\n' + chapter.macros
-                + cross(chapter.frontmatter() + chapter.namespaced(keys[slug]), chapter.name_in_volume) + '\\endgroup\n')
+                + cross(chapter.frontmatter() + chapter.namespaced(), chapter.name_in_volume)
+                + bib_block + '\\endgroup\n')
             # The first chapter starts on the page of the part title.
             order.append('\\clearpage\n' * (chapter is not part.chapters[0]) + f'\\input{{assembled/{part.name}/{slug}}}\n')
             rows = []
@@ -730,10 +808,6 @@ def assembly(mode='draft', released=None, only=None):
         files[f'{front}/introduction.tex'] = (
             other_files(volume, part) + f'\\subsection*{{Part {mark}. {title}}}\n\n' + cross(part.introduction, f'part {part.name}'))
         files[f'{front}/theorems.tex'] = theorem_table(table)
-        files[f'{front}/refs.bib'] = '\n\n'.join(cross(linked(sources[k]), f'part {part.name}, sources')
-                                                 for k in sorted(sources, key=str.lower)) + '\n'
-        files[f'{front}/bibliography.tex'] = (f'\\bibliographystyle{{plainurl}}\n\\bibliography{{{front}/refs}}\n'
-                                              if sources else '% no sources\n')
         notes += [(part.name, f'links to Chapter {chapter} in another file: {count}')
                   for chapter, count in sorted(collections.Counter(cross.made).items())]
     files['notation/symbols.tex'] = SYMBOL_HEAD + '\n' + '\n'.join(c.namespaced_symbols() for c in chapters)
@@ -809,22 +883,39 @@ def compile_pdf(folder, details=True, job='main'):
     env = dict(os.environ, SOURCE_DATE_EPOCH='1767225600', FORCE_SOURCE_DATE='1', max_print_line='1000')
     latex = ['pdflatex', '-interaction=nonstopmode', '-halt-on-error', '-file-line-error', '-recorder', f'{job}.tex']
     problems = []
-    for command in (latex, ['bibtex', job], latex, latex, latex):
-        if command[0] == 'bibtex' and '\\bibdata' not in (folder / f'{job}.aux').read_text(errors='replace'):
-            continue
-        result = subprocess.run(command, cwd=folder, env=env, stdout=subprocess.PIPE,
+
+    def run_latex():
+        result = subprocess.run(latex, cwd=folder, env=env, stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, text=True, errors='replace')
-        if command[0] == 'bibtex':
-            if result.returncode:
-                raise Problem('BibTeX failed' + (': ' + result.stdout[-800:] if details else ''))
-            found = re.findall(r"(?m)^(?:Warning--|.*error message|I couldn't|Repeated).*$", result.stdout)
-            problems += found if details else [f'bibliography: {len(found)} problems'] * bool(found)
-        elif result.returncode:
+        if result.returncode:
             errors = re.findall(r'(?m)^(\S+?:\d+): (.*)$', result.stdout)
             if not details:
                 raise Problem('LaTeX stops at ' + (errors[0][0] if errors else 'an unknown place')
                               + '; build that part alone for the message')
             raise Problem('\n'.join(': '.join(e) for e in errors[:12]) or result.stdout[-1500:])
+
+    def snapshot():
+        return tuple((folder / f'{job}.{ext}').read_bytes() if (folder / f'{job}.{ext}').is_file() else b''
+                     for ext in ('aux', 'toc', 'out'))
+
+    run_latex()
+    ran_bibtex = False
+    if '\\bibdata' in (folder / f'{job}.aux').read_text(errors='replace'):
+        ran_bibtex = True
+        result = subprocess.run(['bibtex', job], cwd=folder, env=env, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, text=True, errors='replace')
+        if result.returncode:
+            raise Problem('BibTeX failed' + (': ' + result.stdout[-800:] if details else ''))
+        found = re.findall(r"(?m)^(?:Warning--|.*error message|I couldn't|Repeated).*$", result.stdout)
+        problems += found if details else [f'bibliography: {len(found)} problems'] * bool(found)
+        run_latex()
+    previous = snapshot()
+    for _ in range(2 if ran_bibtex else 3):
+        run_latex()
+        current = snapshot()
+        if current == previous:
+            break
+        previous = current
     problems += log_problems((folder / f'{job}.log').read_text(errors='replace'), details)
     return (folder / f'{job}.pdf').read_bytes(), problems
 
@@ -922,8 +1013,7 @@ def build_volume(files, details=False, receipts=None):
     def leave_out(folder, names):
         return {n for n in names if n in ('__pycache__', '.git') or n.endswith('.aux')
                 or (Path(folder) == ROOT and n.endswith('.pdf'))}
-    if receipts and (not receipts.is_absolute() or receipts.resolve().is_relative_to(ROOT)):
-        raise Problem('use an absolute receipt directory outside the volume')
+    validate_receipts(receipts)
     names = part_files(files)
     keys = {name: receipt_key(files, name) if receipts else None for name in names}
     results = {name: hit for name in names
@@ -1006,7 +1096,7 @@ def main():
         mode = load_json(ROOT / 'assembled/manifest.json')['build']
         if mode != 'release' and not args.draft:
             raise Problem('this is a draft assembly; use --draft to check it')
-        files, _ = assembly(mode)
+        files, _ = assembly(mode, receipts=args.receipts)
         if mode == 'release':
             volume = load_json(ROOT / 'volume.json')
             check_release(volume, load_parts(volume), load_json(ROOT / 'released.json'))
