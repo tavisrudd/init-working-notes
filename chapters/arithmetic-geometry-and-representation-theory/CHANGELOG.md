@@ -43,3 +43,9 @@ Curve Classes and Split Torsors on Odd Galois Trace Kernels (chapter trace-kerne
 ## v0.125.0
 
 Finite Bounds and Growth of Symplectic Extension Means (chapter extension-growth) bounds symplectic commutant sums for proper positive-dimensional closed subgroups and, assuming product Sato–Tate equidistribution over a number field, recovers the dimension of a proper compact group from prime means of normalized extension orders taken before increasing the dimension of the full symplectic auxiliary.
+
+## v0.126.0
+
+Dyadic Signs and Frobenius Angle Ranks uses qualitative Sato–Tate for positive-dimensional abelian varieties over number fields to recover the distribution of reduction angle ranks from tracked sign words, taking the prime limit first. For Haar on USp(2g), g ≥ 1, positive counts at powers m·2^j for fixed integer m ≥ 1 and all j ≥ 0 are independent with common law Bin(g, 1/2) exactly when m > 2g.
+
+Sharp Cutoffs for Determinants of Laurent Interval Sections (chapter finite-section-determinants) characterizes the common positive depths t at which resetting singular values strictly below exp(−t) to one on intervals of N consecutive sites recovers logarithmic Mahler measure from normalized log absolute determinants for every fixed nonzero integral Laurent polynomial. Exactly the depths tending to infinity with t/N tending to zero work.
