@@ -21,3 +21,11 @@ Added the sharp dependence threshold for sums of cosine signs under doubling on 
 ## v0.135.0
 
 Sharp Moment Recovery of a Compression Under a Balanced Complex Bingham Tilt (chapter tilted-masks) gives the sharp count min(r, N − r) of consecutive raw moments starting at order one of the squared projection length under a fixed complex Bingham tilt with traceless Hermitian H satisfying H² = cI, for recovery of the compression spectrum over all rank-r orthogonal projections given N, c > 0 and 0 < r < N.
+
+## v0.136.0
+
+Recovering a Pencil Polynomial from a Tilted Likelihood Law with Repeated Slopes (chapter repeated-slopes) gives a root count for one inverse temperature, settles sizes two through four with nonzero difference and gives two inverse temperature tests under a slope condition.
+
+Rank-Two Shadows of Four-Dimensional Hermitian Pencils with One Simple Difference (chapter rank-two-shadows) recovers the pencil polynomial up to simultaneous negation from the first-tilt log likelihood law on complex two-planes for ordered traceless Hermitian pairs when at least one difference has simple spectrum, even if the central slopes coincide.
+
+- Added “The State Cost of Prescribing Time Asymmetry in Deterministic Observations”.
