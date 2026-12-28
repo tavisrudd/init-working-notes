@@ -29,3 +29,9 @@ Exponential Sums for Bilateral Laplace Transforms (chapter bilateral-approximati
 ## v0.121.0
 
 Spherical Fourier Zeros and Simultaneous Derivative Bounds (chapter spherical-fourier-zeros) characterizes exact spheres with even positive orders at positive exponential decay rate in every dimension and gives the integral test for adding all derivative bounds with some finite constant to any already feasible tube divisor with the same two-sided decay and nonnegative real spectrum.
+
+## v0.123.0
+
+Exterior Replicas of Fourier Jets Under a Line Interpolation Estimate (chapter exterior-replicas) assumes OpenAI’s quantitative positive Hermite interpolation theorem on the line. In every dimension, it matches the Fourier jets of any real compactly supported smooth function on spheres of positive radii whose total multiplicity in each unit interval grows at most logarithmically with the radius. One nonnegative smooth function on arbitrarily distant geometric annuli supplies all the jets with any prescribed exponential decay of all derivatives.
+
+Critical Pulses for Layered Strings with Mixed Ends (chapter string-pulses) characterizes the atomic part of finite complex pulses on the centered round-trip interval with vanishing mean square Fourier response on the modes of growing positive frequency intervals for a finite string with positive layer times and impedances, one free end and one clamped end.
