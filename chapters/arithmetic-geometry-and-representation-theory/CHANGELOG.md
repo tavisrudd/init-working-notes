@@ -65,3 +65,7 @@ Using qualitative Sato–Tate over a number field, we recover the local Frobeniu
 ## v0.133.0
 
 Kernels and Determinants of Two-Branch Jacobian Height Jumps (chapter height-jump-kernels) identifies the full degree-zero demand kernel of the Green difference on a finite connected multigraph with parallel drawings modulo translations, allowing collapses, for two nonnegative resistance vectors of edgewise positive sum, and gives the normalized determinant for strictly positive vectors.
+
+## v0.134.0
+
+Symplectic Spectra from Weighted K3 Reductions with Full Orthogonal Image (chapter weighted-brauer-orders) obtains a symplectic spectral law on each determinant component from corrected Brauer orders and arithmetic lattice discriminants over two fields, assuming a polarized K3 surface over a number field, an abelian realization over that field, full special orthogonal or orthogonal compact image and abelian Sato–Tate equidistribution.

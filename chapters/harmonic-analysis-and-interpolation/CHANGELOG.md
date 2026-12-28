@@ -57,3 +57,11 @@ Prescribed Cumulants at Fixed Strip Zeros (chapter prescribed-cumulants) allows 
 Fourier Zeros on Complex Quadrics under Exponential Decay (chapter complex-quadrics) gives an exact prescription under a disk entropy condition and a sharp window test for minimum orders in every dimension.
 
 Cyclic Samples and Exact Real Fourier Zeros (chapter cyclic-sample-lifts) gives the sign and summability tests for real even cyclic samples, prescribed orders at exactly the forced real Fourier zeros and one derivative bound per smooth even lift with two-sided exponential decay and nonnegative transform.
+
+## v0.134.0
+
+Prescribing the First Failing Degree and the Real-Root Threshold (chapter first-failure-times) realizes any positive threshold for algebraic finite free powers of imaginary moment polynomials at a fixed first failing even degree at least four, at each sufficiently large variance, retaining the nonempty symmetric strip divisor of Chapter F11 and all compatible ordinary roots.
+
+Fourier Zeros at the Critical Tube Width (chapter critical-separators) gives an explicit discrete sample in every dimension at least two for which bounded separation on the unit tube from its imaginary slice permits the prescribed zeros while a nonnegative input of positive mass bounded by a multiple of exp(−‖x‖) cannot have them.
+
+Minimax Garbling of Binary Experiments Across Affinity Orders (chapter minimax-garbling) gives sharp inverse-square constants for common finite channels under uniform affinity and log affinity losses over orders from zero to one, for equivalent laws with geometric mean log likelihood density comparable to a two-sided exponential of rate greater than one half.
