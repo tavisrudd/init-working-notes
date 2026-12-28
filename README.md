@@ -19,9 +19,9 @@ Tavis Rudd · Working notes · December 2026
 - **[Part E. Categories, Logic and Discrete Structures](#part-e-categories-logic-and-discrete-structures)** · 26 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/categories-and-discrete-structures.pdf)
 - **[Part F. Harmonic Analysis and Interpolation](#part-f-harmonic-analysis-and-interpolation)** · 23 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf)
 - **[Part G. Arithmetic Geometry and Representation Theory](#part-g-arithmetic-geometry-and-representation-theory)** · 22 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
-- **[Part H. Observation, Inference and Dynamics](#part-h-observation-inference-and-dynamics)** · 24 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf)
+- **[Part H. Observation, Inference and Dynamics](#part-h-observation-inference-and-dynamics)** · 25 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf)
 
-304 chapters in all.
+305 chapters in all.
 <!-- end -->
 
 [TeX source](main.tex) · [Build](#build)
@@ -360,6 +360,7 @@ This volume collects theorems with complete proofs, one topic to a chapter. Each
 22. **[Time Reversal after Deleting a Bit](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf#page=166).** For a stationary continuous-time binary cube of dimension at least two with all single-bit flips positive and no other jumps, every one-bit deletion is reversible exactly when the stationary leading short-time probabilities of up to three successive visible flips agree under reversal for every deletion and starting label.
 23. **[The Cost of Unequal Column Means in Reversible Tests](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf#page=176).** For a finite reversible chain with positive stationary law and finite inflation, independent partners need order √K levels of the dual Parrilo hierarchy to enforce any fixed inflation target in [S₁,S₀) for nonnegative statistics with column means in [1,K], where S₁ and S₀ are the balanced bounds at levels one and zero.
 24. **[One Prior per Sample Size for Comparing Binary Experiments](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf#page=182).** For labelled binary experiments on standard Borel spaces with a fixed positive bound on absolute log likelihood ratios and a strict frequency gap away from zero under each real tilt, one can prescribe one prior at each of a strictly increasing sequence of sample sizes so that eventual weak Bayes error dominance for independent repetitions forces equivalence or strict Rényi dominance in both directions at every finite positive order exactly when the sum of inverse square roots of the sizes diverges.
+25. **[Marginal Autonomy for Logarithmic Kernel Drift](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf#page=190).** For logarithmic drift on two closed connected positive-dimensional Riemannian factors with a smooth strictly positive kernel balanced at a smooth positive probability density, we classify autonomy of the visible derivative on smooth positive probabilities and distinguish one and two uniform marginal tests for arbitrary probability convolution on two circles.
 <!-- end -->
 
 The table of theorems at the front of each PDF gives the version in which each statement first appeared. New chapters go at the end of their part, so adding one does not change the existing numbers of chapters and theorems.

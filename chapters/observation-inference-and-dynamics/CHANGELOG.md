@@ -75,3 +75,7 @@ Time Reversal after Deleting a Bit (chapter cube-reversal) gives a sharp three-f
 ## v0.145.0
 
 For labelled binary experiments on standard Borel spaces with a fixed positive bound on absolute log likelihood ratios and a strict frequency gap away from zero under every real tilt, a universal deterministic choice of one prior per strictly increasing sample size exists exactly when the sum of inverse square roots of the sizes diverges, where universality means that eventual weak Bayes error dominance for independent repetitions forces equivalence or strict Rényi dominance in both argument orders at every finite positive order.
+
+## v0.146.0
+
+Added a classification of marginal autonomy for logarithmic drift with smooth strictly positive balanced kernels on closed connected positive-dimensional Riemannian factors and two generator tests for probability convolution on two circles, all on smooth strictly positive probability densities.
