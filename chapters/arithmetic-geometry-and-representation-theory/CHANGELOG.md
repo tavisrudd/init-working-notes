@@ -61,3 +61,7 @@ Zeros up to Fixed Height from One Noisy Interval of Split Counts under the Riema
 ## v0.131.0
 
 Using qualitative Sato–Tate over a number field, we recover the local Frobenius polynomial of a fixed abelian variety of dimension g ≥ 1 at density one from g+1 extension orders and the traces of ⌊g/2⌋+1 elliptic probes whose joint compact group with the target is the product of its group and independent SU(2) factors.
+
+## v0.133.0
+
+Kernels and Determinants of Two-Branch Jacobian Height Jumps (chapter height-jump-kernels) identifies the full degree-zero demand kernel of the Green difference on a finite connected multigraph with parallel drawings modulo translations, allowing collapses, for two nonnegative resistance vectors of edgewise positive sum, and gives the normalized determinant for strictly positive vectors.

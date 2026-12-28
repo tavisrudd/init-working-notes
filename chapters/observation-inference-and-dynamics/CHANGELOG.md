@@ -13,3 +13,7 @@ Tilted Numerical Shadows and Reflections of Hermitian Pencils (chapter orbit-pen
 ## v0.127.0
 
 Stable Recovery from Angular Affinities (chapter angular-affinities) gives linear coefficient control and sharp sorted log exponent 1/d from affinities at d − 1 fixed distinct orders in (0, 1) for directions of centred nonsingular real Gaussians in dimension d ≥ 2 with bounded determinant-normalized log spectra. On reciprocal spectra m = ⌊d/2⌋ distinct orders in (0, 1/2] give exponent 1/(2m).
+
+## v0.133.0
+
+Added the sharp dependence threshold for sums of cosine signs under doubling on the Haar kernel of a primitive integer row of length at least two without zero entries, and the least asymmetric pair degree for rows of three or more unit entries.
