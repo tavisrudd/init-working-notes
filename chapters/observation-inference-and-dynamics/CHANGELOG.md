@@ -61,3 +61,13 @@ The Haar Price of the Qubit Identity (chapter qubit-contact) gives strict bounds
 Added sharp interaction energy bounds for normalized heat score transport on standard period-2π product tori with fixed positive heat weight. For smooth positive probability starts of relative entropy at most a fixed positive H₀, the bounds hold under sufficient dilution or sufficiently small initial energy and include exact circle asymptotics at fixed interior scales between successive frequencies.
 
 Added sharp asymptotic counts for positively reweighted subsets approximating attention uniformly with fixed unit-ball label dimension and common weights over a fixed nondegenerate compact interval of positive Gaussian scales on a fixed closed ball of positive radius in dimension d ≥ 1, or at two distinct fixed positive Gaussian or exponential scales on the unit sphere or its closed nonnegative orthant in ambient dimension d ≥ 2.
+
+## v0.144.0
+
+Recovering a Binary Experiment from Repeated Bayes Errors at Two Priors (chapter two-prior-recovery) identifies the first-law distribution of the log likelihood ratio for mutually absolutely continuous binary laws with a strict Fourier gap at the minimizing tilt unless they coincide, using independent repetitions at two distinct fixed interior priors on separate unbounded sets of sample sizes.
+
+- The Least Classical Witness for a Depolarising Qubit. For multipliers above one third and at most one, the minimum failing measurement size equals the least reversible witness size with freely chosen positive stationary law and finite inflation.
+
+Time Reversal after Deleting a Bit (chapter cube-reversal) gives a sharp three-flip test for simultaneous reversal after all one-bit deletions in stationary continuous-time cubes of dimension at least two with positive single-bit flips only, and a three-bit example in which detecting direction with a fixed deterministic reading of the visible pair requires and admits three colours and three observations.
+
+- Added “The Cost of Unequal Column Means in Reversible Tests”, with a uniform transfer bound and the square-root cost of a fixed target between the balanced level-one and level-zero bounds, including the former and excluding the latter.
