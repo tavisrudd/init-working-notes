@@ -18,9 +18,10 @@ Tavis Rudd · Working notes · December 2026
 - **[Part D. Positivity and Hidden Structure](#part-d-positivity-and-hidden-structure)** · 54 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/positivity-and-hidden-structure.pdf)
 - **[Part E. Categories, Logic and Discrete Structures](#part-e-categories-logic-and-discrete-structures)** · 26 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/categories-and-discrete-structures.pdf)
 - **[Part F. Harmonic Analysis and Interpolation](#part-f-harmonic-analysis-and-interpolation)** · 5 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf)
-- **[Part G. Arithmetic Geometry and Representation Theory](#part-g-arithmetic-geometry-and-representation-theory)** · 8 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
+- **[Part G. Arithmetic Geometry and Representation Theory](#part-g-arithmetic-geometry-and-representation-theory)** · 9 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
+- **[Part H. Observation, Inference and Dynamics](#part-h-observation-inference-and-dynamics)** · 1 chapter · [PDF](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf)
 
-248 chapters in all.
+250 chapters in all.
 <!-- end -->
 
 [TeX source](main.tex) · [Build](#build)
@@ -300,6 +301,11 @@ This volume collects theorems with complete proofs, one topic to a chapter. Each
 6. **[Transfers of Curve Classes on Powers of Odd Cyclic Trace Kernels](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=46).** For a non-CM elliptic curve over ℚ and a cyclic extension of odd degree n greater than one, on every positive power of the trace kernel the minimal class of any principal polarization over ℚ has order n modulo transfers from the extension and mixed intersections of integral Cartier divisors individually defined over ℚ.
 7. **[Joint Symmetry from the Upper Tail of Extension Orders](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=51).** Using qualitative Sato–Tate over a number field, we test full joint symplectic symmetry by the upper tail of normalized extension orders on finite connected bipartite graphs with an edge and test individual fullness with a single fixed full elliptic curve in every positive dimension.
 8. **[Cycle Weights on Four or Five Parallel Paths under Artin and Interpolation Hypotheses](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=55).** Under Artin holomorphy and critical-line zeros, zero counts and positive interpolation at a finite Galois level over ℚ containing the splitting field of x cubed minus x minus one, effective packets on a finite simple graph consisting of four or five internally disjoint paths between two distinct terminals realize the full elliptope of normalized cycle weights at fixed positive edge energies with free endpoint masses and adjustable unary poles.
+9. **[Curve Classes and Split Torsors on Odd Galois Trace Kernels](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=60).** For a geometrically non-CM elliptic curve over a number field and a Galois extension of odd degree greater than one, we compute how invariant integral Hodge classes of curves modulo transfers on every positive power of the trace kernel act on locally trivial dual torsors split by the extension. Conditional on OpenAI's arithmetic data, including mixed contacts for the quintic fields of conductors 11 and 241, their compositum gives a faithful action on every power with at least two factors. All outputs lie in the radical of a nonzero restricted Cassels-Tate pairing.
+
+### Part H. Observation, Inference and Dynamics
+
+1. **[Colours and Word Lengths That Detect Time Reversal in Stationary Records](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf#page=3).** For stationary records on a finite alphabet we classify the shortest asymmetric consecutive word lengths for a fixed colouring when every colouring using fewer colours is reversible, and realize each allowed length simultaneously for all colourings at or above the threshold.
 <!-- end -->
 
 The table of theorems at the front of each PDF gives the version in which each statement first appeared. New chapters go at the end of their part, so adding one does not change the existing numbers of chapters and theorems.
