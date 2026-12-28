@@ -1,0 +1,545 @@
+\part{Common Weights for Attention at Multiple Scales}\label{part:two-temperature-attention}
+\begingroup
+\begin{abstract}
+How many original rows must a positively reweighted subset retain to approximate a normalized kernel average uniformly to Euclidean error $\delta$ with one choice of weights? Fix the ambient dimension $d$ and labels in the unit ball of $\mathbb R^q$ with fixed $q\ge1$. Put $n=\lfloor\log(1/\delta)/\log\log(1/\delta)\rfloor$. On a fixed closed ball of positive radius ($d\ge1$) we prove a worst-case equivalent of $2(q+1)n^d/d!$ as $\delta\downarrow0$ for a fixed nondegenerate compact interval of positive Gaussian scales. On the unit sphere or its closed nonnegative orthant ($d\ge2$) the equivalent is $2(q+1)n^{d-1}/(d-1)!$ for two distinct fixed positive scales of the Gaussian or exponential dot-product kernel. The lower bounds recover the cost of the hidden denominator by gradient flow on the ball and by radial continuation on the sphere.
+\end{abstract}
+\section{Introduction}\label{sec:two-temperature-attention--intro}\ReaderFocus{thm:two-temperature-attention--sphere}
+
+A weighted average hides the total weight. If we keep a subset of
+the rows and change their weights, how much can we save by preserving
+only the average? At one scale we can save the full cost of one scalar
+sum. On a sphere that saving disappears as soon as the same weights
+must work at two distinct scales.
+
+A bank consists of finitely many rows with keys $y_i$ in a compact
+set $K\subset\mathbb R^d$, labels $v_i$ in the closed Euclidean unit
+ball of $\mathbb R^q$ and positive weights $w_i$ summing to one.
+Labels are arbitrary and repeated keys are allowed. For a query
+$x\in K$ and a scale $\beta>0$, the output is
+\[
+ A_w(x,\beta)=\frac{\sum_i w_i k_\beta(x,y_i)v_i}
+                        {\sum_i w_i k_\beta(x,y_i)}.
+\]
+We use the Gaussian $k_\beta(x,y)=\exp(-\beta|x-y|^2/2)$ or the
+exponential $k_\beta(x,y)=\exp(\beta x\cdot y)$. A subset keeps
+both entries of each retained row. Its weights are a probability
+vector $a$ on the original rows, with zeros at omitted rows.
+For each bank minimize the number of positive entries subject to
+$|A_w-A_a|\le\delta$ uniformly over all queries and prescribed scales.
+Write $M(\delta)$ for the supremum of these minima over banks.
+Throughout, $d,q$ are fixed positive integers, $\delta\downarrow0$,
+and we use natural logarithms. Put
+\[
+ U=\log(1/\delta),\qquad n=\lfloor U/\log U\rfloor .
+\]
+
+\begin{theorem}\label{thm:two-temperature-attention--ball}
+On a fixed closed ball of positive radius in $\mathbb R^d$, $d\ge1$,
+use the Gaussian with one reweighting throughout a fixed interval
+$0<\beta_0\le\beta\le\beta_1<\infty$, $\beta_0<\beta_1$.
+For unit-ball labels of fixed dimension $q\ge1$,
+\[
+ M(\delta)\sim 2(q+1)n^d/d! .
+\]
+This holds also for equal input weights, distinct keys and labels
+among the vertices of a centred unit regular simplex, all at once.
+\end{theorem}\uses{sec:two-temperature-attention--intro}
+
+\begin{theorem}\label{thm:two-temperature-attention--sphere}
+On the unit sphere in $\mathbb R^d$, $d\ge2$, or its closed
+nonnegative orthant, use either kernel with one reweighting at
+two fixed scales $0<r<R$. For unit-ball labels of fixed dimension
+$q\ge1$,
+\[
+ M(\delta)\sim 2(q+1)n^{d-1}/(d-1)! .
+\]
+The same restrictions on the input as in Theorem~\ref{thm:two-temperature-attention--ball}
+may be imposed together.
+\end{theorem}\uses{sec:two-temperature-attention--intro,thm:two-temperature-attention--ball}
+
+At one fixed positive scale the corresponding equivalents are
+$qn^d/d!$ on the ball and $2qn^{d-1}/(d-1)!$ on the spherical
+sets, by the normalized output theorem in the chapter
+``Optimal Reweighted Particle Banks in Fixed Dimension'' of this
+volume. On the ball the varying Gaussian scale adds a quadratic key
+coordinate. On both domains the factor $q+1$ counts the numerator
+coordinates and the denominator. Even for scalar labels $-1,1$ we
+must pay for both sums in the worst case.
+
+The difficulty is to force this cost from observations of a ratio.
+On the ball we construct a scalar share with a strictly convex
+minimum. Following its gradient recovers the denominator up to a
+common factor. On the sphere two nearby keys make a share almost
+linear. Multiplication by that linear function and continuation from
+one radius to the other fail to commute. The difference recovers the
+denominator up to a small number of coefficients. We count these
+coefficients along with the retained weights.
+
+\subsection*{Related work}
+Zheng and Phillips \cite[\S1.1 and Lemma~3.2]{two-temperature-attention--zheng} control scalar
+kernel regression by approximating both sums above a density threshold.
+Our upper bounds specialize the positive realization theorem of
+He and Yu \cite[\S V.A and Theorem~21]{optimal-particle-banks--heyu} to polynomial restrictions.
+The lower bounds use two classical quotient identities.
+Klartag and Putterman \cite[(6)--(7)]{two-temperature-attention--heat} give the heat evolution
+of a Gaussian convolution ratio with generator $\Delta/2$.
+Bonnetier, Choulli and Triki \cite[opening of \S4]{two-temperature-attention--elliptic}
+give the conductivity equation for an elliptic quotient. In our
+spherical case solutions $H,Z$ of $\Delta F=F$ with $Z>0$ satisfy
+$\operatorname{div}(Z^2\nabla(H/Z))=Z\Delta H-H\Delta Z=0$.
+We use the individual solutions at the two radii directly.
+For the final dimension argument compare the general tube bound for
+polynomial images of Zhang and Kileel \cite[Corollary~2.20]{two-temperature-attention--tube}.
+We give an elementary argument for the rational maps that occur here.
+
+\section{Moments and interpolation}\label{sec:two-temperature-attention--moments}\ReaderFocus{thm:two-temperature-attention--ball}
+
+Translate the Gaussian ball to the origin. Cancel the pure query
+factor and write the remaining kernel as $\exp(p\cdot z(y))$, where
+\[
+ z(y)=(y,|y|^2),\qquad p=(\theta,s)=(\beta x,-\beta/2).
+\]
+On the sphere the Gaussian differs from the exponential by the
+constant factor $e^{-\beta}$. There we take $z(y)=y$, $p=\beta x$.
+All exponents are bounded independently of the bank, so probability
+denominators have a uniform positive lower bound.
+
+Let $D_m$ count restrictions to $z(K)$ of real polynomials through
+total degree $m\ge1$. By the degree lemma in
+``Optimal Reweighted Particle Banks in Fixed Dimension'',
+\[
+ D_m=\binom{m+b}{b}+\binom{m+b-1}{b},
+ \qquad b=d\ \text{on a ball},\quad b=d-1\ \text{on a sphere}.
+\]
+We also use its coefficient estimate. A restriction bounded by one
+has a representative of the same degree bound with sum of absolute
+monomial coefficients at most $\exp(O(m))$. Constants may depend on
+fixed domains, dimensions and scales.
+
+The same facts hold on any fixed lifted subball of positive radius.
+For centre $c$ translate the lift by the affine change
+$(y,t)\mapsto(y-c,t-2c\cdot y+|c|^2)$, which preserves the graph
+and degree. Substitution back costs at most a fixed factor per degree
+in coefficient sum. On a closed spherical cap with interior, take
+the last coordinate tangent at the centre. Reduction by
+$y_d^2=1-|y'|^2$ leaves $P(y')+y_d Q(y')$ of respective coefficient
+degrees at most $m,m-1$. A small fixed box just inside the projected
+unit ball near the centre's projection has both lifts inside the cap
+with $|y_d|$ bounded below. Addition and subtraction give uniqueness
+and bound both polynomials there. The box estimate in the same
+degree lemma gives the coefficient bound, also after rotating back.
+In particular, a degree $m$ restriction on the sphere has full
+supremum at most $\exp(O(m))$ times its cap supremum.
+
+\paragraph{Upper bounds.}
+Fix $0<\eta<1$ and take $m=\lceil(1+\eta)n\rceil$. Match a basis
+of these moments multiplied by each coordinate of $(1,v_i)$.
+The columns have length $(q+1)D_m$. Whenever the positive support
+columns are dependent, a nonzero dependence has both signs by the
+constant moment. Move along it until a weight first vanishes. This
+preserves total mass and the moments and leaves at most $(q+1)D_m$
+rows after iteration. The exponential Taylor polynomial through
+degree $m$ gives identical sums for these rows and the original bank.
+The uniform remainder is $\exp(-m\log m+O(m))=o(\delta)$ since
+$m\log m=(1+\eta+o(1))U$. The denominator floor and unit label
+bound give the same order for the output error. Letting $\eta$
+decrease to zero proves both upper bounds.
+
+\paragraph{Detecting an omission.}
+For lower bounds fix $0<\eta<1$ and set $m=\lfloor(1-\eta)n\rfloor$.
+Choose $D_m$ sites maximizing the absolute determinant of evaluations
+of a basis on the indicated compact set. Such Fekete sites exist
+by compactness and have nonzero determinant since evaluations span
+the dual. Replacing one row by a variable evaluation gives, after
+division by the determinant, a cardinal polynomial equal to one
+there and zero at all the other sites. Its supremum on the set is
+one. Thus interpolation costs at most $D_m$ in supremum norm.
+
+For finitely many points $z_i$ and fixed $a_0>0$, put
+$G_{ij}=\exp(a_0 z_i\cdot z_j)$. For real masses $u_i$, if a
+cardinal polynomial for site $j$ on these points has coefficients
+$c_\alpha$, then
+\begin{equation}\label{eq:two-temperature-attention--gram}
+ |u_j|^2\le
+ \left(\sum_\alpha c_\alpha^2\alpha! a_0^{-|\alpha|}\right)u^\top G u.
+\end{equation}
+Indeed the exponential series gives
+$u^\top G u=\sum_\alpha (a_0^{|\alpha|}/\alpha!)
+(\sum_i u_i z_i^\alpha)^2$, with multi-index factorials.
+Apply weighted Cauchy--Schwarz to the cardinal combination of these
+moments. For degree $m+O(1)$ and coefficient sum $\exp(O(m))$,
+the parenthesis is at most $\exp(m\log m+O(m))$.
+
+\paragraph{Labels and weights.}
+Use the $q+1$ unit vertices $b_j$ of a centred regular simplex in
+$\mathbb R^q$. Their off-diagonal inner products are $-1/q$, so
+$(1+q b_j\cdot A_w)/(q+1)$ is exactly the fraction of the denominator
+from label $j$. Call this fraction its share. Output error $\delta$
+bounds every share error by $O(\delta)$.
+
+It suffices to obstruct small subsets at tolerance $2\delta$ with
+arbitrary positive masses and repeated keys. Normalize, approximate
+the masses by positive rationals and replicate to equal weights.
+Perturb all copies to distinct nearby keys in $K$. For each finite
+bank we can make the combined change of its output and any subset
+output less than $\delta$, uniformly in queries and scales. Indeed
+the denominator floor gives uniform continuity on the compact product
+with the entire probability simplex of copy weights. Collapsing a
+successful subset back to the original rows would contradict the
+obstruction. Replacing $\delta$ by $2\delta$ leaves the asymptotics
+unchanged.
+\section{A share that determines the denominator}\label{sec:two-temperature-attention--heat}\ReaderFocus{thm:two-temperature-attention--ball}
+
+\begin{proof}[Proof of Theorem~\ref{thm:two-temperature-attention--ball}]
+We prove the lower bound. Work on the centred ball of radius $B$.
+Write $Z=\sum_i w_i\exp(\theta\cdot y_i+s|y_i|^2)$, let $H$
+be the part with label one and set $A=H/Z$. Both sums satisfy
+$\partial_s Z=\Delta Z$ and $\partial_s H=\Delta H$, with spatial
+derivatives in $\theta$. Hence
+\begin{equation}\label{eq:two-temperature-attention--heat}
+ (\partial_s-\Delta)A=2\nabla A\cdot\nabla\log Z.
+\end{equation}
+The share therefore measures a directional derivative of $\log Z$.
+We choose the bank so that all descending paths meet at one minimum.
+
+\paragraph{Choosing the minimum.}
+Fix $r_*=B/2$. Put half the mass at zero with label two, and half
+equally at $\pm r_* e_i$ along the $d$ coordinate axes with label
+one. The initial share is $J/(1+J)$ with
+\[
+ J=e^{s r_*^2}\frac1d\sum_{i=1}^d\cosh(r_*\theta_i).
+\]
+At zero its gradient vanishes and its Hessian is
+$r_*^2 e^{s r_*^2} I/[d(1+e^{s r_*^2})^2]$.
+For the entire interval $-\beta_1/2\le s\le-\beta_0/2$,
+choose a fixed closed spatial ball $D$ about zero with positive
+radius strictly below $\beta_0 B$ on which the Hessian is at least
+$2\kappa I$ for some $\kappa>0$. Integrating along radii gives
+outward derivative at least $2\kappa|\theta|$ on the boundary
+and on the sphere of half the radius.
+
+Only now choose a sufficiently small fixed rational $\lambda>0$.
+Scale the initial masses by $1-\lambda$ and add arbitrary rows of
+total mass $\lambda$. The share changes by $O(\lambda)$ through
+two spatial derivatives, uniformly by bounded frequencies and the
+denominator floor. Thus its Hessian stays above $\kappa I$ and
+both outward derivatives stay positive. Minimizing first on the
+half-ball gives an interior stationary point, the unique minimum
+on $D$ by strict convexity.
+
+\paragraph{Recovering the scale.}
+Use tildes for a successful probability subset. On $D$ and a fixed
+strictly interior closed $s$ interval of positive length we have
+\[
+ |\partial_s(A-\widetilde A)|+
+ |\nabla(A-\widetilde A)|+|\Delta(A-\widetilde A)|=O(\delta U^4).
+\]
+Indeed $H\widetilde Z-\widetilde H Z$ is $O(\delta)$ on a larger
+cylinder and is an exponential sum with bounded frequencies and
+bounded total absolute coefficients. On coordinate segments of fixed
+length there, Taylor truncation at degree $\lceil U\rceil$ costs
+$\exp(-U\log U+O(U))=o(\delta)$ through two derivatives.
+A polynomial of degree $j$ on a fixed interval has derivative
+bounded by $O(j^2)$ times its supremum. To see this at the right
+endpoint of $[-1,1]$, interpolate at $\cos(i\pi/j)$ for
+$0\le i\le j$. The cardinal derivatives there have signs $(-1)^i$
+by their product formulas. Their absolute sum is therefore the
+endpoint derivative of $T_j(\cos t)=\cos(jt)$, namely $j^2$.
+At any other point use the longer subinterval ending there, reversing
+orientation if needed. Apply this estimate twice and divide by
+$Z\widetilde Z$, whose reciprocal has uniformly bounded derivatives.
+
+Subtract \eqref{eq:two-temperature-attention--heat} for the two banks. Since spatial log
+gradients are averages of keys, their norms are at most $B$, giving
+\[
+ |\nabla A\cdot\nabla\log(Z/\widetilde Z)|=O(\delta U^4).
+\]
+At fixed $s$ follow $-\nabla A$ for time $U/\kappa$ from any point
+of $D$. The flow stays inside. Strong convexity makes the derivative
+of squared distance to the minimum at most $-2\kappa$ times that
+squared distance. The endpoint is within $O(\delta)$ of the minimum.
+The log ratio is $2B$-Lipschitz, so integration along these paths
+bounds its spatial oscillation by $O(\delta U^5)$.
+
+Take a smooth nonzero nonnegative function $\phi$ supported in the
+interior of $D$. The quotient
+$c(s)=\int\phi Z/\int\phi\widetilde Z$ of spatial integrals lies
+between the extreme ratios, uniformly bounded above and away from
+zero. Hence $Z-c(s)\widetilde Z=O(\delta U^5)$. The heat equation
+and integration by parts give
+\[
+ c'(s)=\frac{\int(\Delta\phi)(Z-c(s)\widetilde Z)}
+                 {\int\phi\widetilde Z}=O(\delta U^5).
+\]
+Freeze $c$ at any one scale. The same error holds throughout the
+smaller cylinder. This used just the first share. Using now the
+full output, every label sum agrees with its subset sum times $c$
+to within $O(\delta U^5)$.
+
+\paragraph{Forcing the rows.}
+Distribute the extra mass equally over all $q+1$ labels at each of
+$D_m$ lifted Fekete sites in a fixed positive-radius subball separated
+from all anchors. Extend each cardinal polynomial by multiplying by
+the product of squared distances in key space to the anchors, divided
+by that product at its site. This adds bounded degree and a bounded
+coefficient factor by separation.
+
+Use the original lift for every distinct site and anchor $z_i$.
+Choose an interior point $p_0$ of the smaller cylinder and a fixed
+$a_0>0$ small enough that every $p_0+a_0 z_i$ stays inside.
+For a single label let $u_i$ be the difference between its mass at $z_i$ and $c$
+times its subset mass there, all multiplied
+by $e^{p_0\cdot z_i}$. Thus $\|u\|_1=O(1)$ and
+$\|Gu\|_\infty=O(\delta U^5)$ by evaluation at those parameters.
+At each extra site $j$, \eqref{eq:two-temperature-attention--gram} gives
+\[
+ |u_j|^2\le \exp(m\log m+O(m))O(\delta U^5)=o(D_m^{-2}),
+\]
+since $m\log m=(1-\eta+o(1))U$. Omitting the label there leaves
+at least a fixed positive multiple of $1/D_m$. All $(q+1)D_m$
+rows are therefore necessary. Apply the equal-weight reduction
+and let $\eta$ decrease to zero after the small-error limit.
+\end{proof}\proves{thm:two-temperature-attention--ball}\uses{sec:two-temperature-attention--intro,sec:two-temperature-attention--moments,eq:two-temperature-attention--gram}
+\section{Continuation between two spheres}\label{sec:two-temperature-attention--shells}\ReaderFocus{lem:two-temperature-attention--inverse}
+
+Use the spherical setting of Theorem~\ref{thm:two-temperature-attention--sphere}. Fix a closed
+cap with interior strictly inside $K$, leaving an open patch of $K$
+outside it. Take $D_m$ Fekete sites on the cap, each with all $q+1$
+labels. Write
+\[
+ N=(q+1)D_m,\qquad L=3m,\qquad h=\exp(-C_*m).
+\]
+We choose the fixed positive $C_*$ below. The $N$ masses vary
+independently in $[h^2/N,2h^2/N]$. Add two anchors of mass one
+with labels one and two on the open patch. Take their difference
+of keys, in that order, to be $h e_1$ by choosing two points
+symmetrically on a short great-circle arc and using the tangent
+as first axis. Normalization cancels in the output.
+
+For $\rho=r,R$ and unit direction $x$ the first share from the
+anchors alone is $(1+e^{-h\rho x_1})^{-1}$. Adding the variable
+masses changes it by $O(h^2)$. Call a probability subset $a$ good
+if it attains error $\delta$ for some mass vector in the cube.
+Write $W,B_j$ for its denominator and label sums at $\rho x$,
+using the exponential kernel. On \emph{both full spheres},
+\begin{equation}\label{eq:two-temperature-attention--linear}
+ B_1/W=1/2+h\rho x_1/4+O(h^2).
+\end{equation}
+Indeed, cross-multiplying each share comparison with the original
+bank gives an exponential sum bounded by $O(\delta)$ on the cap.
+Its frequencies and total absolute coefficients are bounded.
+Taylor truncation through $L$ costs at most
+$\tau=\exp(-L\log L+O(L))$, allowing also polynomial factors in
+$m$ below. The cap estimate of Section~\ref{sec:two-temperature-attention--moments} therefore
+bounds the full cross products by $\exp(O(m))(\delta+\tau)$.
+Divide by denominators bounded below. For any fixed $C_*$ this
+error is $o(h^2)$, so the constant in \eqref{eq:two-temperature-attention--linear} can be
+chosen independently of $C_*$ for sufficiently large $m$.
+
+\paragraph{A linear system for the variable masses.}
+For signed masses $v\in\mathbb R^N$ on the variable positions alone,
+write $Z,H_j$ for the total and label sums of $v_i e^{\theta\cdot y_i}$.
+Here the scalar $v_i$ denotes a signed mass, and the labels are the
+fixed simplex vertices. At each radius measure the linear forms
+\begin{equation}\label{eq:two-temperature-attention--measure}
+ W H_j-B_j Z
+\end{equation}
+at degree $L$ Fekete nodes on the full direction sphere for every
+label. The coefficients depend on $a$. We supplement these forms
+by a few linear functionals of $f(x)=Z(Rx)$ independent of $a$.
+
+\begin{lemma}\label{lem:two-temperature-attention--inverse}
+For the banks above one can fix $C_*>0$ and add $O(L^{d-2})$
+real forms so that the resulting matrix $T(a)$ satisfies
+\[
+ \|T(a)v\|_2\ge\exp(-m\log m-O(m))\|v\|_2
+\]
+uniformly for good $a$ and sufficiently large $m$.
+\end{lemma}\uses{sec:two-temperature-attention--shells,eq:two-temperature-attention--measure,eq:two-temperature-attention--linear,sec:two-temperature-attention--moments}
+
+\begin{proof}
+Take $\|v\|_2=1$ and suppose all measured coordinates, including
+the additional ones specified below, have modulus at most $e$.
+Interpolation of the Taylor truncations in \eqref{eq:two-temperature-attention--measure}
+costs at most $D_L$ and the signed mass variation is at most
+$\sqrt N$. Consequently on both full spheres
+\[
+ H_j=(B_j/W) Z+O(E),\qquad E=\exp(O(m))(e+\tau).
+\]
+The norm on functions below uses uniform probability on the sphere.
+
+\paragraph{Radial continuation.}
+Each individual sum $F=Z$ or $F=H_j$ satisfies $\Delta_\theta F=F$
+since the keys have norm one. Its projection on any degree $\ell$
+spherical harmonic has radial equation
+\[
+ u''+(d-1)u'/\rho-\ell(\ell+d-2)u/\rho^2=u.
+\]
+The regular solution is a multiple of $\rho^\ell F_\ell(\rho)$,
+where
+\[
+ F_\ell(\rho)=\sum_{j\ge0}\frac{(\rho^2/4)^j}{j!(\ell+d/2)_j}.
+\]
+Here $(a')_j$ is a rising factorial, initially one. Indeed the
+analytic series starts in degree $\ell$ unless identically zero,
+and successive coefficients two degrees apart divide by
+$4j(\ell+d/2+j-1)$. This is the modified Bessel series
+\cite[10.25.1--2]{two-temperature-attention--dlmf}. Thus continuation $P$ from $R$ to $r$
+multiplies degree $\ell$ by
+\[
+ \lambda_\ell=(r/R)^\ell F_\ell(r)/F_\ell(R).
+\]
+Since $1\le F_\ell(\rho)\le\exp(\rho^2/(4(\ell+d/2)))$ and
+$F_\ell$ increases, $P$ is contractive, $\lambda_\ell$ is comparable
+to $(r/R)^\ell$ and $\lambda_{\ell+1}/\lambda_\ell\to r/R$.
+
+Let $M_1$ denote multiplication by $x_1$. Continue the outer
+formula for $H_1$ and subtract its inner formula. In
+\eqref{eq:two-temperature-attention--linear} the constant terms cancel since $Z(rx)=Pf(x)$.
+The quadratic errors cost $O(h^2)\|f\|_2$. Dividing by $h/4$ gives
+\begin{equation}\label{eq:two-temperature-attention--gap}
+ g=(R P M_1-r M_1 P)f,\qquad
+ \|g\|_2\le C h\|f\|_2+C E/h .
+\end{equation}
+
+\paragraph{Solving along harmonic chains.}
+For $d\ge3$ use the real orthonormal basis of Dai and Xu
+\cite[Proposition~2.1 and proof of Lemma~2.4, (2.12)]{two-temperature-attention--dai}.
+Each transverse harmonic of degree $k$ in $d-1$ variables gives
+one chain of degrees $\ell\ge k$. Within it $M_1$ couples only
+neighbours, symmetrically, with link from $\ell$ to $\ell+1$
+given by
+\[
+ a_{\ell+1}^2=
+ \frac{(\ell+1-k)(\ell+k+d-2)}{(2\ell+d)(2\ell+d-2)}.
+\]
+Indeed the polynomial index in their basis is $\ell-k$, and the
+positive link is half their $\gamma^{\ell}_{\ell-k}$ because the
+quadratic form counts both directions. We use the multiplication
+formula before summation, including constants. On the circle use
+normalized cosines and sines starting at $k=0,1$ respectively.
+The product formulas give links $1/2$ except for the first cosine
+link $1/\sqrt 2$. Thus $1/a_{\ell+1}=O(\sqrt{\ell+1})$ and
+$a_\ell/a_{\ell+1}=O(1)$ wherever both exist.
+
+Suppress the transverse index and write $f_\ell$ for a chain
+coefficient. In row $\ell$ of \eqref{eq:two-temperature-attention--gap} the forward coefficient
+is $a_{\ell+1}(R\lambda_\ell-r\lambda_{\ell+1})$. The bracket
+divided by $\lambda_\ell$ tends to $R-r^2/R>0$. The backward
+coefficient $a_\ell(R\lambda_\ell-r\lambda_{\ell-1})$ when present
+is $O(a_\ell\lambda_\ell)$. Choose a fixed $\ell_0$ from which
+the forward ratio is bounded below by a positive constant.
+
+For every chain starting at $k\le L$ supply $f_k$ and, if
+$k<\ell_0$, the subsequent coefficients through $\ell_0$.
+These are the additional measurements. There are $O(L^{d-2})$
+chains, by the dimension through $L$ on the transverse sphere
+(two chains for $d=2$), and only a bounded number of extra low
+coefficients. From row $\max(k,\ell_0)$ through $L-1$ we have
+\[
+ |f_{\ell+1}|\le C |f_{\ell-1}|
+       +C\sqrt{\ell+1}(R/r)^\ell\|g\|_2,
+\]
+omitting the backward term at $k$. Each source term incurs the
+exponential factor only once. Propagation thereafter costs a fixed
+factor per step. Summing over polynomially many coefficients costs
+at most $\exp(O(m))(e+\|g\|_2)$ in norm. The tail above $L$
+has norm at most $\tau$ by Taylor approximation. Consequently
+\[
+ \|f\|_2\le \exp(C_1m)\big(h\|f\|_2+(e+\tau)/h\big)
+\]
+with $C_1$ independent of $C_*$. Fix $C_*>C_1+1$ and absorb.
+Now $\|f\|_2\le\exp(O(m))(e+\tau)$ with constants allowed to
+depend on $C_*$.
+
+\paragraph{Returning to masses.}
+The same estimate holds for every outer $H_j$ since $0\le B_j/W\le1$.
+It holds in supremum norm too. Truncate at $L$ and use the factor
+$\sqrt{D_L}$ from $L^2$ to supremum for polynomials. The sum of
+squares of an orthonormal basis is rotation invariant and integrates
+to $D_L$, so this factor follows by Cauchy--Schwarz. Restore the
+tail at cost $\tau$.
+
+At the cap sites each outer label sum evaluates to $Gu$ for its
+block $u$ of masses, with $a_0=R$ in \eqref{eq:two-temperature-attention--gram}. Summing that
+inequality over sites and using $u^\top Gu\le\|u\|_2\|Gu\|_2$
+gives $\|Gu\|_2\ge\exp(-m\log m-O(m))\|u\|_2$.
+Together the blocks have norm one. Hence
+$\exp(-m\log m-O(m))\le\exp(O(m))(e+\tau)$.
+Since $L=3m$, absorb the tail and take $e$ to be the largest
+absolute measured coordinate.
+\end{proof}\uses{sec:two-temperature-attention--moments,eq:two-temperature-attention--gram,eq:two-temperature-attention--linear,eq:two-temperature-attention--measure}\ReaderCites{two-temperature-attention--dlmf,two-temperature-attention--dai}
+\section{Counting the missing parameters}\label{sec:two-temperature-attention--count}\ReaderFocus{thm:two-temperature-attention--sphere}
+
+\begin{proof}[Proof of Theorem~\ref{thm:two-temperature-attention--sphere}]
+It remains to show that even after supplying the extra coefficients
+we cannot approximate the whole mass cube from substantially fewer
+than $N$ weights.
+
+For a good subset use the matrix $T(a)$ of Lemma~\ref{lem:two-temperature-attention--inverse}.
+Form a right side $b'$ by taking the negatives of the known anchor
+contributions to \eqref{eq:two-temperature-attention--measure} and the true additional coefficients
+of the variable masses alone. For the true mass vector $u$ the residual
+has norm at most $\exp(O(m))(\delta+\tau)$ by the full-sphere
+cross-product estimate and the polynomial number of measurements.
+Thus least squares gives
+\[
+ \widehat u=(T^\top T)^{-1}T^\top b',\qquad
+ \|\widehat u-u\|_\infty
+ \le\exp(m\log m+O(m))(\delta+\tau).
+\]
+Indeed the inverse on the column space costs the reciprocal least
+singular value and orthogonal projection is contractive. Both error
+terms are $o(h^2/N^A)$ for every fixed $A>0$, since
+$m\log m=(1-\eta+o(1))U$ and $L=3m$.
+
+Fix $0<\zeta<1$. Suppose every point of the cube admits a subset
+of size at most $(1-\zeta)N$. For each support the recovered vector
+is rational in the retained weights and the supplied coefficients.
+There are at most $(1-\zeta/2)N$ parameters for large $m$, since
+$L^{d-2}=o(N)$. The matrix and right side are affine in those
+parameters. The adjugate formula gives a common denominator
+$\det(T^\top T)$ and numerator and denominator degrees at most
+$2N$. Discard supports on which the determinant vanishes identically.
+
+A single nonzero polynomial $Q$ in $N$ variables vanishes on every
+defined image. Indeed take degree at most $J=N^C$ for an integer
+$C$ with $C-1>(1-\zeta/2)(C+1)$. Substitute each rational map
+and multiply by its denominator to power $J$. Vanishing of all
+resulting coefficients imposes at most
+\[
+ 2^{N+2}(1+2NJ)^{(1-\zeta/2)N}
+\]
+linear conditions, counting all support choices. For large $N$
+this is less than $(J/N)^N$, a lower bound for the number of
+monomials available by taking every exponent at most $\lfloor J/N\rfloor$.
+
+Normalize $Q$ to supremum one on the cube of side $b_*=h^2/N$.
+Each partial derivative there is at most $4J^3/b_*$.
+Indeed on a rescaled coordinate interval $[-1,1]$ the cosine
+expansion at $\cos t$ has coefficients bounded by two by orthogonality,
+and $|\sin(jt)|\le j|\sin t|$ bounds each mode's derivative in the
+rescaled coordinate by $j^2$. Move a maximizer of $|Q|$ inward
+to give every coordinate margin $s_*=b_* /(40NJ^3)$, moving each
+coordinate by at most $s_*$. On the closed supremum ball of radius
+$s_*$ there, $|Q|\ge4/5$ by the derivative bound. Yet recovery
+at its centre places a zero within $o(s_*)$, a contradiction.
+
+Thus some bank requires more than $(1-\zeta)N$ rows. Apply the
+equal-weight reduction of Section~\ref{sec:two-temperature-attention--moments}. Let the error
+tend to zero first and then let $\eta,\zeta$ decrease to zero.
+Together with the upper bound this proves the assertion.
+\end{proof}\proves{thm:two-temperature-attention--sphere}\uses{sec:two-temperature-attention--intro,sec:two-temperature-attention--moments,sec:two-temperature-attention--shells,lem:two-temperature-attention--inverse,eq:two-temperature-attention--measure}
+
+\section{Conclusion and limits}\label{sec:two-temperature-attention--limits}\ReaderFocus{thm:two-temperature-attention--sphere}
+
+Constant labels hide the denominator at every scale. The extra cost
+comes from banks whose labels make it visible. On the ball a single
+share controls its variation along paths. On the sphere we can afford
+to leave one initial value per harmonic chain undetermined, since
+there are fewer chains by an order of magnitude than coefficients.
+The estimates use a fixed interval on the ball and a fixed separation
+of the two scales on the sphere. They give no transition law for
+coalescing scales. Allowing replacement keys or changing labels
+would also change the support problem.
+\endgroup

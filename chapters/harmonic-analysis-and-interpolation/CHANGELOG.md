@@ -75,3 +75,7 @@ Relative Precision for Power Sums from Sparse Equal-Prior Risks (chapter sparse-
 ## v0.139.0
 
 Sharp Support Radii for Positive Measures with Repeated Fourier Zeros on a Grid (chapter repeated-grid-zeros) gives the sharp centered radius and unique extremizer for probabilities with zeros of order at least m at the first q positive multiples of a positive spacing, for positive integers m and q. For positive measures with unit Fourier response at the first harmonic and zeros of order at least m at harmonics 2 through q+1, it determines the least radius at minimum mass.
+
+## v0.142.0
+
+Least-Favourable Orders for Affinity and Log Affinity (chapter least-favourable-orders) gives the two distinct support transitions for a pure Laplace weight just below rate 3/2 in high-rate minimax quantization and the sharp threshold for universal finite support among comparable weights of rate greater than one half.

@@ -55,3 +55,9 @@ Added sharp asymptotic sizes of positive reweighted subsets for uniform scores a
 Added the covariance order, range and Gaussian equality criterion for unrestricted quadratic Sinkhorn fits to Euclidean laws of finite second moment at positive information penalty, with prescribed equality subspaces at positive definite Gaussian fits and a zero-covariance threshold before debiasing.
 
 The Haar Price of the Qubit Identity (chapter qubit-contact) gives strict bounds and contact restrictions for the qubit identity against eligible finite reversible classical partners, excludes attainment by any eligible finite partner and bounds the loss with unrestricted positive marginals by a constant times the inverse square root of the state budget.
+
+## v0.142.0
+
+Added sharp interaction energy bounds for normalized heat score transport on standard period-2π product tori with fixed positive heat weight. For smooth positive probability starts of relative entropy at most a fixed positive H₀, the bounds hold under sufficient dilution or sufficiently small initial energy and include exact circle asymptotics at fixed interior scales between successive frequencies.
+
+Added sharp asymptotic counts for positively reweighted subsets approximating attention uniformly with fixed unit-ball label dimension and common weights over a fixed nondegenerate compact interval of positive Gaussian scales on a fixed closed ball of positive radius in dimension d ≥ 1, or at two distinct fixed positive Gaussian or exponential scales on the unit sphere or its closed nonnegative orthant in ambient dimension d ≥ 2.
