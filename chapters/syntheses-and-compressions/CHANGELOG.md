@@ -1,5 +1,11 @@
 # Syntheses and Compressions: changes
 
+## v0.149.0
+
+Chapter Z1 gives certified bounds for planar and unrestricted amplification and compares three prices on the same grids. The fixed-partner theorem moves from Z1.2.3 to Z1.2.5.
+
+The boundary argument now distinguishes the charged correlations, which stay away from zero, from their weights. The band factor in the prices theorem is now written as capital delta.
+
 ## v0.148.0
 
 The Price of Global Positivity identifies the maximum amplification over signed lists of real rank at most three for each eligible reversible partner with the ratio of its qubit and scalar optima, and gives a variational characterisation of the unrestricted supremum over lists and partners with a unique Gaussian profile and exact boundary coefficient.
