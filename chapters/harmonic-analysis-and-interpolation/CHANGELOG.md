@@ -35,3 +35,7 @@ Spherical Fourier Zeros and Simultaneous Derivative Bounds (chapter spherical-fo
 Exterior Replicas of Fourier Jets Under a Line Interpolation Estimate (chapter exterior-replicas) assumes OpenAI’s quantitative positive Hermite interpolation theorem on the line. In every dimension, it matches the Fourier jets of any real compactly supported smooth function on spheres of positive radii whose total multiplicity in each unit interval grows at most logarithmically with the radius. One nonnegative smooth function on arbitrarily distant geometric annuli supplies all the jets with any prescribed exponential decay of all derivatives.
 
 Critical Pulses for Layered Strings with Mixed Ends (chapter string-pulses) characterizes the atomic part of finite complex pulses on the centered round-trip interval with vanishing mean square Fourier response on the modes of growing positive frequency intervals for a finite string with positive layer times and impedances, one free end and one clamped end.
+
+## v0.124.0
+
+Uniform Fourier Recovery on Products of Radial Blocks (chapter block-fourier-recovery) gives the sharp logarithmic rate on nondegenerate compact folded boxes under product exponential decay for separately radial classes containing a fixed Gaussian perturbation ball modulo finitely many linear conditions and for the full class with fixed divisor, nonnegative transform, finitely many linear conditions and strict margins on the lower envelope and all derivative bounds.
