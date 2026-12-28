@@ -50,32 +50,82 @@ curvature. Many disjoint pairs of spins can fluctuate independently
 after conditioning. This confines each term to a small fraction
 of the parameter rectangle if it is to contribute appreciably.
 
-\paragraph{Related work.}
+\paragraph{The joint density of states.}
+Ren, Eubank and Nath~\cite[Eq.~(5)]{joint-log-partition-compression--ren} count configurations by
+the number of edges with unlike spins and the number of up spins.
+In our notation these counts are $(|A|-E)/2$ and $(V+S)/2$.
+The multiplicity in each cell depends only on the graph.
+Changing the coupling or field changes the weight of the cell
+without changing its multiplicity.
+
+This separation also underlies histogram reweighting.
+Ferrenberg and Swendsen~\cite[Eqs.~(3)--(4)]{joint-log-partition-compression--fs} combine
+histograms from several simulations to estimate a density of
+states that they can use at other parameter values.
+Here the table is given. We ask how many of its cells can carry
+the whole approximation. The retained weights can differ from
+the multiplicities, but the same weights must work throughout
+$Q$ for the partition function and both means.
+
+\paragraph{Which magnetization?}
+At $h=0$, reversing all spins preserves $E$ and negates $S$.
+Thus the exact mean of $S/V$ vanishes at every finite volume.
+The compressed mean must be within $e^{2\epsilon}-1$ of zero
+whenever $(K,0)\in Q$. How can a magnetization survive at zero field?
+
+The question of compressing the joint table arose from comparing
+\emph{Common Weights for Attention at Multiple Scales} (Chapter~H19
+of \emph{Working Notes in Mathematics and Statistics}~\cite{joint-log-partition-compression--workingnotes})
+with Tunguz's work on the cubic Ising ferromagnet. Tunguz takes
+the volume limit at positive field, obtaining the magnetization per
+site $m(K,h)$, and then lets $h$ decrease to zero.
+His coefficient theorem~\cite[Theorem~1.1]{joint-log-partition-compression--tunguz} recovers $m(K,0^+)$ uniformly in
+$K>0$ from one normalized ordinary coefficient per order of a
+high-field expansion. The index depends on $K$, and the coefficients
+need no sign assumption. Here the entries count configurations
+and the same positive weights serve every coupling and field in $Q$.
+
+Tunguz~\cite[Theorem~A.1]{joint-log-partition-compression--tunguz} bounds the difference
+$m(K,h)-m(K,0^+)$ by a constant times
+$h^{1/5}(\log(e/h))^{2/5}$ uniformly for $K\ge0$ and $0<h\le1$.
+This estimate controls the final field limit, a step beyond the
+finite-volume guarantee of Theorem~\ref{thm:joint-log-partition-compression--ising}.
+
+\paragraph{What the weights must preserve.}
+Attach a label in $[-1,1]$ to each vector. For equal masses,
+the mean of the labels with weights proportional to the exponentials
+is a scalar softmax attention output. In this terminology the vectors
+are keys and the parameters form a query. Cohen~\cite[Theorem~1.1]{joint-log-partition-compression--cohen} approximates this
+output uniformly on a query ball by an unweighted subset. For
+centered keys of norm at most one in fixed dimension $d$, one of his
+bounds is $O_d(e^B/\epsilon)$ at query radius $B$ and output error
+$0<\epsilon\le1$. A constant label gives the same output on every
+nonempty subset, however much the partition function changes.
+Theorem~\ref{thm:joint-log-partition-compression--subset} allows new weights and controls both
+quantities, with polynomial dependence on the radius.
+
 Chapter~\href{https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf\#nameddest=part.B49}{B49}, \emph{Dual Log-Partition Compression, Explicit Constants, and Lee--Yang Pinch Points}, gives sharper dependence on accuracy in one dimension
 and for product measures, as well as a multidimensional worst-case
 lower bound, as the error tends to zero and the product of the query
 and statistic radii grows
-faster than the logarithm of the reciprocal error. Chapter~H15, \emph{Optimal Reweighted Particle Banks in Fixed Dimension}, and Chapter~H19, \emph{Common Weights for Attention at Multiple Scales}, study fixed
+faster than the logarithm of the reciprocal error. Chapter~H15, \emph{Optimal Reweighted Particle Banks in Fixed Dimension}, and Chapter~H19 study fixed
 domains as the error tends to zero. Here we allow the statistic
 radius to grow and the coordinates to be dependent.
 
-The shifted gradient used by Bal\'azs, Gy\"orgy and
-Szepesv\'ari~\cite[Lemma~4.1]{joint-log-partition-compression--balazs} to approximate convex functions
-by maxima of affine functions also selects our interpolation points.
-We express the shift through the quadratic envelope of
-Moreau~\cite[Remark~7.c]{joint-log-partition-compression--moreau}. Matching several partitions at once
-gives a single positive subset.
-
-Diakonikolas, Kane, Stewart and Sun~\cite[Theorem~4.2]{joint-log-partition-compression--ising}
-bound the variance of a shifted quadratic form from below in terms
-of its quadratic coefficients under bounded interactions and fields.
-Their proof also gives the joint variance bound here if one retains
-the linear term in the difference of two independent copies.
-We give a direct proof using disjoint pairs.
 A bounded search located no earlier source combining the joint
 positive subset bound with the matching order on these graphs.
 
 \section{One subset for several tilted means}\label{sec:joint-log-partition-compression--subset}\ReaderFocus{thm:joint-log-partition-compression--subset}
+
+The choice of weights is a problem of positive quadrature. We
+seek a smaller list with the same integrals as the original list
+for a finite family of functions. Carath\'eodory's theorem~\cite[p.~200, \S9]{joint-log-partition-compression--caratheodory}
+bounds the number of points by one plus the number of functions.
+Bayer and Teichmann~\cite[Corollary~2 and Remark~2]{joint-log-partition-compression--bayer} give
+the measure formulation, in which adding the constant function
+preserves total mass. We give the finite argument below. The
+question is which functions to integrate to control a whole ball
+of queries.
 
 \begin{theorem}[Positive subset]\label{thm:joint-log-partition-compression--subset}
 Let $d\ge1$ and $q\ge0$ be integers and $B,R,\epsilon>0$.
@@ -100,6 +150,16 @@ of them positive, such that the resulting functions satisfy
 The log bound holds also when $q=0$.
 \end{theorem}\uses{sec:joint-log-partition-compression--subset}
 
+Bal\'azs, Gy\H{o}rgy and Szepesv\'ari~\cite[Lemma~4.1]{joint-log-partition-compression--balazs}
+approximate a convex function from below by a maximum of tangent
+planes. They choose points by covering the image of the map
+$x\mapsto x+a\nabla f(x)$ for a suitable $a>0$.
+Two functions that share these planes have a common lower bound.
+To bound their difference we also need an upper bound. We pass
+to Moreau's quadratic envelopes~\cite[Remark~7.c]{joint-log-partition-compression--moreau}.
+At each shifted point the two envelopes share a tangent plane
+and a quadratic upper bound.
+
 \begin{proof}
 Write $f=\log Z$. Its gradient is a weighted mean of the vectors
 and its Hessian is their covariance, by differentiating the finite
@@ -123,7 +183,50 @@ If another log partition $g$ has the same value and gradient at
 $p$, then its envelope has the same value and the same linear
 term at $y$. The two envelopes therefore lie in one interval
 of width $\epsilon$ at every point within $r=\sqrt{2a\epsilon}$
-of $y$.
+of $y$. Figure~\ref{fig:joint-log-partition-compression--shift} shows this interval after we
+subtract the common tangent.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=stealth]
+  \node at (0,2.65) {Where to match};
+  \draw[thin] (-2.9,1.65) -- (2.9,1.65);
+  \foreach \x in {-2.9,2.9}
+    \draw (\x,1.54) -- (\x,1.76);
+  \node[above] at (-2.9,1.76) {$-2B$};
+  \node[above] at (2.9,1.76) {$2B$};
+  \draw[line width=1.5pt] (.85,1.65) -- (2.65,1.65);
+  \foreach \x in {.85,2.65}
+    \draw[thick] (\x,1.54) -- (\x,1.76);
+  \fill (1.75,1.65) circle (2pt) node[above=2pt] {$y$};
+  \draw[<->] (1.75,1.32) -- (2.65,1.32) node[midway,below] {$r$};
+  \draw[thin] (-2.9,0) -- (2.9,0);
+  \draw[densely dotted] (.55,0) -- (.55,.77) (1.75,0) -- (1.75,1.65);
+  \draw[->,thick] (.55,.65) -- (1.75,.65) node[midway,above] {$as$};
+  \fill (.55,0) circle (2pt) node[below=2pt] {$p$};
+  \node[anchor=west] at (-2.95,.45) {$f(p)=g(p)$};
+  \node[anchor=west] at (-2.95,-.42) {$\nabla f(p)=\nabla g(p)=s$};
+  \begin{scope}[xshift=7.1cm]
+    \node at (0,2.65) {After subtracting the common tangent};
+    \fill[black!15] (-2.4,0) -- (-2.4,1.8)
+      parabola bend (0,0) (2.4,1.8) -- (2.4,0) -- cycle;
+    \draw[dashed] (-2.4,1.8) -- (2.4,1.8) node[right] {$\epsilon$};
+    \draw[thick] (-2.4,1.8) parabola bend (0,0) (2.4,1.8);
+    \draw[thin] (-2.4,1.8) -- (-2.4,0) -- (2.4,0) -- (2.4,1.8);
+    \fill (0,0) circle (2pt);
+    \node[below=2pt] at (-2.4,0) {$y-r$};
+    \node[below=2pt] at (0,0) {$y$};
+    \node[below=2pt] at (2.4,0) {$y+r$};
+    \node at (0,1.17) {$h^2/(2a)$};
+    \draw[->] (.64,1.16) -- (1.6,.8);
+  \end{scope}
+\end{tikzpicture}
+\caption{One center in dimension one. The horizontal shift takes the matching
+point $p$ to $y=p+as$. On the heavy interval, shown enlarged at right,
+subtract $F(y)+sh$ from both envelopes at $y+h$. Both remainders lie
+in the shaded region, whose height reaches $\epsilon$ at the endpoints.}
+\label{fig:joint-log-partition-compression--shift}
+\end{figure}
 
 Take a maximal family of points separated by at least $r$ in the
 closed ball of radius $2B$. Disjoint open balls of radius $r/2$
@@ -173,6 +276,18 @@ by at most $e^{2\epsilon}-1$.
 \end{proof}\uses{sec:joint-log-partition-compression--subset}
 \section{How much one term contributes}\label{sec:joint-log-partition-compression--spins}\ReaderFocus{thm:joint-log-partition-compression--ising}
 
+A lower bound on the variance of each statistic separately would
+allow a linear combination to have very small variance.
+Diakonikolas, Kane, Stewart and Sun~\cite[Theorem~4.2]{joint-log-partition-compression--ising}
+bound the variance of a shifted quadratic form from below by a
+constant times the squared Frobenius norm of its symmetric
+zero-diagonal matrix, under bounded interactions and fields.
+For a polynomial linear in $E$ and $S$, its quadratic part in the spins records only the
+coefficient of $E$. Their proof also gives the joint bound if one
+keeps the linear term in the difference of two independent copies.
+Here conditioning on all spins outside a collection of separated
+edges lets us see both directions on each edge.
+
 \begin{proof}[Proof of Theorem~\ref{thm:joint-log-partition-compression--ising}]
 Apply Theorem~\ref{thm:joint-log-partition-compression--subset} to the distinct pairs with masses
 equal to their multiplicities. Use $d=q=2$,
@@ -198,6 +313,43 @@ sums of pair contributions of the form
  (st+us+vt,\ s+t),\qquad s,t\in\{-1,1\},
 \]
 where $u,v$ are sums of fixed neighboring spins.
+Figure~\ref{fig:joint-log-partition-compression--pairs} shows the two possible changes when $s$
+goes from $-1$ to $1$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=stealth]
+  \node at (0,2.7) {Two independent pairs after conditioning};
+  \draw (-2.85,1.1) -- (2.85,1.1);
+  \draw[line width=1.6pt] (-1.9,1.1) -- (-.95,1.1)
+                          (.95,1.1) -- (1.9,1.1);
+  \foreach \x in {-2.85,0,2.85}
+    \fill (\x,1.1) ++(-.1,-.1) rectangle ++(.2,.2);
+  \foreach \x in {-1.9,-.95,.95,1.9}
+    \draw[thick,fill=white] (\x,1.1) circle (.13);
+  \node[above] at (-1.9,1.27) {$s$};
+  \node[above] at (-.95,1.27) {$t$};
+  \node[below] at (-2.85,.94) {$u$};
+  \node[below] at (0,.94) {$v$};
+  \begin{scope}[xshift=7.2cm]
+    \node at (0,2.7) {Change in $(E,S)$ when $s$ flips};
+    \draw[dashed] (-2.3,.2) -- (-2.3,1.65)
+                  (2.3,.2) -- (2.3,1.65);
+    \foreach \y/\tspin/\pairsign in {1.65/+/+,.2/-/-}{
+      \node[fill=white] (left) at (-2.3,\y) {$(-,\tspin)$};
+      \node[fill=white] (right) at (2.3,\y) {$(+,\tspin)$};
+      \draw[->,thick] (left) -- (right)
+        node[midway,above] {$(2u\pairsign 2,\,2)$};
+    }
+  \end{scope}
+\end{tikzpicture}
+\caption{Fix the spins marked by squares. The heavy edges can then
+fluctuate independently. For the left pair, the corners show $(s,t)$.
+The upper labeled increment minus the lower one gives $(4,0)$ for
+every $u,v$. Either flip also changes $S$ by $2$, so the changes
+span both directions.}
+\label{fig:joint-log-partition-compression--pairs}
+\end{figure}
 
 All four states have positive conditional probability. If a linear
 combination of the coordinates were constant, its mixed difference
@@ -235,10 +387,17 @@ uses only a bound on the gradient and exact interpolation at finitely
 many points. It presupposes access to the weighted table and gives
 no running time for computing its multiplicities. The lower bound
 uses both parameter directions and positivity of every term.
-It gives no corresponding estimate for a single curve of parameters
-or for cancellations between signed terms.
+
+A slice has a different cost. Fix the coupling and vary the field
+over a fixed interval of positive length. Under the same graph
+hypotheses, at fixed positive total log error, the minimum number of terms
+is then of order $\sqrt V$, even allowing signed coefficients and
+arbitrary real exponents. See \emph{How Many Distinguishable
+Temperatures Are There?} (Chapter~\href{https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf\#nameddest=part.Z2}{Z2}, Section~5), which uses the
+curvature bound above and a one-dimensional overlap argument.
+The present proof gives no signed lower bound on the rectangle.
 {\microtypesetup{protrusion=false}
-\begin{thebibliography}{1}
+\begin{thebibliography}{10}
 
 \bibitem{joint-log-partition-compression--balazs}
 G{\'a}bor Bal{\'a}zs, Andr{\'a}s Gy{\H o}rgy, and Csaba Szepesv{\'a}ri.
@@ -248,6 +407,31 @@ G{\'a}bor Bal{\'a}zs, Andr{\'a}s Gy{\H o}rgy, and Csaba Szepesv{\'a}ri.
   Machine Learning Research}, pages 56--64. PMLR, 2015.
 \newblock URL: \url{https://proceedings.mlr.press/v38/balazs15.html}.
 
+\bibitem{joint-log-partition-compression--bayer}
+Christian Bayer and Josef Teichmann.
+\newblock The proof of {Tchakaloff}'s theorem.
+\newblock
+  \href{https://arxiv.org/abs/math/0502473v2}{\texttt{arXiv:math/0502473v2}},
+  2005.
+\newblock URL: \url{https://arxiv.org/abs/math/0502473v2}.
+
+\bibitem{joint-log-partition-compression--caratheodory}
+C.~Carath{\'e}odory.
+\newblock {\"U}ber den {Variabilit{\"a}tsbereich} der {Fourier}'schen
+  {Konstanten} von positiven harmonischen {Funktionen}.
+\newblock {\em Rendiconti del Circolo Matematico di Palermo}, 32:193--217,
+  1911.
+\newblock \href {https://doi.org/10.1007/BF03014795}
+  {\path{doi:10.1007/BF03014795}}.
+
+\bibitem{joint-log-partition-compression--cohen}
+Ofek~I. Cohen.
+\newblock Query-oblivious coresets for softmax attention: Improved bounds and
+  efficient constructions.
+\newblock
+  \href{https://arxiv.org/abs/2609.06327v3}{\texttt{arXiv:2609.06327v3}}, 2026.
+\newblock URL: \url{https://arxiv.org/abs/2609.06327v3}.
+
 \bibitem{joint-log-partition-compression--ising}
 Ilias Diakonikolas, Daniel~M. Kane, Alistair Stewart, and Yuxin Sun.
 \newblock Outlier-robust learning of {Ising} models under {Dobrushin}'s
@@ -256,6 +440,13 @@ Ilias Diakonikolas, Daniel~M. Kane, Alistair Stewart, and Yuxin Sun.
   \href{https://arxiv.org/abs/2102.02171v1}{\texttt{arXiv:2102.02171v1}}, 2021.
 \newblock URL: \url{https://arxiv.org/abs/2102.02171v1}.
 
+\bibitem{joint-log-partition-compression--fs}
+Alan~M. Ferrenberg and Robert~H. Swendsen.
+\newblock Optimized {Monte Carlo} data analysis.
+\newblock {\em Physical Review Letters}, 63:1195--1198, 1989.
+\newblock \href {https://doi.org/10.1103/PhysRevLett.63.1195}
+  {\path{doi:10.1103/PhysRevLett.63.1195}}.
+
 \bibitem{joint-log-partition-compression--moreau}
 Jean-Jacques Moreau.
 \newblock Proximit{\'e} et dualit{\'e} dans un espace hilbertien.
@@ -263,6 +454,28 @@ Jean-Jacques Moreau.
   93:273--299, 1965.
 \newblock \href {https://doi.org/10.24033/bsmf.1625}
   {\path{doi:10.24033/bsmf.1625}}.
+
+\bibitem{joint-log-partition-compression--ren}
+Yihui Ren, Stephen Eubank, and Madhurima Nath.
+\newblock From network reliability to the {Ising} model: A parallel scheme for
+  estimating the joint density of states.
+\newblock {\em Physical Review E}, 94:042125, 2016.
+\newblock \href {https://doi.org/10.1103/PhysRevE.94.042125}
+  {\path{doi:10.1103/PhysRevE.94.042125}}.
+
+\bibitem{joint-log-partition-compression--workingnotes}
+Tavis Rudd.
+\newblock {Working Notes in Mathematics and Statistics}, 2026.
+\newblock
+  \href{https://doi.org/10.5281/zenodo.25574602}{\path{doi:10.5281/zenodo.25574602}}.
+
+\bibitem{joint-log-partition-compression--tunguz}
+Bojan Tunguz.
+\newblock Spontaneous magnetization in the cubic {Ising} model from a single
+  ordinary coefficient.
+\newblock Preprint, 26 December, 2026.
+\newblock URL:
+  \url{https://github.com/tunguz/research/tree/4e03c4ac1fc6d4e5899fed9b78e2d27a2a0aab46/physics/Ising3D-Ordinary-Coefficient}.
 
 \end{thebibliography}
 }

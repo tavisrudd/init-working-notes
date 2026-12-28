@@ -1,5 +1,9 @@
 # Observation, Inference and Dynamics: changes
 
+## v0.150.1
+
+Chapter H26 relates joint compression to histogram reweighting, positive quadrature and attention, and explains how the order of limits in Tunguz’s cubic Ising result affects the interpretation of zero field. Two figures show where to match the log partitions and why a conditioned pair of spins retains two directions of fluctuation.
+
 ## v0.147.0
 
 Added Joint Log-Partition Compression for Ising Models. On bounded-degree simple graphs with a linear number of edges, a linear number of positive terms is necessary and sufficient at fixed absolute error in total log partition on a fixed compact rectangle of coupling and field with positive area.
