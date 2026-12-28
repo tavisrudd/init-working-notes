@@ -77,3 +77,11 @@ Conditional Descent for Three Families of Artin Twists (chapter normalized-twist
 ## v0.137.0
 
 For a non-CM elliptic curve over ℚ and a cyclic extension of degree three or five, on the fourth or second trace-kernel power respectively with any principal polarization over ℚ, an effective integral one-cycle over ℚ of twice minimal class must be one geometrically integral generating curve of multiplicity one and normalization genus 8 to 13.
+
+## v0.145.0
+
+Minimum Coefficient Extensions and First Vanishing Layers (chapter coefficient-layers) determines the quotient type of every smallest finite continuous abelian coefficient extension killing a prescribed finite subgroup of first cohomology for a profinite group under a fixed prime-power exponent bound. Under the stated dualities it computes the first simultaneous vanishing layer for the constant embedding on compact degree three and finite local degree two in a number field tower with Galois group the p-adic integers.
+
+- Under the Riemann hypothesis for a fixed positive odd symmetric power of the cubic pencil's elliptic curve, two blocks of exact split counts and quartic root counts give exact orders and exponentially accurate ordinates through any fixed positive height once the scale exceeds a threshold depending on the spectrum and height.
+
+Added One Threshold for Element Orders in Galois Closures. For separable number field extensions of degree at least three and jointly full elliptic pairs, qualitative Sato–Tate gives element order frequencies from separately calibrated prime densities of normalized trace-kernel Tate–Shafarevich orders strictly above 81/256 over each fixed residue extension degree, with one fixed elliptic probe.

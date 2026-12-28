@@ -71,3 +71,7 @@ Recovering a Binary Experiment from Repeated Bayes Errors at Two Priors (chapter
 Time Reversal after Deleting a Bit (chapter cube-reversal) gives a sharp three-flip test for simultaneous reversal after all one-bit deletions in stationary continuous-time cubes of dimension at least two with positive single-bit flips only, and a three-bit example in which detecting direction with a fixed deterministic reading of the visible pair requires and admits three colours and three observations.
 
 - Added “The Cost of Unequal Column Means in Reversible Tests”, with a uniform transfer bound and the square-root cost of a fixed target between the balanced level-one and level-zero bounds, including the former and excluding the latter.
+
+## v0.145.0
+
+For labelled binary experiments on standard Borel spaces with a fixed positive bound on absolute log likelihood ratios and a strict frequency gap away from zero under every real tilt, a universal deterministic choice of one prior per strictly increasing sample size exists exactly when the sum of inverse square roots of the sizes diverges, where universality means that eventual weak Bayes error dominance for independent repetitions forces equivalence or strict Rényi dominance in both argument orders at every finite positive order.
