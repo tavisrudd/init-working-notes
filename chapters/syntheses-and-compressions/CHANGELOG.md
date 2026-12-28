@@ -1,5 +1,11 @@
 # Syntheses and Compressions: changes
 
+## v0.150.0
+
+Chapter Z2 compares the number of exponential terms needed at fixed positive uniform log error with one plus the least expected number of changes of an exact sample during cooling. Two examples on the circle distinguish a count of stages from elapsed time.
+
+Chapter Z1 spells out the qubit identity price in Theorem Z1.1.1 and relates amplification to cuts and synchronous correlations. Both chapters are also available as separate PDFs with local numbering.
+
 ## v0.149.0
 
 Chapter Z1 gives certified bounds for planar and unrestricted amplification and compares three prices on the same grids. The fixed-partner theorem moves from Z1.2.3 to Z1.2.5.

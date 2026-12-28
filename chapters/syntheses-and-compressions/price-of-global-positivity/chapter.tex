@@ -1,27 +1,65 @@
 \section{Introduction}\label{sec:intro}\ReaderFocus{thm:bridge}
-Suppose three pair reports for fair signs each give correlation $-1/2$. Each pair makes
-sense on its own. A joint law would give their sum variance zero,
-impossible for an odd sum of signs. Yet the correlation matrix is
-positive semidefinite. Three unit vectors in the plane at angles
-$120^\circ$ give exactly these inner products.
+Suppose we know the joint law of each pair of a finite list of fair
+signs. Can we draw all the signs at once from one probability law?
+For three signs, let every pair have correlation $-1/2$. The product
+of two signs is $1$ on agreement and $-1$ otherwise, so each pair
+agrees with probability $1/4$. Figure~\ref{fig:triangle} counts the
+agreements in any proposed joint draw.
 
-What happens if we use such a table as a step of a reversible
-experiment? How much more can a qubit test see than a scalar test
-of the same data? For each fixed second experiment, maximising the
-amplification over signed lists in real dimension three gives exactly
-the ratio of the qubit and scalar optima. In unbounded
-dimension one function on the Gaussian line determines the answer.
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[very thick] (0,0)--(1.8,0);
+\draw[thick,dashed] (0,0)--(.9,1.35)--(1.8,0);
+\draw[very thick] (3.35,0)--(5.15,0)--(4.25,1.35)--cycle;
+\foreach \a/\b/\c in {0/0/+,1.8/0/+,.9/1.35/-,3.35/0/+,5.15/0/+,4.25/1.35/+}
+  \node[circle,draw,fill=white,inner sep=1.7pt] at (\a,\b) {$\c$};
+\node at (.9,-.65) {1 agreement};
+\node at (4.25,-.65) {3 agreements};
+\draw[thin] (6.05,-.82)--(6.05,1.64);
+\node at (8.3,1.37) {Reported agreements};
+\node at (8.3,.72) {$(1,2)\qquad (2,3)\qquad (1,3)$};
+\node at (8.3,.13) {$1/4\qquad\ \ 1/4\qquad\ \ 1/4$};
+\node at (8.3,-.65) {Mean count $=3/4$};
+\end{tikzpicture}
+\caption{Solid edges join equal signs and dashed edges join unequal
+signs. Up to permutation and simultaneous reversal these are all the
+possibilities. Every draw contributes at least one solid edge, so no
+probability law gives the reported mean.}\label{fig:triangle}
+\end{figure}
+
+Each sign assignment defines a cut. Its disagreement vector marks
+separated pairs by one and all others by zero. The convex hull of these
+vectors is the \emph{cut polytope}. A joint law gives a point in it.
+Conversely, draw a cut from a convex decomposition and toss a fair
+coin to decide which side gets the plus sign. This recovers the pair
+laws since disagreement probabilities determine them for fair signs
+\cite[Corollary~1 and Remark~5]{huber-maric}. Our triple demands
+$3/4$ per edge, a total of $9/4$. A cut separates at most two pairs.
+
+Yet three unit vectors at mutual angles $120^\circ$ have pairwise
+inner products $-1/2$. The correlation matrix is therefore positive
+semidefinite. What detects the missing joint law when a quadratic test
+misses it? What changes when a qubit replaces the scalar test?
 
 A reversible experiment has a finite symmetric nonnegative pair
 table $M$ of mass one with strictly positive row sums $p_i$.
 From state $i$ it moves to $j$ with probability $M_{ij}/p_i$.
-In the quadratic formulation of Chapter~A20 its inflation is
+For a nonnegative statistic $z$ compare the square of its stationary
+mean with the expected product of its values one step apart.
+The largest factor by which the former can exceed the latter is
+the \emph{inflation},
 \[
  S(M)=\sup_{z\ge0,\ z\ne0}\frac{(p^\top z)^2}{z^\top Mz}.
 \]
-A zero denominator gives infinity throughout. For a second such
-table $N$ with $S(N)<\infty$, the amplification is
-$S(M\otimes N)/S(N)$. The statistic may depend on both states.
+A positive constant gives one. We take the ratio to be infinite
+when the denominator vanishes.
+Run a second such experiment $N$ independently, so the pair table
+on the product space is $M\otimes N$. Call $N$ eligible if $S(N)$
+is finite. We measure the \emph{amplification} $S(M\otimes N)/S(N)$.
+If $S(M)=1$, a product of two statistics cannot give amplification
+above one, since its quotient factors. But a single statistic on the
+product can select a different test of $N$ at each state of $M$.
 
 Take any nonempty list of $n$ real unit vectors $x_i$ in dimension
 $d\ge1$. With $C_{ij}=x_i\cdot x_j$ and $s,t\in\{-1,1\}$ set
@@ -29,9 +67,21 @@ $d\ge1$. With $C_{ij}=x_i\cdot x_j$ and $s,t\in\{-1,1\}$ set
  L_{is,jt}=1+stC_{ij},\qquad (M_C)_{is,jt}=L_{is,jt}/(4n^2).
 \end{equation}
 Thus we choose two labels independently and uniformly, then draw
-their signs from the prescribed pair law. Write $A_d$ for the supremum
+their signs from the prescribed pair law $L_{is,jt}/4$.
+Write $A_d$ for the supremum
 of amplification over these lists and eligible $N$, and $A_*$ for
-the supremum over $d$.
+the supremum over $d$. The opening triple gives inflation one
+and maximum amplification $6/(3+2\sqrt2)>1$
+(Example~\ref{ex:three}). In fact amplification above one detects
+exactly the absence of a joint law (Proposition~\ref{prop:joint}).
+
+A qubit test assigns a positive semidefinite Hermitian $2\times2$
+matrix to each state of $N$. In the mean use half the trace of
+each matrix. In the denominator use half the trace of each matrix
+product. Write $S_2(N)$ for the supremum over nonzero tests.
+The supremum of $S_2(N)/S(N)$ is the price studied in
+\emph{The Haar Price of the Qubit Identity} (Chapter~H17 of
+\emph{Working Notes in Mathematics and Statistics} \cite{workingnotes}).
 
 \begin{theorem}[From reversible tests to a single profile]\label{thm:bridge}
 All tables \eqref{eq:signs} have inflation one. Their worst
@@ -39,7 +89,8 @@ amplifications satisfy
 \[
  1=A_1\le A_2\le A_3\le\cdots\longrightarrow A_*,
 \]
-where $A_3$ is the qubit identity price of Chapter~H17.
+where $A_3=\sup_N S_2(N)/S(N)$ over eligible partners, the qubit
+identity price of Chapter~H17.
 Let $X,Y$ be jointly Gaussian with standard normal margins and correlation $-r$.
 Among nonnegative nondecreasing functions $f$ vanishing on the
 negative half-line with
@@ -54,26 +105,33 @@ Its continuous version satisfies
 \]
 \end{theorem}\uses{sec:intro,eq:signs}
 
-The first three nontrivial comparisons are
+For a fixed partner, a statistic on the product contributes just
+two moments at each partner state, a mass and a vector mean.
+In dimension three these are exactly the scalar and vector parts
+of a positive qubit matrix. In higher dimensions we instead fix
+the list and optimise over partners. The resulting problem asks
+how much a nonnegative function can overlap itself at points that
+are nearly opposite.
+
+The following bounds separate the plane, the qubit and unrestricted rank.
 \[
  1.0615<A_2<1.0670,\qquad 1.07<A_3<1.09,\qquad
  1.11672<A_*<1.11705 .
 \]
-The planar bounds come from seven lines and a function on a
-semicircle (Proposition~\ref{prop:plane}). The middle bounds are
-those of Chapter~H17. For the last pair we test a Gaussian profile
-against every correlation and use just one correlation for the
-reverse bound (Proposition~\ref{prop:numeric}).
+The middle bounds come from the qubit identity price theorem
+in Chapter~H17. The outer pairs use finite checks.
+For the plane we use seven lines and a step function on a semicircle
+(Proposition~\ref{prop:plane}). For unrestricted rank we test one
+Gaussian profile against every negative correlation and use just one
+correlation for the reverse bound (Proposition~\ref{prop:numeric}).
+The proof of Theorem~\ref{thm:bridge} is independent of these checks.
 
-A statistic on the signed list has two moments at each partner
-state, its mass and its vector mean. These determine the quotient.
-In dimension three they are precisely the scalar and vector
-parts of a positive qubit matrix. To take the dimension limit we
-switch from statistics to the nonnegative columns in the worst
-partner theorem of Chapter~A20. At opposite directions a column
-must vanish on at least one side. Near opposite directions it can
-overlap itself only a little. Rearrangement puts every column on the
-same half-line, but still allows a mixture of shapes.
+The worst partner theorem of \emph{The Worst Failure of Joint Tests
+Is a Shannon Capacity} (Chapter~A20 of the same volume) expresses
+the problem in terms of nonnegative columns on the signed list.
+At opposite directions a column must vanish on at least one side.
+In the limit, Gaussian rearrangement puts every column on the
+same half-line but still allows a mixture of shapes.
 
 Why does a single shape suffice? In the equation for an optimal
 profile we subtract an average taken at negative correlation.
@@ -94,18 +152,16 @@ Square-root growth gives their two profile values a product
 of order $\sqrt{1-r}$, just enough to meet the linear bound.
 The contacts determine even the coefficient (Theorem~\ref{thm:limit}).
 
-The finite comparisons relate the completely positive formulation of
-synchronous correlations \cite[Corollary~5.5]{sikora} to the Haar
-packing problem of Chapters~H12 and~H17. For completely positive
-kernels on continuous spaces see DeCorte, de Oliveira Filho and
-Vallentin \cite[Section~4]{dcov}. Our passage to the line uses
-Borell's inequality \cite{borell} in the form proved by
-Mossel and Neeman \cite[Section~2]{mn}. Their semigroup argument
-is included below. The uniqueness question here concerns optimisation
-under all negative correlations simultaneously.
-In a bounded search we located no earlier source for the reduction
-of this signed-list amplification problem to a unique Gaussian
-profile with the boundary coefficient in Theorem~\ref{thm:bridge}.
+One can also read \eqref{eq:signs} as a test of two observers.
+Each receives a label and returns a sign. Equal labels force equal answers since $L_{i+,i-}=0$.
+This is \emph{synchrony}. If each observer uses only the local label
+and shared randomness, almost every draw specifies one common sign
+assignment. The classical criterion of Sikora and Varvitsiotis
+\cite[Corollary~5.5]{sikora} asks whether $L/4$ is a sum of outer
+squares of nonnegative columns. Proposition~\ref{prop:joint}
+recovers this criterion. The observers describe the two ends of
+one step of $M_C$. The independent partner $N$ tests how far the
+pair laws can depart from that criterion.
 
 \input{finite}
 \input{gaussian}
@@ -116,12 +172,12 @@ profile with the boundary coefficient in Theorem~\ref{thm:bridge}.
 
 \section{What the limit determines}\label{sec:limits}\ReaderFocus{thm:bridge}
 \begin{proof}[Proof of Theorem~\ref{thm:bridge}]
-Proposition~\ref{prop:joint} gives validity and the rank-one case.
+Proposition~\ref{prop:joint} gives $S(M_C)=1$ and $A_1=1$.
 Lists in dimension $d$ embed in the next dimension by adjoining
 one zero coordinate. Theorem~\ref{thm:fixed} gives the qubit identity.
 Every finite correlation matrix has a real Gram representation
 in finite dimension. Thus by \eqref{eq:program} the reciprocal of
-the increasing limit is the infimum $\kappa$ of Section~\ref{sec:gaussian}.
+the nondecreasing limit is the infimum $\kappa$ of Section~\ref{sec:gaussian}.
 Theorem~\ref{thm:dual} identifies it with the mixture optimum.
 Theorem~\ref{thm:unique} forces the measure to be twice a unit
 point mass. Conversely every feasible function in the statement
@@ -129,9 +185,14 @@ gives such a feasible measure. Its objective is twice the square
 of the nonnegative mean. Theorem~\ref{thm:limit} gives the coefficient.
 \end{proof}\proves{thm:bridge}\uses{prop:joint,thm:fixed,eq:program,thm:dual,thm:unique,thm:limit}
 
-The same increasingly fine planar grids make the mass of a joint
-sublaw tend to zero and the amplification tend to $A_2$
-(Theorem~\ref{thm:grid}). The qubit price is strictly greater, and
-even that price lies strictly below $A_*$. The argument determines
-neither a closed form for the optimal Gaussian mean nor the rate
-at which the finite dimensions approach the limiting price.
+On increasingly fine planar grids the mass of a joint sublaw tends
+to zero, yet amplification tends to the finite price $A_2$
+(Theorem~\ref{thm:grid}). The columns in \eqref{eq:program} can vary
+their heights from label to label even when no joint law realises
+the reports. In the limit
+the mean of one Gaussian profile determines exactly how much that
+freedom can increase inflation.
+
+The bounds separate $A_2<A_3<A_*$. The proof gives neither a rate
+for the convergence of $A_d$ to $A_*$ nor a closed form for the
+optimal Gaussian mean.

@@ -20,9 +20,9 @@ Tavis Rudd · Working notes · December 2026
 - **[Part F. Harmonic Analysis and Interpolation](#part-f-harmonic-analysis-and-interpolation)** · 23 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf)
 - **[Part G. Arithmetic Geometry and Representation Theory](#part-g-arithmetic-geometry-and-representation-theory)** · 22 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
 - **[Part H. Observation, Inference and Dynamics](#part-h-observation-inference-and-dynamics)** · 26 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf)
-- **[Part Z. Syntheses and Compressions](#part-z-syntheses-and-compressions)** · 1 chapter · [PDF](https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf)
+- **[Part Z. Syntheses and Compressions](#part-z-syntheses-and-compressions)** · 2 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf)
 
-307 chapters in all.
+308 chapters in all.
 <!-- end -->
 
 [TeX source](main.tex) · [Build](#build)
@@ -366,12 +366,18 @@ This volume collects theorems with complete proofs, one topic to a chapter. Each
 
 ### Part Z. Syntheses and Compressions
 
-1. **[The Price of Global Positivity](https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf#page=3).** For fair sign pairs with a real correlation matrix, the supremum of amplification over lists of rank at most three and eligible reversible partners equals the qubit identity price, while unrestricted rank gives a unique Gaussian profile with an exact square-root boundary coefficient.
+1. **[The Price of Global Positivity](https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf#page=4).** For fair sign pairs with a real correlation matrix, the supremum of amplification over lists of rank at most three and eligible reversible partners equals the qubit identity price, while unrestricted rank gives a unique Gaussian profile with an exact square-root boundary coefficient.
+2. **[How Many Distinguishable Temperatures Are There?](https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf#page=25).** For each compactly supported one-parameter exponential family on a compact interval, the fewest terms needed at fixed positive uniform log error are comparable to one plus the least expected number of sample changes, even with signed coefficients and arbitrary real exponents.
 <!-- end -->
 
-The table of theorems at the front of each PDF gives the version in which each statement first appeared. New chapters go at the end of their part, so adding one does not change the existing numbers of chapters and theorems.
+Each synthesis is also available with its own title and numbering.
 
-The release tag and this page give the version of the whole volume. Each PDF shows the version and date when that part last changed. A new release can therefore include unchanged PDFs from earlier versions.
+- [The Price of Global Positivity](https://tavisrudd.github.io/init-working-notes/preprints/price-of-global-positivity.pdf)
+- [How Many Distinguishable Temperatures Are There?](https://tavisrudd.github.io/init-working-notes/preprints/distinguishable-temperatures.pdf)
+
+The table of theorems at the front of each part PDF gives the version in which each statement first appeared. New chapters go at the end of their part, so adding one does not change the existing numbers of chapters and theorems.
+
+The release tag and this page give the version of the whole volume. Each part PDF shows the version and date when that part last changed. A new release can therefore include unchanged PDFs from earlier versions.
 
 ## Lean companion
 

@@ -1,0 +1,147 @@
+\section{One grid for construction and converse}\label{sec:compression}\ReaderFocus{lem:rank}
+
+Starting at $x_0=a$, take the longest step with gap at most $t_0$,
+then repeat until reaching $b$. We need an upper bound on the chord
+error within each step and a lower bound on the gap across many steps.
+
+\begin{lemma}[Gaps and chords]\label{lem:gap}
+For the convex log partition of Section~\ref{sec:intro}, the gap on
+an interval dominates the sum of the gaps on subintervals with
+disjoint interiors. On $[x,y]$ the chord through the endpoints lies
+between $f$ and $f+2J(x,y)$.
+\end{lemma}\uses{eq:affinity}
+\begin{proof}
+Integration by parts on each half gives
+\[
+ J(x,y)=\frac12\int_x^y\min(z-x,y-z)f''(z)\,dz.
+\]
+On each subinterval its own triangular weight is no larger than
+the displayed one, and $f''\ge0$. For the second assertion the chord
+minus $f$ is nonnegative and concave. Its value at the midpoint is
+at least half its maximum, by interpolating from a maximizer to the
+opposite endpoint.
+\end{proof}\uses{eq:affinity}
+
+Continuity gives a longest admissible step. Since $J(x,x)=0$,
+uniform continuity gives a fixed positive length that always works
+when that much remains. Thus the construction terminates.
+
+The resulting grid uses the fewest steps. If another admissible partition has reached
+no farther after $i$ steps, then any part of its next step beyond
+$x_i$ is admissible from $x_i$ by Lemma~\ref{lem:gap}. Induction
+therefore gives $x_N=b$ in exactly $N$ steps. Call a step
+\emph{full} if its gap is $t_0$. Only the last step can fall short.
+
+\paragraph{Comparing the counts.}
+Recall the two rows in Figure~\ref{fig:chord}. Since the minimum is
+at most the geometric mean, a full step forces at least $1-e^{-t_0}$
+mass to move. Lemma~\ref{lem:grid} gives the lower bound on $S$.
+For $z$ between consecutive endpoints $x,y$, interpolate $\log p_x$
+and $\log p_y$. The difference of $\log p_z$ from this interpolant
+is exactly the chord error of $f$, so
+$p_z\le e^{2t_0}\max(p_x,p_y)$. Bound the maximum over the whole
+interval by $e^{2t_0}$ times the sum of the $N+1$ endpoint densities
+and integrate.
+
+At threshold $t_0/2$ lower each chord by $t_0$. Each extended line
+lies below $f$ even outside its step, since convexity puts the
+unshifted extension below $f$ there. Their maximum proves the upper
+bound on $P(t_0)$. Conversely each line of an approximating maximum
+is active on an interval, possibly empty or a point. On that interval
+$f$ exceeds the line by between zero and $t_0$, hence has gap at
+most $t_0$. The active pieces, merging duplicates, give an admissible
+partition. This proves the lower bound.
+
+\paragraph{Coding the sample.}
+This same $S$ is the Shtarkov integral. For the countable version see
+Shtar'kov \cite{shtarkov} as reported by van Erven and Harremo{\"e}s
+\cite[Eqs.~(65)--(67) and Theorem 37]{regret}.
+Choose one probability density $q$ on the support to use at every
+temperature. With the pointwise versions above, a bound $h$ on the
+worst-case excess log loss $\sup_{u,t}\log(p_t(u)/q(u))$ requires
+$q\ge e^{-h}\max_t p_t$. Integration gives $h\ge\log S$, and
+normalizing the envelope attains equality.
+For a finite input the atom at $u$ contributes the fraction
+$\mu(\{u\})e^{tu}/Z(t)$ of the sum. Its largest such fraction over
+$I$ is its \emph{sensitivity} \cite[Definition 1]{sensitivity}.
+Summing these maxima gives $S$.
+
+\paragraph{Which energies suffice?}
+Use threshold $\epsilon/2$ and take the $D=2N(\epsilon/2)+1$ endpoints
+and adjacent midpoints as test temperatures. Each energy $u$ gives
+a vector of $D$ features, one weight $e^{tu}$ per test temperature.
+For finite inputs, matching feature sums and total mass is the method
+He and Yu use to compress attention states \cite[Theorem 21]{features}.
+
+The mean vector under $\mu/\mu(\mathbb R)$ is a limit of finite
+convex combinations of these vectors. Any combination of more than
+$D+1$ points admits a nonzero affine dependence. Vary the weights
+along it until one vanishes, keeping them nonnegative. Iteration leaves
+at most $D+1$ points. Thus the convex hull is compact, as the
+continuous image of $D+1$ copies of the compact support times a simplex.
+It contains the mean vector itself.
+
+Restoring the total mass matches $Z$ at all $D$ nodes with at most
+$D+1$ positive terms.
+The two log partitions are convex and have identical chords and
+midpoint gaps on every step. By Lemma~\ref{lem:gap} both stay in
+the same strip of width $\epsilon$ below each chord.
+
+\paragraph{How many terms are necessary?}
+Return to threshold $t_0$. Use the $N$ step starts as row and column
+indices. Figure~\ref{fig:grid} marks the distinction between the local
+tests just used and the midpoints of \emph{all} pairs of starts.
+At these extra points we can rely on the uniform error guarantee.
+
+\input{grid-picture.tex}
+
+Why use a matrix for a function of one variable? At a pairwise midpoint
+each exponential splits as $e^{x_i v/2}e^{x_j v/2}$, a product of a
+row function and a column function.
+
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<17\baselineskip\newpage\fi
+\begin{lemma}[Rank on the cooling grid]\label{lem:rank}
+For the grid of Section~\ref{sec:compression} and any real $r$-term
+sum $\widehat Z$ satisfying the positivity and error assumptions of
+Theorem~\ref{thm:counts}, the symmetric matrix
+\[
+ M_{ij}=\frac{\widehat Z((x_i+x_j)/2)}
+                 {\sqrt{\widehat Z(x_i)\widehat Z(x_j)}}
+ \qquad(0\le i,j<N)
+\]
+has rank at most $r$ and off-diagonal entries bounded in absolute
+value by $e^{2\epsilon-t_0|i-j|}$.
+\end{lemma}\uses{sec:compression,eq:affinity}
+\begin{proof}
+The exact matrix has entries $B_{ij}=e^{-J(x_i,x_j)}$.
+Between two starts there are $|i-j|$ full steps, even when the
+last step to $b$ is short. Lemma~\ref{lem:gap} gives
+$J(x_i,x_j)\ge t_0|i-j|$. In Figure~\ref{fig:grid} the highlighted
+entry is therefore at most $e^{-3t_0}$. In passing to $M$, both
+the numerator and the reciprocal denominator can grow by a factor
+of at most $e^\epsilon$.
+
+For a term $c e^{tv}$ its contribution to $M$ is $c w w^{\mathsf T}$
+with $w_i=e^{x_i v/2}/\sqrt{\widehat Z(x_i)}$. Its rank is at most
+one for either sign of $c$. Sum over the terms.
+\end{proof}\uses{eq:affinity,lem:gap,fig:grid}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:counts}]
+All diagonal entries of $M$ are one. By Cauchy--Schwarz on its
+nonzero eigenvalues, including negative ones,
+\[
+ N^2=(\operatorname{tr}M)^2
+ \le r\sum_{i,j}M_{ij}^2
+ \le r N\left(1+2e^{4\epsilon}\sum_{k=1}^\infty e^{-2kt_0}\right).
+\]
+Summing the geometric series gives the lower bound on $r$.
+Since every fixed positive threshold gives a step count comparable
+to $S$, changing thresholds costs only a constant factor.
+\end{proof}\uses{lem:rank,lem:gap,lem:grid,sec:compression}\proves{thm:counts}
+
+Moussa \cite[Theorem 1]{moussa} studies approximation by sums of
+row and column products for the Cauchy kernel on separated sets at
+prescribed relative accuracy. For attention matrices, Sui, Zhang and
+Tang use a Gaussian grid for a rank bound and give an inverse-matrix
+test \cite[Proposition 2 and Corollary 20]{gridrank}. Here the cooling
+steps themselves supply the separation needed for the rank bound.

@@ -1,0 +1,780 @@
+\part{How Many Distinguishable Temperatures Are There?}\label{part:distinguishable-temperatures}
+\begingroup
+\begin{abstract}
+How often must an exact sample change as a system cools? We prove that one plus the least expected number of changes gives, up to constant factors, the fewest exponential terms needed to approximate the partition function at fixed positive uniform absolute log error. We consider bounded nonnegative losses on standard Borel spaces with finite nonzero reference measure and compact intervals of positive inverse temperatures. Positive reweighting on the original support attains this order, and even signed sums with arbitrary real exponents require it. The same overlap condition selects interpolation nodes and forces high rank in a matrix of affinities. On the uniform circle, cooling from $1$ to $b$ with loss $\sin^2\theta$ or $\sin^4\theta$ costs order $\log b$ terms. For annealed importance sampling with exact Langevin dynamics and a sufficiently large fixed bound on the relative second moment, the optimal physical times have orders $(\log b)^2$ and $\sqrt b$, respectively.
+\end{abstract}
+\section{Introduction}\label{sec:distinguishable-temperatures--intro}\ReaderFocus{thm:distinguishable-temperatures--counts}
+
+Give a uniform angle $\theta$ on the circle the loss $K(\theta)=\sin^2\theta$. At inverse temperature $t$ the density
+relative to uniform measure is proportional to $e^{-tK}$. Cool from
+$1$ to $b>1$. If we can use the same randomness at all temperatures,
+how few changes can we expect in an exact sample? How many loss
+values must we keep to approximate the log normalizing constant
+throughout the run to fixed absolute accuracy?
+
+Both counts grow like $\log b$. Now square the loss. Neither order
+changes, yet the time needed to estimate the final normalizing
+constant by annealed importance sampling grows from order $(\log b)^2$
+to order $\sqrt b$. What does the equilibrium count miss?
+Section~\ref{sec:distinguishable-temperatures--limits} specifies the dynamics and the accuracy
+required of the estimator.
+
+\paragraph{The equilibrium measures.}
+Write $u=-K$ and let $\mu$ be the distribution of $u$ before tilting.
+More generally take any nonzero finite positive Borel measure $\mu$
+of compact support on the line. For $t$ in a compact interval
+$I=[a,b]$, $a<b$, put
+\[
+ Z(t)=\int e^{tu}\,d\mu(u),\qquad f(t)=\log Z(t),\qquad
+ p_t(u)=e^{tu-f(t)} .
+\]
+Thus $p_t$ is a probability density relative to $\mu$. Differentiating
+under the integral, justified by compact support, gives $f'(t)$ equal
+to the tilted mean of $u$ and $f''(t)$ equal to its variance.
+We measure the size of the family by the mass of its upper envelope,
+\[
+ S=\int\max_{t\in I}p_t(u)\,d\mu(u).
+\]
+Each energy contributes its largest density over all temperatures.
+We will see that $S-1$ is the least expected number of sample changes.
+
+\paragraph{Two overlaps.}
+For $x\le y$ in $I$, the largest probability of drawing the same
+sample at both temperatures is $\int\min(p_x,p_y)\,d\mu$. A second measure of overlap, the
+\emph{affinity}, has a useful geometric meaning. Substitution gives
+\begin{equation}\label{eq:distinguishable-temperatures--affinity}
+ \int\sqrt{p_xp_y}\,d\mu
+ =\frac{Z((x+y)/2)}{\sqrt{Z(x)Z(y)}}=e^{-J(x,y)},\qquad
+ J(x,y)=\frac{f(x)+f(y)}2-f\left(\frac{x+y}2\right).
+\end{equation}
+The gap $J$ is the height of the chord above $f$ at its midpoint.
+We use $J(y,x)=J(x,y)$ for the reverse order.
+For equal base probabilities at $0,1$ the tilts at $-\log 3$ and
+$\log 3$ give rows $(3/4,1/4)$ and $(1/4,3/4)$. Only half the mass
+can stay put, although the affinity is $\sqrt3/2$ (Figure~\ref{fig:distinguishable-temperatures--chord}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1pt,y=1pt,font=\small]
+  \pgfmathsetmacro{\low}{96*ln(2/3)}
+  \pgfmathsetmacro{\high}{96*ln(2)}
+  \pgfmathsetmacro{\gap}{(\low+\high)/2}
+  \draw[black!55,->] (-6,-47) -- (163,-47) node[right,black] {$t$};
+  \foreach \pos/\height/\value in {0/\low/x,75/0/0,150/\high/y}{
+    \draw[black!40,densely dotted] (\pos,-47) -- (\pos,\height);
+    \node[below] at (\pos,-47) {$\value$};
+  }
+  \draw[dashed,semithick] (0,\low) -- (150,\high);
+  \draw[line width=1pt] plot[domain=0:150,samples=61,variable=\s]
+     (\s,{96*ln((1+exp((\s/75-1)*ln(3)))/2)});
+  \foreach \pos/\height in {0/\low,75/0,150/\high}
+    \fill (\pos,\height) circle (2.2pt);
+  \draw[very thick] (75,0) -- (75,\gap);
+  \draw[fill=white,thick] (75,\gap) circle (2.3pt);
+  \draw[preaction={draw=white,line width=2.5pt}] (74,{\gap/2}) -- (62,{\gap/2}) -- (43,29)
+    node[left] {$J(x,y)$};
+  \node[anchor=west] at (-4,60) {$f(t)=\log\bigl((1+e^t)/2\bigr)$};
+
+  \node at (288,60) {$u=0$};
+  \node at (368,60) {$u=1$};
+  \draw (193,49) -- (408,49);
+  \foreach \row/\value in {35/x,11/y}
+    \node[anchor=west] at (191,\row) {Law at $\value$};
+  \foreach \xa/\row/\n in {256/35/3,336/35/1,256/11/1,336/11/3}{
+    \fill[black!20] (\xa,\row-4) rectangle ++(12*\n,8);
+    \fill[black!85] (\xa,\row-4) rectangle ++(12,8);
+    \node at (\xa+53,\row) {$\n/4$};
+  }
+  \draw[black!55] (193,-3) -- (408,-3);
+  \node[anchor=west] at (191,-20) {Minima};
+  \node[anchor=west] at (191,-46) {Geometric means};
+  \node at (346,-20) {$1/4+1/4=1/2$};
+  \node at (346,-46) {$\sqrt{3}/4+\sqrt{3}/4=e^{-J(x,y)}$};
+\end{tikzpicture}
+\caption{Two overlaps for equal base masses at $0$ and $1$, tilted at
+$x=-\log 3$ and $y=\log 3$. At $t=0$ the dashed chord (open circle)
+stands $J(x,y)$ above the graph of $\log Z$ (solid dot).
+The affinity $e^{-J(x,y)}=\sqrt{3}/2$ sums the geometric means.
+Only the dark part of each bar can stay in place under a coupling.
+These common masses total $1/2$ in either row.}
+\label{fig:distinguishable-temperatures--chord}
+\end{figure}
+
+For $s>0$ let $N(s)$ be the least number of steps in an increasing
+partition from $a$ to $b$ with $J\le s$ on each step. Equivalently,
+consecutive laws must have affinity at least $e^{-s}$. Let $P(s)$
+be the fewest affine functions whose maximum lies between $f-s$ and
+$f$ throughout $I$. We measure approximation error in the \emph{total}
+log partition, with natural logarithms.
+
+\begin{theorem}[Four counts for one input]\label{thm:distinguishable-temperatures--counts}
+Let $\mu$ be a nonzero finite positive Borel measure of compact support
+on $\mathbb R$ and $I=[a,b]$ with $a<b$. Fix $t_0,\epsilon>0$ and put
+$N=N(t_0)$. Then
+\[
+ 1+(N-1)(1-e^{-t_0})\le S\le e^{2t_0}(N+1),\qquad
+ N\le P(t_0)\le N(t_0/2).
+\]
+Suppose $\widehat Z(t)=\sum_{j=1}^r c_j e^{t v_j}$ with real
+$c_j,v_j$ is positive on $I$ and
+$|\log\widehat Z-f|\le\epsilon$ there. Then
+\[
+ r\ge \frac{N}{1+2e^{4\epsilon}/(e^{2t_0}-1)} .
+\]
+Conversely, one can achieve this accuracy with
+$r\le 2N(\epsilon/2)+2$, all $v_j$ in the support of $\mu$,
+$c_j>0$ and $\sum_j c_j=\mu(\mathbb R)$. Thus the minimum term count
+in either class, $S$, $N$ and $P(t_0)$ agree up to factors depending
+only on the two tolerances.
+\end{theorem}\uses{sec:distinguishable-temperatures--intro,eq:distinguishable-temperatures--affinity}\ReaderCites{distinguishable-temperatures--svv,distinguishable-temperatures--convex,distinguishable-temperatures--features,distinguishable-temperatures--gridrank,distinguishable-temperatures--moussa}
+
+Choose each step as long as the overlap condition allows. A small
+midpoint gap controls the whole chord error, so matching $Z$ at the
+endpoints and midpoint suffices. For the converse, the gaps of
+successive steps add up to a lower bound on the gap across them all.
+The resulting matrix of affinities decays rapidly away from the diagonal.
+Approximating it requires high rank, yet each exponential contributes
+at most one to the rank, whatever its exponent or the sign of its coefficient.
+
+\paragraph{Why control affinity?}
+Huber's paired product estimator \cite[before Algorithm 2.2]{distinguishable-temperatures--huber}
+approaches the midpoint from both ends. For a step $x<y$ put $h=y-x$.
+With independent equilibrium draws at $x$ and $y$, respectively, use
+the weights $e^{hu/2}$ and $e^{-hu/2}$. Their means are
+$Z((x+y)/2)$ divided by $Z(x)$ and $Z(y)$, respectively. The ratio
+of these means is $Z(y)/Z(x)$. Writing $\mathbb E_t$ for expectation
+at $t$, each factor has the same relative second moment,
+\[
+ \frac{\mathbb E_x e^{hu}}{(\mathbb E_x e^{hu/2})^2}
+ =\frac{\mathbb E_y e^{-hu}}{(\mathbb E_y e^{-hu/2})^2}
+ =\frac{Z(x)Z(y)}{Z((x+y)/2)^2}=e^{2J(x,y)} .
+\]
+This is the reciprocal squared affinity
+\cite[Eq.~(8) and Fact 3.1]{distinguishable-temperatures--arunachalam}. Thus $N(s)$ also counts
+the fewest steps keeping each factor's relative second moment at
+most $e^{2s}$. A single forward weight $e^{hu}$ at $x$ instead gives
+$Z(x)Z(2y-x)/Z(y)^2$, which can involve a temperature beyond the
+interval. Compact support makes $Z$ finite there too.
+Section~\ref{sec:distinguishable-temperatures--limits} considers a whole run of such
+forward weights.
+
+\paragraph{How to choose the tests.}
+In their cooling argument {\v S}tefankovi{\v c}, Vempala and Vigoda
+\cite[Lemma 4.3]{distinguishable-temperatures--svv} take the longest step allowed by a midpoint
+gap. In convex regression, Simchowitz and coauthors
+\cite[Lemma 2.1 and Section 5.3]{distinguishable-temperatures--convex} use a midpoint to test
+the fit of a chord over an entire interval. Together these observations
+suggest matching $Z$ at each step's endpoints and midpoint. The same
+grid also tests how many terms are necessary, even with freely chosen
+exponents (Section~\ref{sec:distinguishable-temperatures--compression}). The envelope mass $S$
+has a coding interpretation. If one density must serve at every temperature,
+the least possible worst-case excess log loss is $\log S$
+by normalization of the envelope.
+
+\section{How often must a sample change?}\label{sec:distinguishable-temperatures--changes}\ReaderFocus{lem:distinguishable-temperatures--grid}
+
+Consider a coupling of the tilted laws, that is, random variables on
+one probability space with the prescribed marginal densities. First
+observe them only on a finite grid.
+
+\begin{lemma}[Minimum on a grid]\label{lem:distinguishable-temperatures--grid}
+For the family of Section~\ref{sec:distinguishable-temperatures--intro} and
+$a=x_0<\cdots<x_n=b$, the minimum expected number of unequal
+consecutive samples is
+\[
+ \sum_{i=1}^n \frac12\int |p_{x_i}-p_{x_{i-1}}|\,d\mu
+ =\int\max_{0\le i\le n} p_{x_i}\,d\mu-1 .
+\]
+\end{lemma}\uses{sec:distinguishable-temperatures--intro}
+\begin{proof}
+For consecutive densities $p,q$, the mass a coupling leaves in place
+is dominated by both measures. It totals at most $\int\min(p,q)\,d\mu$.
+Given the old sample $u$, retain it with probability
+$\min(p(u),q(u))/p(u)$. Otherwise draw from the normalized excess
+$(q-p)_+\,d\mu$, omitting this branch if its mass is zero.
+The retained mass has density $\min(p,q)$, so adding the excess
+gives density $q$. Repeating this rule attains the bound on every step.
+The probability of change is $\int(q-p)_+\,d\mu=\frac12\int|q-p|\,d\mu$.
+
+At fixed $u$ the function $t\mapsto\log p_t(u)=tu-f(t)$ is concave.
+The sampled densities therefore rise to a maximum and then fall,
+allowing ties and maxima at either endpoint. Their positive increments
+sum to the maximum minus the initial value. Integrate over $u$.
+\end{proof}\uses{sec:distinguishable-temperatures--intro}
+
+As the mesh tends to zero, uniform continuity on the compact product
+of the interval and the support gives the limit $S-1$. Integrating
+the positive derivative on each rising part gives the same identity
+in differential form,
+\begin{equation}\label{eq:distinguishable-temperatures--variation}
+ S-1=\frac12\int_a^b\!\int |u-f'(t)|p_t(u)\,d\mu(u)\,dt .
+\end{equation}
+Indeed $\partial_t p_t=(u-f'(t))p_t$ has integral zero at each $t$.
+The inner integral divided by two is the speed in total variation.
+
+\paragraph{A single path for all times.}
+The grid bound applies to the expected count of any coupling.
+A single process attains it by parts (a) and (b) of the least-changes
+theorem in \emph{One Random Experiment Gives Exact Samples at Every
+Temperature, and Its Changes on Cooling Measure the Singularity}
+(Chapter~\href{https://tavisrudd.github.io/init-working-notes/statistics-and-information.pdf\#nameddest=part.A30}{A30} of the \emph{Working Notes} \cite{distinguishable-temperatures--workingnotes}).
+Letters and numbers below refer to parts and chapters of that volume.
+
+Let $K$ be a bounded
+nonnegative measurable loss on a standard Borel space with nonzero
+finite reference measure $\rho$, let $0<a<b$, and take $\mu$ to be
+the image of $\rho$ under $-K$. Use the state law
+$d\pi_t=p_t(-K)\,d\rho$. Count changes of a process with these
+marginals by the supremum of the counts over finite increasing grids,
+assuming that supremum is measurable. The grid proof applies to the
+states themselves since their densities depend only on $-K$.
+
+Start at law $\pi_a$. At time $t$ jump from state $\theta$ at rate
+$(K(\theta)-\bar K_t)_+$, where $\bar K_t=\int K\,d\pi_t$.
+Choose the destination with law proportional to
+$(\bar K_t-K)_+\,d\pi_t$. A constant loss needs no jumps.
+The outgoing and incoming masses per unit time are exactly the
+negative and positive parts of the derivative of the state law.
+The least-changes theorem gives the stated marginals and the expected count
+\eqref{eq:distinguishable-temperatures--variation}. Thus the minimum is $S-1$.
+
+This also gives the minimum for the statistic $u$ on any interval
+$[a,b]$ of Section~\ref{sec:distinguishable-temperatures--intro}. Use the shifted parameter
+$t-a+1$, loss $\max\operatorname{supp}\mu-u$ on the support and
+reference measure $e^{(a-1)u}d\mu(u)$. Normalization cancels the
+constant part of the loss and restores exactly $p_t\,d\mu$.
+The change of reference measure leaves the envelope mass unchanged
+because it multiplies every density by the same reciprocal factor.
+
+\paragraph{One particular coupling.}
+For the Poisson race (Chapter~\href{https://tavisrudd.github.io/init-working-notes/statistics-and-information.pdf\#nameddest=part.A30}{A30}), draw a Poisson process of points $(\theta,y)$ with
+intensity $d\rho(\theta)\,dy$ for $y>0$, and at each $t$ keep the
+point minimizing $y e^{tK(\theta)}$, breaking ties in favour of lower
+loss. The change of variable $z=y e^{tK(\theta)}$ gives intensity
+$d\pi_t(\theta)\, Z(t)\,dz$, so the winning state has exactly law
+$\pi_t$. Part (b) of the race theorem gives the expected count
+\[
+ \frac12\int_a^b\!\iint |K(\theta)-K(\theta')|\,
+ d\pi_t(\theta)\,d\pi_t(\theta')\,dt .
+\]
+By convexity, averaging over $\theta'$ gives at least
+$|K(\theta)-\bar K_t|$ inside the integral. Thus the race costs at
+least $S-1$ changes in expectation. The triangle inequality through
+$\bar K_t$ gives the upper bound $2(S-1)$.
+\section{One grid for construction and converse}\label{sec:distinguishable-temperatures--compression}\ReaderFocus{lem:distinguishable-temperatures--rank}
+
+Starting at $x_0=a$, take the longest step with gap at most $t_0$,
+then repeat until reaching $b$. We need an upper bound on the chord
+error within each step and a lower bound on the gap across many steps.
+
+\begin{lemma}[Gaps and chords]\label{lem:distinguishable-temperatures--gap}
+For the convex log partition of Section~\ref{sec:distinguishable-temperatures--intro}, the gap on
+an interval dominates the sum of the gaps on subintervals with
+disjoint interiors. On $[x,y]$ the chord through the endpoints lies
+between $f$ and $f+2J(x,y)$.
+\end{lemma}\uses{eq:distinguishable-temperatures--affinity}
+\begin{proof}
+Integration by parts on each half gives
+\[
+ J(x,y)=\frac12\int_x^y\min(z-x,y-z)f''(z)\,dz.
+\]
+On each subinterval its own triangular weight is no larger than
+the displayed one, and $f''\ge0$. For the second assertion the chord
+minus $f$ is nonnegative and concave. Its value at the midpoint is
+at least half its maximum, by interpolating from a maximizer to the
+opposite endpoint.
+\end{proof}\uses{eq:distinguishable-temperatures--affinity}
+
+Continuity gives a longest admissible step. Since $J(x,x)=0$,
+uniform continuity gives a fixed positive length that always works
+when that much remains. Thus the construction terminates.
+
+The resulting grid uses the fewest steps. If another admissible partition has reached
+no farther after $i$ steps, then any part of its next step beyond
+$x_i$ is admissible from $x_i$ by Lemma~\ref{lem:distinguishable-temperatures--gap}. Induction
+therefore gives $x_N=b$ in exactly $N$ steps. Call a step
+\emph{full} if its gap is $t_0$. Only the last step can fall short.
+
+\paragraph{Comparing the counts.}
+Recall the two rows in Figure~\ref{fig:distinguishable-temperatures--chord}. Since the minimum is
+at most the geometric mean, a full step forces at least $1-e^{-t_0}$
+mass to move. Lemma~\ref{lem:distinguishable-temperatures--grid} gives the lower bound on $S$.
+For $z$ between consecutive endpoints $x,y$, interpolate $\log p_x$
+and $\log p_y$. The difference of $\log p_z$ from this interpolant
+is exactly the chord error of $f$, so
+$p_z\le e^{2t_0}\max(p_x,p_y)$. Bound the maximum over the whole
+interval by $e^{2t_0}$ times the sum of the $N+1$ endpoint densities
+and integrate.
+
+At threshold $t_0/2$ lower each chord by $t_0$. Each extended line
+lies below $f$ even outside its step, since convexity puts the
+unshifted extension below $f$ there. Their maximum proves the upper
+bound on $P(t_0)$. Conversely each line of an approximating maximum
+is active on an interval, possibly empty or a point. On that interval
+$f$ exceeds the line by between zero and $t_0$, hence has gap at
+most $t_0$. The active pieces, merging duplicates, give an admissible
+partition. This proves the lower bound.
+
+\paragraph{Coding the sample.}
+This same $S$ is the Shtarkov integral. For the countable version see
+Shtar'kov \cite{distinguishable-temperatures--shtarkov} as reported by van Erven and Harremo{\"e}s
+\cite[Eqs.~(65)--(67) and Theorem 37]{distinguishable-temperatures--regret}.
+Choose one probability density $q$ on the support to use at every
+temperature. With the pointwise versions above, a bound $h$ on the
+worst-case excess log loss $\sup_{u,t}\log(p_t(u)/q(u))$ requires
+$q\ge e^{-h}\max_t p_t$. Integration gives $h\ge\log S$, and
+normalizing the envelope attains equality.
+For a finite input the atom at $u$ contributes the fraction
+$\mu(\{u\})e^{tu}/Z(t)$ of the sum. Its largest such fraction over
+$I$ is its \emph{sensitivity} \cite[Definition 1]{distinguishable-temperatures--sensitivity}.
+Summing these maxima gives $S$.
+
+\paragraph{Which energies suffice?}
+Use threshold $\epsilon/2$ and take the $D=2N(\epsilon/2)+1$ endpoints
+and adjacent midpoints as test temperatures. Each energy $u$ gives
+a vector of $D$ features, one weight $e^{tu}$ per test temperature.
+For finite inputs, matching feature sums and total mass is the method
+He and Yu use to compress attention states \cite[Theorem 21]{distinguishable-temperatures--features}.
+
+The mean vector under $\mu/\mu(\mathbb R)$ is a limit of finite
+convex combinations of these vectors. Any combination of more than
+$D+1$ points admits a nonzero affine dependence. Vary the weights
+along it until one vanishes, keeping them nonnegative. Iteration leaves
+at most $D+1$ points. Thus the convex hull is compact, as the
+continuous image of $D+1$ copies of the compact support times a simplex.
+It contains the mean vector itself.
+
+Restoring the total mass matches $Z$ at all $D$ nodes with at most
+$D+1$ positive terms.
+The two log partitions are convex and have identical chords and
+midpoint gaps on every step. By Lemma~\ref{lem:distinguishable-temperatures--gap} both stay in
+the same strip of width $\epsilon$ below each chord.
+
+\paragraph{How many terms are necessary?}
+Return to threshold $t_0$. Use the $N$ step starts as row and column
+indices. Figure~\ref{fig:distinguishable-temperatures--grid} marks the distinction between the local
+tests just used and the midpoints of \emph{all} pairs of starts.
+At these extra points we can rely on the uniform error guarantee.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1pt,y=1pt,font=\small]
+  \draw[semithick] (0,0) -- (370,0);
+  \foreach \xa/\xb in {0/55,55/140,140/240,240/370}{
+    \draw[black!65] (\xa+2,13) -- (\xa+2,17) -- (\xb-2,17)
+       node[midway,above,black] {$J=t_0$} -- (\xb-2,13);
+    \draw[thick,fill=white] ({(\xa+\xb)/2},0) circle (2.3pt);
+  }
+  \foreach \pos/\i in {0/0,55/1,140/2,240/3,370/4}{
+    \fill (\pos,0) circle (2.2pt);
+    \node at (\pos,-13) {$x_{\i}$};
+  }
+  \fill (120,0) -- (116,7) -- (124,7) -- cycle;
+  \draw[densely dashed] (120,0) -- (120,-22) -- (197,-22) -- (219,-33);
+
+  \draw[black!50] (-17,-26) -- (-17,-116);
+  \node at (-32,-13) {Bounds};
+  \foreach \pos/\i in {0/0,55/1,140/2,240/3}{
+    \node at (-32,{-33-24*\i}) {$x_{\i}$};
+    \foreach \j in {0,1,2,3}{
+      \pgfmathtruncatemacro{\k}{abs(\i-\j)}
+      \node at (\pos,{-33-24*\j}) {$\ifcase\k\relax 1\or e^{-t_0}\or
+         e^{-2t_0}\or e^{-3t_0}\fi$};
+    }
+  }
+  \draw[thick] (219,-43) rectangle (261,-23);
+  \node at (323,-33) {$B_{03}\le e^{-3t_0}$};
+  \node at (323,-69) {$B_{ij}=e^{-J(x_i,x_j)}$};
+  \node at (323,-99) {$M_{ij}\le e^{2\epsilon}B_{ij}$};
+\end{tikzpicture}
+\caption{Four full steps at $t_0=\epsilon/2$, drawn schematically.
+At this threshold the construction and the rank bound use the same grid. The construction matches $Z$
+at the endpoints (dots) and adjacent midpoints (circles). Only the starts
+index the matrix. The table gives upper bounds on its entries.
+From $x_0$ to $x_3$ the three gaps of size $t_0$ force
+$J(x_0,x_3)\ge 3t_0$. The boxed bound uses the midpoint
+$(x_0+x_3)/2$ (triangle), which need not be a construction test. For the approximating matrix
+$M$, log error at most $\epsilon$ adds a factor $e^{2\epsilon}$.}
+\label{fig:distinguishable-temperatures--grid}
+\end{figure}
+
+Why use a matrix for a function of one variable? At a pairwise midpoint
+each exponential splits as $e^{x_i v/2}e^{x_j v/2}$, a product of a
+row function and a column function.
+
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<17\baselineskip\newpage\fi
+\begin{lemma}[Rank on the cooling grid]\label{lem:distinguishable-temperatures--rank}
+For the grid of Section~\ref{sec:distinguishable-temperatures--compression} and any real $r$-term
+sum $\widehat Z$ satisfying the positivity and error assumptions of
+Theorem~\ref{thm:distinguishable-temperatures--counts}, the symmetric matrix
+\[
+ M_{ij}=\frac{\widehat Z((x_i+x_j)/2)}
+                 {\sqrt{\widehat Z(x_i)\widehat Z(x_j)}}
+ \qquad(0\le i,j<N)
+\]
+has rank at most $r$ and off-diagonal entries bounded in absolute
+value by $e^{2\epsilon-t_0|i-j|}$.
+\end{lemma}\uses{sec:distinguishable-temperatures--compression,eq:distinguishable-temperatures--affinity}
+\begin{proof}
+The exact matrix has entries $B_{ij}=e^{-J(x_i,x_j)}$.
+Between two starts there are $|i-j|$ full steps, even when the
+last step to $b$ is short. Lemma~\ref{lem:distinguishable-temperatures--gap} gives
+$J(x_i,x_j)\ge t_0|i-j|$. In Figure~\ref{fig:distinguishable-temperatures--grid} the highlighted
+entry is therefore at most $e^{-3t_0}$. In passing to $M$, both
+the numerator and the reciprocal denominator can grow by a factor
+of at most $e^\epsilon$.
+
+For a term $c e^{tv}$ its contribution to $M$ is $c w w^{\mathsf T}$
+with $w_i=e^{x_i v/2}/\sqrt{\widehat Z(x_i)}$. Its rank is at most
+one for either sign of $c$. Sum over the terms.
+\end{proof}\uses{eq:distinguishable-temperatures--affinity,lem:distinguishable-temperatures--gap,fig:distinguishable-temperatures--grid}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:distinguishable-temperatures--counts}]
+All diagonal entries of $M$ are one. By Cauchy--Schwarz on its
+nonzero eigenvalues, including negative ones,
+\[
+ N^2=(\operatorname{tr}M)^2
+ \le r\sum_{i,j}M_{ij}^2
+ \le r N\left(1+2e^{4\epsilon}\sum_{k=1}^\infty e^{-2kt_0}\right).
+\]
+Summing the geometric series gives the lower bound on $r$.
+Since every fixed positive threshold gives a step count comparable
+to $S$, changing thresholds costs only a constant factor.
+\end{proof}\uses{lem:distinguishable-temperatures--rank,lem:distinguishable-temperatures--gap,lem:distinguishable-temperatures--grid,sec:distinguishable-temperatures--compression}\proves{thm:distinguishable-temperatures--counts}
+
+Moussa \cite[Theorem 1]{distinguishable-temperatures--moussa} studies approximation by sums of
+row and column products for the Cauchy kernel on separated sets at
+prescribed relative accuracy. For attention matrices, Sui, Zhang and
+Tang use a Gaussian grid for a rank bound and give an inverse-matrix
+test \cite[Proposition 2 and Corollary 20]{distinguishable-temperatures--gridrank}. Here the cooling
+steps themselves supply the separation needed for the rank bound.
+\section{Counting temperatures on the circle}\label{sec:distinguishable-temperatures--circle}\ReaderFocus{prop:distinguishable-temperatures--circle}
+
+\begin{proposition}[Two orders of vanishing]\label{prop:distinguishable-temperatures--circle}
+For normalized uniform measure on the circle, $K(\theta)=\sin^k\theta$
+with $k=2$ or $4$, and $I=[1,b]$, all the counts in
+Theorem~\ref{thm:distinguishable-temperatures--counts} have order $\log b$ as $b\to\infty$ at
+fixed positive tolerances.
+\end{proposition}\uses{thm:distinguishable-temperatures--counts,sec:distinguishable-temperatures--changes}
+\begin{proof}
+Let $d$ be distance to the nearest zero. Then
+$2d/\pi\le|\sin\theta|=\sin d\le d$ and $d$ has density $2/\pi$
+on $[0,\pi/2]$. Substituting $z=t^{1/k}d$ gives
+\[
+ t^{1/k} Z(t)=\frac2\pi\int_0^{(\pi/2)t^{1/k}}
+ \exp\bigl(-t\sin^k(z/t^{1/k})\bigr)\,dz
+ \longrightarrow \frac2\pi\int_0^\infty e^{-z^k}\,dz
+\]
+by dominated convergence, since $e^{-(2z/\pi)^k}$ bounds the
+integrand extended by zero. Thus on $[1,\infty)$ the error
+in replacing $f(t)$ by $-(\log t)/k$ is bounded by some $H$.
+
+On $[t,Rt]$ the model gap is
+$\frac1k\log((1+R)/(2\sqrt R))$, and the actual gap differs by
+at most $2H$. At $R=2$ the gap is uniformly bounded, so doubling
+and truncating the last step gives $O(\log b)$ steps at a fixed
+positive threshold. Conversely choose $R$ so large that the model
+gap exceeds $2H+1$. Each complete interval $[R^i,R^{i+1}]$ in
+$[1,b]$ must contain an interior partition point at threshold one,
+since a step containing it would have gap greater than one. There are $\lfloor\log b/\log R\rfloor$
+such intervals. Theorem~\ref{thm:distinguishable-temperatures--counts} compares the thresholds.
+\end{proof}\uses{lem:distinguishable-temperatures--gap,thm:distinguishable-temperatures--counts}
+
+\paragraph{What survives in the leading constant?}
+In the cooling setting of Section~\ref{sec:distinguishable-temperatures--changes}, suppose
+\[
+ Z(t)\sim C t^{-\lambda}(\log t)^{m-1},
+ \qquad C,\lambda>0,\quad m\ge1 .
+\]
+On $[1,b]$, the least-changes and race theorems of Chapter~\href{https://tavisrudd.github.io/init-working-notes/statistics-and-information.pdf\#nameddest=part.A30}{A30}
+both give asymptotics in part (c). Writing $\Gamma$ for the gamma function, we obtain
+\[
+ S-1\sim\frac{\lambda^\lambda e^{-\lambda}}{\Gamma(\lambda)}\log b,
+ \qquad
+ \mathbb E[\text{race changes}]\sim G(\lambda)\log b,\qquad
+ G(\lambda)=\frac{\Gamma(\lambda+1/2)}{\sqrt\pi\,\Gamma(\lambda)} .
+\]
+The circle gives $\lambda=1/k$, $m=1$. These constants describe
+changes of samples. For the number of terms we obtain only the order.
+
+Neither leading coefficient sees $m$. Suppose more precisely that as
+$h\downarrow0$ the reference mass of $\{K\le h\}$ is
+\[
+ C_*h^\lambda(\log(1/h))^{m-1}
+ \left(1+O(1/\log(1/h))\right),
+ \qquad C_*>0,\quad m\text{ a positive integer}.
+\]
+By the second-term theorem in \emph{How Much One Exact Cooling Run
+Reveals About a Singularity: Log-Cubed Precision and a Ratio of Beta
+Functions} (Chapter~\href{https://tavisrudd.github.io/init-working-notes/statistics-and-information.pdf\#nameddest=part.A64}{A64}), the expected race
+count has correction $-(m-1)G'(\lambda)\log\log b+O(1)$. The fluctuations
+of the count on one run have scale $\sqrt{\log b}$, larger than that
+correction. But if the loss is known and we observe the whole path
+of winning energies, including where they change, the one-path theorem
+in that chapter, parts (a) and (b), gives an estimator recovering $m$ with
+probability tending to one. This observation concerns the race alone.
+
+\section{From one field to two parameters}\label{sec:distinguishable-temperatures--fields}
+
+How many terms suffice for every input when the statistic and
+parameter lie in fixed balls? This is the question of \emph{Dual
+Log-Partition Compression, Explicit Constants, and Lee--Yang Pinch
+Points} (Chapter~\href{https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf\#nameddest=part.B49}{B49}). The radius alone tells us little about an
+individual input. For an integer $V\ge1$ and parameter interval
+$[-1,1]$, a single atom at $V$ costs one term.
+The sum of $V$ independent fair signs has the same support radius
+$V$, yet $f(t)=V\log\cosh t$
+has $V/\cosh^2(1)\le f''(t)\le V$. A step of width $w$ has gap
+between $Vw^2/(8\cosh^2(1))$ and $Vw^2/8$ by Lemma~\ref{lem:distinguishable-temperatures--gap}.
+Hence the second input costs order $\sqrt V$ terms.
+
+\paragraph{An interacting example.}
+On a simple graph with $V$ vertices, bounded maximum degree and at
+least $cV$ edges for fixed $c>0$, give spins $\sigma_i=\pm1$ weights
+$\exp(\beta E+hU)$, where $E$ sums $\sigma_i\sigma_j$ over edges and
+$U=\sum_i\sigma_i$. Take a fixed compact rectangle of positive area
+in $(\beta,h)$. At fixed total log error $0<\epsilon\le1$, the minimum number of spin
+configurations with positive weights is of order $V$ by
+\emph{Joint Log-Partition Compression for Ising Models} (Chapter~\href{https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf\#nameddest=part.H26}{H26}). Its proof
+bounds the Hessian of the log partition below by a fixed positive
+multiple of $V$ times the identity. Conditioning outside a linear
+number of mutually isolated pairs leaves independent pairs, each
+retaining fluctuations in both directions.
+
+Fix $\beta$ and vary only the field $h$. The curvature bound
+forces each admissible step to have width $O(1/\sqrt V)$. Even without a uniform upper curvature bound,
+the slope lies in $[-V,V]$ since it is the tilted mean of $U$.
+On each full step of width $w_i$ and slope increase $\Delta_i$,
+the triangular weight in Lemma~\ref{lem:distinguishable-temperatures--gap} gives
+$t_0\le w_i\Delta_i/4$. Thus for field width $W$,
+\[
+ 2\sqrt{t_0}(N-1)\le \sum_i\sqrt{w_i\Delta_i}
+ \le\sqrt{2VW}.
+\]
+Theorem~\ref{thm:distinguishable-temperatures--counts} gives order $\sqrt V$ on the slice.
+
+Suppose the Hessian also has an upper bound by a fixed multiple of
+$V$ times the identity throughout the rectangle. Then the two-dimensional
+count has a direct explanation. Divide each axis into intervals of
+length at most $\delta/\sqrt V$. The bilinear interpolant of the
+corner values on each cell exceeds the log partition by at most
+$O(\delta^2)$, by the chord estimate in each direction successively.
+Match the partition function at all corners and centres as in
+Section~\ref{sec:distinguishable-temperatures--compression}, using $O(V)$ terms for fixed $\delta$.
+The difference between the interpolant and the new log partition
+is nonnegative and separately concave. It is at most four times its
+centre value by two midpoint comparisons. At the centre the old and
+new values agree. Taking $\delta$ small gives the required error.
+
+Conversely on a square grid of spacing $1/\sqrt V$ in the rectangle
+the midpoint gap is at least a positive constant times squared
+Euclidean distance in grid indices by the lower Hessian bound.
+The squared entries in each row of the normalized approximating matrix
+therefore sum to a bounded quantity, by two convergent Gaussian sums.
+The outer product proof of Lemma~\ref{lem:distinguishable-temperatures--rank} works with dot products,
+so the trace bound forces order at least $V$ terms even with signs.
+The upper argument using small squares needs the upper curvature
+bound. The global subset theorem uses a gradient bound
+instead and includes rectangles crossing a limiting phase boundary.
+
+Our argument bounds the number of terms, leaving the cost of finding
+the weights unspecified. Its constants depend on the log tolerance.
+\emph{Exponential Sums for Bilateral Laplace Transforms} (Chapter~\href{https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf\#nameddest=part.F4}{F4})
+uses the same midpoint kernel for densities comparable to a two-sided
+exponential on the whole line. There the error tends to zero, and
+fixed separation of the grid no longer explains the sharp rates.
+\section{Limits of the count as a clock}\label{sec:distinguishable-temperatures--limits}
+
+Does the number of distinguishable temperatures predict how long
+cooling takes? We compare relaxation on a ladder with estimation
+during a single upward trip.
+
+\paragraph{Walking up and down a ladder.}
+In simulated tempering, Marinari and Parisi
+\cite[p.~4, Eq.~(2)]{distinguishable-temperatures--marinari-parisi} let the temperature index
+itself move at random. We use a continuous-time version.
+Take a compact connected real analytic manifold of positive dimension
+without boundary, with smooth Riemannian metric, smooth positive
+reference density $\varrho$ relative to volume and nonconstant analytic
+loss $K$ with minimum zero and maximum at most one. Use levels
+$1=\beta_0<\beta_1<\cdots<\beta_n=b$ with successive ratios between fixed
+constants $1<R_1\le R_2$. At level $t$ use the diffusion with generator
+\[
+ \Delta+\nabla(\log\varrho-tK)\cdot\nabla .
+\]
+Here $\Delta$ is the Laplace operator with nonpositive spectrum. For positive weights $\gamma_i$, jump from level $i$ to each available
+neighbour $j$ at rate
+$\kappa\min\{1,(\gamma_j/\gamma_i)e^{-(\beta_j-\beta_i)K}\}$,
+keeping the state fixed. Here $\kappa>0$ is fixed. The stationary
+level masses are proportional to $\gamma_i Z(\beta_i)$. Assume each
+mass is between fixed positive multiples of $1/(n+1)$. Taking
+$\gamma_i=1/\widehat Z(\beta_i)$ would ensure this, since then
+$\gamma_i Z(\beta_i)$ lies between $e^{-\epsilon}$ and $e^\epsilon$.
+
+Under these hypotheses, \emph{With Balanced Weights, Simulated
+Tempering of Analytic Losses Relaxes in Log-Squared Time} (Chapter~\href{https://tavisrudd.github.io/init-working-notes/statistics-and-information.pdf\#nameddest=part.A26}{A26})
+gives relaxation time (inverse spectral gap) of order $n^2$. The lower bound is visible from the
+level index alone. Its stationary variance has order $n^2$ while
+its instantaneous mean squared change per unit time is bounded by $2\kappa$.
+The upper bound also controls motion within levels. The learning coefficient
+lemma for analytic losses in Chapter~\href{https://tavisrudd.github.io/init-working-notes/statistics-and-information.pdf\#nameddest=part.A30}{A30} gives the power and logarithm asymptotic
+of Section~\ref{sec:distinguishable-temperatures--circle} with $\lambda>0$. Thus $n$, $\log b$
+and $S$ are comparable and relaxation takes time of order $S^2$
+in this clock.
+
+\paragraph{One run with importance weights.}
+To estimate $Z(b)/Z(1)$ in a single upward trip, Neal's annealed
+importance sampling \cite[pp.~4--6, Eq.~(5)]{distinguishable-temperatures--neal} uses a product
+of random weights.
+Return to the uniform circle and $K(\theta)=\sin^k\theta$ for $k=2,4$.
+Use arbitrary increasing levels $1=\beta_0<\cdots<\beta_n=b$. Start at
+law $\pi_1$. For each step from $\beta_i$ to $\beta_{i+1}$ multiply the
+weight, initially one, by $e^{-(\beta_{i+1}-\beta_i)K(\theta_i)}$ at the
+current state. Then run the exact diffusion at $t=\beta_{i+1}$ for a
+chosen positive duration, with no resampling. Here we measure
+\emph{physical time}, with generator
+\[
+ t^{-1}\frac{d^2}{d\theta^2}-K'(\theta)\frac d{d\theta}.
+\]
+One unit in the preceding diffusion clock costs $t$ physical units.
+The product weight $W$ has mean $Z(b)/Z(1)$, since each factor tilts
+the preceding equilibrium law to the next up to its normalizing
+ratio, and the next diffusion preserves that law. Bound the relative
+second moment $\mathbb E[W^2]/(\mathbb EW)^2$ by a sufficiently
+large fixed constant.
+
+For both losses we use two results from \emph{With Nondegenerate
+Zeros, Annealed Importance Sampling Takes Log-Squared Total Time,
+with a Constant No Run Reveals} (Chapter~\href{https://tavisrudd.github.io/init-working-notes/statistics-and-information.pdf\#nameddest=part.A28}{A28}). Part (a) of
+\emph{Lower bound for all ladders and run times} gives
+\[
+ \sum_{i=0}^{n-1}\min(d_i,d_i^2)\le C,\qquad
+ d_i=\log(\beta_{i+1}/\beta_i).
+\]
+Thus increments larger than one cover at most $C$ of the total
+$\log b$. The others cover at most $\sqrt{Cn}$ by Cauchy--Schwarz.
+Since the increments sum to $\log b$, even arbitrarily short stages
+must number at least a constant times $S^2$. This count alone gives
+no lower bound on their total duration.
+
+Parts (b) and (c) of that theorem give the time lower bounds.
+Parts (a) and (b) of \emph{Physical time of one run} give matching
+constructions. Squaring the loss leaves the optimal stage count
+unchanged in order, but increases the time required. Taking infima
+over ladders and durations gives
+\[
+ \begin{array}{c|cc}
+ &\sin^2\theta&\sin^4\theta\\ \hline
+ \text{fewest terms at fixed log error}&\Theta(\log b)&\Theta(\log b)\\
+ \text{fewest stages}&\Theta((\log b)^2)&\Theta((\log b)^2)\\
+ \text{least physical time}&\Theta((\log b)^2)&\Theta(\sqrt b).
+ \end{array}
+\]
+Indeed both upper constructions use $O((\log b)^2)$ stages.
+For the quadratic zero they use equal ratios and one physical unit
+per stage. For the quartic zero they use $\sqrt t$ units at level
+$t$, spacing the cold levels farther apart in log temperature.
+These are times of the exact diffusion, with the initial draw supplied.
+
+The distinction can be seen near a zero. At distance $d$ the
+deterministic drift has magnitude of order $d^{k-1}$. Halving that
+distance takes time of order $d^{2-k}$ under the drift alone. At
+the equilibrium scale $d=b^{-1/k}$ this is bounded for the quadratic
+zero and of order $\sqrt b$ for the quartic zero. The dynamical
+lower bound shows that the noise and the freedom to choose the
+ladder cannot eliminate the latter cost under the moment constraint.
+Equilibrium overlap predicts the order of the stage count in both
+examples. Only the physical clock records the extra time needed
+near a quartic minimum.
+{\microtypesetup{protrusion=false}
+\begin{thebibliography}{10}
+
+\bibitem{distinguishable-temperatures--arunachalam}
+Srinivasan Arunachalam, Vojt{\v e}ch Havl{\'i}{\v c}ek, Giacomo Nannicini,
+  Kristan Temme, and Pawe{\l} Wocjan.
+\newblock Simpler (classical) and faster (quantum) algorithms for {Gibbs}
+  partition functions.
+\newblock
+  \href{https://arxiv.org/abs/2009.11270v5}{\texttt{arXiv:2009.11270v5}}, 2022.
+
+\bibitem{distinguishable-temperatures--features}
+Jun He and Deying Yu.
+\newblock Append-observational geometry and nonlinear widths of softmax
+  attention states.
+\newblock
+  \href{https://arxiv.org/abs/2611.38381v2}{\texttt{arXiv:2611.38381v2}}, 2026.
+
+\bibitem{distinguishable-temperatures--huber}
+Mark Huber.
+\newblock Approximation algorithms for the normalizing constant of {Gibbs}
+  distributions.
+\newblock {\em The Annals of Applied Probability}, 25(2):974--985, 2015.
+\newblock \href{https://arxiv.org/abs/1206.2689v2}{\texttt{arXiv:1206.2689v2}}.
+
+\bibitem{distinguishable-temperatures--marinari-parisi}
+Enzo Marinari and Giorgio Parisi.
+\newblock Simulated tempering: A new {Monte Carlo} scheme.
+\newblock
+  \href{https://arxiv.org/abs/hep-lat/9205018v1}{\texttt{arXiv:hep-lat/9205018v1}},
+  1992.
+
+\bibitem{distinguishable-temperatures--moussa}
+Jonathan~E. Moussa.
+\newblock Minimax separation of the {Cauchy} kernel.
+\newblock
+  \href{https://arxiv.org/abs/1909.06911v2}{\texttt{arXiv:1909.06911v2}}, 2020.
+
+\bibitem{distinguishable-temperatures--neal}
+Radford~M. Neal.
+\newblock Annealed importance sampling.
+\newblock
+  \href{https://arxiv.org/abs/physics/9803008v2}{\texttt{arXiv:physics/9803008v2}},
+  1998.
+
+\bibitem{distinguishable-temperatures--workingnotes}
+Tavis Rudd.
+\newblock {Working Notes in Mathematics and Statistics}, 2026.
+\newblock
+  \href{https://doi.org/10.5281/zenodo.25574602}{\path{doi:10.5281/zenodo.25574602}}.
+
+\bibitem{distinguishable-temperatures--shtarkov}
+Y.~M. Shtar'kov.
+\newblock Universal sequential coding of single messages.
+\newblock {\em Problems of Information Transmission}, 23(3):175--186, 1987.
+
+\bibitem{distinguishable-temperatures--convex}
+Max Simchowitz, Kevin Jamieson, Jordan~W. Suchow, and Thomas~L. Griffiths.
+\newblock Adaptive sampling for convex regression.
+\newblock
+  \href{https://arxiv.org/abs/1808.04523v3}{\texttt{arXiv:1808.04523v3}}, 2018.
+
+\bibitem{distinguishable-temperatures--svv}
+Daniel {\v S}tefankovi{\v c}, Santosh Vempala, and Eric Vigoda.
+\newblock Adaptive simulated annealing: A near-optimal connection between
+  sampling and counting.
+\newblock
+  \href{https://arxiv.org/abs/cs/0612058v1}{\texttt{arXiv:cs/0612058v1}}, 2006.
+
+\bibitem{distinguishable-temperatures--gridrank}
+Yuhe Sui, Jianing Zhang, and Yingzhi Tang.
+\newblock Intrinsic interaction geometry controls the low-rank complexity of
+  softmax attention.
+\newblock
+  \href{https://arxiv.org/abs/2608.28150v2}{\texttt{arXiv:2608.28150v2}}, 2026.
+
+\bibitem{distinguishable-temperatures--sensitivity}
+Elad Tolochinsky, Ibrahim Jubran, and Dan Feldman.
+\newblock Generic coreset for scalable learning of monotonic kernels: Logistic
+  regression, sigmoid and more.
+\newblock
+  \href{https://arxiv.org/abs/1802.07382v3}{\texttt{arXiv:1802.07382v3}}, 2021.
+
+\bibitem{distinguishable-temperatures--regret}
+Tim van Erven and Peter Harremo{\"e}s.
+\newblock R{\'e}nyi divergence and {Kullback--Leibler} divergence.
+\newblock \href{https://arxiv.org/abs/1206.2459v2}{\texttt{arXiv:1206.2459v2}},
+  2014.
+
+\end{thebibliography}
+}
+\endgroup

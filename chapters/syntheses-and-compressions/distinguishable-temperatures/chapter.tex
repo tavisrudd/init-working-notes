@@ -1,0 +1,127 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{thm:counts}
+
+Give a uniform angle $\theta$ on the circle the loss $K(\theta)=\sin^2\theta$. At inverse temperature $t$ the density
+relative to uniform measure is proportional to $e^{-tK}$. Cool from
+$1$ to $b>1$. If we can use the same randomness at all temperatures,
+how few changes can we expect in an exact sample? How many loss
+values must we keep to approximate the log normalizing constant
+throughout the run to fixed absolute accuracy?
+
+Both counts grow like $\log b$. Now square the loss. Neither order
+changes, yet the time needed to estimate the final normalizing
+constant by annealed importance sampling grows from order $(\log b)^2$
+to order $\sqrt b$. What does the equilibrium count miss?
+Section~\ref{sec:limits} specifies the dynamics and the accuracy
+required of the estimator.
+
+\paragraph{The equilibrium measures.}
+Write $u=-K$ and let $\mu$ be the distribution of $u$ before tilting.
+More generally take any nonzero finite positive Borel measure $\mu$
+of compact support on the line. For $t$ in a compact interval
+$I=[a,b]$, $a<b$, put
+\[
+ Z(t)=\int e^{tu}\,d\mu(u),\qquad f(t)=\log Z(t),\qquad
+ p_t(u)=e^{tu-f(t)} .
+\]
+Thus $p_t$ is a probability density relative to $\mu$. Differentiating
+under the integral, justified by compact support, gives $f'(t)$ equal
+to the tilted mean of $u$ and $f''(t)$ equal to its variance.
+We measure the size of the family by the mass of its upper envelope,
+\[
+ S=\int\max_{t\in I}p_t(u)\,d\mu(u).
+\]
+Each energy contributes its largest density over all temperatures.
+We will see that $S-1$ is the least expected number of sample changes.
+
+\paragraph{Two overlaps.}
+For $x\le y$ in $I$, the largest probability of drawing the same
+sample at both temperatures is $\int\min(p_x,p_y)\,d\mu$. A second measure of overlap, the
+\emph{affinity}, has a useful geometric meaning. Substitution gives
+\begin{equation}\label{eq:affinity}
+ \int\sqrt{p_xp_y}\,d\mu
+ =\frac{Z((x+y)/2)}{\sqrt{Z(x)Z(y)}}=e^{-J(x,y)},\qquad
+ J(x,y)=\frac{f(x)+f(y)}2-f\left(\frac{x+y}2\right).
+\end{equation}
+The gap $J$ is the height of the chord above $f$ at its midpoint.
+We use $J(y,x)=J(x,y)$ for the reverse order.
+For equal base probabilities at $0,1$ the tilts at $-\log 3$ and
+$\log 3$ give rows $(3/4,1/4)$ and $(1/4,3/4)$. Only half the mass
+can stay put, although the affinity is $\sqrt3/2$ (Figure~\ref{fig:chord}).
+
+\input{chord-picture.tex}
+
+For $s>0$ let $N(s)$ be the least number of steps in an increasing
+partition from $a$ to $b$ with $J\le s$ on each step. Equivalently,
+consecutive laws must have affinity at least $e^{-s}$. Let $P(s)$
+be the fewest affine functions whose maximum lies between $f-s$ and
+$f$ throughout $I$. We measure approximation error in the \emph{total}
+log partition, with natural logarithms.
+
+\begin{theorem}[Four counts for one input]\label{thm:counts}
+Let $\mu$ be a nonzero finite positive Borel measure of compact support
+on $\mathbb R$ and $I=[a,b]$ with $a<b$. Fix $t_0,\epsilon>0$ and put
+$N=N(t_0)$. Then
+\[
+ 1+(N-1)(1-e^{-t_0})\le S\le e^{2t_0}(N+1),\qquad
+ N\le P(t_0)\le N(t_0/2).
+\]
+Suppose $\widehat Z(t)=\sum_{j=1}^r c_j e^{t v_j}$ with real
+$c_j,v_j$ is positive on $I$ and
+$|\log\widehat Z-f|\le\epsilon$ there. Then
+\[
+ r\ge \frac{N}{1+2e^{4\epsilon}/(e^{2t_0}-1)} .
+\]
+Conversely, one can achieve this accuracy with
+$r\le 2N(\epsilon/2)+2$, all $v_j$ in the support of $\mu$,
+$c_j>0$ and $\sum_j c_j=\mu(\mathbb R)$. Thus the minimum term count
+in either class, $S$, $N$ and $P(t_0)$ agree up to factors depending
+only on the two tolerances.
+\end{theorem}\uses{sec:intro,eq:affinity}\ReaderCites{svv,convex,features,gridrank,moussa}
+
+Choose each step as long as the overlap condition allows. A small
+midpoint gap controls the whole chord error, so matching $Z$ at the
+endpoints and midpoint suffices. For the converse, the gaps of
+successive steps add up to a lower bound on the gap across them all.
+The resulting matrix of affinities decays rapidly away from the diagonal.
+Approximating it requires high rank, yet each exponential contributes
+at most one to the rank, whatever its exponent or the sign of its coefficient.
+
+\paragraph{Why control affinity?}
+Huber's paired product estimator \cite[before Algorithm 2.2]{huber}
+approaches the midpoint from both ends. For a step $x<y$ put $h=y-x$.
+With independent equilibrium draws at $x$ and $y$, respectively, use
+the weights $e^{hu/2}$ and $e^{-hu/2}$. Their means are
+$Z((x+y)/2)$ divided by $Z(x)$ and $Z(y)$, respectively. The ratio
+of these means is $Z(y)/Z(x)$. Writing $\mathbb E_t$ for expectation
+at $t$, each factor has the same relative second moment,
+\[
+ \frac{\mathbb E_x e^{hu}}{(\mathbb E_x e^{hu/2})^2}
+ =\frac{\mathbb E_y e^{-hu}}{(\mathbb E_y e^{-hu/2})^2}
+ =\frac{Z(x)Z(y)}{Z((x+y)/2)^2}=e^{2J(x,y)} .
+\]
+This is the reciprocal squared affinity
+\cite[Eq.~(8) and Fact 3.1]{arunachalam}. Thus $N(s)$ also counts
+the fewest steps keeping each factor's relative second moment at
+most $e^{2s}$. A single forward weight $e^{hu}$ at $x$ instead gives
+$Z(x)Z(2y-x)/Z(y)^2$, which can involve a temperature beyond the
+interval. Compact support makes $Z$ finite there too.
+Section~\ref{sec:limits} considers a whole run of such
+forward weights.
+
+\paragraph{How to choose the tests.}
+In their cooling argument {\v S}tefankovi{\v c}, Vempala and Vigoda
+\cite[Lemma 4.3]{svv} take the longest step allowed by a midpoint
+gap. In convex regression, Simchowitz and coauthors
+\cite[Lemma 2.1 and Section 5.3]{convex} use a midpoint to test
+the fit of a chord over an entire interval. Together these observations
+suggest matching $Z$ at each step's endpoints and midpoint. The same
+grid also tests how many terms are necessary, even with freely chosen
+exponents (Section~\ref{sec:compression}). The envelope mass $S$
+has a coding interpretation. If one density must serve at every temperature,
+the least possible worst-case excess log loss is $\log S$
+by normalization of the envelope.
+
+\input{changes.tex}
+\input{compression.tex}
+\input{examples.tex}
+\input{clocks.tex}
