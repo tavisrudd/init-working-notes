@@ -39,3 +39,7 @@ Critical Pulses for Layered Strings with Mixed Ends (chapter string-pulses) char
 ## v0.124.0
 
 Uniform Fourier Recovery on Products of Radial Blocks (chapter block-fourier-recovery) gives the sharp logarithmic rate on nondegenerate compact folded boxes under product exponential decay for separately radial classes containing a fixed Gaussian perturbation ball modulo finitely many linear conditions and for the full class with fixed divisor, nonnegative transform, finitely many linear conditions and strict margins on the lower envelope and all derivative bounds.
+
+## v0.125.0
+
+The Cost of Fourier Zeros under Two Positivity Constraints (chapter fourier-sign-cost) gives uniform logarithmic bounds away from zero and the cost with and without spectral positivity for one pair approaching zero at fixed minimum order and fixed feasible derivative allowances.

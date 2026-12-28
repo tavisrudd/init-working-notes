@@ -39,3 +39,7 @@ Cycle Weights on Four or Five Parallel Paths under Artin and Interpolation Hypot
 ## v0.122.0
 
 Curve Classes and Split Torsors on Odd Galois Trace Kernels (chapter trace-kernel-actions) computes the action of invariant integral Hodge classes of curves modulo transfers on locally trivial split dual torsors for every positive trace-kernel power of a geometrically non-CM elliptic curve over a number field and a Galois extension of odd degree greater than one. Conditional on OpenAI's arithmetic data for y² = x³ − 4x² − 32x − 16 over ℚ, including mixed contacts for the quintic fields of conductors 11 and 241, the action for their compositum is faithful on powers with at least two factors, yet all outputs lie in the radical of a nonzero restricted Cassels–Tate pairing.
+
+## v0.125.0
+
+Finite Bounds and Growth of Symplectic Extension Means (chapter extension-growth) bounds symplectic commutant sums for proper positive-dimensional closed subgroups and, assuming product Sato–Tate equidistribution over a number field, recovers the dimension of a proper compact group from prime means of normalized extension orders taken before increasing the dimension of the full symplectic auxiliary.
