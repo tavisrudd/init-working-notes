@@ -19,9 +19,9 @@ Tavis Rudd · Working notes · December 2026
 - **[Part E. Categories, Logic and Discrete Structures](#part-e-categories-logic-and-discrete-structures)** · 26 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/categories-and-discrete-structures.pdf)
 - **[Part F. Harmonic Analysis and Interpolation](#part-f-harmonic-analysis-and-interpolation)** · 9 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf)
 - **[Part G. Arithmetic Geometry and Representation Theory](#part-g-arithmetic-geometry-and-representation-theory)** · 12 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
-- **[Part H. Observation, Inference and Dynamics](#part-h-observation-inference-and-dynamics)** · 3 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf)
+- **[Part H. Observation, Inference and Dynamics](#part-h-observation-inference-and-dynamics)** · 4 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf)
 
-259 chapters in all.
+260 chapters in all.
 <!-- end -->
 
 [TeX source](main.tex) · [Build](#build)
@@ -315,6 +315,7 @@ This volume collects theorems with complete proofs, one topic to a chapter. Each
 1. **[Colours and Word Lengths That Detect Time Reversal in Stationary Records](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf#page=5).** For stationary records on a finite alphabet we classify the shortest asymmetric consecutive word lengths for a fixed colouring when every colouring using fewer colours is reversible, and realize each allowed length simultaneously for all colourings at or above the threshold.
 2. **[Lag Defects at a Fixed Law and Equilibrium Lifts of Marked Parity Records](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf#page=11).** For two exact reports at a fixed positive law with reversal by an involution within joint cells we characterize small lag defects, and for stationary positive parity flip rates we characterize finite equilibrium lifts with deterministic labels of whole paths on a nonempty proper subset of bits.
 3. **[Tilted Numerical Shadows and Reflections of Hermitian Pencils](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf#page=19).** For ordered traceless Hermitian pairs of fixed size at least two, the first-law distribution of the projective log likelihood ratio determines the joint Haar shadow if one difference has simple spectrum or one pencil is irreducible over the complex rational function field, and in dimension four with simple difference two traces decide whether a reflected pencil admits a unitary or antiunitary swap.
+4. **[Stable Recovery from Angular Affinities](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf#page=29).** For directions of centred nonsingular real Gaussians in dimension d ≥ 2 with bounded determinant-normalized log spectra, affinities at any d − 1 fixed distinct orders in (0, 1) control the relative precision polynomial linearly and the sorted log spectrum with sharp exponent 1/d, giving 1/(2m) from m = ⌊d/2⌋ distinct orders in (0, 1/2] on reciprocal spectra.
 <!-- end -->
 
 The table of theorems at the front of each PDF gives the version in which each statement first appeared. New chapters go at the end of their part, so adding one does not change the existing numbers of chapters and theorems.
