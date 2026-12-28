@@ -79,3 +79,11 @@ Sharp Support Radii for Positive Measures with Repeated Fourier Zeros on a Grid 
 ## v0.142.0
 
 Least-Favourable Orders for Affinity and Log Affinity (chapter least-favourable-orders) gives the two distinct support transitions for a pure Laplace weight just below rate 3/2 in high-rate minimax quantization and the sharp threshold for universal finite support among comparable weights of rate greater than one half.
+
+## v0.143.0
+
+The Smallest Ball Cancelling Odd Harmonics on Three Axes (chapter three-frequency-constraints) determines the least closed ball about zero carrying a probability with Fourier zeros at all odd multiples of a common positive frequency on three unit directions with equal negative pairwise inner products and classifies every minimizing law.
+
+- Heat Scale Counts for Inverse Powers at Fixed Relative Error. For each fixed positive power and fixed relative tolerance in (0,1) on [1, Λ], Λ > 1, the ripple of the geometric rule determines the minimum positive heat term count up to bounded error. The lower bound allows arbitrary real times and uncounted negative coefficients.
+
+For nonzero finite positive measures as uniform log error tends to zero, Sharp Score Bounds for Positive Exponential Transforms on Intervals and Spheres (chapter sharp-score-transfer) gives sharp asymptotics for longitudinal score gaps at the center and endpoints of a segment (Laplace transforms with fixed positive product of segment length and common support radius) and for intrinsic score gaps on a full unit sphere of positive dimension (exponential dot product kernel at fixed positive scale).
