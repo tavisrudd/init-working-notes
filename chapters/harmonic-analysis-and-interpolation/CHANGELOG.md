@@ -51,3 +51,9 @@ First Failure Degrees for Fractional Convolution Powers (chapter convolution-pow
 ## v0.130.0
 
 Prescribed Cumulants at Fixed Strip Zeros (chapter prescribed-cumulants) allows any finite list of higher even cumulants at every sufficiently large variance for a nonempty symmetric divisor of nonzero real frequencies with positive even orders satisfying the strip sum, retaining both positivities and all compatible convolution roots.
+
+## v0.132.0
+
+Fourier Zeros on Complex Quadrics under Exponential Decay (chapter complex-quadrics) gives an exact prescription under a disk entropy condition and a sharp window test for minimum orders in every dimension.
+
+Cyclic Samples and Exact Real Fourier Zeros (chapter cyclic-sample-lifts) gives the sign and summability tests for real even cyclic samples, prescribed orders at exactly the forced real Fourier zeros and one derivative bound per smooth even lift with two-sided exponential decay and nonnegative transform.
