@@ -43,3 +43,9 @@ Added a Haar packing formula for the identity price over finite reversible chain
 ## v0.139.0
 
 Added the irregular log-odds mesh test for equivalence or strict finite Rényi comparison of labelled standard Borel binary experiments with bounded log likelihood ratios and strict frequency gaps under every real tilt, using weak error inequalities at covering radius o(sqrt n) on the full feasible range along one unbounded sequence of sample sizes for independent repetitions.
+
+## v0.140.0
+
+- For any Euclidean law of finite second moment and positive information penalty, prove convexity in the covariance of a centred Gaussian for quadratic transport, characterize equality by unchanged compression to the span of support differences and give the sharp uniform strong convexity modulus after debiasing on each operator norm ball of positive radius.
+
+Added sharp asymptotic sizes of positive reweighted subsets for uniform scores and bounded vector attention at fixed positive exponential or Gaussian scale on closed balls of positive radius in fixed dimension d ≥ 1 and unit spheres or their closed nonnegative orthants in fixed ambient dimension d ≥ 2, with Gaussian scores also treated over fixed nondegenerate compact intervals of positive scales.

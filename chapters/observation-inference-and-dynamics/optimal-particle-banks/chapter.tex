@@ -1,0 +1,134 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{thm:scores}
+
+A bank of particles defines a smooth positive function by putting a
+kernel at each particle and adding. How many particles must we keep
+to preserve the gradient of its logarithm? We may redistribute mass
+among the retained particles, but their locations are fixed.
+
+Let $K$ be a closed ball of positive radius in $\mathbb R^d$ ($d\ge1$),
+the unit sphere in $\mathbb R^d$ ($d\ge2$), or the part of that sphere
+with all coordinates nonnegative. Keys $y_i$ and queries $x$ both lie in
+$K$. For $\beta>0$ use either kernel
+\[
+ k_\beta(x,y)=\exp(\beta x\cdot y)
+ \quad\text{or}\quad
+ k_\beta(x,y)=\exp(-\beta |x-y|^2/2).
+\]
+Call them exponential and Gaussian, respectively. For any finite
+nonempty bank with positive weights $w_i$ summing to one, put
+\[
+ Z_w(x)=\sum_i w_i k_\beta(x,y_i),\qquad
+ S_w(x)=\nabla_K\log Z_w(x).
+\]
+We suppress $\beta$ in the outputs. The score uses the ordinary gradient
+inside a ball and the tangential gradient on the sphere. On the orthant
+we test where all coordinates are positive. In each case the gradient
+has a continuous extension to the boundary.
+
+A subset has weights $a_i\ge0$ summing to one. Its size is the number
+of positive $a_i$. For each bank minimize this size subject to uniform
+Euclidean error at most $\delta$ in the specified output. Then take the
+supremum over all finite banks. For a range of scales the \emph{same}
+$a_i$ must work at every scale. Write
+\[
+ n=\left\lfloor\frac{\log(1/\delta)}{\log\log(1/\delta)}\right\rfloor,
+ \qquad D_m=\dim\{p|_K:\deg p\le m\},
+\]
+using natural logs, small positive $\delta$ and real polynomials of
+total degree at most the nonnegative integer $m$.
+
+\begin{theorem}\label{thm:scores}
+Fix $K$ as above. For either kernel at fixed $\beta>0$, the worst
+minimum reweighted subset size for $\sup_x|S_w(x)-S_a(x)|\le\delta$
+is asymptotic to $D_n$ as $\delta\downarrow0$. For one set of weights
+throughout a fixed interval $0<\beta_1\le\beta\le\beta_2$ with
+$\beta_1<\beta_2$, the same asymptotic holds except for the Gaussian
+on a ball, where it is $2D_n$. For $m\ge1$,
+\[
+ D_m=\begin{cases}
+ \binom{m+d}{d} & \text{on a ball},\\
+ \binom{m+d-1}{d-1}+\binom{m+d-2}{d-1}
+ & \text{on either spherical set}.
+ \end{cases}
+\]
+\end{theorem}\uses{sec:intro}
+
+For instance, on a line segment the leading count for a Gaussian
+changes from $n$ to $2n$. At one scale we can absorb
+$\exp(-\beta |y|^2/2)$ into the particle weights. To keep the weights
+fixed as $\beta$ varies we treat $|y|^2$ as an extra coordinate. The
+relation between this coordinate and $y$ leaves exactly two families
+of monomials to leading order. On the sphere the extra coordinate
+is constant.
+
+Now attach a value $v_i$ to each key and retain or discard the whole
+row $(y_i,v_i)$. Keys may repeat. The output is the normalized average
+\[
+ A_w(x)=N_w(x)/Z_w(x),\qquad
+ N_w(x)=\sum_i w_i k_\beta(x,y_i)v_i .
+\]
+For the exponential kernel this is softmax attention with row weights.
+Taking values equal to the keys gives the ambient logarithmic gradient
+after multiplication by $\beta$. For a Gaussian one also subtracts
+$\beta x$ before any tangential projection.
+
+\begin{theorem}\label{thm:values}
+Fix $K$ as above, either kernel at one fixed $\beta>0$, and an integer
+$q\ge1$. For arbitrary values in the closed Euclidean unit ball of
+$\mathbb R^q$, the worst minimum reweighted row count for
+$\sup_{x\in K}|A_w(x)-A_a(x)|\le\delta$ is asymptotic to $qD_n$ as
+$\delta\downarrow0$. This holds even for uniform input weights, unit-norm values and
+pairwise distinct keys.
+\end{theorem}\uses{sec:intro}
+
+Matching moments of the numerator and denominator separately would
+give a factor $q+1$. Instead we match the ratio at interpolation nodes.
+After clearing denominators the discrepancy has a rapidly converging
+polynomial expansion. For the reverse bound one value marks a single
+row, so its contribution to the output determines the denominator up
+to a constant. The other $q$ values then test $q$ separate banks.
+
+\subsection*{Related work}
+Li et al.\ \cite[(15)--(16)]{li} form target and model particle banks
+and smooth each empirical measure before taking scores. Our question
+concerns compression of one such smoothed bank. Tai
+\cite[Theorem~1]{tai} approximates a Gaussian density estimate in
+absolute error over all Euclidean queries by an equally weighted subset.
+For Gaussian location mixtures with mixing law on a fixed ball,
+Ma, Wu and Yang \cite[Propositions~5--6, (36)--(38)]{mixtures}
+obtain the order $n^d$ in component count for total variation error
+$\delta$ on the whole space, allowing freely placed components.
+
+For bounded queries, Liberty, Andoni and Kleiner
+\cite[Theorem~1]{liberty} study subsets of attention rows, and Cohen
+\cite[Theorem~1.1]{cohen} gives bounds for unweighted subsets.
+
+He and Yu \cite[Sec.~V.C, Theorem~21, (71)--(72)]{heyu} realize a positive
+weighted subset by matching mass and value moments for a separable
+kernel approximation with uniform relative error below one and the constant
+in the span of the key features. They give the factorial relative
+error bound and monomial count for exponential Taylor truncation
+\cite[Sec.~V.A, after (67)]{heyu}. Restricting the degree-$m$
+monomials to $K$ needs $D_m$ basis functions including one.
+For large $m$ the relative error is below one, so their bound gives
+$(q+1)D_m$ rows with additional control of the kernel sum. Their
+local width theorem for variable keys in one dimension
+\cite[Theorem~13]{heyu} uses finitely many log-partition probes and
+a Vandermonde Jacobian. Here the normalized output alone must detect
+missing rows. For scores, even the relative scales of the kernel
+sums at different bandwidths must be recovered.
+
+\input{interpolation}
+\input{scores}
+\input{values}
+
+\section{Conclusion and limits}\label{sec:limits}\ReaderFocus{thm:scores}
+
+The two multipliers have different causes. Varying a Gaussian scale
+on a ball changes the polynomial space used for moment
+matching. The heat equation lets us test its full dimension from scores. Independent values instead allow
+several masses at each interpolation node to be read from a single
+vector output. Both lower bounds use the restriction to original rows.
+The counts concern support size. They give no running time guarantee,
+no uniform estimate in growing dimension and no bound on error
+relative to a population score.

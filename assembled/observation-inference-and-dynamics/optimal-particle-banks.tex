@@ -1,0 +1,470 @@
+\part{Optimal Reweighted Particle Banks in Fixed Dimension}\label{part:optimal-particle-banks}
+\begingroup
+\begin{abstract}
+Fix a closed ball $K$ of positive radius in $\mathbb R^d$ ($d\ge1$), or take $K$ to be the unit sphere or its closed nonnegative orthant in $\mathbb R^d$ ($d\ge2$). Let $D_n$ be the dimension of polynomial restrictions to $K$ through degree $n=\lfloor\log(1/\delta)/\log\log(1/\delta)\rfloor$. For exponential dot-product and Gaussian kernels at fixed positive scale, we prove that the worst minimum size for intrinsic score error $\delta$ is asymptotic to $D_n$ as $\delta\downarrow0$. For one Gaussian subset with common weights throughout a fixed nondegenerate compact positive scale interval, the count doubles on a ball and stays the same on the spherical sets. For normalized kernel averages with arbitrary values in the unit ball of fixed dimension $q$, the fixed-scale count is asymptotic to $qD_n$. Polynomial interpolation detects omitted masses in the lower bounds.
+\end{abstract}
+\section{Introduction}\label{sec:optimal-particle-banks--intro}\ReaderFocus{thm:optimal-particle-banks--scores}
+
+A bank of particles defines a smooth positive function by putting a
+kernel at each particle and adding. How many particles must we keep
+to preserve the gradient of its logarithm? We may redistribute mass
+among the retained particles, but their locations are fixed.
+
+Let $K$ be a closed ball of positive radius in $\mathbb R^d$ ($d\ge1$),
+the unit sphere in $\mathbb R^d$ ($d\ge2$), or the part of that sphere
+with all coordinates nonnegative. Keys $y_i$ and queries $x$ both lie in
+$K$. For $\beta>0$ use either kernel
+\[
+ k_\beta(x,y)=\exp(\beta x\cdot y)
+ \quad\text{or}\quad
+ k_\beta(x,y)=\exp(-\beta |x-y|^2/2).
+\]
+Call them exponential and Gaussian, respectively. For any finite
+nonempty bank with positive weights $w_i$ summing to one, put
+\[
+ Z_w(x)=\sum_i w_i k_\beta(x,y_i),\qquad
+ S_w(x)=\nabla_K\log Z_w(x).
+\]
+We suppress $\beta$ in the outputs. The score uses the ordinary gradient
+inside a ball and the tangential gradient on the sphere. On the orthant
+we test where all coordinates are positive. In each case the gradient
+has a continuous extension to the boundary.
+
+A subset has weights $a_i\ge0$ summing to one. Its size is the number
+of positive $a_i$. For each bank minimize this size subject to uniform
+Euclidean error at most $\delta$ in the specified output. Then take the
+supremum over all finite banks. For a range of scales the \emph{same}
+$a_i$ must work at every scale. Write
+\[
+ n=\left\lfloor\frac{\log(1/\delta)}{\log\log(1/\delta)}\right\rfloor,
+ \qquad D_m=\dim\{p|_K:\deg p\le m\},
+\]
+using natural logs, small positive $\delta$ and real polynomials of
+total degree at most the nonnegative integer $m$.
+
+\begin{theorem}\label{thm:optimal-particle-banks--scores}
+Fix $K$ as above. For either kernel at fixed $\beta>0$, the worst
+minimum reweighted subset size for $\sup_x|S_w(x)-S_a(x)|\le\delta$
+is asymptotic to $D_n$ as $\delta\downarrow0$. For one set of weights
+throughout a fixed interval $0<\beta_1\le\beta\le\beta_2$ with
+$\beta_1<\beta_2$, the same asymptotic holds except for the Gaussian
+on a ball, where it is $2D_n$. For $m\ge1$,
+\[
+ D_m=\begin{cases}
+ \binom{m+d}{d} & \text{on a ball},\\
+ \binom{m+d-1}{d-1}+\binom{m+d-2}{d-1}
+ & \text{on either spherical set}.
+ \end{cases}
+\]
+\end{theorem}\uses{sec:optimal-particle-banks--intro}
+
+For instance, on a line segment the leading count for a Gaussian
+changes from $n$ to $2n$. At one scale we can absorb
+$\exp(-\beta |y|^2/2)$ into the particle weights. To keep the weights
+fixed as $\beta$ varies we treat $|y|^2$ as an extra coordinate. The
+relation between this coordinate and $y$ leaves exactly two families
+of monomials to leading order. On the sphere the extra coordinate
+is constant.
+
+Now attach a value $v_i$ to each key and retain or discard the whole
+row $(y_i,v_i)$. Keys may repeat. The output is the normalized average
+\[
+ A_w(x)=N_w(x)/Z_w(x),\qquad
+ N_w(x)=\sum_i w_i k_\beta(x,y_i)v_i .
+\]
+For the exponential kernel this is softmax attention with row weights.
+Taking values equal to the keys gives the ambient logarithmic gradient
+after multiplication by $\beta$. For a Gaussian one also subtracts
+$\beta x$ before any tangential projection.
+
+\begin{theorem}\label{thm:optimal-particle-banks--values}
+Fix $K$ as above, either kernel at one fixed $\beta>0$, and an integer
+$q\ge1$. For arbitrary values in the closed Euclidean unit ball of
+$\mathbb R^q$, the worst minimum reweighted row count for
+$\sup_{x\in K}|A_w(x)-A_a(x)|\le\delta$ is asymptotic to $qD_n$ as
+$\delta\downarrow0$. This holds even for uniform input weights, unit-norm values and
+pairwise distinct keys.
+\end{theorem}\uses{sec:optimal-particle-banks--intro}
+
+Matching moments of the numerator and denominator separately would
+give a factor $q+1$. Instead we match the ratio at interpolation nodes.
+After clearing denominators the discrepancy has a rapidly converging
+polynomial expansion. For the reverse bound one value marks a single
+row, so its contribution to the output determines the denominator up
+to a constant. The other $q$ values then test $q$ separate banks.
+
+\subsection*{Related work}
+Li et al.\ \cite[(15)--(16)]{optimal-particle-banks--li} form target and model particle banks
+and smooth each empirical measure before taking scores. Our question
+concerns compression of one such smoothed bank. Tai
+\cite[Theorem~1]{optimal-particle-banks--tai} approximates a Gaussian density estimate in
+absolute error over all Euclidean queries by an equally weighted subset.
+For Gaussian location mixtures with mixing law on a fixed ball,
+Ma, Wu and Yang \cite[Propositions~5--6, (36)--(38)]{optimal-particle-banks--mixtures}
+obtain the order $n^d$ in component count for total variation error
+$\delta$ on the whole space, allowing freely placed components.
+
+For bounded queries, Liberty, Andoni and Kleiner
+\cite[Theorem~1]{optimal-particle-banks--liberty} study subsets of attention rows, and Cohen
+\cite[Theorem~1.1]{optimal-particle-banks--cohen} gives bounds for unweighted subsets.
+
+He and Yu \cite[Sec.~V.C, Theorem~21, (71)--(72)]{optimal-particle-banks--heyu} realize a positive
+weighted subset by matching mass and value moments for a separable
+kernel approximation with uniform relative error below one and the constant
+in the span of the key features. They give the factorial relative
+error bound and monomial count for exponential Taylor truncation
+\cite[Sec.~V.A, after (67)]{optimal-particle-banks--heyu}. Restricting the degree-$m$
+monomials to $K$ needs $D_m$ basis functions including one.
+For large $m$ the relative error is below one, so their bound gives
+$(q+1)D_m$ rows with additional control of the kernel sum. Their
+local width theorem for variable keys in one dimension
+\cite[Theorem~13]{optimal-particle-banks--heyu} uses finitely many log-partition probes and
+a Vandermonde Jacobian. Here the normalized output alone must detect
+missing rows. For scores, even the relative scales of the kernel
+sums at different bandwidths must be recovered.
+
+\section{Recovering masses at interpolation nodes}\label{sec:optimal-particle-banks--nodes}\ReaderFocus{lem:optimal-particle-banks--inverse}
+
+We use the same interpolation argument on $K$ and, for a ball
+centered at zero, on its lift
+\[
+ K^+=\{z(y)=(y,|y|^2):y\in K\}.
+\]
+Write $E$ for either set and $D$ for the dimension of polynomials
+through degree $m$ restricted to $E$. Constants in estimates may
+depend on the fixed geometry, scales and value dimension, but never
+on the input bank or its size.
+
+\begin{lemma}\label{lem:optimal-particle-banks--degree}
+For $m\ge1$ the dimension on $K$ is as in Theorem~\ref{thm:optimal-particle-banks--scores}.
+On $K^+$ it is
+\[
+ D=\binom{m+d}{d}+\binom{m+d-1}{d}.
+\]
+On each $E$, every restriction through degree $m$ of supremum norm
+at most one has an ambient representative of degree at most $m$
+whose sum of absolute monomial coefficients is at most $\exp(O(m))$.
+\end{lemma}\uses{sec:optimal-particle-banks--nodes,sec:optimal-particle-banks--intro}
+
+\begin{proof}
+On a fixed box with interior, a polynomial of degree at most $m$
+costs at most $\exp(O(m))$ times its supremum in coefficient sum.
+Indeed, rescale each coordinate affinely to $[-1,1]$ and expand in
+products of the polynomials $T_j(\cos t)=\cos(jt)$. By cosine
+orthogonality each product coefficient is bounded by the supremum
+times two per coordinate. The recurrence
+$T_{j+1}=2T_1 T_j-T_{j-1}$, with $T_0=1$ and $T_1$ the rescaled
+coordinate, gives coefficient sum at most exponential in $j$ even
+in the original coordinates. There are polynomially many products.
+An inner box proves the ball assertion since no nonzero polynomial
+vanishes on a box with interior.
+
+For the orthant, first extend the norm bound to $\exp(O(m))$ on the
+whole sphere. Through the center $(1,\ldots,1)/\sqrt d$ and any
+specified point take a great circle. A fixed arc about the center,
+of length less than $\pi$, lies in the orthant on every such circle.
+The restriction in the angle $t$ is a trigonometric polynomial of
+degree at most $m$. Multiplication by $e^{\mathrm i mt}$ turns it
+into a polynomial of degree at most $2m$ in $e^{\mathrm i t}$.
+Interpolate at $2m+1$ equally spaced angles on the arc. The product
+of chord distances at node $j$, numbered from zero, is at least
+\[
+ (c/m)^{2m}j!(2m-j)!\ \ge\ (c/m)^{2m}(m!)^2
+\]
+for a fixed $c>0$, since chord length bounds angular separation
+from below up to a constant. Each interpolation numerator is at most
+$2^{2m}$ on the unit circle. As $m!\ge(m/e)^m$, the stated norm
+bound follows. The argument also shows that a restriction vanishing
+on the orthant vanishes on the sphere.
+
+Write $y=(y',r)$ with $r$ the last coordinate. On the sphere replace
+$r^2$ by $1-|y'|^2$. The resulting form $P(y')+r Q(y')$ has degrees
+at most $m,m-1$ in its two coefficients. On $|y'|\le1/2$ the two signs
+of $r$ recover $P,Q$ by addition and subtraction, with uniformly
+bounded factors. This proves uniqueness and gives the coefficient
+bound by the box argument. Counting the two sets of monomials gives
+the spherical dimension.
+
+On the lift use last coordinate $h=|y|^2$ and reduce instead by
+$r^2=h-|y'|^2$. The form is now $P(y',h)+r Q(y',h)$, with the
+same degree bounds. For ball radius $R>0$, choose a fixed closed box
+with interior in $|y'|^2<h<R^2$. Both signs occur and $|r|$ is bounded
+away from zero. This works also for $d=1$, with $y'$ empty. The same
+argument gives uniqueness, the coefficient bound and the displayed count.
+\end{proof}\uses{sec:optimal-particle-banks--nodes}
+
+Choose $D$ nodes $z_j$ of $E$ maximizing the absolute evaluation
+determinant for a basis of the restriction space. These are Fekete
+points. For the same determinant argument in kernel interpolation
+see Karvonen, S\"arkk\"a and Tanaka
+\cite[Proposition~3.1, (3.6)]{optimal-particle-banks--fekete}. The maximum exists
+by compactness and is positive since point evaluations span the dual.
+Replacing row $j$ by evaluation at a variable point and dividing by
+the original determinant gives the cardinal polynomial $L_j$.
+It is one at node $j$, zero at the others and bounded in absolute
+value by one throughout $E$. Thus every vector polynomial of degree
+at most $m$ on $E$ has supremum norm at most $D$ times its largest
+nodal norm, by interpolation.
+
+Karvonen and Suzuki \cite[abstract and Theorem~1.1]{optimal-particle-banks--coefficients}
+use polynomial coefficient bounds to control a Hilbert space norm
+in Gaussian approximation on an interval. Here we use such bounds
+to estimate signed masses from kernel sums.
+
+\begin{lemma}\label{lem:optimal-particle-banks--inverse}
+For these nodes, fixed $\lambda>0$, $m\ge1$ and any real vector
+$u$ of length $D$, set $G_{ij}=\exp(\lambda z_i\cdot z_j)$. Then
+\[
+ \|u\|_\infty\le D\exp(m\log m+O(m))\|Gu\|_\infty .
+\]
+\end{lemma}\uses{sec:optimal-particle-banks--nodes}
+
+\begin{proof}
+Expand the kernel into absolutely convergent monomial series in
+the ambient coordinates. For nonnegative integer multi-indices
+$\alpha$ of total degree $|\alpha|$ and factorial
+$\alpha!$ equal to the product of the coordinate factorials,
+\[
+ u^\top Gu=\sum_\alpha\frac{\lambda^{|\alpha|}}{\alpha!}
+             \left(\sum_j u_j z_j^\alpha\right)^2 .
+\]
+Every moment in parentheses through degree $m$ is bounded in absolute
+value by $\big(m!\max(1,\lambda^{-m})u^\top Gu\big)^{1/2}$.
+But $u_i=\sum_j u_j L_i(z_j)$ is a combination of just those
+moments, with coefficient sum at most $\exp(O(m))$ by
+Lemma~\ref{lem:optimal-particle-banks--degree}. Hence
+\[
+ \|u\|_\infty^2\le \exp(m\log m+O(m))u^\top Gu
+ \le \exp(m\log m+O(m))D\|u\|_\infty\|Gu\|_\infty .
+\]
+Cancel for $u\ne0$.
+\end{proof}\uses{lem:optimal-particle-banks--degree,sec:optimal-particle-banks--nodes}
+
+Fix $0<\epsilon<1$. In upper bounds take
+$m=\lceil(1+\epsilon)n\rceil$, in lower bounds
+$m=\lfloor(1-\epsilon)n\rfloor$. Then
+$m\log m=(1\pm\epsilon+o(1))\log(1/\delta)$, respectively.
+Thus in the lower bounds a residual $\|Gu\|_\infty=O(\delta)$
+forces $\|u\|_\infty=o(1/D)$, since $D$ grows only polynomially.
+In the upper bounds the Taylor tail of the exponential through
+degree $m$ on any fixed bounded interval is at most
+$\exp(-m\log m+O(m))$, by the factorial bound. This remains true
+after one derivative, and even after multiplication by $D$ the
+bound is $o(\delta)$.
+\section{One scale and a scale interval}\label{sec:optimal-particle-banks--scores}\ReaderFocus{thm:optimal-particle-banks--scores}
+
+\begin{proof}[Proof of Theorem~\ref{thm:optimal-particle-banks--scores}]
+\emph{Upper bounds.}
+We use Carath\'eodory--Tchakaloff recombination. For positive
+polynomial cubature see Bayer and Teichmann
+\cite[Theorem~2 and Remark~3]{optimal-particle-banks--cubature}, and for general test
+functions see Hayakawa, Oberhauser and Lyons
+\cite[Remark~1]{optimal-particle-banks--recombine}.
+To match the averages of $D$ real features including the constant
+one, start with the original weights. Whenever more than $D$ rows
+remain, their feature vectors have a nonzero linear dependence.
+Its coefficients sum to zero, so they have both signs. Subtract the
+largest positive multiple of this dependence keeping all weights
+nonnegative. At least one row disappears and every average is unchanged.
+Repeat. This elementary elimination also appears in the proof of
+He and Yu \cite[Theorem~21]{optimal-particle-banks--heyu}.
+
+For the exponential kernel use a basis of the polynomial restrictions
+through the upper degree $m$ of Section~\ref{sec:optimal-particle-banks--nodes}, including
+one. The degree-$m$ Taylor polynomial in $\beta x\cdot y$ and its
+first query derivatives belong to this space as functions of $y$.
+Thus both sums and gradients agree to $o(\delta)$ uniformly in the
+query and in $\beta$ on the interval. Kernel sums for probability
+weights are bounded above and away from zero, with bounded gradients,
+by compactness. Division and orthogonal projection give score error
+$o(\delta)$ with at most $D_m$ rows.
+
+For the Gaussian use
+\begin{equation}\label{eq:optimal-particle-banks--factor}
+ e^{-\beta|x-y|^2/2}
+ =e^{-\beta|x|^2/2}e^{\beta x\cdot y}e^{-\beta|y|^2/2}.
+\end{equation}
+The first factor contributes the same term to both scores.
+At a single scale multiply the weights by the last factor and
+normalize. Apply the exponential construction, divide the retained
+weights by that factor and normalize again. Common rescaling does
+not affect a score. On the sphere the factor is constant across
+keys, so the same subset weights work throughout the interval.
+
+On a ball translate its center to zero for the Gaussian problem.
+For the interval, write
+\[
+ (\theta,s)=(\beta x,-\beta/2),\qquad
+ F_w(\theta,s)=\sum_i w_i \exp(\theta\cdot y_i+s|y_i|^2).
+\]
+After removing the query factor, the exponent is linear in $z(y_i)$.
+The same Taylor argument with polynomials on $K^+$ applies, including
+the first derivatives in $x$. The count is now the lifted dimension
+of Lemma~\ref{lem:optimal-particle-banks--degree}.
+
+\emph{Lower bound at one scale.}
+Use the lower degree $m$ of Section~\ref{sec:optimal-particle-banks--nodes}. Put equal masses
+on the $D=D_m$ determinant nodes of $K$. A score error at most
+$\delta$ bounds the oscillation of $\log(Z_w/Z_a)$ by $O(\delta)$.
+Indeed, join any two interior points by a segment on a ball, or any
+two points on the sphere by a shortest great-circle arc. In the
+strictly positive orthant the shorter arc stays strictly positive
+since its interior points are positive combinations of its endpoints.
+These paths have uniformly bounded lengths. Integrate along them
+and pass to the closure by continuity.
+
+Let $c$ be the ratio at one reference point. By the uniform bounds
+on the sums, $Z_w-c Z_a=O(\delta)$ throughout $K$. At the nodes
+this gives $Gu=O(\delta)$ entrywise for $\lambda=\beta$ and
+$u_i=1/D-c a_i$ in the exponential case. In the Gaussian case
+divide out the first factor of \eqref{eq:optimal-particle-banks--factor} and multiply $u_i$
+by $e^{-\beta|z_i|^2/2}$. This factor has a positive lower bound.
+Either way an omission contradicts $\|u\|_\infty=o(1/D)$ from
+Lemma~\ref{lem:optimal-particle-banks--inverse}. Any common subset must in particular pass
+this single-scale test.
+
+\emph{Lower bound for the Gaussian interval on a ball.}
+Take the $D$ determinant nodes $z_i=z(y_i)$ on $K^+$ at the lower
+degree and put mass $1/D$ at each $y_i$. The preceding argument
+permits a different multiplicative constant at each scale.
+The heat equation for $F_w$ makes one constant suffice.
+
+Indeed, let $B$ be the open ball of radius $\beta_1 R/2$ centered
+at zero, where $R$ is the ball radius in the original problem.
+The query parameters fill at least the cylinder
+$B\times[-\beta_2/2,-\beta_1/2]$. There the score discrepancy gives
+\[
+ \left|\nabla_\theta\log(F_w/F_a)\right|\le\delta/\beta_1,
+\]
+since differentiation in $x$ contributes a factor $\beta$.
+Take a smooth nonnegative nonzero function $\phi$ compactly supported
+in $B$ and set
+\[
+ c(s)=\frac{\int_B\phi(\theta)F_w(\theta,s)\,d\theta}
+            {\int_B\phi(\theta)F_a(\theta,s)\,d\theta}.
+\]
+At each $s$ this is a weighted average of $F_w/F_a$. Both sums
+are bounded above and away from zero on the cylinder, so integration
+along segments gives $F_w-c(s)F_a=O(\delta)$ there.
+Since $\partial_s F_w=\Delta_\theta F_w$ and likewise for $F_a$,
+differentiation and two integrations by parts give
+\[
+ c'(s)=
+ \frac{\int_B(\Delta_\theta\phi)(F_w-c(s)F_a)\,d\theta}
+      {\int_B\phi F_a\,d\theta}=O(\delta).
+\]
+Thus $F_w-c_* F_a=O(\delta)$ throughout the cylinder with $c_*$
+the value at its middle slice.
+
+Fix an interior parameter $b$ and take $\lambda>0$ so small that
+$b+\lambda K^+$ lies in the cylinder. Evaluation at $b+\lambda z_j$
+gives $Gu=O(\delta)$ entrywise with
+\[
+ u_i=e^{b\cdot z_i}(1/D-c_*a_i).
+\]
+The exponential factors are bounded away from zero. Once more
+Lemma~\ref{lem:optimal-particle-banks--inverse} excludes every omission.
+
+In each case we have bounded the count between the dimensions at
+the lower and upper degrees. These dimensions are polynomials in
+$m$ with positive leading coefficients. Divide by the corresponding
+dimension at $n$, take the small-error limit in the bounds, then
+let $\epsilon$ decrease to zero. On the ball the lifted dimension
+at $n$ is asymptotic to $2D_n$.
+\end{proof}\proves{thm:optimal-particle-banks--scores}\uses{sec:optimal-particle-banks--intro,sec:optimal-particle-banks--nodes,lem:optimal-particle-banks--degree,lem:optimal-particle-banks--inverse}\ReaderCites{optimal-particle-banks--cubature,optimal-particle-banks--recombine,optimal-particle-banks--heyu}
+\section{Matching the normalized output}\label{sec:optimal-particle-banks--values}\ReaderFocus{thm:optimal-particle-banks--values}
+
+\begin{proof}[Proof of Theorem~\ref{thm:optimal-particle-banks--values}]
+Use determinant nodes $z_j$ on $K$, so $D=D_m$.
+At the upper degree impose the linear conditions
+\[
+ \sum_i a_i k_\beta(z_j,y_i)\big(v_i-A_w(z_j)\big)=0
+ \quad(1\le j\le D),\qquad \sum_i a_i=1 .
+\]
+The original weights solve them. The elimination in
+Section~\ref{sec:optimal-particle-banks--scores} leaves at most $qD+1$ positive entries.
+The two outputs now agree at the nodes.
+
+For a Gaussian, first absorb the key factor in \eqref{eq:optimal-particle-banks--factor}
+into normalized input weights. This reduces the problem exactly to
+exponential attention since the query factor cancels. This change
+of weights is invertible on every support.
+Thus for the upper bound take the exponential kernel and write
+\[
+ H(x)=N_a(x)Z_w(x)-N_w(x)Z_a(x)
+ =\sum_{i,l}a_i w_l (v_i-v_l)e^{\beta x\cdot(y_i+y_l)}.
+\]
+The vector coefficients have total norm at most two, and all
+exponents are uniformly bounded. Truncation at degree $m$ gives
+a vector polynomial with uniform error at most
+$\exp(-m\log m+O(m))$. Since $H$ vanishes at the nodes, the
+polynomial there is bounded by this same error. Interpolation
+multiplies the bound by at most $D$ throughout $K$. Section~\ref{sec:optimal-particle-banks--nodes}
+now gives $\sup_K |H|=o(\delta)$. Both denominators have a fixed
+positive lower bound, so the output error is $o(\delta)$.
+
+\emph{A row that determines the scale.}
+At the lower degree take the $q+1$ unit vertices $p_0,\ldots,p_q$
+of a centered regular simplex in $\mathbb R^q$. One construction
+subtracts the centroid from the coordinate vectors in $\mathbb R^{q+1}$
+and normalizes in their $q$-dimensional span after centering.
+The distinct vertices have inner product $-1/q$, including for $q=1$.
+Thus the affine function
+\[
+ \ell_h(v)=\frac{1+q p_h\cdot v}{q+1},\qquad 0\le h\le q,
+\]
+takes value one at $p_h$ and zero at every other vertex.
+Applied to the output it gives the fraction of the kernel sum due
+to rows of value $p_h$.
+
+Use either original kernel. Give a single marker of value $p_0$
+at a fixed key in $K$ mass $1/2$. At each node $z_j$ put one row
+of each value $p_1,\ldots,p_q$, each of mass $1/(2qD)$.
+The marker fraction is bounded away from zero uniformly in the
+query since the kernel has fixed positive lower and upper bounds.
+Output error at most $2\delta$ gives fraction errors at most
+$2\delta$ by the formula for $\ell_h$, so the marker survives.
+Rescale the subset weights to restore marker mass $1/2$. This
+leaves all fractions unchanged. The two marker fractions now have
+the same numerator bounded above and away from zero, and both
+fractions are bounded away from zero. Dividing that numerator by
+the fractions gives bounded kernel sums differing by $O(\delta)$.
+Multiplying each fraction by its sum shows that the unnormalized
+contributions of each value also agree to $O(\delta)$.
+
+For each $h\ge1$, let $u_j$ be the mass difference at $z_j$ for
+value $p_h$. In the Gaussian case include the key factor of
+\eqref{eq:optimal-particle-banks--factor} in $u_j$ and remove the query factor from the
+contribution difference. At the nodes we obtain $\|Gu\|_\infty=O(\delta)$
+for $\lambda=\beta$, hence $\|u\|_\infty=o(1/D)$ by
+Lemma~\ref{lem:optimal-particle-banks--inverse}. No row of that value can be absent, since
+$q$ is fixed and the key factors have a fixed positive lower bound.
+
+This obstruction persists for a uniform bank with distinct keys.
+Replace the marker by $qD$ identical copies to make all input masses
+equal. Any subset merges back to one with the same output and at
+most as many rows. For this finite bank, outputs are jointly continuous
+in keys, queries and weights throughout the compact product of key
+and query sets and the closed probability simplex. Perturb all keys
+to be distinct in $K$, which has no isolated points, so that every
+output changes by less than $\delta/2$ uniformly over queries and
+weights. An approximation to tolerance $\delta$ would give one
+before perturbation to tolerance $2\delta$ with the same rows.
+
+The lower and upper counts are therefore $qD_m+1$ at their respective
+degrees as bounds from below and above. Dividing by $qD_n$ and
+letting $\epsilon$ decrease to zero after the small-error limit gives
+the assertion.
+\end{proof}\proves{thm:optimal-particle-banks--values}\uses{sec:optimal-particle-banks--intro,sec:optimal-particle-banks--nodes,sec:optimal-particle-banks--scores,lem:optimal-particle-banks--inverse}
+
+\section{Conclusion and limits}\label{sec:optimal-particle-banks--limits}\ReaderFocus{thm:optimal-particle-banks--scores}
+
+The two multipliers have different causes. Varying a Gaussian scale
+on a ball changes the polynomial space used for moment
+matching. The heat equation lets us test its full dimension from scores. Independent values instead allow
+several masses at each interpolation node to be read from a single
+vector output. Both lower bounds use the restriction to original rows.
+The counts concern support size. They give no running time guarantee,
+no uniform estimate in growing dimension and no bound on error
+relative to a population score.
+\endgroup
