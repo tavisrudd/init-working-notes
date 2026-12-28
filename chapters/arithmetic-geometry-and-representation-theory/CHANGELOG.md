@@ -53,3 +53,7 @@ Sharp Cutoffs for Determinants of Laurent Interval Sections (chapter finite-sect
 ## v0.128.0
 
 Nef Twists and Euler Polynomials on Products of Curves (chapter nef-twists) proves that on a nonempty product of smooth connected complex projective curves, any fixed finite nonempty list of nef line bundle twists gives a real stable or identically zero Euler polynomial for each base line bundle, with stability for every base exactly when the sum of the twisting classes has positive top self-intersection.
+
+## v0.129.0
+
+Zeros up to Fixed Height from One Noisy Interval of Split Counts under the Riemann Hypothesis and Two Prime Means (chapter moving-intervals) recovers the central order and exact multiplicities at estimated ordinates through any fixed height for a fixed positive odd symmetric power of the elliptic curve of a cubic pencil, under its Riemann hypothesis and two prime means, from one sufficiently late interval of split counts with small weighted error or from a continuous signed transform using two such intervals with small uniform error in the transform.

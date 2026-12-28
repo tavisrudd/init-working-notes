@@ -43,3 +43,7 @@ Uniform Fourier Recovery on Products of Radial Blocks (chapter block-fourier-rec
 ## v0.125.0
 
 The Cost of Fourier Zeros under Two Positivity Constraints (chapter fourier-sign-cost) gives uniform logarithmic bounds away from zero and the cost with and without spectral positivity for one pair approaching zero at fixed minimum order and fixed feasible derivative allowances.
+
+## v0.129.0
+
+First Failure Degrees for Fractional Convolution Powers (chapter convolution-powers) gives a common asymptotic for the first nonreal Appell root, infeasible moment list and negative formal even moment for powers of a fixed sum of independent square-biased standard normals divided by positive zeros, one per occurrence, with nonempty zero set and summable inverse squares counted with multiplicity, near any positive exponent making every scaled multiplicity integral.
