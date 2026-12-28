@@ -17,10 +17,10 @@ Tavis Rudd · Working notes · December 2026
 - **[Part C. Voting, Ranking and Games](#part-c-voting-ranking-and-games)** · 29 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/voting-ranking-and-games.pdf)
 - **[Part D. Positivity and Hidden Structure](#part-d-positivity-and-hidden-structure)** · 54 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/positivity-and-hidden-structure.pdf)
 - **[Part E. Categories, Logic and Discrete Structures](#part-e-categories-logic-and-discrete-structures)** · 26 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/categories-and-discrete-structures.pdf)
-- **[Part F. Harmonic Analysis and Interpolation](#part-f-harmonic-analysis-and-interpolation)** · 3 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf)
+- **[Part F. Harmonic Analysis and Interpolation](#part-f-harmonic-analysis-and-interpolation)** · 4 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf)
 - **[Part G. Arithmetic Geometry and Representation Theory](#part-g-arithmetic-geometry-and-representation-theory)** · 6 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
 
-244 chapters in all.
+245 chapters in all.
 <!-- end -->
 
 [TeX source](main.tex) · [Build](#build)
@@ -284,9 +284,10 @@ This volume collects theorems with complete proofs, one topic to a chapter. Each
 
 ### Part F. Harmonic Analysis and Interpolation
 
-1. **[Fourier Zeros of Positive Functions on the Line and a Half-Line](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf#page=5).** For fixed positive b and symmetric locally finite nonzero real frequencies with symmetric positive integer minimum orders mγ, a smooth real function vanishing on the negative ray, strictly positive on the positive ray, with all derivatives including order zero bounded by constants times exp(−bx) there and Fourier zeros to at least these orders exists exactly when the sum of mγ divided by 1 + γ² is finite.
-2. **[Infinite Divisibility and Critical Exponents for Finite Additive Convolution](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf#page=14).** For monic real multiaffine polynomials, real stable convolution roots of every positive integer order characterize translates of matching polynomials with nonnegative edge weights, and the nonnegative powers preserving stability for every such stable input in n variables are exactly the integers and the powers at least n−2.
-3. **[Exact Zeros in a Strip and Convolution Roots of Positive Densities](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf#page=19).** For positive b and locally finite nonzero real frequencies in opposite pairs of equal positive integer orders mγ with finite sum of mγ exp(−π abs(γ)/(2b)), we realize precisely these characteristic function zeros in the open strip of half-width b by one smooth positive even probability density comparable to exp(−b abs(x)) whose convolution root orders are exactly the common positive integer divisors of the multiplicities.
+1. **[Fourier Zeros of Positive Functions on the Line and a Half-Line](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf#page=6).** For fixed positive b and symmetric locally finite nonzero real frequencies with symmetric positive integer minimum orders mγ, a smooth real function vanishing on the negative ray, strictly positive on the positive ray, with all derivatives including order zero bounded by constants times exp(−bx) there and Fourier zeros to at least these orders exists exactly when the sum of mγ divided by 1 + γ² is finite.
+2. **[Infinite Divisibility and Critical Exponents for Finite Additive Convolution](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf#page=15).** For monic real multiaffine polynomials, real stable convolution roots of every positive integer order characterize translates of matching polynomials with nonnegative edge weights, and the nonnegative powers preserving stability for every such stable input in n variables are exactly the integers and the powers at least n−2.
+3. **[Exact Zeros in a Strip and Convolution Roots of Positive Densities](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf#page=20).** For positive b and locally finite nonzero real frequencies in opposite pairs of equal positive integer orders mγ with finite sum of mγ exp(−π abs(γ)/(2b)), we realize precisely these characteristic function zeros in the open strip of half-width b by one smooth positive even probability density comparable to exp(−b abs(x)) whose convolution root orders are exactly the common positive integer divisors of the multiplicities.
+4. **[Exponential Sums for Bilateral Laplace Transforms](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf#page=26).** For b positive and a measurable density bounded almost everywhere on the real line between two positive multiples of the two-sided exponential with decay rate b, approximating its bilateral Laplace transform on a fixed nondegenerate compact interval inside (−b,b) by m real exponential terms costs a factor of order √m in uniform error compared with rank m for its midpoint kernel, even with signed weights.
 
 ### Part G. Arithmetic Geometry and Representation Theory
 
@@ -299,6 +300,8 @@ This volume collects theorems with complete proofs, one topic to a chapter. Each
 <!-- end -->
 
 The table of theorems at the front of each PDF gives the version in which each statement first appeared. New chapters go at the end of their part, so adding one does not change the existing numbers of chapters and theorems.
+
+The release tag and this page give the version of the whole volume. Each PDF shows the version and date when that part last changed. A new release can therefore include unchanged PDFs from earlier versions.
 
 ## Lean companion
 

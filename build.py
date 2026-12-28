@@ -21,7 +21,9 @@ volume builds with LaTeX and BibTeX alone. Only the standard library is used.
 Reports on the whole volume name parts, chapters and kinds of problem, and never
 quote text. Build the part or the chapter alone for the details.
 
-The version is in volume.json. released.json records, for each theorem listed in
+The volume version is in volume.json. The generated edition dates and versions in
+assembled/manifest.json are retained for identical part inputs. Keep this record with
+the source to reproduce a release, including in a checkout with no build cache. released.json records, for each theorem listed in
 a chapter.json, the version and date of its first release and a hash of its
 statement. A released statement cannot change without an entry that says what
 changed. In a repository of its own, the version must also match the Git tag.
@@ -631,6 +633,58 @@ def other_files(volume, part):
             '\\begin{itemize}[nosep]\n' + ''.join(f'\\item {link}\n' for link in links) + '\\end{itemize}\n\n')
 
 
+def fingerprint(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def file_hash(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def part_inputs(files, name):
+    """All generated inputs to one job, including references to other parts."""
+    return {path: text for path, text in files.items()
+            if path == f'{name}.tex' or path.startswith((f'assembled/{name}/', f'assembled/front/{name}/'))}
+
+
+def imprint(stamp, volume, title, doi, mark):
+    return (
+        f'\\title{{{volume["title"]}\\\\[.25em]\\large {volume["subtitle"]}\\\\[1em]\\LARGE Part {mark}. {title}}}\n'
+        f'\\date{{{stamp["date"]}\\\\[.5em]\\normalsize {stamp["version"]}{doi}}}\n'
+        f'\\hypersetup{{pdftitle={{{volume["title"]}. Part {mark}. {title}}}}}\n'
+        f'\\newcommand{{\\VolumeVersion}}{{{stamp["version"]}}}\n')
+
+
+def shared_inputs():
+    return {path: file_hash(ROOT / path) for path in
+            ('main.tex', 'preamble.tex', 'reader-annotations.tex', 'disclosure.tex', 'flake.nix', 'flake.lock')}
+
+
+def editions(files, volume, parts):
+    """Render the previous edition as a candidate. Keep its imprint only for identical inputs."""
+    manifest = ROOT / 'assembled/manifest.json'
+    prior = load_json(manifest).get('editions', {}) if manifest.exists() else {}
+    shared = shared_inputs()
+    result = {}
+    for part in parts:
+        name = part.name
+        path = f'assembled/front/{name}/version.tex'
+        title, doi, mark = files[path]
+        sources = part.digest()
+
+        def stamp_for(edition):
+            files[path] = imprint(edition, volume, title, doi, mark)
+            return dict(version=edition['version'], date=edition['date'],
+                        inputs=fingerprint([shared, sources, part_inputs(files, name)]))
+
+        previous = prior.get(name)
+        if previous and number(previous['version']) <= number(volume['version']) and stamp_for(previous) == previous:
+            result[name] = previous
+        else:
+            result[name] = stamp_for(volume)
+    return result
+
+
 def assembly(mode='draft', released=None, only=None):
     """The generated files of the volume, as a map from path to text."""
     volume = load_json(ROOT / 'volume.json')
@@ -666,11 +720,7 @@ def assembly(mode='draft', released=None, only=None):
                                      f'\\newcommand{{\\VolumeFront}}{{{front}}}\n\\input{{main}}\n')
         files[f'{front}/chapters.tex'] = ''.join(order)
         doi = (f'\\\\ \\href{{https://doi.org/{volume["doi"]}}}{{\\texttt{{doi:{volume["doi"]}}}}}' if volume['doi'] else '')
-        files[f'{front}/version.tex'] = (
-            f'\\title{{{volume["title"]}\\\\[.25em]\\large {volume["subtitle"]}\\\\[1em]\\LARGE Part {mark}. {title}}}\n'
-            f'\\date{{{volume["date"]}\\\\[.5em]\\normalsize {volume["version"]}{doi}}}\n'
-            f'\\hypersetup{{pdftitle={{{volume["title"]}. Part {mark}. {title}}}}}\n'
-            f'\\newcommand{{\\VolumeVersion}}{{{volume["version"]}}}\n')
+        files[f'{front}/version.tex'] = (title, doi, mark)
         files[f'{front}/abstract.tex'] = abstract(volume, [part]) + '\n'
         files[f'{front}/introduction.tex'] = (
             other_files(volume, part) + f'\\subsection*{{Part {mark}. {title}}}\n\n' + cross(part.introduction, f'part {part.name}'))
@@ -687,7 +737,8 @@ def assembly(mode='draft', released=None, only=None):
     files['index.html'] = index_page(volume, parts)
     files['README.md'] = readme(volume, parts, (ROOT / 'README.md').read_text())
     files['assembled/manifest.json'] = json.dumps(dict(
-        version=volume['version'], build=mode, parts={p.name: p.digest() for p in parts}), indent=1) + '\n'
+        version=volume['version'], build=mode, parts={p.name: p.digest() for p in parts},
+        editions=editions(files, volume, parts)), indent=1) + '\n'
     return files, summarise(notes, only) + [text for _, text in changed]
 
 
@@ -728,7 +779,9 @@ def write(files, pdfs):
         (ROOT / name).parent.mkdir(parents=True, exist_ok=True)
         (ROOT / name).write_text(text)
     for name, data in pdfs.items():
-        (ROOT / f'{name}.pdf').write_bytes(data)
+        path = ROOT / f'{name}.pdf'
+        if not path.is_file() or path.read_bytes() != data:
+            path.write_bytes(data)
 
 
 def log_problems(log, details):
@@ -749,7 +802,7 @@ def compile_pdf(folder, details=True, job='main'):
     """Build job.pdf in a scratch folder and return it with its log problems."""
     # Without the long lines, the log breaks file names and log_problems names the wrong chapter.
     env = dict(os.environ, SOURCE_DATE_EPOCH='1767225600', FORCE_SOURCE_DATE='1', max_print_line='1000')
-    latex = ['pdflatex', '-interaction=nonstopmode', '-halt-on-error', '-file-line-error', f'{job}.tex']
+    latex = ['pdflatex', '-interaction=nonstopmode', '-halt-on-error', '-file-line-error', '-recorder', f'{job}.tex']
     problems = []
     for command in (latex, ['bibtex', job], latex, latex, latex):
         if command[0] == 'bibtex' and '\\bibdata' not in (folder / f'{job}.aux').read_text(errors='replace'):
@@ -757,6 +810,8 @@ def compile_pdf(folder, details=True, job='main'):
         result = subprocess.run(command, cwd=folder, env=env, stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, text=True, errors='replace')
         if command[0] == 'bibtex':
+            if result.returncode:
+                raise Problem('BibTeX failed' + (': ' + result.stdout[-800:] if details else ''))
             found = re.findall(r"(?m)^(?:Warning--|.*error message|I couldn't|Repeated).*$", result.stdout)
             problems += found if details else [f'bibliography: {len(found)} problems'] * bool(found)
         elif result.returncode:
@@ -789,25 +844,115 @@ def broken_links(files, auxes):
     return found
 
 
-def build_volume(files, details=False):
+def receipt_key(files, name):
+    """Private acceleration only. Require pinned Nix tools and a standard search path."""
+    tools = [shutil.which(t) for t in ('pdflatex', 'bibtex', 'kpsewhich', 'python3')]
+    if not all(tool and tool.startswith('/nix/store/') for tool in tools) or (Path.home() / 'texmf').exists():
+        return None
+    env = {k: v for k, v in os.environ.items() if k.startswith(('TEX', 'BIB', 'BST', 'KPATH', 'LC_'))
+           or k in ('LANG', 'TZ', 'LOCPATH', 'OSFONTDIR', 'VARTEXFONTS')}
+    if any(not key.startswith('LC_') and key not in ('LANG', 'TZ', 'LOCPATH') for key in env):
+        return None
+    # A local class, style, font or engine configuration can shadow a pinned file.
+    search = {p.name: file_hash(p) for p in ROOT.iterdir() if p.is_file()
+              and p.suffix in ('.cls', '.sty', '.cfg', '.bst', '.def', '.fd', '.map', '.tfm', '.fmt', '.cnf')}
+    return fingerprint([name, part_inputs(files, name), tools, env, search, file_hash(ROOT / 'build.py'),
+                        Part(name).digest(), shared_inputs()])
+
+
+def additional_inputs(scratch, name, files):
+    """Discover local inputs outside the declared set. Unpinned external files disable reuse."""
+    extra = {}
+    generated = part_inputs(files, name)
+    out = {f'{name}.{ext}' for ext in ('aux', 'bbl', 'out', 'toc', 'log')}
+    scratch = scratch.resolve()
+    for line in (scratch / f'{name}.fls').read_text(errors='replace').splitlines():
+        if not line.startswith('INPUT '):
+            continue
+        path = (scratch / line[6:]).resolve()
+        if path.is_relative_to('/nix/store'):
+            continue
+        if not path.is_relative_to(scratch):
+            return None
+        rel = path.relative_to(scratch).as_posix()
+        if rel in out or rel in generated or rel in extra:
+            continue
+        if rel in files or not path.is_file() or (path.suffix in ('.aux', '.pdf') and '/' not in rel):
+            return None
+        extra[rel] = file_hash(path)
+    return extra
+
+
+def reuse(directory, key, name):
+    """A receipt only authorizes the tracked PDF and exact auxiliary text of a clean run."""
+    path = ROOT / f'{name}.pdf'
+    if not path.is_file():
+        return None
+    data = path.read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    try:
+        receipt = load_json(directory / key)
+        aux, extra = receipt['aux'], receipt['inputs']
+        if not isinstance(aux, str) or receipt['seal'] != fingerprint([key, digest, aux, extra]):
+            return None
+        if all((ROOT / rel).resolve().is_relative_to(ROOT) and file_hash(ROOT / rel) == value
+               for rel, value in extra.items()):
+            return data, [], aux
+    except (OSError, ValueError, Problem, TypeError, KeyError):
+        pass
+    return None
+
+
+def remember(directory, key, pdf, aux, extra):
+    directory.mkdir(parents=True, exist_ok=True)
+    receipt = dict(aux=aux, inputs=extra, seal=fingerprint([key, hashlib.sha256(pdf).hexdigest(), aux, extra]))
+    with tempfile.NamedTemporaryFile('w', dir=directory, delete=False) as output:
+        json.dump(receipt, output)
+    os.replace(output.name, directory / key)
+
+
+def build_volume(files, details=False, receipts=None):
     """Compile each part of the given generated files in a scratch folder, all at the same time, and complete the links
     of README.md and index.html in them. Returns the PDFs by part, and the problems."""
     def leave_out(folder, names):
         return {n for n in names if n in ('__pycache__', '.git') or n.endswith('.aux')
                 or (Path(folder) == ROOT and n.endswith('.pdf'))}
+    if receipts and (not receipts.is_absolute() or receipts.resolve().is_relative_to(ROOT)):
+        raise Problem('use an absolute receipt directory outside the volume')
     names = part_files(files)
-    with tempfile.TemporaryDirectory() as directory:
-        scratch = Path(directory) / 'volume'
-        shutil.copytree(ROOT, scratch, ignore=leave_out)
-        for name, text in files.items():
-            (scratch / name).parent.mkdir(parents=True, exist_ok=True)
-            (scratch / name).write_text(text)
-        with concurrent.futures.ThreadPoolExecutor(len(names)) as pool:
-            results = dict(zip(names, pool.map(lambda name: compile_pdf(scratch, details, name), names)))
-        auxes = {name: (scratch / f'{name}.aux').read_text(errors='replace') for name in names}
-        link_chapters(files, auxes)
-        problems = [problem for _, found in results.values() for problem in found]
-        return {name: pdf for name, (pdf, _) in results.items()}, problems + broken_links(files, auxes)
+    keys = {name: receipt_key(files, name) if receipts else None for name in names}
+    results = {name: hit for name in names
+               if keys[name] and (hit := reuse(receipts, keys[name], name))}
+    jobs = [name for name in names if name not in results]
+    if receipts:
+        print(f'{len(jobs)} parts to compile, {len(results)} verified against local receipts')
+    dependencies = {}
+    if jobs:
+        with tempfile.TemporaryDirectory() as directory:
+            scratch = Path(directory) / 'volume'
+            shutil.copytree(ROOT, scratch, ignore=leave_out)
+            for name, text in files.items():
+                (scratch / name).parent.mkdir(parents=True, exist_ok=True)
+                (scratch / name).write_text(text)
+
+            def compile_part(name):
+                pdf, issues = compile_pdf(scratch, details, name)
+                aux = (scratch / f'{name}.aux').read_text(errors='replace')
+                return pdf, issues, aux
+
+            with concurrent.futures.ThreadPoolExecutor(min(4, len(jobs))) as pool:
+                results.update(zip(jobs, pool.map(compile_part, jobs)))
+            for name in jobs:
+                if keys[name]:
+                    dependencies[name] = additional_inputs(scratch, name, files)
+    auxes = {name: results[name][2] for name in names}
+    link_chapters(files, auxes)
+    problems = [problem for name in names for problem in results[name][1]] + broken_links(files, auxes)
+    if not problems:
+        for name in jobs:
+            if dependencies.get(name) is not None and keys[name] == receipt_key(files, name):
+                remember(receipts, keys[name], results[name][0], auxes[name], dependencies[name])
+    return {name: results[name][0] for name in names}, problems
 
 
 def main():
@@ -821,7 +966,9 @@ def main():
     single.add_argument('part')
     single.add_argument('--pdf', type=Path, help='write the PDF of the part here')
     commands.add_parser('update')
-    commands.add_parser('check').add_argument('--draft', action='store_true', help='accept a draft assembly')
+    check = commands.add_parser('check')
+    check.add_argument('--receipts', type=Path, help='reuse local clean builds from a trusted private directory')
+    check.add_argument('--draft', action='store_true', help='accept a draft assembly')
     args = parser.parse_args()
     global DETAILS
     DETAILS = args.command in ('chapter', 'part')
@@ -860,7 +1007,7 @@ def main():
             check_release(volume, load_parts(volume), load_json(ROOT / 'released.json'))
         no_leftovers(files)
         tracked = tracked_pdfs(part_files(files))
-        pdfs, problems = build_volume(files)
+        pdfs, problems = build_volume(files, receipts=args.receipts)
         stale = [name for name, text in files.items()
                  if not (ROOT / name).is_file() or (ROOT / name).read_text() != text]
         if stale:

@@ -21,3 +21,7 @@ Infinite Divisibility and Critical Exponents for Finite Additive Convolution now
 ## v0.118.0
 
 The Lean companion covers the shift identity and strict coefficient positivity for subset convolution in Infinite Divisibility and Critical Exponents for Finite Additive Convolution. The comparison leaves real stability and cumulants outside the formal proof.
+
+## v0.120.0
+
+Exponential Sums for Bilateral Laplace Transforms (chapter bilateral-approximation) compares m real exponential terms with rank m for the midpoint kernel on a fixed nondegenerate compact interval inside (−b,b). For b positive and a measurable density globally comparable almost everywhere to the two-sided exponential of rate b, even signed rules cost a factor of order √m in uniform error.
