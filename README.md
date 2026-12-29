@@ -13,16 +13,16 @@ Tavis Rudd · Working notes · December 2026
 
 <!-- generated: files -->
 - **[Part A. Statistics and Information](#part-a-statistics-and-information)** · 82 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/statistics-and-information.pdf)
-- **[Part B. Probability, Geometry, and Computation](#part-b-probability-geometry-and-computation)** · 50 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf)
+- **[Part B. Probability, Geometry, and Computation](#part-b-probability-geometry-and-computation)** · 51 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf)
 - **[Part C. Voting, Ranking and Games](#part-c-voting-ranking-and-games)** · 29 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/voting-ranking-and-games.pdf)
 - **[Part D. Positivity and Hidden Structure](#part-d-positivity-and-hidden-structure)** · 55 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/positivity-and-hidden-structure.pdf)
 - **[Part E. Categories, Logic and Discrete Structures](#part-e-categories-logic-and-discrete-structures)** · 27 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/categories-and-discrete-structures.pdf)
 - **[Part F. Harmonic Analysis and Interpolation](#part-f-harmonic-analysis-and-interpolation)** · 23 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf)
 - **[Part G. Arithmetic Geometry and Representation Theory](#part-g-arithmetic-geometry-and-representation-theory)** · 22 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
 - **[Part H. Observation, Inference and Dynamics](#part-h-observation-inference-and-dynamics)** · 26 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf)
-- **[Part Z. Syntheses and Compressions](#part-z-syntheses-and-compressions)** · 2 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf)
+- **[Part Z. Syntheses and Compressions](#part-z-syntheses-and-compressions)** · 3 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf)
 
-316 chapters in all.
+318 chapters in all.
 <!-- end -->
 
 [TeX source](main.tex) · [Build](#build)
@@ -171,6 +171,7 @@ This volume collects theorems with complete proofs, one topic to a chapter. Each
 48. **[Agreement without Communication under Exact Coarse Projections, Multi-Modulus Marginals, and Zero-Delay Sequential Protocols](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf#page=936).** Finitely many observers who see parts of finitely many independent sources, with fractional cover number W above 1, are to name the same random value without communicating; if the law of n copies may be missed by a fixed total variation distance but its image under a coarse map must be exact, the exponential price per copy is W - 1 times the larger of the Shannon entropy of the value and the Rényi entropy of order 1/W of its image, with a similar formula for all coordinates of a finite product at once; if the observers must instead answer step by step from fresh sources, knowing only the earlier common answers, the price for a finite alphabet is the least relative entropy from the target law to a one-step vector of agreement chances, which equals W - 1 times the Shannon entropy exactly when the law proportional to the W-th power of the target attains the one-step bound; on the triangle of three sources watched in pairs no law on exactly two values does this, and a fair bit loses nothing in blocks of two steps.
 49. **[Dual Log-Partition Compression, Explicit Constants, and Lee--Yang Pinch Points](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf#page=952).** How many weighted atoms keep the logarithm of an exponential-family partition function within delta, uniformly over parameters in a ball of radius B, when the measure lives on a ball of radius R? Put A = BR. Completing the square turns this into compressing the mixing law of a Gaussian mixture. In one dimension the worst case is of order sqrt(A log(1/delta)) as delta tends to zero and A/log(1/delta) tends to infinity. The normalized count has limit inferior at least 0.450158 and limit superior at most 2.778041. Restricting atoms to the support of the measure gives a limit superior at most 5.556082. In higher dimensions there are explicit lower bounds for positive rules. For the Ising chain and the Curie--Weiss model we compare polynomials, rational functions and coresets near the Lee--Yang edge.
 50. **[The Slowest Fair Collection of Eight Coupons in Packs of Five](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf#page=979).** For independent uniform draws from a family of distinct five-packs in which each of eight coupons occurs equally often, the largest mean collection time is 123/35 draws, and no 2-design attains it.
+51. **[Eight Coupons in Packs of Five at a Fixed Deadline](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf#page=982).** For each sufficiently large number of independent draws of five distinct coupons from eight, among laws used on every draw that give each coupon the same chance of appearing, a unique law up to relabeling maximizes the probability of an incomplete collection and gives positive probability to exactly 26 packs.
 
 ### Part C. Voting, Ranking and Games
 
@@ -376,6 +377,7 @@ This volume collects theorems with complete proofs, one topic to a chapter. Each
 
 1. **[The Price of Global Positivity](https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf#page=4).** For fair sign pairs with a real correlation matrix, the supremum of amplification over lists of rank at most three and eligible reversible partners equals the qubit identity price, while unrestricted rank gives a unique Gaussian profile with an exact square-root boundary coefficient.
 2. **[How Many Distinguishable Temperatures Are There?](https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf#page=25).** For each compactly supported one-parameter exponential family on a compact interval, the fewest terms needed at fixed positive uniform log error are comparable to one plus the least expected number of sample changes, even with signed coefficients and arbitrary real exponents.
+3. **[Zeros and Decay in a Strip](https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf#page=35).** For every b greater than 0 the exponential system at positive integers n with multiplicities ⌈exp(πn/(2b))/n⌉ is complete in L² with norm multiplier exp(−b∣x∣), and loses completeness on multiplying that factor by exp(A∣x∣/log(e+∣x∣)) for any A greater than 0.
 <!-- end -->
 
 Each synthesis is also available with its own title and numbering.

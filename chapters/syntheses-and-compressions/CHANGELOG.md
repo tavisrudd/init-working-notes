@@ -1,5 +1,9 @@
 # Syntheses and Compressions: changes
 
+## v0.161.0
+
+Z3. Zeros and Decay in a Strip connects weighted approximation to positive densities and derives the heavier logarithmic endpoint test from Faxén's zero theorem.
+
 ## v0.150.0
 
 Chapter Z2 compares the number of exponential terms needed at fixed positive uniform log error with one plus the least expected number of changes of an exact sample during cooling. Two examples on the circle distinguish a count of stages from elapsed time.

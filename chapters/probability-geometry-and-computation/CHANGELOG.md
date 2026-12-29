@@ -1,5 +1,9 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.161.0
+
+B51. For each sufficiently large number of independent draws from one law on five-packs of eight coupons with equal coupon marginals, we determine the unique law up to relabeling that maximizes the probability of an incomplete collection.
+
 ## v0.159.0
 
 B50. For independent uniform draws from a nonempty family of distinct five-packs giving all eight coupons equal chances, the largest mean collection time is 123/35 draws, and no 2-design attains it.
