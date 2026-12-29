@@ -1,0 +1,468 @@
+\part{Exact Sampling from Uniform Pairs}\label{part:uniform-pair-sampling}
+\begingroup
+\begin{abstract}
+Each observation gives an independent uniform pair of candidates and a winner drawn proportionally to their unknown positive weights. We prove sharp bounds on the number of observations needed for one exact draw among all $n\ge3$ candidates. Among samplers exact for all positive weights, the minimax mean over weight ratios at most $\Phi\ge1$ has order $na\log(1+n/a)$, where $a=\min(\Phi,n)$. For the $(1-\delta)$-quantile, $0<\delta\le1/4$, add $na\log(1/\delta)$ inside the order bound. One sampler given only $n$ attains all these orders. It runs a tree sampler alongside a label process and returns the current label at the sampled root, or the common label if consensus comes first.
+\end{abstract}
+\section{Introduction}\label{sec:uniform-pair-sampling--intro}\ReaderFocus{thm:uniform-pair-sampling--cost}
+
+A pair is drawn uniformly from $n$ candidates. Each wins with
+probability proportional to its weight. Can we turn a sequence of
+these observations into a single winner among \emph{all} the
+candidates, with the same rule for the probabilities?
+
+Write $\pi$ for the unknown positive weights normalized to sum to
+one. Each observation gives an unordered pair $\{i,j\}$ of distinct
+candidates and its winner, who is $i$ with probability
+$\pi_i/(\pi_i+\pi_j)$. Observations are independent. A sampler may
+use independent randomness and must stop almost surely. Call it
+\emph{universal} if its output has law $\pi$ for every such vector.
+Count all observations received, including any set aside and never used.
+
+For the count $N$ and $0<\delta<1$ write
+\[
+ Q_\delta(N)=\min\{b\in\{0,1,\dots\}:\Pr(N>b)\le\delta\}.
+\]
+Thus confidence concerns the budget. The output must always be exact
+in distribution. For either cost, minimax means the infimum over
+universal samplers of the supremum of that cost over the indicated
+class of weights.
+
+\begin{theorem}\label{thm:uniform-pair-sampling--cost}
+Let $n\ge3$, $\Phi\ge1$ and $a=\min(\Phi,n)$. For independent uniform
+pairs with winners drawn proportionally to positive weights, require
+one exact proportional draw for every positive weight vector.
+Over $\max_i\pi_i/\min_i\pi_i\le\Phi$, the minimax costs have orders
+\[
+\begin{array}{ll}
+ \E N &: \quad na\log(1+n/a),\\[2pt]
+ Q_\delta(N) &: \quad na\big[\log(1+n/a)+\log(1/\delta)\big],
+       \qquad 0<\delta\le1/4 .
+\end{array}
+\]
+The comparison constants are absolute. One sampler given only $n$
+attains all the upper bounds.
+\uses{sec:uniform-pair-sampling--intro}\end{theorem}\ReaderCites{uniform-pair-sampling--wn-each-pair-duels-once}
+
+Even at equal weights the mean costs order $n\log n$. Every candidate
+other than the output must have lost, since otherwise its weight
+could be arbitrarily large. At ratio $n$ just two heavy candidates
+can force a mean of order $n^2$.
+
+The sampler runs two processes on separate observations. One chooses
+a root of a random tree. In the other each loser copies the winner's
+current label. When the tree succeeds we read the label at its root.
+If all labels agree earlier we can already give the answer. The
+root has to keep its law even when we know when the tree succeeded.
+This independence will also let us count the work of all rejected
+trees together. Comparisons fill several rows in parallel, so the
+cost depends on how many rows can delay the last required arrow.
+
+\paragraph{Related work.}
+Fotakis, Kalavasis and Tzamos \cite[Algorithm 1 and Theorems 2 and 3]{uniform-pair-sampling--FKT}
+study exact sampling for pair laws with connected support. Their
+first algorithm uses the label updates above. Both theorems bound
+the observation count with high probability. Theorem~3 also assumes
+bounded weight ratios on the supported pairs.
+Wilson \cite[Theorems 1, 3 and 4]{uniform-pair-sampling--Wilson} gives the tree sampler
+and the rule of accepting a single edge to an added vertex.
+Chapter~A37 \cite{uniform-pair-sampling--wn-each-pair-duels-once} gives the necessary loss,
+the stopped label rule, the mean $(n-1)^2$ for consensus and the
+lower bound from two heavy candidates. Its tree sampler stores
+uniform pairs. The mean bound is $O(n\log n)$ for a fixed ratio
+bound and $O(n\Phi\log^2 n)$ with the harmonic choice of parameter.
+For connected pair laws, Chapter~A38
+\cite{uniform-pair-sampling--wn-exact-choice-from-random-comparisons} proves independence
+of the tree and the numbers of discarded arrows in a single run
+on infinite stacks.
+Here we time all attempts through the first success.
+Dewasurendra \cite[equations (13)--(16)]{uniform-pair-sampling--Menu} uses the same
+conductances and capped masses to bound a Green function for
+distribution learning. We give a direct flow estimate and retain the
+dependence on the rank of each weight when bounding the slowest row.
+
+\section{Candidates who have yet to lose}\label{sec:uniform-pair-sampling--loss}
+
+\begin{lemma}\label{lem:uniform-pair-sampling--loss}
+Under the hypotheses of Theorem~\ref{thm:uniform-pair-sampling--cost}, put
+$k=\max(2,\lfloor n/a\rfloor)$. Give $k$ candidates weight $a$
+and the rest weight one. Every universal sampler on this target
+satisfies both lower bounds of the theorem up to absolute factors.
+\uses{thm:uniform-pair-sampling--cost}\end{lemma}\ReaderCites{uniform-pair-sampling--wn-each-pair-duels-once}
+\begin{proof}
+Recall the loss argument of Chapter~A37
+\cite{uniform-pair-sampling--wn-each-pair-duels-once}. Suppose a finite observation record
+leads with positive probability to an output other than a candidate
+who has never lost. Increase that candidate's weight without bound.
+Each win of this candidate becomes certain given the pair, and the
+other comparisons keep their probabilities. The probability of
+the record and that output stays bounded away from zero, contradicting
+universality. There are only countably many records.
+
+Each of the $k$ candidates loses an observation with probability
+\[
+ \ell=\frac{k-1+2(n-k)/(1+a)}{n(n-1)}
+ \le \min\left(\frac1n,\frac{3}{(n-1)a}\right),
+\]
+since $a\ge1$ and $k-1\le n/a$. Keeping two specified candidates
+undefeated for $b$ observations gives
+\[
+ \Pr(N>b)\ge(1-2\ell)^b\ge\exp(-6\ell b),
+\]
+where $2\ell\le2/3$. Hence $Q_\delta(N)\ge\log(1/\delta)/(6\ell)$.
+
+For $k\ge16$ and $b\le(\log k)/(8\ell)$ the number $X$ of the
+$k$ still undefeated has mean $k(1-\ell)^b\ge k^{3/4}\ge8$.
+Its variance is at most its mean because the joint survival
+probability $(1-2\ell)^b$ is at most $(1-\ell)^{2b}$.
+Thus $\Pr(X\le1)\le8/49$ by Chebyshev's inequality. This budget
+also fails. Since $n/a<k+1$, these bounds give the claimed
+quantile order from below, taking the larger of the two bounds.
+For $k<16$ the first bound alone suffices. Finally
+$\E N\ge Q_{1/4}(N)/4$ by minimality of the quantile.
+\end{proof}\uses{sec:uniform-pair-sampling--intro}
+\section{When the tree is ready}\label{sec:uniform-pair-sampling--tree}\ReaderFocus{lem:uniform-pair-sampling--time}
+
+Run an independent Poisson clock of rate one and take one
+observation at each ring. Assign each pair to one of its ends by a fair coin. In
+the row for that end, append an arrow to the winner, possibly a loop.
+For each row use a separate independent Poisson clock to append
+arrows to a new vertex called ground at rate $\theta/n$, where
+\[
+ \theta=\frac{1}{12(n-1)}.
+\]
+These extra arrows use only auxiliary randomness. Within a row the
+arrows are read in arrival order. This is the storage rule of
+Chapter~A37 \cite{uniform-pair-sampling--wn-each-pair-duels-once} with the ground choices
+also put on clocks as in Chapter~A38
+\cite{uniform-pair-sampling--wn-exact-choice-from-random-comparisons}.
+
+The assigned end is uniform and the opponent is uniform among the
+others. By Poisson splitting the row clocks are independent of one
+another and of the arrow destinations. Each has rate
+$\mu=(1+\theta)/n$. Without ground the arrow probabilities form
+the stochastic matrix $P$ given by
+\[
+ P_{ij}=\frac{\pi_j}{(n-1)(\pi_i+\pi_j)}\quad(i\ne j),
+\]
+with diagonal entries completing the rows. Including ground, each
+row gives independent arrows with internal probabilities
+$P_{ij}/(1+\theta)$ and ground probability $\theta/(1+\theta)$,
+independently across rows.
+
+\paragraph{One attempt.}
+Use Wilson's cycle popping \cite{uniform-pair-sampling--Wilson}. Look at the first remaining
+arrow in each row, waiting if necessary. Whenever these arrows contain
+a directed cycle, discard its arrows, counting a loop as a cycle.
+Choose among cycles by the least candidate index. Once no cycle
+remains the first arrows form a tree directed to ground. Consume
+these arrows too. If just one points to ground, return its starting
+candidate $J$. Otherwise start another attempt with all unused
+arrows still in order. An attempt can finish immediately if enough
+arrows are already present.
+
+Put $G=(I-P/(1+\theta))^{-1}$ and $d_i=G_{ii}/\mu$. The eigenvalues of
+$I-P$ are zero and $n-1$ positive numbers $\nu_2,\dots,\nu_n$, since
+$\pi_iP_{ij}=\pi_jP_{ji}$ and all off-diagonal entries of $P$ are
+positive. Write $T_i$ for the arrival time of the last arrow needed
+in row $i$ through the first success.
+
+\begin{lemma}\label{lem:uniform-pair-sampling--time}
+For the stored arrows with positive weights the procedure ends
+almost surely. The success probability in one attempt is
+\[
+ p=\prod_{j=2}^n(1+\theta/\nu_j)^{-1}.
+\]
+Each $T_i$ is exponential with mean $d_i/p$. The root $J$ has law
+$\pi$ independently of the completion time $T=\max_i T_i$.
+\uses{sec:uniform-pair-sampling--tree}\end{lemma}\ReaderCites{uniform-pair-sampling--Wilson,uniform-pair-sampling--wn-each-pair-duels-once,uniform-pair-sampling--wn-exact-choice-from-random-comparisons}
+\begin{proof}
+First work with infinite rows, ignoring all clocks. A cycle present
+now must be popped in any terminating sequence. Until it is popped
+all other cycles chosen are disjoint from it. So we can move its
+removal to the front. Induction on the length of a terminating
+sequence proves that every order terminates with the same discarded
+prefixes. Such a sequence exists almost surely. In a row the first
+ground arrow is at finite depth and can never be popped.
+
+As in Wilson's proof of Theorem~1 \cite{uniform-pair-sampling--Wilson}, fix the discarded
+prefixes. If cycles using these prefixes alone can exhaust them,
+any terminal tree can follow them, by order independence. Otherwise
+none can. Thus the terminal tree is independent of the discarded
+prefixes and has probability proportional to the product of its
+arrow probabilities. This also proves independence from the consumed
+lengths, which include one more arrow per row.
+
+\emph{Tree weights.}
+For any internal matrix $B$ of arrow probabilities the sum of the
+tree products is $\det(I-B)$. Indeed inclusion and exclusion for the
+absence of cycles uses only disjoint cycles, with sign $-1$ per
+cycle. These are exactly the terms in the determinant, expanding
+first in principal minors and then in permutations. In our case
+multiplying every ground weight by $z>0$ gives the generating
+function of the number of ground arrows in the terminal tree,
+\[
+ \frac{\det((1+z\theta)I-P)}{\det((1+\theta)I-P)}.
+\]
+Here we normalize the modified rows by $1+z\theta$ and then undo
+that common normalization for each tree. The coefficient of $z$
+gives $p$. Multiply each original row by $(1+\theta)\pi_i$.
+This changes every tree product by the same factor. Internal edges
+now have symmetric weights $\pi_iP_{ij}$. Every undirected spanning
+tree on the candidates can be directed towards any $i$, leaving
+only the ground factor $\theta\pi_i$ dependent on the choice.
+Thus the root given success has law $\pi$.
+
+\emph{How many arrows.}
+Start a walk at $i$, following the first arrows, popping the entire
+directed cycle whenever the walk closes one and continuing from that vertex.
+The current path has distinct vertices after each erasure. Each
+departure uses a fresh arrow, since revisiting a vertex erases
+its preceding departure. At absorption the path to ground can
+never be popped. Thus the consumed length at $i$ is the number
+of visits to $i$ before absorption, including the start. This
+count is geometric on the positive integers by restarting on
+each return, with mean $G_{ii}$ by summing the transition powers.
+
+Each complete attempt is determined by its consumed prefixes.
+The unread suffixes therefore have their original independent laws.
+Continuing even past success gives independent attempts, with the
+entire sequence of length vectors independent of the entire sequence
+of trees. The attempt number $K$ of first success satisfies
+\[
+ \Pr(K=r,J=i)=(1-p)^{r-1}p\pi_i,\qquad r\ge1.
+\]
+In row $i$ the length through success is geometric of mean $G_{ii}/p$,
+by composing the generating functions $z/[g-(g-1)z]$ for geometric
+laws of mean $g$. All these lengths together are independent of $J$.
+
+Now restore the clocks. A geometric number of Poisson arrivals
+with independent count of mean $G_{ii}/p$ takes exponential time
+of mean $G_{ii}/(\mu p)$, by marking arrivals independently with
+probability $p/G_{ii}$ until the first mark. This is a marginal
+calculation. The rows need not finish independently. By time $t$
+the algorithm can finish exactly when every required prefix has
+arrived, so $T=\max_i T_i$. Neither the lengths nor the independent
+clocks reveal $J$, as claimed.
+\end{proof}\uses{sec:uniform-pair-sampling--tree}
+\section{How many rows can be slow?}\label{sec:uniform-pair-sampling--energy}\ReaderFocus{lem:uniform-pair-sampling--rank}
+
+For the analysis alone, sort $\pi_1\ge\dots\ge\pi_n$. Put
+$m=n\pi_n$ and $\lambda_i=\sum_j\min(\pi_i,\pi_j)$.
+These capped masses occur in Dewasurendra's Green function bound
+\cite[equations (13)--(16)]{uniform-pair-sampling--Menu}. A single flow using them will
+control both the diagonal entries and their sum.
+
+\begin{lemma}\label{lem:uniform-pair-sampling--rank}
+For the tree sampler of Section~\ref{sec:uniform-pair-sampling--tree} with the weights
+in decreasing order,
+\[
+ p\ge\sqrt{m/e},\qquad
+ d_i\le18 n(n-1)\min(1/i,\pi_1).
+\]
+\uses{sec:uniform-pair-sampling--energy,sec:uniform-pair-sampling--tree,lem:uniform-pair-sampling--time}\end{lemma}\ReaderCites{uniform-pair-sampling--Menu}
+\begin{proof}
+Write $D=\operatorname{diag}(\pi)$ and $L=D(I-P)$.
+For any $s>0$, join each candidate $j$ to ground with conductance
+$s\pi_j$. The internal edges have conductances
+\[
+ c_{jk}=\pi_jP_{jk}=\frac{\pi_j\pi_k}{(n-1)(\pi_j+\pi_k)}
+ \qquad(j\ne k).
+\]
+Any unit flow from $i$ to ground bounds $[(L+sD)^{-1}]_{ii}$
+from above by its energy, the sum over edges of squared flow
+divided by conductance. Indeed put $v=(L+sD)^{-1}e_i$, with
+$e_i$ the $i$th coordinate vector and ground potential zero.
+Sending conductance times potential drop gives the required
+divergence and energy $v_i$. The difference from any competing
+flow has zero divergence, so the energy cross term vanishes by
+summing potential times divergence.
+
+First distribute the unit from $i$ according to the probabilities
+$q_j=\min(\pi_i,\pi_j)/\lambda_i$, sending $q_k$ directly to each
+$k\ne i$. Next send the signed amount $q_j\pi_k-q_k\pi_j$
+from $j$ to $k$ for $j<k$. These flows have divergences
+$e_i-q$ and $q-\pi$. Send the resulting $\pi_j$ to ground at
+each $j$, at total ground cost $1/s$.
+
+Measure internal energies in units of $n-1$. The first flow costs
+at most
+\[
+ \sum_{k\ne i}\frac{2q_k^2}{\min(\pi_i,\pi_k)}\le\frac{2}{\lambda_i}.
+\]
+Since $\pi_j+\pi_k\le1$ on an edge, the second costs at most
+\[
+ \sum_{j<k}\frac{(q_j\pi_k-q_k\pi_j)^2}{\pi_j\pi_k}
+ =\sum_j\frac{q_j^2}{\pi_j}-1\le\frac1{\lambda_i}-1.
+\]
+Twice the sum bounds the cost of their superposition. Therefore
+\begin{equation}\label{eq:uniform-pair-sampling--flow}
+ [(L+sD)^{-1}]_{ii}\le \frac1s+\frac{6(n-1)}{\lambda_i}.
+\end{equation}
+At $s=\theta$, $G=(1+\theta)(L+\theta D)^{-1}D$. Hence
+$d_i\le18n(n-1)\pi_i/\lambda_i$ since $\lambda_i\le1$.
+Use $\lambda_i\ge i\pi_i$ and
+$\lambda_i\ge\sum_j\pi_i\pi_j/\pi_1=\pi_i/\pi_1$.
+
+For the success probability multiply \eqref{eq:uniform-pair-sampling--flow} by $\pi_i$
+and sum. The left side sums to
+$\operatorname{tr}(((1+s)I-P)^{-1})=1/s+\sum_{j=2}^n1/(s+\nu_j)$.
+Cancel $1/s$ before letting $s$ decrease to zero to obtain
+\[
+ \sum_{j=2}^n\frac1{\nu_j}
+ \le6(n-1)\sum_i\frac{\pi_i}{\lambda_i}
+ \le6(n-1)(1+\log(1/m)).
+\]
+For the last step the parts $\pi_n/\lambda_i$ sum to at most
+one since $\lambda_i\ge m$. Set
+$t_i=m+\sum_{j=i}^n(\pi_j-\pi_n)$, so $t_1=1$, $t_{n+1}=m$ and
+$\lambda_i-t_i=(i-1)(\pi_i-\pi_n)\ge0$. The remaining parts satisfy
+\[
+ \frac{\pi_i-\pi_n}{\lambda_i}
+ \le\frac{t_i-t_{i+1}}{t_i}\le\log(t_i/t_{i+1}).
+\]
+Now Lemma~\ref{lem:uniform-pair-sampling--time} gives
+$\log(1/p)\le\theta\sum_{j=2}^n1/\nu_j\le(1+\log(1/m))/2$.
+\end{proof}\uses{sec:uniform-pair-sampling--tree,lem:uniform-pair-sampling--time}
+\section{Reading the current label}\label{sec:uniform-pair-sampling--labels}\ReaderFocus{thm:uniform-pair-sampling--cost}
+
+In parallel with the tree, use an independent stream of observations
+at rate one. To obtain the two streams, run a Poisson clock of rate
+two, taking one observation at each ring and assigning it by a fresh
+fair coin. On the second stream let every candidate start with its own
+label. After each comparison the loser takes the winner's current
+label. Write $C$ for the time all labels first agree and $Y_i(t)$
+for the label at $i$ at time $t$.
+
+Stop at the earlier of $C$ and $T$. At consensus return the common
+label. If the tree succeeds first, return the current label at $J$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:uniform-pair-sampling--cost}]
+Imagine both streams continuing indefinitely. As consensus persists,
+in either order the actual output equals
+\[
+                             Y_J(T).
+\]
+This is the stopped label rule of Chapter~A37
+\cite{uniform-pair-sampling--wn-each-pair-duels-once}. For each label the expected total
+$\pi$-weight carrying it stays at its initial weight. Indeed on
+comparing $i$ and $j$ with only $i$ carrying this label, a win by $i$ adds $\pi_j$
+and a win by $j$ subtracts $\pi_i$. Their probability-weighted
+contributions cancel. If the labels agree there is no change.
+This works at any fixed time by conditioning on the number of
+comparisons. Given $T$, the label stream retains its law and $J$
+is an independent draw from $\pi$ by Lemma~\ref{lem:uniform-pair-sampling--time}. Thus the
+output has law $\pi$. We never condition the common label on early
+consensus.
+
+\emph{When the weights are comparable.}
+Write $\varphi=\pi_1/\pi_n$ after sorting. Suppose $\varphi\le n$.
+Put $U=n\pi_1=\varphi m$ and $h=n/U$. From the marginal exponential
+laws and Lemma~\ref{lem:uniform-pair-sampling--rank}, for $x\ge1$,
+\[
+ \Pr\big(T>18(n-1)Ux/p\big)
+ \le\sum_{i=1}^n e^{-x\max(1,i/h)}
+ \le h(1+1/x)e^{-x}.
+\]
+The last bound integrates the decreasing function from zero to
+infinity. Only about $h$ rows pay the largest time scale.
+Take $x=2+\log h+y$ for $y\ge0$. The probability is at most $e^{-y}$,
+and the time threshold is at most
+\[
+ 18\sqrt e(n-1)\varphi\sqrt m\,[2+\log(n/\varphi)-\log m+y]
+ \le18\sqrt e(n-1)\varphi[2+\log(n/\varphi)+y].
+\]
+The expression in $m$ increases on $(0,1]$.
+
+\emph{A uniform bound from consensus.}
+Each comparison defines a map sending the loser to the winner and
+fixing all others. The current labels are the initial labels
+composed with the successive maps on the right. At any fixed time,
+conditional on the count, reversing the independent maps preserves
+their joint law. Hence $\Pr(C\le t)$ is the probability that
+applying the maps successively to the full set has reduced its
+image to one point by $t$.
+The image shrinks at size $j$ exactly when both candidates are
+in the image. Whatever its members, this occurs with probability
+$j(j-1)/(n(n-1))$ per arrival. In this image process the
+successive holding times are therefore independent exponentials with
+these rates. In particular
+\[
+ \E\exp\!\left(\frac C{n(n-1)}\right)
+ =\prod_{j=2}^n\left(1-\frac1{j(j-1)}\right)^{-1}\le e^2,
+\]
+using $-\log(1-x)\le2x$ for $0\le x\le1/2$ and telescoping.
+Thus $\Pr(C>n(n-1)(2+y))\le e^{-y}$.
+
+\emph{Charging every observation.}
+The function $x[2+\log(n/x)+y]$ increases up to $n$. Use the
+tree bound when $\varphi\le n$ and consensus otherwise. For
+every $\varphi\le\Phi$, the chance of still running by time
+$t=18\sqrt e\,na[2+\log(n/a)+y]$ is at most $e^{-y}$.
+The combined observation count in the full streams by then is
+Poisson with mean $2t$. Its probability of exceeding
+$\lfloor4t+y\rfloor$ is at most
+$\exp(2t(e-1)-4t-y)\le e^{-y}$ by the exponential moment.
+A union bound gives $\Pr(N>\lfloor4t+y\rfloor)\le2e^{-y}$.
+Setting $y=\log(2/\delta)$ gives the quantile bound. Integrating
+the tail above the threshold at $y=0$ adds at most twice the
+slope of $4t+y$ to that threshold in mean. Lemma~\ref{lem:uniform-pair-sampling--loss}
+supplies both lower bounds.
+\end{proof}\proves{thm:uniform-pair-sampling--cost}\uses{lem:uniform-pair-sampling--loss,lem:uniform-pair-sampling--time,lem:uniform-pair-sampling--rank,sec:uniform-pair-sampling--labels}
+
+\section{Conclusion and limits}\label{sec:uniform-pair-sampling--limits}\ReaderFocus{thm:uniform-pair-sampling--cost}
+
+The ranks of the weights control how many rows can delay the tree.
+Consensus caps the cost even when a single weight dominates.
+The same label rule works at either extreme because after consensus
+every possible root gives the same answer.
+
+The theorem counts observations from uniform pairs. It gives no
+bound on storage or arithmetic work. With $n=2$ one observed winner
+suffices and the loss argument requires one observation. Requiring
+exactness only inside a prescribed class changes even the case
+$\Phi=1$, where a uniform draw needs no observations.
+{\microtypesetup{protrusion=false}
+\begin{thebibliography}{1}
+
+\bibitem{uniform-pair-sampling--Menu}
+Pahan Dewasurendra.
+\newblock The menu-size law for conditional distribution learning.
+\newblock
+  \href{https://mltheory.dev/p/the-confidence-cost-of-pairwise-distribution-learning.pdf}{Author's
+  manuscript}, accessed 29 December 2026, equations (13)--(16).
+
+\bibitem{uniform-pair-sampling--FKT}
+Dimitris Fotakis, Alkis Kalavasis, and Christos Tzamos.
+\newblock Perfect sampling from pairwise comparisons, 2023.
+\newblock
+  \href{https://arxiv.org/abs/2211.12868v2}{\texttt{arXiv:2211.12868v2}}.
+
+\bibitem{uniform-pair-sampling--wn-exact-choice-from-random-comparisons}
+Tavis Rudd.
+\newblock {Exact Sampling from Random Pairwise Comparisons: For Bounded Ratios
+  Along Edges, the Inverse Spectral Gap Suffices up to Logarithms}.
+\newblock In {\em {Working Notes in Mathematics and Statistics}}, chapter A38.
+  Zenodo, 2026.
+\newblock Volume v0.159.0, volume
+  \href{https://doi.org/10.5281/zenodo.25574602}{\path{doi:10.5281/zenodo.25574602}}.
+
+\bibitem{uniform-pair-sampling--wn-each-pair-duels-once}
+Tavis Rudd.
+\newblock {To Choose Exactly Among Many by Duels, Let the Loser Take the
+  Winner's Label: With Random Pairs, Each Pair Duels Once on Average}.
+\newblock In {\em {Working Notes in Mathematics and Statistics}}, chapter A37.
+  Zenodo, 2026.
+\newblock Volume v0.159.0, volume
+  \href{https://doi.org/10.5281/zenodo.25574602}{\path{doi:10.5281/zenodo.25574602}}.
+
+\bibitem{uniform-pair-sampling--Wilson}
+David~Bruce Wilson.
+\newblock Generating random spanning trees more quickly than the cover time.
+\newblock In {\em Proceedings of the Twenty-Eighth Annual ACM Symposium on
+  Theory of Computing}, pages 296--303, 1996.
+\newblock \href {https://doi.org/10.1145/237814.237880}
+  {\path{doi:10.1145/237814.237880}}.
+
+\end{thebibliography}
+}
+\endgroup

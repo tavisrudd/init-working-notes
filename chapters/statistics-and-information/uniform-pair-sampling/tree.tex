@@ -1,0 +1,124 @@
+\section{When the tree is ready}\label{sec:tree}\ReaderFocus{lem:time}
+
+Run an independent Poisson clock of rate one and take one
+observation at each ring. Assign each pair to one of its ends by a fair coin. In
+the row for that end, append an arrow to the winner, possibly a loop.
+For each row use a separate independent Poisson clock to append
+arrows to a new vertex called ground at rate $\theta/n$, where
+\[
+ \theta=\frac{1}{12(n-1)}.
+\]
+These extra arrows use only auxiliary randomness. Within a row the
+arrows are read in arrival order. This is the storage rule of
+Chapter~A37 \cite{wn-each-pair-duels-once} with the ground choices
+also put on clocks as in Chapter~A38
+\cite{wn-exact-choice-from-random-comparisons}.
+
+The assigned end is uniform and the opponent is uniform among the
+others. By Poisson splitting the row clocks are independent of one
+another and of the arrow destinations. Each has rate
+$\mu=(1+\theta)/n$. Without ground the arrow probabilities form
+the stochastic matrix $P$ given by
+\[
+ P_{ij}=\frac{\pi_j}{(n-1)(\pi_i+\pi_j)}\quad(i\ne j),
+\]
+with diagonal entries completing the rows. Including ground, each
+row gives independent arrows with internal probabilities
+$P_{ij}/(1+\theta)$ and ground probability $\theta/(1+\theta)$,
+independently across rows.
+
+\paragraph{One attempt.}
+Use Wilson's cycle popping \cite{Wilson}. Look at the first remaining
+arrow in each row, waiting if necessary. Whenever these arrows contain
+a directed cycle, discard its arrows, counting a loop as a cycle.
+Choose among cycles by the least candidate index. Once no cycle
+remains the first arrows form a tree directed to ground. Consume
+these arrows too. If just one points to ground, return its starting
+candidate $J$. Otherwise start another attempt with all unused
+arrows still in order. An attempt can finish immediately if enough
+arrows are already present.
+
+Put $G=(I-P/(1+\theta))^{-1}$ and $d_i=G_{ii}/\mu$. The eigenvalues of
+$I-P$ are zero and $n-1$ positive numbers $\nu_2,\dots,\nu_n$, since
+$\pi_iP_{ij}=\pi_jP_{ji}$ and all off-diagonal entries of $P$ are
+positive. Write $T_i$ for the arrival time of the last arrow needed
+in row $i$ through the first success.
+
+\begin{lemma}\label{lem:time}
+For the stored arrows with positive weights the procedure ends
+almost surely. The success probability in one attempt is
+\[
+ p=\prod_{j=2}^n(1+\theta/\nu_j)^{-1}.
+\]
+Each $T_i$ is exponential with mean $d_i/p$. The root $J$ has law
+$\pi$ independently of the completion time $T=\max_i T_i$.
+\uses{sec:tree}\end{lemma}\ReaderCites{Wilson,wn-each-pair-duels-once,wn-exact-choice-from-random-comparisons}
+\begin{proof}
+First work with infinite rows, ignoring all clocks. A cycle present
+now must be popped in any terminating sequence. Until it is popped
+all other cycles chosen are disjoint from it. So we can move its
+removal to the front. Induction on the length of a terminating
+sequence proves that every order terminates with the same discarded
+prefixes. Such a sequence exists almost surely. In a row the first
+ground arrow is at finite depth and can never be popped.
+
+As in Wilson's proof of Theorem~1 \cite{Wilson}, fix the discarded
+prefixes. If cycles using these prefixes alone can exhaust them,
+any terminal tree can follow them, by order independence. Otherwise
+none can. Thus the terminal tree is independent of the discarded
+prefixes and has probability proportional to the product of its
+arrow probabilities. This also proves independence from the consumed
+lengths, which include one more arrow per row.
+
+\emph{Tree weights.}
+For any internal matrix $B$ of arrow probabilities the sum of the
+tree products is $\det(I-B)$. Indeed inclusion and exclusion for the
+absence of cycles uses only disjoint cycles, with sign $-1$ per
+cycle. These are exactly the terms in the determinant, expanding
+first in principal minors and then in permutations. In our case
+multiplying every ground weight by $z>0$ gives the generating
+function of the number of ground arrows in the terminal tree,
+\[
+ \frac{\det((1+z\theta)I-P)}{\det((1+\theta)I-P)}.
+\]
+Here we normalize the modified rows by $1+z\theta$ and then undo
+that common normalization for each tree. The coefficient of $z$
+gives $p$. Multiply each original row by $(1+\theta)\pi_i$.
+This changes every tree product by the same factor. Internal edges
+now have symmetric weights $\pi_iP_{ij}$. Every undirected spanning
+tree on the candidates can be directed towards any $i$, leaving
+only the ground factor $\theta\pi_i$ dependent on the choice.
+Thus the root given success has law $\pi$.
+
+\emph{How many arrows.}
+Start a walk at $i$, following the first arrows, popping the entire
+directed cycle whenever the walk closes one and continuing from that vertex.
+The current path has distinct vertices after each erasure. Each
+departure uses a fresh arrow, since revisiting a vertex erases
+its preceding departure. At absorption the path to ground can
+never be popped. Thus the consumed length at $i$ is the number
+of visits to $i$ before absorption, including the start. This
+count is geometric on the positive integers by restarting on
+each return, with mean $G_{ii}$ by summing the transition powers.
+
+Each complete attempt is determined by its consumed prefixes.
+The unread suffixes therefore have their original independent laws.
+Continuing even past success gives independent attempts, with the
+entire sequence of length vectors independent of the entire sequence
+of trees. The attempt number $K$ of first success satisfies
+\[
+ \Pr(K=r,J=i)=(1-p)^{r-1}p\pi_i,\qquad r\ge1.
+\]
+In row $i$ the length through success is geometric of mean $G_{ii}/p$,
+by composing the generating functions $z/[g-(g-1)z]$ for geometric
+laws of mean $g$. All these lengths together are independent of $J$.
+
+Now restore the clocks. A geometric number of Poisson arrivals
+with independent count of mean $G_{ii}/p$ takes exponential time
+of mean $G_{ii}/(\mu p)$, by marking arrivals independently with
+probability $p/G_{ii}$ until the first mark. This is a marginal
+calculation. The rows need not finish independently. By time $t$
+the algorithm can finish exactly when every required prefix has
+arrived, so $T=\max_i T_i$. Neither the lengths nor the independent
+clocks reveal $J$, as claimed.
+\end{proof}\uses{sec:tree}

@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.160.0
+
+A82. Exact Sampling from Uniform Pairs determines, for n ≥ 3 and every bound on weight ratios, the minimax orders of the mean observation count and its quantiles of levels in [3/4,1) among samplers that turn independent uniform pairs with proportional winners into one exact proportional draw for every positive weight vector.
+
 ## v0.158.0
 
 A79 credits the fixed-size coupon collection argument for averaging pair omission probabilities and

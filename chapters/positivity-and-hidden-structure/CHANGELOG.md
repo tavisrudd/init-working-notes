@@ -1,5 +1,9 @@
 # Positivity and Hidden Structure: changes
 
+## v0.160.0
+
+D55. For all sufficiently large d, every nonempty finite simple d-regular graph admits a proper edge colouring with each edge uniform on d² colours from independent uniform d-state vertex sources, attaining the minimum number of states at every vertex.
+
 ## v0.158.0
 
 D43 credits Kellerer’s signed extension, corrects the references to Gladkov, Kolesnikov and Zimin,

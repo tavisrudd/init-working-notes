@@ -1,0 +1,98 @@
+\section{Reading the current label}\label{sec:labels}\ReaderFocus{thm:cost}
+
+In parallel with the tree, use an independent stream of observations
+at rate one. To obtain the two streams, run a Poisson clock of rate
+two, taking one observation at each ring and assigning it by a fresh
+fair coin. On the second stream let every candidate start with its own
+label. After each comparison the loser takes the winner's current
+label. Write $C$ for the time all labels first agree and $Y_i(t)$
+for the label at $i$ at time $t$.
+
+Stop at the earlier of $C$ and $T$. At consensus return the common
+label. If the tree succeeds first, return the current label at $J$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:cost}]
+Imagine both streams continuing indefinitely. As consensus persists,
+in either order the actual output equals
+\[
+                             Y_J(T).
+\]
+This is the stopped label rule of Chapter~A37
+\cite{wn-each-pair-duels-once}. For each label the expected total
+$\pi$-weight carrying it stays at its initial weight. Indeed on
+comparing $i$ and $j$ with only $i$ carrying this label, a win by $i$ adds $\pi_j$
+and a win by $j$ subtracts $\pi_i$. Their probability-weighted
+contributions cancel. If the labels agree there is no change.
+This works at any fixed time by conditioning on the number of
+comparisons. Given $T$, the label stream retains its law and $J$
+is an independent draw from $\pi$ by Lemma~\ref{lem:time}. Thus the
+output has law $\pi$. We never condition the common label on early
+consensus.
+
+\emph{When the weights are comparable.}
+Write $\varphi=\pi_1/\pi_n$ after sorting. Suppose $\varphi\le n$.
+Put $U=n\pi_1=\varphi m$ and $h=n/U$. From the marginal exponential
+laws and Lemma~\ref{lem:rank}, for $x\ge1$,
+\[
+ \Pr\big(T>18(n-1)Ux/p\big)
+ \le\sum_{i=1}^n e^{-x\max(1,i/h)}
+ \le h(1+1/x)e^{-x}.
+\]
+The last bound integrates the decreasing function from zero to
+infinity. Only about $h$ rows pay the largest time scale.
+Take $x=2+\log h+y$ for $y\ge0$. The probability is at most $e^{-y}$,
+and the time threshold is at most
+\[
+ 18\sqrt e(n-1)\varphi\sqrt m\,[2+\log(n/\varphi)-\log m+y]
+ \le18\sqrt e(n-1)\varphi[2+\log(n/\varphi)+y].
+\]
+The expression in $m$ increases on $(0,1]$.
+
+\emph{A uniform bound from consensus.}
+Each comparison defines a map sending the loser to the winner and
+fixing all others. The current labels are the initial labels
+composed with the successive maps on the right. At any fixed time,
+conditional on the count, reversing the independent maps preserves
+their joint law. Hence $\Pr(C\le t)$ is the probability that
+applying the maps successively to the full set has reduced its
+image to one point by $t$.
+The image shrinks at size $j$ exactly when both candidates are
+in the image. Whatever its members, this occurs with probability
+$j(j-1)/(n(n-1))$ per arrival. In this image process the
+successive holding times are therefore independent exponentials with
+these rates. In particular
+\[
+ \E\exp\!\left(\frac C{n(n-1)}\right)
+ =\prod_{j=2}^n\left(1-\frac1{j(j-1)}\right)^{-1}\le e^2,
+\]
+using $-\log(1-x)\le2x$ for $0\le x\le1/2$ and telescoping.
+Thus $\Pr(C>n(n-1)(2+y))\le e^{-y}$.
+
+\emph{Charging every observation.}
+The function $x[2+\log(n/x)+y]$ increases up to $n$. Use the
+tree bound when $\varphi\le n$ and consensus otherwise. For
+every $\varphi\le\Phi$, the chance of still running by time
+$t=18\sqrt e\,na[2+\log(n/a)+y]$ is at most $e^{-y}$.
+The combined observation count in the full streams by then is
+Poisson with mean $2t$. Its probability of exceeding
+$\lfloor4t+y\rfloor$ is at most
+$\exp(2t(e-1)-4t-y)\le e^{-y}$ by the exponential moment.
+A union bound gives $\Pr(N>\lfloor4t+y\rfloor)\le2e^{-y}$.
+Setting $y=\log(2/\delta)$ gives the quantile bound. Integrating
+the tail above the threshold at $y=0$ adds at most twice the
+slope of $4t+y$ to that threshold in mean. Lemma~\ref{lem:loss}
+supplies both lower bounds.
+\end{proof}\proves{thm:cost}\uses{lem:loss,lem:time,lem:rank,sec:labels}
+
+\section{Conclusion and limits}\label{sec:limits}\ReaderFocus{thm:cost}
+
+The ranks of the weights control how many rows can delay the tree.
+Consensus caps the cost even when a single weight dominates.
+The same label rule works at either extreme because after consensus
+every possible root gives the same answer.
+
+The theorem counts observations from uniform pairs. It gives no
+bound on storage or arithmetic work. With $n=2$ one observed winner
+suffices and the loss argument requires one observation. Requiring
+exactness only inside a prescribed class changes even the case
+$\Phi=1$, where a uniform draw needs no observations.
