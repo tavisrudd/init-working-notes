@@ -24,9 +24,9 @@
    - `3d`: Disc-planar interleaved outer-face $A_{\mathrm{out}} \cup S$ at $s = 4$: no hub (2 interior vertices) hits $8/8 > 4$, while adding a hub drops rank to $7/8$.
    - `3e`: Exact `Fraction` mixed-sign outer-face $A \cup S \cup B$ ($s = 3$) confirming $(M^{-1})_{AB} = 0$ and zero linear Schur-complement residual, plus the $s = 4$ outerplanar caterpillar attaining $\mathrm{rank}(M_{AB}) = 4/4$.
 
-4. **Section 4 (Connected trees versus disconnected forests):**
+4. **Section 4 (Connected trees versus odd-subset incidence graphs):**
    - `4a`: Exact `Fraction` connected trees at $s = 2$ ($2/2$, with edge $s_1 \sim s_2$), $s = 4$ ($6/8 = 2s - 2$, invariant under degree-2 subdivision to $|A| = 8$), and the $s = 5$ equal-coupling ($t = 1/20$) binary caterpillar ($8/16 = 2s - 2$).
-   - `4b`: Exact `Fraction` disconnected forest of 8 stars at $s = 4$, attaining $8/8 = 2^{s-1}$.
+   - `4b`: Exact `Fraction` incidence graph of 8 odd subsets at $s = 4$, attaining $8/8 = 2^{s-1}$.
 
 ## Replay
 
@@ -40,8 +40,8 @@ The output without `--check` matches `verify_interface_rank.txt` byte for byte.
 
 ## SHA-256 hashes
 
-- `verify_interface_rank.py`: `4e6c2143aaca4319a3f64def73f4b068abdd401139f0b3765c70cc9e78787e18`
-- `verify_interface_rank.txt`: `50976ce8223d0b1ca20b34235b027103ecc6c836ac48d277b7297f0cd592620c`
+- `verify_interface_rank.py`: `fe431d893163c2c9a5009dfdafd5fad9c5539d3c65db264b2cf28e579d3c4ec0`
+- `verify_interface_rank.txt`: `db56953908ea6ea79e64495910af699c4519cc14312f7ee5e5bd887498d2797a`
 
 ## Trust boundary
 

@@ -1,5 +1,10 @@
 # Categories, Logic and Discrete Structures: changes
 
+## v0.152.0
+
+E20 specifies that the tables count samples for each vector of label counts and clarifies the
+probability supremum. E25 specifies the nonempty category of algebras in the dichotomy.
+
 ## v0.109.2
 
 Changed:

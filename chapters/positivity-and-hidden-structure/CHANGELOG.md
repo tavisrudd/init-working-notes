@@ -1,5 +1,18 @@
 # Positivity and Hidden Structure: changes
 
+## v0.152.0
+
+D12 specifies the complete graph in its title. D47 clarifies the sign-wave argument and the
+dimension in the comparison bound. D48 distinguishes the signed design from its representatives
+and excludes repeated lines. D49 corrects the sign of the copositive obstruction and the range
+of the prime bound. D50 specifies when a representation attains equality and credits the local
+diagonal identity. D51 corrects the domains of the Potts identities and the covariance and gluing hypotheses.
+
+D52 corrects the full-rank example. Its stars share terminals. Joining components by edges of
+zero coupling extends the tree bound to every forest. We also repair the planar boundary induction
+and transfer formulas. D53 specifies the isotropic rate and the scope of the reweighting result.
+D54 states the coupling restrictions on the six-spin example.
+
 ## v0.151.0
 
 D43 distinguishes signed extension from the contextual fraction and corrects the support scale. The comparison with a random assignment in the corollary on pairs uses q = o(n/log n) and the stated lower bound.

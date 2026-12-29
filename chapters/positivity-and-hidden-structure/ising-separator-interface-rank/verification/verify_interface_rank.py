@@ -25,9 +25,9 @@ Certifies finite exact-arithmetic and cross-check instances for:
      over Q (s=3,4); interleaved s=4 outer-face 8/8 (no hub) and 7/8 (with hub);
      and mixed-sign outer-face A U S U B zero precision block / linear gluing
      (s=3) plus outerplanar caterpillar sharpness (s=4).
-  4. Connected trees vs. disconnected forests: s=2 (2/2), s=4 (6/8, invariant
+  4. Connected trees vs. odd-subset incidence graphs: s=2 (2/2), s=4 (6/8, invariant
      under degree-2 subdivision to |A|=8), s=5 binary caterpillar (8/16), and
-     s=4 disconnected forest of 8 stars (8/8).
+     s=4 incidence graph of 8 odd subsets (8/8).
 """
 
 from fractions import Fraction
@@ -1274,11 +1274,11 @@ def run_section3(log):
 
 
 # =====================================================================
-# Section 4: Connected Trees vs. Disconnected Forests
+# Section 4: Connected Trees vs. Odd-Subset Incidence Graphs
 # =====================================================================
 
 def run_section4(log):
-    log("\n=== SECTION 4: Connected Trees vs. Disconnected Forests ===")
+    log("\n=== SECTION 4: Connected Trees vs. Odd-Subset Incidence Graphs ===")
     # s=2 connected tree (with edge s_1 ~ s_2): A={0,1}, S={2,3} -> rank 2/2
     e_tree2 = [(2, 3, Fraction(1, 3)), (0, 2, Fraction(1, 2)), (1, 3, Fraction(2, 5))]
     B_tree2, _ = cond_obs_walsh_frac(2, 2, e_tree2, [1, 2], walsh_odd_masks(2))
@@ -1322,7 +1322,7 @@ def run_section4(log):
     _, piv_c5 = frac_rref(B_cat5)
     assert len(piv_c5) == 8
 
-    # s=4 disconnected forest of 8 stars -> rank 8/8 (= 2^{s-1})
+    # s=4 incidence graph of 8 odd subsets -> rank 8/8 (= 2^{s-1})
     edges_for4 = []
     for ui, m in enumerate(odd_m4):
         for si in range(4):
@@ -1332,7 +1332,7 @@ def run_section4(log):
     _, piv_f4 = frac_rref(B_for4)
     assert len(piv_f4) == 8
     log("4a. Connected trees (exact Fraction): s=2 rank=2/2, s=4 rank=6/8 (subdivided |A|=8 -> 6/8), s=5 caterpillar rank=8/16 (= 2s-2)")
-    log("4b. Disconnected forest of 8 stars s=4: rank(B_A) = 8/8 (= 2^{s-1} exact)")
+    log("4b. Incidence graph of 8 odd subsets s=4: rank(B_A) = 8/8 (= 2^{s-1} exact)")
 
 
 def run_all():
