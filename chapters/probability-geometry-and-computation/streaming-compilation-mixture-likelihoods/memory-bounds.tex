@@ -1,6 +1,6 @@
 \section{One-pass accumulator memory: upper and lower bounds}\label{sec:memory}\ReaderFocus{thm:memory-upper}
 
-We now determine the finite-state memory (in nats, $\ln W$) required by a one-pass streaming program that maintains a summary of $x_1,\dots,x_N \in I_\rho$ sufficient to evaluate $\sum_{t=1}^N f(x_t)$ to additive error $\delta$ for every $f \in \mathcal{F}$. Throughout this section, put
+We now bound the finite-state memory (in nats, $\ln W$) required by a one-pass streaming program that maintains a summary of $x_1,\dots,x_N \in I_\rho$ sufficient to evaluate $\sum_{t=1}^N f(x_t)$ to additive error $\delta$ for every $f \in \mathcal{F}$. Throughout this section, put
 \[
   a := \ln N, \qquad b := \ln(1/\delta), \qquad L := \ln(N/\delta) = a + b \ge 1,
 \]
@@ -10,7 +10,7 @@ and assume $N \ge 2$ and $0 < \delta \le N/e$.
 Let $N \ge 1$, $W \ge 1$, and $\delta > 0$.
 \begin{enumerate}
 \item A \emph{deterministic one-pass program of width $W$} (with free clock) for $\mathcal{F}$ on $I_\rho^N$ consists of finite state sets $Q_0, Q_1, \dots, Q_N$ with $|Q_0| = 1$ and $|Q_t| \le W$ for all $t$, measurable transition maps $f_t \colon Q_{t-1} \times I_\rho \to Q_t$, and a decoding map $g \colon Q_N \times \mathcal{F} \to \R$ such that for every $x = (x_1,\dots,x_N) \in I_\rho^N$ and every $f \in \mathcal{F}$, $|g(q_N(x), f) - \sum_{t=1}^N f(x_t)| \le \delta$, where $q_t(x) = f_t(q_{t-1}(x), x_t)$. Let $W_{\mathrm{det}}(N,\delta)$ be the minimum such width $W$.
-\item A \emph{randomised one-pass program of width $W$ and error probability $\eta \in [0, 1/2)$} over a finite alphabet $\mathcal{X} \subseteq I_\rho$ (with public or private coins and end-only correctness) is a probability distribution over deterministic one-pass programs $A_r$ of width at most $W$ on $\mathcal{X}^N$ such that for every $x \in \mathcal{X}^N$,
+\item A \emph{randomised one-pass program of width $W$ and error probability $\eta \in [0, 1/2)$} over a finite alphabet $\mathcal{X} \subseteq I_\rho$ (with public or private coins and end-only correctness) is a probability distribution over deterministic transition and decoding schemes (individual schemes need not satisfy the deterministic accuracy guarantee) $A_r$ of width at most $W$ on $\mathcal{X}^N$ such that for every $x \in \mathcal{X}^N$,
   \[
     \PP_r\!\left[\,\sup_{f \in \mathcal{F}} \left|g_r(q_{N,r}(x), f) - \sum_{t=1}^N f(x_t)\right| > \delta\,\right] \le \eta.
   \]
@@ -83,19 +83,19 @@ states. Thus $\ln W_i^{\mathrm{det}} \le \max(0, 2a + b - i/C) + k_5 \sqrt{L}$ f
     &\le 2 \exp\!\left(-\frac{3 \delta_i^2}{8 N \gamma_i M_i}\right)
     \le \eta_0.
   \end{align*}
-  On this event, clamping the integer counter $\sum_{t=1}^s Y_t / \gamma_i$ at every step to $[-B_i, B_i]$ with $B_i := \lceil 2 N M_i / \gamma_i \rceil$ is never triggered and uses at most $W_i \le 3 + \frac{4 N M_i}{\gamma_i} = 3 + 16 R_i^2 \ln(2/\eta_0)$ states, so
+  Outside this failure event, clamping the integer counter $\sum_{t=1}^s Y_t / \gamma_i$ at every step to $[-B_i, B_i]$ with $B_i := \lceil 2 N M_i / \gamma_i \rceil$ is never triggered and uses at most $W_i \le 3 + \frac{4 N M_i}{\gamma_i} = 3 + 16 R_i^2 \ln(2/\eta_0)$ states, so
   \[
     \ln W_i \le 2\!\left(a + b - \frac{i}{C}\right) + k_7\bigl(\sqrt{L} + \ln(1/\eta)\bigr).
   \]
 \end{itemize}
-By a union bound over $i = 1,\dots,n$, all coordinates succeed simultaneously with probability at least $1 - n\eta_0 = 1 - \eta$. The crossover $R_i = \sqrt{N}$ occurs at $u_0 := \frac{1}{2}a + b$. When $0 < \delta \le \sqrt{N}$ ($u_0 \ge 0$), integrating $\min(\frac{3}{2}a + b - u, 2(a + b - u))$ over $u \in [0, a + b]$ gives
+By a union bound over $i = 1,\dots,n$, all coordinates succeed simultaneously with probability at least $1 - n\eta_0 = 1 - \eta$. In Regime~1 the threshold also gives $\sqrt{N}\le 2R_i\sqrt{\ln(2/\eta_0)}$, so the state bound there is $O(R_i^2\ln(2/\eta_0))$ as well. Conversely, in Regime~2, $R_i^2\le\sqrt N R_i$. Thus in either case the smaller of the two logarithmic bounds applies up to the stated error. The two affine upper bounds in the integral below cross at $u_0 := \frac{1}{2}a + b$. When $0 < \delta \le \sqrt{N}$ ($u_0 \ge 0$), integrating $\min(\frac{3}{2}a + b - u, 2(a + b - u))$ over $u \in [0, a + b]$ gives
 \begin{align*}
   \int_0^{\frac{1}{2}a + b} \left(\frac{3}{2}a + b - u\right)\dd u
   + \int_{\frac{1}{2}a + b}^{a+b} 2(a + b - u)\,\dd u
   &= \frac{1}{2}\!\left(\frac{1}{2}a + b\right)\!\left(\frac{5}{2}a + b\right) + \frac{1}{4} a^2 \\
   &= \frac{7}{8} a^2 + \frac{3}{2} ab + \frac{1}{2} b^2.
 \end{align*}
-When $\sqrt{N} < \delta \le N/e$ ($u_0 < 0$), Regime~2 applies for all $u \in [0, a+b]$, giving $\int_0^{a+b} 2(a+b-u)\,\dd u = (a+b)^2$. Multiplying by $C$ and adding the $O(L^{3/2} + L\ln(1/\eta))$ error proves \eqref{eq:rand-upper}.
+When $\sqrt{N} < \delta \le N/e$ ($u_0 < 0$), the second linear bound is smaller for all $u \in [0, a+b]$, giving $\int_0^{a+b} 2(a+b-u)\,\dd u = (a+b)^2$. Multiplying by $C$ and adding the $O(L^{3/2} + L\ln(1/\eta))$ error proves \eqref{eq:rand-upper}.
 \end{proof}\uses{def:model-setting,def:onepass-mixture,eq:det-upper,eq:rand-upper}
 
 \subsection{Van der Corput elliptic nodes and random-shift Jacobian bound}\label{sec:vdc-shift}
@@ -288,7 +288,7 @@ Let $\mathcal{F}$ satisfy (L), and let $\eta \in [0, 1/2)$. There exists a const
 \begin{proof}
 If $b \le -\frac{3}{4}a$, then $\frac{9}{16}a^2 + \frac{3}{2}ab + \frac{1}{2}b^2 \le -\frac{9}{32}a^2 < 0$ (as the quadratic in $b$ is negative at $b = -\frac{3}{4}a$ and $b = -a$ and convex), so \eqref{eq:rand-lower} holds trivially since $\ln W \ge 0$. Assume henceforth that $b > -\frac{3}{4}a$, and set $u := \frac{3}{4}a + b \in (0, a + b)$ and $M := \lfloor C u \rfloor$. If $M < 2$, then $u$ is bounded and \eqref{eq:rand-lower} holds for a suitable $k$; assume $M \ge 2$. Choosing $k(\rho,\kappa,\eta)$ sufficiently large in $N \ge k L$ ensures $T := \lfloor N / M \rfloor \ge \max(4, 16/\alpha)$ (where $\alpha := (1 - 2\eta)/2 > 0$). Take $\mathcal{J}$, $\Psi$, $\Delta$, $d_i$ from Lemma~\ref{lem:shift-density}.
 
-Discretize each $J_j$ to a finite grid of step $\tau/G$, forming a finite alphabet $\mathcal{X}_G \subseteq I_\rho$ with $G$ large enough that rounding any block $x \in \mathcal{J}$ coordinatewise to $\tilde x = \operatorname{round}_G(x) \in \mathcal{X}_G^M$ satisfies $|\Psi_i(x) - \Psi_i(\tilde x)| \le \kappa \delta / (100 T)$ for all $i = 1,\dots,M$. Fix any randomised one-pass program of width $W$ on $\mathcal{X}_G^N$, and extend each deterministic realization $A_r$ to $\mathcal{J}^T$ by evaluating $A_r$ on the rounded stream $\tilde x = (\tilde x^{(1)},\dots,\tilde x^{(T)}) \in \mathcal{X}_G^{TM}$ (with fixed padding on the remaining $N - TM$ steps). For each block $t \in \{1,\dots,T\}$, let $E_t(r, x)$ be the event that $A_r$ succeeds at tolerance $\delta$ on the $x_0$-padded rounded stream $(\tilde x^{(1)},\dots,\tilde x^{(t)}, \tilde x_0,\dots,\tilde x_0) \in \mathcal{X}_G^{TM}$. By Definition~\ref{def:onepass-mixture}(2) applied to both $\tilde x$ and its $\tilde x_0$-padded prefix (with no continuity assumption on $\mathcal{F}$), $\PP_r[E_T(r, x) \cap E_t(r, x)] \ge 1 - 2\eta = 2\alpha$ for every $x$ and every $t$.
+Discretize each $J_j$ to a finite grid of step $\tau/G$, forming a finite alphabet $\mathcal{X}_G \subseteq I_\rho$ with $G$ large enough that rounding any block $x \in \mathcal{J}$ coordinatewise to $\tilde x = \operatorname{round}_G(x) \in \mathcal{X}_G^M$ satisfies $|\Psi_i(x) - \Psi_i(\tilde x)| \le \kappa \delta / (100 T)$ for all $i = 1,\dots,M$. Fix $\tilde x_0\in\mathcal X_G$ for padding. Fix any randomised one-pass program of width $W$ on $\mathcal{X}_G^N$, and extend each deterministic realization $A_r$ to $\mathcal{J}^T$ by evaluating $A_r$ on the rounded stream $\tilde x = (\tilde x^{(1)},\dots,\tilde x^{(T)}) \in \mathcal{X}_G^{TM}$ (with fixed padding on the remaining $N - TM$ steps). For each block $t \in \{1,\dots,T\}$, let $E_t(r, x)$ be the event that $A_r$ succeeds at tolerance $\delta$ on the $x_0$-padded rounded stream $(\tilde x^{(1)},\dots,\tilde x^{(t)}, \tilde x_0,\dots,\tilde x_0) \in \mathcal{X}_G^{TM}$. By Definition~\ref{def:onepass-mixture}(2) applied to both $\tilde x$ and its $\tilde x_0$-padded prefix (with no continuity assumption on $\mathcal{F}$), $\PP_r[E_T(r, x) \cap E_t(r, x)] \ge 1 - 2\eta = 2\alpha$ for every $x$ and every $t$.
 
 Draw $c \sim \mathrm{Unif}([0, \tau]^M)$ and independent $u^{(1)},\dots,u^{(T)} \sim \mathrm{Unif}([0, \tau/2]^M)$, setting $x^{(t)} = \alpha^- + c/2 + u^{(t)}$, $S_t := \sum_{\ell=1}^t \Psi(x^{(\ell)})$, and $\tilde S_t := \sum_{\ell=1}^t \Psi(\tilde x^{(\ell)})$, so $|S_{t,i} - \tilde S_{t,i}| \le \kappa\delta/100$ everywhere. Averaging over $t \in \{1,\dots,T\}$ and $x$ yields a single deterministic program $A$ of width $W$ such that $\PP[E_T \cap \{K \ge \alpha T\}] \ge \alpha$, where $K := \sum_{t=1}^T \mathbf{1}_{E_t}$.
 
@@ -302,13 +302,13 @@ where $B_{3\delta} := \prod_{i=1}^M [-3\kappa i \delta, 3\kappa i \delta]$. By t
 \]
 where $\ln E_{\mathrm{win}}(M) \le \frac{C}{2}\max(0, u - b)^2 + k_7 M \ln^2(M+1)$ when $b \ge 0$, and $\ln E_{\mathrm{win}}(M) \le \frac{C}{2} u^2 - C u b + k_7 M \ln^2(M+1)$ when $b < 0$.
 
-Let $\mathbf{q} = (q_0, q_1, \dots, q_T)$ be the state trajectory at block boundaries, and let $P_t := \vol(X_t) / (\tau/2)^M$ be the fraction of $\mathcal{J}_c$ transitioning $q_{t-1} \to q_t$. Whenever $E_t$ holds, $q_t$ is counted in $w_t(S_{t-1})$, so for any $\varepsilon > 0$, $\PP[E_t \cap \{P_t < \varepsilon / w_t(S_{t-1})\}] \le \varepsilon$. Setting $\varepsilon := \alpha^2 / 16$ and $C_1 := 16 / \alpha^2$, Markov's inequality on $w_t(S_{t-1})$ and a counting argument over $t \in \{2,\dots,T\}$ show that with probability at least $1 - \alpha/2$, at least $\frac{\alpha}{4} T$ indices $t \in [\max(2, \frac{\alpha}{8} T), T]$ satisfy $t - 1 \ge t/2 \ge \frac{\alpha}{16} T$ and $P_t \ge \frac{\varepsilon}{C_1} \frac{(\alpha T / 16)^M}{W E_{\mathrm{win}}(M)}$. Define the $(c, \mathbf{q})$-measurable event
+Let $\mathbf{q} = (q_0, q_1, \dots, q_T)$ be the state trajectory at block boundaries, and let $P_t := \vol(X_t) / (\tau/2)^M$ be the fraction of $\mathcal{J}_c$ transitioning $q_{t-1} \to q_t$. Whenever $E_t$ holds, $q_t$ is counted in $w_t(S_{t-1})$, so for any $\varepsilon > 0$, $\PP[E_t \cap \{P_t < \varepsilon / w_t(S_{t-1})\}] \le \varepsilon$. Setting $\varepsilon := \alpha^2 / 16$ and $C_1 := 16 / \alpha^2$, call an index $t\ge2$ bad if $E_t$ holds but either $P_t<\varepsilon/w_t(S_{t-1})$ or $w_t(S_{t-1})>C_1 W(t-1)^{-M}E_{\mathrm{win}}(M)$. By Markov's inequality the expected number of bad indices is at most $2\varepsilon T$. With probability at least $1-\alpha/2$ there are at most $\alpha T/4$ bad indices. On this event, whenever $K\ge\alpha T$, at least $\frac{\alpha}{4} T$ indices $t \in [\max(2, \frac{\alpha}{8} T), T]$ satisfy $t - 1 \ge t/2 \ge \frac{\alpha}{16} T$ and $P_t \ge \frac{\varepsilon}{C_1} \frac{(\alpha T / 16)^M}{W E_{\mathrm{win}}(M)}$. Define the $(c, \mathbf{q})$-measurable event
 \[
   \mathcal{G} := \left\{ \sum_{t=1}^T P_t^{2/M} \ge R \right\},
   \qquad
   R := \frac{\alpha}{4} T \cdot \left(\frac{\varepsilon}{C_1} \frac{(\alpha T / 16)^M}{W E_{\mathrm{win}}(M)}\right)^{2/M}.
 \]
-Then $\PP(E_T \cap \mathcal{G}) \ge \alpha - \alpha/2 = \alpha / 2$.
+Intersecting with $E_T\cap\{K\ge\alpha T\}$ gives $\PP(E_T \cap \mathcal{G}) \ge \alpha - \alpha/2 = \alpha / 2$.
 
 Conditioned on $(c, \mathbf{q})$, the block inputs $x^{(1)},\dots,x^{(T)}$ are independent and uniform on $X_1,\dots,X_T \subseteq \mathcal{J}_c$, so the vectors $Y_t = \Psi(x^{(t)})$ are independent with densities bounded by $K_t := \bigl(\Delta (\tau/2)^M P_t\bigr)^{-1}$ by Lemma~\ref{lem:shift-density}(2). On the event $E_T$, $S_T = \sum_{t=1}^T Y_t$ lies in the fixed box $v_T(q_T) + B_{3\delta}$ of volume $V_{\max}' := (6\kappa\delta)^M M!$. Applying Lemma~\ref{lem:sharp-young} conditionally on $(c, \mathbf{q}) \in \mathcal{G}$ yields
 \[

@@ -1,5 +1,15 @@
 # Statistics and Information: changes
 
+## v0.153.0
+
+A4 restricts the parameter in the critical case to the open interval from zero to one.
+
+A26 specifies the swap rate, the character and plaquette hypotheses and the precision of numerical bounds.
+
+A60 identifies the prediction event for a fixed rank and credits the account of the Brownian stopping rule.
+
+A75 distinguishes the functions annihilated by the three operators and the domains of the spectral and probabilistic formulas.
+
 ## v0.151.0
 
 A25 updates its reference to the revised title of A59.

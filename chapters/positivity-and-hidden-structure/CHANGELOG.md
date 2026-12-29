@@ -1,5 +1,9 @@
 # Positivity and Hidden Structure: changes
 
+## v0.153.0
+
+D7 requires at least one edge and specifies positive edge probabilities for the strict gap.
+
 ## v0.152.0
 
 D12 specifies the complete graph in its title. D47 clarifies the sign-wave argument and the

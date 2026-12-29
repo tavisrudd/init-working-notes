@@ -1,5 +1,11 @@
 # Voting, Ranking and Games: changes
 
+## v0.153.0
+
+C1 includes the outside option in the Dirichlet law.
+
+C13 specifies nonempty sets of goods, the outside option and the assumptions on utilities.
+
 ## v0.146.1
 
 C28 cites Gärtner and Welzl on counting bases and Campi and Garatti on compression.

@@ -1,5 +1,23 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.153.0
+
+B1 requires at least two readings for the equality criterion and distinguishes errors attained by centred offsets from optimal errors.
+
+B10 corrects the two-mode example, specifies the sampling assumptions for the subset bound and requires continuity when evaluating the Fourier test on atoms.
+
+B11 corrects the randomised memory argument and specifies the dependence on sample size and the treatment of small finite supports.
+
+B31 counts variables in the union of minimal blocks at an input.
+
+B33 specifies the initial law for the ring example and the observation available to the memory.
+
+B39 specifies the height normalization and separates finite checks from a proposed valuation formula.
+
+B40 corrects the reciprocal coordinate in the elliptic reduction and distinguishes order bounds from minimality.
+
+B49 states the joint limit and rounds numerical upper bounds upwards.
+
 ## v0.151.0
 
 B3 corrects the credit for the concentration inequality, treats a zero product separately and states the error ranges and order of limits. A rational checker verifies the lower bounds for two inputs and widths two through five.
