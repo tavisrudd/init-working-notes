@@ -11,8 +11,8 @@ extremal constructions supporting the section on alphabet scaling:
    explicit general-k constants C_k with m_d = 2^{d-1}, plus direct k = 2.
 4. Exact brute-force check of the multinomial-threshold identity over Q^t
    (including n=3, q=2 and the boundary tau=t) on deterministic asymmetric
-   doubly stochastic pair laws, all explicit Gaussian/Poisson/supercritical
-   regime constants (using Qt <= q(n+1) and x <= 32/3), and a tightness table.
+   doubly stochastic pair laws. Numerical checks of the regime constants
+   and a table based on the conditional Jensen bound.
 5. Modular-sum lower-bound inequalities (Bernstein, Chernoff/Poisson, and
    constant-recovery threshold e^2/16 for k=2, delta=1).
 6. Determinant (k-1)-consistent families (including proper-subset marginals of
@@ -106,7 +106,7 @@ def binom_pmf(t: int, p: float, m: int) -> float:
     )
 
 
-def exact_gamma_jensen_lb(t: int, Q: int, tau: int) -> float:
+def gamma_jensen_lb(t: int, Q: int, tau: int) -> float:
     pmf_prev = binom_pmf(t - 1, 1.0 / Q, tau - 1)
     if t - tau < tau:
         eh = 0.0
@@ -301,7 +301,7 @@ def run_all() -> str:
     emit("")
 
     # [3] Exact Lagrange bounds B_{k,d} and tightened general-k constants (m_d = 2^{d-1})
-    emit("[3] Explicit (qn)^((k-1)/2) bounds: exact B_{k,d} and C_k with m_d = 2^{d-1}")
+    emit("[3] Explicit (qn)^((k-1)/2) bounds: exact B_{k,d} and numerical C_k with m_d = 2^{d-1}")
     expected_ceil = {2: 62, 3: 5507, 4: 829819, 5: 172248602}
     for k in range(2, 6):
         B = lagrange_coeff_bounds(k)
@@ -325,7 +325,7 @@ def run_all() -> str:
     lhs_k2_small = 3.0 / math.sqrt(6.0) + 12.0 * math.sqrt(2.0)
     assert lhs_k2_small < 19.0
     emit(f"  k=2 direct (2<=q<=n, n>=3): {lhs_k2_small:.4f} sqrt(qn) < 19 sqrt(qn)")
-    emit("  PASS: exact Lagrange bounds and general-k constants verified.")
+    emit("  PASS: exact Lagrange bounds and numerical checks of general-k constants.")
     emit("")
 
     # [4] Exact multinomial-threshold identity over Q^t
@@ -433,8 +433,9 @@ def run_all() -> str:
     emit("  PASS: all regime constant inequalities verified.")
     emit("")
 
-    # [4c] Tightness table of exact 2 / gamma_LB(t, Q, tau*) against ln(2q) scaling
-    emit("[4c] Table: exact 2 / gamma_LB(t, Q, tau*) (with n=2t, q=Q/2)")
+    # [4c] gamma_LB is the conditional Jensen lower bound on gamma.
+    emit("[4c] Numerical 2/g for the Jensen lower bound g on gamma (n=2t, q=Q/2).")
+    emit("     tau* maximises the computed g over 1 <= tau <= hi in the script.")
     for (t, Q) in [
         (50, 4), (50, 10), (50, 20), (50, 50),
         (200, 10), (200, 40), (200, 100), (200, 400),
@@ -443,7 +444,7 @@ def run_all() -> str:
         best_tau, best_g = 1, 0.0
         hi = min(t, int(t / Q + 10.0 * math.sqrt(t / Q + 1.0) + 25.0))
         for tau in range(1, hi + 1):
-            g = exact_gamma_jensen_lb(t, Q, tau)
+            g = gamma_jensen_lb(t, Q, tau)
             if g > best_g:
                 best_g, best_tau = g, tau
         n, q = 2 * t, Q // 2

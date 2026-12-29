@@ -1,5 +1,18 @@
 # Positivity and Hidden Structure: changes
 
+## v0.158.0
+
+D43 credits Kellerer’s signed extension, corrects the references to Gladkov, Kolesnikov and Zimin,
+distinguishes two Fourier degree bounds, and identifies the numerical bound tabulated for pairs.
+
+D45 compares its sharp exponent with the bounds from Kellerer’s formula and from estimating each
+contribution separately, and credits the zero-pattern argument behind the bound on row supports.
+
+D46 credits Kellerer for the signed extension, Matúš for its minimum Euclidean norm under uniform
+auxiliary laws, Oas and coauthors for the four-coin weights and Ghorai, Pan and Mahato for the Bell
+expression and bound behind the finite equality cases, clarifies the comparison of maxima for two
+triangles and rounds the forgotten-label certificate outwards.
+
 ## v0.154.0
 
 D2 distinguishes the fixed-state and uniform-mixture laws, states the dimension in the six-observation

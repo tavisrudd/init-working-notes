@@ -20,9 +20,9 @@ Run from this directory, with the Python standard library only. Each program tak
 `alphabet_scaling.py` uses the Python standard library only, runs deterministically in under a second, and reproduces `alphabet_scaling.txt` byte-for-byte. It checks:
 
 - exact rational arithmetic for the uniform-marginal reduction on six skewed marginal vectors and a non-product compatible family on `(n=3, k=2, q=3)` together with a dual view-function identity;
-- the uniform-alphabet Jensen--Khintchine bound by exact enumeration on six test tuples;
-- the exact Lagrange-interpolation bounds `B_{k,d}` (nodes `j/k`) and explicit constants `C_2, ..., C_5` (with `m_d = 2^{d-1}`) and the direct `k=2` constant;
-- the exact multinomial-threshold identity over `Q^t` (including `(n=3, q=2)` and the boundary `tau = t`) on deterministic asymmetric doubly stochastic pair laws, all explicit Gaussian/Poisson/supercritical regime constants (with `Qt <= q(n+1)` and `x <= 32/3`), and a numerical tightness table;
+- the uniform-alphabet Jensen--Khintchine bound by enumeration on six test tuples with numerical comparison of the two sides,
+- the exact Lagrange-interpolation bounds `B_{k,d}` (nodes `j/k`) and numerical estimates of `C_2, ..., C_5` and the direct `k=2` constant,
+- the exact multinomial-threshold identity over `Q^t` for eight cases (including `(n=3, q=2)` and the boundary `tau = t`) on deterministic asymmetric doubly stochastic pair laws, and numerical estimates of the regime constants. Table [4c] evaluates `2/g` in floating point, where `g` is the conditional Jensen lower bound on `gamma`. The selected `tau*` maximises the computed bound `g` over the tested integers from 1 to `min(t, floor(t/Q + 10 sqrt(t/Q + 1) + 25))`.
 - the modular-sum Bernstein, Chernoff/Poisson, and constant-recovery inequalities (including the `k=2, delta=1` threshold `e^2/16`);
 - exact `(k-1)`-consistency, proper-subset marginals (`1 <= s <= k-2`), and extension counts for the determinant families, the exact signed joint law proving `N(p) = 1` for `(n=4, k=3, q=3)` rainbow triples, the Turan bounds for `n = 4..9`, and exact comparison against the constant family `x_i + x_j + x_l = 1 (mod 3)`.
 
@@ -33,5 +33,5 @@ Run from this directory:
 
 SHA-256 digests:
 
-- `alphabet_scaling.py`: `20cae19a3115ea0e35073f4a4189b1b2ac6e1552ff790790dc24d3ca6e69b206`
-- `alphabet_scaling.txt`: `a748acad3e78b80780cbe8ea06edee68b098f67c035e392a1ffd40641ad62308`
+- `alphabet_scaling.py`: `fd3da32c00cb0e63635251dc3b340617161c96cf17a86a837962dc7caee34aaa`
+- `alphabet_scaling.txt`: `0eba67aad2b12a831aa9653c3ef133b7d4d0aabe6e9a43afb882823a487162f6`

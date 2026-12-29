@@ -66,9 +66,9 @@ WP = sup(F, normV, normC, normV)
 s = sup(G, dualV, dualC, dualC); tri = Q(G[1][0][0], U) / s
 WQ = 1 + Q(1, 10) * (tri - 1)
 a, b, c = Q(10616, 10000), Q(16220, 10000), Q(10622, 10000)
-print(f'W(P) <= {float(WP):.6f} < {a}; W(triangle) >= {float(tri):.6f} > {b}; W(Q) >= {float(WQ):.6f} >= {c}')
-assert WP < a and tri > b and WQ >= c > a
-# rate: log a / log c < r = 992/1000  <=>  a^1000 < c^992
-best = next(r for r in range(900, 1001) if WP.limit_denominator(10**7) + Q(1, 10**6) < 2 and
-            (WP.limit_denominator(10**7) + Q(1, 10**6))**1000 < (WQ.limit_denominator(10**7) - Q(1, 10**6))**r)
-print(f'rate from P to Q at most {best}/1000')
+# Check the exact decimal bounds printed in the proof before reporting them.
+upper, triangle, lower = '1.061055', '1.624803', '1.062480'
+assert WP <= Q(upper) < a and tri >= Q(triangle) > b and WQ >= Q(lower) > c > a
+assert Q(upper)**1000 < Q(lower)**978
+print(f'W(P) <= {upper} < {a}; W(triangle) >= {triangle} > {b}; W(Q) >= {lower} > {c}')
+print('rate from P to Q at most 978/1000')

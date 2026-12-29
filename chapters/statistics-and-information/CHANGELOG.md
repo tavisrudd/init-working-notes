@@ -1,5 +1,12 @@
 # Statistics and Information: changes
 
+## v0.158.0
+
+A79 credits the fixed-size coupon collection argument for averaging pair omission probabilities and
+explains how the number of labels hit can vary in the score model.
+
+A81. Choosing Among Four Prediction Scores After Calibration. For m ≥ 3 independent calibration points and an independent test point of the same law, we give the exact worst miss probability at level 1/(m+1) over all laws, all quadruples of atomless scores fixed before sampling and all choices among them based on calibration data alone.
+
 ## v0.157.0
 
 A80. Added a three-function correlation bound for bounded nonnegative increasing Borel tests of (X, Z), (Y, Z) and (X, Y, Z) with independent real inputs X, Y and Z.
