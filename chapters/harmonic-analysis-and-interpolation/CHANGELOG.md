@@ -1,5 +1,9 @@
 # Harmonic Analysis and Interpolation: changes
 
+## v0.151.0
+
+F3 explains which polynomial weights the results of Ascensi and Bruna already cover for simple zeros and where multiplicity enters the argument.
+
 ## v0.146.1
 
 F2 compares the exponents for square-free powers with those of FitzGerald and Horn for entrywise matrix powers.

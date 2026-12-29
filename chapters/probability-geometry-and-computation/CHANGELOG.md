@@ -1,5 +1,13 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.151.0
+
+B3 corrects the credit for the concentration inequality, treats a zero product separately and states the error ranges and order of limits. A rational checker verifies the lower bounds for two inputs and widths two through five.
+
+B6 distinguishes varying temperature at fixed disorder from varying both together, specifies when the sign is strict and illustrates the reduction of a path to a single interaction.
+
+B30 credits the identification of proper stable sets with cores of deductively closed Lockean families, specifies the probability laws and locates the separation example at threshold 3/5.
+
 ## v0.111.0
 
 One new chapter:

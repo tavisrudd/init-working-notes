@@ -1,5 +1,9 @@
 # Positivity and Hidden Structure: changes
 
+## v0.151.0
+
+D43 distinguishes signed extension from the contextual fraction and corrects the support scale. The comparison with a random assignment in the corollary on pairs uses q = o(n/log n) and the stated lower bound.
+
 ## v0.110.0
 
 One new chapter:

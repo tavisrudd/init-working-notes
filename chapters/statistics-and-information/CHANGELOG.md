@@ -1,5 +1,35 @@
 # Statistics and Information: changes
 
+## v0.151.0
+
+A25 updates its reference to the revised title of A59.
+
+A32 corrects the fixed-order predictive mean. The quadratic cost is an upper bound in general and an equality for mutually absolutely continuous laws at every site. Disjoint point masses can give linear cost. The chapter distinguishes earlier walk and sequential-testing results from its pilot bounds.
+
+A37 states the support and independence conditions in the predictive comparison for merging blocks and updates the title of A32.
+
+A38 specifies the alternatives on which exactness is required for each lower bound, uses integer blocks for meeting times and clarifies which results come through secondary accounts.
+
+A42 specifies when the true mean is attained in the singular model and updates its reference to A68.
+
+A50 explains how Mitter and Newton’s formula gives the nondegenerate Gaussian criterion, states the rank restriction for the infinite rate and specifies the coordinates used to measure the drift.
+
+A52 specifies which probabilities are conditional, where independence is required and when the supremum is attained. It gives the scope of the comparison with earlier coupling results.
+
+A55 updates its references to the revised title of A59.
+
+A56 states the joint independence required for random divisions, corrects the summary of the lower endpoint rank and whole-line case in pooled CV+, and specifies the sampling and level restrictions in the comparison with Yi.
+
+A57 states the harmonic bound relative to the nominal level, clarifies its uniformity in sample size and distinguishes the excursion probability of Robbins and Siegmund from a maximum over a sampling window.
+
+A59 clarifies that the strict size bound applies at positive levels, specifies joint sign invariance and repeats the nonzero condition in the angle test. The title and source attributions reflect these distinctions.
+
+A68 states the balance assumption for odd powers, distinguishes fixed-sample prediction from the stopping problem and gives the analytic hypotheses for the limit law.
+
+A69 explains how cut weights select which three-site marginals contribute to the dependence cost and gives the source for the width normalization.
+
+A73 explains how secret sharing realizes the required cuts simultaneously, states the range of the line formula and makes clear when a prime power suffices.
+
 ## v0.146.1
 
 A42 compares the information gained from one observation with the cumulative redundancy studied by Clarke and Barron. It distinguishes the numerical comparison at a fixed horizon from its extrapolation and clarifies how the information gain decays.

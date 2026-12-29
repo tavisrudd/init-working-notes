@@ -82,8 +82,8 @@ $d_N/2 = \delta_{\mathrm{unif}}(N,W) \le N(N+1)/(4W)$.
 \end{proof}\uses{def:program,eq:det-unif}
 
 We now prove two complementary lower bounds on $W^*(N,\delta)$: the first is
-sharper as $\delta \to 0$ (within a factor of $3/2$ of
-Theorem~\ref{thm:det-upper}), while the second eliminates the $(1+2\delta)$
+sharper as $\delta \to 0$,
+while the second eliminates the $(1+2\delta)$
 factor completely for all $\delta < (N-3)/12$.
 
 \begin{theorem}[Small-$\delta$ deterministic lower bound]\label{thm:det-lower-small}
@@ -106,7 +106,8 @@ multiples of closed intervals and is therefore Lebesgue measurable. Set
 $L_t := \int_0^t d_t(z)\,\dd z$, so $L_0 = 0$ and, by \eqref{eq:zero-pad},
 $L_N \le 2\delta N$.
 
-Fix $t \in \{0,\dots,N-1\}$, $z \in [0,t]$, and an integer $G \ge 1$. Choose a
+At $t=0$ we have $L_1-L_0\ge0$ directly.
+Fix $t \in \{1,\dots,N-1\}$, $z \in [0,t]$, and an integer $G \ge 1$. Choose a
 reachable state $s \in Q_t$ with $z \in [a_t(s), b_t(s)]$ and $D_t(s) = d_t(z)$.
 For each $s' \in Q_{t+1}$, let
 $X_{s'} := \{r/G : r \in \{0,\dots,G-1\},\; f_{t+1}(s, r/G) = s'\}$ and
@@ -240,8 +241,9 @@ $\delta_{\mathrm{unif}}(2,W) = (3W-1)/(2W^2)$.
 Upper bounds follow from Theorem~\ref{thm:det-upper}:
 $\delta_{\mathrm{unif}}(2,2) = 5/8$ and $\delta_{\mathrm{unif}}(2,3) = 4/9$.
 For the lower bounds, let $A$ be any deterministic program of width $W$ for
-$N = 2$ with error $\delta < 1$. Let $I_k = [a_k, b_k]$ ($k = 1,\dots,W$) be
-the closed convex hulls of the $W$ layer-1 reachable sets, with lengths
+$N = 2$ with error $\delta < 1$. If there are fewer than $W$ reachable states at either layer,
+repeat a reachable set or output to fill the list. Let $I_k = [a_k, b_k]$ ($k = 1,\dots,W$) be
+the closed convex hulls of the resulting $W$ layer-1 sets, with lengths
 $d_k = b_k - a_k$; since their union covers $[0,1]$, $\sum_{k=1}^W d_k \ge 1$.
 Let $v_1 \le \dots \le v_W$ be the sorted outputs at layer $2$. Since
 $x_1 = x_2 = 0$ gives sum $0$ and $x_1 = x_2 = 1$ gives sum $2$, we have
@@ -312,14 +314,42 @@ symmetric via $x_i \mapsto 1 - x_i$. Hence $\delta \ge 4/9$.
 \begin{remark}[Certified exact computation for $N = 2$, $W \in \{2,3,4,5\}$]\label{rem:exact-n2-cert}\evidence{exact_n2_cert}
 For $N = 2$ and $W \in \{2,3,4,5\}$, exhaustive linear programming over all
 monotone combinatorial transition patterns (3,136 patterns at $W = 5$) with
-verified primal and dual certificates confirms
-$\delta^*(2,W) = \delta_{\mathrm{unif}}(2,W) = (3W-1)/(2W^2)$. (Restricting to
-contiguous partitions of $[0,1]$ and monotone $(L_k, R_k)$ is without loss of
-generality: shrinking overlapping layer-1 intervals only relaxes the covering
-constraints, and once $I_0,\dots,I_{W-1}$ partition $[0,1]$ in order, the
-extremal indices $L_k = \max\{j : c_j \le \delta + a_k\}$ and
-$R_k = \min\{j : c_j \ge 1 - \delta + b_k\}$ are automatically nondecreasing in
-$k$.) The accompanying script \texttt{verification/exact\_n2\_cert.py}
-generates and independently verifies these primal and dual certificates against
-\texttt{verification/exact\_n2\_cert.out}.
+the rational dual certificates below confirms
+$\delta^*(2,W) = \delta_{\mathrm{unif}}(2,W) = (3W-1)/(2W^2)$.
+To see why these patterns suffice, take a chain of layer-one intervals
+covering $[0,1]$, each extending the right endpoint of its predecessor.
+Cut at successive endpoints and subdivide if necessary to obtain $W$
+ordered intervals $[a_k,b_k]$. Each is contained in an original hull,
+so the same transitions still work. Write $c_j$ for the sorted
+output values, indexed from zero. We may assume $\delta<1$.
+Let $\ell=\max\{j:c_j\le\delta\}$ and $h=\min\{j:c_j\ge2-\delta\}$.
+Inputs giving sums $0$ and $2$ ensure both exist, and $\ell<h$.
+Keep every output from $\ell$ through $h$, duplicate the first to
+fill vacancies and renumber from zero.
+
+In row $k$ the second inputs served by $c_j$ form the interval
+$[c_j-a_k-\delta,c_j-b_k+\delta]$ intersected with $[0,1]$.
+The transition must work for the whole first-input hull.
+Before trimming, these intervals cover $[0,1]$. In the retained list put
+$L_k=\max\{j:c_j\le a_k+\delta\}$ and
+$R_k=\min\{j:c_j\ge1+b_k-\delta\}$.
+Both sets are nonempty by the choice of $\ell,h$.
+If $L_k\ge R_k$, the output at $L_k$ covers the row, so replace $R_k$
+by $L_k$. Otherwise every gap between successive outputs from $L_k$
+to $R_k$ is at most $2\delta-(b_k-a_k)$. A larger gap would leave an
+uncovered interval meeting $(0,1)$, since the next left endpoint is
+positive and the preceding right endpoint is below one. No intermediate
+output was removed. Both index sequences are nondecreasing and the
+last right index is $W-1$. Set $L_0=0$ if necessary, crossing only
+duplicates. These are exactly the constraints used for the lower bound.
+The script \texttt{verification/exact\_n2\_cert.py}
+checks the stored vectors to floating-point tolerance. The independent script
+\texttt{verification/verify\_duals.py} checks the lower bound exactly. Replace each dual entry in
+\texttt{verification/exact\_n2\_cert.out} by the nearest rational of
+denominator at most $100000$. For every pattern these rational multipliers
+on the upper inequalities are nonpositive. Adding the equality multiplier
+for $\sum d_k=1$ gives zero coefficients on the output values,
+nonpositive coefficients on the lengths and a coefficient at most one on
+$\delta$, with right-hand side at least $(3W-1)/(2W^2)$.
+Theorem~\ref{thm:det-upper} supplies the matching primal bound.
 \end{remark}\uses{prop:exact-n2}
