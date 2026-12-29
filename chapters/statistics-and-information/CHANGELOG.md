@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.153.1
+
+A62 separates the information carried by each message before averaging, states the independence assumptions and explains the Lovász extension used in the proof.
+
 ## v0.153.0
 
 A4 restricts the parameter in the critical case to the open interval from zero to one.

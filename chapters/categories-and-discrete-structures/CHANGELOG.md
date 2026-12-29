@@ -1,5 +1,9 @@
 # Categories, Logic and Discrete Structures: changes
 
+## v0.153.1
+
+E22 corrects the minimum for two binary reports to five states, distinguishes possible loss of a refinement from inevitable loss and relates the rank formula to two-factor designs.
+
 ## v0.152.0
 
 E20 specifies that the tables count samples for each vector of label counts and clarifies the
