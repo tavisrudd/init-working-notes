@@ -1,5 +1,9 @@
 # Syntheses and Compressions: changes
 
+## v0.165.1
+
+Each synthesis now has its own PDF. The contents and the other parts link directly to these papers.
+
 ## v0.165.0
 
 Z4. The Statistical Price of Independence derives matching sample bounds under divergence budgets from a binary probability calculation and applies it to Weyl laws, regression, exact sampling and circle quadrature.

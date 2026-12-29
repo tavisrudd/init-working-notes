@@ -5,7 +5,7 @@
   python3 build.py update                     assemble every part and rebuild its PDF
   python3 build.py check [--draft]            compare the tracked files with a fresh build
 
-The volume has parts, and each part has chapters. Each part is a file of its own, PART.pdf,
+The volume has parts, and each part has chapters. Part Z publishes standalone preprints. Each subject part is PART.pdf,
 made from PART.tex, which sets the part and reads main.tex. chapters/PART/part.json gives
 the title and the chapter order of a part, and chapters/PART/introduction.tex its
 paragraph in the introduction of the volume, which names chapters by \\ref{part:SLUG}. Any selection of chapters builds: the
@@ -231,6 +231,8 @@ class Chapter:
         """Write the source of this chapter as a paper of its own."""
         out.mkdir(parents=True, exist_ok=True)
         volume = load_json(ROOT / 'volume.json')
+        if self.part == SYNTHESIS:
+            shutil.copy(ROOT / 'disclosure.tex', out)
         for name in ('preamble.tex', 'reader-annotations.tex'):
             shutil.copy(ROOT / name, out)
         for name in ('figures', 'verification'):
@@ -244,6 +246,7 @@ class Chapter:
             + f'\\title{{{self.meta["title"]}}}\n\\author{{Tavis Rudd}}\n\\date{{{volume["date"]}}}\n'
             + '\\begin{document}\n\\maketitle\n' + self.frontmatter() + self.body
             + ('\\bibliographystyle{plainurl}\n\\bibliography{refs}\n' if re.search(CITE, self.body) else '')
+            + ('\\clearpage\n\\input{disclosure}\n' if self.part == SYNTHESIS else '')
             + '\\end{document}\n')
 
 
@@ -461,9 +464,18 @@ def load_parts(volume, only=None):
     return parts
 
 
+SYNTHESIS = 'syntheses-and-compressions'
+
+
+def chapter_target(part, chapter):
+    if part.name == SYNTHESIS:
+        return f'preprints/{chapter.slug}.pdf'
+    return f'{part.name}.pdf#page=@{chapter.slug}@'
+
+
 def letter(volume, part):
     """Reserve Z for syntheses. Subject parts take A through Y in volume order."""
-    synthesis = 'syntheses-and-compressions'
+    synthesis = SYNTHESIS
     if part == synthesis:
         return 'Z'
     names = [name for name in volume['parts'] if name != synthesis]
@@ -515,7 +527,8 @@ def readme(volume, parts, text):
     headings = {part.name: f'Part {letter(volume, part.name)}. {part.meta["title"]}' for part in parts}
     chapters_in = lambda n: f'{n} chapter' + ('' if n == 1 else 's')
     blocks['files'] = ''.join(
-        f'- **[{headings[part.name]}](#{anchor(headings[part.name])})** · {chapters_in(len(part.chapters))} · [PDF]({PAGES}{part.name}.pdf)\n'
+        f'- **[{headings[part.name]}](#{anchor(headings[part.name])})** · {chapters_in(len(part.chapters))}'
+        + ('\n' if part.name == SYNTHESIS else f' · [PDF]({PAGES}{part.name}.pdf)\n')
         for part in parts) + f'\n{chapters_in(sum(len(part.chapters) for part in parts))} in all.\n'
     blocks['header'] = f'# {volume["title"]}\n\n{badge}Tavis Rudd · Working notes · {volume["date"]}\n'
     # The chapters are listed below it, so the opening paragraph does not repeat them.
@@ -523,7 +536,7 @@ def readme(volume, parts, text):
     listing = []
     for part in parts:
         listing.append(f'### {headings[part.name]}\n\n' + ''.join(
-            f'{n}. **[{c.meta["title"]}]({PAGES}{part.name}.pdf#page=@{c.slug}@).** {c.meta["summary"]}\n'
+            f'{n}. **[{c.meta["title"]}]({PAGES}{chapter_target(part, c)}).** {c.meta["summary"]}\n'
             for n, c in enumerate(part.chapters, 1)))
     blocks['chapters'] = '\n'.join(listing)
     blocks['disclosure'] = disclosure()
@@ -540,11 +553,13 @@ def index_page(volume, parts):
     """The page at the address of the repository: the files, and the chapters of each."""
     say, items = html.escape, []
     for part in parts:
-        file = f'{part.name}.pdf'
+        heading = f'Part {letter(volume, part.name)}. {say(part.meta["title"])}'
+        if part.name != SYNTHESIS:
+            heading = f'<a href="{part.name}.pdf">{heading}</a>'
         about = f'<p>{say(part.meta["subjects"][:1].upper() + part.meta["subjects"][1:])}.</p>\n' if part.meta.get('subjects') else ''
-        items.append(f'<section>\n<h2><a href="{file}">Part {letter(volume, part.name)}. {say(part.meta["title"])}</a></h2>\n{about}'
+        items.append(f'<section>\n<h2>{heading}</h2>\n{about}'
                      '<details><summary>Chapters</summary>\n<ol>\n' + ''.join(
-                         f'<li><a href="{file}#page=@{c.slug}@">{say(c.meta["title"])}</a></li>\n' for c in part.chapters)
+                         f'<li><a href="{chapter_target(part, c)}">{say(c.meta["title"])}</a></li>\n' for c in part.chapters)
                      + '</ol>\n</details>\n</section>\n')
     doi = f' · <a href="https://doi.org/{volume["doi"]}">doi:{volume["doi"]}</a>' if volume['doi'] else ''
     return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
@@ -563,7 +578,10 @@ def parts_record(volume, parts):
     """The files of the volume for other programs, such as the author's list of papers."""
     return json.dumps(dict(
         title=f'{volume["title"]} {volume["subtitle"]}', summary=volume['summary'],
-        parts=[dict(letter=letter(volume, p.name), title=p.meta['title'], pdf=f'{p.name}.pdf',
+        parts=[dict(letter=letter(volume, p.name), title=p.meta['title'],
+                    **(dict(chapters=[dict(letter=f'Z{i}', title=c.meta['title'], pdf=chapter_target(p, c))
+                                      for i, c in enumerate(p.chapters, 1)])
+                       if p.name == SYNTHESIS else dict(pdf=f'{p.name}.pdf')),
                     abstract=abstract(dict(volume, summary=''), [p]).strip()) for p in parts]), indent=1, ensure_ascii=False) + '\n'
 
 
@@ -609,6 +627,9 @@ class CrossLinks:
 
     def link(self, chapter, text):
         self.made.append(chapter)
+        if chapter.startswith('Z'):
+            slugs = load_json(ROOT / 'chapters' / SYNTHESIS / 'part.json')['chapters']
+            return f'\\href{{{PAGES}preprints/{slugs[int(chapter[1:]) - 1]}.pdf}}{{{text}}}'
         return f'\\href{{{PAGES}{self.part[chapter[0]]}.pdf\\#nameddest=part.{chapter}}}{{{text}}}'
 
     def __call__(self, text, where):
@@ -671,8 +692,13 @@ def other_files(volume, part):
     if not names:
         return ''
     links = [f'\\href{{{PAGES}{name}.pdf}}{{Part~{letter(volume, name)}, {load_json(ROOT / "chapters" / name / "part.json")["title"]}}}'
-             for name in names]
-    return (f'This file is Part~{letter(volume, part.name)}. Each part is a file of its own. The other files are:\n'
+             for name in names if name != SYNTHESIS]
+    if SYNTHESIS in names:
+        chapters = []
+        for i, slug in enumerate(load_json(ROOT / 'chapters' / SYNTHESIS / 'part.json')['chapters'], 1):
+            chapters.append(f'\\href{{{PAGES}preprints/{slug}.pdf}}{{Z{i}}}')
+        links.append('Part~Z, Syntheses and Compressions (' + ', '.join(chapters) + ')')
+    return (f'This file is Part~{letter(volume, part.name)}. The other files are\n'
             '\\begin{itemize}[nosep]\n' + ''.join(f'\\item {link}\n' for link in links) + '\\end{itemize}\n\n')
 
 
@@ -830,8 +856,8 @@ def summarise(notes, only=None):
 
 def leftovers(files):
     """Files among the generated ones that this build does not make: of an older layout, or of a chapter or part no longer listed."""
-    keep = {ROOT / name for name in files} | {ROOT / f'{name}.pdf' for name in part_files(files)}
-    return sorted(str(p.relative_to(ROOT)) for p in [*(ROOT / 'assembled').rglob('*'), *ROOT.glob('*.pdf')]
+    keep = {ROOT / name for name in files} | {ROOT / f'{name}.pdf' for name in published_names(part_files(files))}
+    return sorted(str(p.relative_to(ROOT)) for p in [*(ROOT / 'assembled').rglob('*'), *ROOT.glob('*.pdf'), *ROOT.glob('preprints/*.pdf')]
                   if p.is_file() and p not in keep)
 
 
@@ -845,8 +871,18 @@ def part_files(files):
     return [name[:-4] for name in files if '/' not in name and name.endswith('.tex')]
 
 
+def published_names(names):
+    for name in names:
+        if name == SYNTHESIS:
+            for slug in load_json(ROOT / 'chapters' / name / 'part.json')['chapters']:
+                yield f'preprints/{slug}'
+        else:
+            yield name
+
+
 def tracked_pdfs(names):
     """The PDF of each part as it stands in the directory."""
+    names = list(published_names(names))
     if missing := [f'{name}.pdf' for name in names if not (ROOT / f'{name}.pdf').is_file()]:
         raise Problem(f'missing {", ".join(missing)}')
     return {name: (ROOT / f'{name}.pdf').read_bytes() for name in names}
@@ -859,6 +895,7 @@ def write(files, pdfs):
         (ROOT / name).write_text(text)
     for name, data in pdfs.items():
         path = ROOT / f'{name}.pdf'
+        path.parent.mkdir(parents=True, exist_ok=True)
         if not path.is_file() or path.read_bytes() != data:
             path.write_bytes(data)
 
@@ -1015,6 +1052,16 @@ def build_volume(files, details=False, receipts=None):
                 or (Path(folder) == ROOT and n.endswith('.pdf'))}
     validate_receipts(receipts)
     names = part_files(files)
+    preprints = {}
+    issues_by_chapter = []
+    if SYNTHESIS in names:
+        names.remove(SYNTHESIS)
+        for stem in published_names([SYNTHESIS]):
+            with tempfile.TemporaryDirectory() as directory:
+                work = Path(directory) / 'work'
+                Chapter(SYNTHESIS, Path(stem).name).standalone(work)
+                preprints[stem], issues = compile_pdf(work, details)
+                issues_by_chapter.extend(f'{stem}: {issue}' for issue in issues)
     keys = {name: receipt_key(files, name) if receipts else None for name in names}
     results = {name: hit for name in names
                if keys[name] and (hit := reuse(receipts, keys[name], name))}
@@ -1047,7 +1094,7 @@ def build_volume(files, details=False, receipts=None):
         for name in jobs:
             if dependencies.get(name) is not None and keys[name] == receipt_key(files, name):
                 remember(receipts, keys[name], results[name][0], auxes[name], dependencies[name])
-    return {name: results[name][0] for name in names}, problems
+    return {name: results[name][0] for name in names} | preprints, problems + issues_by_chapter
 
 
 def main():
@@ -1085,6 +1132,8 @@ def main():
         pdfs, problems = build_volume(files, details=True)
         print('\n'.join(notes))
         if args.pdf:
+            if args.part == SYNTHESIS:
+                raise Problem('Part Z has individual PDFs. Use chapter PART/SLUG --pdf FILE.')
             args.pdf.write_bytes(pdfs[args.part])
     elif args.command == 'update':
         files, notes = assembly()

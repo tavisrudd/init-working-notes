@@ -20,7 +20,7 @@ Tavis Rudd · Working notes · December 2026
 - **[Part F. Harmonic Analysis and Interpolation](#part-f-harmonic-analysis-and-interpolation)** · 24 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf)
 - **[Part G. Arithmetic Geometry and Representation Theory](#part-g-arithmetic-geometry-and-representation-theory)** · 22 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
 - **[Part H. Observation, Inference and Dynamics](#part-h-observation-inference-and-dynamics)** · 26 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf)
-- **[Part Z. Syntheses and Compressions](#part-z-syntheses-and-compressions)** · 4 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf)
+- **[Part Z. Syntheses and Compressions](#part-z-syntheses-and-compressions)** · 4 chapters
 
 325 chapters in all.
 <!-- end -->
@@ -381,20 +381,13 @@ This volume collects theorems with complete proofs, one topic to a chapter. Each
 
 ### Part Z. Syntheses and Compressions
 
-1. **[The Price of Global Positivity](https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf#page=5).** For fair sign pairs with a real correlation matrix, the supremum of amplification over lists of rank at most three and eligible reversible partners equals the qubit identity price, while unrestricted rank gives a unique Gaussian profile with an exact square-root boundary coefficient.
-2. **[How Many Distinguishable Temperatures Are There?](https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf#page=26).** For each compactly supported one-parameter exponential family on a compact interval, the fewest terms needed at fixed positive uniform log error are comparable to one plus the least expected number of sample changes, even with signed coefficients and arbitrary real exponents.
-3. **[Zeros and Decay in a Strip](https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf#page=36).** For every b greater than 0 the exponential system at positive integers n with multiplicities ⌈exp(πn/(2b))/n⌉ is complete in L² with norm multiplier exp(−b∣x∣), and loses completeness on multiplying that factor by exp(A∣x∣/log(e+∣x∣)) for any A greater than 0.
-4. **[The Statistical Price of Independence](https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf#page=46).** A binary probability determines the cost of coordinating measurements with fixed marginals when the information bounds and a feasible design match.
+1. **[The Price of Global Positivity](https://tavisrudd.github.io/init-working-notes/preprints/price-of-global-positivity.pdf).** For fair sign pairs with a real correlation matrix, the supremum of amplification over lists of rank at most three and eligible reversible partners equals the qubit identity price, while unrestricted rank gives a unique Gaussian profile with an exact square-root boundary coefficient.
+2. **[How Many Distinguishable Temperatures Are There?](https://tavisrudd.github.io/init-working-notes/preprints/distinguishable-temperatures.pdf).** For each compactly supported one-parameter exponential family on a compact interval, the fewest terms needed at fixed positive uniform log error are comparable to one plus the least expected number of sample changes, even with signed coefficients and arbitrary real exponents.
+3. **[Zeros and Decay in a Strip](https://tavisrudd.github.io/init-working-notes/preprints/zeros-and-decay.pdf).** For every b greater than 0 the exponential system at positive integers n with multiplicities ⌈exp(πn/(2b))/n⌉ is complete in L² with norm multiplier exp(−b∣x∣), and loses completeness on multiplying that factor by exp(A∣x∣/log(e+∣x∣)) for any A greater than 0.
+4. **[The Statistical Price of Independence](https://tavisrudd.github.io/init-working-notes/preprints/statistical-price-of-independence.pdf).** A binary probability determines the cost of coordinating measurements with fixed marginals when the information bounds and a feasible design match.
 <!-- end -->
 
-Each synthesis is also available with its own title and numbering.
-
-- [The Price of Global Positivity](https://tavisrudd.github.io/init-working-notes/preprints/price-of-global-positivity.pdf)
-- [How Many Distinguishable Temperatures Are There?](https://tavisrudd.github.io/init-working-notes/preprints/distinguishable-temperatures.pdf)
-- [Zeros and Decay in a Strip](https://tavisrudd.github.io/init-working-notes/preprints/zeros-and-decay.pdf)
-- [The Statistical Price of Independence](https://tavisrudd.github.io/init-working-notes/preprints/statistical-price-of-independence.pdf)
-
-The table of theorems at the front of each part PDF gives the version in which each statement first appeared. New chapters go at the end of their part, so adding one does not change the existing numbers of chapters and theorems.
+Part Z publishes each synthesis as a standalone PDF with its own title and numbering. In Parts A through H, the table of theorems at the front of each PDF gives the version in which each statement first appeared. New chapters go at the end of their part, so adding one does not change the existing numbers of chapters and theorems.
 
 The release tag and this page give the version of the whole volume. Each part PDF shows the version and date when that part last changed. A new release can therefore include unchanged PDFs from earlier versions.
 
@@ -404,7 +397,7 @@ The [Lean companion](lean/README.md) compares four formal results with parts of 
 
 ## Build
 
-With GNU Make and Nix flakes enabled, run `make check`. It assembles the chapters in `chapters/`, compares the result with the tracked files in `assembled/`, rebuilds the PDF of each part in an empty directory and compares it byte for byte with the tracked file. To build one chapter as a paper of its own, run `python3 build.py chapter PART/SLUG --pdf FILE` in the same environment.
+With GNU Make and Nix flakes enabled, run `make check`. It assembles the chapters in `chapters/`, compares the result with the tracked files in `assembled/`, rebuilds each listed PDF in an empty directory and compares it byte for byte with the tracked file. To build one chapter as a paper of its own, run `python3 build.py chapter PART/SLUG --pdf FILE` in the same environment.
 
 <!-- generated: disclosure -->
 ## AI assistance disclosure
