@@ -1,5 +1,9 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.159.0
+
+B50. For independent uniform draws from a nonempty family of distinct five-packs giving all eight coupons equal chances, the largest mean collection time is 123/35 draws, and no 2-design attains it.
+
 ## v0.153.0
 
 B1 requires at least two readings for the equality criterion and distinguishes errors attained by centred offsets from optimal errors.

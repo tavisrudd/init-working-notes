@@ -1,5 +1,9 @@
 # Categories, Logic and Discrete Structures: changes
 
+## v0.159.0
+
+E27. Extended the logarithmic cutoff estimate for integer thinning tables to every positive first row, uniformly in the mass for any fixed number of labels at least two.
+
 ## v0.156.0
 
 E27. Added the logarithmic scale of the eventual unique extension cutoff for integer thinning tables with a fixed number of labels (at least two) and first proportions bounded away from zero, uniformly in the positive integer mass.
