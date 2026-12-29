@@ -1,0 +1,1086 @@
+\part{The Statistical Price of Independence}\label{part:statistical-price-of-independence}
+\begingroup
+\begin{abstract}
+Two measurement settings may each be uniform while their dependence determines how often an experiment is informative. We give matching fixed and expected sample bounds under a conditional $f$-divergence budget. When a design preserving the required marginals matches the information bounds, the cost multiplier is the reciprocal of the largest success probability allowed by a binary divergence calculation. The proof combines a stopped testing bound with a simulation that preserves prescribed marginals. For one-bit recovery of a classical Weyl law, at fixed confidence, independence costs order $n^{13/2}$ queries. Fixed positive budgets for Pearson chi-square divergence, mutual information and total variation give orders $n^{25/4}$, $n^6\log n$ and $n^6$, respectively. For uniform regression accuracy on a regular set of positive dimension below the ambient dimension, bounded densities of its prescribed projections characterize attainment of the unrestricted rate with unlimited dependence. We also apply the probability calculation to exact coin simulation and to random quadrature on the circle.
+\end{abstract}
+\section{Introduction}\label{sec:statistical-price-of-independence--intro}\ReaderFocus{thm:statistical-price-of-independence--transfer}
+\ReaderCites{statistical-price-of-independence--ksw,statistical-price-of-independence--binette,statistical-price-of-independence--block,statistical-price-of-independence--control,statistical-price-of-independence--cmc,statistical-price-of-independence--weyl,statistical-price-of-independence--circle}
+Two dials each have to visit every part of their scale equally often.
+Must they turn independently? Suppose we can measure a noisy response
+at any pair of settings in the unit square, and want to learn its values
+along the diagonal. By turning the dials together we can spend every
+measurement near the diagonal. Try doing the same thing along a
+horizontal line. The second dial alone limits how often we can get close.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.45cm,y=0.45cm]
+\foreach \offset/\captiontext in {0/{Independent},10/{Diagonal},20/{Horizontal}}{
+\begin{scope}[xshift=\offset*0.45cm]
+\ifnum\offset=20
+\fill[black!15] (0,3) rectangle (6,4);
+\else
+\foreach \i in {0,...,5}{\fill[black!15] (\i,\i) rectangle +(1,1);}
+\fi
+\draw[step=1,gray,thin] (0,0) grid (6,6);
+\ifnum\offset=10
+\foreach \i in {0,...,5}{\fill[blue!55!black] (\i+.5,\i+.5) circle ({1.35pt*sqrt(6)});}
+\else
+\foreach \i in {0,...,5}{\foreach \j in {0,...,5}{\fill[blue!55!black] (\i+.5,\j+.5) circle (1.35pt);}}
+\fi
+\node[below] at (3,-.2) {\small\captiontext};
+\end{scope}}
+\end{tikzpicture}
+\caption{Each disc gives the mass of one cell, with area proportional
+to probability. Every row and column has mass $1/6$. The diagonal
+cells can take all the mass. A single row can take only $1/6$, under
+any coupling. Within each occupied cell sample uniformly.}
+\label{fig:statistical-price-of-independence--cells}
+\end{figure}
+
+Now suppose the first setting is an arc radius and the second a threshold.
+A sensor tells us whether the count of random angles in the arc reaches
+the threshold. A threshold far from the expected count gives an almost
+predictable answer. Moving the threshold with the radius helps, but how
+much dependence does that take? For $n$ angles from classical Weyl blocks
+we seek the law of the unordered angles folded into the half circle.
+The answer depends on how we measure departures from independence.
+
+\begin{center}
+Sample orders at error probability $1/4$\\[3pt]
+\begin{tabular}{ll}
+\toprule
+Restriction on a pair of uniform settings & Queries\\
+\midrule
+Independence & $n^{13/2}$\\
+Fixed positive Pearson chi-square budget & $n^{25/4}$\\
+Fixed positive mutual information budget & $n^6\log n$\\
+Fixed positive total variation budget & $n^6$\\
+Any coupling & $n^6$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All budgets apply after the past has been observed and before drawing
+the next pair. The independent and free-threshold rates are known
+\cite[Theorem~1.2]{statistical-price-of-independence--weyl}. The conditional cap interpolation is also
+known \cite[Corollary~4.2]{statistical-price-of-independence--weyl}. We show how to keep the threshold uniform
+and obtain the entire table from the probability of a single event.
+
+\subsection*{From a probability to a sample size}
+The binary calculation is familiar from distributionally robust
+optimization. Kuhn, Shafiee and Wiesemann \cite[Lemma~3.11]{statistical-price-of-independence--ksw}
+give a worst-case probability map for positive radii and superlinear
+divergence generators continuous at one. They explain its inverse
+for chance constraints. Binette's sharp
+likelihood-ratio bound \cite[Corollary~2]{statistical-price-of-independence--binette} gives the same
+two-point expression for our mixture. Block and Polyanskiy
+\cite[Theorem~3 and Definition~7]{statistical-price-of-independence--block} study approximate selection
+from a pool of independent draws and impose a conditional divergence
+bound on an adversary. Here the learner chooses the distribution.
+The budget charges the distribution of a setting before we see it.
+For a cost attached to the action taken, see Nitinawarat and
+Veeravalli \cite[Theorem~5.1]{statistical-price-of-independence--control}.
+
+Two uses of a coin connect this calculation to inference. On the lower
+side, let its chance of heads be proportional to the information in a
+measurement. On the upper side, mark the measurements that simulate
+a useful experiment exactly. Theorem~\ref{thm:statistical-price-of-independence--transfer} shows when
+the two coins give matching costs. For many simultaneous decisions
+we use the direction of comparison in the thresholding bandit proof
+of Cheshire, Menard and Carpentier \cite[Appendix~C, Proposition~8]{statistical-price-of-independence--cmc}.
+
+We return to the sensor in Section~\ref{sec:statistical-price-of-independence--weyl} and to
+Figure~\ref{fig:statistical-price-of-independence--cells} in Section~\ref{sec:statistical-price-of-independence--geometry}.
+Section~\ref{sec:statistical-price-of-independence--races} treats exact simulation, where there is no
+error probability to choose. In Section~\ref{sec:statistical-price-of-independence--circle} the budget
+buys a whole batch of quadrature nodes. There the probability map
+runs backwards. We need to know how rarely independent nodes work
+below the usual threshold \cite[Theorem~1.1]{statistical-price-of-independence--circle}.
+
+\section{Two coins and a stopping rule}\label{sec:statistical-price-of-independence--design}\ReaderFocus{thm:statistical-price-of-independence--transfer}
+A design point $x$ specifies one measurement. Under parameter $z$ its
+response has law $Q_z(\cdot\mid x)$. Use standard Borel spaces and
+fresh responses. Let $U$ be a product reference probability for the
+settings. We may require some groups of coordinates, called views,
+to keep their joint laws under $U$. Single coordinates are the usual
+choice. The learner sees the settings as well as the response.
+
+\begin{definition}[Allowed design]\label{def:statistical-price-of-independence--budget}
+After any past at which we continue, including retained private state,
+choose the next point with law $P\ll U$ preserving the prescribed views.
+For a proper lower semicontinuous convex $f$ on $[0,\infty)$ with
+$f(1)=0$, possibly taking $+\infty$, require
+\[
+ D_f(P\Vert U)=\int f(\dd P/\dd U)\,\dd U\le\rho,\qquad \rho\ge0.
+\]
+The learner's kernels are the same under all parameters. Fresh marks
+may be drawn jointly with the point, before the response. The constraint
+is on the point's law before drawing either. Write $\operatorname{Ber}(a)$
+for a coin with success probability $a$. For $0<u<1$ put
+\[
+ A(u)=\max\{a\in[u,1]:D_f(\operatorname{Ber}(a)\Vert
+                       \operatorname{Ber}(u))\le\rho\}.
+\]
+Omitting the divergence constraint gives $A(u)=1$.
+\uses{sec:statistical-price-of-independence--design}\end{definition}
+
+The maximum exists by lower semicontinuity. Passing both laws through
+the same random rule can only decrease divergence, by conditional
+Jensen. Thin successes with probability of retention $v/u$, or
+replace failures by successes with probability $(u-v)/(1-v)$ in
+the reverse comparison. This gives
+\begin{equation}\label{eq:statistical-price-of-independence--scale}
+ (v/u)A(u)\le A(v)\le A(u)\qquad(0<v\le u<1).
+\end{equation}
+
+\begin{lemma}[Marking a useful measurement]\label{lem:statistical-price-of-independence--mark}
+Suppose a desired design $G$ preserves the views and has density
+$g\le 1/v$ relative to $U$, $0<v<1$. We can mark a fraction $A(v)$
+of the queries in expectation under an allowed design so that
+conditional on the mark the point has law $G$.
+\uses{def:statistical-price-of-independence--budget}\end{lemma}\ReaderCites{statistical-price-of-independence--binette}
+\begin{proof}
+The residual law $R=(U-vG)/(1-v)$ has the same views. Draw from
+$G$ with probability $a=A(v)$ and from $R$ otherwise, marking the
+first choice. With probability $v$ in place of $a$ the mixture would
+give $U$. Forgetting the choice in both mixtures bounds the divergence
+by the binary cost. Equivalently, the density lies between
+$(1-a)/(1-v)$ and $a/v$, the endpoints in the chord estimate of
+\cite[Corollary~2]{statistical-price-of-independence--binette}. Even at $a=v$ the marks pick out useful
+observations.
+\end{proof}\uses{def:statistical-price-of-independence--budget}
+
+In an adaptive procedure repeat each desired step until it is marked,
+ignoring rejected data. Generate any original internal mark conditionally
+on the accepted point. Induction gives exactly the desired transcript.
+The expected cost multiplies by $1/a$. To obtain $T$ useful observations
+except with probability $\delta/2$, allow
+$\lceil 8(T+\log(2/\delta))/a\rceil$ trials. Indeed the number of marks
+after padding is binomial, so the usual lower-tail bound suffices.
+
+\begin{theorem}[Transfer of the sample cost]\label{thm:statistical-price-of-independence--transfer}
+Consider a task with error probability at most $0<\delta\le1/4$
+under every parameter. Suppose it includes $2^m$ parameters indexed
+by $z\in\{-1,1\}^m$, $m\ge1$, with disjoint sets of successful answers.
+Write $z^i$ for a flip at coordinate $i$. For $0<B\le m$, $0<u<1$,
+assume for every vertex
+\[
+ L_z(x)=\sum_{i=1}^m D_{\rm KL}(Q_z(\cdot\mid x)\Vert
+ Q_{z^i}(\cdot\mid x))\le B,\qquad \int L_z\,\dd U\le Bu .
+\]
+Suppose also that for every such error level the whole task can be
+solved with at most $C(m/B)\log(m/\delta)$ queries preserving the
+views, each conditional density at most $C/u$ relative to $U$, $C\ge1$.
+Under Definition~\ref{def:statistical-price-of-independence--budget} both the minimax fixed budget and
+the minimax worst expected length have order
+\[
+ \frac{m\log(m/\delta)}{B A(u)}
+\]
+with constants depending only on $C$. The lower bound does not need
+the upper procedure or the marginal restrictions.
+\uses{def:statistical-price-of-independence--budget}\end{theorem}\ReaderCites{statistical-price-of-independence--cmc,statistical-price-of-independence--arms}
+\begin{proof}
+Use the upper procedure at error $\delta/2$ and mark with $v=u/C$.
+The fixed trial limit above and \eqref{eq:statistical-price-of-independence--scale} give the upper bound.
+
+For the other direction let a coin come up heads with probability
+$L_z(x)/B$. If its mean under $U$ is less than $u$, convert a fixed
+fraction of its failures into successes to attain $u$. The mean under
+$P$ is now at most $A(u)$ by data processing. Thus each query incurs
+at most $BA(u)$ in summed information.
+
+Write $N$ for the stopping time and $E_z$ for the event of a successful
+answer at $z$. Use natural logarithms and write $\mathrm{kl}$ for
+binary relative entropy. For finitely many arms with mutually
+absolutely continuous response laws, see \cite[Lemma~1]{statistical-price-of-independence--arms}.
+The stopped change of measure extends to our settings and gives
+\[
+ BA(u)\E_z N\ \ge\
+ \sum_{i=1}^m\mathrm{kl}\big(\Pr_z(E_z),\Pr_{z^i}(E_z)\big).
+\]
+Indeed truncate at a deterministic time and pad after stopping.
+The chain rule adds only response divergences, since the design and
+mark kernels cancel given the past. Project onto success at $z$ by
+the truncation time, then use lower semicontinuity as time increases.
+We may assume finite expectations.
+
+Average over directed edges as in \cite[Appendix~C, proof of
+Proposition~8]{statistical-price-of-independence--cmc}. The first probability averages at least
+$1-\delta$. At each destination the $m$ events for its neighbours
+are disjoint errors, so the second averages at most $\delta/m$.
+Convexity bounds the average cost below by
+$\mathrm{kl}(1-\delta,\delta/m)\ge(1-\delta)\log(m/\delta)-\log 2$,
+as required.
+\end{proof}\uses{def:statistical-price-of-independence--budget,lem:statistical-price-of-independence--mark,eq:statistical-price-of-independence--scale}
+
+The conclusion still holds if the divergence restriction is relaxed to
+\[
+ \E_z\sum_{t=1}^N D_f(P_t\Vert U)\le\rho\,\E_z N
+\]
+for each parameter, where $P_t$ is the next design given the past.
+For positive finite mean length, the probability law
+$\E_z\sum_{t\le N}P_t/\E_z N$ has divergence at most $\rho$ by
+convexity. Apply the coin argument once to this law. The truncated
+information sum is bounded by the full sum of nonnegative increments.
+This allowance grows with the expected length. A fixed total allowance
+defines another problem.
+
+\subsection*{Reading the budget}
+For total variation (half the $L^1$ distance) and Pearson chi-square
+the respective answers are
+\[
+ \min(1,u+\rho),\qquad \min(1,u+\sqrt{\rho u(1-u)}).
+\]
+For relative entropy the price of raising $u$ to $a$ is
+$a\log(1/u)-H(a)-(1-a)\log(1-u)$, with $H$ binary entropy.
+For fixed $\rho>0$ this first forces $A(u)\to0$ as $u\to0$, then gives
+$A(u)\sim\rho/\log(1/u)$. For two fixed margins relative entropy
+from the product is mutual information. A density cap $H_0\ge1$
+gives $A(u)=\min(1,H_0u)$ by taking $f$ zero up to the cap and
+infinite above it.
+\section{Uniform settings for one-bit tomography}\label{sec:statistical-price-of-independence--weyl}\ReaderFocus{thm:statistical-price-of-independence--weyl}
+\ReaderCites{statistical-price-of-independence--weyl,statistical-price-of-independence--rains,statistical-price-of-independence--meckes,statistical-price-of-independence--meister,statistical-price-of-independence--luong,statistical-price-of-independence--hesterberg}
+A fresh sample consists of independent blocks of angles, of known
+total size $n$. Here are the four possible blocks of size $h$.
+Form the squared modulus of the evaluation determinant of $h$ modes,
+divided by $h!$, relative to product uniform probability. For $A_h$
+take $\exp(\mathrm i a\theta)$ on the circle and fold angles to
+$[0,\pi]$ by absolute value in $[-\pi,\pi]$. For $B_h,C_h,D_h$
+use respectively
+\[
+ \sqrt2\sin((a+1/2)\theta),\quad
+ \sqrt2\sin((a+1)\theta),\quad \sqrt2\cos(a\theta)
+\]
+on $[0,\pi]$, replacing the constant mode by $1$. In each list
+$0\le a<h$. We seek the law of the unordered folded sample.
+At settings $t\in[0,1]$ and $K\in\{1,\ldots,n\}$ we see just
+$Y=1_{\{J\ge K\}}$, where $J$ counts angles at most $\pi t$.
+
+\begin{theorem}[Two uniform settings]\label{thm:statistical-price-of-independence--weyl}
+Require each setting to be uniform under Definition~\ref{def:statistical-price-of-independence--budget}.
+For all sufficiently large $n$ and $0<\delta\le1/4$, the fixed and
+worst expected minimax costs of identifying the law have order
+\[
+ n^6\log(1/\delta)/A(n^{-1/2})
+\]
+with absolute comparison constants. In particular a conditional
+threshold cap $H_0/n$ gives a multiplier $\max(1,\sqrt n/H_0)$
+on $n^6\log(1/\delta)$.
+\uses{sec:statistical-price-of-independence--weyl,def:statistical-price-of-independence--budget}\end{theorem}\ReaderCites{statistical-price-of-independence--weyl,statistical-price-of-independence--rains,statistical-price-of-independence--meckes,statistical-price-of-independence--meister,statistical-price-of-independence--luong,statistical-price-of-independence--hesterberg}
+\begin{proof}
+We specify the two inputs from the one-bit theorem \cite{statistical-price-of-independence--weyl}.
+First take the unitary sizes obtained by adding the offsets
+$(0,2,2,2)$ or $(1,1,1,3)$ to the same small fixed fraction of $n$
+rounded down. Pad with size-one blocks to total size $n$.
+For these distinct laws the bit divergence in either direction is
+$O(n^{-6})$ at every setting and $O(n^{-13/2})$ after averaging
+over uniform thresholds at any radius
+\cite[Definition~3.2, Lemma~3.5 and proof of Corollary~4.1]{statistical-price-of-independence--weyl}.
+The distinction between the two estimates matters. The full count
+bound controls any one threshold. In the sum over thresholds the
+smaller tail at each cut charges a count only up to its distance
+from a median. The weighted coefficient estimate thus costs only
+order $\sqrt n$ before division by $n$. The stopping argument in
+that proof controls the discarded log terms even on shrinking arcs.
+This gives the lower bound by Theorem~\ref{thm:statistical-price-of-independence--transfer} with one sign.
+
+For the upper bound we recall the decoder
+\cite[Lemma~2.1 and Theorem~2.2]{statistical-price-of-independence--weyl} and change its design.
+Restriction of the orthonormal modes to the counted arc gives a Gram
+matrix with eigenvalues in $[0,1]$. Determinant expansion gives the
+law of a sum of independent Bernoulli variables with those parameters
+\cite[Propositions~1 and~2]{statistical-price-of-independence--meckes}. The trace yields the mean $g(t)$,
+with
+\[
+ g'(t)=n+\sum_{\ell=1}^{2n} c_\ell\cos(\pi\ell t),\qquad
+ c_{2j-1}=-\#B_{\ge j},\quad c_{2j}=\#D_{\ge j+1}-\#C_{\ge j}.
+\]
+Here the counts refer to blocks of at least the indicated size.
+With independent settings the comparison estimate $nY$ has conditional
+mean $J$ given the count. This is the estimate of
+\cite[Section~5]{statistical-price-of-independence--meister} for $J+1$, less one, since $J+1>K$
+means $J\ge K$. Integrating gives
+$c_\ell=2\pi\ell\,\E[(nY-nt)\sin(\pi\ell t)]$.
+The summands including the prefactor are $O(n^2)$. Rounding all
+coefficients succeeds with failure at most $1/16$ after
+$O(n^4\log n)$ trials by Hoeffding's inequality.
+
+Take differences within each parity. This determines the $B_h$ blocks
+and the unmatched $C_h,D_h$ blocks. Replace $D_1$ by $A_1$ and matched
+$C_j,D_{j+1}$ by $A_{2j+1}$ \cite[Theorem~1.7]{statistical-price-of-independence--rains}. Indeed the
+centred Fourier modes split into even and odd modes for every folded
+test. It remains to partition the residual unitary mass $s$.
+Reject impossible pilot results by returning a default answer, and
+finish immediately if $s\le1$. We now use $g$ for the predicted mean.
+On every valid candidate, right or wrong, it runs from $0$ to $n$ with
+$s\le g'\le2n$ by the mode squares.
+
+\emph{Balancing the settings.}
+Let $w=\lceil\sqrt n\rceil$. On the cyclic group of size $n$ put
+$q_b(k)$ proportional to $(1+\operatorname{dist}_n(k,b)/w)^{-2}$
+using shortest cyclic distance. The normalizer lies between $w/4$
+and $1+2w$ by counting $w$ successive terms and integral comparison.
+Draw $t$ uniformly, put $b=\lfloor g(t)\rfloor$, and set
+\[
+ p_k(t)=\Pr(K=k\mid t)=\frac{1-\alpha(t)}n+\alpha(t)q_b(k),
+ \qquad \alpha(t)=\frac{g'(t)}{4n}.
+\]
+The derivative gives the exact correction. Each column of $q$ sums
+to one, so
+\[
+ \int_0^1\alpha(t)q_b(k)\,\dd t
+ =\frac1{4n}\int_0^n q_{\lfloor y\rfloor}(k)\,\dd y=\frac1{4n}.
+\]
+Since $\int_0^1\alpha=1/4$, the threshold is uniform and
+$1/(2n)\le p_k(t)\le1/n+2/w$. The uniform component bounds the inverse
+probabilities as in a defensive mixture \cite[Section~6.1]{statistical-price-of-independence--hesterberg}.
+
+\emph{Paying for the residual mass.}
+Condition on a correct pilot. Write $F(i)=(i-g(t))^2$. Use the
+ordinary integer $b$ for the crossing estimate of \cite[proof of Theorem~2.2]{statistical-price-of-independence--weyl}.
+As in the centred tail comparisons of \cite[Sections~2.1--2.2]{statistical-price-of-independence--luong},
+only thresholds between prediction and observation need a correction. Set
+\[
+ Z=F(b)+(F(K)-F(K-1))(Y-1_{\{b\ge K\}})/p_K(t).
+\]
+Telescoping over $K$ gives $F(J)$ in conditional expectation.
+For $D=1+|J-g(t)|$ there are at most $D$ contributing steps, each
+of size at most $3D$, with reciprocal probabilities at most
+$C(n/s)w(1+D/w)^2$. Thus the conditional second moment is at most
+$2+CD^3(n/s)w(1+D/w)^2$. Bernoulli concentration gives
+$\E[D^l\mid t]\le C_l n^{l/2}$ for $l=3,4,5$. The probability floor
+also gives $|Z|\le Cn^2$, so
+\[
+ \E Z^2\le C V,\qquad V=w n^{5/2}/s\ge n^2 .
+\]
+Let $W(t)$ be the known variance from nonunitary blocks. For
+$1\le j<s$ the variable $-2\pi^2 j^2(Z-W(t))\cos(2\pi jt)$
+has mean $T_j=\sum_h a_h\min(j,h)$ for residual multiplicities $a_h$.
+Indeed at Fourier displacements $\pm j$ exactly $\min(j,h)$ modes
+in each direction leave the unitary block, giving variance terms
+$2\min(j,h)\sin^2(\pi jt)/(\pi j)^2$ by Parseval. The endpoints
+are $T_0=0,T_s=s$.
+
+Since $W(t)\le n/4$, subtracting it costs only a constant factor in
+the second moment bound. Take $\lceil Ls^4V\rceil$ fresh trials with $L$ a large
+constant. Take as knots of each candidate partition the distinct part sizes
+and both endpoints $0,s$, with the endpoint heights fixed. Accept a partition if its heights are within $(1+d_j)/32$
+of the empirical means, where $d_j$ measures distance to its nearest
+part size or endpoint. For the true partition the variance and range
+bounds $Cj^4V,Cj^2n^2$ give Bernstein exponent at least
+$cL(s/j)^2(1+d_j)$. For $j$ more than twice its nearest knot $i$
+the exponent dominates $cLj/2$, giving a geometric tail. Otherwise
+summing over distances on both sides of $i$ costs at most
+$C\exp(-c'L(s/i)^2)\le C'\exp(-c'L/2)i/s$, summable uniformly
+since distinct positive knots sum to at most $2s$. Failure is below
+$1/16$ for large $L$. At a knot missing from another candidate, take
+the distance $r$ to its nearest knot in the other candidate.
+The centred second difference at spacing $r$ has magnitude at least
+$r$ by the integer slope drop, versus zero for the other partition.
+The bands allow at most $8(1+2r)/32<r$. Thus knots agree, then their
+integer heights agree, determining every multiplicity by differencing.
+
+Finally $s^4 V=w n^{5/2}s^3=O(n^6)$. The bandwidth saved when $s$
+is small pays for the factor $n/s$. Repeat independently and take
+a majority for error $\delta$. Every useful query has density
+$O(\sqrt n)$, including the pilot and independent padding. Apply
+Theorem~\ref{thm:statistical-price-of-independence--transfer} with $u=n^{-1/2}$.
+\end{proof}
+\uses{thm:statistical-price-of-independence--transfer,def:statistical-price-of-independence--budget}
+\section{Which sets can we sample efficiently?}\label{sec:statistical-price-of-independence--geometry}\ReaderFocus{thm:statistical-price-of-independence--trace}\ReaderCites{statistical-price-of-independence--bull,statistical-price-of-independence--wdm}
+In Figure~\ref{fig:statistical-price-of-independence--cells} the diagonal and the horizontal line need
+equally many cells. What matters is how many of those cells fall in
+one row or column. We can ask the same question when several dials
+together must have a prescribed distribution.
+
+Take $r$ blocks of positive dimensions summing to $D$, with $U$
+uniform on $[0,1]^D$. Fix a family $\mathcal H$ of nonempty sets of
+blocks covering all the blocks. For each view $e\in\mathcal H$, the
+projection $\pi_e$ keeps the blocks in $e$, of total dimension $d_e$.
+Require $\pi_e x$ to be uniform at every history. Views may overlap.
+
+At $x$ observe a fresh Gaussian of mean $F(x)$ and variance one,
+or in the binary model a bit of mean $1/2+F(x)/4$. In either model
+the unknown function $F:[0,1]^D\to[-1,1]$ satisfies
+\[
+ |F(x)-F(y)|\le\|x-y\|_\infty^\beta,\qquad 0<\beta\le1 .
+\]
+We want to estimate its restriction to a known compact set $S$,
+the trace, with uniform error at most $\epsilon$ except with
+probability $\delta$. For comparison, Bull \cite[Theorems~5--6]{statistical-price-of-independence--bull}
+studies sequential design on an interval. Wang, Deb and Mukherjee
+\cite[Theorem~2.1]{statistical-price-of-independence--wdm} study pointwise rates with different source
+and target distributions. Here the learner chooses the source
+subject to the views and must succeed on all of $S$ at once.
+
+\begin{theorem}[The projection criterion]\label{thm:statistical-price-of-independence--trace}
+In either trace model above suppose $S$ carries a probability $\nu$
+such that, for some $0<s<D$ and constants $0<c\le C$,
+\[
+ c t^s\le \nu(B(x,t))\le C t^s
+ \qquad(x\in S,\ 0<t\le t_0)
+\]
+for some $t_0>0$. Use closed balls in the maximum norm.
+Put $h=\epsilon^{1/\beta}$. For all sufficiently small $\epsilon>0$
+and $0<\delta\le1/4$, the minimax fixed and worst expected costs
+with freely chosen settings have order
+\[
+ \epsilon^{-2}h^{-s}\log(h^{-s}/\delta).
+\]
+With the prescribed views and unlimited dependence this order holds
+if and only if every projection of $\nu$ onto a view has bounded
+Lebesgue density. For necessity it suffices to attain the upper order
+in worst expected length at $\delta=1/4$ for all small $\epsilon$.
+When the density condition holds, both costs under
+Definition~\ref{def:statistical-price-of-independence--budget} have order
+\[
+ \frac{\epsilon^{-2}h^{-s}\log(h^{-s}/\delta)}{A(h^{D-s})}.
+\]
+The constants may depend on the geometry, views and $\beta$.
+\uses{sec:statistical-price-of-independence--geometry,def:statistical-price-of-independence--budget}\end{theorem}\ReaderCites{statistical-price-of-independence--kellerer-mass,statistical-price-of-independence--wn-gluing-all-k-subsets,statistical-price-of-independence--wn-gluing-m-laws-of-k-variables}
+
+\begin{proof}
+A maximal $t$-separated set in $S$ has size comparable to $t^{-s}$.
+Indeed the balls of radius $t$ cover $S$ and those of radius $t/3$
+are disjoint. The small balls will also tell us how many centres can
+compete for the same part of a view.
+
+Write $\asymp$ for comparison up to fixed positive factors and
+$\lesssim$ for its upper bound direction.
+
+\emph{The cost of learning the signs.}
+Take centres $x_1,\ldots,x_m$ in any nonempty compact subset of $S$,
+maximal at separation $4R$, where $R=(4\epsilon)^{1/\beta}$.
+For $z\in\{-1,1\}^m$ use
+\[
+ F_z(x)=2\epsilon\sum_{i=1}^m z_i
+             (1-\|x-x_i\|_\infty/R)_+^\beta .
+\]
+Each bump has H\"older constant $1/2$. Different supports are at
+least $2R$ apart, so the largest possible jump $4\epsilon$ fits
+the same unit H\"older bound. The functions lie in $[-1,1]$ for
+small $\epsilon$, and success recovers every sign at the centres.
+Only one sign flip can affect a given response. Its relative entropy
+is at most $8\epsilon^2$ for the Gaussian. For the bit the probabilities
+lie in $[1/4,3/4]$ and differ by at most $\epsilon$, so the bound
+by chi-square gives the same estimate.
+
+Thus $L_z$ vanishes off the union of the radius-$R$ balls. If each
+query hits that union with probability at most $w$ given the past,
+the stopped comparison in Theorem~\ref{thm:statistical-price-of-independence--transfer} gives
+\begin{equation}\label{eq:statistical-price-of-independence--trace-hits}
+ \sup_z\E_z N\ \gtrsim\ \epsilon^{-2}m\log(m/\delta)/w .
+\end{equation}
+Taking all of $S$ for the packing and $w=1$ gives the free lower
+bound. For the budgeted bound $m\asymp h^{-s}$ and the union has
+$U$-mass at most $m(2R)^D=O(h^{D-s})$. Thus we may take
+$u=h^{D-s}$ and $B$ a sufficiently large constant times $\epsilon^2$
+in Theorem~\ref{thm:statistical-price-of-independence--transfer}.
+
+\emph{The obstruction in one view.}
+Fix a closed ball of radius $a>0$ in view $e$ whose preimage in
+$S$ has $\nu$-mass $p>0$. Pack only that preimage. By covering it
+and packing in all of $S$ we have
+$p h^{-s}\lesssim m\lesssim h^{-s}$, uniformly in the ball.
+Every hit projects into the ball enlarged to radius $a+R$. Uniformity
+in this view gives $w=(2(a+R))^{d_e}$ as an upper bound.
+If the free upper order holds at $\delta=1/4$, \eqref{eq:statistical-price-of-independence--trace-hits}
+forces
+\[
+ p\,\frac{\log(4m)}{\log(4h^{-s})}\ \lesssim\ (2(a+R))^{d_e}.
+\]
+Hold the ball fixed as $h$ tends to zero. The logarithm ratio tends
+to one, so $p\lesssim a^{d_e}$ with the same constant for every
+ball. This bounds the projected mass of every dyadic cube by a
+constant times its volume. Decompose relatively open sets into
+disjoint dyadic cells, assigning boundary points consistently, then
+use outer regularity. This gives the required bounded density.
+
+\emph{A design near the trace.}
+Set $t=(\epsilon/4)^{1/\beta}$ and take a maximal $t$-separated set
+of $M\asymp h^{-s}$ centres in $S$. Choose a centre uniformly, retain
+its index and sample uniformly in its radius-$t$ box clipped to the
+cube. Call this law $G$. Each box has volume at least $t^D$, and
+only a bounded number can contain any one point by separation.
+Thus $\dd G/\dd U\lesssim 1/(Mt^D)\asymp 1/u$.
+
+Under $G$ we predict at each point of $S$ by averaging responses
+with the nearest centre's index, breaking ties by index. For bits
+use four times the mean minus two. The bias is at most
+$(2t)^\beta\le\epsilon/2$ throughout the cell. This procedure also
+works if a fixed fraction $\eta>0$ of independent draws are marked
+draws from $G$ and we discard the rest. Each index then has probability
+$\eta/M$ per trial. In a sufficiently large constant times
+$M\epsilon^{-2}\log(M/\delta)$ trials, binomial lower tails give
+at least half the expected count at every index except with probability
+$\delta/2$. Conditional on the settings and marks, Gaussian or bounded
+noise tails and a union bound give errors from noise at most
+$\epsilon/2$ everywhere except with probability $\delta/2$.
+This proves the free upper bound with $\eta=1$.
+
+\emph{Keeping the views exact.}
+Assume the projected densities are bounded. For $e\in\mathcal H$,
+the density $g_e$ of the view under $G$ at $y$ is at most
+$1/(M t^{d_e})$ times the number of centres projecting within $t$
+of $y$. Their disjoint balls of radius $t/3$ each carry
+$\nu$-mass at least $c(t/3)^s$ and all project within $2t$ of $y$.
+Together they carry at most a constant times $t^{d_e}$. Hence
+$g_e\le L$ for some common constant $L\ge1$. Integration gives the
+same bound on every intersection of views.
+
+We use Kellerer's signed extension \cite[p.~179, (1)]{statistical-price-of-independence--kellerer-mass}
+with uniform auxiliary factors, as in the marginal problems of
+Chapters~\href{https://tavisrudd.github.io/init-working-notes/positivity-and-hidden-structure.pdf\#nameddest=part.D43}{D43} and~\href{https://tavisrudd.github.io/init-working-notes/positivity-and-hidden-structure.pdf\#nameddest=part.D45}{D45}
+\cite{statistical-price-of-independence--wn-gluing-all-k-subsets,statistical-price-of-independence--wn-gluing-m-laws-of-k-variables}.
+Regard each intersection density as a function on the whole cube
+constant in the other coordinates, with $g_\varnothing=1$. Put
+\[
+ J=\sum_{\varnothing\ne I\subseteq\mathcal H}
+      (-1)^{|I|+1}g_{\bigcap_{e\in I}e},
+ \qquad K=(2^{|\mathcal H|}-1)L .
+\]
+Integrate out the coordinates outside a view $e$. Each nonempty
+$I$ missing $e$ cancels with $I\cup\{e\}$, since both project to
+the same intersection density. The singleton $\{e\}$ leaves $g_e$.
+Thus $J$ integrates to one and $|J|\le K$. With $\eta=1/(2K)$ take
+\[
+ P=\eta G+(1-\eta J)U .
+\]
+The second term has density at least $1/2$. Each view now has
+density $\eta g_e+1-\eta g_e=1$. We can mark the first component,
+and the density of $P$ is still $O(1/u)$. This gives the upper
+procedure of Theorem~\ref{thm:statistical-price-of-independence--transfer}, which preserves the marks
+when simulating the design under the divergence budget.
+\end{proof}\uses{thm:statistical-price-of-independence--transfer}
+
+\subsection*{Three examples}
+For the diagonal in Figure~\ref{fig:statistical-price-of-independence--cells} use the law of $(x,x)$
+for uniform $x$. More generally the graph of a Lipschitz map of
+the unit $d$-cube to itself preserving volume has the same property.
+The first projection and the graph map bound the mass of a graph
+ball above and below by constant multiples of its radius to the
+power $d$. Both margins are uniform. For overlapping views take
+three circles with periodic distance and the law of
+$(x,y,x+y\bmod 1)$ for independent uniform $x,y$. The same ball
+proof works across the seams. Every pair has uniform product law,
+so even exact pairwise independence allows the full gain.
+
+On $[0,1]^d\times\{0\}$ with two uniform $d$-dimensional margins,
+all the lower-bound balls project into one ball of radius $R$ in
+the second block. Equation~\eqref{eq:statistical-price-of-independence--trace-hits} gives the cost
+$\epsilon^{-2}h^{-2d}\log(h^{-d}/\delta)$ up to constants even
+with unlimited dependence. Independence attains it. Each net box
+has probability at least $t^{2d}$, so the same averaging argument
+works using every observation in each box that contains it.
+\section{The cost of waiting for a coin}\label{sec:statistical-price-of-independence--races}\ReaderFocus{thm:statistical-price-of-independence--race}
+\ReaderCites{statistical-price-of-independence--wn-exact-verdict-by-races,statistical-price-of-independence--merge,statistical-price-of-independence--arms}
+Now the answer itself must have a prescribed law. Let $\sigma$ be
+the logistic function $\sigma(y)=1/(1+\exp(-y))$. Two coins have unknown
+probabilities $p,q\in(0,1)$. Set $s=\operatorname{logit}p+
+\operatorname{logit}q$, using the inverse of $\sigma$. We want one
+bit of probability $\sigma(ms)$ for a positive integer $m$. This is
+the verdict from $m$ copies of each coin in the race problem
+\cite{statistical-price-of-independence--wn-exact-verdict-by-races}. For $m=1$ one can flip both coins
+until they agree \cite[Algorithm~1 and Proposition~1]{statistical-price-of-independence--merge}.
+
+There is a constraint on access. Two selectors are individually uniform
+on $\{1,\ldots,k\}$, $k\ge2$. A match gives a fresh $p$ flip and a
+mismatch a fresh $q$ flip. We see the selectors and the flip.
+
+\begin{theorem}[Exact verdict]\label{thm:statistical-price-of-independence--race}
+Among procedures stopping almost surely and exact for every $p,q$,
+the least expected number of queries at each $p,q$ under
+Definition~\ref{def:statistical-price-of-independence--budget} has order $L/A(1/k)$, where
+\[
+ L=\frac{m\tanh(ms/2)}{p+q-1}\quad(s\ne0),\qquad
+ L=\frac{m^2}{2p(1-p)}\quad(s=0).
+\]
+One fixed design with independent repetitions attains this order
+simultaneously for all coin probabilities.
+\uses{sec:statistical-price-of-independence--races,def:statistical-price-of-independence--budget}\end{theorem}\ReaderCites{statistical-price-of-independence--wn-exact-verdict-by-races,statistical-price-of-independence--arms}
+\begin{proof}
+Take the alternating walk of \cite{statistical-price-of-independence--wn-exact-verdict-by-races}.
+In units of two steps, add one for two successes, subtract one for
+two failures, and stay put otherwise. Start at zero and stop at
+$\pm m$. The ratio of upward to downward probabilities is $\exp(s)$,
+so gambler's ruin gives upper exit probability $\sigma(ms)$.
+The number of pairs has finite mean since from any transient state $2m$ consecutive upward
+moves force an exit. Wald's identity gives mean $L$ from the drift
+$p+q-1$. At zero drift use the second moment with variance
+$2p(1-p)$ per pair.
+
+Draw matches with probability $r=\min(A(1/k),1/2)$ and sample uniformly
+within each class. Both selectors stay uniform. The density is constant
+on each class, so the divergence is the binary cost, feasible by
+convexity. Queue the flips until the walk can finish. Imagine two
+independent stacks of flips prepared before drawing the selectors.
+The number of pairs needed is then independent of the arrivals.
+The time to collect both queues is at most the sum of the two
+collection times, with mean $L(1/r+1/(1-r))\le4L/A(1/k)$.
+
+Conversely, let $H_p$ count the $p$ flips. By data processing on
+the match event, $\E H_p\le A(1/k)\E N$. Changing only $p$ to
+$p'$ gives, with $s'=\operatorname{logit}p'+\operatorname{logit}q$,
+\[
+ \E H_p\,\mathrm{kl}(p,p')\ge
+ \mathrm{kl}(\sigma(ms),\sigma(ms'))
+\]
+by the stopped argument of Theorem~\ref{thm:statistical-price-of-independence--transfer}
+\cite[Lemma~1]{statistical-price-of-independence--arms}. We prove $\E H_p\ge cL$. Complement both
+coins and the verdict if necessary to take $s\ge0$.
+
+Write $\theta=\operatorname{logit}p$ and $d=p+q-1$.
+For $0<s\le1$ reflect the total log odds as in
+\cite{statistical-price-of-independence--wn-exact-verdict-by-races}, here shifting only $\theta$ by $-2s$. The output divergence is
+$ms\tanh(ms/2)$. Since $|(\log\sigma')'|\le1$, integrating the
+curvature of $\log(1+\exp\theta)$ gives input divergence at most
+$2e^2s^2p(1-p)$, while
+$d=\sigma(\theta)-\sigma(\theta-s)\ge e^{-1}sp(1-p)$.
+These bounds imply the claim. At zero shift from $s=0$, taking
+the ratio of second derivatives gives $\E H_p\ge m^2/(4p(1-p))$.
+
+For $s\ge1$ use $d=(1-e^{-s})pq$. If $q\ge1/2$, a positive
+verdict requires at least $m$ successes of the first type
+\cite{statistical-price-of-independence--wn-exact-verdict-by-races}. Indeed a finite stopped record with
+fewer such successes and positive probability would give a lower
+power of $p$ than the required $O(p^m)$ as $p\downarrow0$ with $q$
+fixed. Thus $p\E H_p\ge m\sigma(ms)$ and $d\ge(1-e^{-1})p/2$.
+If $q<1/2$ choose $s'=-1$. The output divergence is at least
+$m\tanh(m/2)$, while $p>p'$ gives
+$\mathrm{kl}(p,p')\le-\log p'=\log(1+eq/(1-q))\le2eq$.
+Now $p\ge\sigma(1)$ so $d$ is comparable to $q$. This finishes
+the lower bound.
+\end{proof}
+\uses{def:statistical-price-of-independence--budget,thm:statistical-price-of-independence--transfer}
+\section{Buying a batch of quadrature nodes}\label{sec:statistical-price-of-independence--circle}\ReaderFocus{thm:statistical-price-of-independence--circle}
+\ReaderCites{statistical-price-of-independence--ksw,statistical-price-of-independence--circle,statistical-price-of-independence--coverage,statistical-price-of-independence--nsu}
+Take $M$ points on the circle $\mathbb T=\mathbb R/\mathbb Z$, each
+uniform. We can choose their whole joint law $P$ under one budget
+$D_f(P\Vert U)\le\rho$, with $P\ll U$ and $U$ the law of $M$
+independent uniform points. Requiring uniformity conditional on earlier
+points would force $P=U$. Here rotating a successful configuration
+through a uniform angle keeps every point uniform. This lets us spend
+the entire budget on the probability of success.
+
+\begin{proposition}[Pricing a rotation-invariant event]\label{prop:statistical-price-of-independence--rotation}
+Let $E$ be a measurable event unchanged by rotating all $M$ points
+together. Write $u=U(E)$. Under the batch constraint above with
+$f,\rho$ as in Definition~\ref{def:statistical-price-of-independence--budget}, the maximum of $P(E)$ is
+$A(u)$ for $0<u<1$ and $u$ at the endpoints. For a target $0<Q<1$ put
+\[
+ b=\inf\{0<t\le Q:D_f(\operatorname{Ber}(Q)\Vert
+                          \operatorname{Ber}(t))\le\rho\}.
+\]
+We can attain at least $Q$ exactly when $u>0$ and $u\ge b$.
+\uses{sec:statistical-price-of-independence--circle,def:statistical-price-of-independence--budget}\end{proposition}\ReaderCites{statistical-price-of-independence--ksw}
+\begin{proof}
+Projecting onto the indicator bounds success by the binary maximum,
+as in \cite[Lemma~3.11]{statistical-price-of-independence--ksw}. For $0<u<1$, each coordinate under
+$U$ conditional on $E$ or on its complement is rotation invariant,
+hence uniform. Mix these two laws with probabilities $v$ and $1-v$.
+The density is $v/u$ on $E$ and $(1-v)/(1-u)$ elsewhere, so the
+divergence is exactly the binary cost. Absolute continuity settles
+$u=0,1$.
+
+For $u\ge Q$ use $U$. For $0<u<Q$ convexity in the first law lets
+us lower any feasible success above $Q$ to $Q$. The set defining $b$
+contains $Q$ and is an upper interval. Indeed, replacing the coin
+with a fresh $Q$-coin with a fixed probability leaves its target law
+unchanged and moves $t$ toward $Q$ at no increase in cost. Lower
+semicontinuity includes the left endpoint whenever $b>0$.
+\end{proof}\uses{def:statistical-price-of-independence--budget}
+
+\subsection*{How many nodes buy exact integration?}
+Let $k\ge1$ and $h\ge0$ be integers. After an adversary deletes up to
+$h$ indices, we want to integrate every real trigonometric polynomial
+$g$ of degree at most $k$ by one choice of weights on the surviving
+indices $S$. For nodes $x_i$ this means
+\begin{equation}\label{eq:statistical-price-of-independence--circle-rule}
+ \sum_{i\in S}w_i g(x_i)=\mu g,\qquad
+ \mu g=\int_{\mathbb T}g\,\dd\mu ,
+\end{equation}
+where $\mu$ is uniform probability. We may choose the weights after
+the deletion. Success requires a solution for every deletion, with
+$w_i\ge0$ or with specified bounds $c/M\le w_i\le B/M$.
+These events are rotation invariant by translation of the polynomials.
+They are closed since the constant fixes the sum of the weights at one
+and we can project from a compact set of weights for each deletion.
+
+Independent nodes need about $k\log k$ draws when $h=0$
+\cite[Theorem~1.1]{statistical-price-of-independence--circle}. For a joint design we need the independent
+success probability to reach only $b$. Suppose $b>0$ and write
+\[
+ J=\log(1/b),\qquad L=\log\frac{k}{1+J}.
+\]
+The scale $L$ comes from allowing the expected number of local failures
+to be of order $1+J$ instead of order one.
+
+\begin{theorem}[Batch quadrature after deletions]\label{thm:statistical-price-of-independence--circle}
+Fix $0<Q<1$. Let $k\to\infty$ with batch budget $\rho$ allowed to
+vary, $b>0$, $L\to\infty$ and $h/L\to a\in[0,\infty]$.
+Set $C(0)=1$ and for $0<a<\infty$ take the unique $C(a)>a$ satisfying
+\[
+ C(a)-a+a\log(a/C(a))=1 .
+\]
+Let $T=C(a)kL$ for finite $a$ and $T=kh$ for $a=\infty$.
+Suppose $M/T\to s\in(0,\infty)$. For all sufficiently large $k$,
+if $s<1$ no allowed batch law achieves success probability at least $Q$
+even with nonnegative weights. If $s>1$ an allowed law achieves at least
+$Q$ with $c/M\le w_i\le B/M$ for constants $0<c<B$ depending only
+on $s,a$.
+\uses{sec:statistical-price-of-independence--circle,prop:statistical-price-of-independence--rotation,eq:statistical-price-of-independence--circle-rule}\end{theorem}\ReaderCites{statistical-price-of-independence--circle,statistical-price-of-independence--coverage}
+
+For relative entropy the binary cost at $b$ equals $\rho$. Since
+$b\le Q$, the formula in Section~\ref{sec:statistical-price-of-independence--design} gives
+$J=\rho/Q+O_Q(1)$. Thus we may use $\log(k/(1+\rho))$ in place of
+$L$. With no deletions, a budget $\rho=k^\alpha$ for $0<\alpha<1$
+lowers the leading node count to $(1-\alpha)k\log k$. A fixed budget
+leaves that leading count at $k\log k$.
+
+\subsection*{What the nodes must cover}
+The constant $C(a)$ also appears in the coverage laws of Penrose
+\cite[Section~4, definition after (4.3) and Theorem~4.1]{statistical-price-of-independence--coverage}. For independent positive
+quadrature see also Neumayer, Sch\"afer and Ullrich
+\cite[Theorem~1.1 and Remark~1.2]{statistical-price-of-independence--nsu}. Here independent success can
+be exponentially rare. We use the deterministic tests of
+\cite[Lemmas~2.1, 3.2 and 4.1, Proposition~5.1]{statistical-price-of-independence--circle}
+and estimate the probability of passing them.
+
+\begin{proof}[Proof of Theorem~\ref{thm:statistical-price-of-independence--circle}]
+Put $m=M/k$. Then $m\to\infty$, $h/M\to0$ and $1+J=ke^{-L}=o(k)$.
+For a Poisson count with mean $y$ and cutoff $0\le v<y$, write
+\[
+ I(y,v)=y-v+v\log(v/y),\qquad I(y,0)=y .
+\]
+The probability of at most $v$ points is at most $e^{-I(y,v)}$
+by exponential Markov. For integer $v$, the single term at $v$
+gives a lower bound $\exp(-I(y,v)-O(\log(v+2)))$ by Stirling.
+The function $I(y,a)$ increases from zero to infinity for $y>a$,
+giving the stated uniqueness.
+
+\paragraph{Below the threshold.}
+By the sign test \cite[Lemma~2.1]{statistical-price-of-independence--circle}, an empty open arc longer
+than $1/(k+1)$ rules out nonnegative weights. Each of
+$\lfloor k/(1+\xi)\rfloor$ disjoint open arcs of length
+$(1+\xi)/k$ must therefore start with more than $h$ points, for any
+small fixed $\xi>0$. If $a=\infty$, choose $1/(1+\xi)>s$.
+The required total then exceeds $M$.
+
+For finite $a$, choose $s<s'<1$ with $s'C(a)>a$. Adding points
+only helps these counts. Draw a Poisson number with mean
+$(1+\xi)\lceil s'C(a)kL\rceil$ of independent uniform points.
+With probability at least half there are at least $M$ points for
+large $k$. The number drawn is independent of the sequence of positions,
+so $u$ is at most twice the probability that all the Poisson counts
+pass. Those counts are independent with common mean $y$ satisfying
+$y/L\to(1+\xi)^2s'C(a)$. Since $I(s'C(a),a)<1$, small $\xi>0$
+gives $I(y,h)/L$ bounded strictly below one. The single term bound
+gives failure probability at least $e^{-(1-\beta)L}$ per arc for
+some $\beta>0$, also when $a=0$. Thus
+\[
+ u\le 2\exp\big(-\lfloor k/(1+\xi)\rfloor e^{-(1-\beta)L}\big)<e^{-J}
+\]
+eventually, since $ke^{-(1-\beta)L}=(1+J)e^{\beta L}$.
+
+\paragraph{Above the threshold.}
+Here we need a lower bound on $u$. We recall which counts
+suffice in the proof of \cite[Lemma~4.1]{statistical-price-of-independence--circle}. Fix $r<1$ close
+to one and $0<\tau'<1/2$ small. Choose $0<\eta,\sigma<1$ with
+$(1-\sigma)/(1+\eta)>r$. The local margin lemma
+\cite[Lemma~3.2]{statistical-price-of-independence--circle} supplies $R>1$, $\delta,\gamma>0$.
+Use $k$ equal bins and a regular mesh of $\lceil k/\zeta\rceil$
+cells, for sufficiently small fixed $\zeta>0$. Require
+\begin{enumerate}
+\item at most $Dm$ nodes in each bin, for a fixed large $D$,
+\item more than $h+\tau'm$ nodes in each union of mesh cells of total
+length at least $r/k$ contained in a window of length $2R/k$.
+\end{enumerate}
+Indeed, after the adversary acts, allow up to
+$\lfloor\tau'm/(\lceil2R\rceil+2)\rfloor$ further deletions in
+each bin. The survivors are nonempty and each window loses at most
+$h+\tau'm$ nodes. A failure of the local margin's gap condition gives,
+in one window, portions of gaps longer than $\delta/k$ with total
+length at least $(1-\sigma)/(k+\lfloor\eta k\rfloor)$. At most two
+portions are clipped by the window, so there are at most $2+2R/\delta$
+portions. Rounding each strictly inward to mesh cells loses at most
+$2\zeta/k$ per portion. Their union still has length at least $r/k$
+and contains only deleted nodes, contradicting the second test.
+Thus every polynomial nonnegative on the remainder has integral at
+least $\gamma$ times its $L^1(\mu)$ norm. Together with the first
+test and the extra deletions this gives the deterministic hypotheses
+of \cite[Proposition~5.1]{statistical-price-of-independence--circle} for the weight bounds.
+
+Run a rate-one Poisson process with independent uniform positions.
+Check the lower counts at time $(1-\xi)M$ and the upper counts at time
+$(1+\xi)M$, as in Figure~\ref{fig:statistical-price-of-independence--bracket}. For finite $a$ we have
+$I(sC(a),a)>1$. By continuity, choosing $\xi,1-r,\tau'$ sufficiently
+small makes
+\[
+ I((1-\xi)rm,h+\tau'm)\ge(1+\beta)L
+\]
+for some $\beta>0$, with the cutoff below the mean. For $a=\infty$
+take $(1-\xi)r-\tau'>1/s$ to get a rate bounded below by a positive
+multiple of $h$. The bin upper tails satisfy the same respective
+bounds for sufficiently large $D$, by the Poisson upper-tail estimate
+$(e(1+\xi)/D)^{Dm}$. Thus every test fails with probability
+at most $p=o(e^{-L})$.
+
+There are $O(k)$ tests since a window meets only a bounded number of
+consecutive cells. Each test overlaps at most $\Delta=O(1)$ others and
+is independent of the entire collection on disjoint spatial supports,
+even across the two times. The product form of the Lov\'asz local
+lemma gives probability at least $(1-2p)^{O(k)}$ of passing them all.
+Indeed, condition on any other tests passing. First condition on the
+nonneighbours passing, which leaves failure probability at most $p$.
+By induction on the conditioning set, imposing the neighbours one by
+one costs a factor at most $(1-2p)^{-\Delta}$ in total, giving at most
+$2p$ since $p\to0$. Multiplying conditional success probabilities proves
+the bound.
+
+Except with probability $\exp(-\Omega(M))$ the two times bracket the
+$M$th arrival by Poisson concentration. On this event both tests transfer
+to the first $M$ positions by monotonicity in opposite directions.
+Those positions have law $U$. Subtracting the bracketing error leaves
+\[
+ u\ge \exp(-O(kp))-\exp(-\Omega(M))\ge \exp(-o(1+J))>b
+\]
+eventually, since $kp=o(1+J)$ and $J\ge\log(1/Q)>0$.
+Proposition~\ref{prop:statistical-price-of-independence--rotation} gives the conclusions on both sides.
+\end{proof}\proves{thm:statistical-price-of-independence--circle}\uses{prop:statistical-price-of-independence--rotation,eq:statistical-price-of-independence--circle-rule}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\draw[->] (0,0)--(12,0) node[right]{time};
+\foreach \t in {0.4,1.0,1.4,2.2,2.6,3.7,4.5,5.7,6.5,7.6,8,9.2,10.6,11.4}
+  \fill (\t,0) circle (1.6pt);
+\foreach \t in {3,9.8}\draw[dashed] (\t,-.32)--(\t,1.34);
+\draw (6.5,-.32)--(6.5,1.34);
+\node[below] at (3,-.32) {$(1-\xi)M$};
+\node[below] at (6.5,-.32) {$M$th arrival};
+\node[below] at (9.8,-.32) {$(1+\xi)M$};
+\draw[->,thick] (3,.54)--(6.4,.54) node[midway,above]{counts rise};
+\draw[->,thick] (9.8,.54)--(6.6,.54) node[midway,above]{counts fall};
+\node[anchor=east] at (2.9,.54) {lower test};
+\node[anchor=west] at (9.9,.54) {upper test};
+\end{tikzpicture}
+\caption{One Poisson process, shown schematically. Each dot supplies a
+uniform node. If the random arrival falls between the two fixed times,
+the first $M$ nodes inherit both bounds.}
+\label{fig:statistical-price-of-independence--bracket}
+\end{figure}
+\section{When coupling cannot help}\label{sec:statistical-price-of-independence--limits}
+\ReaderCites{statistical-price-of-independence--wn-each-pair-duels-once,statistical-price-of-independence--wn-uniform-pair-sampling}
+The selector in Section~\ref{sec:statistical-price-of-independence--races} can make a rare match frequent.
+A different exact sampler needs to see almost every individual label.
+Let $n$ labels have positive weights. Each trial draws two distinct
+labels, each uniform given the past. One wins with probability
+proportional to its weight within the pair. The sampler must return
+one label with probability proportional to its weight among all labels,
+for every vector of weights.
+
+Even at equal weights every such procedure takes at least
+$n(H_n-1)/4$ queries in expectation, where $H_j=\sum_{i=1}^j1/i$.
+Indeed every label except the output must have lost
+\cite{statistical-price-of-independence--wn-each-pair-duels-once,statistical-price-of-independence--wn-uniform-pair-sampling}. Otherwise
+a finite stopped event of positive probability would omit a label
+that never lost. Increasing its weight only increases the probability
+of its recorded wins, yet the chance of omitting it must tend to zero.
+
+Stop counting when at most one label is still unseen. With $j\ge2$
+unseen, let $d$
+count newly seen labels in the next pair. Its conditional mean is
+$2j/n$ by the margins. Since $d\le2$, the potential $H_{\max(j,1)}$ drops by at
+most $2d/j$. Summing to a truncated stopping time and passing to
+the limit proves the bound. For bounded ratios of largest to smallest
+weight this order is attained by uniformly sampled pairs in random
+order \cite{statistical-price-of-independence--wn-uniform-pair-sampling}.
+
+Here every admissible coupling pays for the same missing labels.
+The useful question before evaluating a divergence budget is whether
+the required margins allow enough visits to the informative settings.
+The projection criterion gives one way to decide this. Once those
+visits can be arranged at the reciprocal density scale of
+Theorem~\ref{thm:statistical-price-of-independence--transfer}, a single binary probability determines
+their cost.
+{\microtypesetup{protrusion=false}
+\begin{thebibliography}{10}
+
+\bibitem{statistical-price-of-independence--binette}
+Olivier Binette.
+\newblock A note on reverse {Pinsker} inequalities.
+\newblock
+  \href{https://arxiv.org/abs/1805.05135v2}{\texttt{arXiv:1805.05135v2}}, 2019.
+
+\bibitem{statistical-price-of-independence--block}
+Adam Block and Yury Polyanskiy.
+\newblock The sample complexity of approximate rejection sampling with
+  applications to smoothed online learning.
+\newblock
+  \href{https://arxiv.org/abs/2302.04658v3}{\texttt{arXiv:2302.04658v3}}, 2024.
+
+\bibitem{statistical-price-of-independence--bull}
+Adam~D. Bull.
+\newblock Spatially-adaptive sensing in nonparametric regression.
+\newblock \href{https://arxiv.org/abs/1207.0327v4}{\texttt{arXiv:1207.0327v4}},
+  2013.
+
+\bibitem{statistical-price-of-independence--cmc}
+James Cheshire, Pierre Menard, and Alexandra Carpentier.
+\newblock The influence of shape constraints on the thresholding bandit
+  problem.
+\newblock In {\em Proceedings of the 33rd Conference on Learning Theory},
+  volume 125 of {\em Proceedings of Machine Learning Research}, 2020.
+\newblock
+  \href{https://proceedings.mlr.press/v125/cheshire20a.html}{Proceedings
+  version}.
+
+\bibitem{statistical-price-of-independence--hesterberg}
+Tim Hesterberg.
+\newblock Weighted average importance sampling and defensive mixture
+  distributions.
+\newblock {\em Technometrics}, 37(2):185--194, 1995.
+\newblock \href {https://doi.org/10.1080/00401706.1995.10484303}
+  {\path{doi:10.1080/00401706.1995.10484303}}.
+
+\bibitem{statistical-price-of-independence--arms}
+Emilie Kaufmann, Olivier Capp{\'e}, and Aur{\'e}lien Garivier.
+\newblock On the complexity of best-arm identification in multi-armed bandit
+  models.
+\newblock \href{https://arxiv.org/abs/1407.4443v2}{\texttt{arXiv:1407.4443v2}},
+  2016.
+
+\bibitem{statistical-price-of-independence--kellerer-mass}
+Hans~G. Kellerer.
+\newblock Ma{\ss}theoretische {M}arginalprobleme.
+\newblock {\em Mathematische Annalen}, 153:168--198, 1964.
+\newblock \href {https://doi.org/10.1007/BF01360315}
+  {\path{doi:10.1007/BF01360315}}.
+
+\bibitem{statistical-price-of-independence--ksw}
+Daniel Kuhn, Soroosh Shafiee, and Wolfram Wiesemann.
+\newblock Distributionally robust optimization.
+\newblock {\em Acta Numerica}, 34:579--804, 2025.
+\newblock \href {https://doi.org/10.1017/S0962492924000084}
+  {\path{doi:10.1017/S0962492924000084}}.
+
+\bibitem{statistical-price-of-independence--luong}
+Khang Luong, Dinh~Thai Son, Hoang Ta, Hung~The Tran, and Tuan~Quang Dam.
+\newblock Nearly optimal fixed-confidence best-arm identification with 1-bit
+  feedback, 2026.
+\newblock \href{https://arxiv.org/abs/2610.02771v2}{arXiv:2610.02771v2}.
+
+\bibitem{statistical-price-of-independence--meckes}
+Elizabeth~S. Meckes and Mark~W. Meckes.
+\newblock Spectral measures of powers of random matrices.
+\newblock \href{https://arxiv.org/abs/1210.2681v3}{\texttt{arXiv:1210.2681v3}},
+  2013.
+
+\bibitem{statistical-price-of-independence--meister}
+Michela Meister and Sloan Nietert.
+\newblock Learning with comparison feedback: online estimation of sample
+  statistics, 2021.
+\newblock \href{https://arxiv.org/abs/2101.04176v1}{arXiv:2101.04176v1}.
+
+\bibitem{statistical-price-of-independence--nsu}
+Sebastian Neumayer, Martin Sch{\"a}fer, and Tino Ullrich.
+\newblock Random nodes with positive weights: {Richter--Tchakaloff} rules and
+  optimal positive quadrature.
+\newblock
+  \href{https://arxiv.org/abs/2610.32699v1}{\texttt{arXiv:2610.32699v1}}, 2026.
+
+\bibitem{statistical-price-of-independence--control}
+Sirin Nitinawarat and V.~V. Veeravalli.
+\newblock Controlled sensing for sequential multihypothesis testing with
+  controlled {Markovian} observations and non-uniform control cost.
+\newblock \href{https://arxiv.org/abs/1310.1844v2}{\texttt{arXiv:1310.1844v2}},
+  2014.
+
+\bibitem{statistical-price-of-independence--coverage}
+Mathew~D. Penrose.
+\newblock Random {Euclidean} coverage from within.
+\newblock
+  \href{https://arxiv.org/abs/2101.06306v3}{\texttt{arXiv:2101.06306v3}}, 2022.
+
+\bibitem{statistical-price-of-independence--rains}
+Eric~M. Rains.
+\newblock Images of eigenvalue distributions under power maps.
+\newblock
+  \href{https://arxiv.org/abs/math/0008079v1}{\texttt{arXiv:math/0008079v1}},
+  2000.
+
+\bibitem{statistical-price-of-independence--wn-exact-verdict-by-races}
+Tavis Rudd.
+\newblock {An Exact Verdict by Races with Quadratic and Linear Mean Costs}.
+\newblock In {\em {Working Notes in Mathematics and Statistics}}, chapter A32.
+  Zenodo, 2026.
+\newblock Volume v0.164.0, volume
+  \href{https://doi.org/10.5281/zenodo.25574602}{\path{doi:10.5281/zenodo.25574602}}.
+
+\bibitem{statistical-price-of-independence--wn-uniform-pair-sampling}
+Tavis Rudd.
+\newblock {Exact Sampling from Uniform Pairs}.
+\newblock In {\em {Working Notes in Mathematics and Statistics}}, chapter A82.
+  Zenodo, 2026.
+\newblock Volume v0.164.0, volume
+  \href{https://doi.org/10.5281/zenodo.25574602}{\path{doi:10.5281/zenodo.25574602}}.
+
+\bibitem{statistical-price-of-independence--wn-gluing-m-laws-of-k-variables}
+Tavis Rudd.
+\newblock {Gluing m Compatible Laws of at Most k ≥ 2 Variables Each Costs
+  Negative Mass at Most a Constant for k Times m to the Power 1-1/k}.
+\newblock In {\em {Working Notes in Mathematics and Statistics}}, chapter D45.
+  Zenodo, 2026.
+\newblock Volume v0.164.0, volume
+  \href{https://doi.org/10.5281/zenodo.25574602}{\path{doi:10.5281/zenodo.25574602}}.
+
+\bibitem{statistical-price-of-independence--wn-gluing-all-k-subsets}
+Tavis Rudd.
+\newblock {Gluing the Laws of All k-Subsets of n Variables Costs, at Worst,
+  Negative Mass of Order n to the Power k-1 for Fixed k ≥ 2}.
+\newblock In {\em {Working Notes in Mathematics and Statistics}}, chapter D43.
+  Zenodo, 2026.
+\newblock Volume v0.164.0, volume
+  \href{https://doi.org/10.5281/zenodo.25574602}{\path{doi:10.5281/zenodo.25574602}}.
+
+\bibitem{statistical-price-of-independence--weyl}
+Tavis Rudd.
+\newblock Recovering a classical {Weyl} law from one bit per sample.
+\newblock Zenodo, v0.1.0, 2026.
+\newblock \href {https://doi.org/10.5281/zenodo.25770434}
+  {\path{doi:10.5281/zenodo.25770434}}.
+
+\bibitem{statistical-price-of-independence--circle}
+Tavis Rudd.
+\newblock Sharp thresholds for positive quadrature on the circle after random
+  sampling and adversarial erasures.
+\newblock Zenodo, v0.1.8, 2026.
+\newblock \href {https://doi.org/10.5281/zenodo.25540779}
+  {\path{doi:10.5281/zenodo.25540779}}.
+
+\bibitem{statistical-price-of-independence--wn-each-pair-duels-once}
+Tavis Rudd.
+\newblock {To Choose Exactly Among Many by Duels, Let the Loser Take the
+  Winner's Label: With Random Pairs, Each Pair Duels Once on Average}.
+\newblock In {\em {Working Notes in Mathematics and Statistics}}, chapter A37.
+  Zenodo, 2026.
+\newblock Volume v0.164.0, volume
+  \href{https://doi.org/10.5281/zenodo.25574602}{\path{doi:10.5281/zenodo.25574602}}.
+
+\bibitem{statistical-price-of-independence--merge}
+Timoth{\'e}e Stumpf-F{\'e}tizon and Fl{\'a}vio~B. Gon{\c c}alves.
+\newblock Scalable {Bernoulli} factory {MCMC} for intractable marginalised
+  posteriors.
+\newblock
+  \href{https://arxiv.org/abs/2505.05438v3}{\texttt{arXiv:2505.05438v3}}, 2026.
+
+\bibitem{statistical-price-of-independence--wdm}
+Yuyao Wang, Nabarun Deb, and Debarghya Mukherjee.
+\newblock Phase transition in nonparametric minimax rates for covariate shifts
+  on approximate manifolds.
+\newblock
+  \href{https://arxiv.org/abs/2507.00889v1}{\texttt{arXiv:2507.00889v1}}, 2025.
+
+\end{thebibliography}
+}
+\endgroup

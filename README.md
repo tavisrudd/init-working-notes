@@ -20,9 +20,9 @@ Tavis Rudd · Working notes · December 2026
 - **[Part F. Harmonic Analysis and Interpolation](#part-f-harmonic-analysis-and-interpolation)** · 24 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf)
 - **[Part G. Arithmetic Geometry and Representation Theory](#part-g-arithmetic-geometry-and-representation-theory)** · 22 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
 - **[Part H. Observation, Inference and Dynamics](#part-h-observation-inference-and-dynamics)** · 26 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf)
-- **[Part Z. Syntheses and Compressions](#part-z-syntheses-and-compressions)** · 3 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf)
+- **[Part Z. Syntheses and Compressions](#part-z-syntheses-and-compressions)** · 4 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf)
 
-324 chapters in all.
+325 chapters in all.
 <!-- end -->
 
 [TeX source](main.tex) · [Build](#build)
@@ -381,15 +381,18 @@ This volume collects theorems with complete proofs, one topic to a chapter. Each
 
 ### Part Z. Syntheses and Compressions
 
-1. **[The Price of Global Positivity](https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf#page=4).** For fair sign pairs with a real correlation matrix, the supremum of amplification over lists of rank at most three and eligible reversible partners equals the qubit identity price, while unrestricted rank gives a unique Gaussian profile with an exact square-root boundary coefficient.
-2. **[How Many Distinguishable Temperatures Are There?](https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf#page=25).** For each compactly supported one-parameter exponential family on a compact interval, the fewest terms needed at fixed positive uniform log error are comparable to one plus the least expected number of sample changes, even with signed coefficients and arbitrary real exponents.
-3. **[Zeros and Decay in a Strip](https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf#page=35).** For every b greater than 0 the exponential system at positive integers n with multiplicities ⌈exp(πn/(2b))/n⌉ is complete in L² with norm multiplier exp(−b∣x∣), and loses completeness on multiplying that factor by exp(A∣x∣/log(e+∣x∣)) for any A greater than 0.
+1. **[The Price of Global Positivity](https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf#page=5).** For fair sign pairs with a real correlation matrix, the supremum of amplification over lists of rank at most three and eligible reversible partners equals the qubit identity price, while unrestricted rank gives a unique Gaussian profile with an exact square-root boundary coefficient.
+2. **[How Many Distinguishable Temperatures Are There?](https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf#page=26).** For each compactly supported one-parameter exponential family on a compact interval, the fewest terms needed at fixed positive uniform log error are comparable to one plus the least expected number of sample changes, even with signed coefficients and arbitrary real exponents.
+3. **[Zeros and Decay in a Strip](https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf#page=36).** For every b greater than 0 the exponential system at positive integers n with multiplicities ⌈exp(πn/(2b))/n⌉ is complete in L² with norm multiplier exp(−b∣x∣), and loses completeness on multiplying that factor by exp(A∣x∣/log(e+∣x∣)) for any A greater than 0.
+4. **[The Statistical Price of Independence](https://tavisrudd.github.io/init-working-notes/syntheses-and-compressions.pdf#page=46).** A binary probability determines the cost of coordinating measurements with fixed marginals when the information bounds and a feasible design match.
 <!-- end -->
 
 Each synthesis is also available with its own title and numbering.
 
 - [The Price of Global Positivity](https://tavisrudd.github.io/init-working-notes/preprints/price-of-global-positivity.pdf)
 - [How Many Distinguishable Temperatures Are There?](https://tavisrudd.github.io/init-working-notes/preprints/distinguishable-temperatures.pdf)
+- [Zeros and Decay in a Strip](https://tavisrudd.github.io/init-working-notes/preprints/zeros-and-decay.pdf)
+- [The Statistical Price of Independence](https://tavisrudd.github.io/init-working-notes/preprints/statistical-price-of-independence.pdf)
 
 The table of theorems at the front of each part PDF gives the version in which each statement first appeared. New chapters go at the end of their part, so adding one does not change the existing numbers of chapters and theorems.
 

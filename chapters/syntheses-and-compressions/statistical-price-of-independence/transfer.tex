@@ -1,0 +1,141 @@
+\section{Two coins and a stopping rule}\label{sec:design}\ReaderFocus{thm:transfer}
+A design point $x$ specifies one measurement. Under parameter $z$ its
+response has law $Q_z(\cdot\mid x)$. Use standard Borel spaces and
+fresh responses. Let $U$ be a product reference probability for the
+settings. We may require some groups of coordinates, called views,
+to keep their joint laws under $U$. Single coordinates are the usual
+choice. The learner sees the settings as well as the response.
+
+\begin{definition}[Allowed design]\label{def:budget}
+After any past at which we continue, including retained private state,
+choose the next point with law $P\ll U$ preserving the prescribed views.
+For a proper lower semicontinuous convex $f$ on $[0,\infty)$ with
+$f(1)=0$, possibly taking $+\infty$, require
+\[
+ D_f(P\Vert U)=\int f(\dd P/\dd U)\,\dd U\le\rho,\qquad \rho\ge0.
+\]
+The learner's kernels are the same under all parameters. Fresh marks
+may be drawn jointly with the point, before the response. The constraint
+is on the point's law before drawing either. Write $\operatorname{Ber}(a)$
+for a coin with success probability $a$. For $0<u<1$ put
+\[
+ A(u)=\max\{a\in[u,1]:D_f(\operatorname{Ber}(a)\Vert
+                       \operatorname{Ber}(u))\le\rho\}.
+\]
+Omitting the divergence constraint gives $A(u)=1$.
+\uses{sec:design}\end{definition}
+
+The maximum exists by lower semicontinuity. Passing both laws through
+the same random rule can only decrease divergence, by conditional
+Jensen. Thin successes with probability of retention $v/u$, or
+replace failures by successes with probability $(u-v)/(1-v)$ in
+the reverse comparison. This gives
+\begin{equation}\label{eq:scale}
+ (v/u)A(u)\le A(v)\le A(u)\qquad(0<v\le u<1).
+\end{equation}
+
+\begin{lemma}[Marking a useful measurement]\label{lem:mark}
+Suppose a desired design $G$ preserves the views and has density
+$g\le 1/v$ relative to $U$, $0<v<1$. We can mark a fraction $A(v)$
+of the queries in expectation under an allowed design so that
+conditional on the mark the point has law $G$.
+\uses{def:budget}\end{lemma}\ReaderCites{binette}
+\begin{proof}
+The residual law $R=(U-vG)/(1-v)$ has the same views. Draw from
+$G$ with probability $a=A(v)$ and from $R$ otherwise, marking the
+first choice. With probability $v$ in place of $a$ the mixture would
+give $U$. Forgetting the choice in both mixtures bounds the divergence
+by the binary cost. Equivalently, the density lies between
+$(1-a)/(1-v)$ and $a/v$, the endpoints in the chord estimate of
+\cite[Corollary~2]{binette}. Even at $a=v$ the marks pick out useful
+observations.
+\end{proof}\uses{def:budget}
+
+In an adaptive procedure repeat each desired step until it is marked,
+ignoring rejected data. Generate any original internal mark conditionally
+on the accepted point. Induction gives exactly the desired transcript.
+The expected cost multiplies by $1/a$. To obtain $T$ useful observations
+except with probability $\delta/2$, allow
+$\lceil 8(T+\log(2/\delta))/a\rceil$ trials. Indeed the number of marks
+after padding is binomial, so the usual lower-tail bound suffices.
+
+\begin{theorem}[Transfer of the sample cost]\label{thm:transfer}
+Consider a task with error probability at most $0<\delta\le1/4$
+under every parameter. Suppose it includes $2^m$ parameters indexed
+by $z\in\{-1,1\}^m$, $m\ge1$, with disjoint sets of successful answers.
+Write $z^i$ for a flip at coordinate $i$. For $0<B\le m$, $0<u<1$,
+assume for every vertex
+\[
+ L_z(x)=\sum_{i=1}^m D_{\rm KL}(Q_z(\cdot\mid x)\Vert
+ Q_{z^i}(\cdot\mid x))\le B,\qquad \int L_z\,\dd U\le Bu .
+\]
+Suppose also that for every such error level the whole task can be
+solved with at most $C(m/B)\log(m/\delta)$ queries preserving the
+views, each conditional density at most $C/u$ relative to $U$, $C\ge1$.
+Under Definition~\ref{def:budget} both the minimax fixed budget and
+the minimax worst expected length have order
+\[
+ \frac{m\log(m/\delta)}{B A(u)}
+\]
+with constants depending only on $C$. The lower bound does not need
+the upper procedure or the marginal restrictions.
+\uses{def:budget}\end{theorem}\ReaderCites{cmc,arms}
+\begin{proof}
+Use the upper procedure at error $\delta/2$ and mark with $v=u/C$.
+The fixed trial limit above and \eqref{eq:scale} give the upper bound.
+
+For the other direction let a coin come up heads with probability
+$L_z(x)/B$. If its mean under $U$ is less than $u$, convert a fixed
+fraction of its failures into successes to attain $u$. The mean under
+$P$ is now at most $A(u)$ by data processing. Thus each query incurs
+at most $BA(u)$ in summed information.
+
+Write $N$ for the stopping time and $E_z$ for the event of a successful
+answer at $z$. Use natural logarithms and write $\mathrm{kl}$ for
+binary relative entropy. For finitely many arms with mutually
+absolutely continuous response laws, see \cite[Lemma~1]{arms}.
+The stopped change of measure extends to our settings and gives
+\[
+ BA(u)\E_z N\ \ge\
+ \sum_{i=1}^m\mathrm{kl}\big(\Pr_z(E_z),\Pr_{z^i}(E_z)\big).
+\]
+Indeed truncate at a deterministic time and pad after stopping.
+The chain rule adds only response divergences, since the design and
+mark kernels cancel given the past. Project onto success at $z$ by
+the truncation time, then use lower semicontinuity as time increases.
+We may assume finite expectations.
+
+Average over directed edges as in \cite[Appendix~C, proof of
+Proposition~8]{cmc}. The first probability averages at least
+$1-\delta$. At each destination the $m$ events for its neighbours
+are disjoint errors, so the second averages at most $\delta/m$.
+Convexity bounds the average cost below by
+$\mathrm{kl}(1-\delta,\delta/m)\ge(1-\delta)\log(m/\delta)-\log 2$,
+as required.
+\end{proof}\uses{def:budget,lem:mark,eq:scale}
+
+The conclusion still holds if the divergence restriction is relaxed to
+\[
+ \E_z\sum_{t=1}^N D_f(P_t\Vert U)\le\rho\,\E_z N
+\]
+for each parameter, where $P_t$ is the next design given the past.
+For positive finite mean length, the probability law
+$\E_z\sum_{t\le N}P_t/\E_z N$ has divergence at most $\rho$ by
+convexity. Apply the coin argument once to this law. The truncated
+information sum is bounded by the full sum of nonnegative increments.
+This allowance grows with the expected length. A fixed total allowance
+defines another problem.
+
+\subsection*{Reading the budget}
+For total variation (half the $L^1$ distance) and Pearson chi-square
+the respective answers are
+\[
+ \min(1,u+\rho),\qquad \min(1,u+\sqrt{\rho u(1-u)}).
+\]
+For relative entropy the price of raising $u$ to $a$ is
+$a\log(1/u)-H(a)-(1-a)\log(1-u)$, with $H$ binary entropy.
+For fixed $\rho>0$ this first forces $A(u)\to0$ as $u\to0$, then gives
+$A(u)\sim\rho/\log(1/u)$. For two fixed margins relative entropy
+from the product is mutual information. A density cap $H_0\ge1$
+gives $A(u)=\min(1,H_0u)$ by taking $f$ zero up to the cap and
+infinite above it.

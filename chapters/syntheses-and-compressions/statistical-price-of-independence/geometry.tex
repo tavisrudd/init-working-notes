@@ -1,0 +1,185 @@
+\section{Which sets can we sample efficiently?}\label{sec:geometry}\ReaderFocus{thm:trace}\ReaderCites{bull,wdm}
+In Figure~\ref{fig:cells} the diagonal and the horizontal line need
+equally many cells. What matters is how many of those cells fall in
+one row or column. We can ask the same question when several dials
+together must have a prescribed distribution.
+
+Take $r$ blocks of positive dimensions summing to $D$, with $U$
+uniform on $[0,1]^D$. Fix a family $\mathcal H$ of nonempty sets of
+blocks covering all the blocks. For each view $e\in\mathcal H$, the
+projection $\pi_e$ keeps the blocks in $e$, of total dimension $d_e$.
+Require $\pi_e x$ to be uniform at every history. Views may overlap.
+
+At $x$ observe a fresh Gaussian of mean $F(x)$ and variance one,
+or in the binary model a bit of mean $1/2+F(x)/4$. In either model
+the unknown function $F:[0,1]^D\to[-1,1]$ satisfies
+\[
+ |F(x)-F(y)|\le\|x-y\|_\infty^\beta,\qquad 0<\beta\le1 .
+\]
+We want to estimate its restriction to a known compact set $S$,
+the trace, with uniform error at most $\epsilon$ except with
+probability $\delta$. For comparison, Bull \cite[Theorems~5--6]{bull}
+studies sequential design on an interval. Wang, Deb and Mukherjee
+\cite[Theorem~2.1]{wdm} study pointwise rates with different source
+and target distributions. Here the learner chooses the source
+subject to the views and must succeed on all of $S$ at once.
+
+\begin{theorem}[The projection criterion]\label{thm:trace}
+In either trace model above suppose $S$ carries a probability $\nu$
+such that, for some $0<s<D$ and constants $0<c\le C$,
+\[
+ c t^s\le \nu(B(x,t))\le C t^s
+ \qquad(x\in S,\ 0<t\le t_0)
+\]
+for some $t_0>0$. Use closed balls in the maximum norm.
+Put $h=\epsilon^{1/\beta}$. For all sufficiently small $\epsilon>0$
+and $0<\delta\le1/4$, the minimax fixed and worst expected costs
+with freely chosen settings have order
+\[
+ \epsilon^{-2}h^{-s}\log(h^{-s}/\delta).
+\]
+With the prescribed views and unlimited dependence this order holds
+if and only if every projection of $\nu$ onto a view has bounded
+Lebesgue density. For necessity it suffices to attain the upper order
+in worst expected length at $\delta=1/4$ for all small $\epsilon$.
+When the density condition holds, both costs under
+Definition~\ref{def:budget} have order
+\[
+ \frac{\epsilon^{-2}h^{-s}\log(h^{-s}/\delta)}{A(h^{D-s})}.
+\]
+The constants may depend on the geometry, views and $\beta$.
+\uses{sec:geometry,def:budget}\end{theorem}\ReaderCites{kellerer-mass,wn-gluing-all-k-subsets,wn-gluing-m-laws-of-k-variables}
+
+\begin{proof}
+A maximal $t$-separated set in $S$ has size comparable to $t^{-s}$.
+Indeed the balls of radius $t$ cover $S$ and those of radius $t/3$
+are disjoint. The small balls will also tell us how many centres can
+compete for the same part of a view.
+
+Write $\asymp$ for comparison up to fixed positive factors and
+$\lesssim$ for its upper bound direction.
+
+\emph{The cost of learning the signs.}
+Take centres $x_1,\ldots,x_m$ in any nonempty compact subset of $S$,
+maximal at separation $4R$, where $R=(4\epsilon)^{1/\beta}$.
+For $z\in\{-1,1\}^m$ use
+\[
+ F_z(x)=2\epsilon\sum_{i=1}^m z_i
+             (1-\|x-x_i\|_\infty/R)_+^\beta .
+\]
+Each bump has H\"older constant $1/2$. Different supports are at
+least $2R$ apart, so the largest possible jump $4\epsilon$ fits
+the same unit H\"older bound. The functions lie in $[-1,1]$ for
+small $\epsilon$, and success recovers every sign at the centres.
+Only one sign flip can affect a given response. Its relative entropy
+is at most $8\epsilon^2$ for the Gaussian. For the bit the probabilities
+lie in $[1/4,3/4]$ and differ by at most $\epsilon$, so the bound
+by chi-square gives the same estimate.
+
+Thus $L_z$ vanishes off the union of the radius-$R$ balls. If each
+query hits that union with probability at most $w$ given the past,
+the stopped comparison in Theorem~\ref{thm:transfer} gives
+\begin{equation}\label{eq:trace-hits}
+ \sup_z\E_z N\ \gtrsim\ \epsilon^{-2}m\log(m/\delta)/w .
+\end{equation}
+Taking all of $S$ for the packing and $w=1$ gives the free lower
+bound. For the budgeted bound $m\asymp h^{-s}$ and the union has
+$U$-mass at most $m(2R)^D=O(h^{D-s})$. Thus we may take
+$u=h^{D-s}$ and $B$ a sufficiently large constant times $\epsilon^2$
+in Theorem~\ref{thm:transfer}.
+
+\emph{The obstruction in one view.}
+Fix a closed ball of radius $a>0$ in view $e$ whose preimage in
+$S$ has $\nu$-mass $p>0$. Pack only that preimage. By covering it
+and packing in all of $S$ we have
+$p h^{-s}\lesssim m\lesssim h^{-s}$, uniformly in the ball.
+Every hit projects into the ball enlarged to radius $a+R$. Uniformity
+in this view gives $w=(2(a+R))^{d_e}$ as an upper bound.
+If the free upper order holds at $\delta=1/4$, \eqref{eq:trace-hits}
+forces
+\[
+ p\,\frac{\log(4m)}{\log(4h^{-s})}\ \lesssim\ (2(a+R))^{d_e}.
+\]
+Hold the ball fixed as $h$ tends to zero. The logarithm ratio tends
+to one, so $p\lesssim a^{d_e}$ with the same constant for every
+ball. This bounds the projected mass of every dyadic cube by a
+constant times its volume. Decompose relatively open sets into
+disjoint dyadic cells, assigning boundary points consistently, then
+use outer regularity. This gives the required bounded density.
+
+\emph{A design near the trace.}
+Set $t=(\epsilon/4)^{1/\beta}$ and take a maximal $t$-separated set
+of $M\asymp h^{-s}$ centres in $S$. Choose a centre uniformly, retain
+its index and sample uniformly in its radius-$t$ box clipped to the
+cube. Call this law $G$. Each box has volume at least $t^D$, and
+only a bounded number can contain any one point by separation.
+Thus $\dd G/\dd U\lesssim 1/(Mt^D)\asymp 1/u$.
+
+Under $G$ we predict at each point of $S$ by averaging responses
+with the nearest centre's index, breaking ties by index. For bits
+use four times the mean minus two. The bias is at most
+$(2t)^\beta\le\epsilon/2$ throughout the cell. This procedure also
+works if a fixed fraction $\eta>0$ of independent draws are marked
+draws from $G$ and we discard the rest. Each index then has probability
+$\eta/M$ per trial. In a sufficiently large constant times
+$M\epsilon^{-2}\log(M/\delta)$ trials, binomial lower tails give
+at least half the expected count at every index except with probability
+$\delta/2$. Conditional on the settings and marks, Gaussian or bounded
+noise tails and a union bound give errors from noise at most
+$\epsilon/2$ everywhere except with probability $\delta/2$.
+This proves the free upper bound with $\eta=1$.
+
+\emph{Keeping the views exact.}
+Assume the projected densities are bounded. For $e\in\mathcal H$,
+the density $g_e$ of the view under $G$ at $y$ is at most
+$1/(M t^{d_e})$ times the number of centres projecting within $t$
+of $y$. Their disjoint balls of radius $t/3$ each carry
+$\nu$-mass at least $c(t/3)^s$ and all project within $2t$ of $y$.
+Together they carry at most a constant times $t^{d_e}$. Hence
+$g_e\le L$ for some common constant $L\ge1$. Integration gives the
+same bound on every intersection of views.
+
+We use Kellerer's signed extension \cite[p.~179, (1)]{kellerer-mass}
+with uniform auxiliary factors, as in the marginal problems of
+Chapters~D43 and~D45
+\cite{wn-gluing-all-k-subsets,wn-gluing-m-laws-of-k-variables}.
+Regard each intersection density as a function on the whole cube
+constant in the other coordinates, with $g_\varnothing=1$. Put
+\[
+ J=\sum_{\varnothing\ne I\subseteq\mathcal H}
+      (-1)^{|I|+1}g_{\bigcap_{e\in I}e},
+ \qquad K=(2^{|\mathcal H|}-1)L .
+\]
+Integrate out the coordinates outside a view $e$. Each nonempty
+$I$ missing $e$ cancels with $I\cup\{e\}$, since both project to
+the same intersection density. The singleton $\{e\}$ leaves $g_e$.
+Thus $J$ integrates to one and $|J|\le K$. With $\eta=1/(2K)$ take
+\[
+ P=\eta G+(1-\eta J)U .
+\]
+The second term has density at least $1/2$. Each view now has
+density $\eta g_e+1-\eta g_e=1$. We can mark the first component,
+and the density of $P$ is still $O(1/u)$. This gives the upper
+procedure of Theorem~\ref{thm:transfer}, which preserves the marks
+when simulating the design under the divergence budget.
+\end{proof}\uses{thm:transfer}
+
+\subsection*{Three examples}
+For the diagonal in Figure~\ref{fig:cells} use the law of $(x,x)$
+for uniform $x$. More generally the graph of a Lipschitz map of
+the unit $d$-cube to itself preserving volume has the same property.
+The first projection and the graph map bound the mass of a graph
+ball above and below by constant multiples of its radius to the
+power $d$. Both margins are uniform. For overlapping views take
+three circles with periodic distance and the law of
+$(x,y,x+y\bmod 1)$ for independent uniform $x,y$. The same ball
+proof works across the seams. Every pair has uniform product law,
+so even exact pairwise independence allows the full gain.
+
+On $[0,1]^d\times\{0\}$ with two uniform $d$-dimensional margins,
+all the lower-bound balls project into one ball of radius $R$ in
+the second block. Equation~\eqref{eq:trace-hits} gives the cost
+$\epsilon^{-2}h^{-2d}\log(h^{-d}/\delta)$ up to constants even
+with unlimited dependence. Independence attains it. Each net box
+has probability at least $t^{2d}$, so the same averaging argument
+works using every observation in each box that contains it.

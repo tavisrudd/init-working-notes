@@ -1,0 +1,80 @@
+\section{The cost of waiting for a coin}\label{sec:races}\ReaderFocus{thm:race}
+\ReaderCites{wn-exact-verdict-by-races,merge,arms}
+Now the answer itself must have a prescribed law. Let $\sigma$ be
+the logistic function $\sigma(y)=1/(1+\exp(-y))$. Two coins have unknown
+probabilities $p,q\in(0,1)$. Set $s=\operatorname{logit}p+
+\operatorname{logit}q$, using the inverse of $\sigma$. We want one
+bit of probability $\sigma(ms)$ for a positive integer $m$. This is
+the verdict from $m$ copies of each coin in the race problem
+\cite{wn-exact-verdict-by-races}. For $m=1$ one can flip both coins
+until they agree \cite[Algorithm~1 and Proposition~1]{merge}.
+
+There is a constraint on access. Two selectors are individually uniform
+on $\{1,\ldots,k\}$, $k\ge2$. A match gives a fresh $p$ flip and a
+mismatch a fresh $q$ flip. We see the selectors and the flip.
+
+\begin{theorem}[Exact verdict]\label{thm:race}
+Among procedures stopping almost surely and exact for every $p,q$,
+the least expected number of queries at each $p,q$ under
+Definition~\ref{def:budget} has order $L/A(1/k)$, where
+\[
+ L=\frac{m\tanh(ms/2)}{p+q-1}\quad(s\ne0),\qquad
+ L=\frac{m^2}{2p(1-p)}\quad(s=0).
+\]
+One fixed design with independent repetitions attains this order
+simultaneously for all coin probabilities.
+\uses{sec:races,def:budget}\end{theorem}\ReaderCites{wn-exact-verdict-by-races,arms}
+\begin{proof}
+Take the alternating walk of \cite{wn-exact-verdict-by-races}.
+In units of two steps, add one for two successes, subtract one for
+two failures, and stay put otherwise. Start at zero and stop at
+$\pm m$. The ratio of upward to downward probabilities is $\exp(s)$,
+so gambler's ruin gives upper exit probability $\sigma(ms)$.
+The number of pairs has finite mean since from any transient state $2m$ consecutive upward
+moves force an exit. Wald's identity gives mean $L$ from the drift
+$p+q-1$. At zero drift use the second moment with variance
+$2p(1-p)$ per pair.
+
+Draw matches with probability $r=\min(A(1/k),1/2)$ and sample uniformly
+within each class. Both selectors stay uniform. The density is constant
+on each class, so the divergence is the binary cost, feasible by
+convexity. Queue the flips until the walk can finish. Imagine two
+independent stacks of flips prepared before drawing the selectors.
+The number of pairs needed is then independent of the arrivals.
+The time to collect both queues is at most the sum of the two
+collection times, with mean $L(1/r+1/(1-r))\le4L/A(1/k)$.
+
+Conversely, let $H_p$ count the $p$ flips. By data processing on
+the match event, $\E H_p\le A(1/k)\E N$. Changing only $p$ to
+$p'$ gives, with $s'=\operatorname{logit}p'+\operatorname{logit}q$,
+\[
+ \E H_p\,\mathrm{kl}(p,p')\ge
+ \mathrm{kl}(\sigma(ms),\sigma(ms'))
+\]
+by the stopped argument of Theorem~\ref{thm:transfer}
+\cite[Lemma~1]{arms}. We prove $\E H_p\ge cL$. Complement both
+coins and the verdict if necessary to take $s\ge0$.
+
+Write $\theta=\operatorname{logit}p$ and $d=p+q-1$.
+For $0<s\le1$ reflect the total log odds as in
+\cite{wn-exact-verdict-by-races}, here shifting only $\theta$ by $-2s$. The output divergence is
+$ms\tanh(ms/2)$. Since $|(\log\sigma')'|\le1$, integrating the
+curvature of $\log(1+\exp\theta)$ gives input divergence at most
+$2e^2s^2p(1-p)$, while
+$d=\sigma(\theta)-\sigma(\theta-s)\ge e^{-1}sp(1-p)$.
+These bounds imply the claim. At zero shift from $s=0$, taking
+the ratio of second derivatives gives $\E H_p\ge m^2/(4p(1-p))$.
+
+For $s\ge1$ use $d=(1-e^{-s})pq$. If $q\ge1/2$, a positive
+verdict requires at least $m$ successes of the first type
+\cite{wn-exact-verdict-by-races}. Indeed a finite stopped record with
+fewer such successes and positive probability would give a lower
+power of $p$ than the required $O(p^m)$ as $p\downarrow0$ with $q$
+fixed. Thus $p\E H_p\ge m\sigma(ms)$ and $d\ge(1-e^{-1})p/2$.
+If $q<1/2$ choose $s'=-1$. The output divergence is at least
+$m\tanh(m/2)$, while $p>p'$ gives
+$\mathrm{kl}(p,p')\le-\log p'=\log(1+eq/(1-q))\le2eq$.
+Now $p\ge\sigma(1)$ so $d$ is comparable to $q$. This finishes
+the lower bound.
+\end{proof}
+\uses{def:budget,thm:transfer}

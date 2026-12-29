@@ -1,5 +1,9 @@
 # Syntheses and Compressions: changes
 
+## v0.165.0
+
+Z4. The Statistical Price of Independence derives matching sample bounds under divergence budgets from a binary probability calculation and applies it to Weyl laws, regression, exact sampling and circle quadrature.
+
 ## v0.161.0
 
 Z3. Zeros and Decay in a Strip connects weighted approximation to positive densities and derives the heavier logarithmic endpoint test from Faxén's zero theorem.
