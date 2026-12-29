@@ -1,0 +1,22 @@
+\section{Limits and verification}\label{sec:limits}
+
+\paragraph{Imported dependencies.}
+The proofs in Section~\ref{sec:polytope-jump} are self-contained, using standard normal-fan and deformation-cone equivalences \cite{prw-2008, copp-2026}.
+In Section~\ref{sec:tomography-gap}, Case~1 of Theorem~\ref{thm:forced-product-converse} imports the simpliciality of the deformation cone of a $2$-cubical zonotope with connected parallel-edge classes \cite[Corollary~4.3.3 and Example~4.3.6]{padrol-poullot-2025} (namely, that $\mathcal{N}(P) = \mathcal{A}(U_d)$ for $d \ge 3$ forces $P = b + \sum_{i=1}^d [0, a_i e_i] + [0, a_0 u]$ with $a_0, \dots, a_d > 0$).
+All other arguments in Section~\ref{sec:tomography-gap} are proved directly with no external theorem imports.
+
+\paragraph{Limits.}
+\begin{enumerate}
+\item \emph{Dimension $d = 2$.} Theorem~\ref{thm:new-ray-jump} and Corollary~\ref{cor:simple-polytope-jump} hold for all $d \ge 2$, whereas the spanning-circuit dichotomy (Theorem~\ref{thm:zonotope-dichotomy}) and forced-product converse (Theorem~\ref{thm:forced-product-converse}) require $d \ge 3$. In $d = 2$, $Z(U_2)$ is a hexagon ($2^{2+1} - 2 = 6$ vertices), every chamber of $\mathcal{A}(U_2)$ is simplicial (so the same-facet-normals branch is vacuous), and there exist non-product $4 + 4$ switching functions of support size $8 = 2^{2+1}$ (for example, permutation-inversion switches).
+\item \emph{General $2$-cubical and non-$2$-cubical zonotopes.} Example~\ref{ex:non-2cubical} shows that dropping $2$-cubicality destroys the $+(d - 1)$ lower bound even in $d = 3$ (giving a no-new-rays refinement with jump $+1 < d - 1$). For $2$-cubical zonotopes $Z(U)$ with $m \ge d + 2$ generators, we state no unrestricted or same-facet-normals lower bound in this chapter.
+\item \emph{Upper edge of the empty support window.} Theorem~\ref{thm:empty-window} proves that $(2^{d+1}, 9 \cdot 2^{d-2})$ is empty for every $d \ge 3$ and every abelian group $A$, and shows sharpness at $18 = 9 \cdot 2^{3-2}$ in $d = 3$ over $\F_2$. For $d \ge 4$ we do not determine whether $9 \cdot 2^{d-2}$ is attained over any abelian group $A$, nor do we prove a wider empty window over $\Z$ or $\C$.
+\end{enumerate}
+
+\paragraph{Computational verification.}
+Every theorem, proposition, lemma, and corollary in this chapter is proved analytically without reliance on numerical computation.
+Supporting finite checks live in \texttt{verification/verify\_zonotope\_jump.py} (Python with \texttt{numpy} and \texttt{scipy}; replay instructions, recorded output \texttt{verification/verify\_zonotope\_jump.txt}, and SHA-256 hashes are in \texttt{verification/README.md}).
+The script performs two distinct kinds of checks:
+\begin{itemize}
+\item \emph{Floating-point (float64) polytope and rank checks:} HiGHS linear-programming extreme-point counts in float64 arithmetic for $Z_d$, $Z_d + Q_d^{\mathrm{cube}}$, $Z_d + Q_d^{\mathrm{deep}}$, and $Z_d + \conv(0, e_1, e_1 + e_2)$ at $d = 3, 4, 5$ (corroborating Proposition~\ref{prop:truncation-sharpness} and Theorem~\ref{thm:same-facet-jump}), float64 \texttt{numpy.linalg.matrix\_rank} checks in $d = 4$ confirming that omitting any $k \le 5$ non-simplicial chambers preserves full rank $11$, and a float64 halfspace-intersection check of the $18 \to 19$ non-$2$-cubical zonotope perturbation in Example~\ref{ex:non-2cubical}.
+\item \emph{Exact integer/mod-$2$ arithmetic:} exact verification that $(1 + X_1 + X_1 X_2)(1 + X_1)(1 + X_2)(1 + X_3)(1 + X_1 X_2 X_3) \in \F_2[X_1, X_2, X_3]$ has support size $18 = 9 \cdot 2^{3-2}$ and vanishing $U_3$-X-rays (corroborating the $d = 3$ sharpness witness of Theorem~\ref{thm:empty-window}).
+\end{itemize}

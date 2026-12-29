@@ -1,5 +1,9 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.164.0
+
+Zonotope Deformation-Escape Vertex Jumps and the Universal Abelian-Group Forced-Product Converse (chapter zonotope-deformation-escape-jumps): proves the universal +(d - 1) new-ray vertex-jump bound for all d-polytopes (d >= 2) and simple-polytope deformation escape; establishes the exact deformation-escape vertex-jump dichotomy for spanning-circuit zonotopes Z(U) in R^d (d >= 3) separating sharp linear unrestricted escape (2^(d+1) + d - 3, attained by vertex truncation) from sharp exponential same-facet-normals escape (5 * 2^(d-1) - 4, attained by a triangle summand), together with a 3-dimensional non-2-cubical counterexample to +(d - 1); and proves the universal abelian-group forced-product converse and empty support-size window (2^(d+1), 9 * 2^(d-2)) for vanishing U-X-rays on R^d, yielding the sharp 2-torsion minimum-support dichotomy and the deformation-escape support obstruction.
+
 ## v0.163.0
 
 - Harmonic Four-Direction Support Spectrum Dichotomy and Permutation X-Rays (chapter harmonic-four-direction-dichotomy): proves over any field of characteristic 0 that harmonic four-direction frames forbid arbitrary-weight ghosts of support size 9 or 10 (and integer ghosts of l_1-norm 10), determines the complete binary half-support spectrum dichotomy (Z_{>=4} \ {5} for harmonic cross-ratios versus Z_{>=5} for non-harmonic cross-ratios, identically on Z^2 for rational directions) together with D_4-rigidity at support 8, proves that the exact Hamming-distance spectrum of distinct permutations sharing diagonal and anti-diagonal X-rays (over all N >= 1) is Z_{>=4} \ {5}, and establishes sharpness of the characteristic exclusions p in {3, 5} (with |K| >= 9 at p = 3) for five-line two-point ghosts of the canonical harmonic frame.
