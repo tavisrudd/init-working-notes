@@ -1,5 +1,9 @@
 # Categories, Logic and Discrete Structures: changes
 
+## v0.156.0
+
+E27. Added the logarithmic scale of the eventual unique extension cutoff for integer thinning tables with a fixed number of labels (at least two) and first proportions bounded away from zero, uniformly in the positive integer mass.
+
 ## v0.154.0
 
 E24 specifies when the graph and sparse error criteria apply, covers split intersections in the symmetric
