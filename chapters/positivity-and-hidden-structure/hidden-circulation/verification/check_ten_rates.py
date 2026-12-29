@@ -12,7 +12,7 @@ kappa_ab(Q) = 1/<t_ab,(I+Q)^{-1} t_ab>.
 (E) The mean of the six Hessians of the energy at the states s_a is (10/3) P.
 
 Theorem "Fifteen speed-up factors", parts (i) and (ii), rests on (B) and (C). The chapter proves (A), (D) and (E) by hand.
-All checks are in rational or modular arithmetic. Floating point is used only for printing and, with --find, to propose K0.
+All checks are in rational or modular arithmetic. Floating point proposes an integer inverse norm bound checked exactly, displays approximations and, with --find, proposes K0.
 Check:  python3 -B check_ten_rates.py                       reads equal_point.json, standard library only
 Search: uv run --with numpy python check_ten_rates.py --find    writes equal_point.json again
 """

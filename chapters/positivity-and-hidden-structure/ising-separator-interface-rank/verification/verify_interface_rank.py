@@ -1,27 +1,28 @@
 #!/usr/bin/env python3
 """Deterministic verification bundle for ising-separator-interface-rank.
 
-Pure Python 3 standard library, single-threaded, fixed seed 20261226.
+Pure Python 3 standard library, single-threaded, fixed seeds specified below.
 Run with no arguments to print the verification transcript to stdout.
 Run with --check to verify stdout byte-for-byte against verify_interface_rank.txt.
 
 Certifies finite exact-arithmetic and cross-check instances for:
-  1. Planar full odd-Walsh rank 2^{s-1} on translation-invariant bipartite
-     max-degree-4 grids s x (2L+1) for s=1..6 (mod p=1000000007, exact over Q);
-     s=3 exact Fraction 3x2 grid; nested-cycle triangulations (s=5 |A|=16, s=6 |A|=37);
-     exact Fraction multilinear Bogoliubov entries U_{pq}, V_{pq} and simple-pole
-     residue; Bogoliubov vs. Walsh spectra and Pfaffian identity (float cross-check);
-     and exact non-planar Maj_{2m+1} top odd Walsh coefficients.
+  1. Planar full odd-Walsh rank 2^{s-1} on bipartite grids s x (2L+1) of
+     maximum degree at most 4 with horizontally invariant couplings for s=1..6 (mod p=1000000007, exact over Q);
+     s=3 exact Fraction 3x2 grid with three separator leaves; nested-cycle triangulations (s=5 |A|=16, s=6 |A|=37);
+     exact Fraction multilinear Bogoliubov entries U_{pq}, V_{pq} and finite-shift
+     pole cross-check; Bogoliubov vs. Walsh spectra and Pfaffian identity (float cross-check);
+     and exact Maj_{2m+1} top odd Walsh coefficients.
   2. Hub-separated s-wheel hyperbolic identity, exact Fraction rank 7/8 and
      null vector on the s=4 Apollonian wheel (ferromagnetic and mixed-sign with
      an extra sector vertex), all three hypothesis-breaking 8/8 witnesses,
      exact Fraction s=6 annihilator f_* orthogonality (all 6 single spins and all
-     25 even products) and exact rank 13/32 over Q, plus the s=6 wheel mod p.
+     25 products sigma_I*g with |I| even, |I cap E| < 3 and |I cap O| < 3), exact rank 13/32
+     for the generator span over Q, and a separate s=6 wheel example mod p.
   3. Pure-spinor Cartan quadratic equation over Q (planar C_4+chord, wheel W_4,
-     non-planar K_4) and exact Lemma operator identities (cyclic shift T and
+     non-outerplanar K_4 (all vertices marked)) and exact Lemma operator identities (cyclic shift T and
      vertex merge Phi_{12}); degree-filtered outer-face ranks for disc-planar
      ferromagnetic and mixed-sign graphs at s=3..6 (odd and even parities,
-     centered degree-2 covariance rank C(s,2)); explicit s x 2 matching sharpness
+     centered boundary-pair Walsh rank C(s,2)); explicit s x 2 matching sharpness
      over Q (s=3,4); interleaved s=4 outer-face 8/8 (no hub) and 7/8 (with hub);
      and mixed-sign outer-face A U S U B zero precision block / linear gluing
      (s=3) plus outerplanar caterpillar sharpness (s=4).
@@ -48,7 +49,7 @@ TXT_PATH = os.path.join(SCRIPT_DIR, "verify_interface_rank.txt")
 # =====================================================================
 
 def mod_inv(x, mod=MOD):
-    return pow(int(x) % mod, mod - 2, mod)
+    return pow(int(x), -1, mod)
 
 
 def mod_rank(mat, mod=MOD):
@@ -66,7 +67,7 @@ def mod_rank(mat, mod=MOD):
         if piv is None:
             continue
         M[rk], M[piv] = M[piv], M[rk]
-        inv = pow(M[rk][col], mod - 2, mod)
+        inv = mod_inv(M[rk][col], mod)
         row_rk = M[rk]
         for c in range(col, cn):
             row_rk[c] = (row_rk[c] * inv) % mod
@@ -229,7 +230,7 @@ def cond_obs_spin_mod(n_a, s_size, edges_AS, obs_masks, mod=MOD, odd_only=True):
                 else:
                     num[oi] -= w
         assert Z != 0
-        invZ = pow(Z, mod - 2, mod)
+        invZ = mod_inv(Z, mod)
         for oi in range(len(obs_masks)):
             E[oi][ci] = (num[oi] % mod) * invZ % mod
     return E
@@ -292,7 +293,7 @@ def strip_single_spin_mod(s, L, v_t, h_t, wrap=False, mod=MOD):
         bwd.reverse()
         Z = sum(fwd[-1]) % mod
         assert Z != 0
-        invZ = pow(Z, mod - 2, mod)
+        invZ = mod_inv(Z, mod)
         for r in range(L):
             fr, br = fwd[r], bwd[r]
             marg = [fr[mc] * br[mc] % mod for mc in range(N)]
@@ -459,7 +460,7 @@ def exact_UV_multilin(rs):
 def run_section1(log):
     log("=== SECTION 1: Planar Full Odd-Walsh Rank 2^{s-1} ===")
 
-    # 1a. Translation-invariant planar s x (2L+1) grids (max deg 4, bipartite, 2-connected for s>=2)
+    # 1a. Planar bipartite grids (degree <= 4, 2-connected for s>=2), couplings constant across columns.
     r_pool = [Fraction(2, 3), Fraction(1, 2), Fraction(2, 5), Fraction(1, 3), Fraction(1, 4), Fraction(1, 5)]
     j_pool = [Fraction(3, 5), Fraction(1, 2), Fraction(2, 5), Fraction(3, 7), Fraction(4, 9)]
     for s, L in [(1, 1), (2, 1), (3, 3), (4, 5), (5, 9), (6, 17)]:
@@ -474,7 +475,7 @@ def run_section1(log):
         assert rk_row0 == min(s, L), f"s={s} row0: got {rk_row0}/{min(s, L)}"
         log(f"1a. Translation-inv planar grid {s}x{L} (mirror {s}x{2*L+1}): rank(B_A) = {rk_all}/{half}, row0 = {rk_row0}/{min(s, L)}")
 
-    # 1b. Exact Fraction cross-check for s=3, 3x2 grid (|A|=6, 4/4 full rank)
+    # 1b. Exact Fraction cross-check for s=3, 3x2 grid with three separator leaves (|A|=6, 4/4 full rank)
     e_3x2 = [
         (0, 1, Fraction(1, 2)), (1, 2, Fraction(1, 3)),
         (3, 4, Fraction(2, 5)), (4, 5, Fraction(3, 7)),
@@ -491,7 +492,7 @@ def run_section1(log):
     assert len(ns_out) == 1
     nvec = ns_out[0]
     assert nvec[0] == 0 and nvec[2] == 0 and nvec[1] != 0 and nvec[3] != 0
-    log(f"1b. Exact Fraction s=3 (3x2 grid): rank(B_A) = 4/4, rank(B_{{A_out}}) = 3/4, normal = [{', '.join(str(x) for x in nvec)}]")
+    log(f"1b. Exact Fraction s=3 (3x2 grid with three separator leaves): rank(B_A) = 4/4, rank(B_{{A_out}}) = 3/4, normal = [{', '.join(str(x) for x in nvec)}]")
 
     # 1c. Nested-cycle planar triangulations: s=5 (|A|=16, min possible) -> 16/16; s=6 (|A|=37) -> 32/32
     def nested_cycle_rank(s, n_layers, seed):
@@ -499,7 +500,7 @@ def run_section1(log):
         N = 1 << s
 
         def rt():
-            return rr.randint(1, 50) * pow(rr.randint(51, 100), MOD - 2, MOD) % MOD
+            return rr.randint(1, 50) * mod_inv(rr.randint(51, 100)) % MOD
 
         cyc = [[rt() for _ in range(s)] for _ in range(n_layers)]
         ca = [[rt() for _ in range(s)] for _ in range(n_layers)]
@@ -566,7 +567,7 @@ def run_section1(log):
                 bwd.append(cur)
             bwd.reverse()
             Z = sum(fwd[-1][mc] * hw[mc] for mc in range(N)) % MOD
-            invZ = pow(Z, MOD - 2, MOD)
+            invZ = mod_inv(Z)
             for r in range(n_layers):
                 marg = [fwd[r][mc] * bwd[r][mc] % MOD for mc in range(N)]
                 for j in range(s):
@@ -619,7 +620,7 @@ def run_section1(log):
         assert abs(float(act_lim / pred_lim) - 1.0) < 1e-7
         assert abs(float(act_rev / (-pred_lim)) - 1.0) < 1e-7
         res_check.append(f"s={s_len}:ok")
-    log(f"1d. Exact Fraction multilinear U_{{pq}}, V_{{pq}} closed form verified for ALL 20 pairs (s=5); finite-shift pole limit & V_{{s-1,0}}=-V_{{0,s-1}} ({', '.join(res_check)})")
+    log(f"1d. Exact Fraction multilinear U_{{pq}}, V_{{pq}} closed form verified for ALL 20 pairs (s=5); finite-shift check of opposite scaled pole limits ({', '.join(res_check)})")
 
     # 1e. Float cross-check: Bogoliubov T_xy vs 2^s Walsh transfer-matrix eigenvalues (s=3,4)
     # and Pfaffian formula c_{med(I),I} vs Walsh eigendecomposition (all odd I, s=3,5)
@@ -736,7 +737,7 @@ def run_section1(log):
     rel5 = verify_pfaff_vs_walsh(5, [0.7, 0.45, 0.28, 0.17, 0.11], [0.04, 0.04, 0.04, 0.04])
     log(f"1e. Pfaffian c_{{med(I),I}} vs Walsh (all 4 odd I at s=3, all 16 at s=5): max rel err = {rel3:.2e}, {rel5:.2e}")
 
-    # 1f. Non-planar K_{1,s} majority top Walsh coefficient check for m=0,1,2,3 (k=1,3,5,7)
+    # 1f. Star K_{1,s} majority top Walsh coefficient check for m=0,1,2,3 (k=1,3,5,7)
     maj_out = []
     for m in range(4):
         k = 2 * m + 1
@@ -750,7 +751,7 @@ def run_section1(log):
         exact = Fraction((-1) ** m * math.comb(2 * m, m), 1 << (2 * m))
         assert hat == exact
         maj_out.append(f"k={k}:{hat}")
-    log(f"1f. Non-planar Maj_{{2m+1}} top odd Walsh coeffs verified exact: {', '.join(maj_out)}")
+    log(f"1f. Maj_{{2m+1}} top odd Walsh coeffs verified exact: {', '.join(maj_out)}")
 
 
 # =====================================================================
@@ -859,7 +860,7 @@ def run_section2(log):
         c2x = ((1 + ts[0] ** 2) * (1 + ts[2] ** 2) + 4 * ts[0] * ts[2] * s[0] * s[2]) * (1 - ts[1] ** 2) * (1 - ts[3] ** 2)
         c2y = ((1 + ts[1] ** 2) * (1 + ts[3] ** 2) + 4 * ts[1] * ts[3] * s[1] * s[3]) * (1 - ts[0] ** 2) * (1 - ts[2] ** 2)
         assert lhs == c2x - c2y
-    log("2b. Exact rational identity (c.s)tanh(x+y) == (cosh 2x - cosh 2y)*prod(1-t_i^2) verified on all 16 states")
+    log("2b. Exact rational identity (c_dir.s)tanh(x+y) == (cosh 2x - cosh 2y)*prod(1-t_i^2) with c_dir=c*prod(1-t_i^2) verified on all 16 states")
 
     # 2c. Mixed-sign hub-separated wheel s=4 with extra sector vertex (|A|=10)
     edges_A4_neg = [(u, v, -t if (u + v) % 3 == 0 else t) for u, v, t in edges_A4]
@@ -914,7 +915,7 @@ def run_section2(log):
     # Orthogonality to all 6 single spins sigma_i
     for i in range(6):
         assert sum(fstar6[b] * (1 if (b >> i) & 1 else -1) for b in all6) == 0
-    # Orthogonality to all 25 even sigma_I g with |I cap E| < 3 and |I cap O| < 3
+    # Orthogonality to all 25 products sigma_I g with |I| even, |I cap E| < 3 and |I cap O| < 3
     even_cnt = 0
     for m in range(64):
         if m.bit_count() % 2 != 0:
@@ -934,7 +935,7 @@ def run_section2(log):
         span13.append([walsh_sgn(x, mi) * g6[x] for x in b6])
     _, piv13 = frac_rref(span13)
     assert len(piv13) == 13
-    log(f"2e. Exact Fraction s=6 annihilator f_* != 0: orthogonal to all 6 sigma_i and all {even_cnt} even sigma_I*g; exact rank(span13) = {len(piv13)}/32")
+    log(f"2e. Exact Fraction s=6 annihilator f_* != 0: orthogonal to all 6 sigma_i and all {even_cnt} products sigma_I*g with |I| even and |I cap E|, |I cap O| < 3; exact rank(span13) = {len(piv13)}/32")
 
     # Actual s=6 hub-separated Apollonian wheel graph (|A| = 13) rank mod p
     rng6 = random.Random(77)
@@ -985,7 +986,7 @@ def run_section2(log):
             E6[7 + i][ci] = (p0 * eb[i][0] + p1 * eb[i][1]) % MOD
     rk_w6 = mod_rank(E6)
     assert rk_w6 == 13
-    log(f"    Hub-separated Apollonian wheel s=6 (|A|=13): rank(B_A) = {rk_w6}/32 (linear ceiling 2s+1 = 13)")
+    log(f"    Hub-separated Apollonian wheel s=6 (|A|=13): rank(B_A) mod 1000000007 = {rk_w6}/32 (linear ceiling 2s+1 = 13)")
 
 
 # =====================================================================
@@ -1091,7 +1092,7 @@ def run_section3(log):
         assert phi12(apply_xy(st, 1, True)) == apply_xy(phi12(st), 0, True)
         assert phi12(apply_xy(st, 2, False)) == apply_xy(phi12(st), 1, False)
         assert phi12(apply_xy(st, 2, True)) == apply_xy(phi12(st), 1, True)
-    log(f"3a. Pure-spinor Cartan eq: planar C_4+chord={nz_c4}, wheel W_4={nz_w4}, non-planar K_4={nz_k4} > 0")
+    log(f"3a. Pure-spinor Cartan eq: planar C_4+chord={nz_c4}, wheel W_4={nz_w4}, non-outerplanar K_4 (all vertices marked)={nz_k4} > 0")
     log("    Exact operator checks (T=sigma_1^x F_T on even sector, Phi_{12} intertwiners for N=3): ALL EXACT")
 
     # 3b. Degree-filtered outer-face rank theorem (disc-planar ferro & mixed-sign spin glasses)
@@ -1111,6 +1112,7 @@ def run_section3(log):
             edges.append((ring[i], ring[(i + 1) % len(ring)], rt()))
         for u, v in chords + inner_edges:
             edges.append((u, v, rt()))
+        assert len({tuple(sorted((u, v))) for u, v, _ in edges if u != v}) == len(edges)
         odd_obs = []
         odd_degs = [d for d in (1, 3, 5) if d <= m_out]
         odd_obs_by_d = {}
@@ -1171,7 +1173,7 @@ def run_section3(log):
     test_outer_deg(5, 6, 3, [], in_s5, False, 605)
     test_outer_deg(5, 6, 3, [], in_s5, True, 606)
     # s=6 (m_out=7, in=0, zig-zag triangulation across 13-gon)
-    ch_s6 = [(5, 8), (4, 9), (3, 10), (2, 11), (1, 12), (5, 7), (4, 8), (3, 9), (2, 10), (1, 11), (0, 12)]
+    ch_s6 = [(5, 8), (4, 9), (3, 10), (2, 11), (1, 12), (5, 7), (4, 8), (3, 9), (2, 10), (1, 11)]
     test_outer_deg(6, 7, 0, ch_s6, [], False, 607)
     test_outer_deg(6, 7, 0, ch_s6, [], True, 608)
 

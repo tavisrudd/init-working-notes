@@ -1,5 +1,57 @@
 # Positivity and Hidden Structure: changes
 
+## v0.154.0
+
+D2 distinguishes the fixed-state and uniform-mixture laws, states the dimension in the six-observation
+criterion, gives the local form of the general conditioning argument, and specifies finite-dimensional
+convergence of the stationary valley labels.
+
+D4 clarifies the domain of the permutation results, the minimum over matrices and entries, the ovoid and
+bipartite Dicke criteria and the proof of the extreme-ray counts, and updates the credits for the order-four
+threshold, finite cyclic groups and complete positivity on Euclidean space.
+
+D13 specifies the signs in the hexad formula, the graph requirement in the six-pattern maximum and the
+starts for the limiting walk, and defines conditioning on the two quadrics by the normalized surface
+density. It also corrects the reference for the exact value of Watson’s integral.
+
+D15. We specify independent uniform wall points, include parallel walls in the polytope criterion, clarify
+positive critical densities, zero priorities and shared vertex sources, and credit Ma and Li for the
+unweighted classification behind three of the four extra diagrams.
+
+D18 credits Dykema and Strawn for block divisibility and Gottlieb for the rank underlying the all-partitions
+example, specifies the pattern signs and transverse Hessian condition, and distinguishes relative phase
+diffusion from convergence of valley labels at finitely many times.
+
+D32 restricts factor preservation to forward time, specifies the logarithmic Hamiltonians and circular order
+for the dual response formula, clarifies the domains of the complex curve and the variational problem, and
+corrects the description of the moduli space of six ordered points and the credits for diagonal completions
+and the action on principal minors.
+
+D34 clarifies the boundary order and the two readings of the flow, specifies forward time and the interval
+before an exit, distinguishes the four-replica argument from its small-field consequence, and credits Shmalo
+for the four-terminal inequality.
+
+D39 distinguishes directed conductances from jump rates, specifies the observation laws and entropy costs,
+and clarifies the shear model and approximation argument.
+
+D41. We specify at least two sites and positive boundary rates, clarify conditioning on prescribed
+occupations and the range of the negative association argument, and identify the zero-backward-rate cases
+that follow from earlier formulas and methods. We credit Xu's coefficient result for lattice path matroids
+and give a source for the four functions inequality.
+
+D49 normalizes the clique orbit average, distinguishes a double root from a separate positive interval,
+extends the complete positivity bound for (25,9,3) through 7/25 and clarifies the endpoint bounds.
+
+D51 specifies the jet order at infinity, parallel edges in gluing and the boundary span at zero, and
+distinguishes ranks from representation counts.
+
+D52 specifies the grid degree bound and direction of translation, identifies the marked covariance and the
+centered boundary-pair Walsh matrix, and corrects the descriptions and checks of finite examples.
+
+D53 specifies the family of inputs, the unit-mean condition and the spin-factor dimension. It corrects the
+Lorentz normalization, contraction endpoint and stability operator and distinguishes joint nonlinearity from
+separate affinity.
+
 ## v0.153.0
 
 D7 requires at least one edge and specifies positive edge probabilities for the strict gap.

@@ -7,7 +7,7 @@
 
 It also confirms facts that the chapter proves by hand: the inner products of the fifteen directions, the extremal weighting of the edges of the complete graph on six vertices, and the mean of the Hessians of the energy.
 
-The checks use rational and modular arithmetic. Decimal numbers are only printed. The point in `equal_point.json` was proposed by a floating-point search, on which nothing rests.
+The checks use rational and modular arithmetic. Floating point is used to display approximations and to propose an integer upper bound on the inverse norm. The squared bound is checked against the exact rational sum of squares. The point in `equal_point.json` was proposed by a floating-point search, on which nothing rests.
 
 Run from this directory. It takes less than a second and uses the Python standard library only. The output must equal the stored file and end with `all assertions passed`.
 

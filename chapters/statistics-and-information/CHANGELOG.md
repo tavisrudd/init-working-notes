@@ -1,5 +1,16 @@
 # Statistics and Information: changes
 
+## v0.154.0
+
+A16 specifies the prior bounds and threshold cases, corrects the truncation step for cluster counts and
+restricts the Calogero calculation to points off the collision planes.
+
+A41 clarifies the noise, reference measure, rank and small-loss assumptions and updates the credits for
+feedback, Gaussian characterisations and Poisson estimation.
+
+A57 distinguishes shared calibration data from the independent samples used for comparison. The circle
+example approaches the harmonic bound as the sample grows for a fixed number of scores.
+
 ## v0.153.1
 
 A62 separates the information carried by each message before averaging, states the independence assumptions and explains the Lovász extension used in the proof.

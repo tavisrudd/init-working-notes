@@ -1,6 +1,6 @@
 # Verification for the symmetric-cone-hyperbolic-quasi-stationarity chapter
 
-`verify_cone_hyperbolic_qsd.py` runs deterministic, single-threaded checks using only the Python 3 standard library (`cmath`, `fractions.Fraction`, `itertools`, `math`, `pathlib`, `random`, `sys`; zero external dependencies). The script runs in under 2 seconds and separates exact arithmetic checks, floating-point quadrature checks, and one bounded observation-only probe as follows:
+`verify_cone_hyperbolic_qsd.py` runs deterministic, single-threaded checks using only the Python 3 standard library (`cmath`, `fractions.Fraction`, `itertools`, `math`, `pathlib`, `random`, `sys`; zero external dependencies). The script separates exact arithmetic checks, floating-point quadrature checks, and one bounded observation-only probe as follows:
 
 1. **Section 1 (Euclidean Jordan algebras, Albert algebra `Herm_3(O)`, and Lorentz cones `L_n`):**
    - *Exact `Fraction`:* dimension identity `n = r + (d/2)r(r-1)` and critical exponent `q_crit = n/r = 1 + (d/2)(r-1)` across 16 simple Euclidean Jordan algebras (`Sym_r(R)`, `Herm_r(C)`, `Herm_r(H)` for `r = 2, 3, 4`; `L_3` through `L_7` and `L_10`; and `Herm_3(O)`).
@@ -15,7 +15,7 @@
 
 3. **Section 3 (homogeneous directional-hyperbolic and `RS_{m,d}^+` polynomials):**
    - *Exact `Fraction`:* additivity of `Psi_{e_0}` under `boxplus_{e_0}` for `(m, d) = (3, 2)` and `(3, 3)`; raw-to-cumulant identity `Q = (1/2) b b^T - 2 C` and `C_{u boxplus s} = C_u + C_s + (1/4)(b_u b_s^T + b_s b_u^T)` at `d = 2`; `r_c` evaluation giving `(b_{r_c}, Q_{r_c}) = (c, (1/2) c c^T)`; universal finite-`q'` failure witness giving `psi_2^{(d, inf)} = +1/2 > 0` across 20 pairs (`d = 2, 3, 4, 5` and `q' in {d-1, d, d+1/2, d+3, 100}`, plus `disc = -1` at `d = 2`); copositive non-PSD (`tr = -1`) and PSD non-`CP_2` (`tr = -8`) separation witnesses under the unified `Q` convention; `d = 3` shifted-square witness `Q_p = (3/2) v v^T`; and `psi_2^{(3, 2)}` values `0, +-3/20` for the `L_3^{(-1)}` boundary perturbation.
-   - *Floating point:* 5-parameter `RS_{3,2}^+` survival in the unified `(b, Q)` coordinates (`0 < Q_{ii} < (1/2) b_i^2`): diagonal `Sigma` (tolerance `1e-12`) and non-diagonal PSD `Sigma` with exact `q_{12}` interval integration (observed error `5.60e-10`, tolerance `1e-6`, no artificial `y` cap, `abs(x) < 1e-10` and `sig12 == 0` guards); and sign-change verification of 3 simple positive roots on `Delta_1` for the `(m, d, q') = (3, 3, 2)` boundary perturbation.
+   - *Floating point:* 5-parameter `RS_{3,2}^+` survival in the unified `(b, Q)` coordinates (`0 < Q_{ii} < (1/2) b_i^2`): diagonal `Sigma` (tolerance `1e-12`) and non-diagonal PSD `Sigma` with exact `q_{12}` interval integration (observed error `5.60e-10`, tolerance `1e-6`, no artificial `y` cap, `abs(x) < 1e-10` and `sig12 == 0` guards); and sign-change verification of 3 simple positive roots at the 101 grid points `(i/100,1-i/100)` on `Delta_1` for the `(m, d, q') = (3, 3, 2)` boundary perturbation.
    - *Finite random-pencil cross-check (`seed = 20261226`):* `0/10000` direction-discriminant failures for `boxplus_{e_0}` on 500 pairs of random `3 x 3` PSD pencils along 20 positive-quadrant directions each (a finite sanity check of the full `boxplus_{e_0}` closure proved analytically in Theorem 5(2)).
 
 ## Replay

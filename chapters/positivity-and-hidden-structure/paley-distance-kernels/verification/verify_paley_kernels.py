@@ -9,14 +9,14 @@ Verifies:
          and evaluation at q = 1/rho
        - exact l1/l2 criterion at q_c (including exact Q(sqrt(p)) matrix
          certificates for Paley(13) via stars and Paley(17) via projected edges,
-         plus analytic slack proof at rho = sqrt(13))
+         plus a numerical slack check at rho = sqrt(13))
        - full-interval four-term identity from uniform (rho+1)-clique covers
        - cocktail-party cover identity, positivity for all rho >= 4, asymptotic
          obstruction for d >= 2, explicit coherent K_{2,2,2,2} in Paley(25),
          and exhaustive absence of coherent K_{10} - 5K_2 in Paley(49)
        - first-threshold bounds q_1 <= q_cp <= q_2 and the uniform non-asymptotic
-         sandwich w/p < q_1 <= q_cp <= q_2 < (w/p)(1 + 4w^2/p) across all
-         115 primes p = 1 mod 4 with 13 <= p < 1500
+         sandwich w/p < q_1 <= q_cp <= q_2 < (w/p)(1 + 4w^2/p) checked numerically
+         when w < rho/(2-rho^(-3)) among 115 primes p = 1 mod 4 with 13 <= p < 1500
   2. Classification of symmetric conference orders m = 2, 6, 10: exhaustive
      uniqueness of normalized symmetric conference matrices for m = 6 (2 solutions,
      all descendant C_5) and m = 10 (72 solutions, all descendant L_2(3) with
@@ -25,13 +25,13 @@ Verifies:
   3. Petersen graph context: I + bA (b <= 1/3 CP, b > 1/3 excluded by J - 2A)
      and exact 6 five-cycle (5,5)-cut decomposition of d_P.
   4. Symmetric (v,k,lam)-design incidence graphs: exact spectrum and symmetry;
-     return-interval and isolated-point PSD examples (15,7,3) = PG(3,2),
-     (25,9,3), PG(3,s) (s = 2,3,4,5), and (96,20,4), plus absence of return
+     isolated points for PG(3,s) (s = 2,3,4,5), a return interval for
+     (96,20,4), a double root for (25,9,3), plus absence of return
      points on (7,3,1), (7,4,2), (11,5,2), (11,6,3); flag-vector matrix
      identity and projective planes n <= 8; K_{2,lam} biclique identity and
      direct f(1/sqrt(n)) < 0, q_+ > 1/sqrt(n) inequalities for Hadamard designs
      (n >= 5), Hadamard complements (n >= 3), and projective-plane complements
-     (n >= 3); failure of both sufficient criteria at the return points of
+     (n >= 3); failure of both sufficient criteria at q = 1/sqrt(n) for
      (15,7,3) and (25,9,3); exact entrywise matrix checks on the four designs
      (7,3,1), (7,4,2), (11,5,2), (11,6,3); and full-interval [0, q_psd]
      algebraic proofs including an exact rational lower bound for (7,3,1)'s
@@ -65,7 +65,7 @@ def is_prime(n: int) -> bool:
 
 def paley_clique_number(p: int) -> int:
     """Exact clique number of Paley(p) for prime p = 1 mod 4.
-    By arc-transitivity of x -> ax + b (a square), every max clique contains {0, 1}.
+    By arc-transitivity of x -> ax + b (a square), any maximum clique can be moved to contain {0, 1}.
     """
     sq = {x * x % p for x in range(1, p)}
     nb = [0] * p
@@ -176,10 +176,10 @@ def check_conference_symbolic() -> None:
     star_slack = sp.factor((y_star - y_low).subs(rho, rho_q))
     rho_14 = sp.sqrt(13)
     qc_14 = ((rho_14 - 1) - sp.sqrt((rho_14 - 1) ** 2 - 4)) / 2
-    assert sp.N(sp.Rational(5, 2) - (rho_14 - 1)) < 0  # proves q_c(sqrt(13)) < 1/2
-    assert sp.N(rho_14 - 1 / rho_14 - 3) > 0  # proves sqrt(13) - 1/sqrt(13) > 3 > 2 > 4*q_c
+    assert sp.N(sp.Rational(5, 2) - (rho_14 - 1)) < 0  # numerical check for q_c(sqrt(13)) < 1/2
+    assert sp.N(rho_14 - 1 / rho_14 - 3) > 0  # numerical check for sqrt(13) - 1/sqrt(13) > 3
     assert sp.N(star_slack.subs(q, qc_14)) > 0
-    print(f"  [OK] R_cp identities verified; y_star - y_low > 0 for all m >= 14 "
+    print(f"  [OK] R_cp identities verified; numerical y_star - y_low > 0 "
           f"(slack at p=13: {float(sp.N(star_slack.subs(q, qc_14))):.6f}).")
 
     # First-threshold symbolic identities and uniform non-asymptotic bounds
@@ -646,7 +646,7 @@ def check_symmetric_designs() -> None:
     assert sp.simplify(mu_plus - (1 + q) * f_q.subs(q, -q)) == 0
     print("  [OK] Spectrum symmetry mu_+(q) = (1+q)f(-q), mu_-(q) = (1-q)f(q) verified.")
 
-    # Repaired PSD set examples: return intervals and isolated points
+    # PSD examples with simple and double roots
     def check_psd(vd, kd, ld, qq):
         nd = kd - ld
         fv = 1 - (kd - 1) * qq + (vd - kd) * qq**2
@@ -685,7 +685,7 @@ def check_symmetric_designs() -> None:
     for vd, kd, ld in ((7, 3, 1), (7, 4, 2), (11, 5, 2)):
         assert (kd - 1) ** 2 - 4 * (vd - kd) < 0
     assert sp.N((5 + sp.sqrt(5)) / 10) > sp.N(1 / sp.sqrt(3))
-    print("  [OK] PSD set counterexamples verified: PG(3,s) (s=2..5), (25,9,3), (96,20,4) "
+    print("  [OK] PSD checks: PG(3,s) (s=2..5) isolated points, (25,9,3) double root, (96,20,4) return interval "
           "(f(1/5)=6/25>0); four small designs have no return points.")
 
     # Flag-vector matrix F_a identity
@@ -894,7 +894,7 @@ def check_symmetric_designs() -> None:
         print(f"  [OK] ({vd},{kd},{ld}) full [0, 1/sqrt({nd})]: "
               f"disc(P1)={float(sp.N(disc1)):.4f}<0, P2(1)={float(sp.N(P2.subs(x, 1))):.4f}>0.")
 
-    # Return points on (15,7,3) and (25,9,3) fail both sufficient criteria
+    # Both criteria fail at q = 1/sqrt(n) for (15,7,3) and (25,9,3)
     for vd, kd, ld, qq in ((15, 7, 3, sp.Rational(1, 2)), (25, 9, 3, 1 / sp.sqrt(6))):
         nd = kd - ld
         assert sp.simplify(qq / (1 + qq) - sp.Rational(3 * ld - 2, 4 * (kd - 1))) > 0
@@ -908,7 +908,7 @@ def check_symmetric_designs() -> None:
     pp_flag = [nn for nn in range(2, 12) if 2 * math.sqrt(nn) * (nn + 1 + math.sqrt(nn)) >= (nn - 1) * (nn + 1)]
     assert pp_flag == [2, 3, 4, 5, 6, 7, 8]
     print(f"  [OK] B_{{2,lam}} covers (11,6,3), (15,7,3), (25,9,3) on [0, q_-]; "
-          f"flags cover projective planes of orders {pp_flag}; return points open.")
+          f"flags cover projective planes of orders {pp_flag}; neither criterion applies at q = 1/sqrt(n) for (15,7,3) or (25,9,3).")
 
     # Direct f(1/sqrt(n)) < 0 and q_+ > 1/sqrt(n) inequalities for the three infinite families
     nn = sp.Symbol("n", positive=True)

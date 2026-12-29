@@ -1,5 +1,10 @@
 # Categories, Logic and Discrete Structures: changes
 
+## v0.154.0
+
+E24 specifies when the graph and sparse error criteria apply, covers split intersections in the symmetric
+construction, clarifies the sampling law in the entropy bound and updates the credits for earlier results.
+
 ## v0.153.1
 
 E22 corrects the minimum for two binary reports to five states, distinguishes possible loss of a refinement from inevitable loss and relates the rank formula to two-factor designs.

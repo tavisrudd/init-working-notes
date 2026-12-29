@@ -6,12 +6,12 @@ Supports `--check` to regenerate output in memory and verify byte equality
 against `verify_potts_rigidity.txt`.
 
 Sections:
-  1. 2-terminal series-parallel algebra: 2D bilinear (B_P, B_S) and F_q involution,
+  1. 2-terminal series-parallel algebra: 2D bilinear (B_P, B_S) and F_q^2 = q I,
      q=1 1D polynomial collapse, Kramers-Wannier duality D_q, P^1 cross-ratio CR=1-q,
-     Theorem 1 exponential decay and finite zero for q>2, Theorem 3 local 3-jet & 2-jet.
+     exponential decay samples and finite zero at q=3, local 3-jet and 2-jet samples.
   2. Minimal linear covariance projection d_min = rank(Cov(U, V)) via W^T = A^+ U_0
      (including rank-deficient A tests and a rank-deficient Ising rational W_F test).
-  3. Non-planar pairwise ferromagnetic Ising odd-sector rank = 2^{s-1} (s=1..5)
+  3. General pairwise ferromagnetic Ising odd-sector rank = 2^{s-1} (s=1..5)
      and uniform-coupling odd-subset top-Walsh coefficient alpha_{2m+1}(J_0).
   4. Generalized s-terminal even-sector gluing (s=3,4), rimless star K_{1,s} and rimmed
      wheel W_s even-sector rank 2^{s-1} (s=3,4,5), Potts/FK Bell, Catalan, q-restricted
@@ -290,7 +290,7 @@ def run_section1():
     se_v, se_b = bs_vb((eps * g1[0], g1[1]), (eps * g2[0], g2[1]), eps * eps)
     assert abs(float((pe_v / pe_b) / eps) - float(g1[0] + g2[0])) < 1e-4
     assert abs(float((se_v / se_b) / eps) - float(g1[0] * g2[0] / (g1[0] + g2[0]))) < 1e-4
-    print("1a. Exact 2D bilinear (B_P, B_S) in (a,b), (v,b), (s,d) for q=0,1,2,3,5; F_0^2=0, F_1 triangular; electrical swap & limit (tol 1e-4).")
+    print("1a. Exact 2D bilinear (B_P, B_S) in (a,b) and (v,b) for q=0,1,2,3,5 and in (s,d) for q=1,2,3,5. F_0^2=0, F_1 triangular, electrical swap & limit (tol 1e-4).")
 
     # q = 1 exact 1D polynomial realization, D_q duality, and P^1 cross-ratio
     y1, y2 = Fraction(7, 3), Fraction(11, 5)
@@ -311,7 +311,7 @@ def run_section1():
     assert ((-1 / eps) - (-eps)) / ((-1 / eps) - 0) == 1 - eps * eps
     print("1b. Exact q=1 1D poly (u=1-p), D_q duality (q=1,2,3,5), CR=1-q (harmonic -1 at q=2), and electrical limit CR=1-eps^2.")
 
-    # Theorem 1 exponential decay (float) and unique finite zero for q=3
+    # Exponential decay (float) and unique finite zero for q=3
     for q in [0.0, 1.0, 2.0, 3.0]:
         J = 10.0
         gq = math.log((math.exp(2 * J) + q - 1) / (2 * math.exp(J) + q - 2))
@@ -323,7 +323,7 @@ def run_section1():
     hq_zero = math.log((math.exp(2 * J_zero) + 2.0) / (2 * math.exp(J_zero) + 1.0)) - J_zero + math.log(2.0)
     assert abs(hq_zero) < 1e-15
 
-    # Theorem 3(4): exact symbolic 3-jet at y=1, explicit rational evaluation at (u1, u2)=(1/100, 1/70),
+    # Exact 3-jet coefficients at y=1 for four parameter pairs, explicit rational evaluation at (u1, u2)=(1/100, 1/70),
     # 2-jet at y=infty, and constant finite morphisms
     u1_s, u2_s = Fraction(1, 100), Fraction(1, 70)
     for q, qp in [(Fraction(2), Fraction(3)), (Fraction(2), Fraction(2)),
@@ -356,7 +356,7 @@ def run_section1():
             assert ((qp - 1) / (qp - 2) == 0) == (qp == 1)
         if qp != 0:
             assert (1 + qp - 1) / (1 + 1 + qp - 2) == 1
-    print("1d. Exact 3-jet at y=1 (symbolic + rational check at u1=1/100, u2=1/70), 2-jet at y=inf, q=3 zero, and constant morphisms.")
+    print("1d. Four parameter pairs: exact 3-jet coefficients at y=1 (rational check at u1=1/100, u2=1/70), 2-jet at y=inf, q=3 zero, and constant morphisms.")
     print()
 
 
@@ -474,11 +474,11 @@ def run_section2():
 
 
 # =====================================================================
-# Section 3: Non-planar pairwise ferromagnetic Ising odd-sector rank
+# Section 3: General pairwise ferromagnetic Ising odd-sector rank
 # =====================================================================
 
 def run_section3():
-    print("=== SECTION 3: Non-Planar Pairwise Ferromagnetic Ising Odd-Sector Rank ===")
+    print("=== SECTION 3: General Pairwise Ferromagnetic Ising Odd-Sector Rank ===")
 
     # 3a. Exact telescoping identity + small-J0 leading coefficient check + float sign check
     for m in range(9):
@@ -539,7 +539,7 @@ def run_section3():
         rk2 = mod_rank(frac_mat_to_mod(BA, MOD2), MOD2)
         assert rk1 == M and rk2 == M
         tag = "Q, mod p1, p2" if s <= 4 else "mod p1, p2"
-        print(f"3b. Non-planar uniform t0=1/2, s={s}: lower-triangular {M}x{M} B_A, exact rank = {M}/{M} ({tag})")
+        print(f"3b. Uniform t0=1/2, s={s}: lower-triangular {M}x{M} B_A, exact rank = {M}/{M} ({tag})")
     print()
 
 
