@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.157.0
+
+A80. Added a three-function correlation bound for bounded nonnegative increasing Borel tests of (X, Z), (Y, Z) and (X, Y, Z) with independent real inputs X, Y and Z.
+
 ## v0.155.0
 
 A78. For fixed positive integer quotas on at least two sets of positive finite Poisson intensity, we characterize the nonnegative weights that give a universal lower bound by adding pair overlap corrections to the product of success probabilities.

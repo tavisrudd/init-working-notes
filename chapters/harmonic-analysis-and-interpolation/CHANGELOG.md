@@ -1,5 +1,20 @@
 # Harmonic Analysis and Interpolation: changes
 
+## v0.157.0
+
+F1. Fourier Zeros of Positive Functions on the Line and a Half-Line now credits Faxén for the
+whole-line zero condition and explains how the construction without sign constraints follows from
+his proof on translates.
+
+F3 credits Faxén’s strip theorem and weighted translate criterion and distinguishes the positive
+annihilator.
+
+F5. Spherical Fourier Zeros and Simultaneous Derivative Bounds now relates the necessary integral
+test at full strip width to Faxén’s strip form of Jensen’s inequality.
+
+F17 explains how Faxén’s strip and translate arguments give the completeness criterion and separates
+the positive construction.
+
 ## v0.151.0
 
 F3 explains which polynomial weights the results of Ascensi and Bruna already cover for simple zeros and where multiplicity enters the argument.
