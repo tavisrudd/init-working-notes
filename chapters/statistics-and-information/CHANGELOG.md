@@ -1,5 +1,11 @@
 # Statistics and Information: changes
 
+## v0.155.0
+
+A78. For fixed positive integer quotas on at least two sets of positive finite Poisson intensity, we characterize the nonnegative weights that give a universal lower bound by adding pair overlap corrections to the product of success probabilities.
+
+A79. The Harmonic Deficit After Choosing a Prediction Score. For k ≥ 3 atomless prediction scores fixed before m independent calibration points of a common law, we give the leading deficit from the harmonic bound on the worst miss factor for selection from calibration data alone at level 1/(m+1) as m/(k log k) tends to infinity.
+
 ## v0.154.0
 
 A16 specifies the prior bounds and threshold cases, corrects the truncation step for cluster counts and
