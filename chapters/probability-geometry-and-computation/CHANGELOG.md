@@ -1,5 +1,9 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.162.0
+
+Abelian-Group Forced-Product Converse, Sub-Threshold Parity Dichotomy, Matroid Circuit Threshold, Exponential Gap, and Convex-Lattice-Set Obstruction for Spanning (d+1)-Frames (chapter abelian-forced-product-converse): classifies all nonzero finitely supported S-switches F : F^d -> M of support at most 2^(d+1) for spanning (d+1)-frames S in F^d (d >= 3, ordered field F, nonzero abelian group M) with matroid circuit rank r >= 3, establishing a sharp sub-2^(d+1) parity and 2-torsion dichotomy, an abelian-group forced-product converse at support 2^(d+1) that holds if and only if r >= 3 (lifting to torsion-free abelian group domains G for general-position frames), a universal exponential support gap (2^(d+1), 9*2^(d-2)), the exact discrete Radon spark over any field, and a convex-lattice-set switching obstruction forbidding |K_1 \ K_2| = 2^d for rational frames with r >= 3.
+
 ## v0.161.0
 
 B51. For each sufficiently large number of independent draws from one law on five-packs of eight coupons with equal coupon marginals, we determine the unique law up to relabeling that maximizes the probability of an incomplete collection.

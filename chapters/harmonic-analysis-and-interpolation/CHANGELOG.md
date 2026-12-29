@@ -1,5 +1,9 @@
 # Harmonic Analysis and Interpolation: changes
 
+## v0.162.0
+
+Binary Ghosts, Sharp Cyclotomic Support Optimality, and Density Dichotomy for Finite-Window Discrete Tomography (chapter binary-ghosts-finite-windows) proves simultaneous multi-window binary-ghost equivalence and decidability on finitely generated Abelian groups, gives a socle axis-tomography proof of the sharp minimum-support bound 2^{\omega(n)} and complete extremal classification for cyclotomic ghosts on Z/nZ and Z (crediting Bhagat and Sarma for the finite-field dual-code minimum weight), gives an unconditional rank-<= 1 proof, and establishes a decidable torsion-coset binary-ghost density dichotomy on Z^d (building on Ganz's automatic-periodicity dichotomy).
+
 ## v0.157.0
 
 F1. Fourier Zeros of Positive Functions on the Line and a Half-Line now credits Faxén for the
