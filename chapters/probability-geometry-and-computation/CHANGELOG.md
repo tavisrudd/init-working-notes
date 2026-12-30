@@ -1,5 +1,9 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.172.0
+
+For a spanning circuit in real dimension n ≥ 3, the minimum switch support over choices of one further distinct direction is 3·2ⁿ − 4 over every nontrivial abelian group, with an exact correction depending on parity and 2-torsion for the prescribed sum of two normalized generators.
+
 ## v0.164.0
 
 Zonotope Deformation-Escape Vertex Jumps and the Universal Abelian-Group Forced-Product Converse (chapter zonotope-deformation-escape-jumps): proves the universal +(d - 1) new-ray vertex-jump bound for all d-polytopes (d >= 2) and simple-polytope deformation escape; establishes the exact deformation-escape vertex-jump dichotomy for spanning-circuit zonotopes Z(U) in R^d (d >= 3) separating sharp linear unrestricted escape (2^(d+1) + d - 3, attained by vertex truncation) from sharp exponential same-facet-normals escape (5 * 2^(d-1) - 4, attained by a triangle summand), together with a 3-dimensional non-2-cubical counterexample to +(d - 1); and proves the universal abelian-group forced-product converse and empty support-size window (2^(d+1), 9 * 2^(d-2)) for vanishing U-X-rays on R^d, yielding the sharp 2-torsion minimum-support dichotomy and the deformation-escape support obstruction.

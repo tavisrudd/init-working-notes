@@ -1,5 +1,9 @@
 # Arithmetic Geometry and Representation Theory: changes
 
+## v0.172.0
+
+Added “A Shared Threshold for Hecke Eigenvalues in Short Prime Intervals”. For two unitary cuspidal GL₂ forms over a number field with distinct cuspidal adjoints and cuspidal normalized fourth lifts, the specified shared random cut on squared Hecke magnitudes gives lower limiting mean disagreement of at least 191/810 overall and 71/648 in each direction on logarithmically short prime intervals. For such pairs with coincident fourth lifts, the fixed cut at one gives limiting disagreement 2/5.
+
 ## v0.171.0
 
 Isogenies in the Equal-Mass Sunrise Family (isogenies-in-the-sunrise-family) classifies all 27 unordered pairs of distinct integers outside 0, 1 and 9 whose sunrise cubics are isogenous over the complex numbers.
