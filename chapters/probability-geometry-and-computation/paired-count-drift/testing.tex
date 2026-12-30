@@ -1,0 +1,214 @@
+\section{Testing constancy from independent pairs}\label{sec:testing}\ReaderFocus{thm:testing}
+
+A small rectangle can have small variance simply because both visits
+rarely land in its cut intervals. The same rarity reduces the error
+of estimating the variance. Accounting for this in the test recovers
+a sample bound independent of dimension even in the two exceptional
+support ranges of Theorem~\ref{thm:rectangles}.
+
+\begin{theorem}[Number of pairs]\label{thm:testing}\ReaderCites{binomial}
+In the fresh count model of Theorem~\ref{thm:drift}, observe
+independent pairs. Each pair takes a new independent epoch and
+two conditionally independent visits to it, each recording counts
+at $k=\min(n,1+\lfloor\log_2 s\rfloor)$ independent uniform cuts
+together with the cuts. Test almost sure constancy of $\mu_e$
+against
+\[
+ \E W_k(\mu_e,\mu_f)^{2k}\ge\delta
+\]
+for independent epochs $e,f$ and the sup metric. For $0<\delta\le1/4$
+the least number of pairs giving both worst-case error probabilities
+at most $1/3$ is of order $\delta^{-2}$ for $s\ge2$ and
+$\delta^{-1}$ for $s=1$, with constants depending only on $s$.
+\uses{sec:intro,sec:fresh,thm:drift}
+\end{theorem}
+
+The statistical tools are standard. We estimate a covariance by
+comparing products within and across pairs, use symmetrization
+and chaining for the empirical error, and compare two distributions
+for each lower bound. We give the details to track the cost of
+searching over cut intervals. The key step is to weight rectangle
+variances so that they control transport and can still be estimated
+uniformly.
+
+\subsection*{Weighting by cut probability}
+
+Suppose $s\ge2$ and $k\ge2$. At a dyadic mesh $h$ choose $d$ positions,
+$1\le d\le k$. Require each of their cuts to lie in a specified
+child at that mesh and impose a count threshold or its complement
+there. For $d=1$ allow either half of the child in place of the
+whole child. Leave the other positions unrestricted. For these
+rectangles set
+\[
+ \eta=\sup_{h,d,R}h^{-3d/4}\operatorname{Var}P_e(R).
+\]
+The test uses all thresholds and all such intervals. The assignment
+of ranks to children is needed only in the proof. When $k=1$ and
+$s\ge2$ we have $n=1$. In this case set $\eta=\epsilon$ using all
+rectangles as in Section~\ref{sec:rectangles}.
+
+\begin{lemma}[Weighted rectangles]\label{lem:weighted}
+For $s\ge2$ the discrepancy just defined satisfies
+$\E W_k(\mu_e,\mu_f)^{2k}\le C(s)\eta$.
+\uses{sec:intro,sec:rectangles,sec:testing}
+\end{lemma}
+\begin{proof}
+The scalar case follows from Theorem~\ref{thm:rectangles}. For
+$k\ge2$ work at one mesh $h$ at a time. In the proof of
+Lemma~\ref{lem:pattern}, each half integral now has variance at
+most $\eta h^{3/4}$. Dividing by child length in the replacement
+step gives mean squared error at most $C(s)\eta h^{-5/4}$ per
+comparison. The rectangle probability divided by the product
+of $d$ child lengths has variance at most $C(s)\eta h^{-5d/4}$.
+Thus this last bound, with a change of constant, holds for every
+midpoint pattern of $d$ comparisons.
+
+Repeat the selection of Lemma~\ref{lem:representatives} at this mesh
+alone, using tolerance $K(s)\sqrt{\eta}\,h^{-5/4}$, with a positive
+upper bound for $\eta$ if needed. Indeed the variance of a disagreement
+mass is at most $C(s)\eta h^{-5/2}$ by the two-position bound.
+The same union bound leaves at most $2^s$ representatives, and the
+mean square of each disagreement with its representative is at most
+$C(s)\eta h^{-5/2}$. Summing over the extreme ranks for each child
+and representative costs an extra factor $C(s)/h$. The representative
+patterns themselves use at most $k$ comparisons. Consequently
+\[
+ \E U_h^2\le C(s)\eta\left(h^{-5k/4}+h^{-7/2}\right).
+\]
+Multiply by $h^{2k}$ and sum over dyadic meshes. Both powers of
+$h$ are positive for $k\ge2$. This bounds the expected supremum
+needed in the matching step of Theorem~\ref{thm:rectangles}.
+\end{proof}\uses{sec:testing,lem:pattern,lem:representatives,thm:rectangles}
+
+\subsection*{Uniform sampling error}
+
+An orthant in $D$ coordinates imposes a one-sided threshold in each
+coordinate, allowing either direction and vacuous restrictions.
+Write $\|\cdot\|_8$ for the eighth moment norm.
+
+\begin{lemma}[Orthant averages]\label{lem:orthants}
+For $M\ge1$ independent observations with the same law on
+$\mathbb R^D$, the supremum over orthants of the absolute difference
+between empirical and true probability has eighth moment norm at
+most $C_D/\sqrt M$, where $C_D$ depends only on $D$.
+\uses{sec:testing}
+\end{lemma}
+\begin{proof}
+The supremum is measurable since orthants can be approximated
+pointwise by ones with rational endpoints. By Jensen's inequality
+replace the true probabilities by empirical ones on an independent
+copy for an upper bound. Independently swapping each observation
+with its copy preserves the law. Equivalently we multiply their
+indicator differences by independent uniform signs. The triangle
+inequality therefore reduces the bound to twice the eighth moment
+norm of the supremum of absolute signed sums on $M$ fixed points,
+divided by $M$.
+
+Fix the directions, at a cost depending only on $D$. Sort each
+coordinate with fixed tie breaking. Each orthant picks the intersection
+of $D$ prefixes in these orders. At level $j\ge1$ round each prefix
+size down to a multiple of $\lceil M/2^j\rceil$. Start at the empty
+set at level zero and stop at $\lceil\log_2 M\rceil$, when all
+sizes are exact. Treat $M=1$ directly. Two successive approximations
+differ on at most $C_D M/2^j$ points by summing the prefix changes.
+There are at most $\exp(C_D(j+1))$ possible increments, by counting
+the two sets of rounded sizes.
+
+Each signed increment has exponential moment at argument $u$
+at most $\exp(C_D u^2 M/2^j)$ since $\cosh u\le\exp(u^2/2)$.
+Exponential Markov bounds optimized over $u$ and a union bound
+give probability at most $2\exp(-x)$ for the maximum absolute
+increment to exceed $C_D\sqrt{(j+1+x)M/2^j}$ for $x\ge0$.
+Integrating this tail bounds its eighth moment norm by
+$C_D\sqrt{(j+1)M/2^j}$. Summing over levels gives $C_D\sqrt M$
+as required before normalization.
+\end{proof}\uses{sec:testing}
+
+\begin{proof}[Proof of Theorem~\ref{thm:testing}]
+For $s\ge2$ use $N$ independent batches of two pairs each.
+For each rectangle estimate $\operatorname{Var}P_e(R)$ by averaging
+the following difference. Take the product of its two visit
+indicators within the first pair and subtract the product on
+the first visits of the two different pairs. These products have
+expectations $\E[P_e(R)^2]$ and $(\E P_e(R))^2$, respectively.
+
+For $k\ge2$ fix the positions and cut restrictions at mesh $h$.
+For either product the probability $z$ that both cut vectors
+satisfy those restrictions is at most $h^{2d}$. Let $M$ be the
+number of such hits among the $N$ batches. Given $M$, the hit
+observations are independent draws from the conditional distribution,
+since this holds for each fixed set of hit indices. The count
+conditions form a subclass of orthants on $2d$ coordinates.
+Thus Lemma~\ref{lem:orthants} bounds the eighth moment norm of
+the supremum of absolute errors in the empirical product average by
+\[
+ C(s)\|\sqrt M\|_8/N+\|M/N-z\|_8
+ \le C(s)\left(\sqrt{z/N}+1/N\right).
+\]
+Indeed the conditional error is multiplied by $M/N$, with zero
+contribution at $M=0$. For the binomial count $M$, expanding the
+eighth power gives
+$\E|M-Nz|^8\le C(s)\sum_{j=1}^4(Nz)^j$.
+Each surviving index occurs at least twice and each distinct index
+contributes at most $2z$ in absolute expectation. This also gives
+$\|\sqrt M\|_8\le C(s)(\sqrt{Nz}+1)$ by the triangle inequality
+for $M$ in fourth moment norm.
+
+Estimate $\eta$ by the supremum of the correspondingly weighted
+estimates and zero, dropping scales with $h^d<N^{-1/2}$.
+Their normalized variances are at most $h^{5d/4}\le N^{-5/8}$
+since $P_e(R)\le h^d$. On the retained scales the error bound
+before weighting is at most $C(s)h^d/\sqrt N$. At a fixed $d,h$
+there are at most $C(s)h^{-d}$ choices of positions and cut boxes.
+Taking the maximum costs at most the eighth root of this number,
+by bounding the eighth power of the maximum by a sum. After weighting,
+the expected maximum error is at most $C(s)h^{d/8}/\sqrt N$.
+Summing geometrically and then over $d$ gives expected absolute
+error at most $C(s)/\sqrt N$ for the estimate of $\eta$.
+
+For $n=1$ use the unweighted supremum over all rectangles. Apply
+Lemma~\ref{lem:orthants} directly to each product average on the
+$N$ batches, including each cut and its negative as coordinates for
+the interval endpoints. The binary count condition is a threshold,
+a vacuous condition or an empty event. This gives the same error bound.
+
+Under the null $\eta=0$. Under the alternative
+Lemma~\ref{lem:weighted} gives $\eta\ge\delta/C(s)$. Threshold the
+estimate halfway between these values. Markov's inequality bounds
+each error by $1/3$ for $N$ a sufficiently large multiple depending
+only on $s$ of $\delta^{-2}$.
+
+For $s=1$, compare the first visits of two independent pairs and
+reject if the larger cut gives a smaller count. This never occurs
+under the null. By Section~\ref{sec:powers} it occurs with probability
+at least $\delta/2$ under the alternative, so a constant times
+$\delta^{-1}$ independent comparisons suffice.
+
+\paragraph{Lower bounds.}
+For $s\ge2$ take the balanced law on the two extreme spectra as null.
+For the alternative let equiprobable epochs shift the weight on the
+zero spectrum by $\pm v$, where $2v^2=\delta$. This has exactly
+the required moment. Each visit identifies the chosen spectrum almost
+surely and the cuts are independent of the choices. Counting the
+zero spectra in a pair gives a binomial observation with two trials
+conditional on the epoch. Given that count the order is uniform
+under either hypothesis. This is the symmetric perturbation used
+by Kania, Wasserman and Balakrishnan
+\cite[Lemma~23 and the proof of Lemma~28]{binomial}
+for testing homogeneity of binomial random effects.
+For a single pair the four probabilities are $1/4$ under the null and $1/4+v^2$
+on the diagonal, $1/4-v^2$ off it under the alternative. The likelihood
+ratio has null second moment $1+16v^4=1+4\delta^2$. For $N$ independent
+pairs these moments multiply. Cauchy--Schwarz bounds total variation
+by $\tfrac12\sqrt{(1+4\delta^2)^N-1}$ using the centered likelihood
+ratio. Two errors at most $1/3$ require total variation at least
+$1/3$, hence $N$ at least a constant times $\delta^{-2}$.
+
+For $s=1$ take the constant zero spectrum under the null. Under the
+alternative let the epoch choose the all-one spectrum with probability
+$\delta$ and the zero spectrum otherwise. The moment is
+$2\delta(1-\delta)\ge\delta$. With probability $(1-\delta)^N$ the
+alternative produces only zero spectra, giving exactly the null data
+law conditionally. The sum of errors is at least this probability,
+forcing order $\delta^{-1}$.
+\end{proof}\proves{thm:testing}\uses{sec:testing,sec:powers,lem:weighted,lem:orthants}

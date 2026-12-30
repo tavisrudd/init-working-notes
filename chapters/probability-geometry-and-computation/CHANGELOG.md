@@ -1,5 +1,9 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.196.0
+
+- Extended Two Visits to a Hidden Spectral Law. For fresh counts the chapter gives sharp moment bounds from the largest excess probability of seeing the same rectangle twice. At the chapter's cut budget, testing constancy against an expected 2kth power of the order-k Wasserstein distance of at least δ takes order δ⁻² independent pairs for support bound s ≥ 2 and δ⁻¹ for s = 1 at error probabilities at most one third as δ tends to zero.
+
 ## v0.195.0
 
 - Extended Two Visits to a Hidden Spectral Law. The fresh count estimate now holds with a constant independent of dimension at fixed support bound. The chapter determines the optimal moment orders at every finite Wasserstein order for counts and labelled rank bits with any fixed sets of shared cuts and ranks.
