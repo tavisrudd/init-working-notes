@@ -1,7 +1,7 @@
 \part{Fixed and Adaptive Samples of a Unitary Determinant}\label{part:unitary-determinant-samples}
 \begingroup
 \begin{abstract}
-We prove that $2n$ distinct unit phases recover every spectrum of a unitary $n$ by $n$ matrix from $|\det(I-zU)|^2$ exactly when no split into equal halves gives opposite products. Fewer fixed phases never suffice. With deterministic adaptive choice the exact minimum is $n+1$, and only the last phase need depend on earlier readings. The sharp uniform exponent for matching spectra is $1/n$, even allowing observations on the full circle. Under known absolute error bound $\varepsilon$ on each squared magnitude, $n+\lceil n/2\rceil$ adaptive samples suffice for matching error $O(\varepsilon^{1/n})$. Among deterministic adaptive strategies with a finite menu fixed independently of the error bound, the minimum counts for this rate are $2,3,5$ for $n=1,2,3$ and $\lfloor 3n/2\rfloor$ for $n\ge4$.
+We prove that $2n$ distinct unit phases recover every spectrum of a unitary $n$ by $n$ matrix from $|\det(I-zU)|^2$ exactly when no split into equal halves gives opposite products. Fewer fixed phases never suffice. With deterministic adaptive choice the exact minimum is $n+1$, and only the last phase need depend on earlier readings. The sharp uniform exponent for matching spectra is $1/n$, even allowing observations on the full circle. Under known absolute error bound $\varepsilon$ on each squared magnitude, $n+\lceil n/2\rceil$ adaptive samples suffice for matching error $O(\varepsilon^{1/n})$. Among deterministic adaptive strategies with a finite menu fixed independently of the error bound, the minimum counts for this rate are $2,3,5$ for $n=1,2,3$ and $\lfloor 3n/2\rfloor$ for $n\ge4$. For every sufficiently small fixed failure probability, the randomized minimum for this rate is $n+1$. A random choice among disjoint blocks of fixed phases suffices. Even with adaptive phases anywhere on the circle, $n$ probes leave a positive probability of error at a fixed radius on some input. On a fixed finite menu, failure tending uniformly to zero restores the deterministic counts.
 \end{abstract}
 \section{Introduction}\label{sec:unitary-determinant-samples--intro}\ReaderFocus{thm:unitary-determinant-samples--design}
 
@@ -37,14 +37,26 @@ nodes evenly. The prescribed modulus of the leading coefficient then
 forces the products of the two halves to be antipodal.
 
 If the last phase can depend on earlier answers, $n+1$ queries suffice
-and are necessary. With errors in the intensities, we give a uniform
+and are necessary for deterministic strategies with exact replies.
+With errors in the intensities, we give a uniform
 matching bound for fixed phases and a separate adaptive construction.
 With a finite menu fixed before the error bound is known, the optimal
-adaptive counts for the sharp exponent are two, three and five in
+deterministic adaptive counts for the sharp exponent are two, three and five in
 the first three dimensions and $\lfloor 3n/2\rfloor$ thereafter.
 For odd $n\ge5$ the last two phases work together. Their product
 controls the error near a multiple root. Their individual positions
 detect a possible reversal of signs at two other roots.
+
+For each sufficiently small fixed positive failure probability the randomized
+noisy count is $n+1$ in every dimension
+(Theorem~\ref{thm:unitary-determinant-samples--random}). Sample a short arc at random before
+seeing the readings. If the arc misses every root, the true amplitudes
+share a common sign. At $n+1$ well-separated nodes on this arc,
+interpolation recovers the polynomial stably. With $n$ queries even
+adaptive random phases leave a positive probability of error at a
+fixed radius. This lower bound holds even when the phases can move
+with the tolerance. If instead failure must tend to zero on a fixed
+finite menu, the deterministic counts persist.
 
 \subsection*{Related work}
 The sum and difference test for two solutions is the real quadratic
@@ -695,15 +707,511 @@ modulus bounded below, so the component count of Lemma~\ref{lem:unitary-determin
 gives $O(h)$ matching in every case, a contradiction.
 \end{proof}
 \uses{thm:unitary-determinant-samples--menu,thm:unitary-determinant-samples--adaptive,thm:unitary-determinant-samples--noisy,lem:unitary-determinant-samples--clusters,eq:unitary-determinant-samples--square}
+\section{How many queries with a fixed chance of failure?}
+\label{sec:unitary-determinant-samples--random}\ReaderFocus{thm:unitary-determinant-samples--random}
 
-\section{Conclusion and limits}\label{sec:unitary-determinant-samples--limits}\ReaderFocus{thm:unitary-determinant-samples--noisy}
+Suppose the phases can be chosen at random. For each spectrum and
+each fixed reply function within $\varepsilon$ of $D_U$ everywhere,
+require $d\le C\varepsilon^{1/n}$ except with probability at most
+$\delta$ over the strategy's private randomness. The constant $C$ and
+the threshold for sufficiently small $\varepsilon>0$ must work for
+every input and every such function. They may depend on the design,
+$n$ and the prescribed failure probability $\delta$. We count queries
+in the worst case and include output randomness in the private tape,
+drawn independently of the input. We require a measurable output for
+each fixed reply function.
+
+\begin{theorem}[Randomized count]\label{thm:unitary-determinant-samples--random}
+For every $n\ge1$ and all sufficiently small fixed $\delta>0$ depending
+on $n$, the minimum number of intensity queries for uniform $O(\varepsilon^{1/n})$ matching with failure at most $\delta$ is $n+1$.
+Random selection of a block of $n+1$ phases before seeing any replies
+suffices from a finite menu fixed before $\varepsilon$ is given.
+The lower bound allows adaptive queries anywhere on the circle,
+including phases that vary with $\varepsilon$.
+\uses{sec:unitary-determinant-samples--intro,sec:unitary-determinant-samples--stable,sec:unitary-determinant-samples--random}
+\end{theorem}
+
+\begin{proof}
+Use Theorem~\ref{thm:unitary-determinant-samples--arcs} below with at least $n/\delta$ blocks.
+In the opposite direction Theorem~\ref{thm:unitary-determinant-samples--phase-floor} forces failure
+at a fixed positive radius with probability at least $c_n>0$ for
+$n$ queries. Take $\delta<c_n$ and then $\varepsilon$ sufficiently small.
+\end{proof}\uses{thm:unitary-determinant-samples--arcs,thm:unitary-determinant-samples--phase-floor}
+
+For the upper bound sample an arc. When it misses the roots, all
+the real amplitudes there have one sign. For the converse, even learning the
+signs can leave a choice between two spectra. After $n-1$ readings
+one angular variable remains, and the final reading identifies two
+angles by reflection. We must show that both alternatives often have
+all their roots on the circle, whatever the strategy.
+
+\subsection*{Sampling a short arc}
+On each closed proper arc fix a common continuous argument $\theta$. For
+a normalized polynomial $A$ write
+\[
+ s_A(z)=e^{-in\theta/2}A(z),\qquad z=e^{i\theta}.
+\]
+The function is real by Section~\ref{sec:unitary-determinant-samples--fixed}. On an arc free of
+roots one orientation makes it positive throughout.
+
+\begin{theorem}[Disjoint arcs]\label{thm:unitary-determinant-samples--arcs}
+For every $n\ge1$ and integer $M>n$ one can choose $M$ disjoint
+blocks of $n+1$ fixed unit phases so that sampling one block uniformly
+gives matching error $O(\varepsilon^{1/n})$ with probability at least
+$1-n/M$. One can also choose $M$ disjoint blocks of $n$ fixed unit
+phases so that sampling one uniformly gives a list of at most two estimates
+containing one at this accuracy with probability at least $1-(n+1)/M$. Choosing one list entry by a fair coin after padding the list to length
+two gives success with probability at least $(1-(n+1)/M)/2$.
+In each construction the phases can be roots of unity. The bounds
+hold for every spectrum and all absolute intensity errors at most
+$\varepsilon$, uniformly as $\varepsilon\to0$.
+\uses{sec:unitary-determinant-samples--random,sec:unitary-determinant-samples--fixed,sec:unitary-determinant-samples--stable}
+\end{theorem}
+\begin{proof}
+Choose $M$ pairwise disjoint closed proper arcs, each of positive length.
+Place the specified number of distinct phases strictly inside each arc.
+For blocks of size $n$ make their products distinct, choosing the last
+phase of each block to avoid finitely many values. Density allows roots
+of unity throughout.
+
+For each input discard every arc containing a root, at most $n$ in all.
+With $n$ phases per block also discard the block, if any, whose node
+product is opposite to the root product. Let $P$ be a normalized lift
+of the monic node polynomial of a block of size $n$, with leading
+coefficient $b$. By \eqref{eq:unitary-determinant-samples--square}, the extra exclusion removes
+exactly the case $\Re(a/b)=0$ for the input lead $a$. Indeed the ratio of the two
+products is $\overline{a/b}/(a/b)$.
+
+There is a single $\tau>0$ such that for each input the stated deletion
+budgets suffice to ensure $s_A\ge\tau$ at all retained nodes after
+orienting separately on each arc, and $|\Re(a/b)|\ge\tau$ when needed.
+Indeed at any input these inequalities hold with a positive margin on
+all its retained blocks. The same blocks work in a neighborhood with
+half the margin, by continuity up to the overall choice of sign.
+Use a finite cover of the compact space of root lists and take the
+smallest margin. The retained blocks may depend on the input.
+
+On the sampled block seek a normalized lift with circular roots, real
+amplitudes at least $\tau$ at the nodes and intensities within
+$\varepsilon$ of the replies. With $n$ nodes try each sign of
+$\Re(a/b)$ separately, requiring the indicated projection to have
+modulus at least $\tau$. Return one solution for each feasible choice,
+with a fixed default on an empty list. A measurable selection suffices
+throughout. Indeed these constraints are closed in the readings and
+the lift in a compact parameter space. Successively cover the parameter
+space by finite lists of closed balls of radii tending to zero. At
+each step keep the first ball meeting the feasible set within all
+previously kept balls. Each finite intersection test is closed in
+the data by compactness. The resulting nested compact sets determine
+a measurable point.
+
+On a retained block the true lift is feasible for its own choice.
+For two solutions $A,B$ with that choice, divide their squared
+amplitude differences by sums at least $2\tau$ to get
+$|A-B|=O(\varepsilon)$ at every node. With $n+1$ nodes interpolation
+gives $\|A-B\|=O(\varepsilon)$. With $n$ nodes let $a'$ be the lead
+of $B$ and interpolate the difference by a polynomial $E$ of degree
+below $n$. Then
+\[
+ \|E\|=O(\varepsilon),\qquad
+ A-B=E+(a-a')P/b,\qquad
+ \overline{a-a'}=(a-a')\bar b/b+O(\varepsilon),
+\]
+the last equality by the constant terms. Thus
+$\Im((a-a')/b)=O(\varepsilon)$. The real parts of $a/b,a'/b$
+have the same sign and magnitude at least $\tau$. Subtract their
+unit-circle equations and divide by the sum of those real parts to
+get $\Re((a-a')/b)=O(\varepsilon)$ too. Again the coefficient
+difference is $O(\varepsilon)$. All constants are uniform over this
+finite design. Divide by the respective unit leads and apply
+Lemma~\ref{lem:unitary-determinant-samples--clusters}. Guessing one of the two signs by a fair
+coin gives the single-output bound.
+\end{proof}\uses{eq:unitary-determinant-samples--square,sec:unitary-determinant-samples--fixed,lem:unitary-determinant-samples--clusters}
+
+\subsection*{A common set of exceptional phases}
+A block design suffices for the query count. If several lists of
+queries share nodes, it helps to know that one set of deletions
+works for all the lists at once.
+
+\begin{proposition}[Common deletions]\label{prop:unitary-determinant-samples--deletions}
+For $n\ge1$ and $L>n$ there is a menu of $L$ distinct roots of unity
+such that, for each unitary spectrum of size $n$, one may discard at
+most $n$ phases. On every remaining subset of size $n+1$, all spectra
+consistent with absolute intensity errors at most $\varepsilon$ have
+matching diameter $O(\varepsilon^{1/n})$ when the replies come from
+that input with errors at most $\varepsilon$. The bound and small
+error threshold are uniform in the input and subset.
+\uses{sec:unitary-determinant-samples--random,sec:unitary-determinant-samples--stable}
+\end{proposition}
+\begin{proof}
+First choose $L$ unit phases algebraically independent over the rationals,
+successively avoiding the countable algebraic closure of the field
+generated so far. For a fixed input let $K$ be the field generated
+over the rationals by its $n$ roots. Keep a maximal algebraically
+independent sublist over $K$. At least $L-n$ survive, since adjoining
+the discarded nodes adds no transcendence degree to the field generated by $K$
+and the retained nodes, and the whole field has transcendence degree
+at least $L$ over the rationals. No surviving node is a root.
+
+A second spectrum adds at most $n$ to the transcendence degree over
+$K$. The intensity difference is a Laurent polynomial over the
+enlarged field, since conjugation on unit points is inversion. If
+nonzero it cannot vanish at $n+1$ retained phases, since that would
+make all of them algebraic over the enlarged field. Identical
+intensities determine the roots with doubled multiplicities by
+\eqref{eq:unitary-determinant-samples--square}.
+
+For each retained subset of size $n+1$, any two compatible polynomials
+can be oriented to give coefficient difference $O(\varepsilon)$ in
+a neighborhood of this input and menu, for all small errors. Otherwise
+take inputs and menus tending to the chosen ones and errors tending
+to zero with unbounded ratio of the best oriented difference to
+$\varepsilon$. By compactness take limits. Exact uniqueness makes
+the limiting lifts equal after a choice of sign. All sampled values
+there are nonzero. Dividing the difference of squares by sums bounded
+away from zero and interpolating at the separated moving nodes
+contradicts the unbounded ratio. Apply Lemma~\ref{lem:unitary-determinant-samples--clusters} after
+making the polynomials monic.
+
+Intersect these product neighborhoods over the finitely many retained
+subsets. Cover the input space by finitely many resulting input
+neighborhoods and take their common menu neighborhood, with common
+bounds. For any input use the deletions of a covering center. Perturb
+the original phases within this neighborhood to distinct roots of unity.
+\end{proof}\uses{eq:unitary-determinant-samples--square,sec:unitary-determinant-samples--fixed,lem:unitary-determinant-samples--clusters}
+
+\subsection*{How many random bits?}
+\begin{proposition}[Finite tapes]\label{prop:unitary-determinant-samples--tapes}
+Let $0<\delta<1$ and $n\ge1$. On a suitable finite menu fixed
+before $\varepsilon$ is known, $n+1$ intensity queries suffice for
+uniform $O(\varepsilon^{1/n})$ matching with failure at most $\delta$ using
+at most $\lceil\log_2(n/\delta)\rceil$ fair bits. For $n\ge3$ every
+adaptive strategy on a fixed finite menu with this query budget and
+guarantee needs at least $\lceil\log_2(1/\delta)\rceil$
+fair bits in the worst case, counting all its randomness.
+If failure tends uniformly to zero as $\varepsilon\to0$ on a fixed
+finite menu, randomization with arbitrary private tapes gives the same
+optimal counts over menus for the uniform $O(\varepsilon^{1/n})$ rate
+as deterministic adaptation.
+\uses{sec:unitary-determinant-samples--random,sec:unitary-determinant-samples--menu}
+\end{proposition}
+\begin{proof}
+Use $M$ equal to the smallest power of two at least $n/\delta$ in
+the first construction of Theorem~\ref{thm:unitary-determinant-samples--arcs}. With at most $h$ fair bits, pad the tape to length
+$h$. If $2^{-h}>\delta$, fixing a heaviest complete tape for each
+$\varepsilon$ gives a deterministic strategy valid for every input
+and reply function with the same matching constant. A failure would
+already exceed the probability allowance. In dimensions $n\ge3$ this
+contradicts the deterministic counts in Section~\ref{sec:unitary-determinant-samples--menu}.
+
+For the final assertion let the menu have size $L\ge1$ and the budget
+be $q$. At any count below the deterministic minimum use the common
+replies from Section~\ref{sec:unitary-determinant-samples--menu}, or the exact pair from
+Theorem~\ref{thm:unitary-determinant-samples--adaptive} in dimensions one and two. Pad after stopping,
+retaining the output. At each step partition the remaining tapes by their next
+phase, keep a class of largest outer probability and give its phase
+the prescribed reply. Repeats retain their first answer.
+Outer probability is the infimum of probabilities of measurable
+supersets. By finite subadditivity the surviving tapes have outer
+probability at least $L^{-q}$ after $q$ steps.
+The deterministic constructions need only the queries already made
+when giving each answer. For triples the third node determines the
+answer before the fourth is known. Complete any unused nodes as in
+those constructions. The common answers extend to two fixed admissible
+functions by using the respective exact intensities elsewhere.
+The spectra are farther apart than twice any prescribed multiple
+of $\varepsilon^{1/n}$ for all sufficiently small $\varepsilon$,
+uniformly over the finitely many phase lists. The shared output on
+each retained tape therefore fails on at least one input.
+The two measurable failure events cover these tapes, giving worst-case
+failure at least $1/(2L^q)$.
+\end{proof}\uses{sec:unitary-determinant-samples--menu,thm:unitary-determinant-samples--arcs,thm:unitary-determinant-samples--menu,prop:unitary-determinant-samples--three,thm:unitary-determinant-samples--odd,thm:unitary-determinant-samples--adaptive}
+\section{Why the last reflection matters}
+\label{sec:unitary-determinant-samples--adaptive-phase}\ReaderFocus{thm:unitary-determinant-samples--phase-floor}
+
+The zero replies in Theorem~\ref{thm:unitary-determinant-samples--adaptive} put a root at each of
+the first $n-1$ phases. A random phase can miss every prescribed root
+with high probability. We put a law on spectra under which every
+adaptive choice of phases leaves a positive volume of ambiguous inputs. As before we match the inverse eigenvalues and
+identify a spectrum with its multiset of roots.
+
+\begin{theorem}[Failure at size $n$]\label{thm:unitary-determinant-samples--phase-floor}
+For every $n\ge1$ there is a probability law on spectra of size $n$
+with distinct roots and a constant $c_n>0$ with the following property.
+For each $\varepsilon>0$ one can assign each spectrum $U$ a fixed reply
+function $f_U$ with $\sup_{x\in\mathbb T}|f_U(x)-D_U(x)|\le\varepsilon$.
+Every randomized strategy with independent private tape, measurable
+output for each fixed reply function and at most $n$ adaptive queries
+at arbitrary unit phases has
+\[
+ \Pr\{d(U,\widehat U)>1/(3n)\}\ge c_n
+\]
+under this law and the private tape, where $\widehat U$ represents
+the estimated spectrum.
+The assignment works simultaneously for all strategies.
+For exact replies the same bound holds for Borel strategies, even with
+signed amplitudes from a random lift specified below.
+\uses{sec:unitary-determinant-samples--adaptive-phase,sec:unitary-determinant-samples--random,sec:unitary-determinant-samples--stable,sec:unitary-determinant-samples--fixed}
+\end{theorem}
+
+\subsection*{A law on circular polynomials}
+
+Write $V_m$ for the space $V$ of Section~\ref{sec:unitary-determinant-samples--fixed} with
+degree parameter $m\ge1$. Thus its members are polynomials
+$A(z)=\sum_{k=0}^m a_k z^k$ with $a_{m-k}=\overline{a_k}$.
+Call $A$ normalized when $|a_m|=1$, and let $H_m$ consist of members
+with $a_m=0$. A normalized member has the unique expression
+$A=a_m z^m+\overline{a_m}+C$, $C\in H_m$. Use the product of angle
+length on $a_m$ and Euclidean volume on $H_m$ in the coefficient norm
+from the real inner product $\Re\sum_k a_k\overline{b_k}$, with $b_k$
+the coefficients of the second polynomial. Restrict this product to
+polynomials with $m$ simple circular zeros. Its mass is finite since
+each coefficient is bounded by a binomial coefficient. The simple circular locus is
+open since $e^{-im\theta/2}A(e^{i\theta})$ is real and on disjoint
+arcs about simple zeros its opposite endpoint signs persist.
+It has positive mass since $z^m+1$ belongs. Normalize the restriction
+for $m=n$ to get the random lift, and use its zero multiset for $U$.
+The signed amplitude at $x=e^{i\theta}$ is
+$e^{-in\theta/2}A(x)$ for a fixed Borel choice of argument.
+The signs refer to a single lift throughout the experiment.
+In the exact Borel model all decisions are jointly Borel functions
+of the private tape and the transcript.
+Squaring gives $D_U(x)$ by factorization.
+
+For $x\in\mathbb T$ write $W_x(z)=w_x(z-x)$ with $w_x^2=-\bar x$.
+Choose either square root locally continuously. Multiplication preserves
+coefficient symmetry with degrees added, as follows by reversing and
+conjugating each factor. In degree $m\ge2$ decompose a normalized $A$
+at the query $x$ as
+\begin{equation}
+ A(z)=y z W_{-x}(z)^{m-2}+W_x(z)B(z).
+ \label{eq:unitary-determinant-samples--phase-division}
+\end{equation}
+Here $y=A(x)/(xW_{-x}(x)^{m-2})$ is real by the amplitude identity,
+and $B$ belongs to $V_{m-1}$ by cancellation in the reversal identity.
+Its leading coefficient has modulus one. This decomposition is unique.
+In the first division $y$ is a known nonzero real multiple of the
+signed amplitude at the node. Given earlier divisions,
+an evaluation of the original polynomial at a fresh node determines
+the residual evaluation by subtraction and division. A repeated query
+gives the already recorded reply. Formula~\eqref{eq:unitary-determinant-samples--phase-division}
+still supplies a coordinate in this case, which the strategy may ignore.
+
+For any fixed sequence of $n-1$ nodes, iterate
+\eqref{eq:unitary-determinant-samples--phase-division} down to $B(z)=e^{it}z+e^{-it}$ in degree one.
+This parametrizes all normalized polynomials by $n-1$ real coordinates
+and a circle angle $t$. The change in leading argument is a translation.
+For fixed $t$ the lower coefficients are affine in the coordinates with
+invertible linear part. Indeed the same division with zero top slot
+gives a linear bijection $H_m\to\mathbb R\times H_{m-1}$ at every step.
+The absolute volume Jacobian is therefore independent of the coordinates
+and $t$, and bounded below by $j_n>0$ uniformly over node lists.
+This follows by continuity and compactness, using either choice of each
+square root. Changing these signs can reflect real coordinates and
+translate the terminal angle by $\pi$, preserving absolute volume.
+After any number of divisions we keep the real coordinates exposed so
+far and the angle and lower coefficients of the residual polynomial.
+For adaptive queries the same volume formula holds by successive integration.
+At the first step the leading angle is translated and one real
+coordinate is exposed. For each fixed value of that coordinate the
+next node is fixed. The change of variables in the residual polynomial
+therefore applies on that slice, even when the next node varies
+discontinuously between slices. Iterate on nonnegative integrands.
+At a repeat the hidden coordinate is integrated in the same way.
+Choose the square roots by fixed Borel branches throughout.
+Apply these changes of variables to the ambient coefficient volume,
+inserting the indicator of simple circular roots in the integrand.
+
+\subsection*{Keeping most final angles}
+
+The residual angle runs over a full circle in coefficient space.
+Reconstruction at a free angle may give roots off the circle.
+We keep a large set of admissible angles by controlling the preceding real
+coordinates. At a repeated node the coordinate can be hidden from
+the strategy. It still contributes to the volume.
+
+\begin{lemma}[Admissible angles]\label{lem:unitary-determinant-samples--phase-arcs}
+Fix $m\ge1$ and a finite forbidden subset $S$ of $\mathbb T$.
+For each of $m-1$ successive nodes chosen on the circle, possibly
+with repetitions, one can choose a real coordinate in
+\eqref{eq:unitary-determinant-samples--phase-division} from the node and multiplier choices through
+this step and the previous coordinates. For a set of final angles of length greater than $3\pi/2$
+the resulting polynomial then has $m$ simple circular zeros avoiding $S$.
+Moreover, the coordinates at each stage can range over intervals of length
+at least $\ell_{m,S}>0$ while retaining this guarantee against all
+subsequent nodes, with Borel interval choices.
+\uses{sec:unitary-determinant-samples--adaptive-phase,eq:unitary-determinant-samples--phase-division}
+\end{lemma}
+
+\begin{proof}
+First ask only for a single coordinate at each step. The terminal condition
+is open in the history of nodes, square roots and real coordinates. Indeed
+simplicity on the circle and avoidance are open at any good angle,
+and a compact subset of good angles of length greater than $3\pi/2$
+keeps both properties in a common neighborhood. Declare a shorter
+history winning if every next node with any choices of the two square
+roots in the formula admits an answer giving a winning extension.
+The node and square root triples form a compact space. Thus winning
+is open by backward induction. For each possible triple at a winning
+history one can retain the chosen coordinate in a small open neighborhood
+of the history and triple, then take a finite subcover of the triples.
+
+We prove the empty history winning by induction on $m$. For $m=1$,
+$-e^{-2it}$ avoids $S$ except at finitely many angles. For $m\ge2$
+fix the first node $x$ and the square roots there. With $y=0$ the
+factor $W_x$ contributes a simple zero at $x$ whenever the residual
+polynomial avoids $x$. Apply induction in degree $m-1$ with forbidden
+set $S\cup\{x\}$. This gives a winning continuation for the original
+degree with forbidden set $S\setminus\{x\}$. Openness permits a small
+nonzero first coordinate with that same winning property. This coordinate
+ensures $A(x)\ne0$ throughout the continuation, so the original
+forbidden set is also respected.
+
+Finally start at the compact singleton consisting of the empty history.
+Given a compact set of winning histories, cover its product with the
+triple space by finitely many relatively open neighborhoods whose
+closures each admit a fixed closed interval of coordinates of positive
+length with all extensions winning. This is possible by openness of
+winning at the extension and shrinking neighborhoods before taking a
+finite subcover. Choose the first covering neighborhood containing the
+current pair. The union of the corresponding closures times their
+intervals gives a compact set of winning histories for the next step.
+The minimum length over all these finite lists works. In degree one
+the interval assertion is vacuous.
+\end{proof}\uses{sec:unitary-determinant-samples--adaptive-phase,eq:unitary-determinant-samples--phase-division}
+
+\subsection*{The final query}
+\begin{proof}[Proof of Theorem~\ref{thm:unitary-determinant-samples--phase-floor}]
+Fix the tape and pad to $n$ queries. Consider first exact signed replies.
+Use Lemma~\ref{lem:unitary-determinant-samples--phase-arcs} with $m=n$ and $S$ empty.
+Up to the last query the past transcript depends only on the real
+coordinates already exposed. In particular the last node
+$x=e^{i\theta}$ is fixed for each prefix of $n-1$ real coordinates.
+At that node the remaining linear factor has signed value
+$2\cos(t+\theta/2)$, so replacing $t$ by $t'=-\theta-t$ modulo $2\pi$
+preserves the reply and hence the output, also on repeats. Indeed
+the original value there is a fixed term plus this linear factor
+times the product of the earlier linear factors at the node. That product
+vanishes at a repeat.
+The good angles intersect their reflection in length greater than $\pi$.
+The condition $|\sin(2t+\theta)|<1/2$ costs $2\pi/3$ in length.
+On the remaining reflection-invariant set of length greater than
+$\pi/3$, the two products of roots differ by
+$|e^{-2it}-e^{-2it'}|=2|\sin(2t+\theta)|\ge1$ since all earlier
+linear factors of the division contribute the same leading multipliers
+and the product is $(-1)^n\overline{a_n}/a_n$.
+Their matching distance is at least $1/n$ by telescoping a matched
+product. At least one of each pair incurs error greater than $1/(3n)$.
+Reflection preserves length, giving a failing length of at least $\pi/6$.
+Integrating over the coordinate intervals and dividing by the total mass
+$M_n$ before normalization gives the uniform bound
+\[
+ c_n=j_n\,\ell_{n,\varnothing}^{\,n-1}\pi/(6M_n)>0 .
+\]
+Integration over independent tapes gives the exact assertion.
+
+For positive error, round each requested phase to a nearest point of a
+fixed finite net so fine that the intensity changes by at most
+$\varepsilon/2$ uniformly over spectra, by continuity on the compact
+product space. Round the intensity there to a nearest multiple of
+$\varepsilon$ with fixed tie breaking. This defines $f_U$ and gives
+only finitely many possible functions since all intensities are bounded
+by $4^n$. For each fixed tape the resulting finite query tree can be
+simulated by exact signed evaluations at the rounded nodes, squaring
+and rounding the replies before invoking each decision. The same volume
+bound therefore applies, even for arbitrary decisions on these finite
+histories. The partition by reply function is finite and Borel. On each
+cell the output depends measurably on the tape alone, so averaging over
+tapes is valid. Some fixed spectrum with its fixed reply function
+has failure probability at least $c_n$.
+\end{proof}\proves{thm:unitary-determinant-samples--phase-floor}
+\uses{lem:unitary-determinant-samples--phase-arcs,eq:unitary-determinant-samples--phase-division,sec:unitary-determinant-samples--adaptive-phase,eq:unitary-determinant-samples--square}
+
+\subsection*{Fewer than $n$ readings}
+
+The same volume calculation measures how often a strategy can recover
+a spectrum under this particular law with a smaller query budget.
+
+\begin{proposition}[Success below the dimension]\label{prop:unitary-determinant-samples--phase-volume}
+For the law in Theorem~\ref{thm:unitary-determinant-samples--phase-floor}, every integer $0\le q<n$ and
+every $0<r<1$, the supremum of the success probability
+at matching radius $r$ with at most $q$ adaptive queries is
+of order $r^{n-q}$ in the exact Borel model, with constants depending
+only on $n$. The upper bound holds
+even with signed replies and also for the fixed noisy reply assignment
+in that theorem. The lower bound uses fixed intensity probes and
+continues to hold for every admissible error of magnitude at most
+$\kappa_n r$ with a sufficiently small constant $\kappa_n>0$.
+For arbitrary bounded errors this last assertion guarantees a measurable
+set of inputs on which all such errors give success.
+\uses{sec:unitary-determinant-samples--stable,thm:unitary-determinant-samples--phase-floor,sec:unitary-determinant-samples--adaptive-phase}
+\end{proposition}
+
+\begin{proof}
+Pad to $q$ probes. Put $m=n-q$ and retain the unrestricted normalized
+residual polynomial in $V_m$ after the divisions. As in the full list
+formula, the integration variables are $q$ real coordinates and the leading
+angle and lower coefficients of this residual polynomial.
+Both the real coordinates on the circular set and the absolute Jacobian are
+bounded uniformly by compactness. Indeed division is continuous in the
+polynomial, nodes and multiplier choices, and the coordinate map for
+each fixed prefix is affine in the real coordinates and lower coefficients
+at fixed leading angle. The projection from the original coefficients
+to the residual coefficients is linear with uniformly bounded norm
+by the same argument.
+
+For fixed tape and answer coordinates the estimate is fixed.
+A successful polynomial has monic coefficients within $O_n(r)$ of
+the monic polynomial of the estimate by telescoping the matched linear
+factors. Its leading coefficient, by the product formula in the proof
+of Theorem~\ref{thm:unitary-determinant-samples--phase-floor}, lies within $O_n(r)$ of one of the two possible normalized leads
+of that estimate. Indeed for unit numbers the product of the distances
+to two antipodes equals the distance of the squares, and the larger
+distance is at least one. Hence all coefficients lie in two balls of
+radius $O_n(r)$. Their residual projections cover angle length $O_n(r)$
+and lower volume $O_n(r^{m-1})$ for each ball. Integrating over the bounded
+answer box gives the upper bound, with the finite simulation for noisy
+replies as before.
+
+Conversely choose distinct fixed nodes and a normalized polynomial with
+simple circular zeros missing the nodes. In a neighborhood of this lift
+all measured signed amplitudes have fixed nonzero signs. Fix those signs
+in the reconstruction. Taking signed square roots and performing the
+successive divisions at these fixed nodes recovers the real coordinates
+with error at most a constant times the intensity tolerance, by bounded
+derivatives on a smaller closed neighborhood. Return the polynomial
+obtained from these answers and the fixed residual parameters of the
+chosen lift, using an arbitrary default if the reconstruction is invalid.
+The root multiset depends Lipschitz continuously on coefficients near
+that lift. Indeed use the disjoint sign arcs from the openness argument
+and shrink the neighborhood so that the real angular derivative on
+each arc stays bounded away from zero there. The mean value theorem
+on each arc gives the claim. Choose a fixed small box of real coordinates
+around the reference values and let all $m$ residual parameters in
+local angle and orthonormal lower coordinates vary within $\kappa_n r$
+of their reference values. For sufficiently small $\kappa_n$ the
+whole box consists of lifts with simple circular roots and every reconstruction there has
+matching error at most $r$, since the inverse division map is smooth.
+Its probability is bounded below by a positive constant times $r^m$
+by the fixed positive Jacobian. Taking minima over the finitely many
+budgets gives the claimed dependence.
+\end{proof}\uses{sec:unitary-determinant-samples--adaptive-phase,eq:unitary-determinant-samples--phase-division,thm:unitary-determinant-samples--phase-floor,eq:unitary-determinant-samples--square}
+
+\section{Conclusion and limits}\label{sec:unitary-determinant-samples--limits}\ReaderFocus{thm:unitary-determinant-samples--random}
 The leading coefficient supplies one quadratic constraint. For fixed
 phases it rules out every balanced split except those with opposite
 products. For adaptive sampling it cuts a line of interpolants down to
 at most two points per signed list. With noise, even a small uncertainty
 in the coefficients can split a multiple root. The noisy lower bounds in
 Section~\ref{sec:unitary-determinant-samples--menu} use the separation of a fixed finite menu.
-They do not determine the cost in general when the phases can move with the error bound.
+They leave the deterministic cost for moving menus undetermined in general.
+With $n$ randomized queries, reflection preserves the final signed
+reply. Under one law a positive fraction of inputs keep both
+alternatives on the circle. This determines the
+query count at sufficiently small fixed failure, even with moving phases.
+Theorem~\ref{thm:unitary-determinant-samples--arcs} also gives success arbitrarily close to one
+half with $n$ queries. The bounds do not determine the optimal limiting worst-case success
+probability with $n$ queries for $n\ge2$.
 We count evaluations only.
 The adaptive constructions allow unrestricted computation and assume
 access to the intensity at the selected phase.

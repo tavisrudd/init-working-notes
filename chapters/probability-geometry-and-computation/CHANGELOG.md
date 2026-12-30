@@ -1,5 +1,9 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.193.0
+
+- Extended Fixed and Adaptive Samples of a Unitary Determinant. For every sufficiently small fixed positive failure probability, exactly n + 1 randomized intensity queries recover unitary spectra of size n with matching error O(ε^{1/n}) under absolute errors at most ε. A random choice of a block of fixed phases suffices. With n queries, at least one of two estimates attains that rate with arbitrarily high fixed confidence. If failure must tend uniformly to zero on a fixed finite menu, the deterministic counts persist.
+
 ## v0.192.0
 
 - Extended Finite Tests for Weyl Sampling. For a known finite input law and exact conditional means, a quadratic allocation of the gaps between inputs gives the minimum output variance at every uniform public seed size. For two messages and three inputs, a deterministic optimum exists exactly when a fixed interval contains a fraction with the seed size as denominator. With equally likely inputs 0, 1 and 11, private coins are necessary at eight seeds, unnecessary at ten and necessary again at fourteen.
