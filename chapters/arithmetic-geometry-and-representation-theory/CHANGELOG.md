@@ -1,5 +1,9 @@
 # Arithmetic Geometry and Representation Theory: changes
 
+## v0.170.0
+
+Uncut Sunset Periods (uncut-sunset-periods) proves real nonsplitting for five positive masses at sufficiently large parameter modulus and, for masses 1, 2, 4, 8, 16 under joint pure transport and mixed comparison for each finite subset and every finite coefficient augmentation in the mixed hypothesis, joint algebraic independence over the specified period field of the uncut values of orders zero through eleven on one density-one set of negative integers.
+
 ## v0.169.0
 
 Independent Sunset Fibres (independent-sunset-fibres) uses a finite count and local inertia to prove that the joint dyadic Galois image on third cohomology for masses 1, 2, 4, 8, 16 at squared momenta 8 and 21 is open among symplectic similitudes with common multiplier, and bounds the number of exceptional integral tuples.
