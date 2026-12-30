@@ -1,5 +1,9 @@
 # Arithmetic Geometry and Representation Theory: changes
 
+## v0.182.0
+
+- Updated “A Shared Threshold for Hecke Eigenvalues in Short Prime Intervals”. For two unitary cuspidal GL₂ forms over a number field with distinct cuspidal adjoints and cuspidal normalized fourth lifts, the specified shared random cut on squared Hecke magnitudes gives lower limiting mean disagreement at least 6/25 overall and 3/25 in each direction. The bounds and the coincident-fourth limits now hold in every narrow ray class for a nonzero integral ideal of polylogarithmic norm, cumulatively and on logarithmically short prime intervals.
+
 ## v0.181.0
 
 - Added Labelled Character Probes for Reciprocal Spectra. For a known real coefficient field the chapter gives the exact partition criterion and separates exact identification from uniform continuity. It bounds the precision needed for rational coefficients with a common denominator and constructs two characters covering any finite prime range for fields of bounded degree.
