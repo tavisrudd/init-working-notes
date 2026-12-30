@@ -1,5 +1,9 @@
 # Syntheses and Compressions: changes
 
+## v0.201.0
+
+For each sufficiently small log error and each prescribed finite order, Chapter Z2 gives two Gibbs families on the same finite support whose log partitions agree through that order on all three edges of a triangle, yet whose positive term counts on the triangle differ by logarithmic factors.
+
 ## v0.197.0
 
 Extended the temperature comparison to common sampling in several dimensions, positive compression on polygons and products with bounded mixed difference, local spins and the cost of keeping the original slopes.
