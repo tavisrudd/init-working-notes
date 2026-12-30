@@ -1,7 +1,7 @@
 \part{One-Bit Recovery of Zeros and Prime-Square Poles from One Block}\label{part:one-bit-zero-recovery}
 \begingroup
 \begin{abstract}
-We prove that one bit per ordered prime in one sufficiently late logarithmic block suffices to recover two spectra from first and second power traces. We assume a uniform bound on all power traces and local meromorphic continuation of the two series. We restrict the poles of the standard logarithmic derivative in a fixed rectangle. For fixed data the decoder finds exact zero multiplicities and locates both zeros and prime-square poles to exponential accuracy in the block scale, even under cancellation. For Euler products under these local hypotheses with reciprocal unit-circle roots and known determinants, degree four is the least degree in which all first traces can agree while central orders differ. For unitary cuspidal $\mathrm{GL}_2$ over $\mathbf Q$ with cuspidal adjoint and the stated local and standard rectangle hypotheses, one bit per retained prime from first traces alone recovers fixed-height zeros with exact orders and detects a pure norm determinant in the doubled band, without Ramanujan.
+We prove that one bit per ordered prime in one sufficiently late logarithmic block suffices to recover two spectra from first and second power traces. We assume a uniform bound on all power traces and local meromorphic continuation of the two series. We restrict the poles of the standard logarithmic derivative in a fixed rectangle. For fixed data the decoder finds exact zero multiplicities and locates both zeros and prime-square poles to exponential accuracy in the block scale, even under cancellation. For Euler products under these local hypotheses with reciprocal unit-circle roots and known determinants, degree four is the least degree in which all first traces can agree while central orders differ. For unitary cuspidal $\mathrm{GL}_2$ over $\mathbf Q$ with cuspidal adjoint and the stated local and standard rectangle hypotheses, one bit per retained prime from first traces alone recovers fixed-height zeros with exact orders and detects a pure norm determinant in the doubled band, without Ramanujan. On arbitrary bounded complex first traces, for polynomially bounded state count $M$ and confidence parameter $u\ge1$ of at most polynomial growth, the optimal uniform profile error at failure probability $e^{-u}$ is of order $\sqrt{(u+\log T)/M}$. For bounded joint data under the local hypotheses, $O(\log\log T)$ persistent bits suffice for exact zero orders with polynomially small failure probability.
 \end{abstract}
 \section{Introduction}\label{sec:one-bit-zero-recovery--intro}\ReaderFocus{thm:one-bit-zero-recovery--recovery}
 
@@ -72,6 +72,13 @@ Under the stated local and standard rectangle hypotheses, first
 traces alone suffice without a supplied determinant or Ramanujan.
 The parity of a rounded peak amplitude detects the norm shift.
 
+How much memory must pass from one prime to the next?
+Theorem~\ref{thm:one-bit-zero-recovery--memory} gives matching bounds over a range of state
+counts for estimating the whole first profile on arbitrary bounded
+streams. Corollary~\ref{cor:one-bit-zero-recovery--finite} returns to the joint experiment.
+For polynomially small failure probability, even $O(\log\log T)$
+persistent bits suffice for exact orders and $o(1/T)$ zero errors.
+
 \subsection*{Related work}
 Chen's criterion for central order uses both powers from residue-field
 counts \cite[Theorem~12.1]{one-bit-zero-recovery--ChenCentral}. His reconstruction from signed
@@ -128,6 +135,7 @@ $|B(\sigma+i\beta)|\le dD(\sigma)$ for $\sigma>1$ forces every pole
 on the specified segment to be simple.
 
 \begin{lemma}[The two measurements]\label{lem:one-bit-zero-recovery--profiles}
+\uses{def:one-bit-zero-recovery--local,eq:one-bit-zero-recovery--test}
 Under Definition~\ref{def:one-bit-zero-recovery--local}, uniformly for $|x|\le H$, $|y|\le2H$,
 and some $a>0$, the following formulas hold as $T\to\infty$.
 The sums over $\gamma,\beta$ run through the closed target bands
@@ -141,7 +149,6 @@ of Theorem~\ref{thm:one-bit-zero-recovery--recovery}.
  +\frac12\sum_\beta r_\beta(1+\beta^2)J_x(i\beta/2)+O(e^{-aT}).
 \end{aligned}
 \end{equation}
-\uses{def:one-bit-zero-recovery--local,eq:one-bit-zero-recovery--test}
 \end{lemma}
 \begin{proof}
 For $z=u+iv$ we have, with the minimum taken as one at $v=x$,
@@ -522,6 +529,341 @@ Thus $-1$ marks a shift alone and positive odd results mark collisions.
 \end{proof}
 \uses{eq:one-bit-zero-recovery--opposite,eq:one-bit-zero-recovery--profiles,lem:one-bit-zero-recovery--profiles,sec:one-bit-zero-recovery--decode,lem:one-bit-zero-recovery--peak,thm:one-bit-zero-recovery--recovery,eq:one-bit-zero-recovery--test}
 \ReaderCites{one-bit-zero-recovery--ht}
+\section{How many states does the encoder need?}\label{sec:one-bit-zero-recovery--memory}\ReaderFocus{thm:one-bit-zero-recovery--memory}
+
+The real residuals of Section~\ref{sec:one-bit-zero-recovery--decode} have no prescribed
+precision. We now bound the number of possible residuals. To ask
+for a converse we change the target to the entire first profile $Y$
+in \eqref{eq:one-bit-zero-recovery--profiles}. We use its prime sum alone and allow
+\emph{every} stream of complex numbers $|b_1(p)|\le d$ on the block.
+No continuation or relation between primes is required.
+
+The clock gives the current position in the known prime list. At
+each step the encoder reads the current input, sends one bit and
+moves to one of $M$ states. Shared and private random tapes are
+independent of the input. Once frozen, the clock, current state and
+current input determine the bit and next state. The initial state is
+input independent. Any memory of earlier inputs, including a tape
+position chosen from them, counts toward the state bound. We allow
+exact operations and exact draws with prescribed probabilities.
+The decoder may use the whole message offline. Assume measurable
+errors. For $u\ge1$ let $R_M(u)$ be the infimum of radii $r$ attainable
+by such schemes with
+\[
+ \Pr\{\|\widehat Y-Y\|_\infty>r\}\le e^{-u}
+\]
+for every fixed stream, with the supremum over $[-H,H]$.
+
+Normalize by dividing $Y(x)$ by $1+4x^2$. This changes sup errors by
+at most a fixed factor. For $t=\log p$ use $K$ and its derivatives
+at $t-\tau$ to write the normalized coefficient as
+\begin{equation}\label{eq:one-bit-zero-recovery--column}
+ w_x(p)=-t e^{-t/2-ixt}\left(K+\frac{8ixK'-4K''}{1+4x^2}\right),
+ \qquad a_p=\sup_{|x|\le H}|w_x(p)|.
+\end{equation}
+All sums below are over the block unless restricted further. Put
+\begin{equation}\label{eq:one-bit-zero-recovery--confidence}
+ D_*(v)=\max_{0\le q_p\le1,\ \sum_p q_p^2\le v}\sum_p a_p q_p,
+ \qquad \lambda_*=\frac{11}{16}-\log\frac{\sinh(1/8)}{1/8}.
+\end{equation}
+
+\begin{theorem}[States and confidence]\label{thm:one-bit-zero-recovery--memory}
+For fixed $d,H$ and sufficiently large $T$, uniformly in integers
+$M\ge1$ and real $u\ge1$, put $v=u+\log T$. Then
+\[
+ \frac{D_*(v)}{\sqrt M}\ll R_M(u)
+ \ll \frac{D_*(v)}{\sqrt M}+\frac{e^{-\lambda_*T}}{T}.
+\]
+In particular the bounds match for $M\le T^2 D_*(v)^2 e^{2\lambda_*T}$.
+For each fixed $0<\rho<13/8$ and $u\le e^{\rho T}$ we have
+$D_*(v)\asymp_\rho\sqrt v$. Thus for polynomially bounded $M,u$
+the radius is of order $\sqrt{(u+\log T)/M}$.
+\uses{sec:one-bit-zero-recovery--memory,eq:one-bit-zero-recovery--profiles,eq:one-bit-zero-recovery--column,eq:one-bit-zero-recovery--confidence}
+\end{theorem}
+\begin{proof}
+The confidence function is a classical interpolation functional.
+Montgomery-Smith uses it to estimate scalar Rademacher tails
+\cite[Theorem]{one-bit-zero-recovery--MS}. Dilworth and Montgomery-Smith separate the mean
+and a weak interpolation functional for vector sums
+\cite[Main Theorem (2)]{one-bit-zero-recovery--DMS}. Here the encoder can choose its
+transitions. We will find independent signs even after revealing
+the state path, and use three frequencies to control the scalar
+tail. A larger set of frequencies forces the $\log T$ term.
+
+\emph{Prime weights.}
+We use the classical prime number theorem $\vartheta(X)=\sum_{p\le X}\log p
+\sim X$. In particular $\sum_p1/p=O(1)$ on the block by partial
+summation. Differentiating one wide box costs $16/T$ in total
+variation. Retain the other wide density and differentiate a narrow
+box for the second derivative. Thus $K',K''=O(T^{-2})$ and
+\[
+ w_x(p)=-A_p e^{-ixt}+O_H(1/(T\sqrt p)),\qquad
+ A_p=tK(t-\tau)/\sqrt p,\qquad \sum_p a_p^2=O_H(1).
+\]
+As $(1+4x^2)e^{ixt}w_x(p)$ is quadratic in $x$, interpolation at
+$-H,0,H$ and differentiation of the formula give
+\begin{equation}\label{eq:one-bit-zero-recovery--three}
+ a_p\ll_H\sum_{x\in\{-H,0,H\}}|w_x(p)|,\qquad
+ |\partial_x w_x(p)|\ll_H T a_p .
+\end{equation}
+
+Fix $11/8<l<r_0<13/8$ and restrict temporarily to $t\in J=[lT,r_0T]$.
+The wide boxes give a triangle of radius $T/8$ and height $8/T$.
+The remaining convolution has variance $n/48$. With probability
+$1-O(1/T)$ its displacement is less than half the distance of
+$J-\tau$ to the triangle edges. Hence $K(t-\tau)\gg1/T$ on $J$.
+Uniformly for $|\nu|\le2H$,
+\[
+ \sum_{t\in J} A_p^2 e^{i\nu t}
+ =\int_J tK(t-\tau)^2 e^{i\nu t}\,dt+o(1).
+\]
+Indeed for the integrand $g$ integrate $e^{-t}g(t)$ against
+$\mathrm{d}(\vartheta(e^t)-e^t)$. The boundary terms are $o(1)$ and
+$\int_J(|g|+|g'|)=O(1)$. At zero the integral is bounded below
+by a positive constant. For $\nu\ne0$ it is $O(1/(T|\nu|))$
+by integration by parts, since the endpoints and total variation
+of $tK(t-\tau)^2$ are $O(1/T)$. Thus $\|a|_J\|_2\gg1$ while
+$\max_{t\in J}a_p\ll e^{-lT/2}$. Taking $l>\rho$, the vector
+$\sqrt v\,a|_J/\|a|_J\|_2$ extended by zero is feasible eventually
+for $u\le e^{\rho T}$. Cauchy--Schwarz gives the reverse bound.
+Also on $N\asymp T$ nodes of spacing $L/T$ in the band, for large
+fixed $L$, distinct nodes $x,y$ satisfy
+\begin{equation}\label{eq:one-bit-zero-recovery--separation}
+ \sum_{t\in J}|w_x(p)-w_y(p)|^2\gg1 .
+\end{equation}
+Expand the squared leading difference and use the integral at zero
+and at $\nu=x-y$. The discarded terms have $\ell^2$ norm $O(1/T)$.
+
+\emph{The encoder.}
+For $M\ge225$ take $K_0=\lfloor(\sqrt M-1)/14\rfloor$.
+Independently round each real component to adjacent multiples of
+$d/K_0$, choosing the upper neighbor with probability equal to
+the fractional position and retaining exact grid points. Compare
+the stochastic rounding in \cite[(4)]{one-bit-zero-recovery--QSGD}. Use the cyclic rule
+of Section~\ref{sec:one-bit-zero-recovery--decode} with two channels and outputs $\pm2d$.
+This is first-order greedy feedback on inputs grouped between visits
+\cite[\S2]{one-bit-zero-recovery--DD}, \cite[(6)--(7)]{one-bit-zero-recovery--Lin}. The residual magnitudes are at
+most $2d$ after visits and $3d$ between visits, so the grid needs
+at most $(6K_0+1)^2\le M$ states. The rounding errors are independent,
+centered and $O_d(1/\sqrt M)$. For smaller $M$ use one state.
+Choose a coordinate by a fresh public fair coin. Send a sign with
+mean the selected input divided by $d$. Decode signed $2d$ in that
+coordinate alone. This is unbiased in both coordinates with independent
+errors across primes of the same order, increasing the constant.
+
+For the feedback contribution apply the prefix bound of
+Section~\ref{sec:one-bit-zero-recovery--decode}. The variation of the weight is at most
+a constant times
+\[
+ T\sum_{j=0}^3\int_{\mathbf R} e^{-t/2}|K^{(j)}(t-\tau)|\,dt
+ \ll T e^{-3T/4}
+ \left(\frac{\sinh(T/32)}{T/32}\right)^2
+ \left(\frac{\sinh(1/8)}{1/8}\right)^n.
+\]
+This is $O(T^{-1}e^{-\lambda_*T})$.
+The exponential weight factors under convolution. Each derivative
+can fall on a distinct narrow box whose differentiated measure has
+bounded exponentially weighted variation.
+
+\emph{Uniform fluctuations.}
+Write $a=b+c$ with $c_p=\min(a_p,h_0)$, taking $h_0>0$ so that
+$\sum_p(c_p/h_0)^2=v$ when $v$ is smaller than the support size.
+Such a level exists by continuity. Then
+\[
+ D_*(v)=\|b\|_1+\sqrt v\,\|c\|_2 .
+\]
+Indeed $q=c/h_0$ attains the upper bound from the two constraints,
+as $q_p=1$ wherever $b_p>0$. At or beyond the support size take
+$c=0$ and $q=1$ on the support. This proves the interpolation
+formula, including saturation.
+
+Split each weighted independent error in proportions $b_p/a_p$ and
+$c_p/a_p$, omitting zero weights. The former costs $O_d(\|b\|_1/\sqrt M)$
+uniformly. For the latter use a dyadic chaining argument, compared
+with \cite[Theorem~3.2]{one-bit-zero-recovery--Dirksen}. A centered real variable bounded
+in modulus by $B_0$ has exponential moment at $\theta$ at most
+$\cosh(\theta B_0)\le e^{\theta^2 B_0^2/2}$ by the secant bound. Multiplication
+and optimization give two-sided tail $2e^{-s^2/(2\sum B_0^2)}$
+at level $s$ for independent sums.
+Start with $O_H(T)$ intervals of mesh at most $1/T$ and bisect.
+Test values at level zero and differences from left parents at
+each later level $j$. By \eqref{eq:one-bit-zero-recovery--three} each real or imaginary
+test has sum of squared bounds $O_{d,H}(4^{-j}\|c\|_2^2/M)$.
+Use thresholds
+\[
+ C_0 2^{-j}\|c\|_2\sqrt{(v+j)/M}.
+\]
+For $c\ne0$ a sufficiently large constant $C_0$ makes the sum of
+failure probabilities over $O_H(T2^j)$ tests per level at most
+$e^{-u}$. The thresholds sum to $O(\|c\|_2\sqrt{v/M})$.
+Continuity extends the estimate to the whole band, giving the upper bound.
+
+\emph{A product of pairs.}
+Freeze the tapes, even disclosing them to the decoder. At every prime
+take an independent uniform input on an equally spaced square grid
+of $\lceil4\sqrt M\rceil$ points per side in $[-d/2,d/2]^2$.
+For each incoming state group the grid by outgoing state and bit.
+Pair points arbitrarily within each group, leaving at most $2M$
+singletons in total. Reveal also the states and the pair or singleton
+at every step. The preimage of this record is exactly the product
+of the revealed sets. Indeed each choice in one set induces the same
+next state and bit, so induction gives the same record. Compare the
+rectangle argument in \cite[Lemma~6.4]{one-bit-zero-recovery--Roughgarden}. Conditional on
+the record, paired inputs are therefore independent fair choices
+$m_p\pm v_p$ with $\sqrt M |v_p|\ge c_d>0$ by grid spacing.
+Before each step, given the past, the singleton probability is at
+most $1/8$.
+
+On any finite test set the normalized error multiplied by $\sqrt M$
+now has the form
+\[
+ b_0+\sum_{p\ {\rm paired}}\varepsilon_p h_p,\qquad
+ h_p=\sqrt M\,v_p(w_x(p))_x ,
+\]
+with fixed vector $b_0$ and independent fair signs $\varepsilon_p$.
+By symmetry the norm law is unchanged if $b_0$ receives a fresh
+independent sign. Contract it to zero and multiply paired columns
+by $c_d/(\sqrt M|v_p|)$, allowing further deletion. At each threshold
+the original tail is at least half the contracted tail. Indeed order
+terms by decreasing contraction factors $\alpha_j$ and write the
+contracted sum as $\sum_j(\alpha_j-\alpha_{j+1})S_j$ for original
+partial sums $S_j$, with final successor factor zero. Its norm is
+bounded by the largest partial norm. At the first crossing, at least
+one of two opposite completions remains outside the closed ball by
+convexity. Conditional symmetry gives the factor two, the L\'evy
+maximal inequality \cite[Theorem~2.10]{one-bit-zero-recovery--KR}.
+
+\emph{Many frequencies.}
+Retain only paired primes on $J$. For each pair of nodes in
+\eqref{eq:one-bit-zero-recovery--separation} let $f_p=|w_x(p)-w_y(p)|^2$ there.
+Weight the pair indicator minus its conditional mean given the past
+by $f_p$. The resulting differences are orthogonal, so their sum
+has variance at most $\sum f_p^2\ll e^{-lT}$. The conditional means
+are at least $7/8$. Chebyshev's inequality over $O(T^2)$ tests
+preserves all the separations up to a constant with probability
+$1-o(1)$, uniformly in tape and state count.
+
+On these records the complex rows of the contracted array have
+pairwise Euclidean distances bounded below by a fixed $\delta_0>0$,
+since the remaining multipliers have modulus $c_d$.
+In each of the real and imaginary row families take a maximal
+$\delta_0/4$-separated subset. The nearest representatives together
+identify each complex row by the triangle inequality. One scalar
+family therefore contains $k_0\ge\sqrt N$ separated rows.
+For its restricted real columns $g_p$,
+$\sum\|g_p\|_\infty^2=O(1)$ and $\max\|g_p\|_\infty\ll e^{-lT/2}$.
+
+Here are details of the comparison of maxima. Replace signs by
+independent standard normals one at a time, applying the Lindeberg
+method \cite[Theorem~1.1]{one-bit-zero-recovery--Invariance} to
+\[
+ G(z)=\xi^{-1}\log\sum_{k=1}^{k_0}e^{\xi z_k},\qquad \xi=\log k_0.
+\]
+This differs from the maximum by at most one. The third derivative
+along $g_p$ is $\xi^2$ times the third central moment of its entries
+with probabilities proportional to $e^{\xi z_k}$, bounded in modulus
+by $8\xi^2\|g_p\|_\infty^3$ (compare \cite[Lemma~A.2]{one-bit-zero-recovery--CCK}).
+The first two moments match, so Taylor expansion costs in expectation
+$O(\xi^2\sum\|g_p\|_\infty^3)=o(1)$ in total.
+By Sudakov--Fernique comparison \cite[Theorem~1.2]{one-bit-zero-recovery--SF}, the Gaussian
+expected maximum dominates that of $k_0$ independent centered normals
+of standard deviation $\delta_0/8$, since every increment variance
+dominates its counterpart. This gives $\gg\sqrt{\log k_0}$.
+Indeed for standard normals the probability of exceeding
+$\sqrt{\log k_0}$ is $\gg k_0^{-1/2}/\sqrt{\log k_0}$ by integrating
+over the next $1/\sqrt{\log k_0}$, and the expected negative part
+of their maximum is bounded by that of one variable.
+
+The sign maximum thus has expectation $\gg\sqrt{\log T}$ and
+variance $O(1)$, since successive sign revelations change its
+conditional expectation by at most $2\|g_p\|_\infty$ and these
+differences are orthogonal. Its tail at a small multiple of
+$\sqrt{\log T}$ tends to one. Before contraction and after averaging
+records the probability is at least $1/2-o(1)>e^{-1}$.
+This suffices for $1\le u\le\log T$.
+
+\emph{Small failure probabilities.}
+For $u\ge\log T$ fix an optimizer $q$ for $D_*(u)$ before revealing
+the record. The expected objective lost to singletons is at most
+$D_*(u)/8$. With probability at least $3/4$ the pairs retain at
+least half. Contract on all pairs and take the three frequencies
+of \eqref{eq:one-bit-zero-recovery--three}. Among the six real and imaginary rows one has
+absolute coefficients $s_p$ with
+$\sum q_p s_p\gg D_*(u)$ and $\sum s_p^2=O(1)$.
+Reflect signs as needed and bias the independent signs to means
+$q_p/2$. The scalar sum now has mean $\gg D_*(u)\gg\sqrt{\log T}$
+and variance $O(1)$. It exceeds half its mean with probability at
+least $1/2$ eventually. The likelihood ratio relative to fair signs
+is $\prod_p(1+q_p\varepsilon_p/2)$ over the paired sites, with
+second moment at most $e^{u/4}$. Cauchy--Schwarz gives fair probability
+at least $e^{-u/4}/4$. Restoring contraction and record probabilities
+leaves at least $3e^{-u/4}/32>e^{-u}$ eventually. Dividing a feasible
+vector for $u+\log T$ by $\sqrt2$ makes it feasible for $u$, so
+$D_*(u+\log T)\le\sqrt2 D_*(u)$ in this range.
+In both ranges averaging over the tapes and the finite prior yields
+a fixed stream violating the desired failure bound at a sufficiently
+small multiple of $D_*(v)/\sqrt M$.
+\end{proof}
+\uses{eq:one-bit-zero-recovery--test,eq:one-bit-zero-recovery--column,eq:one-bit-zero-recovery--confidence,eq:one-bit-zero-recovery--three,eq:one-bit-zero-recovery--separation,sec:one-bit-zero-recovery--decode}
+\ReaderCites{one-bit-zero-recovery--MS,one-bit-zero-recovery--DMS,one-bit-zero-recovery--QSGD,one-bit-zero-recovery--DD,one-bit-zero-recovery--Lin,one-bit-zero-recovery--Dirksen,one-bit-zero-recovery--Roughgarden,one-bit-zero-recovery--KR,one-bit-zero-recovery--Invariance,one-bit-zero-recovery--CCK,one-bit-zero-recovery--SF}
+
+\begin{corollary}[Finite memory for joint recovery]\label{cor:one-bit-zero-recovery--finite}
+Under Definition~\ref{def:one-bit-zero-recovery--local}, let $1\le u=O(T)$ and choose
+integers $K_0\ge1$ with $h=\sqrt{u+\log T}/K_0\to0$.
+In the joint experiment a randomized one-bit encoder with at most
+$(14K_0+1)^2\,15^2$ states suffices. For fixed data and all sufficiently
+large $T$, with probability at least $1-e^{-u}$ the decoder finds
+exactly one estimate per zero and per square-series pole in the
+closed bands of Theorem~\ref{thm:one-bit-zero-recovery--recovery}, with no others.
+It returns the exact orders and locates the zeros to
+$O((h+e^{-aT})/T)$ for some $a>0$. The pole positions and residues
+have errors $O(e^{-aT}/T)$ and $O(e^{-aT})$, respectively.
+The decoder uses $O(T)$ profile evaluations.
+\uses{def:one-bit-zero-recovery--local,sec:one-bit-zero-recovery--memory,thm:one-bit-zero-recovery--recovery}
+\end{corollary}
+\begin{proof}
+Round independently as in Theorem~\ref{thm:one-bit-zero-recovery--memory} with spacings
+$d/K_0$ on the first two real channels and $d$ on the last two.
+Use the four-channel cycle of Section~\ref{sec:one-bit-zero-recovery--decode}. The $7d$
+bound on each grid residual gives the state count. Feedback errors
+are still exponentially small. For $Y$ the independent errors give
+uniform fluctuation $O(h)$ by the dyadic estimate with no clipping.
+For $C$ the weights and their frequency derivatives are respectively
+$O(1/p)$ and $O(T/p)$, and
+$\sum_p p^{-2}\le e^{-9T/8}\sum_p p^{-1}=O(e^{-9T/8})$ on the block.
+The same estimate gives $O(e^{-9T/16}\sqrt{u+\log T})$ there.
+Use $u+\log 2$ for each estimate. The common event covers every
+adaptive evaluation of the two profiles.
+
+Apply Lemma~\ref{lem:one-bit-zero-recovery--peak} to $C$ and remove the pole terms as in
+Theorem~\ref{thm:one-bit-zero-recovery--recovery}. By Lemma~\ref{lem:one-bit-zero-recovery--profiles} the corrected
+measurement $Z(x)$ now differs uniformly from the ideal zero sum by
+$O(\eta)$, where $\eta=h+e^{-aT}$, reducing $a$ as needed.
+Use the same endpoint grid and linkage as in Lemma~\ref{lem:one-bit-zero-recovery--peak}
+with threshold $1/4$. Each ideal amplitude is at least one.
+The bound $F(v)\le256/(Tv)^2$ for the envelope in that proof places
+survivors within $O(1/T)$ of centres. Each nearest node survives,
+so the classes correspond exactly to the centres. At a class maximum
+$x$ of the measured modulus the same nearest-node comparison gives
+$F(\gamma-x)>0.9999$ eventually and hence $|T(\gamma-x)|<1/2$.
+
+The ideal isolated value is
+$m_\gamma(1+4\gamma^2)F(\gamma-x)e^{i\tau(\gamma-x)}$.
+Its phase $\tau(\gamma-x)$ has magnitude less than $3/4$ and its modulus exceeds
+$0.9999$. Division by this value gives $1+O(\eta)$ for the measured
+ratio. Thus $x+\arg Z(x)/\tau$, using the principal argument and
+projecting the result onto $[-H,H]$, has error $O(\eta/T)$.
+The ideal profile has derivative $O(T)$. Re-evaluate at the estimate,
+divide the real part by one plus four times the squared estimate
+and round. The error before rounding is $O(\eta)$, so all orders
+are eventually exact.
+\end{proof}
+\uses{thm:one-bit-zero-recovery--memory,sec:one-bit-zero-recovery--decode,eq:one-bit-zero-recovery--profiles,lem:one-bit-zero-recovery--profiles,lem:one-bit-zero-recovery--peak,thm:one-bit-zero-recovery--recovery,eq:one-bit-zero-recovery--test}
+
+For example $u=b\log T$ and
+$K_0=\lceil(\log T)^{1/2+\epsilon}\rceil$ for fixed $b,\epsilon>0$
+give failure at most $T^{-b}$ and zero location error
+$O(1/(T(\log T)^\epsilon))$ with $O(\log\log T)$ persistent bits.
 
 \section{Conclusion and limits}\label{sec:one-bit-zero-recovery--limits}\ReaderFocus{thm:one-bit-zero-recovery--rank}
 The second trace measures separately what can cancel in the first
@@ -541,13 +883,35 @@ band. The zeros here belong to the Euler function. Passing to a completion
 requires accounting for any extra divisor on the target line. The
 estimates give no certified starting block and no bit complexity bound
 for the internal arithmetic.
+
+The lower bound in Theorem~\ref{thm:one-bit-zero-recovery--memory} concerns uniform profile
+error on arbitrary bounded streams. It gives no lower bound for
+automorphic inputs or for recovering zero locations. The state count
+in Corollary~\ref{cor:one-bit-zero-recovery--finite} excludes the cost of exact random draws
+and applies only to bounded joint inputs.
 {\microtypesetup{protrusion=false}
 \begin{thebibliography}{10}
+
+\bibitem{one-bit-zero-recovery--QSGD}
+Dan Alistarh, Demjan Grubic, Ryota Tomioka, Jerry~Z. Li, and Milan Vojnovic.
+\newblock {QSGD}: Communication-efficient {SGD} via gradient quantization and
+  encoding, 2017.
+\newblock \href{https://arxiv.org/abs/1610.02132v4}{arXiv:1610.02132v4}.
 
 \bibitem{one-bit-zero-recovery--Bober}
 Jonathan~W. Bober.
 \newblock Conditionally bounding analytic ranks of elliptic curves, 2011.
 \newblock \href{https://arxiv.org/abs/1112.1503v1}{arXiv:1112.1503v1}.
+
+\bibitem{one-bit-zero-recovery--SF}
+Sourav Chatterjee.
+\newblock An error bound in the {Sudakov--Fernique} inequality, 2005.
+\newblock \href{https://arxiv.org/abs/math/0510424v1}{arXiv:math/0510424v1}.
+
+\bibitem{one-bit-zero-recovery--Invariance}
+Sourav Chatterjee.
+\newblock A simple invariance theorem, 2005.
+\newblock \href{https://arxiv.org/abs/math/0508213v1}{arXiv:math/0508213v1}.
 
 \bibitem{one-bit-zero-recovery--ChenCentral}
 Wenxuan Chen.
@@ -562,6 +926,12 @@ Wenxuan Chen.
 \newblock \href{https://hexagonmath.org/pdf/2612.09166v1}{Hexagon
   2612.09166v1}, revised 23 December.
 
+\bibitem{one-bit-zero-recovery--CCK}
+Victor Chernozhukov, Denis Chetverikov, and Kengo Kato.
+\newblock Gaussian approximations and multiplier bootstrap for maxima of sums
+  of high-dimensional random vectors, 2018.
+\newblock \href{https://arxiv.org/abs/1212.6906v6}{arXiv:1212.6906v6}.
+
 \bibitem{one-bit-zero-recovery--DD}
 Ingrid Daubechies and Ron DeVore.
 \newblock Approximating a bandlimited function using very coarsely quantized
@@ -574,6 +944,16 @@ Ingrid Daubechies and Ron DeVore.
 Lucile Devin.
 \newblock Chebyshev's bias for analytic {$L$}-functions, 2018.
 \newblock \href{https://arxiv.org/abs/1706.06394v4}{arXiv:1706.06394v4}.
+
+\bibitem{one-bit-zero-recovery--DMS}
+S.~J. Dilworth and S.~J. Montgomery-Smith.
+\newblock The distribution of vector-valued {Rademacher} series, 1999.
+\newblock \href{https://arxiv.org/abs/math/9206201v2}{arXiv:math/9206201v2}.
+
+\bibitem{one-bit-zero-recovery--Dirksen}
+Sjoerd Dirksen.
+\newblock Tail bounds via generic chaining, 2014.
+\newblock \href{https://arxiv.org/abs/1309.3522v2}{arXiv:1309.3522v2}.
 
 \bibitem{one-bit-zero-recovery--Farmer}
 David~W. Farmer, Ameya Pitale, Nathan~C. Ryan, and Ralf Schmidt.
@@ -589,6 +969,32 @@ Daniel Fiorilli.
 Gergely Harcos and Jesse Thorner.
 \newblock A new zero-free region for {Rankin--Selberg} {$L$}-functions.
 \newblock \href{https://arxiv.org/abs/2303.16889v6}{arXiv:2303.16889v6}, 2025.
+
+\bibitem{one-bit-zero-recovery--KR}
+Apoorva Khare and Bala Rajaratnam.
+\newblock The {Khinchin--Kahane} and {L\'evy} inequalities for abelian metric
+  groups, and transfer from normed (abelian semi)groups to {Banach} spaces,
+  2023.
+\newblock \href{https://arxiv.org/abs/1610.03037v2}{arXiv:1610.03037v2}.
+
+\bibitem{one-bit-zero-recovery--Lin}
+Kung-Ching Lin.
+\newblock Analysis of decimation on finite frames with sigma-delta
+  quantization, 2019.
+\newblock \href{https://arxiv.org/abs/1803.02921v3}{arXiv:1803.02921v3}.
+
+\bibitem{one-bit-zero-recovery--MS}
+S.~J. Montgomery-Smith.
+\newblock The distribution of {Rademacher} sums.
+\newblock {\em Proceedings of the American Mathematical Society}, 109:517--522,
+  1990.
+\newblock \href {https://doi.org/10.1090/S0002-9939-1990-1013975-0}
+  {\path{doi:10.1090/S0002-9939-1990-1013975-0}}.
+
+\bibitem{one-bit-zero-recovery--Roughgarden}
+Tim Roughgarden.
+\newblock Communication complexity (for algorithm designers), 2015.
+\newblock \href{https://arxiv.org/abs/1509.06257v1}{arXiv:1509.06257v1}.
 
 \bibitem{one-bit-zero-recovery--wn-two-count-blocks}
 Tavis Rudd.

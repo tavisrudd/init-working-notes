@@ -1,5 +1,9 @@
 # Arithmetic Geometry and Representation Theory: changes
 
+## v0.189.0
+
+- Updated One-Bit Recovery of Zeros and Prime-Square Poles from One Block. For arbitrary bounded first traces the chapter bounds uniform profile error in terms of encoder states and failure probability. Under the bounded joint hypotheses it recovers exact zero orders with O(log log T) persistent bits at block scale T and polynomially small failure probability.
+
 ## v0.188.0
 
 - Recognizing Infinite Families of Isogenous Integer Specializations (isogenous-integer-specializations) decides whether, for a nonconstant rational function over ℚ, infinitely many pairs of distinct integers away from its poles give geometrically isogenous elliptic curves with the specified j-invariants.
