@@ -1,5 +1,9 @@
 # Arithmetic Geometry and Representation Theory: changes
 
+## v0.174.0
+
+Prime Supports of Rational Parameters (prime-supports-of-rational-parameters) bounds collisions between reduced nonzero fractions with matching prime supports of their coordinate products and, separately, of the nonzero values of a fixed integral binary form of positive degree nonvanishing on both axes, apart from scalings and scaled reciprocals preserving the set of distinct roots.
+
 ## v0.172.0
 
 Added “A Shared Threshold for Hecke Eigenvalues in Short Prime Intervals”. For two unitary cuspidal GL₂ forms over a number field with distinct cuspidal adjoints and cuspidal normalized fourth lifts, the specified shared random cut on squared Hecke magnitudes gives lower limiting mean disagreement of at least 191/810 overall and 71/648 in each direction on logarithmically short prime intervals. For such pairs with coincident fourth lifts, the fixed cut at one gives limiting disagreement 2/5.

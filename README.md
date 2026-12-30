@@ -18,11 +18,11 @@ Tavis Rudd · Working notes · December 2026
 - **[Part D. Positivity and Hidden Structure](#part-d-positivity-and-hidden-structure)** · 58 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/positivity-and-hidden-structure.pdf)
 - **[Part E. Categories, Logic and Discrete Structures](#part-e-categories-logic-and-discrete-structures)** · 28 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/categories-and-discrete-structures.pdf)
 - **[Part F. Harmonic Analysis and Interpolation](#part-f-harmonic-analysis-and-interpolation)** · 24 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf)
-- **[Part G. Arithmetic Geometry and Representation Theory](#part-g-arithmetic-geometry-and-representation-theory)** · 26 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
+- **[Part G. Arithmetic Geometry and Representation Theory](#part-g-arithmetic-geometry-and-representation-theory)** · 27 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
 - **[Part H. Observation, Inference and Dynamics](#part-h-observation-inference-and-dynamics)** · 26 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf)
 - **[Part Z. Syntheses and Compressions](#part-z-syntheses-and-compressions)** · 4 chapters
 
-340 chapters in all.
+341 chapters in all.
 <!-- end -->
 
 [TeX source](main.tex) · [Build](#build)
@@ -364,6 +364,7 @@ This volume collects theorems with complete proofs, one topic to a chapter. Each
 24. **[Uncut Sunset Periods](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=176).** For masses 1, 2, 4, 8, 16, under joint pure transport and mixed comparison for every finite selection and every finite coefficient augmentation in the mixed hypothesis, the uncut integral and its first eleven derivatives are jointly algebraically independent over the specified period field on one density-one set of negative integers.
 25. **[Isogenies in the Equal-Mass Sunrise Family](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=189).** Among integers other than 0, 1 and 9, exactly 27 unordered pairs of distinct parameters give equal-mass sunrise cubics isogenous over the complex numbers.
 26. **[A Shared Threshold for Hecke Eigenvalues in Short Prime Intervals](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=196).** For two unitary cuspidal GL₂ forms over a number field with distinct cuspidal adjoints and cuspidal normalized fourth lifts, a shared random cut on squared Hecke magnitudes gives mean disagreement at least 191/810 in the lower limit on logarithmically short prime intervals.
+27. **[Prime Supports of Rational Parameters](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=201).** For reduced nonzero fractions we bound collisions of the prime supports of the coordinate product and, separately, the nonzero value of a fixed integral binary form of positive degree nonvanishing on both axes, apart from scalings and scaled reciprocals preserving the set of distinct roots.
 
 ### Part H. Observation, Inference and Dynamics
 
