@@ -1,5 +1,9 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.178.0
+
+- Added Sparse Spectral Laws from Repeated Counts. For laws on at most s sorted n-tuples in the unit interval, the joint law of independent uniform cuts and counts on one draw gives a sharp exponent 1/k from total variation to Wasserstein distance of order k at the least sufficient cut count k. Comparisons at independent recorded uniform ranks give the same exponent with an extra factor n^k in the bound on the kth power of the distance.
+
 ## v0.176.0
 
 - Added Fixed and Adaptive Samples of a Unitary Determinant. For arbitrary unitary spectra of size n ≥ 1, exact squared determinant magnitudes on the circle require 2n fixed or n + 1 deterministic adaptive samples in the worst case. With known absolute error bound ε per squared magnitude, n + ⌈n/2⌉ adaptive samples suffice for bottleneck chord error O(ε^(1/n)). The exponent is sharp even with full-circle data.

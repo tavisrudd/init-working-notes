@@ -13,7 +13,7 @@ Tavis Rudd · Working notes · December 2026
 
 <!-- generated: files -->
 - **[Part A. Statistics and Information](#part-a-statistics-and-information)** · 88 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/statistics-and-information.pdf)
-- **[Part B. Probability, Geometry, and Computation](#part-b-probability-geometry-and-computation)** · 58 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf)
+- **[Part B. Probability, Geometry, and Computation](#part-b-probability-geometry-and-computation)** · 59 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf)
 - **[Part C. Voting, Ranking and Games](#part-c-voting-ranking-and-games)** · 29 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/voting-ranking-and-games.pdf)
 - **[Part D. Positivity and Hidden Structure](#part-d-positivity-and-hidden-structure)** · 58 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/positivity-and-hidden-structure.pdf)
 - **[Part E. Categories, Logic and Discrete Structures](#part-e-categories-logic-and-discrete-structures)** · 28 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/categories-and-discrete-structures.pdf)
@@ -22,7 +22,7 @@ Tavis Rudd · Working notes · December 2026
 - **[Part H. Observation, Inference and Dynamics](#part-h-observation-inference-and-dynamics)** · 26 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf)
 - **[Part Z. Syntheses and Compressions](#part-z-syntheses-and-compressions)** · 4 chapters
 
-344 chapters in all.
+345 chapters in all.
 <!-- end -->
 
 [TeX source](main.tex) · [Build](#build)
@@ -185,6 +185,7 @@ This volume collects theorems with complete proofs, one topic to a chapter. Each
 56. **[Zonotope Deformation-Escape Vertex Jumps and the Universal Abelian-Group Forced-Product Converse](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf#page=1057).** For every d ≥ 2, every d-polytope Z, and every d-polytope P whose outer normal fan refines that of Z and introduces a new ray, P has at least d − 1 more vertices than Z; for simple Z this gives a sharp deformation-escape vertex jump of d − 1. For every d ≥ 3 and spanning circuit U of d + 1 vectors in ℝ^d, escaping the deformation cone of the zonotope Z(U) adds at least d − 1 vertices (attained by vertex truncation) and at least 2^(d−1) − 2 vertices if no new facet normal is introduced (attained by a triangle summand), splitting linear from exponential at d ≥ 4. Over every abelian group A, every nonzero finitely supported F : ℝ^d → A with vanishing U-X-rays and fewer than 9 · 2^(d−2) support points has at most 2^(d+1) support points and is a single variable-step product, forcing at least 9 · 2^(d−2) support points whenever conv(supp(F)) escapes the deformation cone of Z(U).
 57. **[Minimum Support after Adding a Direction to a Spanning Circuit](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf#page=1073).** For a spanning circuit in real dimension n ≥ 3 and any nontrivial abelian coefficient group, the minimum support of a nonzero switch over all choices of one additional distinct direction is 3·2ⁿ − 4.
 58. **[Fixed and Adaptive Samples of a Unitary Determinant](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf#page=1079).** For arbitrary unitary spectra of size n ≥ 1, the minimum number of exact squared determinant magnitudes on the unit circle is 2n at fixed phases and n + 1 with deterministic adaptive choice.
+59. **[Sparse Spectral Laws from Repeated Counts](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf#page=1086).** For laws on at most s ordered n-tuples in the unit interval, k = min(n, 1 + ⌊log₂ s⌋) recorded independent uniform cuts on one draw suffice to recover the law from the joint law of the cuts and counts. The inverse from total variation to Wasserstein distance of order k has sharp exponent 1/k.
 
 ### Part C. Voting, Ranking and Games
 
