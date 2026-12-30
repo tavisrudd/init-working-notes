@@ -1,0 +1,316 @@
+\section{How much shared randomness does a known law need?}\label{sec:uniform}\ReaderFocus{thm:uniform}
+
+Fix a radius $x$ and suppose we know the law of
+$Y=(N(x)-\mu(x))^2$. We can then choose a rule for that law alone.
+An optimal rule with unrestricted public randomness needs only a few
+different partitions of the support. Its probabilities may be irrational.
+What happens if the public seed must be uniform on a finite set?
+We will see that for each fixed law, once the set is large enough,
+even a randomized encoder can do no better than allocating whole seeds
+to partitions.
+
+Let $Y$ now be any real input with distinct values $w_1<\cdots<w_a$
+and probabilities $p_i>0$. The encoder knows the input and sends one
+of $m\ge2$ symbols. The decoder sees only that symbol and the public
+seed. Both parties may also use private coins. The input, seed and two
+private tapes are mutually independent. We require $\E[Z\mid Y]=Y$
+on this support, where $Z$ is the real output. At a fixed radius an
+encoder with the entire tuple can be simulated by drawing a tuple
+conditional on $Y$. Intervals in $Y$ may require several comparisons
+in count order.
+
+Write $V$ for the infimum of $\operatorname{Var}Z$ with arbitrary
+public randomness and $V_h$ for the infimum with $h\ge1$ equiprobable
+seeds. If $m\ge a$, sending the input attains the lower bound
+$\operatorname{Var}Y$ in both problems. We take $2\le m<a$ below.
+For rational masses, repeating values in a vector and sampling a
+uniform coordinate gives the adaptive unbiased quantization problem
+of Ben Basat et al.~\cite[Sec.~3.1]{auq}. Their mean squared
+error per coordinate is $\operatorname{Var}Z-\operatorname{Var}Y$ by
+unbiasedness. Our ratios compare total output variances.
+The Simba construction allows a randomized choice at one seed for
+each input \cite[Sec.~4.3]{auq}. We ask when optimality rules out even
+that choice.
+
+\subsection*{Which partitions can occur?}
+Put $y_i=w_i-\E Y$ and use the inner product
+$\langle g,z\rangle=\sum_i p_i g_i z_i$ with norm $\|\cdot\|$.
+A partition into at most $m$ nonempty cells defines an orthogonal
+projection $P$ by replacing each coordinate by its weighted cell mean.
+Maximizing $\|Pg\|^2$ minimizes the squared error $\|g-Pg\|^2$ of
+scalar clustering. The convex hull of such projections occurs in
+clustered regression \cite[Sec.~3.2]{cluster}, with equal weights.
+
+\begin{theorem}[Optimal partitions for a finite law]\label{thm:contacts}
+For the finite input law above and $2\le m<a$,
+\[
+ \sqrt V=\max\{\langle g,y\rangle:\ \textstyle\sum_i p_i g_i=0,\
+                                      \max_P\|Pg\|\le1\}.
+\]
+Every maximizing $g$ is strictly increasing. Call $P$ a contact
+if $\|Pg\|=1$. Each contact has $m$ interval cells in input order,
+and the sorted list of its $m$ distinct means determines the partition.
+For some $r\le a-1$ contacts $P_j$ and probabilities $\alpha_j>0$,
+\[
+             y=\sqrt V\sum_{j=1}^r\alpha_j P_jg .
+\]
+Choosing $j$ with these probabilities and sending the cell index
+attains $V$, with output vector $\E Y+\sqrt V P_jg$.
+\uses{sec:uniform}
+\end{theorem}
+
+\begin{proof}
+In the centered subspace let $K$ be the convex hull of all vectors
+of norm at most one with at most $m$ levels. This symmetric compact
+set contains a neighborhood of zero since the centered singleton
+indicators span. Freeze all random tapes, giving an output vector on
+the input support. Subtract its weighted mean to get $v$. Then
+$\E v=y$ and $\E\|v\|^2\le\operatorname{Var}Z$ by total variance.
+Averaging the unit directions with weights proportional to $\|v\|$
+puts $y$ in $(\E\|v\|)K$. Conversely if $y\in tK$ for $t>0$, use
+the convex coefficients as public probabilities and multiply the
+chosen vector by $t$ before adding back $\E Y$. This gives the
+required means with variance at most $t^2$.
+
+Thus $y/\sqrt V$ lies on the boundary. A supporting normal $g$ in
+the centered subspace can be scaled to have support value one.
+On the centered unit ball of a cell space its support value is
+$\|Pg\|$ by projection. This proves the formula. For any maximizing
+normal, every constituent in a convex representation of the boundary
+point must attain one, so equals $Pg$ for a contact by equality in
+Cauchy--Schwarz. These points lie in dimension at most $a-2$.
+If more than $a-1$ occur, vary their weights along an affine
+dependence until one vanishes and repeat.
+
+For any contact, merge cells with equal means. Every coordinate
+must have a unique closest mean among the remaining means. Moving
+it to a closer one would improve the fit. In a tie between distinct
+means, moving it leaves the error unchanged with the means frozen
+and strictly improves the receiving cell on refitting, since its
+mean changes. Thus $Pg$ is nondecreasing in $g$ and agrees on ties.
+The convex representation of the strictly increasing $y$ forces
+$g$ itself to increase strictly. Fewer than $m$ distinct means would
+allow us to split off the least coordinate of a nonsingleton cell
+and improve the fit. Unique nearest assignments now give both
+assertions about the cells.
+\end{proof}\uses{sec:uniform}
+
+For two messages, a cut after $i$ has mass $u_i=\sum_{l\le i}p_l$
+on the left. Put $\Delta_i=w_{i+1}-w_i$ and
+$c_i=\Delta_i\sqrt{u_i(1-u_i)}$ for $1\le i<a$.
+Every cut must occur in the mixture to produce its positive jump.
+A centered increasing vector of norm one at that cut has jump
+$1/\sqrt{u_i(1-u_i)}$. Thus its probability is $c_i/\sqrt V$,
+recovering $\sqrt V=\sum_{i<a}c_i$, the finite binary value of
+Jiang, Gao and Cai \cite[Theorem~1]{jiang}. With finite decoder means
+and finitely many public seeds, their Proposition~7 rules out
+unbiasedness on the whole real line. For a law with finite second
+moment and continuous strictly increasing distribution function
+on the real line, suppose also that the integral of the square root
+of the product of the distribution and survival functions is finite.
+Then every one-bit rule unbiased on the whole line attaining the
+unrestricted optimum uses deterministic threshold encoding up to
+null sets and bit relabeling \cite[Theorem~3]{jiang}.
+Here we require unbiasedness only at the atoms
+and study optimality even when the seed constraint raises the variance.
+
+\subsection*{Rounding and exact means}
+As in rounding approximate experimental designs \cite{rounding},
+the number of copies of each choice must be integral. Here we can
+rescale each output to preserve all input means.
+
+\begin{lemma}[Rounding the mixture]\label{lem:rounding}
+For $2\le m<a$ and the mixture of Theorem~\ref{thm:contacts},
+\[
+ 1\le V_h/V\le h/(h-r+1)\qquad(h\ge r).
+\]
+If $h\min_j\alpha_j\ge2$, then $V_h/V-1\le 2h^{-2}\sum_j1/\alpha_j$.
+\uses{sec:uniform,thm:contacts}
+\end{lemma}
+\begin{proof}
+Give contact $j$ a positive fraction $q_j$ of the $h$ seeds and
+multiply its centered output by $\alpha_j/q_j$. Averaging restores
+$y$, and the variance ratio is
+\[
+ \sum_j\alpha_j^2/q_j=1+\sum_j(\alpha_j-q_j)^2/q_j.
+\]
+Assign $\lceil(h-r+1)\alpha_j\rceil$ copies to each contact and
+distribute the remainder arbitrarily. The ceilings sum to less
+than $h+1$, and $q_j\ge (h-r+1)\alpha_j/h$ gives the first bound.
+For the second, round $h\alpha_j$ down and distribute the deficit
+among distinct entries with nonzero fractional parts. Then
+$|q_j-\alpha_j|\le1/h$ and $q_j\ge\alpha_j/2$.
+\end{proof}\uses{sec:uniform,thm:contacts}
+
+\begin{theorem}[Eventual deterministic encoding]\label{thm:uniform}
+Fix the finite law with positive masses, $2\le m<a$ and a maximizing
+$g$ in Theorem~\ref{thm:contacts}. For all sufficiently large $h$
+the infimum $V_h$ is attained. Every optimizer uses deterministic
+encoding and decoding almost surely given the public seed and the
+respective inputs. Each seed uses a contact partition.
+For such $h$,
+\[
+ V_h=\min_M\langle y,M^+y\rangle,\qquad M=h^{-1}\sum_{j=1}^h P_j ,
+\]
+where the contacts $P_j$ may repeat and together must cut every
+adjacent pair. Here $M^+$ inverts $M$ on its range and vanishes on
+its kernel. For $m=2$ this gives
+\[
+ V_h=\min_{\substack{n_i\ge1\ \mathrm{integers}\\\sum_{i<a}n_i=h}}
+                  \sum_{i<a} h c_i^2/n_i .
+\]
+\uses{sec:uniform,thm:contacts}
+\end{theorem}
+
+The issue is whether one seed can mix several assignments of its
+decoded values to the input points. Near the optimum, only one
+assignment on each seed has small loss. Keeping that assignment
+changes the means, but rounding has already made every seed accurate
+enough that correcting the means costs less than the saving.
+
+\begin{proof}
+Work in centered units, subtracting $\E Y$ and dividing by $\sqrt V$.
+Write $f=y/\sqrt V$ for the target. First replace each decoded value
+by its expectation given the seed and message, as in
+\cite[Sec.~3.1]{auq}. Independence preserves the input means and this
+can only lower variance. Each seed now has a fixed list of $m$
+values, completing unused entries arbitrarily. Freeze the encoder
+tape to get an assignment $z$ of these values. For its level partition
+$P$ put
+\[
+ L(z)=1+\|z\|^2-2\langle g,z\rangle
+     =1-\|Pg\|^2+\|z-Pg\|^2 .
+\]
+The mean loss $e$ equals the reduced variance in these units minus
+one, since $\E z=f$ and $\langle g,f\rangle=1$.
+
+There is a fixed $\delta>0$ such that $L(z)<\delta$ forces a contact
+and at most one assignment per list has this property. Take $\delta$
+below all positive deficits $1-\|Pg\|^2$. Coordinate errors from
+$Pg$ are then at most $\sqrt{\delta/\min_i p_i}$. Choose this below
+one third of every gap within a sorted contact list and of every
+positive sup distance between two sorted contact lists. There are
+only finitely many. All $m$ values must occur in the same order as
+the means, which determine the partition by Theorem~\ref{thm:contacts}.
+
+By Lemma~\ref{lem:rounding} it suffices to consider $e\le C/h^2$
+with $C$ fixed by the law and alphabet. Each seed has mean loss
+at most $he<\delta$ for large $h$. Hence its unique assignment of
+loss below $\delta$ occurs with positive probability and has loss
+at most $he$. All list entries are bounded in absolute value by a
+fixed $B$, since this assignment uses them all. Write $b$ for the
+probability over seeds and tapes of any other assignment. Then
+$b\le e/\delta$. Keeping only the unique assignment on each seed
+saves at least $(\delta-he)b$ in mean loss and changes each mean
+by at most $2Bb$.
+
+Let $\rho$ be the smallest adjacent jump of $f$. Each jump of the
+new average is at least $\rho-4Bb\ge\rho/2$ for large $h$. Thus
+at least a fraction $\rho/(4B)$ of seeds cut each adjacent pair.
+To restore the means, add the required first-coordinate correction
+on all seeds. For each cut add the required jump correction on its
+upper side only on seeds using that cut, dividing by their fraction.
+All corrections stay constant on each cell and sum on each seed to
+a vector of norm at most $Hb$ with
+$H=2B+16(a-1)B^2/\rho$. Expanding the square about $Pg$ shows that
+this adds at most $2H\sqrt{he}\,b+H^2b^2$ to the mean loss.
+For large $h$ this is strictly less than the saving if $b>0$.
+Both endpoints have the prescribed means. Equality therefore requires
+deterministic assignments and zero conditional decoder variance.
+Since every label occurs with a distinct value, the messages too
+are determined.
+
+Restore the original scale. For a fixed multiset the kernel of $M$
+is the intersection of the kernels of the projections, by positivity.
+Its range is the sum of their cell spaces. This contains $y$ exactly
+when all cuts occur, since then it contains the constant and every
+upper step, whereas a missing cut forces equality across it.
+The centered vectors $P_jM^+y$ average to $y$ and have average squared
+norm $\langle y,M^+y\rangle$. Any other feasible vectors after
+subtracting $\E Y$ differ by cell-constant vectors averaging to zero,
+so the cross terms vanish on averaging. This proves the minimum
+for the multiset. There are finitely many multisets, and the rounding
+construction supplies a feasible one. The comparison above proves
+attainment and the assertion about every optimizer.
+
+For two messages, the $n_i$ seeds using cut $i$ must have jumps
+summing to $h\Delta_i$. A unit jump with zero mean costs $u_i(1-u_i)$
+in squared norm. Centering each seed and equalizing jumps within
+each cut minimizes cost and gives the displayed formula.
+\end{proof}\uses{sec:uniform,thm:contacts,lem:rounding}\ReaderCites{auq}
+
+The binary integer problem is the equal-proportions allocation
+\cite[Algorithm~I]{wright}. Start with one copy per cut and assign
+each further copy to a largest $c_i/\sqrt{n_i(n_i+1)}$. Its square
+times $h$ is the next saving, and successive savings decrease at
+each cut, so this selects the largest available savings in order.
+
+\subsection*{Three inputs and two messages}
+The fixed-law estimate in Lemma~\ref{lem:rounding} depends on the
+smallest probability in an optimal mixture. Even with equal input
+masses this probability can approach zero.
+
+\begin{proposition}[Cost of a uniform seed on three points]\label{prop:three}
+Let $m=2$ and take three equiprobable input values given by the
+coordinates of $y=tA+(1-t)D$, where
+\[
+ A=(-2,1,1)/\sqrt2,\qquad D=(-1,-1,2)/\sqrt2,\qquad 0<t<1.
+\]
+For $h\ge1$ put $u=\min(t,1-t)$ and
+$d=\min_{0\le k\le h,\ k\in\mathbb Z}|t-k/h|$. Then $V=1$ and
+\[
+       \frac{d^2}{256(u+d)}\le V_h-1\le\frac{6d^2}{u+d}.
+\]
+In particular the excess has order $1/h$ for $t=1/(2h)$ and
+order $1/h^2$ for fixed $t=1/3$ along powers of two.
+\uses{sec:uniform}
+\end{proposition}
+\begin{proof}
+The centered vector $g=\sqrt2(-1,0,1)$ projects to the unit vectors
+$A,D$ on the two interval splits and to zero otherwise. Thus
+$\langle g,y\rangle=1$, and the mixture attains $V=1$ by
+Theorem~\ref{thm:contacts}. Negating and reversing the coordinates
+interchanges the splits, so take $t=u$.
+
+Average the decoder and freeze the encoder tape as in the proof of
+Theorem~\ref{thm:uniform}. Each seed gives a random assignment $z$
+of a fixed pair of values. Its loss $L(z)$ is the squared distance
+to $A$ or $D$ on the respective nonconstant interval splits and
+$1+\|z\|^2$ otherwise. The mean loss $e$ is the excess after averaging
+the decoder. Designate a seed as type $A$ if its pair permits an
+assignment on the first split within distance $1/10$ of $A$, and
+type $D$ otherwise. The sorted pairs of contact levels differ by
+$1/\sqrt2$ in each entry. An assignment within $1/10$ of either
+contact fixes both sorted values to within $\sqrt3/10$, since the
+levels are $3/\sqrt2$ apart. Thus an assignment outside its
+designated split costs at least $1/100$.
+
+The functional $J(z)=\sqrt2(z_2-z_1)/3$ has norm $2/\sqrt3<2$,
+equals one at $A$ and vanishes throughout the second split.
+Its difference in absolute value from the indicator of type $A$
+is at most $2\sqrt{L(z)}$ on designated first splits and zero on
+designated second splits. Elsewhere it is at most
+$1+2\sqrt{L(z)}\le120L(z)$ by comparison with the projection of $g$.
+If $k$ seeds have type $A$, averaging and Cauchy--Schwarz give
+\[
+ \lambda=|u-k/h|\le120e+2\sqrt{(k/h)e},
+\]
+since $\E J(z)=u$. For $\lambda>0$, substituting
+$e<\lambda^2/(256(u+\lambda))$ and $k/h\le u+\lambda$ would give
+$\lambda<(120/256+1/8)\lambda$. Hence the lower bound follows
+by monotonicity of $\lambda^2/(u+\lambda)$ and $\lambda\ge d$.
+
+Choose the nearest grid point $q$ to $u$, breaking ties downwards.
+If $q>0$, then $q\le2/3$ by checking $h=1,2$ and using
+$q\le1/2+1/(2h)$ otherwise. Also $u+d\le q+1/h\le2q$.
+Rescaling the contacts with fractions $q,1-q$ as in
+Lemma~\ref{lem:rounding} costs excess $d^2/(q(1-q))\le6d^2/(u+d)$.
+If $q=0$, use the extreme input values as the decoder pair at every
+seed. Send each extreme exactly and send the upper value on the middle
+input with probability $u$. This gives its mean since the first gap
+is $u$ times the total gap. The assignments are $A$ translated by
+$(1-u)/\sqrt2$ and $D$ translated by $-u/\sqrt2$, with probabilities
+$u,1-u$. The excess is $u(1-u)/2\le d^2/(u+d)$ since $d=u$.
+Finally the two stated cases have $d=1/(2h)$ and $d=1/(3h)$,
+respectively.
+\end{proof}\uses{sec:uniform,thm:contacts,thm:uniform,lem:rounding}

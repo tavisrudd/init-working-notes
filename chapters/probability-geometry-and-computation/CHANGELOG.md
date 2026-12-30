@@ -1,5 +1,9 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.191.0
+
+- Updated Finite Tests for Weyl Sampling. For each fixed finite score law with at least two available messages and more values than messages, sufficiently many equally likely shared seeds make every encoder minimizing output variance subject to exact conditional means deterministic given its input and seed.
+
 ## v0.190.0
 
 - Updated Fixed and Adaptive Samples of a Unitary Determinant. For the sharp matching exponent under bounded intensity errors, the minimum deterministic adaptive counts over fixed finite menus are 2, 3 and 5 in the first three dimensions and the integer part of three halves of the dimension thereafter.
