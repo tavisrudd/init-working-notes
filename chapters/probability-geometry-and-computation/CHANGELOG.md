@@ -1,5 +1,9 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.192.0
+
+- Extended Finite Tests for Weyl Sampling. For a known finite input law and exact conditional means, a quadratic allocation of the gaps between inputs gives the minimum output variance at every uniform public seed size. For two messages and three inputs, a deterministic optimum exists exactly when a fixed interval contains a fraction with the seed size as denominator. With equally likely inputs 0, 1 and 11, private coins are necessary at eight seeds, unnecessary at ten and necessary again at fourteen.
+
 ## v0.191.0
 
 - Updated Finite Tests for Weyl Sampling. For each fixed finite score law with at least two available messages and more values than messages, sufficiently many equally likely shared seeds make every encoder minimizing output variance subject to exact conditional means deterministic given its input and seed.

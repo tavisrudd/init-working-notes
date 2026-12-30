@@ -1,0 +1,276 @@
+\section{When does the encoder need private coins?}\label{sec:allocation}\ReaderFocus{thm:denominators}
+
+With two messages and three equally likely inputs $0,1,11$, an optimal
+encoder needs private coins at eight public seeds. Ten seeds permit a
+deterministic optimum. At fourteen seeds the encoder needs coins again.
+The reason is arithmetic. Theorem~\ref{thm:denominators} asks whether
+a fixed interval contains a fraction with the prescribed denominator,
+allowing cancellation.
+
+Keep the known law of Section~\ref{sec:uniform}, with $a$ ordered
+inputs $w_i$ of positive masses $p_i$, $2\le m<a$ messages and $h\ge1$
+equally likely public seeds. As before, the input $Y$, public seed
+and private tapes are mutually independent, the decoder sees only the
+seed and message, and $\E[Z\mid Y]=Y$. We identify labels with the same
+decoded value and ignore unused labels. Ben Basat et al.\ ask how to
+optimize adaptive unbiased quantization with shared randomness
+\cite[Secs.~3.1 and 7]{auq}. Their Simba rule allows one randomized
+seed per input \cite[Sec.~4.3]{auq}. We show why every optimum has
+this property and give a finite minimization for the global optimum.
+
+\subsection*{Dividing the input gaps}
+For one seed, join consecutive distinct decoder values in increasing
+order. Call the resulting segments edges. As the input moves from
+$w_i$ to $w_{i+1}$, let $x_{ei}$ measure how far the conditional
+output mean advances along edge $e$. We first specify the allowed
+arrays without assuming that the means increase.
+
+Give each seed at most $m-1$ ordered edges. Require $x_{ei}\ge0$,
+and, with $\Delta_i=w_{i+1}-w_i$,
+\[
+ \sum_e x_{ei}=h\Delta_i\quad(1\le i<a),\qquad
+ x_{ei}x_{fl}=0\quad(e<f,\ i>l).
+\]
+The sum uses all seeds. The order $e<f$ compares edges only within
+one seed. Write $u_i$ for the mass through input $i$ and put
+\[
+ A_e=\sum_{i<a} u_i x_{ei},\qquad
+ B_e=\sum_{i<a}(1-u_i)x_{ei},\qquad L_e=A_e+B_e .
+\]
+
+\begin{theorem}[Exact allocation at every seed size]\label{thm:allocation}
+For this finite law, $2\le m<a$ and $h\ge1$, the minimum output
+variance is attained and satisfies
+\[
+ hV_h=\min_x\left(\sum_e A_eB_e+2\sum_{e<f}A_eB_f\right).
+\]
+Every optimum has fixed decoder values given the message and seed.
+On each seed the conditional means increase weakly in input order.
+The two extreme inputs are encoded deterministically. At each internal
+input at most one seed randomizes, between adjacent values. Hence
+at most $a-2$ seeds use private coins.
+\uses{sec:uniform,sec:allocation}
+\end{theorem}
+
+\begin{proof}
+Subtract $\E Y$ from input and output. Replacing decoder values by
+their means given seed and message preserves unbiasedness and reduces
+the variance strictly if any used value has positive conditional
+variance. Next subtract each seed's mean output from all its levels.
+These shifts sum to zero and save the average of their squares.
+
+Fix the resulting lists. For one seed and prescribed mean, the
+smallest second moment interpolates the squares of the two enclosing
+levels. Indeed the chord between consecutive levels lies below the
+square at all other levels. Equality forces adjacent interpolation,
+with a deterministic choice at a knot. The slope on each edge is
+the sum of its endpoints, strictly increasing along each list.
+
+For one input start at the bottom of every list. Advance until the
+sum of the means equals $h$ times the centered input, filling edges
+in order of increasing slope with a fixed order for ties. This
+respects each list and is feasible since the original means met the
+constraint. Moving any available increment from a dearer edge to a
+cheaper one saves second moment even if we first ignore list order.
+Thus the rule minimizes the sum and leaves at most one edge partly
+filled. The same path works for all inputs.
+
+At an optimum the minimizing vector of seed means for each input
+is unique for these lists. Otherwise change just input $i$ to
+another minimizer. At least one seed mean over the input law changes
+since $p_i>0$. Centering the seeds again now gives a strict saving.
+Thus the path describes every optimum, even at ties.
+
+Center the seeds again after choosing the path. On each list retain
+only the levels strictly between the first and last means attained
+and add those means as endpoints, once if equal. This uses no extra
+levels. Interpolation at a mean $z$ between levels $v$ and $v'$ costs
+$(z-v)(v'-z)$ above $z^2$. Shortening the enclosing segment cannot
+increase that cost and strictly improves any randomized extreme.
+The path therefore gives all the stated restrictions.
+
+Record the advances along the trimmed lists. They satisfy the array
+constraints by monotonicity and unbiasedness. Conversely omit zero
+lengths and lay off consecutive lengths $L_e$ from zero on each
+list. In each input gap advance by its assigned amounts in edge
+order. The support restriction ensures that each earlier edge is
+finished before a later one starts. Interpolate at every stop and
+center each list under the input law. The average means now have
+the required gaps and mean zero, so adding back $\E Y$ gives an
+unbiased rule.
+
+On a fixed seed the output differs from its bottom level by the sum
+of the lengths of the edges whose upper ends it reaches. At input
+$j$ the probability of reaching the upper end of $e$ is
+$\sum_{i<j}x_{ei}/L_e$. Averaging gives $B_e/L_e$. Reaching the
+upper end of $f$ implies reaching that of $e$ for $e<f$, so these
+two contributions have covariance $A_eB_f$. Each edge contributes
+variance $A_eB_e$. All seeds have equal mean. Summing gives the
+formula, and a minimum exists since the arrays form a finite union
+of compact polytopes.
+\end{proof}\uses{sec:uniform,sec:allocation}
+
+\begin{corollary}[Exact solution for rational data]\label{cor:allocation}
+For rational inputs and masses, $2\le m<a$ and $h\ge1$, one can
+compute $V_h$ and an optimal rule exactly over the rationals. For
+fixed $a$ the time is polynomial in $h$ and the bit length of the
+input law.
+\uses{sec:allocation,thm:allocation}
+\end{corollary}
+\begin{proof}
+Enumerate allowed supports, including all further zeros. On each
+resulting face set the directional derivatives along its affine
+hull to zero. These are rational linear equations. Keep one feasible
+solution if there is one. A minimum lies in the relative interior
+of some face and satisfies those equations there. Two stationary
+solutions on that face have equal cost since the quadratic on their
+joining segment has derivative zero at both ends.
+
+By Theorem~\ref{thm:allocation} we can list at most $a-2$ exceptional
+seeds individually. Every other seed uses an interval partition.
+Each of its edges belongs to a single gap and each gap uses at most
+one edge on that seed. Enumerate multiplicities of the finitely many
+partition types. Within a type, averaging corresponding levels
+preserves the means across seeds and can only lower the second
+moment. Use one representative with its multiplicity in the constraints
+and cost. At fixed $a$ this leaves polynomially many choices in $h$
+with bounded dimension and boundedly many faces per choice. Rational
+linear elimination and feasibility in each need only boundedly many
+operations on numbers of polynomial bit length. Compare the retained
+costs and reconstruct the rule by interpolation.
+\end{proof}\uses{sec:allocation,thm:allocation}
+
+\subsection*{The exact test on three inputs}
+Take $a=3$ and $m=2$. Scale each gap by the standard deviation of
+its cut indicator, as in Section~\ref{sec:uniform}. Put
+\[
+ c_i=\Delta_i\sqrt{u_i(1-u_i)},\qquad T=hc_1,\qquad U=hc_2,
+ \qquad r=T/U.
+\]
+The cut masses determine a penalty for sharing a seed,
+\[
+ q=\sqrt{\frac{u_2(1-u_1)}{u_1(1-u_2)}}>1,\qquad
+ R=\frac{q+q^{-1}}2,\qquad
+ \alpha=\frac{r}{r+R},\qquad \beta=\frac{rR}{1+rR}.
+\]
+Both endpoints are independent of $h$ and $0<\alpha<\beta<1$.
+
+\begin{theorem}[Denominators permitting deterministic encoding]\label{thm:denominators}
+For any three ordered real inputs of positive masses and two messages,
+an unbiased rule attaining $V_h$ without private coins exists exactly
+when
+\[
+                  [h\alpha,h\beta]\cap\mathbb Z\ne\varnothing .
+\]
+Deterministic and genuinely randomized optima coexist exactly when
+$h\alpha$ and $h\beta$ are consecutive integers. Every interval
+$[\alpha,\beta]$ strictly inside $(0,1)$ with positive length occurs.
+\uses{sec:uniform,sec:allocation}
+\end{theorem}
+
+\begin{proof}
+Let $b,d$ be one seed's advances in the first and second gaps
+multiplied by $\sqrt{u_i(1-u_i)}$ for the respective cut $i$.
+By Theorem~\ref{thm:allocation} their totals are $T,U$ and the
+seed contributes
+\[
+                   b^2+2Rbd+d^2
+\]
+to $hV_h$ at optimality, by expanding $A_eB_e$. No seed is idle,
+since splitting a nonzero contribution equally between two seeds
+halves its cost. A seed is mixed if both advances are positive,
+exactly when it randomizes at the middle input. At most one seed
+mixes. For $h=1$ it must mix, as predicted.
+
+Suppose $h\ge2$. With only pure seeds and $j$ assigned to the first
+gap, equal division within each type minimizes cost, giving
+\[
+             D(j)=T^2/j+U^2/(h-j),\qquad 1\le j<h.
+\]
+With one mixed seed and $k,\ell$ pure seeds for the two gaps,
+$k+\ell=h-1$, the corresponding minimum for given $b,d$ is
+\[
+ \frac{(T-b)^2}{k}+\frac{(U-d)^2}{\ell}+b^2+2Rbd+d^2 .
+\]
+A zero denominator requires a zero numerator and gives zero cost.
+
+For $k,\ell>0$ an optimal mixed solution is interior, since neither
+pure type is idle. Stationarity gives
+\[
+       T=(k+1)b+kRd,\qquad U=\ell Rb+(\ell+1)d.
+\]
+The half Hessian has diagonal $1+1/k,1+1/\ell$ and off-diagonal
+$R$. If positive definite, the solution has $b,d>0$ exactly when
+\[
+        \frac{kR}{\ell+1}<r<\frac{k+1}{\ell R},
+        \qquad\text{equivalently}\qquad k<h\alpha<h\beta<k+1 .
+\]
+The residuals are then positive by the equations. Conversely the
+strict inequalities force positive definiteness by comparing the
+two bounds on $r$. Strict convexity beats the minima on $b=0$
+and $d=0$, namely $D(k)$ and $D(k+1)$. These include a best pure
+choice since the real minimum of the strictly convex $D$ occurs
+at $hr/(1+r)$ between $h\alpha$ and $h\beta$.
+
+An indefinite Hessian excludes an interior minimum. For a singular
+Hessian the equations are consistent exactly when both ratio bounds
+equal $r$, or $h\alpha=k$ and $h\beta=k+1$. The entire segment from
+$(0,U/(\ell+1))$ to $(T/(k+1),0)$ is then stationary with constant
+cost. Its endpoints attain the two equal neighboring pure costs.
+
+For $k=0$ fix $b=T$. Minimization gives
+$d=\max(0,(U-\ell RT)/(\ell+1))$. Mixing wins strictly exactly for
+$r<1/(\ell R)$, when $h\beta<1$ and $D(1)$ is best pure. Likewise
+$\ell=0$ gives strict advantage exactly for $r>kR$, or $h\alpha>h-1$.
+Neither case admits a mixed tie. Thus strict advantage occurs exactly
+when the closed interval misses every integer. Otherwise a pure
+optimum exists, and the singular segment gives precisely the case
+of coexistence.
+
+Finally the odds of $\alpha,\beta$ are $r/R,rR$. Given the endpoints,
+take $r$ to be the geometric mean of their odds and $R$ the square
+root of the ratio of the larger odds to the smaller.
+Take $q=R+\sqrt{R^2-1}$ and $p=1/(1+q)$. Masses $p,1-2p,p$ give
+this $q$ and equal cut standard deviations, so gaps $r,1$ suffice.
+\end{proof}\uses{sec:uniform,sec:allocation,thm:allocation}
+
+With zero adjoined, the sizes permitting a deterministic optimum
+form a numerical semigroup, an additive subset of the nonnegative
+integers containing zero with finite complement. Witnesses add,
+and $h(\beta-\alpha)\ge1$ suffices. This is the interval semigroup
+for $[1/\beta,1/\alpha]$, since a positive integer witness $j$
+means $h/j$ lies in that interval. Elizeche and Tripathi~\cite[Propositions~1 and 3]{intervals}
+credit the interval membership test to Rosales et al.~\cite{modular}
+and relate interval semigroups to proportionally modular inequalities.
+Indeed one can enlarge the interval $[\alpha,\beta]$ slightly to
+rational endpoints without changing membership. Only finitely many
+excluded sizes matter, each with positive distance from its fraction
+grid. Writing the new endpoints as $P/L,Q/L$, with positive integers
+$P<Q<L$, the test becomes
+\[
+ ((L-P)h\bmod L)\le (Q-P)h ,
+\]
+since the least nonnegative remainder is $L\lceil Ph/L\rceil-Ph$.
+
+For the opening example $R=5/4$ and $r=1/10$, so
+$[\alpha,\beta]=[2/27,1/9]$. Each positive numerator $j$ allows
+$9j\le h\le27j/2$. Consecutive ranges overlap from $j=2$ on.
+Thus the sizes are $9$ through $13$ and every size from $18$ on.
+A witness need not give an optimal split. For $h=36$ both $3$ and
+$4$ qualify, but the pure costs in the proof differ by
+$D(3)-D(4)=U^2(1/1200-1/1056)<0$.
+
+There can be arbitrarily many changes. With $r=1$ the interval
+centers on $1/2$, so every even size works and odd sizes fail
+exactly while $h(R-1)/(R+1)<1$. The symmetric masses above let
+$R$ approach one.
+
+Even squared counts on two angles realize every such interval.
+Take two ideal $A_1$ blocks and choose the radius $\pi\mu/2$ for
+$1/2<\mu<1$. Each folded angle is uniform, so the ideal mean
+count is $\mu$. Fix an alternative law giving counts $1,0,2$ at
+this radius the symmetric masses $p_1,p_2,p_3$ from the proof,
+respectively, using $(0,\pi),(\pi,\pi),(0,0)$ in that order. The scores
+$(1-\mu)^2,\mu^2,(2-\mu)^2$ are increasing. The two cut indicators
+have equal variance, so $r=(2\mu-1)/(4-4\mu)$ takes every positive value as $\mu$ increases. This construction concerns a known
+law at a single radius and imposes no cosine tests.
