@@ -1,5 +1,9 @@
 # Arithmetic Geometry and Representation Theory: changes
 
+## v0.169.0
+
+Independent Sunset Fibres (independent-sunset-fibres) uses a finite count and local inertia to prove that the joint dyadic Galois image on third cohomology for masses 1, 2, 4, 8, 16 at squared momenta 8 and 21 is open among symplectic similitudes with common multiplier, and bounds the number of exceptional integral tuples.
+
 ## v0.113.0
 
 For distinct signed-permutation classes of spanning reduced subsystems in type BC, nonzero rational relations among their averaged Weyl densities need at least five terms, and a computer-assisted kernel calculation through degree ten gives minimum rank times support 48, attained only in rank six.
