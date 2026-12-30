@@ -1,5 +1,9 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.198.0
+
+- Extended Two Visits to a Hidden Spectral Law. With fresh counts at the chapter's cut budget, the chapter gives the minimax sample size for testing constancy from independent pairs at every finite transport order and positive moment, including the confidence dependence for sufficiently small separation. For support bound s ≥ 2 the number of comparisons and arithmetic operations on the recorded data is linear in the number of pairs at fixed s.
+
 ## v0.196.0
 
 - Extended Two Visits to a Hidden Spectral Law. For fresh counts the chapter gives sharp moment bounds from the largest excess probability of seeing the same rectangle twice. At the chapter's cut budget, testing constancy against an expected 2kth power of the order-k Wasserstein distance of at least δ takes order δ⁻² independent pairs for support bound s ≥ 2 and δ⁻¹ for s = 1 at error probabilities at most one third as δ tends to zero.

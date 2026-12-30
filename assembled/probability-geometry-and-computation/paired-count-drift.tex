@@ -1,7 +1,7 @@
 \part{Two Visits to a Hidden Spectral Law}\label{part:paired-count-drift}
 \begingroup
 \begin{abstract}
-We compare two conditionally independent draws given one random law with draws from independent copies of that law. For laws on at most $s$ sorted $n$-tuples in the unit interval, we prove that counts at $k=\min(n,1+\lfloor\log_2 s\rfloor)$ fresh recorded independent uniform cuts per draw control the expected $2k$th power of the order-$k$ Wasserstein distance between independent copies in the sup metric. The bound is linear in the total variation distance between the paired observations, with a constant depending only on $s$. Testing agreement on opposite halves of intervals lets us sum over scales. We determine the optimal moment at every finite transport order for counts and labelled bits, allowing any fixed subsets of cuts and ranks to be shared across visits. For fresh counts we give the sharp moment orders controlled by the largest excess probability of hitting a single rectangle twice. For independent pairs of these visits sharing an epoch within each pair, the minimax number of pairs to test constancy against a $2k$th moment of at least $\delta$ for the order-$k$ distance at error probabilities at most one third is of order $\delta^{-2}$ for $s\ge2$ and $\delta^{-1}$ for $s=1$ as $\delta$ tends to zero.
+We compare two conditionally independent draws given one random law with draws from independent copies of that law. For laws on at most $s$ sorted $n$-tuples in the unit interval, we prove that counts at $k=\min(n,1+\lfloor\log_2 s\rfloor)$ fresh recorded independent uniform cuts per draw control the expected $2k$th power of the order-$k$ Wasserstein distance between independent copies in the sup metric. The bound is linear in the total variation distance between the paired observations, with a constant depending only on $s$. Testing agreement on opposite halves of intervals lets us sum over scales. We determine the optimal moment at every finite transport order for counts and labelled bits, allowing any fixed subsets of cuts and ranks to be shared across visits. For fresh counts we give the sharp moment orders controlled by the largest excess probability of hitting a single rectangle twice. With independent pairs sharing an epoch within each pair, we determine the minimax sample size for testing constancy at every finite transport order and every positive moment. With at least two cuts a pilot sample retains at most $2^s$ rank comparisons for validation.
 \end{abstract}
 \section{Introduction}\label{sec:paired-count-drift--intro}\ReaderFocus{thm:paired-count-drift--drift}
 
@@ -55,6 +55,12 @@ $\delta^{-2}$ for small $\delta$, uniformly in $n$. The test
 estimates the excess probability of seeing a rectangle twice,
 giving extra weight to small cut boxes. For singletons the order
 drops to $\delta^{-1}$ (Theorem~\ref{thm:paired-count-drift--testing}).
+Theorem~\ref{thm:paired-count-drift--pilot} determines the sample size for every finite
+transport order and every positive moment. With two or more cuts
+a pilot sample retains at most $2^s$ comparisons for validation.
+The longest
+words we need to estimate are determined by how many binary
+patterns a single null law can support.
 
 We start with a bound obtained by testing ranks separately.
 Theorem~\ref{thm:paired-count-drift--fresh} replaces its fresh count entry by one.
@@ -1187,8 +1193,452 @@ alternative produces only zero spectra, giving exactly the null data
 law conditionally. The sum of errors is at least this probability,
 forcing order $\delta^{-1}$.
 \end{proof}\proves{thm:paired-count-drift--testing}\uses{sec:paired-count-drift--testing,sec:paired-count-drift--powers,lem:paired-count-drift--weighted,lem:paired-count-drift--orthants}
+\section{Testing at every transport order}\label{sec:paired-count-drift--pilot}\ReaderFocus{thm:paired-count-drift--pilot}
 
-\section{Conclusion and limits}\label{sec:paired-count-drift--limits}\ReaderFocus{thm:paired-count-drift--testing}
+The cut budget $k$ suffices to distinguish two sparse laws. For
+testing constancy another support constraint matters.
+Put
+\[
+ d=\min(n,\lfloor\log_2 s\rfloor).
+\]
+This is the largest number of fixed rank comparisons that can
+realize every binary word on the support of a single null law.
+Indeed, comparisons at a common rank are nested, and each word
+needs a distinct atom. Conversely, take the two endpoints of
+each of $d$ ordered disjoint intervals as independent coordinate
+choices and pad with ones. When $d=k-1$, at least one of the
+$2^k$ words of any $k$ fixed rank comparisons must be missing
+under the null. Knowing one missing word lets us recover the rest
+from shorter marginals.
+
+\begin{theorem}[Sample size at every order]\label{thm:paired-count-drift--pilot}\ReaderCites{paired-count-drift--binomial}
+Let $n,s\ge1$ be integers. Observe independent pairs as in
+Theorem~\ref{thm:paired-count-drift--testing}. Each pair uses an independent copy of
+a random law on at most $s$ sorted $n$-tuples in $[0,1]$. It gives
+two conditionally independent draws, each observed by counts at
+$k=\min(n,1+\lfloor\log_2 s\rfloor)$ fresh recorded independent
+uniform cuts. For $1\le p<\infty$ and $0<a<\infty$, test almost
+sure constancy of the law against
+\[
+ \E W_p(\mu_e,\mu_f)^a\ge\delta
+\]
+for independent epochs $e,f$ and the sup metric. With both worst-case
+errors at most $\beta$, the least number of pairs is of order
+\[
+ \delta^{-\rho}\log(1/\beta),\qquad
+ \rho=\begin{cases}
+ \max(1,1/a)&s=1,\\
+ \max(2,4p/a,2d/a)&s\ge2
+ \end{cases}.
+\]
+Here $d=\min(n,\lfloor\log_2 s\rfloor)$, $0<\beta\le1/3$ and $0<\delta\le\delta_0(s,p,a)$ for some
+positive $\delta_0(s,p,a)$. The constants depend only on $s,p,a$.
+Given the sample budget and confidence level, the test attaining
+this order need not know $p,a,\delta$. For $s\ge2$ it can use a
+number of comparisons and arithmetic operations linear in the number
+of pairs, with constants depending only on $s$, counting operations
+on recorded cuts and counts at unit cost.
+\uses{sec:paired-count-drift--intro,sec:paired-count-drift--fresh,sec:paired-count-drift--pilot,thm:paired-count-drift--testing}
+\end{theorem}
+
+For example, with $k=2$ the alternative $\E W_1^2\ge\delta$
+takes order $\delta^{-2}$ pairs at fixed confidence, whether the
+null can support all four corners or only two or three. For larger
+$k$ the distinction can affect the exponent. At $p=1$, $a=2$
+and $k\ge3$ the exponent is $d$.
+
+With at least two cuts a pilot sample retains at most $2^s$ rank
+comparisons for validation. Under the null there is a choice for
+which each retained bit stays constant on each support point
+as the cut moves through its interval.
+Under the alternative we need no such constancy. A disagreement
+that escapes detection in the pilot has small probability, which
+suffices to replace unselected comparisons by selected ones.
+
+\subsection*{Selecting comparisons}
+
+Assume $k\ge2$. Take $N$ large and use the first visits of
+$M=\lceil N^{7/8}\rceil$ independent pairs as the pilot. Reserve
+$N$ further independent batches of two pairs each for validation.
+At each dyadic mesh $h\ge N^{-1/4}$ divide each parent interval
+of length $h$ into $s+1$ equal children. A probe consists of a
+child $C$ and a rank $i$. It asks whether the count reaches $i$
+at a uniform cut inside $C$. To use several probes, draw the cuts
+independently on the same spectrum, even for repeated probes.
+
+Test compatibility in order, using the first cut for the requested
+probe and the second for the proposed representative. They are
+compatible if no pilot visit has these two cuts in the respective
+children and different answers there.
+In particular a probe need not be compatible with itself.
+Process the parents from coarse to fine and within each parent
+consider the ranks in increasing order.
+\begin{enumerate}
+\item If some child at the requested rank is compatible with a
+previously retained probe, choose one such child and representative.
+\item Otherwise branch over the children. Retain the new probe
+as its own representative in a branch only if it is compatible with
+itself. Discard branches with more than $2^s$ representatives.
+\end{enumerate}
+Use fixed tie rules throughout. When $d=k-1$, impose one more test
+on each branch. For every ordered $k$-tuple of representatives,
+allowing repetitions, some binary word must be absent among pilot
+visits whose cuts lie in the indicated product of children.
+Reject if no branch survives. Otherwise use any surviving branch.
+
+\begin{lemma}[Pilot guarantees]\label{lem:paired-count-drift--pilot}\ReaderCites{paired-count-drift--haussler-welzl}
+Under the null a branch survives almost surely. Under any law in
+the model, with probability at least $11/12$ every disagreement or
+word event considered above and missed by the pilot has pooled
+one-visit probability at most
+\[
+ b=C(s)\log(2M)/M .
+\]
+These probabilities include the cut restrictions.
+\uses{sec:paired-count-drift--intro,sec:paired-count-drift--pilot}
+\end{lemma}
+\begin{proof}
+Under the null follow a branch whose representatives have fixed
+bits on every support atom as their cuts vary inside their children,
+ignoring null endpoints. At each forced addition some child avoids
+the at most $s$ jump locations for this rank in its interior. The
+resulting bit pattern on the atoms must be new since equal patterns
+are compatible. Thus there are at most $2^s$ additions. The probes
+that merely match an earlier representative need no constancy.
+When $d=k-1$ we have $s<2^k$, so the fixed patterns pass the
+missing word test.
+
+For the second assertion adapt the double sampling argument for
+$\varepsilon$-nets in Haussler and Welzl
+\cite[Lemmas~3.4 and~3.5]{paired-count-drift--haussler-welzl}.
+Include every possible choice of probes in
+the family of events, before any selection. On $2M$ visits there
+are at most $C(s)(2M+1)^{3k}$ distinct subsets picked out by this
+family, since each position specifies a cut interval and a count
+threshold. If the pilot misses an event of probability greater
+than $b$, select one by a fixed rule. In an independent sample of
+$M$ visits it has at least $Mb/2$ hits with probability at least
+one half by the binomial variance bound, for $C(s)$ large enough.
+Now randomly permute the pooled sample. Any given subset of size
+at least $Mb/2$ misses the pilot with probability at most $2^{-Mb/2}$
+by sampling without replacement. A union bound over the displayed
+number of subsets, with a factor two for the independent sample,
+gives failure probability at most $1/12$.
+\end{proof}\uses{sec:paired-count-drift--pilot}
+
+\subsection*{From the retained words to transport}
+
+Fix a pilot satisfying the probability guarantee of Lemma~\ref{lem:paired-count-drift--pilot}
+and a surviving branch. All expectations over $e,f$ below use
+independent epochs outside the pilot. For an ordered tuple of
+representatives and a prescribed word, let $V$ be the product of
+the child lengths and $T_e$ the word probability at epoch $e$ with
+the cuts uniform inside their children. Put
+\[
+ S=\max V\operatorname{Var}T_e,\qquad L=\max(d,2p),
+\]
+where the maximum is over words of lengths $1$ through $d$ on all
+such tuples, including repetitions. The number of choices is bounded in
+terms of $s$ alone.
+
+\begin{lemma}[The shorter words suffice]\label{lem:paired-count-drift--shorter}
+For $k\ge2$ and any such pilot and branch,
+\[
+ \E W_p(\mu_e,\mu_f)^L\le C(s,p)(S+N^{-1/2}).
+\]
+\uses{sec:paired-count-drift--intro,sec:paired-count-drift--fresh,sec:paired-count-drift--pilot,lem:paired-count-drift--pilot}
+\end{lemma}
+\begin{proof}
+First control the cost of replacing a probe by its representative.
+Take one spectrum from $\mu_e$ and use independent cuts in the two
+children. For a probe assigned at mesh $h$, the probability of
+disagreement averaged over epochs is at most $(s+1)^2 b/h^2$.
+Indeed compatibility means the pilot missed this disagreement,
+and both children have length at least $h/(s+1)$.
+
+Write $D_e(h)$ for the maximum conditional disagreement probability
+given $e$ over all assignments at that mesh. For a fixed child and
+representative only the two extreme assigned ranks matter. Use the
+same cut for all those ranks and a second independent cut for the
+representative. If both extreme bits agree with the representative,
+every intervening bit agrees too. Summing their probabilities over
+the $(s+1)/h$ children and at most $2^s$ representatives gives
+$\E D_e(h)^2\le\E D_e(h)\le C(s)b/h^3$. Consequently
+\[
+ \E\sup_h h^L D_e(h)^2
+ \le C(s)b\sum_{h\ge N^{-1/4}} h^{-1}
+ \le C(s)b N^{1/4}\le C(s)N^{-1/2}.
+\]
+Here $L\ge2$, the meshes are dyadic, and $M\ge N^{7/8}$ absorbs
+the logarithm in $b$.
+
+Next fix a representative tuple of length at most $k$. Let $H$
+be the smallest parent length among its probes. The tuple can
+represent a pattern only at meshes $h\le H$. For any word on
+$\ell\le d$ of these positions, the corresponding volume is at least
+$(H/(s+1))^\ell$. If $\ell\ge1$, independence and $L\ge d$ give
+\[
+ H^L \E(T_e-T_f)^2\le 2(s+1)^\ell S .
+\]
+The empty word has zero discrepancy. For a tuple of length
+$k=d+1$, take a word missed by the pilot. Its pooled conditional
+probability is at most $(s+1)^k b/H^k$, so its mean squared
+discrepancy times $H^L$ is at most $C(s)b N^{1/4}$ since
+$L\ge k-1$. Starting from this word, flip one bit at a time to
+reach any specified word. Two neighbors have probabilities summing
+to the probability of the marginal dropping the changed position,
+since that cut is independent. Each discrepancy is therefore a
+signed sum of the starting discrepancy and at most $k$ marginal
+discrepancies. Squaring and summing over the bounded list gives
+\[
+ \E\max H^L(T_e-T_f)^2\le C(s)(S+N^{-1/2}),
+\]
+where each word of length at most $k$ uses its tuple's own $H$.
+This charges each tuple once even when it serves many meshes.
+
+Finally use the gap matching in the proof of Theorem~\ref{thm:paired-count-drift--fresh}.
+At a merger of scale $r$ the cost in $p$th power is at most
+$C(s,p)r^p U$, where $U$ is the largest absolute discrepancy of
+patterns of at most $k$ comparisons across the separating gaps.
+Take dyadic $r/4<h\le r/2$. If $h<N^{-1/4}$ this cost raised to
+$L/p$ is at most $C(s,p)N^{-L/4}$. Otherwise each tested gap
+contains a parent of mesh $h$, up to endpoints. Use the assigned
+child in that parent at the requested rank. The answers are exact
+on the pooled support of $\mu_e,\mu_f$ throughout those children.
+
+On each spectrum replace the assigned probes by their representatives,
+drawing all cuts independently. A union bound gives
+\[
+ U\le |T_e-T_f|+kD_e(h)+kD_f(h)
+\]
+for the resulting representative word. Since $L/p\ge2$ and
+$U\le1$, the powered merger cost is at most $C(s,p)h^L U^2$.
+The preceding maxima control this even when the pattern and scale
+depend on $e,f$. There are fewer than $2s$ mergers. Raising the
+sum to $L/p$ costs only a further factor depending on $s,p$,
+and $N^{-L/4}\le N^{-1/2}$.
+\end{proof}\uses{sec:paired-count-drift--pilot,lem:paired-count-drift--pilot,thm:paired-count-drift--fresh}
+
+\subsection*{Validation and implementation}
+
+For each word entering $S$, use the first positions of a visit
+and require both the cut restrictions and the word. Let $I,J$
+be the two visit indicators in the first pair of a validation
+batch and $I'$ the first indicator in its second pair. As in
+Theorem~\ref{thm:paired-count-drift--testing}, take a difference of products. Now
+divide by the cut volume. Conditional on the pilot,
+\[
+ \E\frac{I(J-I')}{V}=V\operatorname{Var}T_e,\qquad
+ \E\left(\frac{I(J-I')}{V}\right)^2\le2 .
+\]
+Indeed the visit probability given $e$ is $VT_e$, and each
+product requires two independent designs to meet the restrictions.
+Average over the $N$ batches and take the maximum. By Chebyshev's
+inequality and a union bound, the maximum estimates $S$ within
+$A(s)/\sqrt N$ with probability at least $11/12$ for a sufficiently
+large $A(s)$. Conditional on the pilot, the batches are independent.
+Estimates for different words can use the same batches.
+
+Reject if the pilot rejects or the estimate exceeds $2A(s)/\sqrt N$.
+Under the null $S=0$ for every surviving branch. Under the alternative,
+on the good pilot event, Lemma~\ref{lem:paired-count-drift--shorter} gives
+\[
+ \delta^{\max(1,L/a)}
+ \le \E W_p(\mu_e,\mu_f)^L
+ \le C(s,p)(S+N^{-1/2})
+\]
+if a branch survives. The first inequality uses Jensen's inequality
+for $a<L$ and diameter one otherwise. Thus for $N$ at least a
+sufficiently large multiple of $\delta^{-\rho}$ the two error
+probabilities are at most $1/6$.
+
+\paragraph{Avoiding a loop over ranks.}
+For a child and an existing representative, look at pilot visits
+with the first cut in that child and the second in the representative's
+child. Among those with representative bit zero the requested rank
+must exceed the largest first count. Among those with bit one it
+must be at most the smallest first count. Omit constraints from
+empty groups. Thus compatibility is an interval of integer ranks.
+For a parent, the union of the intervals over its children and
+existing representatives covers all ranks that can be matched.
+Process runs of covered ranks at once, assigning by the first
+available interval in a fixed order. Branch at the first uncovered
+rank and recompute the intervals after an addition.
+
+There are at most $2^s$ additions on a branch and at most $s+1$
+choices per addition. At each mesh put pilot visits in lists by
+first cut using binary search among the child boundaries. This
+costs $O_s(M\log(2N))$ operations since the number of children is
+$O_s(N^{1/4})$. Scanning the lists for each representative gives
+all compatibility intervals in $O_s(M)$ further operations.
+Rescanning after each addition and testing self-compatibility costs
+only another factor depending on $s$. Check the missing words by
+direct scans at the end. Thus the pilot costs $O_s(M\log^2(2N))$,
+and validation costs $O_s(N)$, together $O_s(N)$. Generate the
+meshes by halving and comparing fourth powers. Find $M$ by binary
+search using $M^8\ge N^7$, and compare a positive estimate with
+the threshold by squaring. This counts
+comparisons and arithmetic on the observed data, without a bound
+on the cost in bits.
+
+\subsection*{One cut and confidence amplification}
+
+\begin{proof}[Proof of Theorem~\ref{thm:paired-count-drift--pilot}]
+The preceding construction handles $k\ge2$ at constant error.
+If $s\ge2$ and $k=1$, necessarily $n=1$. Let $\xi$ be the supremum
+of the variances of the conditional visit probabilities for a cut
+in a prefix of $[0,1]$ with a specified count bit. Then
+$\epsilon\le4\xi$ for the rectangle discrepancy of
+Section~\ref{sec:paired-count-drift--rectangles}. Indeed the empty or full count
+constraint gives zero variance, and a cut interval with a fixed bit
+uses a difference of two prefix probabilities. Under the alternative,
+Theorem~\ref{thm:paired-count-drift--rectangles} and $W_p^p\le W_1$ give
+\[
+ \delta^{\max(1,2p/a)}
+ \le \E W_p^{2p}\le\E W_1^2\le C(s)\xi .
+\]
+
+\paragraph{Scalar testing in linear work.}
+Use the same within-pair and across-pair products as in
+Theorem~\ref{thm:paired-count-drift--testing}, without dividing by volume. For either
+product and either bit, mark a batch when both counts in the product
+equal the prescribed bit. The product expectation for a prefix is
+the probability that the batch is marked and the larger cut belongs
+to the prefix. The corresponding measure of an interval of length
+$h$ is at most $2h$, by a union bound on the two uniform cuts.
+
+Use dyadic levels $h=2^{-j}$ from $j=0$ through the first level
+with $Nh^2\le1$. At each level count the marked maxima in bins
+of length $h$ on the first $N_j=\lceil N/2^{\lfloor j/2\rfloor}\rceil$
+batches out of $N$. Estimate each bin mass by dividing by $N_j$.
+By the eighth moment calculation for binomial counts in the proof
+of Theorem~\ref{thm:paired-count-drift--testing}, the largest absolute error at this level
+has eighth moment norm at most
+\[
+ C(s)h^{-1/8}\left(\sqrt{h/N_j}+1/N_j\right)
+ \le C(s)\left(N^{-1/2}h^{1/8}+N^{-1}h^{-5/8}\right).
+\]
+The first factor accounts for the maximum over $1/h$ bins.
+The bounds sum to $O(N^{-1/2})$ since the final mesh exceeds
+$1/(2\sqrt N)$. Each prefix ending on the final grid uses at most
+one bin per level by binary expansion. Add those estimates.
+The error bound is uniform over grid prefixes without independence
+between levels. Rounding an arbitrary endpoint to the grid costs
+at most $2/\sqrt N$ in each product expectation.
+
+Taking differences and then the maximum over grid prefixes and bits
+therefore estimates $\xi$ with expected absolute error at most
+$C(s)/\sqrt N$. Reject above a sufficiently large multiple depending
+only on $s$ of $1/\sqrt N$. Since $\xi=0$ under the null, Markov's
+inequality gives both errors at most $1/6$ for $N$ a sufficiently
+large multiple of $\delta^{-\rho}$. Binary search places the maxima
+in bins in $O(\sum_j(j+1)N_j)=O(N)$ operations. Initializing the
+bins and adding the estimates for every grid prefix costs at most
+$O(\sqrt N\log(2N))$ more.
+
+\paragraph{Singleton laws.}
+For $s=1$ use the first visits of $N$ independent pairs. Reject
+if any two give a smaller count at the larger cut. This is impossible
+under the null. To bound the failure probability we use the usual
+overlap calculation for a U-statistic of order two. The kernel
+below is used only for the proof.
+
+Given two singleton spectra at distance $w>0$, choose the first
+coordinate attaining $w$. Let $K$ equal $1/w$ if both cuts are
+in that coordinate gap and the larger coordinate receives the
+larger cut, and zero otherwise. Put $K=0$ when $w=0$.
+As in Section~\ref{sec:paired-count-drift--powers}, a positive value forces a count
+reversal. Conditional on the spectra this event has probability
+$w^2/2$. Thus
+\[
+ \theta=\E K=\E w/2,\qquad \E K^2\le1/2 .
+\]
+Given one spectrum and its cut, even after fixing the other
+spectrum, the conditional mean is at most one since the remaining
+cut must land in the gap. Two kernel values sharing one observation
+therefore have product expectation at most $\theta$, by conditioning
+on that observation and squaring the conditional mean. Disjoint
+pairs are independent. In the average over the $\binom N2$ unordered
+pairs there are $O(N^2)$ diagonal terms and $O(N^3)$ overlaps in
+the variance sum. Hence the variance is $O(N^{-2}+\theta/N)$.
+Under the alternative $2\theta\ge\delta^{\max(1,1/a)}$ by Jensen's
+inequality or diameter one. Chebyshev's inequality bounds the
+probability of a zero average by $1/6$ for $N$ a sufficiently
+large multiple of $\delta^{-\rho}$.
+
+\paragraph{Confidence.}
+Use a majority of $t$ independent repetitions. The chance of at
+least $t/2$ errors is at most $2^t(1/6)^{t/2}$. Thus one can fix
+an odd $t$ of order $\log(1/\beta)$ and use the largest $N$ in
+each block that the budget allows. Neither this choice nor the
+rejection thresholds use $p,a,\delta$.
+
+\paragraph{Three lower bounds from the uniform cube.}
+For $s\ge2$ use the parity construction of Section~\ref{sec:paired-count-drift--powers}
+with $d$ successive intervals of length $0<w\le1/d$ starting at
+zero. Take one endpoint of each and pad with ones. The uniform
+law on all $2^d$ corners is a legal constant null. Write $\sigma$
+for the parity sign, with each right endpoint contributing a factor
+of $-1$. The alternative uses this same law with probability
+$1-\pi$, and with probabilities $\pi/2$ each uses the laws with
+densities $1\pm v\sigma$ relative to it, where $0<v,\pi\le1$.
+For a single interval with $\pi=1$ this is the balanced binomial
+perturbation of Kania, Wasserman and Balakrishnan
+\cite[Lemma~23 and the proof of Lemma~28]{paired-count-drift--binomial}
+on the endpoint choices.
+
+All distinct corners have distance $w$. The two tilted laws differ
+by total variation $v$, and each differs from the uniform law by
+$v/2$. Matching common mass therefore gives
+\[
+ \E W_p^a=w^a v^{a/p}
+ \left(\pi^2/2+2\pi(1-\pi)2^{-a/p}\right)
+ \ge c(p,a)\pi v^{a/p}w^a
+\]
+for a positive constant $c(p,a)$. Let $Z$ be the conditional mean
+of $\sigma$ under the null given one visit. Missing any interval
+leaves its endpoint sign uniform and independent of the data.
+Thus $Z$ vanishes unless all intervals are hit, and
+$\E_0 Z^2\le k!w^d$ by assigning distinct cuts to the intervals.
+The visit likelihood ratios for the two tilts are $1\pm vZ$.
+Averaging over the common epoch, the pair likelihood ratio is
+$1+\pi v^2 Z_1 Z_2$, with the two copies independent and centered
+under the null. Its null second moment is at most
+$1+(k!)^2\pi^2 v^4 w^{2d}$.
+
+For $N$ independent pairs the relative entropy from alternative
+to null is therefore at most $N(k!)^2\pi^2 v^4 w^{2d}$ by Jensen's
+inequality applied to the log likelihood ratio under the alternative.
+On the other hand, conditioning the likelihood ratio on the decision
+under the null and using convexity of $u\log u$ bounds this entropy
+below by the binary relative entropy of the two decision laws.
+Independent test randomness may be included under both laws.
+For rejection probabilities at least $1-\beta$ and at most $\beta$,
+respectively, this binary relative entropy is minimized at those
+endpoints by differentiation. It gives
+\[
+ (1-2\beta)\log((1-\beta)/\beta)\ge\tfrac16\log(1/\beta).
+\]
+Here $1-\beta\ge\sqrt{\beta}$ in the stated range.
+
+Start with $\pi=v=1$ and $w=1/d$. Reduce just one of
+$\pi,v,w$ in turn to make $c(p,a)\pi v^{a/p}w^a=\delta$,
+possible for small enough $\delta$ uniformly since $d\le s$.
+The three choices force the powers $2,4p/a,2d/a$, respectively,
+each with the logarithmic confidence factor.
+
+For $s=1$ take the all-zero spectrum as null. Under the alternative
+the epoch instead gives the all-$w$ spectrum with probability
+$\pi\le1/2$. The moment is $2\pi(1-\pi)w^a$. Use identical cuts
+in the two experiments. Since $k=1$, all observations agree with
+probability at least $[1-\pi(1-(1-w)^2)]^N$, a lower bound on
+the sum of errors. As $-\log(1-u)\le2u$ for $0\le u\le1/2$, this
+forces $4N\pi w\ge\log(1/(2\beta))\ge\tfrac13\log(1/\beta)$.
+Take $\pi=\delta$, $w=1$ and then $\pi=1/2$, $w=(2\delta)^{1/a}$
+to obtain both powers.
+\end{proof}\proves{thm:paired-count-drift--pilot}\uses{sec:paired-count-drift--intro,sec:paired-count-drift--pilot,sec:paired-count-drift--powers,sec:paired-count-drift--testing,thm:paired-count-drift--testing,thm:paired-count-drift--rectangles,lem:paired-count-drift--pilot,lem:paired-count-drift--shorter}
+
+\section{Conclusion and limits}\label{sec:paired-count-drift--limits}\ReaderFocus{thm:paired-count-drift--pilot}
 
 In the parity example both visits must hit every gap. With fresh
 cuts the hit probabilities multiply. With synchronization a single
@@ -1198,9 +1648,11 @@ both experiments. These two examples account for the moment orders
 in Corollary~\ref{cor:paired-count-drift--designs}. For a single rectangle a change
 at an unknown rank can further reduce the signal. Weighting by
 the probability of the cut restrictions compensates for that loss
-in the test for fresh counts. The test decides constancy at a
-specified separation. It does not reconstruct the distribution
-of epochs.
+in the first test for fresh counts. The pilot test exploits the
+same sparsity in a different way. Under the null a missing word
+can make shorter comparisons sufficient. These tests decide
+constancy at a specified separation. They do not reconstruct the
+distribution of epochs.
 
 Conditional independence matters. For a constant law giving equal
 mass to the two extreme spectra, reusing one draw across visits
@@ -1226,6 +1678,13 @@ Arthur Gretton, Karsten~M. Borgwardt, Malte~J. Rasch, Bernhard Sch{\"o}lkopf,
 Maxime Hauray and St{\'e}phane Mischler.
 \newblock On {Kac}'s chaos and related problems.
 \newblock \href{https://arxiv.org/abs/1205.4518v5}{\texttt{arXiv:1205.4518v5}}.
+
+\bibitem{paired-count-drift--haussler-welzl}
+David Haussler and Emo Welzl.
+\newblock $\varepsilon$-nets and simplex range queries.
+\newblock {\em Discrete \& Computational Geometry}, 2:127--151, 1987.
+\newblock \href {https://doi.org/10.1007/BF02187876}
+  {\path{doi:10.1007/BF02187876}}.
 
 \bibitem{paired-count-drift--binomial}
 Lucas Kania, Larry Wasserman, and Sivaraman Balakrishnan.
