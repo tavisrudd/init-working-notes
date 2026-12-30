@@ -1,0 +1,89 @@
+\section{Two-Step Randomized Separation Below Lemniscate}\label{sec:n2}\ReaderFocus{thm:n2-lemniscate}
+
+For $N=2$ steps on $\mathcal{F}_L(\R^d)$ under the Lemniscate criterion
+$\|\nabla f(x_2)\|^2 / (L^2\|x_0 - x^\star\|^2)$, the unique minimax optimal
+deterministic fixed-step first-order method for $d \ge 4$ is \texttt{LemniAcc}
+\cite{kim2026lemniscate,grimmer2026uniqueness}, which attains
+$1/\Omega_2^2 \approx 0.05770786$ using momentum. We prove that a single fair
+coin flip of pure gradient descent (no momentum, and a deterministic first step)
+strictly beats this bound in every dimension $d \ge 1$.
+
+\begin{theorem}[Single-coin-flip $N=2$ GD beats deterministic Lemniscate]\label{thm:n2-lemniscate}\evidence{verify_rso1}
+Let $d \ge 1$, $L > 0$, $f \in \mathcal{F}_L(\R^d)$ with minimizer $x^\star$,
+and $x_0 \in \R^d$. Define the $2$-step randomized gradient descent iterate
+\[
+x_1 := x_0 - \frac{7}{5L}\nabla f(x_0),
+\qquad
+x_2 := x_1 - \frac{h_1}{L}\nabla f(x_1),
+\]
+where $h_1$ is drawn uniformly from $\{1, \frac{9}{5}\}$. Then
+\begin{equation}\label{eq:n2-bound}
+\E\bigl[\|\nabla f(x_2)\|^2\bigr]
+\le \frac{71}{1250} L^2\|x_0 - x^\star\|^2
+= 0.0568\,L^2\|x_0 - x^\star\|^2.
+\end{equation}
+\uses{sec:n2,eq:cocoercive}\ReaderCites{kim2026lemniscate,grimmer2026uniqueness}
+\end{theorem}
+
+\begin{proof}
+By translation and scaling invariance, assume $L = 1$ and $x_0 = 0$. Denote the
+five points by $y_0 = 0$, $y_1 = x_1 = -\frac{7}{5}g_0$,
+$y_2 = x_1 - g_1$, $y_3 = x_1 - \frac{9}{5}g_1$, and $y_4 = x^\star$, with
+corresponding gradients $g_0, g_1, g_2, g_3$, and $g_4 = 0$.
+Let $P := [x^\star, g_0, g_1, g_2, g_3] \in \R^{d \times 5}$ and
+$G := P^\top P \succeq 0$ be the $5 \times 5$ Gram matrix. Writing $y_i = P u_i$
+and $g_i = P v_i$ with $u_i, v_i \in \Q^5$, each cocoercivity inequality
+$Q_{y_i, y_j}(f) \ge 0$ ($i \ne j$) from \eqref{eq:cocoercive} takes the form
+$f(y_i) - f(y_j) \ge \operatorname{tr}(M_{i,j} G)$, where
+\[
+M_{i,j} := \frac{1}{2}\Bigl(v_j(u_i - u_j)^\top + (u_i - u_j)v_j^\top + (v_i - v_j)(v_i - v_j)^\top\Bigr) \in \Q^{5 \times 5}.
+\]
+
+Assign the following seventeen positive rational multipliers $\lambda_{i,j} > 0$
+(with all other $\lambda_{i,j} = 0$):
+\begin{align*}
+\lambda_{0,1} &= \tfrac{533}{2000}, &
+\lambda_{0,2} &= \tfrac{7}{5000}, &
+\lambda_{0,3} &= \tfrac{1}{1250}, &
+\lambda_{1,0} &= \tfrac{99}{1000}, &
+\lambda_{1,2} &= \tfrac{10483}{10000}, \\
+\lambda_{1,3} &= \tfrac{247}{10000}, &
+\lambda_{2,0} &= \tfrac{93}{5000}, &
+\lambda_{2,1} &= \tfrac{2497}{5000}, &
+\lambda_{2,3} &= \tfrac{5961}{10000}, &
+\lambda_{3,0} &= \tfrac{109}{10000}, \\
+\lambda_{3,1} &= \tfrac{103}{500}, &
+\lambda_{3,2} &= \tfrac{133}{5000}, &
+\lambda_{3,4} &= \tfrac{1191}{2500}, &
+\lambda_{4,0} &= \tfrac{701}{5000}, &
+\lambda_{4,1} &= \tfrac{2001}{10000}, \\
+\lambda_{4,2} &= \tfrac{189}{5000}, &
+\lambda_{4,3} &= \tfrac{983}{10000}.
+\end{align*}
+Direct rational arithmetic confirms flow conservation
+$\sum_{j \ne i} \lambda_{i,j} = \sum_{j \ne i} \lambda_{j,i}$ at every node
+$i \in \{0, 1, 2, 3, 4\}$ (with common node sums $\frac{2687}{10000}$,
+$\frac{293}{250}$, $\frac{11141}{10000}$, $\frac{7199}{10000}$, and
+$\frac{1191}{2500}$, respectively). Consequently,
+$0 = \sum_{i \ne j} \lambda_{i,j}(f(y_i) - f(y_j)) \ge \operatorname{tr}\!\bigl(\sum_{i \ne j}\lambda_{i,j} M_{i,j} G\bigr)$.
+
+Now form the symmetric rational slack matrix
+\[
+S := \frac{71}{1250} e_1 e_1^\top - \frac{1}{2} e_4 e_4^\top - \frac{1}{2} e_5 e_5^\top
+     + \sum_{i \ne j} \lambda_{i,j} M_{i,j} \in \Q^{5 \times 5},
+\]
+where $e_1, \dots, e_5$ are the standard basis vectors of $\R^5$.
+Exact rational Gaussian elimination yields a unit
+lower-triangular matrix $L_{\mathrm{fac}} \in \Q^{5 \times 5}$ and
+strictly positive rational pivots
+$D = (d_1, \dots, d_5) \in \Q_{>0}^5$ (numerically
+$d_1 = 0.0568$, $d_2 \approx 0.00228574$, $d_3 \approx 0.12484763$,
+$d_4 \approx 0.00559075$, $d_5 \approx 0.00064245$) such that
+$S = L_{\mathrm{fac}} \operatorname{diag}(D) L_{\mathrm{fac}}^\top$ identically.
+Hence $S \succ 0$, so $\operatorname{tr}(S G) \ge 0$, which expands to
+\[
+\frac{71}{1250}\|x^\star\|^2 - \frac{1}{2}\|g_2\|^2 - \frac{1}{2}\|g_3\|^2
+= \operatorname{tr}(S G) - \sum_{i \ne j}\lambda_{i,j}\operatorname{tr}(M_{i,j} G)
+\ge 0. \qedhere
+\]
+\end{proof}\uses{eq:cocoercive}

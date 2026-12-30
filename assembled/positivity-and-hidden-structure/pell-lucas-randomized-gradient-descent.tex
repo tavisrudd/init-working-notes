@@ -1,0 +1,519 @@
+\part{Unequal-Weight Randomized s-Composition, Pell-Lucas Gradient Descent, and I.I.D. Yao Lower Bounds}\label{part:pell-lucas-randomized-gradient-descent}
+\begingroup
+\newcommand{\Prob}{\mathbb P}
+\begin{abstract}
+We study randomized predetermined (non-adaptive) gradient descent on the class $\mathcal{F}_L(\mathbb{R}^d)$ of $L$-smooth convex functions attaining a minimum. First, we introduce harmonic randomized $s$-composability for random-weight schedules and prove a sharp $k=2$ impossibility theorem: concatenating two deterministic exact $s$-composable schedules of weights $\eta_1, \eta_2 \ge 1$ via any nonnegative random linking step $1+A$ yields harmonic effective weight $\bar{\eta} = (\mathbb{E}[\eta^{-1}])^{-1} \le \eta_{\mathrm{det}}(\eta_1,\eta_2)$, with equality if and only if $A$ is almost surely the deterministic silver-type value $\sigma_{\mathrm{det}}(\eta_1,\eta_2)$; the same one-dimensional quadratic test gives a universal moment obstruction $\mathbb{E}[\prod_{j=1}^{k-1} A_j^2] \le (\prod_{j=1}^k \eta_j^2)/q^2$ for $k$-way deterministic-weight composition. Second, we generalize Grimmer, Shu, and Wang's $3$-way binary randomized $s$-composition to arbitrary positive block weights $(w_1, w_2, w_3)$ governed by seven explicit algebraic inequalities. Instantiating this rule with symmetric Pell--Lucas weights $(1, \rho^{-1}, 1)$ and exact rational parameters $\rho = 387/125$, $a_1 = 83/1000$, $b_2 = 21/100$, $p = 61/200$ yields a strictly deterministic-horizon schedule of length $N_m = L_m - 1$ (zero rejection sampling, three blocks and one coin flip per composition) satisfying simultaneous objective-gap and gradient-norm bounds with leading constant $C_{\mathrm{Pell}} < 1.322$ and exponent $\beta_{\mathrm{Pell}} = \log(387/125)/\log(1+\sqrt{2}) = 1.28221559\ldots > 32/25 = 1.280$, surpassing Aitian Zhang's deterministic-horizon $32/25$ rate (while Zhang's variable-horizon Markov-conditioned $13/10$ remains the broader record). Finally, we exhibit a two-point distribution $\nu_N = \frac{1}{2}\delta_{f_1} + \frac{1}{2}\delta_{f_2}$ on $\mathcal{F}_L(\mathbb{R})$ (combining a quadratic and a symmetric Huber function) showing that every i.i.d.\ randomized stepsize distribution $\mu$ on $\mathbb{R}$ (with no sign or moment restriction) suffers expected normalized suboptimality at least $\frac{7}{256 N}$, separating expected objective-gap convergence from log-expected acceleration.
+\end{abstract}
+\section{Introduction}\label{sec:pell-lucas-randomized-gradient-descent--intro}\ReaderFocus{thm:pell-lucas-randomized-gradient-descent--pell-lucas-schedule}
+
+For $L$-smooth convex minimization over $\R^d$, plain gradient descent $x_{t+1} = x_t - \frac{h_t}{L}\nabla f(x_t)$ with a constant stepsize converges at rate $O(N^{-1})$, while the deterministic silver stepsize schedule of Altschuler and Parrilo~\cite{pell-lucas-randomized-gradient-descent--altschuler2025silver} achieves $O(N^{-\alpha})$ with silver exponent $\alpha = \log_2(1+\sqrt{2}) \approx 1.27155$. Recent lower bounds by Ma and Chen~\cite{pell-lucas-randomized-gradient-descent--ma2026lower}, Jung, Cho, and Yun~\cite{pell-lucas-randomized-gradient-descent--jung2026stronger}, Ye and Liu~\cite{pell-lucas-randomized-gradient-descent--ye2026silver}, and Jeong and Hong~\cite{pell-lucas-randomized-gradient-descent--jeong2026silver} establish that $\alpha$ is sharp for deterministic predetermined schedules. In contrast, randomization breaks the silver barrier: Divilkovskiy~\cite{pell-lucas-randomized-gradient-descent--divilkovskiy2026adaptive} reached $51/40 = 1.275$ via adaptive and rejection-sampled randomized gradient descent; Grimmer, Shu, and Wang~\cite{pell-lucas-randomized-gradient-descent--grimmer2026randomization} introduced randomized $s$-composability and reached $\log_3(118/29) \approx 1.27742$ with an equal-weight $3$-way binary recursion; and Aitian Zhang~\cite{pell-lucas-randomized-gradient-descent--zhang2026breaking} reached $32/25 = 1.280$ with a strictly deterministic-horizon $5$-block Swap-Sym tree and $13/10 = 1.300$ with variable-horizon Markov-conditioned combs.
+
+This chapter establishes three structural results on randomized predetermined gradient descent over $\mathcal{F}_L(\R^d)$: a sharp $k=2$ impossibility theorem for harmonic (random-weight) $s$-composability, an unequal-weight $3$-way binary composition rule yielding a deterministic-horizon Pell--Lucas schedule that beats $32/25 = 1.280$, and a one-dimensional Yao-principle $\Omega(N^{-1})$ lower bound for all i.i.d.\ randomized stepsize laws.
+
+\paragraph{Main results.}
+In Section~\ref{sec:pell-lucas-randomized-gradient-descent--k2-impossibility}, we extend randomized $s$-composability to random schedule weights via the harmonic condition $\E[P_{h,f,x_0}/\eta] \ge 0$ (Definition~\ref{def:pell-lucas-randomized-gradient-descent--harmonic-scomp}), which implies the objective-gap rate $\E[f(x_N) - f^\star] \le \frac{L}{2\bar{\eta}}\|x_0 - x^\star\|^2$ with harmonic effective weight $\bar{\eta} = (\E[\eta^{-1}])^{-1}$ (Proposition~\ref{prop:pell-lucas-randomized-gradient-descent--harmonic-rate}). Theorem~\ref{thm:pell-lucas-randomized-gradient-descent--k2-impossibility} proves that concatenating two deterministic exact $s$-composable schedules of weights $\eta_1, \eta_2 \ge 1$ with any nonnegative random linking step $1+A$ satisfies $\bar{\eta} \le \eta_{\mathrm{det}}(\eta_1,\eta_2) = \frac{1}{2}(\eta_1+\eta_2+\sqrt{(\eta_1+\eta_2)^2+4\eta_1\eta_2})$, with equality if and only if $A = \sigma_{\mathrm{det}}(\eta_1,\eta_2)$ almost surely (and $\bar{\eta} \le 1+\sqrt{2}$ at $\eta_1 = \eta_2 = 1$). The same one-dimensional quadratic test yields the $k$-way moment obstruction $\E[\prod_{j=1}^{k-1} A_j^2] \le (\prod_{j=1}^k \eta_j^2)/q^2$ for deterministic-weight $k$-way composition (Proposition~\ref{prop:pell-lucas-randomized-gradient-descent--kway-quadratic-bound}).
+
+In Section~\ref{sec:pell-lucas-randomized-gradient-descent--unequal-3way}, Theorem~\ref{thm:pell-lucas-randomized-gradient-descent--unequal-3way} generalizes Grimmer, Shu, and Wang's $3$-way binary randomized $s$-composition~\cite[Lemma~4.1]{pell-lucas-randomized-gradient-descent--grimmer2026randomization} to arbitrary positive block weights $(w_1, w_2, w_3)$ through seven explicit algebraic inequalities~\eqref{eq:pell-lucas-randomized-gradient-descent--unequal-conds}, keeping the same cross-realization Fenchel--Young structure. Instantiating Theorem~\ref{thm:pell-lucas-randomized-gradient-descent--unequal-3way} with symmetric weights $(1, \rho^{-1}, 1)$ and exact rational parameters $\rho = 387/125$, $a_1 = 83/1000$, $b_2 = 21/100$, $p = 61/200$ produces the recursive Pell--Lucas schedule $r^{(m)}$ (Theorem~\ref{thm:pell-lucas-randomized-gradient-descent--pell-lucas-schedule}). Its length $N_m = L_m - 1$ ($L_0=1, L_1=3, L_{m+1}=2L_m+L_{m-1}$) is strictly deterministic with zero rejection sampling, uses three blocks and one coin flip per composition, and guarantees both $\E[f(x_{N_m}) - f^\star] \le C_{\mathrm{Pell}}(N_m+1)^{-\beta_{\mathrm{Pell}}}\frac{L}{2}\|x_0 - x^\star\|^2$ and $\E[\frac{1}{2L}\|\nabla f(x_{N_m})\|^2] \le C_{\mathrm{Pell}}(N_m+1)^{-\beta_{\mathrm{Pell}}}(f(x_0) - f^\star)$ with $\beta_{\mathrm{Pell}} = \log(387/125)/\log(1+\sqrt{2}) = 1.28221559\ldots > 32/25 = 1.280$ and $C_{\mathrm{Pell}} = (3(\sqrt{2}-1))^{\beta_{\mathrm{Pell}}} < 1.322$.
+
+In Section~\ref{sec:pell-lucas-randomized-gradient-descent--iid-yao}, Theorem~\ref{thm:pell-lucas-randomized-gradient-descent--iid-yao-lower-bound} exhibits an explicit two-point Yao distribution $\nu_N = \frac{1}{2}\delta_{f_1} + \frac{1}{2}\delta_{f_2}$ on $\mathcal{F}_L(\R)$, mixing $f_1(x) = \frac{L}{2}x^2$ and a symmetric Huber function $f_2(x) = L H_{1/(8N)}^{\mathrm{sym}}(x)$, such that every i.i.d.\ randomized stepsize law $\mu^{\otimes N}$ on $\R^N$ (with no sign or moment restriction) incurs expected normalized suboptimality at least $\frac{7}{256 N}$. This separates expected objective-gap convergence from the accelerated log-expected convergence of the i.i.d.\ inverse-arcsine schedule on smooth strongly convex one-dimensional functions~\cite{pell-lucas-randomized-gradient-descent--altschuler2026random}. Section~\ref{sec:pell-lucas-randomized-gradient-descent--limits} records the scope boundaries of these results.
+
+\subsection*{Related work}
+
+Altschuler and Parrilo~\cite{pell-lucas-randomized-gradient-descent--altschuler2025silver} introduced the deterministic silver stepsize schedule achieving $\alpha = \log_2(1+\sqrt{2})$, and Grimmer, Shu, and Wang~\cite[Definition~3]{pell-lucas-randomized-gradient-descent--grimmer2025composing} formalized deterministic $s$-composability (including the product identity $\prod_i |1 - h_i| = \eta^{-1}$). Sharp deterministic lower bounds culminating in $\Omega(N^{-\alpha})$ were established by Ma and Chen~\cite{pell-lucas-randomized-gradient-descent--ma2026lower}, Jung, Cho, and Yun~\cite{pell-lucas-randomized-gradient-descent--jung2026stronger}, Ye and Liu~\cite{pell-lucas-randomized-gradient-descent--ye2026silver}, and Jeong and Hong~\cite{pell-lucas-randomized-gradient-descent--jeong2026silver}; all construct hard instances adaptively to a fixed deterministic schedule.
+
+For randomized predetermined schedules on $\mathcal{F}_L(\R^d)$, Divilkovskiy~\cite[Theorem~2]{pell-lucas-randomized-gradient-descent--divilkovskiy2026adaptive} obtained $51/40 = 1.275$ via rejection sampling; Grimmer, Shu, and Wang~\cite[Theorem~1.2, \S 4.2]{pell-lucas-randomized-gradient-descent--grimmer2026randomization} introduced randomized $s$-composability, achieved $\log_3(118/29) \approx 1.27742$ at $k=3$, asserted without proof that deterministic-weight equal-block $k=2$ cannot beat $1+\sqrt{2}$, and remarked without construction that AI search reached exponents of at least $1.32$. Aitian Zhang~\cite[Theorems~4.1--4.2]{pell-lucas-randomized-gradient-descent--zhang2026breaking} achieved $32/25 = 1.280$ with a strictly deterministic-horizon $5$-block Swap-Sym tree and $129/100 = 1.290$ (4-block comb) and $13/10 = 1.300$ (8-block comb) with variable-horizon Markov conditioning. Theorem~\ref{thm:pell-lucas-randomized-gradient-descent--pell-lucas-schedule} beats Zhang's deterministic-horizon $32/25$ rate using three blocks and one coin flip per composition, while Zhang's $13/10 = 1.300$ remains the broader record among variable-horizon Markov-conditioned schedules.
+
+On lower bounds for randomized schedules, Altschuler and Parrilo~\cite[\S 5.4, Remark~5.8]{pell-lucas-randomized-gradient-descent--altschuler2026random} applied Yao's minimax principle over one-dimensional quadratics to recover the quadratic $\sqrt{\kappa}$ (corresponding to $N^{-2}$) barrier while showing accelerated log-expected convergence for i.i.d.\ inverse-arcsine stepsizes. Agrawal~\cite{pell-lucas-randomized-gradient-descent--agrawal2026arcsine} (according to its OpenAlex abstract) showed that the specific i.i.d.\ inverse-arcsine schedule fails to accelerate on general smooth strongly convex functions and diverges on a two-dimensional instance.
+
+In a bounded search we located no earlier source for the random-weight harmonic $k=2$ impossibility theorem and equality characterization (Theorem~\ref{thm:pell-lucas-randomized-gradient-descent--k2-impossibility}), the $k$-way quadratic moment obstruction (Proposition~\ref{prop:pell-lucas-randomized-gradient-descent--kway-quadratic-bound}), the unequal-weight $3$-way binary composition theorem and Pell--Lucas schedule beating $32/25$ (Theorems~\ref{thm:pell-lucas-randomized-gradient-descent--unequal-3way} and~\ref{thm:pell-lucas-randomized-gradient-descent--pell-lucas-schedule}), or the universal $\Omega(N^{-1})$ Yao lower bound over all i.i.d.\ randomized stepsize laws on $\mathcal{F}_L(\R)$ (Theorem~\ref{thm:pell-lucas-randomized-gradient-descent--iid-yao-lower-bound}). The search did not cover MathSciNet, Semantic Scholar, Google Scholar, or Zenodo full texts outside Optimization Online.
+\section{Sharp \texorpdfstring{$k=2$}{k=2} Impossibility for \texorpdfstring{$s$}{s}-Composability}\label{sec:pell-lucas-randomized-gradient-descent--k2-impossibility}\ReaderFocus{thm:pell-lucas-randomized-gradient-descent--k2-impossibility}
+
+Let $\mathcal{F}_L(\R^d)$ denote the class of $L$-smooth convex functions $f:\R^d\to\R$ attaining a minimum at some $x^\star\in\R^d$, with $f^\star := f(x^\star)$.
+For $f\in\mathcal{F}_L(\R^d)$, we write $f=\phi_L$ for its Moreau-envelope representation with proper closed convex $\phi:\R^d\to\R\cup\{+\infty\}$, and for any stepsize schedule $h=(h_0,\dots,h_{N-1})\in\R_{\ge 0}^N$ starting from $x_0\in\R^d$, we generate $x_{i+1}=x_i-h_i g_i$ with $g_i := \frac{1}{L}\nabla f(x_i)$, $x_i^+ := x_i - g_i$, $\phi_i := \phi(x_i^+)$, weight $\eta := 1 + \sum_{i=0}^{N-1} h_i$, and average gradient $m := (x_0 - x_N^+)/\eta$.
+Following \cite{pell-lucas-randomized-gradient-descent--grimmer2026randomization}, the scaled Fenchel--Young gap is $D_f(x,y) := \phi(x) + \phi^*(Ly) - \langle x, Ly\rangle \ge 0$, and the $s$-composability potential is
+\begin{equation}\label{eq:pell-lucas-randomized-gradient-descent--potential-def}
+  P_{h,f,x_0}
+  := \frac{L}{2}\bigl(\|x_0 - x_N^+\|^2 - \eta^2\|g_N\|^2\bigr) - \eta D_f(x_N^+, m).
+\end{equation}
+
+\begin{definition}[Randomized and harmonic randomized $s$-composability]\label{def:pell-lucas-randomized-gradient-descent--harmonic-scomp}\uses{sec:pell-lucas-randomized-gradient-descent--k2-impossibility,eq:pell-lucas-randomized-gradient-descent--potential-def}\ReaderCites{pell-lucas-randomized-gradient-descent--grimmer2026randomization}
+A random stepsize schedule $h$ taking values in $\R_{\ge 0}^N$ with random weight $\eta = 1 + \sum_{i=0}^{N-1} h_i \ge 1$ is \emph{harmonic randomized $s$-composable} if for every $d\ge 1$, every $L>0$, every $f\in\mathcal{F}_L(\R^d)$, and every $x_0\in\R^d$,
+\[
+  \E\!\left[\frac{P_{h,f,x_0}}{\eta}\right] \ge 0.
+\]
+Its \emph{harmonic effective weight} is $\bar{\eta} := \bigl(\E[\eta^{-1}]\bigr)^{-1}$.
+When $\eta$ is almost surely constant, this reduces to randomized $s$-composability in the sense of \cite{pell-lucas-randomized-gradient-descent--grimmer2026randomization}.
+\end{definition}
+
+\begin{proposition}[Convergence guarantee for harmonic randomized $s$-composability]\label{prop:pell-lucas-randomized-gradient-descent--harmonic-rate}\uses{def:pell-lucas-randomized-gradient-descent--harmonic-scomp}\ReaderCites{pell-lucas-randomized-gradient-descent--grimmer2026randomization}
+If $h$ is harmonic randomized $s$-composable with harmonic effective weight $\bar{\eta} = (\E[\eta^{-1}])^{-1}$, then for every $f\in\mathcal{F}_L(\R^d)$ with minimizer $x^\star$ and every $x_0\in\R^d$,
+\[
+  \E\bigl[f(x_N) - f^\star\bigr] \le \frac{L\|x_0 - x^\star\|^2}{2\bar{\eta}}.
+\]
+\end{proposition}
+
+\begin{proof}
+Expanding the Fenchel conjugate in \eqref{eq:pell-lucas-randomized-gradient-descent--potential-def} as in \cite[Theorem~4.1]{pell-lucas-randomized-gradient-descent--grimmer2026randomization}, for every realization of $h$ and every fixed $u\in\mathrm{dom}\,\phi$,
+\[
+  P_{h,f,x_0} \le \eta(\phi(u) - \phi_N) + \frac{L}{2}\bigl(\|x_0 - u\|^2 - \|x_N^+ - u\|^2 - \eta^2\|g_N\|^2\bigr).
+\]
+Dividing by $\eta \ge 1$, taking expectations, and using $\E[P_{h,f,x_0}/\eta] \ge 0$ gives
+\[
+  \E[\phi_N - \phi(u)] + \frac{L}{2}\E\!\left[\frac{\|x_N^+ - u\|^2}{\eta}\right] + \frac{L}{2}\E[\eta\|g_N\|^2] \le \frac{L}{2}\E[\eta^{-1}]\|x_0 - u\|^2.
+\]
+Setting $u = x^\star$, substituting $\phi_N = f(x_N) - \frac{L}{2}\|g_N\|^2$ and $\phi(x^\star) = f^\star$, and dropping the nonnegative terms $\frac{L}{2}\E[\|x_N^+ - x^\star\|^2/\eta]$ and $\frac{L}{2}\E[(\eta - 1)\|g_N\|^2]$ yields the claimed bound.
+\end{proof}\uses{def:pell-lucas-randomized-gradient-descent--harmonic-scomp,eq:pell-lucas-randomized-gradient-descent--potential-def}
+
+We say a deterministic schedule $h^{(j)}\in\R_{\ge 0}^{N_j}$ of weight $\eta_j \ge 1$ is \emph{exact $s$-composable} \cite{pell-lucas-randomized-gradient-descent--grimmer2025composing} if it is $s$-composable and satisfies $\prod_{i=0}^{N_j-1}|1 - h_i^{(j)}| = \eta_j^{-1}$ (for example, the empty schedule of weight $1$, or any deterministic silver schedule \cite{pell-lucas-randomized-gradient-descent--altschuler2025silver,pell-lucas-randomized-gradient-descent--grimmer2025composing}).
+For $\eta_1, \eta_2 \ge 1$, let
+\begin{equation}\label{eq:pell-lucas-randomized-gradient-descent--eta-det}
+  \eta_{\mathrm{det}}(\eta_1,\eta_2) := \frac{\eta_1 + \eta_2 + \sqrt{(\eta_1+\eta_2)^2 + 4\eta_1\eta_2}}{2},
+  \qquad
+  \sigma_{\mathrm{det}}(\eta_1,\eta_2) := \eta_{\mathrm{det}}(\eta_1,\eta_2) - \eta_1 - \eta_2.
+\end{equation}
+
+\begin{theorem}[Sharp $k=2$ impossibility for harmonic $s$-composability]\label{thm:pell-lucas-randomized-gradient-descent--k2-impossibility}\uses{def:pell-lucas-randomized-gradient-descent--harmonic-scomp,eq:pell-lucas-randomized-gradient-descent--eta-det}\ReaderCites{pell-lucas-randomized-gradient-descent--grimmer2026randomization,pell-lucas-randomized-gradient-descent--grimmer2025composing}
+Let $\eta_1, \eta_2 \ge 1$ and let $h^{(1)}\in\R_{\ge 0}^{N_1}$, $h^{(2)}\in\R_{\ge 0}^{N_2}$ be deterministic exact $s$-composable schedules of weights $\eta_1, \eta_2$.
+Let $A$ be any nonnegative random variable, and form the $2$-way concatenation $h = [h^{(1)},\, 1+A,\, h^{(2)}]$ of random weight $\eta = \eta_1 + \eta_2 + A$.
+If $h$ is harmonic randomized $s$-composable (in particular, if $h$ is randomized $s$-composable with deterministic weight $\eta$), then
+\[
+  \bar{\eta} = \bigl(\E[\eta^{-1}]\bigr)^{-1} \le \eta_{\mathrm{det}}(\eta_1,\eta_2),
+\]
+with equality if and only if $A = \sigma_{\mathrm{det}}(\eta_1,\eta_2)$ almost surely.
+In particular, for $\eta_1 = \eta_2 = 1$, $\bar{\eta} \le 1 + \sqrt{2}$, with equality if and only if $A = \sqrt{2} - 1$ almost surely.
+\end{theorem}
+
+\begin{proof}
+Consider the $1$-smooth convex quadratic $f(x) = \frac{1}{2}x^2$ on $\R$ ($L=1$, $x^\star=0$, $\phi = \iota_{\{0\}}$, $\phi^* \equiv 0$) initialized at $x_0 = 1$.
+For any realization of $A \ge 0$, each step $i$ multiplies the iterate by $1 - h_i$, so
+\[
+  |x_N| = |g_N| = \left(\prod_{i=0}^{N_1-1}|1 - h_i^{(1)}|\right) \cdot |1 - (1+A)| \cdot \left(\prod_{i=0}^{N_2-1}|1 - h_i^{(2)}|\right) = \frac{A}{\eta_1\eta_2}.
+\]
+Moreover, $x_N^+ = x_N - g_N = 0$ and $D_f(x_N^+, m) = \phi(0) + \phi^*(m) - 0 = 0$.
+Substituting into \eqref{eq:pell-lucas-randomized-gradient-descent--potential-def} and dividing by $\eta = \eta_1 + \eta_2 + A$ yields
+\[
+  \frac{2P_{h,f,1}}{\eta} = \frac{1}{\eta} - \frac{\eta A^2}{\eta_1^2\eta_2^2}.
+\]
+Set $S := \eta_1 + \eta_2$ and $Y := \eta^{-1} \in (0, 1/S]$, so that $A = Y^{-1} - S$. Then
+\[
+  \frac{2P_{h,f,1}}{\eta} = \Psi(Y),
+  \qquad
+  \Psi(y) := y - \frac{(1 - Sy)^2}{\eta_1^2\eta_2^2 y^3}.
+\]
+Differentiating $g(y) := (1 - Sy)^2 y^{-3} = y^{-3} - 2Sy^{-2} + S^2 y^{-1}$ on $(0, 1/S]$ gives
+\[
+  g'(y) = -\frac{(1 - Sy)(3 - Sy)}{y^4} \le 0,
+  \qquad
+  g''(y) = \frac{2\bigl((Sy - 3)^2 - 3\bigr)}{y^5} \ge \frac{2}{y^5} > 0,
+\]
+since $Sy \in (0, 1]$ implies $(Sy - 3)^2 - 3 \ge (1 - 3)^2 - 3 = 1$.
+Hence $\Psi'(y) = 1 - g'(y)/(\eta_1^2\eta_2^2) \ge 1 > 0$ and $\Psi''(y) = -g''(y)/(\eta_1^2\eta_2^2) < 0$ on $(0, 1/S]$, so $\Psi$ is strictly increasing and strictly concave on $(0, 1/S]$.
+Its unique root on $(0, 1/S]$ solves $\eta_1\eta_2 y^2 + Sy - 1 = 0$, namely $y^\star = 1/\eta_{\mathrm{det}}(\eta_1,\eta_2)$.
+
+Because $\Psi(Y) \le 1/S < \infty$ on $(0, 1/S]$, Jensen's inequality applies without any moment assumption on $A$. By harmonic randomized $s$-composability and strict concavity of $\Psi$,
+\[
+  0 \le 2\E\!\left[\frac{P_{h,f,1}}{\eta}\right] = \E[\Psi(Y)] \le \Psi(\E[Y]),
+\]
+with equality in the second inequality if and only if $Y$ is almost surely constant.
+Since $\Psi$ is strictly increasing with $\Psi(y^\star) = 0$, we obtain $\E[Y] \ge y^\star = 1/\eta_{\mathrm{det}}(\eta_1,\eta_2)$, i.e.\ $\bar{\eta} \le \eta_{\mathrm{det}}(\eta_1,\eta_2)$, with equality if and only if $Y = y^\star$ almost surely, equivalently $A = \sigma_{\mathrm{det}}(\eta_1,\eta_2)$ almost surely.
+\end{proof}\uses{def:pell-lucas-randomized-gradient-descent--harmonic-scomp,eq:pell-lucas-randomized-gradient-descent--potential-def,eq:pell-lucas-randomized-gradient-descent--eta-det}
+
+The same one-dimensional quadratic test yields a universal moment obstruction for arbitrary $k$-way randomized $s$-composition.
+
+\begin{proposition}[Quadratic moment obstruction for $k$-way $s$-composability]\label{prop:pell-lucas-randomized-gradient-descent--kway-quadratic-bound}\uses{def:pell-lucas-randomized-gradient-descent--harmonic-scomp,eq:pell-lucas-randomized-gradient-descent--potential-def}\ReaderCites{pell-lucas-randomized-gradient-descent--grimmer2026randomization}
+Let $k\ge 2$, let $h^{(1)},\dots,h^{(k)}$ be deterministic exact $s$-composable schedules of weights $\eta_1,\dots,\eta_k\ge 1$, and let $(A_1,\dots,A_{k-1})$ be a random vector in $\R_{\ge 0}^{k-1}$ such that $h = [h^{(1)}, 1+A_1, h^{(2)}, \dots, 1+A_{k-1}, h^{(k)}]$ is randomized $s$-composable of deterministic weight $q = \sum_{j=1}^k \eta_j + \sum_{j=1}^{k-1} A_j$.
+Then
+\[
+  \E\!\left[\prod_{j=1}^{k-1} A_j^2\right] \le \frac{\prod_{j=1}^k \eta_j^2}{q^2}.
+\]
+\end{proposition}
+
+\begin{proof}
+Evaluating \eqref{eq:pell-lucas-randomized-gradient-descent--potential-def} on $f(x) = \frac{1}{2}x^2$ with $x_0 = 1$ gives $|g_N| = \bigl(\prod_{j=1}^{k-1} A_j\bigr)\big/\bigl(\prod_{j=1}^k \eta_j\bigr)$, $x_N^+ = 0$, and $D_f(0, m) = 0$.
+Thus $0 \le 2\E[P_{h,f,1}] = 1 - q^2 \E\bigl[\prod_{j=1}^{k-1} A_j^2\bigr]\big/\prod_{j=1}^k \eta_j^2$, which rearranges to the claim.
+\end{proof}\uses{def:pell-lucas-randomized-gradient-descent--harmonic-scomp,eq:pell-lucas-randomized-gradient-descent--potential-def}
+\section{Unequal-Weight 3-Way Composition and Pell--Lucas Schedules}\label{sec:pell-lucas-randomized-gradient-descent--unequal-3way}\ReaderFocus{thm:pell-lucas-randomized-gradient-descent--pell-lucas-schedule}
+
+In \cite{pell-lucas-randomized-gradient-descent--grimmer2026randomization}, three equal-weight randomized $s$-composable schedules are concatenated via a binary random pair $(A,B)$, yielding $\beta = \log_3(118/29) \approx 1.27742$.
+In \cite{pell-lucas-randomized-gradient-descent--zhang2026breaking}, deterministic-horizon randomized gradient descent reached $32/25 = 1.280$ using a $5$-block Swap-Sym tree (and $13/10 = 1.300$ with variable-horizon Markov conditioning).
+We generalize the $3$-way binary composition of \cite{pell-lucas-randomized-gradient-descent--grimmer2026randomization} to \emph{unequal} block weights $(w_1,w_2,w_3)$, obtaining a strictly deterministic-horizon Pell--Lucas recursion that beats $32/25 = 1.280$ using three blocks and a single coin flip per composition.
+
+We first recall the pairwise composition inequalities of \cite{pell-lucas-randomized-gradient-descent--grimmer2026randomization}.
+
+\begin{lemma}[Pairwise composition inequalities {\cite[Lemma~4.2 and Corollary~4.3]{pell-lucas-randomized-gradient-descent--grimmer2026randomization}}]\label{lem:pell-lucas-randomized-gradient-descent--pairwise-gsw}\uses{def:pell-lucas-randomized-gradient-descent--harmonic-scomp,eq:pell-lucas-randomized-gradient-descent--potential-def}\ReaderCites{pell-lucas-randomized-gradient-descent--grimmer2026randomization}
+Let $h = [h^{(1)}, 1+\alpha, h^{(2)}]$ with $\alpha \ge 0$, where $h^{(1)}, h^{(2)}$ have weights $\eta_1, \eta_2 > 0$, so $h$ has weight $\eta = \eta_1 + \eta_2 + \alpha$.
+Denote by $x_{N_1}^{(1)+}, g_{N_1}^{(1)}$ and $x_{N_2}^{(2)+}, g_{N_2}^{(2)}, m_2$ the terminal shifted iterates, normalized gradients, and second-phase average gradient. Then:
+\begin{enumerate}
+\item[\textup{(a)}] For every $f\in\mathcal{F}_L(\R^d)$ and $x_0\in\R^d$,
+\begin{align}
+  P_h - P_{h^{(1)}} - P_{h^{(2)}}
+  &\ge (\eta_1+\alpha)\bigl(\phi(x_{N_1}^{(1)+}) - \phi(x_{N_2}^{(2)+})\bigr) \nonumber\\
+  &\quad + \frac{L(\eta_1^2-\alpha^2)}{2}\|g_{N_1}^{(1)}\|^2
+  - \frac{L(\eta^2-\eta_2^2)}{2}\|g_{N_2}^{(2)}\|^2, \label{eq:pell-lucas-randomized-gradient-descent--gsw-42} \\
+  \frac{\eta_2+\alpha}{\eta_1+\alpha}\!\left(P_h - P_{h^{(1)}} - \frac{\eta^2}{\eta_2^2}P_{h^{(2)}}\right)
+  &\ge \eta D_f(x_{N_1}^{(1)+}, m_2)
+  + \left(\eta_2+\alpha+\frac{\alpha\eta}{\eta_2}\right)D_f(x_{N_2}^{(2)+}, m_2) \nonumber\\
+  &\quad + \eta_1 D_f(x_{N_2}^{(2)+}, g_{N_1}^{(1)})
+  + \frac{L}{2}(\eta_1\eta_2 - \alpha\eta)\|g_{N_1}^{(1)} - m_2\|^2. \label{eq:pell-lucas-randomized-gradient-descent--gsw-46}
+\end{align}
+In particular, if $h^{(1)}, h^{(2)}$ are independent randomized $s$-composable and $\alpha\eta \le \eta_1\eta_2$, then $h$ is randomized $s$-composable.
+\item[\textup{(b)}] If $\alpha\eta \ge \eta_1\eta_2$, then for every comparison point $y\in\mathrm{dom}\,\phi$,
+\begin{align}\label{eq:pell-lucas-randomized-gradient-descent--gsw-47}
+  P_h - P_{h^{(1)}} - \frac{\eta^2}{\eta_2^2}P_{h^{(2)}}
+  &\ge \frac{(\eta_1+\alpha)(\alpha\eta - \eta_1\eta_2)}{\eta_2^2(\eta_2+\alpha)}
+  \bigg((\eta_2+\alpha)\bigl(\phi(x_{N_1}^{(1)+}) - \phi(y)\bigr) \nonumber\\
+  &\qquad\qquad - \frac{L}{2}\|y - x_{N_1}^{(1)+}\|^2
+  - \frac{L(\eta_2+\alpha)^2}{2}\|g_{N_1}^{(1)}\|^2\bigg).
+\end{align}
+\end{enumerate}
+\end{lemma}
+
+Now fix positive weights $w_1, w_2, w_3 > 0$, positive parameters $a_1, b_1, a_2, b_2 > 0$ with $a_1 + b_1 = a_2 + b_2$, and $p \in (0, 1)$.
+Define
+\begin{equation}\label{eq:pell-lucas-randomized-gradient-descent--unequal-consts}
+\begin{aligned}
+  q &:= w_1 + w_2 + w_3 + a_1 + b_1, &
+  W_{12} &:= w_1 + w_2 + a_1, \\
+  W_{23} &:= w_2 + w_3 + b_2, &
+  \lambda &:= \frac{(q - w_3)(b_1 q - W_{12} w_3)}{w_3^2}, \\
+  \theta &:= \frac{p}{1-p}\cdot\frac{\lambda W_{23}}{q(w_1 + a_2)}, &
+  t &:= (w_3 + b_1)\left(\frac{1}{W_{23}} + \frac{1}{q}\right), \\
+  \kappa &:= \frac{w_1 + a_1}{w_2 + a_1}(w_1 w_2 - a_1 W_{12}) + \frac{\lambda(w_3 + b_1)(w_2 - a_1)}{w_2 + a_1}, &
+  C &:= \frac{(w_3 + b_1)\kappa}{\lambda w_2^2}, \\
+  K &:= (w_3 + b_1)\!\left(1 + \frac{w_3 + b_1}{w_2 + a_1} + \frac{w_1(w_1 + a_1)}{\lambda(w_2 + a_1)}\right).
+\end{aligned}
+\end{equation}
+
+\begin{theorem}[Unequal-weight 3-way binary randomized $s$-composition]\label{thm:pell-lucas-randomized-gradient-descent--unequal-3way}\uses{def:pell-lucas-randomized-gradient-descent--harmonic-scomp,lem:pell-lucas-randomized-gradient-descent--pairwise-gsw,eq:pell-lucas-randomized-gradient-descent--unequal-consts,eq:pell-lucas-randomized-gradient-descent--unequal-conds}\ReaderCites{pell-lucas-randomized-gradient-descent--grimmer2026randomization}
+Suppose the parameters $w_1,w_2,w_3,a_1,b_1,a_2,b_2>0$ with $a_1+b_1=a_2+b_2$ and $p\in(0,1)$ satisfy
+\begin{equation}\label{eq:pell-lucas-randomized-gradient-descent--unequal-conds}
+\begin{aligned}
+  \lambda &> 0, &
+  b_2 W_{23} &\le w_2 w_3, &
+  C &> 1, &
+  t &\ge 1, \\
+  \theta K &\ge W_{23}, &
+  \theta(w_3 + b_1) &\le W_{23}\!\left(1 - \frac{w_3 + b_1}{q}\right), \\
+  \theta(C - 1)(2 - \theta - t) &\ge (1 - \theta)^2.
+\end{aligned}
+\end{equation}
+Let $h^{(1)}, h^{(2)}, h^{(3)}$ be independent randomized $s$-composable schedules of weights $w_1\eta, w_2\eta, w_3\eta$ ($\eta > 0$), and let $(A,B)$ be sampled independently as $(a_1,b_1)$ with probability $p$ and $(a_2,b_2)$ with probability $1-p$.
+Then the concatenation
+\[
+  h = \bigl[h^{(1)},\; 1 + A\eta,\; h^{(2)},\; 1 + B\eta,\; h^{(3)}\bigr]
+\]
+is randomized $s$-composable of deterministic weight $q\eta$.
+\end{theorem}
+
+\begin{proof}
+By homogeneity of \eqref{eq:pell-lucas-randomized-gradient-descent--unequal-consts}--\eqref{eq:pell-lucas-randomized-gradient-descent--unequal-conds} in $(w_1,w_2,w_3,a_1,b_1,a_2,b_2)$, we may absorb $\eta$ into the weights and assume $\eta = 1$.
+Since $a_1 + b_1 = a_2 + b_2$, both outcomes
+\[
+  h_{\mathrm{I}} := \bigl[h^{(\mathrm{I},1)},\, 1+b_1,\, h^{(3)}\bigr], \qquad
+  h_{\mathrm{II}} := \bigl[h^{(1)},\, 1+a_2,\, h^{(\mathrm{II},2)}\bigr]
+\]
+have deterministic weight $q$, where $h^{(\mathrm{I},1)} := [h^{(1)}, 1+a_1, h^{(2)}]$ has weight $W_{12}$ and $h^{(\mathrm{II},2)} := [h^{(2)}, 1+b_2, h^{(3)}]$ has weight $W_{23}$.
+Coupling outcomes $\mathrm{I}$ and $\mathrm{II}$ to share the first phase $h^{(1)}$ preserves the marginal expectations $\E[P_{h_{\mathrm{I}}}]$ and $\E[P_{h_{\mathrm{II}}}]$, while making their first-phase terminal points and gradients coincide: $x_1^+ := x_{N_1}^{(\mathrm{I},1)+} = x_{N_1}^{(\mathrm{II},1)+}$ and $g_1 := g_{N_1}^{(\mathrm{I},1)} = g_{N_1}^{(\mathrm{II},1)}$.
+Write $x_2^{\mathrm{I}+} := x_{N_2}^{(\mathrm{I},2)+}$, $g_2^{\mathrm{I}} := g_{N_2}^{(\mathrm{I},2)}$, $m_2^{\mathrm{I}} := (x_{0}^{(\mathrm{I},2)} - x_2^{\mathrm{I}+})/w_2$, $x_3^{\mathrm{II}+} := x_{N_3}^{(\mathrm{II},3)+}$, and $m_{23}^{\mathrm{II}} := (x_{0}^{(\mathrm{II},2)} - x_3^{\mathrm{II}+})/W_{23}$.
+Let $u := g_1 - m_2^{\mathrm{I}}$ and $v := g_1 - m_{23}^{\mathrm{II}}$.
+
+\emph{Step 1 (Outcome $\mathrm{I}$).}
+Applying \eqref{eq:pell-lucas-randomized-gradient-descent--gsw-46} to $h^{(\mathrm{I},1)}$ with $(\eta_1,\alpha,\eta_2)=(w_1,a_1,w_2)$ and discarding the first two nonnegative $D_f$ terms gives
+\begin{equation}\label{eq:pell-lucas-randomized-gradient-descent--u-step1a}
+  P_{h^{(\mathrm{I},1)}} - P_{h^{(1)}} - \frac{W_{12}^2}{w_2^2}P_{h^{(2)}}
+  \ge \frac{w_1(w_1+a_1)}{w_2+a_1}D_f(x_2^{\mathrm{I}+}, g_1)
+  + \frac{L}{2}\frac{w_1+a_1}{w_2+a_1}(w_1 w_2 - a_1 W_{12})\|u\|^2.
+\end{equation}
+Since $\lambda > 0$, we have $b_1 q > W_{12} w_3$, so \eqref{eq:pell-lucas-randomized-gradient-descent--gsw-47} applies to $h_{\mathrm{I}} = [h^{(\mathrm{I},1)}, 1+b_1, h^{(3)}]$ with $(\eta_1,\alpha,\eta_2)=(W_{12},b_1,w_3)$ and comparison point $y = x_3^{\mathrm{II}+} \in \mathrm{dom}\,\phi$.
+Because $x_2^{\mathrm{I}+} = x_1^+ - a_1 g_1 - w_2 m_2^{\mathrm{I}}$, $x_3^{\mathrm{II}+} = x_1^+ - a_2 g_1 - W_{23} m_{23}^{\mathrm{II}}$, and $a_1 - a_2 = b_2 - b_1$, we have the exact identity
+\begin{equation}\label{eq:pell-lucas-randomized-gradient-descent--u-disp}
+  x_3^{\mathrm{II}+} - x_2^{\mathrm{I}+}
+  = W_{23} v - w_2 u - (w_3 + b_1) g_1.
+\end{equation}
+Using $\phi(x_2^{\mathrm{I}+}) - \phi(x_3^{\mathrm{II}+}) = D_f(x_2^{\mathrm{I}+}, g_1) - D_f(x_3^{\mathrm{II}+}, g_1) - L\langle x_3^{\mathrm{II}+} - x_2^{\mathrm{I}+}, g_1\rangle$ and expanding the square in \eqref{eq:pell-lucas-randomized-gradient-descent--gsw-47}, the inner products with $g_1$ cancel, leaving
+\begin{align}\label{eq:pell-lucas-randomized-gradient-descent--u-step1b}
+  P_{h_{\mathrm{I}}} - P_{h^{(\mathrm{I},1)}} - \frac{q^2}{w_3^2}P_{h^{(3)}}
+  &\ge \lambda D_f(x_2^{\mathrm{I}+}, g_1) - \lambda D_f(x_3^{\mathrm{II}+}, g_1) \nonumber\\
+  &\quad - \frac{\lambda L}{2(w_3+b_1)}\|W_{23} v - w_2 u\|^2
+  + \frac{\lambda(w_3+b_1)L}{2}\bigl(\|g_1\|^2 - \|g_2^{\mathrm{I}}\|^2\bigr).
+\end{align}
+To eliminate $g_2^{\mathrm{I}}$, expand $P_{h^{(2)}} = \frac{L w_2^2}{2}(\|m_2^{\mathrm{I}}\|^2 - \|g_2^{\mathrm{I}}\|^2) - w_2 D_f(x_2^{\mathrm{I}+}, m_2^{\mathrm{I}})$ using $x_1^+ - x_2^{\mathrm{I}+} = a_1 g_1 + w_2 m_2^{\mathrm{I}}$ and $D_f(x_1^+, g_1) = 0$:
+\begin{align}\label{eq:pell-lucas-randomized-gradient-descent--u-step1c}
+  \frac{L}{2}\bigl(\|g_1\|^2 - \|g_2^{\mathrm{I}}\|^2\bigr) - \frac{1}{w_2^2}P_{h^{(2)}}
+  &= \frac{1}{w_2+a_1}\!\left(D_f(x_1^+, m_2^{\mathrm{I}}) + D_f(x_2^{\mathrm{I}+}, g_1) + \frac{a_1}{w_2}D_f(x_2^{\mathrm{I}+}, m_2^{\mathrm{I}})\right) \nonumber\\
+  &\quad + \frac{L(w_2 - a_1)}{2(w_2 + a_1)}\|u\|^2 \nonumber\\
+  &\ge \frac{1}{w_2 + a_1}D_f(x_2^{\mathrm{I}+}, g_1) + \frac{L(w_2 - a_1)}{2(w_2 + a_1)}\|u\|^2.
+\end{align}
+Adding \eqref{eq:pell-lucas-randomized-gradient-descent--u-step1a}, \eqref{eq:pell-lucas-randomized-gradient-descent--u-step1b}, and $\lambda(w_3+b_1)$ times \eqref{eq:pell-lucas-randomized-gradient-descent--u-step1c}, noting that all subtracted block potentials have nonnegative coefficients, and taking expectations (using independence and randomized $s$-composability of $h^{(1)},h^{(2)},h^{(3)}$) yields
+\begin{align}\label{eq:pell-lucas-randomized-gradient-descent--u-I-final}
+  \E[P_{h_{\mathrm{I}}}]
+  &\ge \frac{\lambda K}{w_3+b_1}\E[D_f(x_2^{\mathrm{I}+}, g_1)]
+  - \lambda\E[D_f(x_3^{\mathrm{II}+}, g_1)] \nonumber\\
+  &\quad + \frac{L}{2}\E\!\left[\kappa\|u\|^2 - \frac{\lambda}{w_3+b_1}\|W_{23}v - w_2 u\|^2\right].
+\end{align}
+
+\emph{Step 2 (Outcome $\mathrm{II}$).}
+Since $b_2 W_{23} \le w_2 w_3$, Lemma~\ref{lem:pell-lucas-randomized-gradient-descent--pairwise-gsw}(a) implies that $h^{(\mathrm{II},2)}$ is randomized $s$-composable of weight $W_{23}$.
+Applying \eqref{eq:pell-lucas-randomized-gradient-descent--gsw-42} to $h_{\mathrm{II}} = [h^{(1)}, 1+a_2, h^{(\mathrm{II},2)}]$ with $(\eta_1,\alpha,\eta_2)=(w_1,a_2,W_{23})$ and eliminating $\|g_{N_3}^{(\mathrm{II},3)}\|^2$ via $P_{h^{(\mathrm{II},2)}} = \frac{L W_{23}^2}{2}(\|m_{23}^{\mathrm{II}}\|^2 - \|g_{N_3}^{(\mathrm{II},3)}\|^2) - W_{23} D_f(x_3^{\mathrm{II}+}, m_{23}^{\mathrm{II}})$ gives
+\begin{align*}
+  P_{h_{\mathrm{II}}} - P_{h^{(1)}} - \frac{q^2}{W_{23}^2}P_{h^{(\mathrm{II},2)}}
+  &\ge (w_1 + a_2)\bigl(\phi(x_1^+) - \phi(x_3^{\mathrm{II}+})\bigr)
+  + \frac{L(w_1^2 - a_2^2)}{2}\|g_1\|^2 \\
+  &\quad - \frac{L(q^2 - W_{23}^2)}{2}\|m_{23}^{\mathrm{II}}\|^2
+  + \frac{q^2 - W_{23}^2}{W_{23}}D_f(x_3^{\mathrm{II}+}, m_{23}^{\mathrm{II}}).
+\end{align*}
+Substituting $x_1^+ - x_3^{\mathrm{II}+} = (q - w_1)g_1 - W_{23}v$, $\phi(x_1^+) - \phi(x_3^{\mathrm{II}+}) = L(q-w_1)\|g_1\|^2 - L W_{23}\langle g_1, v\rangle - D_f(x_3^{\mathrm{II}+}, g_1)$, $\|m_{23}^{\mathrm{II}}\|^2 = \|g_1\|^2 - 2\langle g_1, v\rangle + \|v\|^2$, and $q^2 - W_{23}^2 = (w_1+a_2)(q+W_{23})$, the $\|g_1\|^2$ terms cancel identically because $2(q-w_1) + (w_1-a_2) - (q+W_{23}) = 0$.
+Taking expectations yields
+\begin{align}\label{eq:pell-lucas-randomized-gradient-descent--u-II-final}
+  \E[P_{h_{\mathrm{II}}}]
+  &\ge (w_1+a_2)\bigg(\frac{q+W_{23}}{W_{23}}\E[D_f(x_3^{\mathrm{II}+}, m_{23}^{\mathrm{II}})]
+  - \E[D_f(x_3^{\mathrm{II}+}, g_1)] \nonumber\\
+  &\qquad\qquad\qquad + Lq\E[\langle g_1, v\rangle]
+  - \frac{L(q+W_{23})}{2}\E[\|v\|^2]\bigg).
+\end{align}
+
+\emph{Step 3 (Cross-realization combination).}
+Expanding the four Fenchel--Young gaps (in which $\phi$ and $\phi^*$ cancel) and using \eqref{eq:pell-lucas-randomized-gradient-descent--u-disp} yields the exact cross-realization identity
+\begin{align}\label{eq:pell-lucas-randomized-gradient-descent--u-cross}
+  0 &= W_{23}\bigl(-D_f(x_2^{\mathrm{I}+}, g_1) + D_f(x_3^{\mathrm{II}+}, g_1) \nonumber\\
+  &\qquad\qquad + D_f(x_2^{\mathrm{I}+}, m_{23}^{\mathrm{II}}) - D_f(x_3^{\mathrm{II}+}, m_{23}^{\mathrm{II}})\bigr) \nonumber\\
+  &\quad - L(w_3+b_1)W_{23}\langle g_1, v\rangle + L W_{23}^2\|v\|^2 - L w_2 W_{23}\langle u, v\rangle.
+\end{align}
+Multiply \eqref{eq:pell-lucas-randomized-gradient-descent--u-I-final} by $p$, \eqref{eq:pell-lucas-randomized-gradient-descent--u-II-final} by $1-p$, add $\frac{p\lambda}{(w_3+b_1)\theta}$ times the expectation of \eqref{eq:pell-lucas-randomized-gradient-descent--u-cross}, and use $(1-p)(w_1+a_2) = \frac{p\lambda W_{23}}{q\theta}$ from \eqref{eq:pell-lucas-randomized-gradient-descent--unequal-consts}.
+The $\langle g_1, v\rangle$ terms cancel identically, and completing the square in $(w_2 u, W_{23} v)$ yields
+\begin{align*}
+  \E[P_h]
+  &\ge \frac{p\lambda}{(w_3+b_1)\theta}\Bigg[
+    (\theta K - W_{23})\E[D_f(x_2^{\mathrm{I}+}, g_1)] \\
+  &\quad + \left(W_{23}\!\left(1 - \frac{w_3+b_1}{q}\right) - \theta(w_3+b_1)\right)\E[D_f(x_3^{\mathrm{II}+}, g_1)] \\
+  &\quad + W_{23}(t - 1)\E[D_f(x_3^{\mathrm{II}+}, m_{23}^{\mathrm{II}})]
+    + W_{23}\E[D_f(x_2^{\mathrm{I}+}, m_{23}^{\mathrm{II}})] \\
+  &\quad + \frac{L}{2}\theta(C-1)\E\!\left[\left\|w_2 u - \frac{1-\theta}{\theta(C-1)}W_{23}v\right\|^2\right] \\
+  &\quad + \frac{L}{2}\left(2 - \theta - t - \frac{(1-\theta)^2}{\theta(C-1)}\right)\E[\|W_{23}v\|^2]
+  \Bigg].
+\end{align*}
+Every $D_f$ term is nonnegative by the Fenchel--Young inequality (including $D_f(x_2^{\mathrm{I}+}, m_{23}^{\mathrm{II}})$ since both realizations act on the same $f$), and every coefficient is nonnegative by \eqref{eq:pell-lucas-randomized-gradient-descent--unequal-conds} (with $\lambda > 0$, $p \in (0,1)$, and $C > 1$ ensuring $\theta > 0$ and $\theta(C-1) > 0$). Thus $\E[P_h] \ge 0$.
+\end{proof}\uses{def:pell-lucas-randomized-gradient-descent--harmonic-scomp,lem:pell-lucas-randomized-gradient-descent--pairwise-gsw,eq:pell-lucas-randomized-gradient-descent--unequal-consts,eq:pell-lucas-randomized-gradient-descent--unequal-conds}
+
+We now instantiate Theorem~\ref{thm:pell-lucas-randomized-gradient-descent--unequal-3way} as a strictly deterministic-horizon Pell--Lucas recursion.
+Define the Pell--Lucas half-numbers by $L_0 = 1$, $L_1 = 3$, and $L_{m+1} = 2L_m + L_{m-1}$ for $m \ge 1$, so that
+\begin{equation}\label{eq:pell-lucas-randomized-gradient-descent--pell-lucas}
+  L_m = \frac{(1+\sqrt{2})^{m+1} + (1-\sqrt{2})^{m+1}}{2} \in \{1, 3, 7, 17, 41, 99, \dots\}.
+\end{equation}
+Fix the exact rational growth factor and binary step parameters
+\begin{equation}\label{eq:pell-lucas-randomized-gradient-descent--pell-params}
+  \rho := \frac{387}{125}, \qquad
+  a_1 := \frac{83}{1000}, \qquad
+  b_2 := \frac{21}{100}, \qquad
+  p := \frac{61}{200},
+\end{equation}
+and set $s := \rho - 2 - \rho^{-1} = \frac{37394}{48375}$, $b_1 := s - a_1$, and $a_2 := s - b_2$.
+Define the recursive randomized schedules $r^{(m)}$ of deterministic length $N_m := L_m - 1$ and deterministic weight $\eta_m := \rho^m$ by:
+\begin{itemize}
+\item $r^{(0)} := \emptyset$ (length $0$, weight $\eta_0 = 1$);
+\item $r^{(1)} := \bigl[1,\; 1 + \frac{12}{125}\bigr]$ (length $2$, weight $\eta_1 = 3 + \frac{12}{125} = \rho$);
+\item for $m \ge 1$, let $h^{(1)}, h^{(2)}, h^{(3)}$ be independent copies of $r^{(m)}, r^{(m-1)}, r^{(m)}$, sample $(A_m, B_m)$ independently as $(a_1, b_1)$ with probability $p$ and $(a_2, b_2)$ with probability $1-p$, and set
+\begin{equation}\label{eq:pell-lucas-randomized-gradient-descent--pell-rec}
+  r^{(m+1)} := \bigl[h^{(1)},\; 1 + A_m\eta_m,\; h^{(2)},\; 1 + B_m\eta_m,\; h^{(3)}\bigr].
+\end{equation}
+\end{itemize}
+
+\begin{theorem}[Deterministic-horizon Pell--Lucas randomized GD beating $32/25$]\label{thm:pell-lucas-randomized-gradient-descent--pell-lucas-schedule}\evidence{pell-lucas-exact}\uses{thm:pell-lucas-randomized-gradient-descent--unequal-3way,lem:pell-lucas-randomized-gradient-descent--pairwise-gsw,eq:pell-lucas-randomized-gradient-descent--pell-lucas,eq:pell-lucas-randomized-gradient-descent--pell-params,eq:pell-lucas-randomized-gradient-descent--pell-rec}\ReaderCites{pell-lucas-randomized-gradient-descent--grimmer2026randomization,pell-lucas-randomized-gradient-descent--zhang2026breaking}
+For every integer $m \ge 0$, the schedule $r^{(m)}$ defined by \eqref{eq:pell-lucas-randomized-gradient-descent--pell-params}--\eqref{eq:pell-lucas-randomized-gradient-descent--pell-rec} has strictly deterministic length $N_m = L_m - 1$ and is randomized $s$-composable of deterministic weight $\eta_m = (387/125)^m$.
+Consequently, setting
+\[
+  \beta_{\mathrm{Pell}} := \frac{\log(387/125)}{\log(1+\sqrt{2})} = 1.28221559\ldots > \frac{32}{25} = 1.280
+\]
+and $C_{\mathrm{Pell}} := \bigl(3(\sqrt{2}-1)\bigr)^{\beta_{\mathrm{Pell}}} < 1.322$, for every $d\ge 1$, $L>0$, $f\in\mathcal{F}_L(\R^d)$ with minimizer $x^\star$, $x_0\in\R^d$, and $m \ge 0$, gradient descent with schedule $r^{(m)}$ satisfies
+\begin{align*}
+  \E\bigl[f(x_{N_m}) - f^\star\bigr]
+  &\le \frac{C_{\mathrm{Pell}}}{(N_m + 1)^{\beta_{\mathrm{Pell}}}} \cdot \frac{L}{2}\|x_0 - x^\star\|^2, \\
+  \E\!\left[\frac{1}{2L}\|\nabla f(x_{N_m})\|^2\right]
+  &\le \frac{C_{\mathrm{Pell}}}{(N_m + 1)^{\beta_{\mathrm{Pell}}}} \bigl(f(x_0) - f^\star\bigr).
+\end{align*}
+\end{theorem}
+
+\begin{proof}
+We induct on $m \ge 0$.
+For $m = 0$, $r^{(0)} = \emptyset$ has length $0 = L_0 - 1$ and is randomized $s$-composable of weight $1 = \rho^0$ \cite{pell-lucas-randomized-gradient-descent--grimmer2026randomization}.
+For $m = 1$, composing $[\emptyset, 1+0, \emptyset] = [1]$ gives a deterministic $s$-composable schedule of weight $2$ (by Lemma~\ref{lem:pell-lucas-randomized-gradient-descent--pairwise-gsw}(a), since $0 \cdot 2 \le 1\cdot 1$), and composing $[[1], 1 + \frac{12}{125}, \emptyset] = r^{(1)}$ gives weight $2 + 1 + \frac{12}{125} = \frac{387}{125} = \rho$ with $\frac{12}{125}\cdot\frac{387}{125} = \frac{4644}{15625} < 2 = 2\cdot 1$, so $r^{(1)}$ is deterministic (hence randomized) $s$-composable of weight $\rho$ and length $2 = L_1 - 1$.
+
+For the inductive step $m \ge 1$, the length of $r^{(m+1)}$ is deterministically $N_m + 1 + N_{m-1} + 1 + N_m = 2 L_m + L_{m-1} - 1 = L_{m+1} - 1$.
+The block weights are $(\eta_m, \eta_{m-1}, \eta_m) = (1, \rho^{-1}, 1)\eta_m$, and $A_m + B_m = \rho - 2 - \rho^{-1}$ deterministically, so the total weight is $\rho\eta_m = \eta_{m+1}$.
+Exact rational arithmetic on $(w_1,w_2,w_3) = (1, \frac{125}{387}, 1)$ with \eqref{eq:pell-lucas-randomized-gradient-descent--pell-params} verifies parameter positivity ($b_1 > 0.6900$ and $a_2 > 0.5630$) and all seven inequalities in \eqref{eq:pell-lucas-randomized-gradient-descent--unequal-conds} strictly (recorded in the companion verification script):
+\begin{gather*}
+  a_2 > 0.5630, \qquad
+  \lambda > 1.5306, \qquad
+  w_2 w_3 - b_2 W_{23} > 0.00106, \\
+  C - 1 > 21.00, \qquad
+  t - 1 > 0.6482, \qquad
+  \theta K - W_{23} > 0.9503, \\
+  W_{23}\!\left(1 - \frac{w_3+b_1}{q}\right) - \theta(w_3+b_1) > 0.3365, \qquad
+  \theta(C-1)(2-\theta-t) - (1-\theta)^2 > 0.00131.
+\end{gather*}
+Hence Theorem~\ref{thm:pell-lucas-randomized-gradient-descent--unequal-3way} implies that $r^{(m+1)}$ is randomized $s$-composable of weight $\eta_{m+1}$.
+
+Finally, from \eqref{eq:pell-lucas-randomized-gradient-descent--pell-lucas} and $|1-\sqrt{2}| = (1+\sqrt{2})^{-1}$, for every $m \ge 1$,
+\[
+  \frac{N_m + 1}{(1+\sqrt{2})^m}
+  = \frac{1+\sqrt{2}}{2} + \frac{(-1)^{m+1}}{2(1+\sqrt{2})^{2m+1}}
+  \le \frac{1+\sqrt{2}}{2} + \frac{1}{2(1+\sqrt{2})^3}
+  = 3(\sqrt{2} - 1),
+\]
+and at $m = 0$ we have $1 < 3(\sqrt{2}-1)$.
+Therefore $\eta_m = \rho^m = (1+\sqrt{2})^{\beta_{\mathrm{Pell}} m} \ge C_{\mathrm{Pell}}^{-1}(N_m + 1)^{\beta_{\mathrm{Pell}}}$ for all $m \ge 0$, and applying \cite[Theorem~4.1]{pell-lucas-randomized-gradient-descent--grimmer2026randomization} completes the proof.
+\end{proof}\uses{thm:pell-lucas-randomized-gradient-descent--unequal-3way,lem:pell-lucas-randomized-gradient-descent--pairwise-gsw,eq:pell-lucas-randomized-gradient-descent--pell-lucas,eq:pell-lucas-randomized-gradient-descent--pell-params,eq:pell-lucas-randomized-gradient-descent--pell-rec}
+\section{Yao \texorpdfstring{$\Omega(N^{-1})$}{Omega(1/N)} Lower Bound for I.I.D.\ Gradient Descent}\label{sec:pell-lucas-randomized-gradient-descent--iid-yao}\ReaderFocus{thm:pell-lucas-randomized-gradient-descent--iid-yao-lower-bound}
+
+For separable $m$-strongly convex $M$-smooth functions (in particular, one-dimensional ones), Altschuler and Parrilo \cite[Theorem~1.2]{pell-lucas-randomized-gradient-descent--altschuler2026random} showed that drawing inverse stepsizes i.i.d.\ from the arcsine distribution achieves the asymptotically accelerated almost-sure and $L^1$ rate $(\|x_N - x^\star\|/\|x_0 - x^\star\|)^{1/N} \to (\sqrt{\kappa}-1)/(\sqrt{\kappa}+1)$ (where $\kappa = M/m$), yielding asymptotic log-expected decay at rate $\Theta(1/\sqrt{\kappa})$.
+In contrast, we show via a two-point Yao distribution on $\mathcal{F}_L(\R)$ that for the \emph{expected objective gap} $\E[f(x_N) - f^\star]$, no i.i.d.\ randomized stepsize law (even allowing signed stepsizes) can beat the unaccelerated $\Omega(N^{-1})$ rate, even in dimension $d=1$.
+
+For $\delta > 0$, define the symmetric one-dimensional Huber function $H_\delta^{\mathrm{sym}} \in \mathcal{F}_1(\R)$ by
+\begin{equation}\label{eq:pell-lucas-randomized-gradient-descent--sym-huber}
+  H_\delta^{\mathrm{sym}}(x) :=
+  \begin{cases}
+    \frac{1}{2}x^2, & |x| \le \delta, \\
+    \delta|x| - \frac{1}{2}\delta^2, & |x| > \delta,
+  \end{cases}
+\end{equation}
+which is convex, $1$-smooth, attains its unique minimum $0$ at $x^\star = 0$, and satisfies $|(H_\delta^{\mathrm{sym}})'(x)| = \min(|x|, \delta) \le \delta$ for all $x\in\R$.
+
+\begin{theorem}[$\Omega(N^{-1})$ Yao lower bound for all i.i.d.\ randomized GD schedules]\label{thm:pell-lucas-randomized-gradient-descent--iid-yao-lower-bound}\uses{sec:pell-lucas-randomized-gradient-descent--iid-yao,eq:pell-lucas-randomized-gradient-descent--sym-huber}\ReaderCites{pell-lucas-randomized-gradient-descent--altschuler2026random}
+Fix any integer $N \ge 1$ and $L > 0$, and let $\nu_N := \frac{1}{2}\delta_{f_1} + \frac{1}{2}\delta_{f_2}$ be the two-point distribution on $\mathcal{F}_L(\R)$ with $x_0 = 1$, $x^\star = 0$, $f_1(x) := \frac{L}{2}x^2$, and $f_2(x) := L\,H_{\delta_N}^{\mathrm{sym}}(x)$ where $\delta_N := \frac{1}{8N}$.
+Then for every probability distribution $\mu$ on $\R$ (with no sign or moment restriction), gradient descent $x_{t+1} = x_t - \frac{h_t}{L}\nabla f(x_t)$ with i.i.d.\ normalized stepsizes $h_0,\dots,h_{N-1} \stackrel{\mathrm{i.i.d.}}{\sim} \mu$ satisfies
+\[
+  \E_{f\sim\nu_N,\, h\sim\mu^{\otimes N}}\!\left[\frac{f(x_N) - f^\star}{\frac{L}{2}|x_0 - x^\star|^2}\right]
+  \ge \frac{7}{256\,N}.
+\]
+\end{theorem}
+
+\begin{proof}
+By scaling $f$ by $1/L$, we assume $L = 1$ without loss of generality; then $\frac{1}{2}|x_0 - x^\star|^2 = \frac{1}{2}$ and $f^\star = 0$, so the normalized suboptimality is $2f(x_N)$.
+Let $H \sim \mu$ denote a generic stepsize.
+
+\emph{Case 1: $\E[(1 - H)^2] > 1$ (including $+\infty$).}
+On $f_1(x) = \frac{1}{2}x^2$, $x_N = \prod_{t=0}^{N-1}(1 - h_t)$, so by independence of nonnegative factors $(1 - h_t)^2$,
+\[
+  \E_{h\sim\mu^{\otimes N}}[2f_1(x_N)] = \E\!\left[\prod_{t=0}^{N-1}(1 - h_t)^2\right] = \bigl(\E[(1 - H)^2]\bigr)^N > 1.
+\]
+Since $f_2 \ge 0$, the expectation over $\nu_N$ is at least $\frac{1}{2}\cdot 1 = \frac{1}{2} > \frac{7}{256 N}$.
+
+\emph{Case 2: $\E[(1 - H)^2] \le 1$.}
+Since $H^2 \le 2 + 2(1-H)^2$, $\E[H^2] < \infty$ is finite. Expanding $(1 - H)^2 \ge 0$ gives $\E[H^2] \le 2\E[H] \le 2\E[|H|] \le 2\sqrt{\E[H^2]}$ by Cauchy--Schwarz, so $\E[H^2] \le 4$ and $\E[|H|] \le 2$.
+On $f_2 = H_{\delta_N}^{\mathrm{sym}}$, since $|f_2'(x)| \le \delta_N$ for all $x\in\R$, the triangle inequality gives
+\[
+  x_N \ge x_0 - \delta_N \sum_{t=0}^{N-1}|h_t| = 1 - \frac{1}{8N}\sum_{t=0}^{N-1}|h_t|.
+\]
+Since $\E\bigl[\sum_{t=0}^{N-1}|h_t|\bigr] = N\E[|H|] \le 2N$, Markov's inequality yields
+\[
+  \Prob\!\left(\sum_{t=0}^{N-1}|h_t| \le 4N\right) \ge 1 - \frac{2N}{4N} = \frac{1}{2}.
+\]
+On this event, $x_N \ge 1 - \frac{4N}{8N} = \frac{1}{2} > \frac{1}{8N} = \delta_N$, and therefore
+\[
+  2f_2(x_N) = 2\delta_N x_N - \delta_N^2 \ge \delta_N - \delta_N^2 = \delta_N(1 - \delta_N) \ge \frac{7}{8}\delta_N = \frac{7}{64 N},
+\]
+using $\delta_N = \frac{1}{8N} \le \frac{1}{8}$.
+Taking expectations and using $f_1 \ge 0$ gives
+\[
+  \E_{f\sim\nu_N,\, h\sim\mu^{\otimes N}}[2f(x_N)]
+  \ge \frac{1}{2}\E[2f_2(x_N)]
+  \ge \frac{1}{2}\cdot\frac{1}{2}\cdot\frac{7}{64 N}
+  = \frac{7}{256 N}. \qedhere
+\]
+\end{proof}\uses{sec:pell-lucas-randomized-gradient-descent--iid-yao,eq:pell-lucas-randomized-gradient-descent--sym-huber}
+\section{Limits}\label{sec:pell-lucas-randomized-gradient-descent--limits}\ReaderFocus{thm:pell-lucas-randomized-gradient-descent--pell-lucas-schedule}
+
+The results of this chapter leave four explicit boundaries. First, Theorem~\ref{thm:pell-lucas-randomized-gradient-descent--k2-impossibility} applies to $2$-way concatenations $[h^{(1)}, 1+A, h^{(2)}]$ of deterministic exact $s$-composable blocks under the harmonic condition $\E[P_{h,f,x_0}/\eta] \ge 0$; it does not rule out larger exponents for $k \ge 3$ blocks or for schedules whose component sub-schedules are themselves randomized and correlated with the linking step. Second, Theorem~\ref{thm:pell-lucas-randomized-gradient-descent--pell-lucas-schedule} surpasses Aitian Zhang's deterministic-horizon exponent $32/25 = 1.280$~\cite[Theorem~4.1]{pell-lucas-randomized-gradient-descent--zhang2026breaking} using three blocks and one coin flip per composition, but its exponent $\beta_{\mathrm{Pell}} = 1.28221559\ldots$ remains below Zhang's variable-horizon Markov-conditioned record $13/10 = 1.300$~\cite[Theorem~4.2]{pell-lucas-randomized-gradient-descent--zhang2026breaking}.
+
+Third, Theorem~\ref{thm:pell-lucas-randomized-gradient-descent--pell-lucas-schedule} establishes the rate at the Pell--Lucas horizons $N_m = L_m - 1 \in \{0, 2, 6, 16, 40, 98, \dots\}$; interpolating to arbitrary horizons $N$ with the same exponent and a slightly larger leading constant is not carried out here. Fourth, Theorem~\ref{thm:pell-lucas-randomized-gradient-descent--iid-yao-lower-bound} bounds only i.i.d.\ randomized stepsize laws $\mu^{\otimes N}$; we give no Yao-principle lower bound $\Omega(N^{-\gamma})$ with $\gamma < 2$ for general correlated randomized predetermined schedules on $\mathcal{F}_L(\R^d)$.
+
+Every theorem, proposition, and lemma in this chapter has a self-contained mathematical proof (importing only the explicitly cited pairwise inequalities and gradient-norm implication of~\cite{pell-lucas-randomized-gradient-descent--grimmer2026randomization}). In Theorem~\ref{thm:pell-lucas-randomized-gradient-descent--pell-lucas-schedule}, the seven inequalities in~\eqref{eq:pell-lucas-randomized-gradient-descent--unequal-conds} (all strict for the Pell--Lucas parameters) are certified in exact rational arithmetic by the companion verification script.
+{\microtypesetup{protrusion=false}
+\begin{thebibliography}{10}
+
+\bibitem{pell-lucas-randomized-gradient-descent--agrawal2026arcsine}
+Siddharth Agrawal.
+\newblock The arcsine stepsize schedule does not accelerate gradient descent on
+  general convex functions.
+\newblock DOI:10.5281/zenodo.25598730, 2026.
+
+\bibitem{pell-lucas-randomized-gradient-descent--altschuler2025silver}
+Jason~M. Altschuler and Pablo~A. Parrilo.
+\newblock Acceleration by stepsize hedging: Silver stepsize schedule for smooth
+  convex optimization.
+\newblock {\em Mathematical Programming}, 213(1--2):1105--1118, 2025.
+\newblock Preprint:
+  \href{https://arxiv.org/abs/2309.16530v1}{\texttt{arXiv:2309.16530v1}}
+  (titled ``Acceleration by Stepsize Hedging II: Silver Stepsize Schedule for
+  Smooth Convex Optimization'').
+\newblock \href {https://doi.org/10.1007/s10107-024-02164-2}
+  {\path{doi:10.1007/s10107-024-02164-2}}.
+
+\bibitem{pell-lucas-randomized-gradient-descent--altschuler2026random}
+Jason~M. Altschuler and Pablo~A. Parrilo.
+\newblock Acceleration by random stepsizes: Hedging, equalization, and the
+  arcsine stepsize schedule.
+\newblock
+  \href{https://arxiv.org/abs/2412.05790v2}{\texttt{arXiv:2412.05790v2}}
+  [math.OC], 2026.
+
+\bibitem{pell-lucas-randomized-gradient-descent--divilkovskiy2026adaptive}
+Maxim Divilkovskiy.
+\newblock Adaptive gradient descent breaks the silver rate.
+\newblock
+  \href{https://arxiv.org/abs/2612.38130v1}{\texttt{arXiv:2612.38130v1}}
+  [math.OC], 2026.
+
+\bibitem{pell-lucas-randomized-gradient-descent--grimmer2025composing}
+Benjamin Grimmer, Kevin Shu, and Alex~L. Wang.
+\newblock Composing optimized stepsize schedules for gradient descent.
+\newblock
+  \href{https://arxiv.org/abs/2410.16249v2}{\texttt{arXiv:2410.16249v2}}
+  [math.OC], 2025.
+
+\bibitem{pell-lucas-randomized-gradient-descent--grimmer2026randomization}
+Benjamin Grimmer, Kevin Shu, and Alex~L. Wang.
+\newblock On randomization in smooth convex optimization and beating the silver
+  exponent.
+\newblock
+  \href{https://arxiv.org/abs/2612.42935v1}{\texttt{arXiv:2612.42935v1}}
+  [math.OC], 2026.
+
+\bibitem{pell-lucas-randomized-gradient-descent--jeong2026silver}
+Yechan Jeong and Youngjoon Hong.
+\newblock Silver rate is sharp for gradient descent.
+\newblock
+  \href{https://arxiv.org/abs/2611.30100v2}{\texttt{arXiv:2611.30100v2}}
+  [math.OC], 2026.
+
+\bibitem{pell-lucas-randomized-gradient-descent--jung2026stronger}
+Minchan Jung, Hanseul Cho, and Chulhee Yun.
+\newblock Stronger lower bounds for (non-)anytime acceleration of gradient
+  descent.
+\newblock
+  \href{https://arxiv.org/abs/2609.04032v2}{\texttt{arXiv:2609.04032v2}}
+  [math.OC], 2026.
+
+\bibitem{pell-lucas-randomized-gradient-descent--ma2026lower}
+Jianhao Ma and Yuxin Chen.
+\newblock A lower bound for stepsize-based acceleration of gradient descent.
+\newblock
+  \href{https://arxiv.org/abs/2608.10418v1}{\texttt{arXiv:2608.10418v1}}
+  [math.OC], 2026.
+
+\bibitem{pell-lucas-randomized-gradient-descent--ye2026silver}
+Yuhan Ye and Kaizhao Liu.
+\newblock Silver rate is (almost) optimal for gradient descent.
+\newblock
+  \href{https://arxiv.org/abs/2609.09152v3}{\texttt{arXiv:2609.09152v3}}
+  [math.OC], 2026.
+
+\bibitem{pell-lucas-randomized-gradient-descent--zhang2026breaking}
+Aitian Zhang.
+\newblock Breaking the silver rate to 13/10 via cross-branch block-level
+  coupled pep and deterministic-horizon randomized gradient descent.
+\newblock Optimization Online EPrint 38958, DOI:10.5281/zenodo.25663577, 2026.
+
+\end{thebibliography}
+}
+\endgroup

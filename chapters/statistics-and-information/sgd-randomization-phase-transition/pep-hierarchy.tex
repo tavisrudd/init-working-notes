@@ -1,0 +1,68 @@
+\section{PEP Resistance Hierarchy and Cross-Realization Mass}
+\label{sec:pep-hierarchy}\ReaderFocus{thm:pep-hierarchy}
+
+\begin{definition}[Four-level PEP randomization-resistance hierarchy]
+\label{def:pep-hierarchy}
+Consider a first-order minimax game $(\mathcal{H}, \mathcal{P}, \Phi)$ where $\mathcal{H} \subseteq \R^N$ is a convex set of deterministic stepsize schedules, $\mathcal{P}$ is a class of optimization instances, and $\Phi(h, p) \in \R$ is the expected performance criterion (e.g.\ normalized objective gap or squared gradient norm). Let $\Delta(\mathcal{H})$ denote the set of probability distributions on $\mathcal{H}$ with finite first moment ($\E_{H \sim \mu}[\|H\|] < \infty$), and define $v_{\mathrm{det}} := \inf_{h \in \mathcal{H}} \sup_{p \in \mathcal{P}} \Phi(h, p)$ and $v_{\mathrm{rand}} := \inf_{\mu \in \Delta(\mathcal{H})} \sup_{p \in \mathcal{P}} \E_{H \sim \mu}[\Phi(H, p)]$. We classify $(\mathcal{H}, \mathcal{P}, \Phi)$ into four levels:
+\begin{itemize}
+\item \textbf{Level L1 (Pure-adversary saddle):} $\sup_{p \in \mathcal{P}} \inf_{h \in \mathcal{H}} \Phi(h, p) = v_{\mathrm{det}}$ (so a single fixed instance $p^\star$, or sequence $p_k^\star$, prevents any randomized improvement).
+\item \textbf{Level L2 (Payoff-convexity / Jensen dominance):} For every $p \in \mathcal{P}$, $h \mapsto \Phi(h, p)$ is convex on $\mathcal{H}$ (so every $\mu$ with finite mean is pointwise dominated by $\bar h = \E[H]$, implying $v_{\mathrm{rand}} = v_{\mathrm{det}}$).
+\item \textbf{Level L3 (Mixed-adversary saddle / randomization resistance):} $v_{\mathrm{rand}} = v_{\mathrm{det}}$ (equivalently, when minimax holds, there is a mixed adversary $\nu^\star \in \Delta(\mathcal{P})$ with $\inf_{h \in \mathcal{H}} \E_{p \sim \nu^\star}[\Phi(h, p)] = v_{\mathrm{det}}$).
+\item \textbf{Level L4 (Strict randomization gain):} $v_{\mathrm{rand}} < v_{\mathrm{det}}$.
+\end{itemize}
+\ReaderCites{grimmer2026randomization}
+\end{definition}
+
+\begin{theorem}[Strict separation of L1--L4 and cross-realization mass]
+\label{thm:pep-hierarchy}\evidence{verify_rso3_rso4}
+\begin{enumerate}
+\item \emph{Exact inclusion relations and strict separations among L1--L4:} Levels~L1 and~L2 are incomparable proper subsets of~L3 ($\mathrm{L1} \subsetneq \mathrm{L3}$, $\mathrm{L2} \subsetneq \mathrm{L3}$, $\mathrm{L1} \not\subseteq \mathrm{L2}$, $\mathrm{L2} \not\subseteq \mathrm{L1}$, and $\mathrm{L1} \cup \mathrm{L2} \subsetneq \mathrm{L3}$), and L4 is the nonempty complement of~L3 ($\mathrm{L3} \cap \mathrm{L4} = \emptyset$, $\mathrm{L4} \ne \emptyset$):
+  \begin{itemize}
+  \item \emph{$\mathrm{L1} \not\subseteq \mathrm{L2}$:} Bounded-variance SGD at $N = 2$ with $\sigma^2 \ge \sigma^2_{\mathrm{HH}}(2, L, D)$ belongs to~L1 (Theorem~\ref{thm:pathwise-resistance} and Corollary~\ref{cor:hh-resistance}; OGM also belongs to~L1~\cite[Section~2.1]{grimmer2026randomization}), yet fails~L2 because its payoff on the noiseless $1$D quadratic $f(x) = \frac{L}{2}x^2$ is $\frac{LD^2}{2}(1-h_0)^2(1-h_1)^2$, which is nonconvex on $\R^2$.
+  \item \emph{$\mathrm{L2} \not\subseteq \mathrm{L1}$:} For $N = 1$ noiseless objective-gap minimization in dimension $d = 1$ on $\mathcal{F}_L(\R)$ normalized by $\frac{L}{2}(x_0 - x^\star)^2$ (Game~2 in $d = 1$), L2 holds by Theorem~\ref{thm:n1-resistance} with $v_{\mathrm{rand}} = v_{\mathrm{det}} = 1/4$ (attained at $h^\star = 3/2$), whereas L1 fails: $\sup_{f \in \mathcal{F}_L(\R)} \inf_{h \in \R} \Phi(h, f) = 0 < 1/4$.
+  \item \emph{$\mathrm{L1} \cup \mathrm{L2} \subsetneq \mathrm{L3}$:} For $N = 2$ noiseless objective-gap GD on $1$D $L$-smooth convex quadratics $\mathcal{Q}_L(\R) := \{f_c(x) = \frac{cL}{2}x^2 : c \in [0, 1]\}$ (normalized by $L D^2$), L2 fails because $h \mapsto \Phi(h, f_1) = \frac{1}{2}(1-h_0)^2(1-h_1)^2$ is nonconvex on $\R^2$, and L1 fails because every $f_c$ satisfies $\inf_{h \in \R^2} \Phi(h, f_c) = 0$, yet L3 holds with $v_{\mathrm{rand}} = v_{\mathrm{det}} = \frac{1}{50}$ (attained at $h^\star = (2 + \frac{2}{\sqrt{5}},\, 2 - \frac{2}{\sqrt{5}})$).
+  \item \emph{$\mathrm{L4} \ne \emptyset$ (complement of~L3):} Strict randomization gain ($v_{\mathrm{rand}} < v_{\mathrm{det}}$) holds for $N = 1$ gradient-norm minimization (Game~1,~\cite[Footnote~1]{grimmer2026randomization}) and for $N = 2$ low-noise bounded-variance SGD (Theorem~\ref{thm:n2-phase-transition}).
+  \end{itemize}
+\item \emph{Quantitative cross-realization dual-mass bound:} Let $\mu = \sum_{r=1}^m p_r \delta_{H^{(r)}}$ be a finite-support randomized schedule in a shared-root (deterministic or stochastic) PEP SDP whose primal variables are the expected Gram matrix $G \succeq 0$ and expected function values $F$, subject to initial/noise/orthogonality constraints and interpolation inequalities $Q_{(r,i),(s,j)}(G, F) \ge 0$. Let $v_{\mathrm{no\text{-}cross}}(\mu)$ be the optimal value of the same SDP with all cross-realization inequalities ($r \ne s$, $i, j \ge 1$) omitted, attained at $(G_{\mathrm{no\text{-}cross}}^\star, F_{\mathrm{no\text{-}cross}}^\star)$. Then for every dual feasible certificate $(\tau, \lambda)$ of the full randomized PEP SDP achieving upper bound $U$,
+\begin{equation}
+\label{eq:cross-mass-lb}
+v_{\mathrm{no\text{-}cross}}(\mu) - U \;\le\; \sum_{r \ne s} \sum_{i, j \ge 1} \lambda_{(r,i),(s,j)}\, \bigl(-Q_{(r,i),(s,j)}(G_{\mathrm{no\text{-}cross}}^\star, F_{\mathrm{no\text{-}cross}}^\star)\bigr)_+.
+\end{equation}
+In particular, whenever $U < v_{\mathrm{no\text{-}cross}}(\mu)$ (and in the decoupled lifted-block PEP where $v_{\mathrm{decoupled}}(\mu) = \sum_{r=1}^m p_r \mathrm{PEP}(H^{(r)}) \ge v_{\mathrm{det}}$ unconditionally), at least one cross-realization dual multiplier $\lambda_{(r,i),(s,j)}$ ($r \ne s$) must be strictly positive, with total cross-realization dual mass bounded below by $(v_{\mathrm{no\text{-}cross}}(\mu) - U) / \max_{r \ne s, i, j \ge 1} (-Q_{(r,i),(s,j)}(G_{\mathrm{no\text{-}cross}}^\star, F_{\mathrm{no\text{-}cross}}^\star))_+$.
+\end{enumerate}
+\uses{def:pep-hierarchy,thm:pathwise-resistance,cor:hh-resistance,thm:n1-resistance,thm:n2-phase-transition}\ReaderCites{grimmer2026randomization,hu2026branching}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (1).}
+The inclusions $\mathrm{L1} \subseteq \mathrm{L3}$ and $\mathrm{L2} \subseteq \mathrm{L3}$ and the disjointness $\mathrm{L3} \cap \mathrm{L4} = \emptyset$ follow directly from Definition~\ref{def:pep-hierarchy}.
+
+For \emph{$\mathrm{L1} \not\subseteq \mathrm{L2}$}: at $N = 2$ with $\sigma^2 \ge \sigma^2_{\mathrm{HH}}(2, L, D)$, L1 holds by Theorem~\ref{thm:pathwise-resistance} and Corollary~\ref{cor:hh-resistance}, while on the noiseless $1$D quadratic $f(x) = \frac{L}{2}x^2 \in \mathcal{P}(L, D, \sigma^2)$, $\Phi((0, 1), f) = \Phi((1, 0), f) = 0 < \frac{LD^2}{32} = \Phi((\frac{1}{2}, \frac{1}{2}), f)$, so L2 fails.
+
+For \emph{$\mathrm{L2} \not\subseteq \mathrm{L1}$}: on Game~2 in dimension $d = 1$ ($\mathcal{F}_L(\R)$), L2 holds by Theorem~\ref{thm:n1-resistance}, and $v_{\mathrm{rand}} = v_{\mathrm{det}} = 1/4$ (attained at $h^\star = 3/2$ by the $1$D quadratic $\frac{L}{2}x^2$ and the $1$D Huber function $H_{D/4}$). Yet for every $f \in \mathcal{F}_L(\R)$ with $x_0 \ne x^\star$, either $g_0 := f'(x_0) = 0$ (so $x_0$ is already a minimizer and $\Phi(0, f) = 0$) or $g_0 \ne 0$, in which case choosing $h = L(x_0 - x^\star) / g_0 \in \R$ yields $x_1(h) = x^\star$ and $\Phi(h, f) = 0$. Hence $\sup_{f \in \mathcal{F}_L(\R)} \inf_{h \in \R} \Phi(h, f) = 0 < 1/4$, so L1 fails.
+
+For \emph{$\mathrm{L1} \cup \mathrm{L2} \subsetneq \mathrm{L3}$}: on $\mathcal{Q}_L(\R)$, each instance $f_c(x) = \frac{c L}{2} x^2$ ($c \in [0, 1]$) gives $\Phi(h, f_c) = \frac{c}{2}(1 - c h_0)^2(1 - c h_1)^2$. At $c = 1$, $\Phi((0, 1), f_1) = \Phi((1, 0), f_1) = 0 < \frac{1}{32} = \Phi((\frac{1}{2}, \frac{1}{2}), f_1)$, so L2 fails. Moreover, for every $c \in [0, 1]$, taking $h_0 = 1/c$ when $c > 0$ (and $h = 0$ when $c = 0$) yields $\inf_{h \in \R^2} \Phi(h, f_c) = 0$, so $\sup_{f \in \mathcal{Q}_L(\R)} \inf_{h \in \R^2} \Phi(h, f) = 0 < \frac{1}{50}$ and L1 fails. However, writing $s_1(h) = h_0 + h_1$ and $s_2(h) = h_0 h_1$, we have $\Phi(h, f_c) = \frac{c}{2}(1 - s_1(h) c + s_2(h) c^2)^2$, which is convex in $(s_1, s_2) \in \R^2$ for every fixed $c \in [0, 1]$. For any randomized schedule $H \sim \mu$ with finite moments $\bar s_1 = \E[s_1(H)]$, $\bar s_2 = \E[s_2(H)]$, Jensen's inequality gives
+\[
+\sup_{c \in [0, 1]} \E_H[\Phi(H, f_c)] \ge \sup_{c \in [0, 1]} \frac{c}{2}(1 - \bar s_1 c + \bar s_2 c^2)^2 \ge \inf_{(s_1, s_2) \in \R^2} \sup_{c \in [0, 1]} \frac{c}{2}(1 - s_1 c + s_2 c^2)^2.
+\]
+By Chebyshev equioscillation of $T_5(\sqrt{c}) / 5 = \sqrt{c}(1 - 4c + \frac{16}{5} c^2)$ on $[0, 1]$ (which attains $|T_5| = 1$ with alternating signs at $c \in \{\sin^2(\frac{\pi}{10}), \sin^2(\frac{3\pi}{10}), 1\}$), the infimum over all $(s_1, s_2) \in \R^2$ equals $\frac{1}{50}$ and is uniquely attained at $(s_1^\star, s_2^\star) = (4, \frac{16}{5})$. Because $(s_1^\star)^2 - 4 s_2^\star = \frac{16}{5} > 0$, this polynomial has real roots $h_0^\star, h_1^\star = 2 \pm \frac{2}{\sqrt{5}} \in \R$, so $v_{\mathrm{rand}} = v_{\mathrm{det}} = \frac{1}{50}$ and L3 holds.
+
+\emph{Part (2).} Let $(\tau, \lambda)$ be any dual feasible certificate of the full randomized PEP SDP with dual objective $U$. By construction of the Lagrangian, for every $(G, F)$ satisfying $G \succeq 0$ and all non-cross constraints (initial distance, noise bounds, orthogonality, and within-branch inequalities $Q_{(r,i),(r,j)}(G, F) \ge 0$),
+\[
+\mathrm{Obj}(G, F) + \sum_{r, i, j} \lambda_{(r,i),(r,j)} Q_{(r,i),(r,j)}(G, F) + \sum_{r \ne s} \sum_{i, j \ge 1} \lambda_{(r,i),(s,j)} Q_{(r,i),(s,j)}(G, F) \;\le\; U.
+\]
+Evaluate this inequality at $(G_{\mathrm{no\text{-}cross}}^\star, F_{\mathrm{no\text{-}cross}}^\star)$, which satisfies $\mathrm{Obj} = v_{\mathrm{no\text{-}cross}}(\mu)$ and $Q_{(r,i),(r,j)} \ge 0$ for all within-branch pairs. Dropping the nonnegative within-branch sum and moving the cross-realization sum to the right-hand side yields
+\begin{align*}
+v_{\mathrm{no\text{-}cross}}(\mu) - U
+&\le -\sum_{r \ne s} \sum_{i, j \ge 1} \lambda_{(r,i),(s,j)} Q_{(r,i),(s,j)}(G_{\mathrm{no\text{-}cross}}^\star, F_{\mathrm{no\text{-}cross}}^\star) \\
+&\le \sum_{r \ne s} \sum_{i, j \ge 1} \lambda_{(r,i),(s,j)} \bigl(-Q_{(r,i),(s,j)}(G_{\mathrm{no\text{-}cross}}^\star, F_{\mathrm{no\text{-}cross}}^\star)\bigr)_+,
+\end{align*}
+which is~\eqref{eq:cross-mass-lb}. The decoupled lifted-block statement follows identically by evaluating the lifted-block Lagrangian at $G_{\mathrm{diag}} = \mathrm{diag}(G^{(1)}, \dots, G^{(m)})$.
+\end{proof}
+\uses{def:pep-hierarchy,thm:n1-resistance,eq:cross-mass-lb}\ReaderCites{grimmer2026randomization,hu2026branching}
+
+\begin{remark}[Dimension threshold for Game~2]
+\label{rem:game2-dim}
+The restriction to $d = 1$ in the $\mathrm{L2} \not\subseteq \mathrm{L1}$ witness of Theorem~\ref{thm:pep-hierarchy}(1) is essential: for every $d \ge 2$, the separable $2$D function $f(x_1, x_2, \dots, x_d) := \frac{L}{2} x_1^2 + H_{a}(x_2)$ with $a := \frac{\sqrt{2}}{6} D$ and $x_0 := (\frac{1}{3} D, \frac{2\sqrt{2}}{3} D, 0, \dots, 0)$ ($\|x_0\| = D$) belongs to $\mathcal{F}_L(\R^d)$ and satisfies $\Phi(h, f) = \frac{1}{9}(1 - h)^2 + \frac{2}{L D^2} H_a(a(4 - h))$, which is convex in $h \in \R$ with $\Phi(3/2, f) = 1/4$ and $\Phi'(3/2, f) = 0$. Hence $\inf_{h \in \R} \Phi(h, f) = 1/4 = v_{\mathrm{det}}$, so Game~2 achieves L1 directly whenever $d \ge 2$.
+\uses{thm:pep-hierarchy}
+\end{remark}

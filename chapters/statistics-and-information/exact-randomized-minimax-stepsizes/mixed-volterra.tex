@@ -1,0 +1,334 @@
+\section{Unified One-Step Volterra Minimax Laws}\label{sec:mixed}\ReaderFocus{thm:mixed-minimax}
+
+For $d \ge 1$ and $L > 0$, let $\mathcal{F}_L(\R^d)$ denote the class of
+convex, continuously differentiable functions $f \colon \R^d \to \R$ whose
+gradient is $L$-Lipschitz continuous and that attain a global minimum at some
+$x^\star \in \R^d$. Throughout, $x^\star$ denotes an arbitrary global minimizer
+of $f$ (so every upper bound holds for every minimizer, including the closest
+one to $x_0$). Recall that $f \in \mathcal{F}_L(\R^d)$ satisfies the
+cocoercivity (interpolation) inequality
+\begin{equation}\label{eq:cocoercive}
+Q_{x,y}(f) := f(x) - f(y) - \langle \nabla f(y), x - y \rangle
+  - \frac{1}{2L}\|\nabla f(x) - \nabla f(y)\|^2 \ge 0
+  \qquad \forall x, y \in \R^d.
+\end{equation}
+Given an initial point $x_0 \in \R^d$, a randomized $1$-query first-order
+algorithm $\mathcal{A}$ observes $(f(x_0), \nabla f(x_0))$ and outputs a random
+point $x_1 \in \R^d$ whose law may depend arbitrarily on $(f(x_0), \nabla f(x_0))$.
+A randomized stepsize law $\mu$ on $\R$ defines the special case
+$x_1(h) = x_0 - \frac{h}{L}\nabla f(x_0)$ with $h \sim \mu$.
+
+\begin{lemma}[Master $\R^d$ exponential cocoercivity inequality]\label{lem:master-exp}
+Let $d \ge 1$, $L > 0$, $f \in \mathcal{F}_L(\R^d)$, $x_0 \in \R^d$, and
+$b \ge 1$. Write $g_0 = \nabla f(x_0)$, $x(h) = x_0 - \frac{h}{L} g_0$, and
+$g(h) = \nabla f(x(h))$ for $h \ge 0$. Then
+\begin{equation}\label{eq:master-exp}
+\begin{aligned}
+e^{-(b-1)}\bigl(f(x_0) - f(x(b))\bigr)
+&\ge \frac{1}{2L}\|g(1)\|^2
+  + \frac{1}{2L}\int_1^b e^{-(h-1)}\|g(h)\|^2\,\dd h \\
+&\quad + \frac{1}{L}\Bigl[\Bigl(b + \frac{1}{2}\Bigr)e^{-(b-1)} - 1\Bigr]\|g_0\|^2.
+\end{aligned}
+\end{equation}
+\uses{sec:mixed,eq:cocoercive}
+\end{lemma}
+
+\begin{proof}
+By scaling $f \mapsto \frac{1}{L}f$, assume $L = 1$. Set
+$\phi(h) := f(x(h))$ for $h \ge 0$, so $\phi \in C^{1,1}([0,\infty))$ with
+$\phi'(h) = -\langle g(h), g_0 \rangle$.
+First, applying \eqref{eq:cocoercive} to $(x_0, x(1))$ gives
+\begin{align*}
+\phi(0) - \phi(1)
+&\ge \langle g(1), g_0 \rangle + \frac{1}{2}\|g_0 - g(1)\|^2
+ = \frac{1}{2}\|g_0\|^2 + \frac{1}{2}\|g(1)\|^2.
+\end{align*}
+Second, for every $h \in [1, b]$, applying \eqref{eq:cocoercive} to
+$(x(h), x_0)$ gives
+\begin{align*}
+\phi(h) - \phi(0)
+&\ge \langle g_0, -h g_0 \rangle + \frac{1}{2}\|g(h) - g_0\|^2 \\
+&= -h\|g_0\|^2 + \frac{1}{2}\|g(h)\|^2 + \phi'(h) + \frac{1}{2}\|g_0\|^2,
+\end{align*}
+which rearranges to
+\[
+\phi(h) - \phi'(h) - \phi(0)
+\ge \frac{1}{2}\|g(h)\|^2 - \Bigl(h - \frac{1}{2}\Bigr)\|g_0\|^2.
+\]
+Multiply by the integrating factor $e^{-(h-1)} > 0$ and integrate over
+$h \in [1, b]$. Since
+$\frac{\dd}{\dd h}\bigl(-e^{-(h-1)}\phi(h)\bigr) = e^{-(h-1)}(\phi(h)-\phi'(h))$,
+we obtain
+\begin{align*}
+\phi(1) - e^{-(b-1)}\phi(b) - \bigl(1 - e^{-(b-1)}\bigr)\phi(0)
+&\ge \frac{1}{2}\int_1^b e^{-(h-1)}\|g(h)\|^2\,\dd h \\
+&\quad - \|g_0\|^2 \int_1^b \Bigl(h - \frac{1}{2}\Bigr)e^{-(h-1)}\,\dd h.
+\end{align*}
+Adding this to the $(x_0, x(1))$ inequality cancels $\phi(1)$ identically and
+yields $e^{-(b-1)}(\phi(0)-\phi(b))$ on the left. Finally, substituting
+$u = h - 1$ gives
+\[
+\int_1^b \Bigl(h - \frac{1}{2}\Bigr)e^{-(h-1)}\,\dd h
+= \Bigl[-\Bigl(u + \frac{3}{2}\Bigr)e^{-u}\Bigr]_0^{b-1}
+= \frac{3}{2} - \Bigl(b + \frac{1}{2}\Bigr)e^{-(b-1)},
+\]
+so $\frac{1}{2} - \int_1^b (h - \frac{1}{2})e^{-(h-1)}\,\dd h = (b+\frac{1}{2})e^{-(b-1)} - 1$,
+proving \eqref{eq:master-exp}.
+\end{proof}\uses{eq:cocoercive}
+
+\begin{theorem}[Unified $N=1$ mixed-potential Volterra minimax law]\label{thm:mixed-minimax}
+Let $d \ge 1$, $L > 0$, $x_0 \in \R^d$, and $\theta \in [0, 1]$. Define the mixed initial
+potential
+\[
+\Phi_\theta(f, x_0) := \theta\bigl(f(x_0) - f(x^\star)\bigr)
+  + (1 - \theta)\frac{L}{2}\|x_0 - x^\star\|^2.
+\]
+Let $b = b(\theta) \in (1, 2)$ be the unique solution of
+\begin{equation}\label{eq:b-theta}
+e^{b-1} = \frac{(b^2 + 2b)(1 - \theta) + (2b + 1)\theta}{2\bigl(b(1 - \theta) + \theta\bigr)}.
+\end{equation}
+Then the minimax expected gradient-norm ratio over all randomized (including
+randomized adaptive) $1$-query algorithms $\mathcal{A}$ on $\mathcal{F}_L(\R^d)$
+is independent of $d$ and equals
+\begin{equation}\label{eq:v-theta}
+v^*(\theta)
+:= \inf_{\mathcal{A}} \sup_{\substack{f \in \mathcal{F}_L(\R^d) \\ \Phi_\theta(f, x_0) > 0}}
+  \frac{\frac{1}{2L}\E_{\mathcal{A}}\bigl[\|\nabla f(x_1)\|^2\bigr]}{\Phi_\theta(f, x_0)}
+= \frac{1}{\theta(2b + 1) + (1 - \theta)(b + 1)^2}.
+\end{equation}
+The upper bound is attained in every dimension $d \ge 1$ by the non-adaptive
+stepsize law
+\begin{equation}\label{eq:primal-theta}
+\mu_\theta^* = \frac{1}{W_\theta}\delta_1
+  + \frac{e^{-(h-1)}}{W_\theta}\mathbf{1}_{[1,b]}(h)\,\dd h
+  + \frac{e^{-(b-1)} + \beta_\theta/b}{W_\theta}\delta_b,
+\end{equation}
+where $\beta_\theta := \frac{2}{b-1}\bigl((b+\frac{1}{2})e^{-(b-1)} - 1\bigr) \ge 0$
+(with $\beta_1 = 0$) and $W_\theta := 2 + \beta_\theta/b$.
+The matching lower bound is certified, for any fixed unit vector $e_1 \in \R^d$,
+by the $1$-dimensional Huber distribution
+$\nu_\theta^*$ on $F_a(x) := L f_a(\langle x - x_0, e_1 \rangle)$,
+where $f_a \in \mathcal{F}_1(\R)$ has $f_a(0)=0$, $f_a'(t)=-1$ for $t \le a$,
+and $f_a'(t) = t - a - 1$ for $t \ge a$, with $a$ distributed as
+\begin{equation}\label{eq:dual-theta}
+\nu_\theta^* = w_0 D_\theta(0)\delta_0 + w_0 D_\theta(a)e^{a-1}\mathbf{1}_{[1,b]}(a)\,\dd a,
+\end{equation}
+where $D_\theta(a) := \theta(a + \frac{1}{2}) + \frac{1-\theta}{2}(a+1)^2$ and
+$w_0 := \bigl[\bigl(\theta(b - \frac{1}{2}) + \frac{1-\theta}{2}(b^2+1)\bigr)e^{b-1} - \frac{1-\theta}{2}\bigr]^{-1}$.
+\uses{sec:mixed,lem:master-exp}\ReaderCites{grimmer2026randomized,kim2026lemniscate}
+\end{theorem}
+
+\begin{proof}
+By translation and scaling invariance, set $L = 1$ and $x_0 = 0$.
+
+\emph{Step 1: Existence and uniqueness of $b(\theta)$.}
+Write $r_\theta(b)$ for the right-hand side of \eqref{eq:b-theta} and
+$\psi_\theta(b) := e^{b-1} - r_\theta(b)$. At $b = 1$,
+$r_\theta(1) = \frac{3(1-\theta) + 3\theta}{2(1-\theta+\theta)} = \frac{3}{2}$,
+so $\psi_\theta(1) = 1 - \frac{3}{2} = -\frac{1}{2} < 0$.
+At $b = 2$, $r_\theta(2) = \frac{8(1-\theta)+5\theta}{2(2-\theta)} \le \frac{5}{2} < e$,
+so $\psi_\theta(2) > 0$. Moreover, $r_\theta(b) = b + \frac{1}{2} - \frac{b(b-1)(1-\theta)}{2(b(1-\theta)+\theta)}$.
+A direct differentiation shows
+$r_\theta'(b) = 1 - \frac{(1-\theta)[b^2(1-\theta) + 2b\theta - \theta]}{2(b(1-\theta)+\theta)^2} \le 1$
+for all $b > 1$ (since $b^2(1-\theta) + 2b\theta - \theta = b^2(1-\theta) + (2b-1)\theta > 0$, with equality at $\theta = 1$),
+whereas $\frac{\dd}{\dd b} e^{b-1} = e^{b-1} > 1$ on $(1, \infty)$. Thus
+$\psi_\theta'(b) > 0$ on $(1, \infty)$, proving a unique root $b(\theta) \in (1, 2)$.
+Since $r_\theta(b) \le b + \frac{1}{2}$ with equality only at $\theta = 1$, we have
+$(b+\frac{1}{2})e^{-(b-1)} - 1 \ge 0$, so $\beta_\theta \ge 0$.
+Rearranging \eqref{eq:b-theta} gives
+\begin{equation}\label{eq:beta-delta-rel}
+\delta_\theta := e^{-(b-1)} - \beta_\theta = \frac{\theta}{b(1-\theta)}\beta_\theta \ge 0
+\end{equation}
+for $\theta < 1$, and $\delta_1 = e^{-(b-1)}$, $\beta_1 = 0$ at $\theta = 1$.
+
+\emph{Step 2: Dimension-free $\R^d$ upper bound.}
+Take $f \in \mathcal{F}_1(\R^d)$ with minimizer $x^\star$. Combine
+Lemma~\ref{lem:master-exp} (with $b = b(\theta)$) with three instances of
+\eqref{eq:cocoercive}:
+$\alpha Q_{x(b), x^\star} \ge 0$, $\beta Q_{x^\star, 0} \ge 0$, and
+$\gamma Q_{x^\star, x(b)} \ge 0$, where $\beta = \beta_\theta$,
+$\gamma = \beta_\theta/b \ge 0$, and $\alpha = e^{-(b-1)} + \gamma$.
+In the sum of these four inequalities:
+\begin{itemize}
+\item The coefficients of $f(x(b))$ sum to $-e^{-(b-1)} + \alpha - \gamma = 0$;
+the coefficients of $f(0)$ sum to $e^{-(b-1)} - \beta = \delta_\theta$;
+and the coefficients of $f(x^\star)$ sum to $-\alpha + \beta + \gamma = -\delta_\theta$.
+\item By the definition of $\beta_\theta$, the coefficient of $\|g_0\|^2$ is
+\[
+A := \Bigl(b + \frac{1}{2}\Bigr)e^{-(b-1)} - 1 + \frac{\beta}{2}
+   = \frac{b-1}{2}\beta + \frac{\beta}{2} = \frac{b}{2}\beta.
+\]
+\item The remaining terms in $(g_0, g(b), x^\star)$ combine as
+\[
+\frac{b}{2}\beta\|g_0\|^2 + \beta\langle g_0, x^\star \rangle
++ \frac{\beta}{b}\langle g(b), x^\star + b g_0 \rangle
++ \Bigl(\frac{1}{2}e^{-(b-1)} + \frac{\beta}{b}\Bigr)\|g(b)\|^2.
+\]
+\end{itemize}
+When $\theta < 1$ (so $\beta > 0$), complete the single perfect square
+\[
+\frac{\beta}{2b}\bigl\|b g_0 + g(b) + x^\star\bigr\|^2
+= \frac{b}{2}\beta\|g_0\|^2 + \beta\langle g_0, x^\star \rangle
+  + \frac{\beta}{b}\langle g(b), x^\star + b g_0 \rangle
+  + \frac{\beta}{2b}\|g(b)\|^2 + \frac{\beta}{2b}\|x^\star\|^2 \ge 0.
+\]
+(When $\theta = 1$, $\beta = \gamma = 0$ and this square vanishes identically.)
+Dropping this nonnegative square yields
+\begin{equation}\label{eq:mixed-raw}
+\begin{aligned}
+\delta_\theta\bigl(f(0) - f(x^\star)\bigr) + \frac{\beta_\theta}{2b}\|x^\star\|^2
+&\ge \frac{1}{2}\|g(1)\|^2 + \frac{1}{2}\int_1^b e^{-(h-1)}\|g(h)\|^2\,\dd h \\
+&\quad + \frac{1}{2}\Bigl(e^{-(b-1)} + \frac{\beta_\theta}{b}\Bigr)\|g(b)\|^2.
+\end{aligned}
+\end{equation}
+By \eqref{eq:beta-delta-rel}, setting $C_\theta := \delta_\theta + \beta_\theta/b$
+gives $\delta_\theta = \theta C_\theta$ and $\beta_\theta/b = (1-\theta)C_\theta$,
+so the left-hand side of \eqref{eq:mixed-raw} equals $C_\theta \Phi_\theta(f, 0)$.
+The total weight on $\frac{1}{2}\|g\|^2$ on the right-hand side is
+$1 + (1 - e^{-(b-1)}) + (e^{-(b-1)} + \beta_\theta/b) = 2 + \beta_\theta/b = W_\theta$.
+Dividing \eqref{eq:mixed-raw} by $W_\theta$ yields
+$\frac{1}{2}\E_{h \sim \mu_\theta^*}[\|g(h)\|^2] \le \frac{C_\theta}{W_\theta}\Phi_\theta(f, 0)$.
+Finally, since $C_\theta(\theta + b(1-\theta)) = \delta_\theta + \beta_\theta = e^{-(b-1)}$
+and $W_\theta = 2 + (1-\theta)C_\theta$, \eqref{eq:b-theta} gives
+\[
+\frac{W_\theta}{C_\theta}
+= \frac{2}{C_\theta} + (1-\theta)
+= 2e^{b-1}\bigl(b(1-\theta) + \theta\bigr) + (1-\theta)
+= (b^2 + 2b + 1)(1-\theta) + (2b+1)\theta,
+\]
+so $C_\theta / W_\theta = v^*(\theta)$.
+
+\emph{Step 3: Matching Yao-principle lower bound over all randomized adaptive $1$-query algorithms.}
+Fix a unit vector $e_1 \in \R^d$. For each $a \ge 0$, the function
+$F_a(x) := f_a(\langle x, e_1 \rangle)$ belongs to $\mathcal{F}_1(\R^d)$
+(its derivative $f_a'$ is continuous, nondecreasing, and $1$-Lipschitz on $\R$),
+attains its minimum on the hyperplane $\langle x, e_1 \rangle = a + 1$, with
+closest minimizer $x^\star = (a+1)e_1$ to $x_0 = 0$, giving $F_a(0) - F_a(x^\star) = a + \frac{1}{2}$
+and $\frac{1}{2}\|x^\star\|^2 = \frac{1}{2}(a+1)^2$, so $\Phi_\theta(F_a, 0) = D_\theta(a)$.
+Moreover, every $F_a$ produces the identical oracle output
+$(F_a(0), \nabla F_a(0)) = (0, -e_1)$ at $x_0 = 0$.
+Hence any randomized (even adaptive) $1$-query algorithm $\mathcal{A}$ produces a
+random output $x_1 \in \R^d$ whose distribution is independent of $a$.
+Writing $h := \langle x_1, e_1 \rangle$, we have $\|\nabla F_a(x_1)\|^2 = f_a'(h)^2$.
+
+Integrating $\int_1^b (a+\frac{1}{2})e^{a-1}\,\dd a = (b-\frac{1}{2})e^{b-1} - \frac{1}{2}$
+and $\int_1^b \frac{1}{2}(a+1)^2 e^{a-1}\,\dd a = \frac{1}{2}(b^2+1)e^{b-1} - 1$
+verifies that $\nu_\theta^*$ in \eqref{eq:dual-theta} is a probability measure on $[0, b]$.
+By Tonelli's theorem,
+\[
+\sup_{a \ge 0} \frac{\frac{1}{2}\E[\|\nabla F_a(x_1)\|^2]}{\Phi_\theta(F_a, 0)}
+\ge \E_{a \sim \nu_\theta^*}\E_{x_1}\!\left[\frac{\frac{1}{2}f_a'(h)^2}{D_\theta(a)}\right]
+= \E_h\bigl[I(h)\bigr],
+\]
+where the $D_\theta(a)$ factors cancel identically to give
+\[
+I(h) := \frac{w_0}{2}\Bigl(f_0'(h)^2 + \int_1^b e^{a-1} f_a'(h)^2\,\dd a\Bigr).
+\]
+We evaluate $I(h)$ across $\R$:
+\begin{itemize}
+\item On $[1, b]$: $I(h) = \frac{w_0}{2}\bigl((h-1)^2 + \int_1^h e^{a-1}(h-a-1)^2\,\dd a + \int_h^b e^{a-1}\,\dd a\bigr)$.
+Differentiating gives $I'(h) = w_0\bigl((h-1) + \int_1^h e^{a-1}(h-a-1)\,\dd a\bigr)$
+(the boundary terms $\pm e^{h-1}$ at $a=h$ cancel) and
+$I''(h) = w_0\bigl(1 - e^{h-1} + \int_1^h e^{a-1}\,\dd a\bigr) \equiv 0$.
+Since $I'(1) = 0$, we obtain $I(h) \equiv I(1) = \frac{w_0}{2}(e^{b-1}-1)$ on $[1, b]$.
+\item On $[0, 1)$: $I(h) = \frac{w_0}{2}\bigl((h-1)^2 + e^{b-1} - 1\bigr) > I(1)$.
+\item On $(-\infty, 0)$: $I(h) = \frac{w_0}{2}e^{b-1} > I(1)$.
+\item On $(b, \infty)$: $I'(b) = 0$ (continuity of $I'$ at $b$) and
+$I''(h) = w_0(1 + \int_1^b e^{a-1}\,\dd a) = w_0 e^{b-1} > 0$, so $I(h) > I(1)$.
+\end{itemize}
+Finally, substituting \eqref{eq:b-theta} into $\frac{2}{w_0(e^{b-1}-1)}$ yields
+\begin{align*}
+\frac{2}{w_0} - (e^{b-1}-1)\bigl(\theta(2b+1) + (1-\theta)(b+1)^2\bigr)
+&= \bigl[(2b+1)\theta + (b^2+2b)(1-\theta)\bigr] \\
+&\quad - 2\bigl(b(1-\theta)+\theta\bigr)e^{b-1} = 0,
+\end{align*}
+so $I(1) = \frac{w_0}{2}(e^{b-1}-1) = v^*(\theta)$, completing the proof.
+\end{proof}\uses{lem:master-exp,eq:cocoercive,eq:b-theta,eq:beta-delta-rel,eq:mixed-raw}
+
+\begin{corollary}[Game~1 and Game~3 exact $N=1$ minimax laws]\label{cor:game1-game3}
+Let $d \ge 1$, $L > 0$, and $x_0 \in \R^d$.
+\begin{enumerate}
+\item \emph{(Game~1, $\theta = 1$.)} Let $b > 1$ solve $e^{b-1} = b + \frac{1}{2}$
+($b \approx 1.8576766739$). Then
+\[
+\inf_{\mathcal{A}} \sup_{\substack{f \in \mathcal{F}_L(\R^d) \\ f(x_0) > f(x^\star)}}
+  \frac{\frac{1}{2L}\E_{\mathcal{A}}[\|\nabla f(x_1)\|^2]}{f(x_0) - f(x^\star)}
+= \frac{1}{2b + 1} \approx 0.2120731844,
+\]
+attained by the Grimmer--Shu--Wang law \cite[Footnote~1]{grimmer2026randomized}
+\[
+\mu_1^* = \frac{1}{2}\delta_1 + \frac{1}{2}e^{-(h-1)}\mathbf{1}_{[1,b]}(h)\,\dd h + \frac{1}{2}e^{-(b-1)}\delta_b
+\]
+and matched by
+\[
+\nu_1^* = \frac{1}{2(b^2 - 1/4)}\delta_0 + \frac{(a+1/2)e^{a-1}}{b^2-1/4}\mathbf{1}_{[1,b]}(a)\,\dd a.
+\]
+\item \emph{(Game~3, $\theta = 0$, Lemniscate criterion.)} Let $c > 1$ solve
+$e^{c-1} = 1 + \frac{c}{2}$ ($c \approx 1.5830738760$). Then
+\[
+\inf_{\mathcal{A}} \sup_{\substack{f \in \mathcal{F}_L(\R^d) \\ x_0 \ne x^\star}}
+  \frac{\E_{\mathcal{A}}[\|\nabla f(x_1)\|^2]}{L^2\|x_0 - x^\star\|^2}
+= \frac{1}{(c + 1)^2} \approx 0.1498740163,
+\]
+strictly beating the deterministic Lemniscate optimum $3 - 2\sqrt{2} \approx 0.17157288$
+\cite{kim2026lemniscate,grimmer2026uniqueness} by $12.65\%$, attained by
+\[
+\mu_0^* = \frac{c(c+2)}{2(c+1)^2}\delta_1 + \frac{c(c+2)}{2(c+1)^2}e^{-(h-1)}\mathbf{1}_{[1,c]}(h)\,\dd h + \frac{1}{c+1}\delta_c.
+\]
+\end{enumerate}
+\uses{thm:mixed-minimax}\ReaderCites{grimmer2026randomized,kim2026lemniscate,grimmer2026uniqueness}
+\end{corollary}
+
+\begin{proof}
+Set $\theta = 1$ and $\theta = 0$ in Theorem~\ref{thm:mixed-minimax}, using
+$e^{b-1} = b + \frac{1}{2}$ to simplify
+$(b - \frac{1}{2})e^{b-1} = b^2 - \frac{1}{4}$ for $\theta = 1$, and
+$e^{c-1} = 1 + \frac{c}{2}$ (so $\beta_0 = e^{-(c-1)} = \frac{2}{c+2}$ and
+$W_0 = 2 + \frac{2}{c(c+2)} = \frac{2(c+1)^2}{c(c+2)}$) for $\theta = 0$.
+\end{proof}\uses{thm:mixed-minimax}
+
+\begin{proposition}[Game~2 $N=1$ randomization resistance]\label{prop:game2-resist}
+Let $d \ge 1$, $L > 0$, and $x_0 \in \R^d$. For the objective-gap criterion, randomization
+provides zero improvement over deterministic $1$-step gradient descent:
+\[
+\inf_{\mathcal{A}} \sup_{\substack{f \in \mathcal{F}_L(\R^d) \\ x_0 \ne x^\star}}
+  \frac{\E_{\mathcal{A}}[f(x_1) - f(x^\star)]}{\frac{L}{2}\|x_0 - x^\star\|^2}
+= \frac{1}{4},
+\]
+attained deterministically by $x_1 = x_0 - \frac{3}{2L}\nabla f(x_0)$ and
+matched over all randomized adaptive $1$-query algorithms by the two-point Huber
+law $\nu_2^* = \frac{1}{9}\delta_{F_0} + \frac{8}{9}\delta_{F_3}$.
+\uses{sec:mixed,eq:cocoercive}
+\end{proposition}
+
+\begin{proof}
+Scale $L = 1$ and $x_0 = 0$. For the upper bound at $x_1 = -\frac{3}{2}g_0$,
+apply \eqref{eq:cocoercive} to three pairs:
+from $Q_{0, x_1} \ge 0$,
+$f(x_1) - f(0) \le -\frac{3}{2}\langle g_1, g_0 \rangle - \frac{1}{2}\|g_0 - g_1\|^2$;
+from $Q_{x^\star, 0} \ge 0$,
+$f(0) - f(x^\star) \le -\langle g_0, x^\star \rangle - \frac{1}{2}\|g_0\|^2$;
+and from $Q_{x^\star, x_1} \ge 0$,
+$f(x_1) - f(x^\star) \le -\langle g_1, x^\star + \frac{3}{2}g_0 \rangle - \frac{1}{2}\|g_1\|^2$.
+Taking $\frac{1}{2}$ of the sum of the first two inequalities plus $\frac{1}{2}$ of the
+third yields
+\begin{align*}
+f(x_1) - f(x^\star)
+&\le -\frac{1}{2}\langle g_0 + g_1, x^\star \rangle
+  - \frac{1}{2}\|g_0\|^2 - \frac{1}{2}\|g_1\|^2 - \langle g_0, g_1 \rangle \\
+&= \frac{1}{8}\|x^\star\|^2 - \frac{1}{2}\Bigl\|g_0 + g_1 + \frac{1}{2}x^\star\Bigr\|^2
+ \le \frac{1}{8}\|x^\star\|^2.
+\end{align*}
+For the lower bound, let $F_a(x) = f_a(\langle x, e_1 \rangle) \in \mathcal{F}_1(\R^d)$
+as in Theorem~\ref{thm:mixed-minimax}, where $\frac{1}{2}\|x^\star\|^2 = \frac{1}{2}(a+1)^2$.
+With $h = \langle x_1, e_1 \rangle$, the expected ratio against $\nu_2^* = \frac{1}{9}\delta_{F_0} + \frac{8}{9}\delta_{F_3}$ is
+$I_2(h) = \frac{1}{9}\cdot 2(f_0(h) - f_0^\star) + \frac{8}{9}\cdot\frac{2}{16}(f_3(h) - f_3^\star)$.
+For $h \in [0, 3]$, $f_0(h) - f_0^\star = \frac{1}{2}(h-1)^2$ and
+$f_3(h) - f_3^\star = \frac{7}{2} - h$, giving
+$I_2(h) = \frac{1}{9}(h-1)^2 + \frac{1}{9}(\frac{7}{2}-h) = \frac{1}{4} + \frac{1}{9}(h-\frac{3}{2})^2 \ge \frac{1}{4}$.
+For $h > 3$, convexity of $f_3$ gives $f_3(h) - f_3^\star \ge \frac{7}{2} - h$, so
+$I_2(h) \ge \frac{1}{4} + \frac{1}{9}(h-\frac{3}{2})^2 > \frac{1}{4}$.
+For $h < 0$, $f_0(h) - f_0^\star = \frac{1}{2} - h$, so
+$I_2(h) = \frac{1}{9}(1 - 2h) + \frac{1}{9}(\frac{7}{2}-h) = \frac{1}{2} - \frac{h}{3} > \frac{1}{4}$.
+Thus $\E[I_2(h)] \ge \frac{1}{4}$ for every randomized adaptive $1$-query algorithm.
+\end{proof}\uses{eq:cocoercive,thm:mixed-minimax}

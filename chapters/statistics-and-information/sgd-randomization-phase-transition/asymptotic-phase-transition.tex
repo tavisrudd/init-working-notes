@@ -1,0 +1,181 @@
+\section{Exponent-Level Phase Transition at \texorpdfstring{$\alpha_c = 1/2$}{alpha\_c = 1/2}}
+\label{sec:asymptotic-transition}\ReaderFocus{thm:asymptotic-phase-transition}
+
+In this section we extend Grimmer, Shu, and Wang's randomized $s$-composability~\cite[Section~4]{grimmer2026randomization} to unbiased bounded-variance stochastic gradients and combine it with Bai and Zhou's variance-budget splitting and primitive--dominant (PD) composition~\cite[Section~3]{bai2026nearoptimal} to prove an exact exponent-level phase transition at $\alpha_c = 1/2$.
+
+Throughout this section we rescale so that $L = 1$, $x^\star = 0$, $f(0) = 0$, and $\bar\sigma := \sigma / L$, restoring $L$ and $D$ in Theorem~\ref{thm:asymptotic-phase-transition}, and we use the superscript $^*$ for the Fenchel conjugate. For a $1$-smooth convex function $f$, recall from~\cite[Section~4.1]{grimmer2026randomization} the convex function $\phi := (f^* - \frac{1}{2}\|\cdot\|^2)^*$, its Fenchel--Young gap $D_f(x, y) := \phi(x) + \phi^*(y) - \langle x, y \rangle \ge 0$, and $x^+ := x - \nabla f(x)$, which satisfies $\phi(x^+) = f(x) - \frac{1}{2}\|\nabla f(x)\|^2$ and $\nabla f(x) \in \partial \phi(x^+)$.
+
+\begin{definition}[Noise-shifted $s$-composability potential]
+\label{def:shifted-potential}
+Let $h = (h_0, \dots, h_{M-1}) \in \R_{\ge 0}^M$ be a (possibly randomized) stepsize schedule of deterministic weight $\eta = 1 + \sum_{i=0}^{M-1} h_i$. Along an SGD trajectory~\eqref{eq:sgd-iter} started at $x_0$ with oracle noise $\epsilon_0, \dots, \epsilon_{M-1}$, define the cumulative noise shift $\Delta_h := \sum_{i=0}^{M-1} h_i \epsilon_i$, the shifted starting point $\hat x_0 := x_0 - \Delta_h$, the average true gradient $m := (\hat x_0 - x_M^+) / \eta = \frac{1}{\eta}(\sum_{i=0}^{M-1} h_i g_i + g_M)$, and the noise-shifted potential
+\begin{equation}
+\label{eq:shifted-P}
+\widehat P_{h, f, x_0} := \frac{1}{2}\bigl(\|\hat x_0 - x_M^+\|^2 - \eta^2 \|g_M\|^2\bigr) - \eta D_f(x_M^+, m).
+\end{equation}
+We say that a randomized schedule $h$ of deterministic weight $\eta$ has \emph{stochastic variance parameter} at most $q_h \ge 0$ if, for every $1$-smooth convex $f$ and every $x_0 \in \R^d$,
+\begin{equation}
+\label{eq:noisy-s-comp}
+\E_{h, \epsilon}[\widehat P_{h, f, x_0}] \;\ge\; -\frac{\bar\sigma^2}{2}\, \eta^2 q_h.
+\end{equation}
+\uses{def:sgd-class}\ReaderCites{grimmer2026randomization,bai2026nearoptimal}
+\end{definition}
+
+\begin{lemma}[Bregman noise cancellation and noisy pairwise composition]
+\label{lem:noisy-pairwise}
+Let $h = [h^{(1)},\, 1 + \alpha,\, h^{(2)}]$ where $h^{(1)}$ and $h^{(2)}$ are independent randomized schedules of deterministic weights $\eta_1, \eta_2 \ge 1$ and $\alpha \ge 0$, so $\eta = \eta_1 + \eta_2 + \alpha$. Write $N_1 = |h^{(1)}|$ and $W := (1 + \alpha)\epsilon_{N_1} + \Delta_{h^{(2)}}$. Then:
+\begin{enumerate}
+\item $\eta_2 \E_{N_1}[D_f(x_{N_2}^{(2)+}, m_2)] + \eta_2 \E_{N_1}[\langle W, m_2 \rangle] \ge -\E_{N_1}[\|W\|^2]$.
+\item For every $\alpha \ge 0$,
+\begin{align}
+\frac{\eta_2 + \alpha}{\eta_1 + \alpha}\,\E\Bigl[\widehat P_h - \widehat P_{h^{(1)}} - \frac{\eta^2}{\eta_2^2} \widehat P_{h^{(2)}}\Bigr]
+&\ge \E\Bigl[\eta D_f(x_{N_1}^{(1)+}, m_2) + \eta_1 D_f(x_{N_2}^{(2)+}, g_{N_1}^{(1)})\Bigr] \nonumber\\
+&\quad + \frac{\eta_1 \eta_2 - \alpha \eta}{2}\,\E\bigl[\|g_{N_1}^{(1)} - m_2\|^2\bigr]
++ \eta\,\E[\langle W, m_2 \rangle] \nonumber\\
+&\quad + \Bigl(\eta_2 + \alpha + \frac{\alpha \eta}{\eta_2}\Bigr)\E[D_f(x_{N_2}^{(2)+}, m_2)].
+\label{eq:noisy-46}
+\end{align}
+In particular, for the exact PP join $\alpha \eta = \eta_1 \eta_2$,
+\begin{equation}
+\label{eq:noisy-pp}
+\E\Bigl[\widehat P_h - \widehat P_{h^{(1)}} - \frac{\eta^2}{\eta_2^2} \widehat P_{h^{(2)}}\Bigr] \;\ge\; -\frac{\eta_1 + \alpha}{\eta_2 + \alpha}\,\frac{\eta}{\eta_2}\,\E[\|W\|^2].
+\end{equation}
+\item If $\alpha \eta \ge \eta_1 \eta_2$, then for any random vector $y \in \mathrm{dom}\,\phi$ independent of $(\epsilon_{N_1}, \dots, \epsilon_{N-1})$ given $\mathcal{F}_{N_1}$,
+\begin{align}
+\E\Bigl[\widehat P_h - \widehat P_{h^{(1)}} - \frac{\eta^2}{\eta_2^2} \widehat P_{h^{(2)}}\Bigr]
+&\ge \frac{(\eta_1 + \alpha)(\alpha \eta - \eta_1 \eta_2)}{\eta_2^2(\eta_2 + \alpha)}\,\E\Bigl[(\eta_2 + \alpha)(\phi(x_{N_1}^{(1)+}) - \phi(y)) \nonumber\\
+&\qquad - \frac{1}{2}\|y - x_{N_1}^{(1)+}\|^2 - \frac{(\eta_2 + \alpha)^2}{2}\|g_{N_1}^{(1)}\|^2\Bigr] \nonumber\\
+&\quad - \frac{\eta_1 + \alpha}{\eta_2 + \alpha}\Bigl(\frac{\eta}{\eta_2} + \frac{\alpha \eta - \eta_1 \eta_2}{2 \eta_2^2}\Bigr)\E[\|W\|^2].
+\label{eq:noisy-47}
+\end{align}
+\end{enumerate}
+\uses{def:shifted-potential}\ReaderCites{grimmer2026randomization,bai2026nearoptimal}
+\end{lemma}
+
+\begin{proof}
+\emph{Part (1).} Set $u := \E_{N_1}[x_{N_2}^{(2)+}]$. Since $\phi$ is convex, Jensen's inequality gives $\E_{N_1}[\phi(x_{N_2}^{(2)+})] \ge \phi(u)$, and the Fenchel--Young inequality gives $\phi(u) + \phi^*(m_2) \ge \langle u, m_2 \rangle$ pointwise. Taking conditional expectation $\E_{N_1}$ yields
+\[
+\E_{N_1}[D_f(x_{N_2}^{(2)+}, m_2)] = \E_{N_1}[\phi(x_{N_2}^{(2)+}) + \phi^*(m_2) - \langle x_{N_2}^{(2)+}, m_2 \rangle] \ge -\E_{N_1}\bigl[\langle x_{N_2}^{(2)+} - u,\, m_2 \rangle\bigr].
+\]
+Since $\eta_2 m_2 = x_{N_1}^{(1)+} - \alpha g_{N_1}^{(1)} - x_{N_2}^{(2)+} - W$ and $\E_{N_1}[W] = 0$, we have $\eta_2(m_2 - \E_{N_1}[m_2]) = -(x_{N_2}^{(2)+} - u) - W$. Substituting into both $\E_{N_1}[D_f]$ and $\E_{N_1}[\langle W, \eta_2 m_2 \rangle] = -\E_{N_1}[\langle W, x_{N_2}^{(2)+} - u \rangle] - \E_{N_1}[\|W\|^2]$ and adding yields
+\[
+\eta_2 \E_{N_1}[D_f(x_{N_2}^{(2)+}, m_2)] + \eta_2 \E_{N_1}[\langle W, m_2 \rangle] \ge \E_{N_1}\bigl[\|x_{N_2}^{(2)+} - u\|^2\bigr] - \E_{N_1}[\|W\|^2] \ge -\E_{N_1}[\|W\|^2].
+\]
+
+\emph{Part (2).} Because $\Delta_h = \Delta_{h^{(1)}} + W$ and $x_0^{(2)} = x_{N_1}^{(1)+} - \alpha g_{N_1}^{(1)} - (1+\alpha)\epsilon_{N_1}$, we have $\hat x_0 - x_N^+ = \eta_1 m_1 + \alpha g_{N_1}^{(1)} + \eta_2 m_2$ identically, and in the quadratic expansion of~\cite[Lemma~4.2]{grimmer2026randomization}, the $\|W\|^2$ terms cancel identically:
+\begin{align*}
+&\|\hat x_0^{(1)} - W\|^2 - \|\hat x_0^{(1)}\|^2 + \|x_{N_1}^{(1)+}\|^2 - \|x_{N_1}^{(1)+} - \alpha g_{N_1}^{(1)} - W\|^2 \\
+&\qquad = 2\alpha\langle x_{N_1}^{(1)+}, g_{N_1}^{(1)}\rangle - \alpha^2\|g_{N_1}^{(1)}\|^2 + 2\langle x_{N_1}^{(1)+} - \alpha g_{N_1}^{(1)} - \hat x_0^{(1)}, W\rangle,
+\end{align*}
+whose last term has zero expectation since $\E_{N_1}[W] = 0$. Repeating~\cite[Corollary~4.3]{grimmer2026randomization} with $x_{N_1}^{(1)+} - x_{N_2}^{(2)+} = \alpha g_{N_1}^{(1)} + \eta_2 m_2 + W$ produces the extra term $\eta \langle W, m_2 \rangle - \eta_1 \langle W, g_{N_1}^{(1)} \rangle$, and $\E[\langle W, g_{N_1}^{(1)} \rangle] = 0$, giving~\eqref{eq:noisy-46} for every $\alpha \ge 0$. When $\alpha \eta = \eta_1 \eta_2$, the coefficient of $D_f(x_{N_2}^{(2)+}, m_2)$ equals $\eta$, so part~(1) yields~\eqref{eq:noisy-pp}.
+
+\emph{Part (3).} When $\alpha \eta \ge \eta_1 \eta_2$, the coefficient of $D_f(x_{N_2}^{(2)+}, m_2)$ in~\eqref{eq:noisy-46} equals $\eta + \frac{\alpha \eta - \eta_1 \eta_2}{\eta_2}$. Using $\eta D_f(x_{N_2}^{(2)+}, m_2)$ with part~(1) cancels $\eta \E[\langle W, m_2 \rangle]$ at cost $-\frac{\eta}{\eta_2}\E[\|W\|^2]$. In the remaining identity of~\cite[Corollary~4.3]{grimmer2026randomization} for $y$, substituting $x_{N_2}^{(2)+} = x_{N_1}^{(1)+} - \alpha g_{N_1}^{(1)} - \eta_2 m_2 - W$ into $\eta_2 D_f(x_{N_2}^{(2)+}, m_2)$ and $\frac{1}{2}\|y - x_{N_2}^{(2)+}\|^2$ cancels the $\eta_2 \langle W, m_2 \rangle$ terms identically, leaving the noisy remainder
+\[
+-\bigl\langle y - x_{N_1}^{(1)+} + (\alpha + \eta_2) g_{N_1}^{(1)},\, W \bigr\rangle - \frac{1}{2}\|W\|^2.
+\]
+The first term has zero expectation by conditional independence of $y$ and $W$ given $\mathcal{F}_{N_1}$, leaving only $-\frac{1}{2}\E[\|W\|^2]$ alongside the discarded nonnegative terms $\frac{1}{2}\|y - x_{N_2}^{(2)+}\|^2 + \alpha D_f(y, g_{N_1}^{(1)}) + \eta_2 D_f(y, m_2) + \eta_2 D_f(x_{N_2}^{(2)+}, g_{N_1}^{(1)})$. Collecting coefficients gives~\eqref{eq:noisy-47}.
+\end{proof}
+\uses{def:shifted-potential,eq:noisy-46,eq:noisy-pp,eq:noisy-47}\ReaderCites{grimmer2026randomization,bai2026nearoptimal}
+
+\begin{lemma}[Noisy randomized $3$-way composition]
+\label{lem:noisy-3way}\evidence{verify_rso3_rso4}
+Let $(A, B)$ be sampled according to Grimmer, Shu, and Wang's simple composition rule~\cite[eq.~(4.1)]{grimmer2026randomization}: $(a_1, b_1) = (\frac{4}{29}, \frac{27}{29})$ with probability $p = \frac{5}{21}$ and $(a_2, b_2) = (\frac{19}{29}, \frac{12}{29})$ with probability $1 - p = \frac{16}{21}$, with $q = \frac{118}{29}$. Let $h^{(1)}, h^{(2)}, h^{(3)}$ be independent randomized schedules of equal deterministic weight $\eta \ge 1$ with stochastic variance parameters at most $q_1, q_2, q_3$, respectively, and form $h = [h^{(1)},\, 1 + A\eta,\, h^{(2)},\, 1 + B\eta,\, h^{(3)}]$. Then $h$ has deterministic weight $q\eta$ and stochastic variance parameter at most
+\begin{equation}
+\label{eq:3way-var}
+q_h \;\le\; w_1 q_1 + w_2 q_2 + w_3 q_3 + C_{\mathrm{comp}},
+\end{equation}
+where $\lambda := (q - 1)(b_1 q - a_1 - 2)$, $w_1 = q^{-2} \approx 0.06040$, $w_2 = q^{-2}\bigl(p((2+a_1)^2 + \lambda(1+b_1)) + (1-p)\frac{q^2}{(2+b_2)^2}\bigr) \approx 0.33716$, $w_3 = 1$, and $C_{\mathrm{comp}} > 0$ is an explicit universal constant independent of $\eta, q_1, q_2, q_3, d, L, \sigma$.
+\uses{def:shifted-potential,lem:noisy-pairwise}\ReaderCites{grimmer2026randomization}
+\end{lemma}
+
+\begin{proof}
+Couple the two outcomes $h_{\mathrm{I}}, h_{\mathrm{II}}$ so that they share the oracle noise on phase~1 and use independent oracle noise on phases~2 and~3 (preserving the marginal expectations $\E[\widehat P_{h_{\mathrm{I}}}]$ and $\E[\widehat P_{h_{\mathrm{II}}}]$). For every nonnegative schedule of weight $\eta$, $\sum_i h_i^2 \le (\sum_i h_i)^2 = (\eta - 1)^2 < \eta^2$, so every phase noise vector $W_{\mathrm{I},2}, W_{\mathrm{I},3}, W_{\mathrm{II},3}, W_{\mathrm{II},23}$ satisfies $\E[\|W\|^2] \le C_W \eta^2 \bar\sigma^2$ for an absolute constant $C_W$ (e.g.\ $C_W \le 10$).
+
+Apply Lemma~\ref{lem:noisy-pairwise} to the four pairwise compositions and the two elimination steps in~\cite[Lemmas~4.4--4.5 and Section~4.4]{grimmer2026randomization}:
+\begin{itemize}
+\item On $h^{(\mathrm{I},1)}$,~\eqref{eq:noisy-46} and Lemma~\ref{lem:noisy-pairwise}(1) absorb $(1 + 3 a_1 + a_1^2)\eta \E[\langle W_{\mathrm{I},2}, m_2^{(\mathrm{I})} \rangle]$ at cost $O(\eta^2 \bar\sigma^2)$, leaving the zero-mean-shifted inner product $-(1 - 2a_1 - a_1^2)\eta \E[\langle W_{\mathrm{I},2}, g_{N_1} - m_2^{(\mathrm{I})} \rangle]$. Eliminating $g_{N_2}^{(\mathrm{I},2)}$ via~\cite[eq.~(4.15)]{grimmer2026randomization} contributes an additional linear coupling $-\frac{\eta}{1+a_1}\E[\langle W_{\mathrm{I},2}, g_{N_1} - m_2^{(\mathrm{I})} \rangle]$.
+\item On the outer composition of $h_{\mathrm{I}}$,~\eqref{eq:noisy-47} with $y = x_{N_3}^{(\mathrm{II},3)+}$ (independent of $W_{\mathrm{I},3}$ given $\mathcal{F}_{N_1}$) incurs only $O(\eta^2 \bar\sigma^2)$, and substituting $x_{N_3}^{(\mathrm{II},3)+} - x_{N_2}^{(\mathrm{I},2)+} = \eta((1+b_2)g_{N_1} + m_2^{(\mathrm{I})} - (2+b_2)m_{23}^{(\mathrm{II})}) - (1+b_1)\eta g_{N_1} + (W_{\mathrm{I},2} - W_{\mathrm{II},23})$ adds only $O(\eta^2 \bar\sigma^2)$ plus linear couplings $\eta \langle W_{\mathrm{I},2}, g_{N_1} - m_2^{(\mathrm{I})} \rangle$ and $\eta \langle W_{\mathrm{II},23}, g_{N_1} - m_{23}^{(\mathrm{II})} \rangle$ (cross-branch products $\langle W_{\mathrm{I},2}, m_{23}^{(\mathrm{II})} \rangle$ and $\langle W_{\mathrm{II},23}, m_2^{(\mathrm{I})} \rangle$ vanish in expectation by independence after phase~1).
+\item In the cross-branch four-term Fenchel--Young identity of~\cite[Section~4.4, p.~18]{grimmer2026randomization}, the noise shift produces the term $(2 + b_2)\eta\langle W_{\mathrm{I},2} - W_{\mathrm{II},23},\, m_{23}^{(\mathrm{II})} - g_{N_1} \rangle$, whose expectation equals $(2 + b_2)\eta\E[\langle W_{\mathrm{II},23},\, g_{N_1} - m_{23}^{(\mathrm{II})} \rangle]$ because $W_{\mathrm{I},2}$ is conditionally independent of $(g_{N_1}, m_{23}^{(\mathrm{II})})$ given $\mathcal{F}_{N_1}$.
+\item On $h^{(\mathrm{II},2)}$ (where $b_2(2+b_2) \le 1$),~\eqref{eq:noisy-46} and Lemma~\ref{lem:noisy-pairwise}(1) absorb the entire noise term using the discarded $(1 - 2b_2 - b_2^2)\|g_{N_2}^{(\mathrm{II},2)} - m_3^{(\mathrm{II})}\|^2$ term at cost $O(\eta^2 \bar\sigma^2)$. On the outer composition of $h_{\mathrm{II}}$, the shift term $(1 + a_2)\eta\langle W_{\mathrm{II},23}, g_{N_1} \rangle$ has zero expectation since $\E_{N_1}[W_{\mathrm{II},23}] = 0$; hence all surviving linear couplings in $W_{\mathrm{II},23}$ are those from the outer $h_{\mathrm{I}}$ step and the cross-branch identity above.
+\end{itemize}
+In~\cite[eq.~(4.11) and Section~4.4]{grimmer2026randomization}, with $\theta := \frac{p}{1-p}\frac{\lambda(2+b_2)}{q(1+a_2)}$, $C := \frac{(1 - 2a_1 - a_1^2)(1 + b_1)}{\lambda} + \frac{1 - a_1}{1 + a_1}(1 + b_1)^2$, and $t := (1 + b_1)(\frac{1}{2+b_2} + \frac{1}{q})$, the combined quadratic form in $u := g_{N_1} - m_2^{(\mathrm{I})}$ and $v := (2 + b_2)(g_{N_1} - m_{23}^{(\mathrm{II})})$ (up to the fixed positive rescaling of $v$) has $2 \times 2$ coefficient matrix $M_2 = \bigl(\begin{smallmatrix} \theta(C - 1) & -(1 - \theta) \\ -(1 - \theta) & 2 - \theta - t \end{smallmatrix}\bigr)$, which is strictly positive definite with $\lambda_{\min}(M_2) \approx 4.3608 \times 10^{-4} > 4.36 \times 10^{-4}$ (verified in exact arithmetic in \texttt{verification/verify\_rso3\_rso4.py}). Completing the square via Young's inequality absorbs all linear couplings $\eta \langle W_{\mathrm{I},2}, u \rangle$ and $\eta \langle W_{\mathrm{II},23}, v \rangle$ into $\frac{1}{2}\lambda_{\min}(M_2)\eta^2(\|u\|^2 + \|v\|^2)$ at cost $O(\lambda_{\min}(M_2)^{-1}\eta^2 \bar\sigma^2)$. Collecting the coefficients of $\widehat P_{h^{(1)}}, \widehat P_{h^{(2)}}, \widehat P_{h^{(3)}}$ and dividing by $(q\eta)^2$ yields~\eqref{eq:3way-var}.
+\end{proof}
+\uses{def:shifted-potential,lem:noisy-pairwise,eq:3way-var}\ReaderCites{grimmer2026randomization}
+
+\begin{lemma}[Bounded-variance randomized blocks with exponent $\beta$]
+\label{lem:bounded-var-rand-blocks}\evidence{verify_rso3_rso4}
+Let $\beta := \log_3(118/29) \approx 1.27742$. There exist universal constants $C_L, C_q > 0$ such that for every $\tau \ge 1$, there is a randomized stepsize schedule $R(\tau)$ of exact deterministic weight $\eta(R(\tau)) = \tau$, length $|R(\tau)| + 1 \le C_L \tau^{1/\beta}$, and stochastic variance parameter $q_{R(\tau)} \le C_q$.
+\uses{def:shifted-potential,lem:noisy-pairwise,lem:noisy-3way}\ReaderCites{grimmer2026randomization,bai2026nearoptimal}
+\end{lemma}
+
+\begin{proof}
+We adapt Bai and Zhou's variance-budget splitting~\cite[Definition~3.7 and Lemma~3.8]{bai2026nearoptimal} to the $3$-way randomized composition of Lemma~\ref{lem:noisy-3way} while maintaining exact deterministic weight $\eta = \tau$ throughout the recursion. Set $(\alpha_1, \alpha_2, \alpha_3) := (4, 1, \frac{2}{5})$. Exact rational arithmetic (\texttt{verification/verify\_rso3\_rso4.py}) gives
+\[
+\rho_w := w_1 \alpha_1 + w_2 \alpha_2 + w_3 \alpha_3 \approx 0.97875 < 1, \qquad \alpha_1 \alpha_2 \alpha_3 = \frac{8}{5} > 1.
+\]
+Let $C_\Pi > 0$ be a universal constant bounding the stochastic variance parameter of the base schedules defined below. Set $V_0 := \max\bigl\{\frac{C_{\mathrm{comp}}}{1 - \rho_w},\, 5 C_\Pi\bigr\}$ and $K_0 := 2 V_0$. We define $R(\tau, v)$ recursively on the domain $(\tau, v) \in [1, \infty) \times [\frac{2}{5} V_0, \infty)$ (note that whenever $v \ge V_0$, every child budget $\alpha_i v \ge \frac{2}{5} V_0$ remains in the domain):
+\begin{itemize}
+\item \emph{Base case ($\tau \in [1, q m_0)$, with $m_0 \ge 1$ a fixed constant):} Set $k := \lfloor \tau \rfloor \ge 1$ and $s_0 := \tau - k \in [0, 1)$, and construct the deterministic schedule $h = (1, \dots, 1, s_0)$ of $k - 1$ unit steps followed by $s_0$ (omitting $s_0$ if $s_0 = 0$) by composing \emph{right-to-left}:
+  first, for the single step $(s_0)$ of weight $1 + s_0 \in [1, 2)$, the algebraic identity~\eqref{eq:noisy-46} holds verbatim for $h^{(1)} = h^{(2)} = \emptyset$ ($\eta_1 = \eta_2 = 1$) and $\alpha = s_0 - 1 \in (-1, 0]$ (since $\eta_1 + \alpha = s_0 > 0$ and $D_f(x_1^+, g_1) = 0$), yielding $\E[\widehat P_{(s_0)}] \ge \frac{2 - s_0^2}{2}\E[\|g_0 - g_1\|^2] - s_0(1 + s_0)\E[\langle \epsilon_0, g_0 - g_1 \rangle] \ge -\frac{s_0^2(1 + s_0)^2}{2(2 - s_0^2)}\bar\sigma^2$, so $q_{(s_0)} \le \frac{s_0^2}{2 - s_0^2} \le 1$ (and $q_\emptyset = 0$ if $s_0 = 0$).
+  Second, prepend $k - 1$ unit steps from right to left by applying~\eqref{eq:noisy-46} with $h^{(1)} = \emptyset$ ($\eta_1 = 1$), $h^{(2)} = h_j$ of weight $\eta_2 = j + s_0$ ($j = 1, \dots, k - 1$), and $\alpha = 0$. Applying Lemma~\ref{lem:noisy-pairwise}(1) to $\eta_2 D_f(x_{N_2}^{(2)+}, m_2) + \eta_2 \langle W, m_2 \rangle$ and completing the square on $\frac{\eta_2}{2}\|g_0 - m_2\|^2 - \langle W, g_0 - m_2 \rangle$ gives
+  \[
+  \eta_2\,\E\Bigl[\widehat P_{h_{j+1}} - \frac{(\eta_2 + 1)^2}{\eta_2^2}\widehat P_{h_j}\Bigr] \ge -\Bigl(1 + \frac{1}{2\eta_2}\Bigr)\E[\|W\|^2].
+  \]
+  Since $\E[\|W\|^2] \le (j + s_0^2)\bar\sigma^2 \le (\eta_2 + 1)\bar\sigma^2$, dividing by $\frac{\bar\sigma^2}{2}\eta_2(\eta_2 + 1)^2$ yields $q_{h_{j+1}} - q_{h_j} \le \frac{2 + 1/\eta_2}{\eta_2(\eta_2 + 1)}$. Summing over $j \ge 1$ bounds $q_h \le C_\Pi$ by a universal constant (e.g.\ $C_\Pi = 4$) uniformly for all $\tau \ge 1$, with exact weight $\tau$ and length $k = \lfloor \tau \rfloor$.
+\item \emph{Three-way case ($\tau \ge q m_0$ and $v \ge V_0$):} Compose three independent blocks $R(\tau/q, \alpha_1 v)$, $R(\tau/q, \alpha_2 v)$, $R(\tau/q, \alpha_3 v)$ via Lemma~\ref{lem:noisy-3way}. All three inputs have exact deterministic weight $\tau / q$, so Lemma~\ref{lem:noisy-3way} applies verbatim and outputs a schedule of exact deterministic weight $q(\tau/q) = \tau$ and variance parameter at most $\rho_w v + C_{\mathrm{comp}} \le v$.
+\item \emph{Tail-peeling case ($\tau \ge q m_0$ and $v \in [\frac{2}{5} V_0, V_0)$):} Choose a fixed constant $d_0 \ge 2$ (depending only on $C_S$, $K_0$, and $C_\Pi$) and define $A_d := \mathrm{ConPP}(R(m_d/d, K_0), A_{d+1})$ for $d \ge d_0$ with $m_{d_0} := \tau$ and $m_{d+1} := \frac{d - 1}{d + 1} m_d$, stopping at the exact-weight unit-step base block of weight $m_d$ when $m_d / d < m_0$. Because $m_d = \frac{d_0(d_0-1)}{d(d-1)}\tau$, termination occurs at $d = \Theta(\tau^{1/3})$ with $m_d = \Theta(\tau^{1/3})$, so the terminal base block has variance parameter at most $C_\Pi$ and length $\lfloor m_d \rfloor = O(\tau^{1/3}) \ll \tau^{1/\beta}$. Because the exact PP join $\alpha \eta = \eta_1 \eta_2$ satisfies
+\[
+\frac{m_d}{d} + \frac{d - 1}{d + 1} m_d + \frac{(m_d/d)\bigl(\frac{d - 1}{d + 1} m_d\bigr)}{m_d} = m_d
+\]
+identically, every $A_d$ has exact deterministic weight $m_d$ (and in particular $A_{d_0}$ has exact weight $\tau$). Writing $S_2(B) := \eta(B)^{-2} \E[\sum_i B_i^2]$, induction gives $S_2(A_d) \le C_S / d$ for all $d \ge d_0$ with $C_S := 5 q^2$. By~\eqref{eq:noisy-pp}, each PP join adds $O(d^{-2})$ to $q_{A_d}$, so choosing $d_0$ sufficiently large makes the accumulated tail-peeling error at most $C_\Pi$, giving $q_{A_{d_0}} \le C_\Pi + C_\Pi = 2 C_\Pi \le \frac{2}{5} V_0 \le v$.
+\end{itemize}
+Since $\alpha_1 \alpha_2 \alpha_3 = 8/5 > 1$, there exists $\gamma > 0$ such that $\frac{1}{3}(\alpha_1^{-\gamma} + \alpha_2^{-\gamma} + \alpha_3^{-\gamma}) < 1$. Standard induction (as in~\cite[Lemma~3.8]{bai2026nearoptimal}) shows $|R(\tau, v)| + 1 \le C_L \tau^{1/\beta} (1 + v^{-\gamma})$, and setting $R(\tau) := R(\tau, K_0)$ completes the proof.
+\end{proof}
+\uses{lem:noisy-pairwise,lem:noisy-3way}\ReaderCites{bai2026nearoptimal}
+
+\begin{theorem}[Exact exponent-level SGD phase transition at $\alpha_c = 1/2$]
+\label{thm:asymptotic-phase-transition}
+Let $L, D > 0$, $\alpha \ge 0$, and $c_0 > 0$, and consider bounded-variance SGD with variance scaling $\sigma^2 = c_0 N^{-2\alpha} L^2 D^2$ in dimension $d \ge N + 1$. Set $\alpha_{\mathrm{silv}} := \log_2(1 + \sqrt{2}) \approx 1.27155$ and $\beta := \log_3(118/29) \approx 1.27742 > \alpha_{\mathrm{silv}}$.
+\begin{enumerate}
+\item \emph{High-noise complete resistance ($\alpha \le 1/2$):} For every $\alpha < 1/2$ (and all sufficiently large $N$), and for $\alpha = 1/2$ whenever $c_0 > 1/4$ (and all sufficiently large $N$; or $c_0 \ge 4/9$ for all $N \ge 1$), Grimmer--Shen's uncapped fixed schedule $h^\star$ is pathwise minimax optimal against all deterministic, randomized, adaptive, and clairvoyant schedules $h \in \R^N$ (zero gain, even in leading constant).
+\item \emph{Low-noise polynomial-factor randomized acceleration ($\alpha > 1/2$):} For every $\alpha > 1/2$, there exists a randomized stepsize schedule of length $N$ achieving
+\begin{equation}
+\label{eq:rand-exponent}
+\sup_{p \in \mathcal{P}(L, D, \sigma^2)} \E[f(x_N) - f(x^\star)] \;\le\; C\, L D^2\, N^{-\min\!\left\{\beta,\; \frac{\beta + (2\beta - 2)\alpha}{2\beta - 1}\right\}} \log(N + 2),
+\end{equation}
+for a constant $C > 0$ depending only on $c_0$. In contrast, every deterministic predetermined nonnegative schedule $h \in \R_{\ge 0}^N$ incurs worst-case error $\Omega(L D^2 N^{-\min\{\alpha_{\mathrm{silv}},\, \frac{\alpha_{\mathrm{silv}} + (2\alpha_{\mathrm{silv}}-2)\alpha}{2\alpha_{\mathrm{silv}}-1}\} - o(1)})$~\cite[Theorem~2.2]{bai2026nearoptimal} (see also~\cite{ye2026silver} and, according to its published abstract,~\cite{dambrosio2026sgd}). Since $\frac{\beta + (2\beta - 2)\alpha}{2\beta - 1} > \frac{\alpha_{\mathrm{silv}} + (2\alpha_{\mathrm{silv}} - 2)\alpha}{2\alpha_{\mathrm{silv}} - 1}$ for every $\alpha > 1/2$, randomization beats every deterministic predetermined nonnegative SGD schedule by a polynomial factor in $N$ across the entire regime $\alpha > 1/2$.
+\end{enumerate}
+\uses{cor:hh-resistance,thm:threshold-law,lem:bounded-var-rand-blocks}\ReaderCites{bai2026nearoptimal,ye2026silver,dambrosio2026sgd,grimmer2026randomization}
+\end{theorem}
+
+\begin{proof}
+Part~(1) follows directly from Corollary~\ref{cor:hh-resistance} and Theorem~\ref{thm:threshold-law}(3): for $\alpha < 1/2$ (large $N$) or $\alpha = 1/2$ with $c_0 > 1/4$ (large $N$), we have $\sigma^2 \ge \sigma^2_{\mathrm{HH}}(N, L, D)$.
+
+For part~(2), write $Q_{|A|}^\star := \langle g_{|A|}, x_{|A|} \rangle - f(x_{|A|}) - \frac{1}{2}\|g_{|A|}\|^2 \ge 0$ for the $1$-smooth convex interpolation gap between $x^\star = 0$ and $x_{|A|}$. Observe first that for any randomized block $A$ satisfying~\eqref{eq:noisy-s-comp} with weight $\eta$ and variance parameter $q_A$, evaluating the dual form of $\widehat P_{A, f, x_0}$ at $u = x^\star = 0$ gives
+\[
+\frac{1}{2}\|x_{|A|}\|^2 + (\eta - 1) f(x_{|A|}) + \frac{\eta(\eta - 1)}{2}\|g_{|A|}\|^2 - (\eta + 1) Q_{|A|}^\star \le \frac{1}{2}\|x_0 - \Delta_A\|^2 - \widehat P_{A, f, x_0},
+\]
+where we used $\eta Q_{|A|}^\star \ge 0$. Taking expectations and using $\E[\|x_0 - \Delta_A\|^2] \le \|x_0\|^2 + \eta^2 \bar\sigma^2$ yields
+\begin{align*}
+&\E\Bigl[\frac{1}{2}\|x_{|A|}\|^2 + (\eta - 1) f(x_{|A|}) + \frac{\eta(\eta - 1)}{2}\|g_{|A|}\|^2 - (\eta + 1) Q_{|A|}^\star\Bigr] \\
+&\qquad \le \frac{1}{2}\|x_0\|^2 + \frac{\bar\sigma^2}{2}\, \eta^2 (q_A + 1).
+\end{align*}
+This is the exact hypothesis used in Bai and Zhou's proof of the PD join~\cite[Theorem~3.4(iii)]{bai2026nearoptimal}, so~\cite[eq.~(3.11)--(3.12)]{bai2026nearoptimal} holds verbatim for every randomized block $A$ from Lemma~\ref{lem:bounded-var-rand-blocks} with $q(A)$ replaced by $C_q + 1$.
+
+Now fix $\alpha > 1/2$.
+\begin{itemize}
+\item If $\alpha \ge \beta$, or if $1/2 < \alpha < \beta$ and $M := \lfloor N^{\frac{2\alpha - 1}{2\beta - 1}} \rfloor > N/4$, choose $\tau = \Theta(N^\beta)$ so that $|R(\tau)| \le N$ and run a single block $R(\tau)$ (padded with zeros if needed; for bounded $N < C_L$, fall back to the constant-step HH schedule $h_j = 1$, absorbed into $C$). Evaluating $\widehat P_{R(\tau)}$ at $u = 0$ gives $\E[f(x_N) - f(x^\star)] \le \frac{L D^2}{2\eta} + \frac{\sigma^2}{2L} \eta(C_q + 1) = O(L D^2 (N^{-\beta} + N^{\beta - 2\alpha}))$. When $\alpha \ge \beta$ this is $O(L D^2 N^{-\beta})$; when $1/2 < \alpha < \beta$ and $M > N/4$, we have $N^{\frac{2\beta - 2\alpha}{2\beta - 1}} < 4$, hence $N^{2\beta - 2\alpha} = O(1)$, so $N^{-\beta} + N^{\beta - 2\alpha} = O(N^{-\frac{\beta + (2\beta - 2)\alpha}{2\beta - 1}})$ with a constant independent of $\alpha$.
+\item If $1/2 < \alpha < \beta$ and $1 \le M \le N/4$, when $M < \lceil C_L \rceil + 1$ fall back to the pure HH constant-step schedule $h_j = 1$ (giving $O(L D^2 (N^{-1} + N^{-2\alpha}\log(N + 2))) = O(L D^2 N^{-\frac{\beta + (2\beta - 2)\alpha}{2\beta - 1}} \log(N + 2))$ since $M = O(1)$). Otherwise choose $\tau = \Theta(M^\beta)$ so that $|R(\tau)| + 1 \le M$. Start with a pure HH suffix $B$ of length $\lfloor N/2 \rfloor$ with constant stepsize $h_j = 1$ (so $D_0(B) = 2\lfloor N/2 \rfloor + 1 = \Theta(N)$ and $\nu(B) = \sum_{j=0}^{\lfloor N/2 \rfloor - 1} \frac{1}{2j+1} = O(\log(N + 2))$), and prepend $K := \lfloor N / (2M) \rfloor$ independent copies of $R(\tau)$ via Bai--Zhou's PD join~\cite[Definition~3.3]{bai2026nearoptimal}. Each PD join increases $D_0$ by at least $2 \eta(R(\tau)) = \Theta(M^\beta)$ and increases $\nu$ by $\frac{\eta(R(\tau))^2 (C_q + 1)}{D_0^{\mathrm{new}}} + \frac{s^2}{D_0^{\mathrm{old}}} = O\!\bigl(\frac{M^{2\beta}}{D_0^{\mathrm{old}}}\bigr)$. After $K$ joins,
+\begin{align*}
+D_0(h) &\ge D_0(B) + c_1 K M^\beta = \Omega(N M^{\beta - 1}), \\
+\nu(h) &\le \nu(B) + c_2 \sum_{k=1}^K \frac{M^{2\beta}}{N + k M^\beta} = O(M^\beta \log(N + 2)).
+\end{align*}
+By~\cite[Theorem~3.4(iii)]{bai2026nearoptimal},
+\begin{align*}
+\E[f(x_N) - f(x^\star)]
+&\le \frac{L D^2}{2 D_0(h)} + \frac{\sigma^2}{2L} \nu(h) \\
+&= O\!\left(L D^2 \Bigl(N^{-1} M^{-(\beta - 1)} + N^{-2\alpha} M^\beta \log(N + 2)\Bigr)\right).
+\end{align*}
+Substituting $M = \Theta(N^{\frac{2\alpha - 1}{2\beta - 1}})$ balances both exponents to $\frac{\beta + (2\beta - 2)\alpha}{2\beta - 1}$, proving~\eqref{eq:rand-exponent}. Finally, $\frac{\dd}{\dd \beta}\bigl(\frac{\beta + (2\beta-2)\alpha}{2\beta-1}\bigr) = \frac{2\alpha - 1}{(2\beta - 1)^2} > 0$ for all $\alpha > 1/2$, confirming the strict polynomial-factor separation over the deterministic minimax exponent.
+\end{itemize}
+\end{proof}
+\uses{cor:hh-resistance,thm:threshold-law,lem:bounded-var-rand-blocks,eq:rand-exponent}\ReaderCites{bai2026nearoptimal,ye2026silver,dambrosio2026sgd}

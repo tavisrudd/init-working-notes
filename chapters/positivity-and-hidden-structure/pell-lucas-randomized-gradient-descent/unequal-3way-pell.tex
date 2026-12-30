@@ -1,0 +1,231 @@
+\section{Unequal-Weight 3-Way Composition and Pell--Lucas Schedules}\label{sec:unequal-3way}\ReaderFocus{thm:pell-lucas-schedule}
+
+In \cite{grimmer2026randomization}, three equal-weight randomized $s$-composable schedules are concatenated via a binary random pair $(A,B)$, yielding $\beta = \log_3(118/29) \approx 1.27742$.
+In \cite{zhang2026breaking}, deterministic-horizon randomized gradient descent reached $32/25 = 1.280$ using a $5$-block Swap-Sym tree (and $13/10 = 1.300$ with variable-horizon Markov conditioning).
+We generalize the $3$-way binary composition of \cite{grimmer2026randomization} to \emph{unequal} block weights $(w_1,w_2,w_3)$, obtaining a strictly deterministic-horizon Pell--Lucas recursion that beats $32/25 = 1.280$ using three blocks and a single coin flip per composition.
+
+We first recall the pairwise composition inequalities of \cite{grimmer2026randomization}.
+
+\begin{lemma}[Pairwise composition inequalities {\cite[Lemma~4.2 and Corollary~4.3]{grimmer2026randomization}}]\label{lem:pairwise-gsw}\uses{def:harmonic-scomp,eq:potential-def}\ReaderCites{grimmer2026randomization}
+Let $h = [h^{(1)}, 1+\alpha, h^{(2)}]$ with $\alpha \ge 0$, where $h^{(1)}, h^{(2)}$ have weights $\eta_1, \eta_2 > 0$, so $h$ has weight $\eta = \eta_1 + \eta_2 + \alpha$.
+Denote by $x_{N_1}^{(1)+}, g_{N_1}^{(1)}$ and $x_{N_2}^{(2)+}, g_{N_2}^{(2)}, m_2$ the terminal shifted iterates, normalized gradients, and second-phase average gradient. Then:
+\begin{enumerate}
+\item[\textup{(a)}] For every $f\in\mathcal{F}_L(\R^d)$ and $x_0\in\R^d$,
+\begin{align}
+  P_h - P_{h^{(1)}} - P_{h^{(2)}}
+  &\ge (\eta_1+\alpha)\bigl(\phi(x_{N_1}^{(1)+}) - \phi(x_{N_2}^{(2)+})\bigr) \nonumber\\
+  &\quad + \frac{L(\eta_1^2-\alpha^2)}{2}\|g_{N_1}^{(1)}\|^2
+  - \frac{L(\eta^2-\eta_2^2)}{2}\|g_{N_2}^{(2)}\|^2, \label{eq:gsw-42} \\
+  \frac{\eta_2+\alpha}{\eta_1+\alpha}\!\left(P_h - P_{h^{(1)}} - \frac{\eta^2}{\eta_2^2}P_{h^{(2)}}\right)
+  &\ge \eta D_f(x_{N_1}^{(1)+}, m_2)
+  + \left(\eta_2+\alpha+\frac{\alpha\eta}{\eta_2}\right)D_f(x_{N_2}^{(2)+}, m_2) \nonumber\\
+  &\quad + \eta_1 D_f(x_{N_2}^{(2)+}, g_{N_1}^{(1)})
+  + \frac{L}{2}(\eta_1\eta_2 - \alpha\eta)\|g_{N_1}^{(1)} - m_2\|^2. \label{eq:gsw-46}
+\end{align}
+In particular, if $h^{(1)}, h^{(2)}$ are independent randomized $s$-composable and $\alpha\eta \le \eta_1\eta_2$, then $h$ is randomized $s$-composable.
+\item[\textup{(b)}] If $\alpha\eta \ge \eta_1\eta_2$, then for every comparison point $y\in\mathrm{dom}\,\phi$,
+\begin{align}\label{eq:gsw-47}
+  P_h - P_{h^{(1)}} - \frac{\eta^2}{\eta_2^2}P_{h^{(2)}}
+  &\ge \frac{(\eta_1+\alpha)(\alpha\eta - \eta_1\eta_2)}{\eta_2^2(\eta_2+\alpha)}
+  \bigg((\eta_2+\alpha)\bigl(\phi(x_{N_1}^{(1)+}) - \phi(y)\bigr) \nonumber\\
+  &\qquad\qquad - \frac{L}{2}\|y - x_{N_1}^{(1)+}\|^2
+  - \frac{L(\eta_2+\alpha)^2}{2}\|g_{N_1}^{(1)}\|^2\bigg).
+\end{align}
+\end{enumerate}
+\end{lemma}
+
+Now fix positive weights $w_1, w_2, w_3 > 0$, positive parameters $a_1, b_1, a_2, b_2 > 0$ with $a_1 + b_1 = a_2 + b_2$, and $p \in (0, 1)$.
+Define
+\begin{equation}\label{eq:unequal-consts}
+\begin{aligned}
+  q &:= w_1 + w_2 + w_3 + a_1 + b_1, &
+  W_{12} &:= w_1 + w_2 + a_1, \\
+  W_{23} &:= w_2 + w_3 + b_2, &
+  \lambda &:= \frac{(q - w_3)(b_1 q - W_{12} w_3)}{w_3^2}, \\
+  \theta &:= \frac{p}{1-p}\cdot\frac{\lambda W_{23}}{q(w_1 + a_2)}, &
+  t &:= (w_3 + b_1)\left(\frac{1}{W_{23}} + \frac{1}{q}\right), \\
+  \kappa &:= \frac{w_1 + a_1}{w_2 + a_1}(w_1 w_2 - a_1 W_{12}) + \frac{\lambda(w_3 + b_1)(w_2 - a_1)}{w_2 + a_1}, &
+  C &:= \frac{(w_3 + b_1)\kappa}{\lambda w_2^2}, \\
+  K &:= (w_3 + b_1)\!\left(1 + \frac{w_3 + b_1}{w_2 + a_1} + \frac{w_1(w_1 + a_1)}{\lambda(w_2 + a_1)}\right).
+\end{aligned}
+\end{equation}
+
+\begin{theorem}[Unequal-weight 3-way binary randomized $s$-composition]\label{thm:unequal-3way}\uses{def:harmonic-scomp,lem:pairwise-gsw,eq:unequal-consts,eq:unequal-conds}\ReaderCites{grimmer2026randomization}
+Suppose the parameters $w_1,w_2,w_3,a_1,b_1,a_2,b_2>0$ with $a_1+b_1=a_2+b_2$ and $p\in(0,1)$ satisfy
+\begin{equation}\label{eq:unequal-conds}
+\begin{aligned}
+  \lambda &> 0, &
+  b_2 W_{23} &\le w_2 w_3, &
+  C &> 1, &
+  t &\ge 1, \\
+  \theta K &\ge W_{23}, &
+  \theta(w_3 + b_1) &\le W_{23}\!\left(1 - \frac{w_3 + b_1}{q}\right), \\
+  \theta(C - 1)(2 - \theta - t) &\ge (1 - \theta)^2.
+\end{aligned}
+\end{equation}
+Let $h^{(1)}, h^{(2)}, h^{(3)}$ be independent randomized $s$-composable schedules of weights $w_1\eta, w_2\eta, w_3\eta$ ($\eta > 0$), and let $(A,B)$ be sampled independently as $(a_1,b_1)$ with probability $p$ and $(a_2,b_2)$ with probability $1-p$.
+Then the concatenation
+\[
+  h = \bigl[h^{(1)},\; 1 + A\eta,\; h^{(2)},\; 1 + B\eta,\; h^{(3)}\bigr]
+\]
+is randomized $s$-composable of deterministic weight $q\eta$.
+\end{theorem}
+
+\begin{proof}
+By homogeneity of \eqref{eq:unequal-consts}--\eqref{eq:unequal-conds} in $(w_1,w_2,w_3,a_1,b_1,a_2,b_2)$, we may absorb $\eta$ into the weights and assume $\eta = 1$.
+Since $a_1 + b_1 = a_2 + b_2$, both outcomes
+\[
+  h_{\mathrm{I}} := \bigl[h^{(\mathrm{I},1)},\, 1+b_1,\, h^{(3)}\bigr], \qquad
+  h_{\mathrm{II}} := \bigl[h^{(1)},\, 1+a_2,\, h^{(\mathrm{II},2)}\bigr]
+\]
+have deterministic weight $q$, where $h^{(\mathrm{I},1)} := [h^{(1)}, 1+a_1, h^{(2)}]$ has weight $W_{12}$ and $h^{(\mathrm{II},2)} := [h^{(2)}, 1+b_2, h^{(3)}]$ has weight $W_{23}$.
+Coupling outcomes $\mathrm{I}$ and $\mathrm{II}$ to share the first phase $h^{(1)}$ preserves the marginal expectations $\E[P_{h_{\mathrm{I}}}]$ and $\E[P_{h_{\mathrm{II}}}]$, while making their first-phase terminal points and gradients coincide: $x_1^+ := x_{N_1}^{(\mathrm{I},1)+} = x_{N_1}^{(\mathrm{II},1)+}$ and $g_1 := g_{N_1}^{(\mathrm{I},1)} = g_{N_1}^{(\mathrm{II},1)}$.
+Write $x_2^{\mathrm{I}+} := x_{N_2}^{(\mathrm{I},2)+}$, $g_2^{\mathrm{I}} := g_{N_2}^{(\mathrm{I},2)}$, $m_2^{\mathrm{I}} := (x_{0}^{(\mathrm{I},2)} - x_2^{\mathrm{I}+})/w_2$, $x_3^{\mathrm{II}+} := x_{N_3}^{(\mathrm{II},3)+}$, and $m_{23}^{\mathrm{II}} := (x_{0}^{(\mathrm{II},2)} - x_3^{\mathrm{II}+})/W_{23}$.
+Let $u := g_1 - m_2^{\mathrm{I}}$ and $v := g_1 - m_{23}^{\mathrm{II}}$.
+
+\emph{Step 1 (Outcome $\mathrm{I}$).}
+Applying \eqref{eq:gsw-46} to $h^{(\mathrm{I},1)}$ with $(\eta_1,\alpha,\eta_2)=(w_1,a_1,w_2)$ and discarding the first two nonnegative $D_f$ terms gives
+\begin{equation}\label{eq:u-step1a}
+  P_{h^{(\mathrm{I},1)}} - P_{h^{(1)}} - \frac{W_{12}^2}{w_2^2}P_{h^{(2)}}
+  \ge \frac{w_1(w_1+a_1)}{w_2+a_1}D_f(x_2^{\mathrm{I}+}, g_1)
+  + \frac{L}{2}\frac{w_1+a_1}{w_2+a_1}(w_1 w_2 - a_1 W_{12})\|u\|^2.
+\end{equation}
+Since $\lambda > 0$, we have $b_1 q > W_{12} w_3$, so \eqref{eq:gsw-47} applies to $h_{\mathrm{I}} = [h^{(\mathrm{I},1)}, 1+b_1, h^{(3)}]$ with $(\eta_1,\alpha,\eta_2)=(W_{12},b_1,w_3)$ and comparison point $y = x_3^{\mathrm{II}+} \in \mathrm{dom}\,\phi$.
+Because $x_2^{\mathrm{I}+} = x_1^+ - a_1 g_1 - w_2 m_2^{\mathrm{I}}$, $x_3^{\mathrm{II}+} = x_1^+ - a_2 g_1 - W_{23} m_{23}^{\mathrm{II}}$, and $a_1 - a_2 = b_2 - b_1$, we have the exact identity
+\begin{equation}\label{eq:u-disp}
+  x_3^{\mathrm{II}+} - x_2^{\mathrm{I}+}
+  = W_{23} v - w_2 u - (w_3 + b_1) g_1.
+\end{equation}
+Using $\phi(x_2^{\mathrm{I}+}) - \phi(x_3^{\mathrm{II}+}) = D_f(x_2^{\mathrm{I}+}, g_1) - D_f(x_3^{\mathrm{II}+}, g_1) - L\langle x_3^{\mathrm{II}+} - x_2^{\mathrm{I}+}, g_1\rangle$ and expanding the square in \eqref{eq:gsw-47}, the inner products with $g_1$ cancel, leaving
+\begin{align}\label{eq:u-step1b}
+  P_{h_{\mathrm{I}}} - P_{h^{(\mathrm{I},1)}} - \frac{q^2}{w_3^2}P_{h^{(3)}}
+  &\ge \lambda D_f(x_2^{\mathrm{I}+}, g_1) - \lambda D_f(x_3^{\mathrm{II}+}, g_1) \nonumber\\
+  &\quad - \frac{\lambda L}{2(w_3+b_1)}\|W_{23} v - w_2 u\|^2
+  + \frac{\lambda(w_3+b_1)L}{2}\bigl(\|g_1\|^2 - \|g_2^{\mathrm{I}}\|^2\bigr).
+\end{align}
+To eliminate $g_2^{\mathrm{I}}$, expand $P_{h^{(2)}} = \frac{L w_2^2}{2}(\|m_2^{\mathrm{I}}\|^2 - \|g_2^{\mathrm{I}}\|^2) - w_2 D_f(x_2^{\mathrm{I}+}, m_2^{\mathrm{I}})$ using $x_1^+ - x_2^{\mathrm{I}+} = a_1 g_1 + w_2 m_2^{\mathrm{I}}$ and $D_f(x_1^+, g_1) = 0$:
+\begin{align}\label{eq:u-step1c}
+  \frac{L}{2}\bigl(\|g_1\|^2 - \|g_2^{\mathrm{I}}\|^2\bigr) - \frac{1}{w_2^2}P_{h^{(2)}}
+  &= \frac{1}{w_2+a_1}\!\left(D_f(x_1^+, m_2^{\mathrm{I}}) + D_f(x_2^{\mathrm{I}+}, g_1) + \frac{a_1}{w_2}D_f(x_2^{\mathrm{I}+}, m_2^{\mathrm{I}})\right) \nonumber\\
+  &\quad + \frac{L(w_2 - a_1)}{2(w_2 + a_1)}\|u\|^2 \nonumber\\
+  &\ge \frac{1}{w_2 + a_1}D_f(x_2^{\mathrm{I}+}, g_1) + \frac{L(w_2 - a_1)}{2(w_2 + a_1)}\|u\|^2.
+\end{align}
+Adding \eqref{eq:u-step1a}, \eqref{eq:u-step1b}, and $\lambda(w_3+b_1)$ times \eqref{eq:u-step1c}, noting that all subtracted block potentials have nonnegative coefficients, and taking expectations (using independence and randomized $s$-composability of $h^{(1)},h^{(2)},h^{(3)}$) yields
+\begin{align}\label{eq:u-I-final}
+  \E[P_{h_{\mathrm{I}}}]
+  &\ge \frac{\lambda K}{w_3+b_1}\E[D_f(x_2^{\mathrm{I}+}, g_1)]
+  - \lambda\E[D_f(x_3^{\mathrm{II}+}, g_1)] \nonumber\\
+  &\quad + \frac{L}{2}\E\!\left[\kappa\|u\|^2 - \frac{\lambda}{w_3+b_1}\|W_{23}v - w_2 u\|^2\right].
+\end{align}
+
+\emph{Step 2 (Outcome $\mathrm{II}$).}
+Since $b_2 W_{23} \le w_2 w_3$, Lemma~\ref{lem:pairwise-gsw}(a) implies that $h^{(\mathrm{II},2)}$ is randomized $s$-composable of weight $W_{23}$.
+Applying \eqref{eq:gsw-42} to $h_{\mathrm{II}} = [h^{(1)}, 1+a_2, h^{(\mathrm{II},2)}]$ with $(\eta_1,\alpha,\eta_2)=(w_1,a_2,W_{23})$ and eliminating $\|g_{N_3}^{(\mathrm{II},3)}\|^2$ via $P_{h^{(\mathrm{II},2)}} = \frac{L W_{23}^2}{2}(\|m_{23}^{\mathrm{II}}\|^2 - \|g_{N_3}^{(\mathrm{II},3)}\|^2) - W_{23} D_f(x_3^{\mathrm{II}+}, m_{23}^{\mathrm{II}})$ gives
+\begin{align*}
+  P_{h_{\mathrm{II}}} - P_{h^{(1)}} - \frac{q^2}{W_{23}^2}P_{h^{(\mathrm{II},2)}}
+  &\ge (w_1 + a_2)\bigl(\phi(x_1^+) - \phi(x_3^{\mathrm{II}+})\bigr)
+  + \frac{L(w_1^2 - a_2^2)}{2}\|g_1\|^2 \\
+  &\quad - \frac{L(q^2 - W_{23}^2)}{2}\|m_{23}^{\mathrm{II}}\|^2
+  + \frac{q^2 - W_{23}^2}{W_{23}}D_f(x_3^{\mathrm{II}+}, m_{23}^{\mathrm{II}}).
+\end{align*}
+Substituting $x_1^+ - x_3^{\mathrm{II}+} = (q - w_1)g_1 - W_{23}v$, $\phi(x_1^+) - \phi(x_3^{\mathrm{II}+}) = L(q-w_1)\|g_1\|^2 - L W_{23}\langle g_1, v\rangle - D_f(x_3^{\mathrm{II}+}, g_1)$, $\|m_{23}^{\mathrm{II}}\|^2 = \|g_1\|^2 - 2\langle g_1, v\rangle + \|v\|^2$, and $q^2 - W_{23}^2 = (w_1+a_2)(q+W_{23})$, the $\|g_1\|^2$ terms cancel identically because $2(q-w_1) + (w_1-a_2) - (q+W_{23}) = 0$.
+Taking expectations yields
+\begin{align}\label{eq:u-II-final}
+  \E[P_{h_{\mathrm{II}}}]
+  &\ge (w_1+a_2)\bigg(\frac{q+W_{23}}{W_{23}}\E[D_f(x_3^{\mathrm{II}+}, m_{23}^{\mathrm{II}})]
+  - \E[D_f(x_3^{\mathrm{II}+}, g_1)] \nonumber\\
+  &\qquad\qquad\qquad + Lq\E[\langle g_1, v\rangle]
+  - \frac{L(q+W_{23})}{2}\E[\|v\|^2]\bigg).
+\end{align}
+
+\emph{Step 3 (Cross-realization combination).}
+Expanding the four Fenchel--Young gaps (in which $\phi$ and $\phi^*$ cancel) and using \eqref{eq:u-disp} yields the exact cross-realization identity
+\begin{align}\label{eq:u-cross}
+  0 &= W_{23}\bigl(-D_f(x_2^{\mathrm{I}+}, g_1) + D_f(x_3^{\mathrm{II}+}, g_1) \nonumber\\
+  &\qquad\qquad + D_f(x_2^{\mathrm{I}+}, m_{23}^{\mathrm{II}}) - D_f(x_3^{\mathrm{II}+}, m_{23}^{\mathrm{II}})\bigr) \nonumber\\
+  &\quad - L(w_3+b_1)W_{23}\langle g_1, v\rangle + L W_{23}^2\|v\|^2 - L w_2 W_{23}\langle u, v\rangle.
+\end{align}
+Multiply \eqref{eq:u-I-final} by $p$, \eqref{eq:u-II-final} by $1-p$, add $\frac{p\lambda}{(w_3+b_1)\theta}$ times the expectation of \eqref{eq:u-cross}, and use $(1-p)(w_1+a_2) = \frac{p\lambda W_{23}}{q\theta}$ from \eqref{eq:unequal-consts}.
+The $\langle g_1, v\rangle$ terms cancel identically, and completing the square in $(w_2 u, W_{23} v)$ yields
+\begin{align*}
+  \E[P_h]
+  &\ge \frac{p\lambda}{(w_3+b_1)\theta}\Bigg[
+    (\theta K - W_{23})\E[D_f(x_2^{\mathrm{I}+}, g_1)] \\
+  &\quad + \left(W_{23}\!\left(1 - \frac{w_3+b_1}{q}\right) - \theta(w_3+b_1)\right)\E[D_f(x_3^{\mathrm{II}+}, g_1)] \\
+  &\quad + W_{23}(t - 1)\E[D_f(x_3^{\mathrm{II}+}, m_{23}^{\mathrm{II}})]
+    + W_{23}\E[D_f(x_2^{\mathrm{I}+}, m_{23}^{\mathrm{II}})] \\
+  &\quad + \frac{L}{2}\theta(C-1)\E\!\left[\left\|w_2 u - \frac{1-\theta}{\theta(C-1)}W_{23}v\right\|^2\right] \\
+  &\quad + \frac{L}{2}\left(2 - \theta - t - \frac{(1-\theta)^2}{\theta(C-1)}\right)\E[\|W_{23}v\|^2]
+  \Bigg].
+\end{align*}
+Every $D_f$ term is nonnegative by the Fenchel--Young inequality (including $D_f(x_2^{\mathrm{I}+}, m_{23}^{\mathrm{II}})$ since both realizations act on the same $f$), and every coefficient is nonnegative by \eqref{eq:unequal-conds} (with $\lambda > 0$, $p \in (0,1)$, and $C > 1$ ensuring $\theta > 0$ and $\theta(C-1) > 0$). Thus $\E[P_h] \ge 0$.
+\end{proof}\uses{def:harmonic-scomp,lem:pairwise-gsw,eq:unequal-consts,eq:unequal-conds}
+
+We now instantiate Theorem~\ref{thm:unequal-3way} as a strictly deterministic-horizon Pell--Lucas recursion.
+Define the Pell--Lucas half-numbers by $L_0 = 1$, $L_1 = 3$, and $L_{m+1} = 2L_m + L_{m-1}$ for $m \ge 1$, so that
+\begin{equation}\label{eq:pell-lucas}
+  L_m = \frac{(1+\sqrt{2})^{m+1} + (1-\sqrt{2})^{m+1}}{2} \in \{1, 3, 7, 17, 41, 99, \dots\}.
+\end{equation}
+Fix the exact rational growth factor and binary step parameters
+\begin{equation}\label{eq:pell-params}
+  \rho := \frac{387}{125}, \qquad
+  a_1 := \frac{83}{1000}, \qquad
+  b_2 := \frac{21}{100}, \qquad
+  p := \frac{61}{200},
+\end{equation}
+and set $s := \rho - 2 - \rho^{-1} = \frac{37394}{48375}$, $b_1 := s - a_1$, and $a_2 := s - b_2$.
+Define the recursive randomized schedules $r^{(m)}$ of deterministic length $N_m := L_m - 1$ and deterministic weight $\eta_m := \rho^m$ by:
+\begin{itemize}
+\item $r^{(0)} := \emptyset$ (length $0$, weight $\eta_0 = 1$);
+\item $r^{(1)} := \bigl[1,\; 1 + \frac{12}{125}\bigr]$ (length $2$, weight $\eta_1 = 3 + \frac{12}{125} = \rho$);
+\item for $m \ge 1$, let $h^{(1)}, h^{(2)}, h^{(3)}$ be independent copies of $r^{(m)}, r^{(m-1)}, r^{(m)}$, sample $(A_m, B_m)$ independently as $(a_1, b_1)$ with probability $p$ and $(a_2, b_2)$ with probability $1-p$, and set
+\begin{equation}\label{eq:pell-rec}
+  r^{(m+1)} := \bigl[h^{(1)},\; 1 + A_m\eta_m,\; h^{(2)},\; 1 + B_m\eta_m,\; h^{(3)}\bigr].
+\end{equation}
+\end{itemize}
+
+\begin{theorem}[Deterministic-horizon Pell--Lucas randomized GD beating $32/25$]\label{thm:pell-lucas-schedule}\evidence{pell-lucas-exact}\uses{thm:unequal-3way,lem:pairwise-gsw,eq:pell-lucas,eq:pell-params,eq:pell-rec}\ReaderCites{grimmer2026randomization,zhang2026breaking}
+For every integer $m \ge 0$, the schedule $r^{(m)}$ defined by \eqref{eq:pell-params}--\eqref{eq:pell-rec} has strictly deterministic length $N_m = L_m - 1$ and is randomized $s$-composable of deterministic weight $\eta_m = (387/125)^m$.
+Consequently, setting
+\[
+  \beta_{\mathrm{Pell}} := \frac{\log(387/125)}{\log(1+\sqrt{2})} = 1.28221559\ldots > \frac{32}{25} = 1.280
+\]
+and $C_{\mathrm{Pell}} := \bigl(3(\sqrt{2}-1)\bigr)^{\beta_{\mathrm{Pell}}} < 1.322$, for every $d\ge 1$, $L>0$, $f\in\mathcal{F}_L(\R^d)$ with minimizer $x^\star$, $x_0\in\R^d$, and $m \ge 0$, gradient descent with schedule $r^{(m)}$ satisfies
+\begin{align*}
+  \E\bigl[f(x_{N_m}) - f^\star\bigr]
+  &\le \frac{C_{\mathrm{Pell}}}{(N_m + 1)^{\beta_{\mathrm{Pell}}}} \cdot \frac{L}{2}\|x_0 - x^\star\|^2, \\
+  \E\!\left[\frac{1}{2L}\|\nabla f(x_{N_m})\|^2\right]
+  &\le \frac{C_{\mathrm{Pell}}}{(N_m + 1)^{\beta_{\mathrm{Pell}}}} \bigl(f(x_0) - f^\star\bigr).
+\end{align*}
+\end{theorem}
+
+\begin{proof}
+We induct on $m \ge 0$.
+For $m = 0$, $r^{(0)} = \emptyset$ has length $0 = L_0 - 1$ and is randomized $s$-composable of weight $1 = \rho^0$ \cite{grimmer2026randomization}.
+For $m = 1$, composing $[\emptyset, 1+0, \emptyset] = [1]$ gives a deterministic $s$-composable schedule of weight $2$ (by Lemma~\ref{lem:pairwise-gsw}(a), since $0 \cdot 2 \le 1\cdot 1$), and composing $[[1], 1 + \frac{12}{125}, \emptyset] = r^{(1)}$ gives weight $2 + 1 + \frac{12}{125} = \frac{387}{125} = \rho$ with $\frac{12}{125}\cdot\frac{387}{125} = \frac{4644}{15625} < 2 = 2\cdot 1$, so $r^{(1)}$ is deterministic (hence randomized) $s$-composable of weight $\rho$ and length $2 = L_1 - 1$.
+
+For the inductive step $m \ge 1$, the length of $r^{(m+1)}$ is deterministically $N_m + 1 + N_{m-1} + 1 + N_m = 2 L_m + L_{m-1} - 1 = L_{m+1} - 1$.
+The block weights are $(\eta_m, \eta_{m-1}, \eta_m) = (1, \rho^{-1}, 1)\eta_m$, and $A_m + B_m = \rho - 2 - \rho^{-1}$ deterministically, so the total weight is $\rho\eta_m = \eta_{m+1}$.
+Exact rational arithmetic on $(w_1,w_2,w_3) = (1, \frac{125}{387}, 1)$ with \eqref{eq:pell-params} verifies parameter positivity ($b_1 > 0.6900$ and $a_2 > 0.5630$) and all seven inequalities in \eqref{eq:unequal-conds} strictly (recorded in the companion verification script):
+\begin{gather*}
+  a_2 > 0.5630, \qquad
+  \lambda > 1.5306, \qquad
+  w_2 w_3 - b_2 W_{23} > 0.00106, \\
+  C - 1 > 21.00, \qquad
+  t - 1 > 0.6482, \qquad
+  \theta K - W_{23} > 0.9503, \\
+  W_{23}\!\left(1 - \frac{w_3+b_1}{q}\right) - \theta(w_3+b_1) > 0.3365, \qquad
+  \theta(C-1)(2-\theta-t) - (1-\theta)^2 > 0.00131.
+\end{gather*}
+Hence Theorem~\ref{thm:unequal-3way} implies that $r^{(m+1)}$ is randomized $s$-composable of weight $\eta_{m+1}$.
+
+Finally, from \eqref{eq:pell-lucas} and $|1-\sqrt{2}| = (1+\sqrt{2})^{-1}$, for every $m \ge 1$,
+\[
+  \frac{N_m + 1}{(1+\sqrt{2})^m}
+  = \frac{1+\sqrt{2}}{2} + \frac{(-1)^{m+1}}{2(1+\sqrt{2})^{2m+1}}
+  \le \frac{1+\sqrt{2}}{2} + \frac{1}{2(1+\sqrt{2})^3}
+  = 3(\sqrt{2} - 1),
+\]
+and at $m = 0$ we have $1 < 3(\sqrt{2}-1)$.
+Therefore $\eta_m = \rho^m = (1+\sqrt{2})^{\beta_{\mathrm{Pell}} m} \ge C_{\mathrm{Pell}}^{-1}(N_m + 1)^{\beta_{\mathrm{Pell}}}$ for all $m \ge 0$, and applying \cite[Theorem~4.1]{grimmer2026randomization} completes the proof.
+\end{proof}\uses{thm:unequal-3way,lem:pairwise-gsw,eq:pell-lucas,eq:pell-params,eq:pell-rec}

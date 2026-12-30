@@ -1,0 +1,781 @@
+\part{Exact Randomized Minimax Stepsize Laws for Smooth Convex Optimization}\label{part:exact-randomized-minimax-stepsizes}
+\begingroup
+\begin{abstract}
+We prove exact randomized minimax stepsize laws for smooth convex optimization on $\mathbb{R}^d$ ($d \ge 1$). First, for $1$-query randomized (including randomized adaptive) algorithms on $\mathcal{F}_L(\mathbb{R}^d)$ minimizing $\frac{1}{2L}\mathbb{E}[\|\nabla f(x_1)\|^2]$ relative to the mixed initial potential $\Phi_\theta(f, x_0) = \theta(f(x_0)-f(x^\star)) + (1-\theta)\frac{L}{2}\|x_0 - x^\star\|^2$ ($\theta \in [0, 1]$), a continuous integrating-factor cocoercivity identity and a single-square sum-of-squares completion give the dimension-free minimax value $v^*(\theta) = (\theta(2b+1) + (1-\theta)(b+1)^2)^{-1}$, where $b = b(\theta) \in (1, 2)$ solves $e^{b-1} = ((b^2+2b)(1-\theta) + (2b+1)\theta)/(2(b(1-\theta)+\theta))$, matched by an explicit one-dimensional Huber Yao dual. At $\theta = 1$ (Game~1), this establishes exact minimax optimality of the Grimmer--Shu--Wang exponential law at $v_1^* = 1/(2b+1) \approx 0.212073$; at $\theta = 0$ (Game~3, Lemniscate criterion), it gives $v_3^* = 1/(c+1)^2 \approx 0.149874$, improving on deterministic Lemniscate $3 - 2\sqrt{2}$ by $12.65\%$. By contrast, the $N=1$ objective-gap ratio (Game~2) resists randomization at $1/4$. Second, on $\mathcal{F}_{\mu, L}(\mathbb{R}^d)$ ($q = \mu/L \in (0, 1)$), a power-law integrating factor $\Lambda_q(h) \propto (1-qh)^{\kappa-2}$ ($\kappa = 1/q$) yields the exact dimension-free $N=1$ Game~1 minimax value $v_1^*(q)$ and matching Huber--quadratic Yao dual; at $\kappa = 2$, the continuous optimal stepsize density is uniform. Third, for $N=2$ steps under the Lemniscate criterion, a deterministic first step $h_0 = 7/5$ followed by a fair coin flip $h_1 \in \{1, 9/5\}$ of pure gradient descent guarantees $\mathbb{E}[\|\nabla f(x_2)\|^2] \le \frac{71}{1250} L^2\|x_0 - x^\star\|^2 = 0.0568\,L^2\|x_0 - x^\star\|^2$, certified by an exact rational $5 \times 5$ $LDL^\top$ factorization and strictly below the deterministic two-step Lemniscate bound $1/\Omega_2^2 \approx 0.057708$.
+\end{abstract}
+\section{Introduction}\label{sec:exact-randomized-minimax-stepsizes--intro}\ReaderFocus{thm:exact-randomized-minimax-stepsizes--mixed-minimax}
+
+Let $\mathcal{F}_L(\R^d)$ denote the class of convex, continuously differentiable functions $f \colon \R^d \to \R$ with $L$-Lipschitz gradient that attain a global minimum at some $x^\star \in \R^d$, and let $\mathcal{F}_{\mu, L}(\R^d)$ ($0 < \mu < L$) denote the subclass of $\mu$-strongly convex functions. While minimax optimal deterministic fixed-step first-order methods are known in closed form for minimizing final gradient norm relative to initial suboptimality (OGM-G \cite{exact-randomized-minimax-stepsizes--kim2021optimizing,exact-randomized-minimax-stepsizes--grimmer2026uniqueness}) and relative to initial squared distance (\texttt{LemniAcc} \cite{exact-randomized-minimax-stepsizes--kim2026lemniscate,exact-randomized-minimax-stepsizes--grimmer2026uniqueness}), the exact minimax values and optimal stepsize laws of \emph{randomized} first-order algorithms remain largely open even for small iteration counts $N$ \cite{exact-randomized-minimax-stepsizes--grimmer2026randomized}.
+
+We establish four exact results for $N = 1$ and $N = 2$ randomized first-order methods in every dimension $d \ge 1$.
+\begin{enumerate}
+  \item \emph{Unified $N = 1$ mixed-initial-condition Volterra minimax law on $\mathcal{F}_L(\R^d)$} (Section~\ref{sec:exact-randomized-minimax-stepsizes--mixed}). For every $\theta \in [0, 1]$ and mixed initial potential $\Phi_\theta(f, x_0) = \theta(f(x_0) - f(x^\star)) + (1 - \theta)\frac{L}{2}\|x_0 - x^\star\|^2$, a continuous integrating-factor cocoercivity inequality (Lemma~\ref{lem:exact-randomized-minimax-stepsizes--master-exp}) combined with a single-square sum-of-squares completion proves the exact dimension-free minimax value $v^*(\theta) = (\theta(2b+1) + (1-\theta)(b+1)^2)^{-1}$ over all randomized (including randomized adaptive) $1$-query algorithms, matched by an explicit one-dimensional Huber Yao dual (Theorem~\ref{thm:exact-randomized-minimax-stepsizes--mixed-minimax}). Specializing to $\theta = 1$ (Game~1) certifies exact minimax optimality of the Grimmer--Shu--Wang exponential law at $v_1^* = 1/(2b+1) \approx 0.212073$; specializing to $\theta = 0$ (Game~3, the Lemniscate criterion) yields $v_3^* = 1/(c+1)^2 \approx 0.149874$, improving on deterministic Lemniscate $3 - 2\sqrt{2} \approx 0.171573$ by $12.65\%$ (Corollary~\ref{cor:exact-randomized-minimax-stepsizes--game1-game3}).
+  \item \emph{Game~2 $N = 1$ randomization resistance} (Section~\ref{sec:exact-randomized-minimax-stepsizes--mixed}). For the objective-gap criterion $\E[f(x_1) - f(x^\star)] / (\frac{L}{2}\|x_0 - x^\star\|^2)$, randomization gives zero improvement over deterministic $1$-step gradient descent at $h = 3/2$: the minimax value over all randomized adaptive $1$-query algorithms equals $1/4$, matched by a two-point Huber dual (Proposition~\ref{prop:exact-randomized-minimax-stepsizes--game2-resist}).
+  \item \emph{Exact $N = 1$ strongly convex Game~1 minimax law on $\mathcal{F}_{\mu, L}(\R^d)$} (Section~\ref{sec:exact-randomized-minimax-stepsizes--strong}). Deforming the exponential integrating factor to the power law $\Lambda_q(h) \propto (1 - qh)^{\kappa - 2}$ ($q = \mu/L$, $\kappa = 1/q$) in the Taylor--Hendrickx--Glineur interpolation inequality yields a master $\R^d$ power-law inequality (Lemma~\ref{lem:exact-randomized-minimax-stepsizes--master-power}) and the exact dimension-free Game~1 minimax value $v_1^*(q)$, matched by a power-law Huber--quadratic Yao dual (Theorem~\ref{thm:exact-randomized-minimax-stepsizes--strong-game1}). At condition number $\kappa = 2$ ($q = 1/2$), the continuous optimal stepsize density is uniform (Corollary~\ref{cor:exact-randomized-minimax-stepsizes--kappa2}).
+  \item \emph{$N = 2$ randomized separation below deterministic Lemniscate} (Section~\ref{sec:exact-randomized-minimax-stepsizes--n2}). Taking one deterministic gradient step $h_0 = 7/5$ followed by a fair coin flip $h_1 \in \{1, 9/5\}$ of pure gradient descent guarantees $\E[\|\nabla f(x_2)\|^2] \le \frac{71}{1250} L^2\|x_0 - x^\star\|^2 = 0.0568\,L^2\|x_0 - x^\star\|^2$ in every dimension $d \ge 1$, certified by an exact rational $5 \times 5$ $LDL^\top$ factorization and strictly beating the deterministic $N = 2$ Lemniscate optimum $1/\Omega_2^2 \approx 0.057708$ without momentum (Theorem~\ref{thm:exact-randomized-minimax-stepsizes--n2-lemniscate}).
+\end{enumerate}
+
+\paragraph{Related work and priority boundaries.}
+Grimmer, Shu, and Wang~\cite[Sec.~1.1, Footnote~1]{exact-randomized-minimax-stepsizes--grimmer2026randomized} explicitly state the Game~1 primal stepsize law (atom $1/2$ at $h = 1$ and truncated $\mathrm{Exp}(1)$ on $[1, b]$ with $e^{b-1} = b + 1/2$) and the upper bound $1/(2b+1) \approx 0.2121$, without proof or minimax optimality claim. The deterministic baselines are imported from Kim and Fessler~\cite{exact-randomized-minimax-stepsizes--kim2021optimizing} and Grimmer, Jo, and Park~\cite[Thm.~1.2]{exact-randomized-minimax-stepsizes--grimmer2026uniqueness} for OGM-G, and from Kim, Ryu, and Das Gupta~\cite[Sec.~4.1, Thm.~1]{exact-randomized-minimax-stepsizes--kim2026lemniscate} and Grimmer, Jo, and Park~\cite[Thm.~1.3]{exact-randomized-minimax-stepsizes--grimmer2026uniqueness} for \texttt{LemniAcc} ($3 - 2\sqrt{2}$ at $N = 1$ and $1/\Omega_2^2$ at $N = 2$). The exact $\mathcal{F}_{\mu, L}$ interpolation inequality is due to Taylor, Hendrickx, and Glineur~\cite[Thm.~4]{exact-randomized-minimax-stepsizes--taylor2017smooth}. Drori~\cite{exact-randomized-minimax-stepsizes--drori2026weighted} determines the exact \emph{deterministic} minimax risk for function-value suboptimality under weighted initial conditions, and Altschuler and Parrilo~\cite{exact-randomized-minimax-stepsizes--altschuler2024random} study asymptotic ($n \to \infty$) randomized gradient descent on strongly convex quadratics via Yao's principle. For $N = 2$, according to their published abstracts, Wang~\cite{exact-randomized-minimax-stepsizes--wang2026arcsine} certifies a two-step randomized gradient descent separation for objective gap ($77/1192 < 659/10000$), and Agrawal~\cite{exact-randomized-minimax-stepsizes--agrawal2026adaptive} proves that deterministic adaptive methods beat OGM-G for every $N \ge 2$ and beat Lemniscate for every $N \ge 3$. No earlier source was located in a bounded search for exact minimax optimality, the matching one-dimensional Huber Yao dual, and zero dimension gap in Game~1, for the mixed-$\theta$ and Game~3 randomized minimax laws (Theorem~\ref{thm:exact-randomized-minimax-stepsizes--mixed-minimax}, Corollary~\ref{cor:exact-randomized-minimax-stepsizes--game1-game3}), for the strongly convex $N = 1$ Game~1 minimax law and $\kappa = 2$ uniformity (Theorem~\ref{thm:exact-randomized-minimax-stepsizes--strong-game1}, Corollary~\ref{cor:exact-randomized-minimax-stepsizes--kappa2}), or for beating deterministic $N = 2$ Lemniscate via randomization (Theorem~\ref{thm:exact-randomized-minimax-stepsizes--n2-lemniscate}).
+
+\section{Unified One-Step Volterra Minimax Laws}\label{sec:exact-randomized-minimax-stepsizes--mixed}\ReaderFocus{thm:exact-randomized-minimax-stepsizes--mixed-minimax}
+
+For $d \ge 1$ and $L > 0$, let $\mathcal{F}_L(\R^d)$ denote the class of
+convex, continuously differentiable functions $f \colon \R^d \to \R$ whose
+gradient is $L$-Lipschitz continuous and that attain a global minimum at some
+$x^\star \in \R^d$. Throughout, $x^\star$ denotes an arbitrary global minimizer
+of $f$ (so every upper bound holds for every minimizer, including the closest
+one to $x_0$). Recall that $f \in \mathcal{F}_L(\R^d)$ satisfies the
+cocoercivity (interpolation) inequality
+\begin{equation}\label{eq:exact-randomized-minimax-stepsizes--cocoercive}
+Q_{x,y}(f) := f(x) - f(y) - \langle \nabla f(y), x - y \rangle
+  - \frac{1}{2L}\|\nabla f(x) - \nabla f(y)\|^2 \ge 0
+  \qquad \forall x, y \in \R^d.
+\end{equation}
+Given an initial point $x_0 \in \R^d$, a randomized $1$-query first-order
+algorithm $\mathcal{A}$ observes $(f(x_0), \nabla f(x_0))$ and outputs a random
+point $x_1 \in \R^d$ whose law may depend arbitrarily on $(f(x_0), \nabla f(x_0))$.
+A randomized stepsize law $\mu$ on $\R$ defines the special case
+$x_1(h) = x_0 - \frac{h}{L}\nabla f(x_0)$ with $h \sim \mu$.
+
+\begin{lemma}[Master $\R^d$ exponential cocoercivity inequality]\label{lem:exact-randomized-minimax-stepsizes--master-exp}
+Let $d \ge 1$, $L > 0$, $f \in \mathcal{F}_L(\R^d)$, $x_0 \in \R^d$, and
+$b \ge 1$. Write $g_0 = \nabla f(x_0)$, $x(h) = x_0 - \frac{h}{L} g_0$, and
+$g(h) = \nabla f(x(h))$ for $h \ge 0$. Then
+\begin{equation}\label{eq:exact-randomized-minimax-stepsizes--master-exp}
+\begin{aligned}
+e^{-(b-1)}\bigl(f(x_0) - f(x(b))\bigr)
+&\ge \frac{1}{2L}\|g(1)\|^2
+  + \frac{1}{2L}\int_1^b e^{-(h-1)}\|g(h)\|^2\,\dd h \\
+&\quad + \frac{1}{L}\Bigl[\Bigl(b + \frac{1}{2}\Bigr)e^{-(b-1)} - 1\Bigr]\|g_0\|^2.
+\end{aligned}
+\end{equation}
+\uses{sec:exact-randomized-minimax-stepsizes--mixed,eq:exact-randomized-minimax-stepsizes--cocoercive}
+\end{lemma}
+
+\begin{proof}
+By scaling $f \mapsto \frac{1}{L}f$, assume $L = 1$. Set
+$\phi(h) := f(x(h))$ for $h \ge 0$, so $\phi \in C^{1,1}([0,\infty))$ with
+$\phi'(h) = -\langle g(h), g_0 \rangle$.
+First, applying \eqref{eq:exact-randomized-minimax-stepsizes--cocoercive} to $(x_0, x(1))$ gives
+\begin{align*}
+\phi(0) - \phi(1)
+&\ge \langle g(1), g_0 \rangle + \frac{1}{2}\|g_0 - g(1)\|^2
+ = \frac{1}{2}\|g_0\|^2 + \frac{1}{2}\|g(1)\|^2.
+\end{align*}
+Second, for every $h \in [1, b]$, applying \eqref{eq:exact-randomized-minimax-stepsizes--cocoercive} to
+$(x(h), x_0)$ gives
+\begin{align*}
+\phi(h) - \phi(0)
+&\ge \langle g_0, -h g_0 \rangle + \frac{1}{2}\|g(h) - g_0\|^2 \\
+&= -h\|g_0\|^2 + \frac{1}{2}\|g(h)\|^2 + \phi'(h) + \frac{1}{2}\|g_0\|^2,
+\end{align*}
+which rearranges to
+\[
+\phi(h) - \phi'(h) - \phi(0)
+\ge \frac{1}{2}\|g(h)\|^2 - \Bigl(h - \frac{1}{2}\Bigr)\|g_0\|^2.
+\]
+Multiply by the integrating factor $e^{-(h-1)} > 0$ and integrate over
+$h \in [1, b]$. Since
+$\frac{\dd}{\dd h}\bigl(-e^{-(h-1)}\phi(h)\bigr) = e^{-(h-1)}(\phi(h)-\phi'(h))$,
+we obtain
+\begin{align*}
+\phi(1) - e^{-(b-1)}\phi(b) - \bigl(1 - e^{-(b-1)}\bigr)\phi(0)
+&\ge \frac{1}{2}\int_1^b e^{-(h-1)}\|g(h)\|^2\,\dd h \\
+&\quad - \|g_0\|^2 \int_1^b \Bigl(h - \frac{1}{2}\Bigr)e^{-(h-1)}\,\dd h.
+\end{align*}
+Adding this to the $(x_0, x(1))$ inequality cancels $\phi(1)$ identically and
+yields $e^{-(b-1)}(\phi(0)-\phi(b))$ on the left. Finally, substituting
+$u = h - 1$ gives
+\[
+\int_1^b \Bigl(h - \frac{1}{2}\Bigr)e^{-(h-1)}\,\dd h
+= \Bigl[-\Bigl(u + \frac{3}{2}\Bigr)e^{-u}\Bigr]_0^{b-1}
+= \frac{3}{2} - \Bigl(b + \frac{1}{2}\Bigr)e^{-(b-1)},
+\]
+so $\frac{1}{2} - \int_1^b (h - \frac{1}{2})e^{-(h-1)}\,\dd h = (b+\frac{1}{2})e^{-(b-1)} - 1$,
+proving \eqref{eq:exact-randomized-minimax-stepsizes--master-exp}.
+\end{proof}\uses{eq:exact-randomized-minimax-stepsizes--cocoercive}
+
+\begin{theorem}[Unified $N=1$ mixed-potential Volterra minimax law]\label{thm:exact-randomized-minimax-stepsizes--mixed-minimax}
+Let $d \ge 1$, $L > 0$, $x_0 \in \R^d$, and $\theta \in [0, 1]$. Define the mixed initial
+potential
+\[
+\Phi_\theta(f, x_0) := \theta\bigl(f(x_0) - f(x^\star)\bigr)
+  + (1 - \theta)\frac{L}{2}\|x_0 - x^\star\|^2.
+\]
+Let $b = b(\theta) \in (1, 2)$ be the unique solution of
+\begin{equation}\label{eq:exact-randomized-minimax-stepsizes--b-theta}
+e^{b-1} = \frac{(b^2 + 2b)(1 - \theta) + (2b + 1)\theta}{2\bigl(b(1 - \theta) + \theta\bigr)}.
+\end{equation}
+Then the minimax expected gradient-norm ratio over all randomized (including
+randomized adaptive) $1$-query algorithms $\mathcal{A}$ on $\mathcal{F}_L(\R^d)$
+is independent of $d$ and equals
+\begin{equation}\label{eq:exact-randomized-minimax-stepsizes--v-theta}
+v^*(\theta)
+:= \inf_{\mathcal{A}} \sup_{\substack{f \in \mathcal{F}_L(\R^d) \\ \Phi_\theta(f, x_0) > 0}}
+  \frac{\frac{1}{2L}\E_{\mathcal{A}}\bigl[\|\nabla f(x_1)\|^2\bigr]}{\Phi_\theta(f, x_0)}
+= \frac{1}{\theta(2b + 1) + (1 - \theta)(b + 1)^2}.
+\end{equation}
+The upper bound is attained in every dimension $d \ge 1$ by the non-adaptive
+stepsize law
+\begin{equation}\label{eq:exact-randomized-minimax-stepsizes--primal-theta}
+\mu_\theta^* = \frac{1}{W_\theta}\delta_1
+  + \frac{e^{-(h-1)}}{W_\theta}\mathbf{1}_{[1,b]}(h)\,\dd h
+  + \frac{e^{-(b-1)} + \beta_\theta/b}{W_\theta}\delta_b,
+\end{equation}
+where $\beta_\theta := \frac{2}{b-1}\bigl((b+\frac{1}{2})e^{-(b-1)} - 1\bigr) \ge 0$
+(with $\beta_1 = 0$) and $W_\theta := 2 + \beta_\theta/b$.
+The matching lower bound is certified, for any fixed unit vector $e_1 \in \R^d$,
+by the $1$-dimensional Huber distribution
+$\nu_\theta^*$ on $F_a(x) := L f_a(\langle x - x_0, e_1 \rangle)$,
+where $f_a \in \mathcal{F}_1(\R)$ has $f_a(0)=0$, $f_a'(t)=-1$ for $t \le a$,
+and $f_a'(t) = t - a - 1$ for $t \ge a$, with $a$ distributed as
+\begin{equation}\label{eq:exact-randomized-minimax-stepsizes--dual-theta}
+\nu_\theta^* = w_0 D_\theta(0)\delta_0 + w_0 D_\theta(a)e^{a-1}\mathbf{1}_{[1,b]}(a)\,\dd a,
+\end{equation}
+where $D_\theta(a) := \theta(a + \frac{1}{2}) + \frac{1-\theta}{2}(a+1)^2$ and
+$w_0 := \bigl[\bigl(\theta(b - \frac{1}{2}) + \frac{1-\theta}{2}(b^2+1)\bigr)e^{b-1} - \frac{1-\theta}{2}\bigr]^{-1}$.
+\uses{sec:exact-randomized-minimax-stepsizes--mixed,lem:exact-randomized-minimax-stepsizes--master-exp}\ReaderCites{exact-randomized-minimax-stepsizes--grimmer2026randomized,exact-randomized-minimax-stepsizes--kim2026lemniscate}
+\end{theorem}
+
+\begin{proof}
+By translation and scaling invariance, set $L = 1$ and $x_0 = 0$.
+
+\emph{Step 1: Existence and uniqueness of $b(\theta)$.}
+Write $r_\theta(b)$ for the right-hand side of \eqref{eq:exact-randomized-minimax-stepsizes--b-theta} and
+$\psi_\theta(b) := e^{b-1} - r_\theta(b)$. At $b = 1$,
+$r_\theta(1) = \frac{3(1-\theta) + 3\theta}{2(1-\theta+\theta)} = \frac{3}{2}$,
+so $\psi_\theta(1) = 1 - \frac{3}{2} = -\frac{1}{2} < 0$.
+At $b = 2$, $r_\theta(2) = \frac{8(1-\theta)+5\theta}{2(2-\theta)} \le \frac{5}{2} < e$,
+so $\psi_\theta(2) > 0$. Moreover, $r_\theta(b) = b + \frac{1}{2} - \frac{b(b-1)(1-\theta)}{2(b(1-\theta)+\theta)}$.
+A direct differentiation shows
+$r_\theta'(b) = 1 - \frac{(1-\theta)[b^2(1-\theta) + 2b\theta - \theta]}{2(b(1-\theta)+\theta)^2} \le 1$
+for all $b > 1$ (since $b^2(1-\theta) + 2b\theta - \theta = b^2(1-\theta) + (2b-1)\theta > 0$, with equality at $\theta = 1$),
+whereas $\frac{\dd}{\dd b} e^{b-1} = e^{b-1} > 1$ on $(1, \infty)$. Thus
+$\psi_\theta'(b) > 0$ on $(1, \infty)$, proving a unique root $b(\theta) \in (1, 2)$.
+Since $r_\theta(b) \le b + \frac{1}{2}$ with equality only at $\theta = 1$, we have
+$(b+\frac{1}{2})e^{-(b-1)} - 1 \ge 0$, so $\beta_\theta \ge 0$.
+Rearranging \eqref{eq:exact-randomized-minimax-stepsizes--b-theta} gives
+\begin{equation}\label{eq:exact-randomized-minimax-stepsizes--beta-delta-rel}
+\delta_\theta := e^{-(b-1)} - \beta_\theta = \frac{\theta}{b(1-\theta)}\beta_\theta \ge 0
+\end{equation}
+for $\theta < 1$, and $\delta_1 = e^{-(b-1)}$, $\beta_1 = 0$ at $\theta = 1$.
+
+\emph{Step 2: Dimension-free $\R^d$ upper bound.}
+Take $f \in \mathcal{F}_1(\R^d)$ with minimizer $x^\star$. Combine
+Lemma~\ref{lem:exact-randomized-minimax-stepsizes--master-exp} (with $b = b(\theta)$) with three instances of
+\eqref{eq:exact-randomized-minimax-stepsizes--cocoercive}:
+$\alpha Q_{x(b), x^\star} \ge 0$, $\beta Q_{x^\star, 0} \ge 0$, and
+$\gamma Q_{x^\star, x(b)} \ge 0$, where $\beta = \beta_\theta$,
+$\gamma = \beta_\theta/b \ge 0$, and $\alpha = e^{-(b-1)} + \gamma$.
+In the sum of these four inequalities:
+\begin{itemize}
+\item The coefficients of $f(x(b))$ sum to $-e^{-(b-1)} + \alpha - \gamma = 0$;
+the coefficients of $f(0)$ sum to $e^{-(b-1)} - \beta = \delta_\theta$;
+and the coefficients of $f(x^\star)$ sum to $-\alpha + \beta + \gamma = -\delta_\theta$.
+\item By the definition of $\beta_\theta$, the coefficient of $\|g_0\|^2$ is
+\[
+A := \Bigl(b + \frac{1}{2}\Bigr)e^{-(b-1)} - 1 + \frac{\beta}{2}
+   = \frac{b-1}{2}\beta + \frac{\beta}{2} = \frac{b}{2}\beta.
+\]
+\item The remaining terms in $(g_0, g(b), x^\star)$ combine as
+\[
+\frac{b}{2}\beta\|g_0\|^2 + \beta\langle g_0, x^\star \rangle
++ \frac{\beta}{b}\langle g(b), x^\star + b g_0 \rangle
++ \Bigl(\frac{1}{2}e^{-(b-1)} + \frac{\beta}{b}\Bigr)\|g(b)\|^2.
+\]
+\end{itemize}
+When $\theta < 1$ (so $\beta > 0$), complete the single perfect square
+\[
+\frac{\beta}{2b}\bigl\|b g_0 + g(b) + x^\star\bigr\|^2
+= \frac{b}{2}\beta\|g_0\|^2 + \beta\langle g_0, x^\star \rangle
+  + \frac{\beta}{b}\langle g(b), x^\star + b g_0 \rangle
+  + \frac{\beta}{2b}\|g(b)\|^2 + \frac{\beta}{2b}\|x^\star\|^2 \ge 0.
+\]
+(When $\theta = 1$, $\beta = \gamma = 0$ and this square vanishes identically.)
+Dropping this nonnegative square yields
+\begin{equation}\label{eq:exact-randomized-minimax-stepsizes--mixed-raw}
+\begin{aligned}
+\delta_\theta\bigl(f(0) - f(x^\star)\bigr) + \frac{\beta_\theta}{2b}\|x^\star\|^2
+&\ge \frac{1}{2}\|g(1)\|^2 + \frac{1}{2}\int_1^b e^{-(h-1)}\|g(h)\|^2\,\dd h \\
+&\quad + \frac{1}{2}\Bigl(e^{-(b-1)} + \frac{\beta_\theta}{b}\Bigr)\|g(b)\|^2.
+\end{aligned}
+\end{equation}
+By \eqref{eq:exact-randomized-minimax-stepsizes--beta-delta-rel}, setting $C_\theta := \delta_\theta + \beta_\theta/b$
+gives $\delta_\theta = \theta C_\theta$ and $\beta_\theta/b = (1-\theta)C_\theta$,
+so the left-hand side of \eqref{eq:exact-randomized-minimax-stepsizes--mixed-raw} equals $C_\theta \Phi_\theta(f, 0)$.
+The total weight on $\frac{1}{2}\|g\|^2$ on the right-hand side is
+$1 + (1 - e^{-(b-1)}) + (e^{-(b-1)} + \beta_\theta/b) = 2 + \beta_\theta/b = W_\theta$.
+Dividing \eqref{eq:exact-randomized-minimax-stepsizes--mixed-raw} by $W_\theta$ yields
+$\frac{1}{2}\E_{h \sim \mu_\theta^*}[\|g(h)\|^2] \le \frac{C_\theta}{W_\theta}\Phi_\theta(f, 0)$.
+Finally, since $C_\theta(\theta + b(1-\theta)) = \delta_\theta + \beta_\theta = e^{-(b-1)}$
+and $W_\theta = 2 + (1-\theta)C_\theta$, \eqref{eq:exact-randomized-minimax-stepsizes--b-theta} gives
+\[
+\frac{W_\theta}{C_\theta}
+= \frac{2}{C_\theta} + (1-\theta)
+= 2e^{b-1}\bigl(b(1-\theta) + \theta\bigr) + (1-\theta)
+= (b^2 + 2b + 1)(1-\theta) + (2b+1)\theta,
+\]
+so $C_\theta / W_\theta = v^*(\theta)$.
+
+\emph{Step 3: Matching Yao-principle lower bound over all randomized adaptive $1$-query algorithms.}
+Fix a unit vector $e_1 \in \R^d$. For each $a \ge 0$, the function
+$F_a(x) := f_a(\langle x, e_1 \rangle)$ belongs to $\mathcal{F}_1(\R^d)$
+(its derivative $f_a'$ is continuous, nondecreasing, and $1$-Lipschitz on $\R$),
+attains its minimum on the hyperplane $\langle x, e_1 \rangle = a + 1$, with
+closest minimizer $x^\star = (a+1)e_1$ to $x_0 = 0$, giving $F_a(0) - F_a(x^\star) = a + \frac{1}{2}$
+and $\frac{1}{2}\|x^\star\|^2 = \frac{1}{2}(a+1)^2$, so $\Phi_\theta(F_a, 0) = D_\theta(a)$.
+Moreover, every $F_a$ produces the identical oracle output
+$(F_a(0), \nabla F_a(0)) = (0, -e_1)$ at $x_0 = 0$.
+Hence any randomized (even adaptive) $1$-query algorithm $\mathcal{A}$ produces a
+random output $x_1 \in \R^d$ whose distribution is independent of $a$.
+Writing $h := \langle x_1, e_1 \rangle$, we have $\|\nabla F_a(x_1)\|^2 = f_a'(h)^2$.
+
+Integrating $\int_1^b (a+\frac{1}{2})e^{a-1}\,\dd a = (b-\frac{1}{2})e^{b-1} - \frac{1}{2}$
+and $\int_1^b \frac{1}{2}(a+1)^2 e^{a-1}\,\dd a = \frac{1}{2}(b^2+1)e^{b-1} - 1$
+verifies that $\nu_\theta^*$ in \eqref{eq:exact-randomized-minimax-stepsizes--dual-theta} is a probability measure on $[0, b]$.
+By Tonelli's theorem,
+\[
+\sup_{a \ge 0} \frac{\frac{1}{2}\E[\|\nabla F_a(x_1)\|^2]}{\Phi_\theta(F_a, 0)}
+\ge \E_{a \sim \nu_\theta^*}\E_{x_1}\!\left[\frac{\frac{1}{2}f_a'(h)^2}{D_\theta(a)}\right]
+= \E_h\bigl[I(h)\bigr],
+\]
+where the $D_\theta(a)$ factors cancel identically to give
+\[
+I(h) := \frac{w_0}{2}\Bigl(f_0'(h)^2 + \int_1^b e^{a-1} f_a'(h)^2\,\dd a\Bigr).
+\]
+We evaluate $I(h)$ across $\R$:
+\begin{itemize}
+\item On $[1, b]$: $I(h) = \frac{w_0}{2}\bigl((h-1)^2 + \int_1^h e^{a-1}(h-a-1)^2\,\dd a + \int_h^b e^{a-1}\,\dd a\bigr)$.
+Differentiating gives $I'(h) = w_0\bigl((h-1) + \int_1^h e^{a-1}(h-a-1)\,\dd a\bigr)$
+(the boundary terms $\pm e^{h-1}$ at $a=h$ cancel) and
+$I''(h) = w_0\bigl(1 - e^{h-1} + \int_1^h e^{a-1}\,\dd a\bigr) \equiv 0$.
+Since $I'(1) = 0$, we obtain $I(h) \equiv I(1) = \frac{w_0}{2}(e^{b-1}-1)$ on $[1, b]$.
+\item On $[0, 1)$: $I(h) = \frac{w_0}{2}\bigl((h-1)^2 + e^{b-1} - 1\bigr) > I(1)$.
+\item On $(-\infty, 0)$: $I(h) = \frac{w_0}{2}e^{b-1} > I(1)$.
+\item On $(b, \infty)$: $I'(b) = 0$ (continuity of $I'$ at $b$) and
+$I''(h) = w_0(1 + \int_1^b e^{a-1}\,\dd a) = w_0 e^{b-1} > 0$, so $I(h) > I(1)$.
+\end{itemize}
+Finally, substituting \eqref{eq:exact-randomized-minimax-stepsizes--b-theta} into $\frac{2}{w_0(e^{b-1}-1)}$ yields
+\begin{align*}
+\frac{2}{w_0} - (e^{b-1}-1)\bigl(\theta(2b+1) + (1-\theta)(b+1)^2\bigr)
+&= \bigl[(2b+1)\theta + (b^2+2b)(1-\theta)\bigr] \\
+&\quad - 2\bigl(b(1-\theta)+\theta\bigr)e^{b-1} = 0,
+\end{align*}
+so $I(1) = \frac{w_0}{2}(e^{b-1}-1) = v^*(\theta)$, completing the proof.
+\end{proof}\uses{lem:exact-randomized-minimax-stepsizes--master-exp,eq:exact-randomized-minimax-stepsizes--cocoercive,eq:exact-randomized-minimax-stepsizes--b-theta,eq:exact-randomized-minimax-stepsizes--beta-delta-rel,eq:exact-randomized-minimax-stepsizes--mixed-raw}
+
+\begin{corollary}[Game~1 and Game~3 exact $N=1$ minimax laws]\label{cor:exact-randomized-minimax-stepsizes--game1-game3}
+Let $d \ge 1$, $L > 0$, and $x_0 \in \R^d$.
+\begin{enumerate}
+\item \emph{(Game~1, $\theta = 1$.)} Let $b > 1$ solve $e^{b-1} = b + \frac{1}{2}$
+($b \approx 1.8576766739$). Then
+\[
+\inf_{\mathcal{A}} \sup_{\substack{f \in \mathcal{F}_L(\R^d) \\ f(x_0) > f(x^\star)}}
+  \frac{\frac{1}{2L}\E_{\mathcal{A}}[\|\nabla f(x_1)\|^2]}{f(x_0) - f(x^\star)}
+= \frac{1}{2b + 1} \approx 0.2120731844,
+\]
+attained by the Grimmer--Shu--Wang law \cite[Footnote~1]{exact-randomized-minimax-stepsizes--grimmer2026randomized}
+\[
+\mu_1^* = \frac{1}{2}\delta_1 + \frac{1}{2}e^{-(h-1)}\mathbf{1}_{[1,b]}(h)\,\dd h + \frac{1}{2}e^{-(b-1)}\delta_b
+\]
+and matched by
+\[
+\nu_1^* = \frac{1}{2(b^2 - 1/4)}\delta_0 + \frac{(a+1/2)e^{a-1}}{b^2-1/4}\mathbf{1}_{[1,b]}(a)\,\dd a.
+\]
+\item \emph{(Game~3, $\theta = 0$, Lemniscate criterion.)} Let $c > 1$ solve
+$e^{c-1} = 1 + \frac{c}{2}$ ($c \approx 1.5830738760$). Then
+\[
+\inf_{\mathcal{A}} \sup_{\substack{f \in \mathcal{F}_L(\R^d) \\ x_0 \ne x^\star}}
+  \frac{\E_{\mathcal{A}}[\|\nabla f(x_1)\|^2]}{L^2\|x_0 - x^\star\|^2}
+= \frac{1}{(c + 1)^2} \approx 0.1498740163,
+\]
+strictly beating the deterministic Lemniscate optimum $3 - 2\sqrt{2} \approx 0.17157288$
+\cite{exact-randomized-minimax-stepsizes--kim2026lemniscate,exact-randomized-minimax-stepsizes--grimmer2026uniqueness} by $12.65\%$, attained by
+\[
+\mu_0^* = \frac{c(c+2)}{2(c+1)^2}\delta_1 + \frac{c(c+2)}{2(c+1)^2}e^{-(h-1)}\mathbf{1}_{[1,c]}(h)\,\dd h + \frac{1}{c+1}\delta_c.
+\]
+\end{enumerate}
+\uses{thm:exact-randomized-minimax-stepsizes--mixed-minimax}\ReaderCites{exact-randomized-minimax-stepsizes--grimmer2026randomized,exact-randomized-minimax-stepsizes--kim2026lemniscate,exact-randomized-minimax-stepsizes--grimmer2026uniqueness}
+\end{corollary}
+
+\begin{proof}
+Set $\theta = 1$ and $\theta = 0$ in Theorem~\ref{thm:exact-randomized-minimax-stepsizes--mixed-minimax}, using
+$e^{b-1} = b + \frac{1}{2}$ to simplify
+$(b - \frac{1}{2})e^{b-1} = b^2 - \frac{1}{4}$ for $\theta = 1$, and
+$e^{c-1} = 1 + \frac{c}{2}$ (so $\beta_0 = e^{-(c-1)} = \frac{2}{c+2}$ and
+$W_0 = 2 + \frac{2}{c(c+2)} = \frac{2(c+1)^2}{c(c+2)}$) for $\theta = 0$.
+\end{proof}\uses{thm:exact-randomized-minimax-stepsizes--mixed-minimax}
+
+\begin{proposition}[Game~2 $N=1$ randomization resistance]\label{prop:exact-randomized-minimax-stepsizes--game2-resist}
+Let $d \ge 1$, $L > 0$, and $x_0 \in \R^d$. For the objective-gap criterion, randomization
+provides zero improvement over deterministic $1$-step gradient descent:
+\[
+\inf_{\mathcal{A}} \sup_{\substack{f \in \mathcal{F}_L(\R^d) \\ x_0 \ne x^\star}}
+  \frac{\E_{\mathcal{A}}[f(x_1) - f(x^\star)]}{\frac{L}{2}\|x_0 - x^\star\|^2}
+= \frac{1}{4},
+\]
+attained deterministically by $x_1 = x_0 - \frac{3}{2L}\nabla f(x_0)$ and
+matched over all randomized adaptive $1$-query algorithms by the two-point Huber
+law $\nu_2^* = \frac{1}{9}\delta_{F_0} + \frac{8}{9}\delta_{F_3}$.
+\uses{sec:exact-randomized-minimax-stepsizes--mixed,eq:exact-randomized-minimax-stepsizes--cocoercive}
+\end{proposition}
+
+\begin{proof}
+Scale $L = 1$ and $x_0 = 0$. For the upper bound at $x_1 = -\frac{3}{2}g_0$,
+apply \eqref{eq:exact-randomized-minimax-stepsizes--cocoercive} to three pairs:
+from $Q_{0, x_1} \ge 0$,
+$f(x_1) - f(0) \le -\frac{3}{2}\langle g_1, g_0 \rangle - \frac{1}{2}\|g_0 - g_1\|^2$;
+from $Q_{x^\star, 0} \ge 0$,
+$f(0) - f(x^\star) \le -\langle g_0, x^\star \rangle - \frac{1}{2}\|g_0\|^2$;
+and from $Q_{x^\star, x_1} \ge 0$,
+$f(x_1) - f(x^\star) \le -\langle g_1, x^\star + \frac{3}{2}g_0 \rangle - \frac{1}{2}\|g_1\|^2$.
+Taking $\frac{1}{2}$ of the sum of the first two inequalities plus $\frac{1}{2}$ of the
+third yields
+\begin{align*}
+f(x_1) - f(x^\star)
+&\le -\frac{1}{2}\langle g_0 + g_1, x^\star \rangle
+  - \frac{1}{2}\|g_0\|^2 - \frac{1}{2}\|g_1\|^2 - \langle g_0, g_1 \rangle \\
+&= \frac{1}{8}\|x^\star\|^2 - \frac{1}{2}\Bigl\|g_0 + g_1 + \frac{1}{2}x^\star\Bigr\|^2
+ \le \frac{1}{8}\|x^\star\|^2.
+\end{align*}
+For the lower bound, let $F_a(x) = f_a(\langle x, e_1 \rangle) \in \mathcal{F}_1(\R^d)$
+as in Theorem~\ref{thm:exact-randomized-minimax-stepsizes--mixed-minimax}, where $\frac{1}{2}\|x^\star\|^2 = \frac{1}{2}(a+1)^2$.
+With $h = \langle x_1, e_1 \rangle$, the expected ratio against $\nu_2^* = \frac{1}{9}\delta_{F_0} + \frac{8}{9}\delta_{F_3}$ is
+$I_2(h) = \frac{1}{9}\cdot 2(f_0(h) - f_0^\star) + \frac{8}{9}\cdot\frac{2}{16}(f_3(h) - f_3^\star)$.
+For $h \in [0, 3]$, $f_0(h) - f_0^\star = \frac{1}{2}(h-1)^2$ and
+$f_3(h) - f_3^\star = \frac{7}{2} - h$, giving
+$I_2(h) = \frac{1}{9}(h-1)^2 + \frac{1}{9}(\frac{7}{2}-h) = \frac{1}{4} + \frac{1}{9}(h-\frac{3}{2})^2 \ge \frac{1}{4}$.
+For $h > 3$, convexity of $f_3$ gives $f_3(h) - f_3^\star \ge \frac{7}{2} - h$, so
+$I_2(h) \ge \frac{1}{4} + \frac{1}{9}(h-\frac{3}{2})^2 > \frac{1}{4}$.
+For $h < 0$, $f_0(h) - f_0^\star = \frac{1}{2} - h$, so
+$I_2(h) = \frac{1}{9}(1 - 2h) + \frac{1}{9}(\frac{7}{2}-h) = \frac{1}{2} - \frac{h}{3} > \frac{1}{4}$.
+Thus $\E[I_2(h)] \ge \frac{1}{4}$ for every randomized adaptive $1$-query algorithm.
+\end{proof}\uses{eq:exact-randomized-minimax-stepsizes--cocoercive,thm:exact-randomized-minimax-stepsizes--mixed-minimax}
+\section{Strongly Convex One-Step Minimax Law}\label{sec:exact-randomized-minimax-stepsizes--strong}\ReaderFocus{thm:exact-randomized-minimax-stepsizes--strong-game1}
+
+For $0 < \mu < L$, let $\mathcal{F}_{\mu, L}(\R^d)$ be the class of
+$\mu$-strongly convex, $L$-smooth functions on $\R^d$, and set
+$q := \mu/L \in (0, 1)$ (inverse condition number $\kappa = 1/q$).
+By \cite[Thm.~4]{exact-randomized-minimax-stepsizes--taylor2017smooth}, $f \in \mathcal{F}_{\mu, L}(\R^d)$ satisfies
+the exact interpolation inequality
+\begin{equation}\label{eq:exact-randomized-minimax-stepsizes--interp-q}
+\begin{aligned}
+Q_{x,y}^{(q)}(f)
+:= f(x) - f(y) &- \langle \nabla f(y), x - y \rangle
+  - \frac{1}{2L(1-q)}\|\nabla f(x) - \nabla f(y)\|^2 \\
+  &- \frac{\mu}{2(1-q)}\|x - y\|^2
+  + \frac{q}{1-q}\langle \nabla f(x) - \nabla f(y), x - y \rangle \ge 0
+\end{aligned}
+\end{equation}
+for all $x, y \in \R^d$.
+
+\begin{lemma}[Master $\R^d$ power-law cocoercivity inequality]\label{lem:exact-randomized-minimax-stepsizes--master-power}
+Let $d \ge 1$, $0 < \mu < L$, $q = \mu/L$, $f \in \mathcal{F}_{\mu, L}(\R^d)$,
+and $x_0 \in \R^d$. Write $g_0 = \nabla f(x_0)$, $x(h) = x_0 - \frac{h}{L}g_0$,
+and $g(h) = \nabla f(x(h))$. For any $1 \le h_0 < \frac{2}{1+q}$ and
+$h_0 \le b < \frac{1}{q}$, define
+\[
+M_q(h) := \left(\frac{1 - qh}{1 - qh_0}\right)^{\frac{1-q}{q}},
+\qquad
+\Lambda_q(h) := -M_q'(h) = \frac{1-q}{1 - qh} M_q(h).
+\]
+Then
+\begin{equation}\label{eq:exact-randomized-minimax-stepsizes--master-power}
+\begin{aligned}
+M_q(b)\bigl(f(x_0) - f(x(b))\bigr)
+&\ge \frac{h_0}{2L\bigl(2 - (1+q)h_0\bigr)}\|g(h_0)\|^2
+  + \frac{1}{2L(1-q)}\int_{h_0}^b \Lambda_q(h)\|g(h)\|^2\,\dd h \\
+&\quad + \frac{C_0(h_0, b)}{L}\|g_0\|^2,
+\end{aligned}
+\end{equation}
+where
+\begin{equation}\label{eq:exact-randomized-minimax-stepsizes--C0-def}
+C_0(h_0, b) := \frac{M_q(b)\bigl(2 - (1+q)h_0\bigr)(1 + 2b - qb^2) - 2(1 - qh_0)^2}{2(1+q)\bigl(2 - (1+q)h_0\bigr)}.
+\end{equation}
+\uses{sec:exact-randomized-minimax-stepsizes--strong,eq:exact-randomized-minimax-stepsizes--interp-q}\ReaderCites{exact-randomized-minimax-stepsizes--taylor2017smooth}
+\end{lemma}
+
+\begin{proof}
+Scale $L = 1$ (so $\mu = q$) and set $\phi(h) := f(x(h))$, with
+$\phi'(h) = -\langle g(h), g_0 \rangle$. Evaluating \eqref{eq:exact-randomized-minimax-stepsizes--interp-q} at
+$(x_0, x(h_0))$ and $(x(h_0), x_0)$ yields
+\begin{align*}
+\phi(0) - \phi(h_0) + \frac{h_0 - 1}{1-q}\phi'(h_0)
+&\ge \frac{1}{2(1-q)}\|g(h_0)\|^2 + \frac{1 - 2qh_0 + qh_0^2}{2(1-q)}\|g_0\|^2, \\
+\phi(h_0) - \phi(0) - \frac{1 - qh_0}{1-q}\phi'(h_0)
+&\ge \frac{1}{2(1-q)}\|g(h_0)\|^2 - \frac{2h_0 - 1 - qh_0^2}{2(1-q)}\|g_0\|^2.
+\end{align*}
+Forming the nonnegative combination
+$c_0 Q_{x_0, x(h_0)}^{(q)} + c_1 Q_{x(h_0), x_0}^{(q)} \ge 0$ with
+$c_0 := \frac{1 - qh_0}{2 - (1+q)h_0} > 0$ and
+$c_1 := \frac{h_0 - 1}{2 - (1+q)h_0} \ge 0$ (which satisfy $c_0 - c_1 = 1$ and
+$c_0 + c_1 = \frac{(1-q)h_0}{2 - (1+q)h_0}$) cancels $\phi'(h_0)$ identically
+and gives
+\begin{equation}\label{eq:exact-randomized-minimax-stepsizes--endpoint-h0}
+\phi(0) - \phi(h_0)
+\ge \frac{h_0}{2(2 - (1+q)h_0)}\|g(h_0)\|^2
+  + \frac{h_0(3 - 2h_0 - 2qh_0 + qh_0^2)}{2(2 - (1+q)h_0)}\|g_0\|^2.
+\end{equation}
+Next, for every $h \in [h_0, b]$, multiply $Q_{x(h), x_0}^{(q)} \ge 0$ by
+$\Lambda_q(h) > 0$. Since
+$\Lambda_q(h)\bigl(\phi(h) - \frac{1-qh}{1-q}\phi'(h)\bigr) = \frac{\dd}{\dd h}\bigl(-M_q(h)\phi(h)\bigr)$,
+integrating over $[h_0, b]$ yields
+\begin{align*}
+\phi(h_0) - M_q(b)\phi(b) - \bigl(1 - M_q(b)\bigr)\phi(0)
+&\ge \frac{1}{2(1-q)}\int_{h_0}^b \Lambda_q(h)\|g(h)\|^2\,\dd h \\
+&\quad - \|g_0\|^2 \int_{h_0}^b \Lambda_q(h)\frac{2h - 1 - qh^2}{2(1-q)}\,\dd h.
+\end{align*}
+With $u = 1 - qh$ (so $2h - 1 - qh^2 = \frac{1 - q - u^2}{q}$,
+$u_0 = 1 - qh_0$, $u_b = 1 - qb$), the integral evaluates in closed form to
+\[
+\int_{h_0}^b \Lambda_q(h)\frac{2h - 1 - qh^2}{2(1-q)}\,\dd h
+= \frac{1}{2q}\Bigl[\bigl(1 - M_q(b)\bigr) - \frac{u_0^2 - u_b^2 M_q(b)}{1 + q}\Bigr].
+\]
+Adding this inequality to \eqref{eq:exact-randomized-minimax-stepsizes--endpoint-h0} cancels $\phi(h_0)$ identically
+and produces $M_q(b)(\phi(0)-\phi(b))$ on the left. Combining the two
+$\|g_0\|^2$ terms using $1 + q - u_b^2 = q(1 + 2b - qb^2)$ simplifies their sum
+to $C_0(h_0, b)$ in \eqref{eq:exact-randomized-minimax-stepsizes--C0-def}.
+\end{proof}\uses{eq:exact-randomized-minimax-stepsizes--interp-q,eq:exact-randomized-minimax-stepsizes--endpoint-h0}
+
+\begin{theorem}[Exact $N=1$ strongly convex Game~1 minimax law]\label{thm:exact-randomized-minimax-stepsizes--strong-game1}
+Let $d \ge 1$, $0 < \mu < L$, $q = \mu/L \in (0, 1)$, and $x_0 \in \R^d$. For
+$h_0 \in \bigl(1, \frac{2}{1+q}\bigr)$, define
+\[
+\mathcal{M}(h_0) := \frac{q h_0 (1 - qh_0)^2}{\bigl(2 - (1+q)h_0\bigr)\bigl((1+q)h_0 - 1\bigr)},
+\qquad
+\mathcal{R}(h_0) := \frac{(1+q)h_0 - 1}{q}.
+\]
+Then the scalar equation
+\begin{equation}\label{eq:exact-randomized-minimax-stepsizes--strong-h0}
+\mathcal{M}(h_0)^{1+q}\,\mathcal{R}(h_0)^{1-q} = 1
+\end{equation}
+has a unique solution $h_0 = h_0(q) \in \bigl(1, \frac{2}{1+q}\bigr)$. Set
+\begin{equation}\label{eq:exact-randomized-minimax-stepsizes--strong-b}
+b = b(q) := \frac{1}{q}\left(1 - \sqrt{\frac{2 - (1+q)h_0}{h_0}}\right) \in \Bigl(h_0, \frac{1}{q}\Bigr).
+\end{equation}
+Then the minimax expected gradient-norm ratio over all randomized (including
+randomized adaptive) $1$-query algorithms $\mathcal{A}$ on $\mathcal{F}_{\mu, L}(\R^d)$
+is independent of $d$ and equals
+\begin{equation}\label{eq:exact-randomized-minimax-stepsizes--strong-v}
+v_1^*(q)
+:= \inf_{\mathcal{A}} \sup_{\substack{f \in \mathcal{F}_{\mu, L}(\R^d) \\ f(x_0) > f(x^\star)}}
+  \frac{\frac{1}{2L}\E_{\mathcal{A}}\bigl[\|\nabla f(x_1)\|^2\bigr]}{f(x_0) - f(x^\star)}
+= \frac{q(1-q)h_0(1 - qh_0)}{2\bigl((1+q)h_0 - 1\bigr) - q^2 h_0(1 - qh_0)}.
+\end{equation}
+The upper bound is attained in every dimension $d \ge 1$ by the power-law
+stepsize distribution
+\begin{equation}\label{eq:exact-randomized-minimax-stepsizes--strong-primal}
+\mu_{1,q}^* = \frac{1}{W_q}\left[
+  \frac{h_0}{2 - (1+q)h_0}\delta_{h_0}
+  + \frac{\Lambda_q(h)}{1-q}\mathbf{1}_{[h_0, b]}(h)\,\dd h
+  + M_q(b)\delta_b
+\right],
+\end{equation}
+where $W_q := \frac{h_0}{2 - (1+q)h_0} + \frac{1 - M_q(b)}{1-q} + M_q(b)$.
+The matching lower bound is certified, for any fixed unit vector $e_1 \in \R^d$,
+by the Huber--quadratic law $\nu_{1,q}^*$
+on $F_a^{(q)}(x) := L f_a^{(q)}(\langle x - x_0, e_1 \rangle) + \frac{\mu}{2}\|P_{e_1^\perp}(x - x_0)\|^2$,
+where $P_{e_1^\perp}$ is orthogonal projection onto $e_1^\perp$,
+$f_a^{(q)}(0) = 0$, $(f_a^{(q)})'(t) = -1 + qt$ for $t \le a$, and
+$(f_a^{(q)})'(t) = t - 1 - (1-q)a$ for $t \ge a$, with weights
+$p_0 \propto \frac{1}{2}w_0$ at $a = 0$ and
+$p(a)\,\dd a \propto \Delta_q(a)(1 - qa)^{-(\frac{1}{q}+2)}\,\dd a$ on $[h_0, b]$,
+where $\Delta_q(a) := \frac{1}{2} + (1-q)a - \frac{q(1-q)}{2}a^2$ and
+$w_0 := \frac{1}{1+q}\bigl[(1 - qh_0)^{-(\frac{1}{q}+1)} - q^2(1 - qb)^{-(\frac{1}{q}+1)}\bigr] > 0$.
+\uses{sec:exact-randomized-minimax-stepsizes--strong,lem:exact-randomized-minimax-stepsizes--master-power}\ReaderCites{exact-randomized-minimax-stepsizes--taylor2017smooth}
+\end{theorem}
+
+\begin{proof}
+Scale $L = 1$ and $x_0 = 0$.
+
+\emph{Step 1: Existence and uniqueness of $h_0(q)$ and $b(q)$.}
+Write $s := (1+q)h_0 - 1 \in (q, 1)$, so $h_0 = \frac{1+s}{1+q}$,
+$2 - (1+q)h_0 = 1 - s$, and $1 - qh_0 = \frac{1 - qs}{1+q}$. Set
+$F(h_0) := \mathcal{M}(h_0)^{1+q}\mathcal{R}(h_0)^{1-q}$. As $h_0 \to 1^+$
+($s \to q^+$), $\mathcal{R} \to 1$ and $\mathcal{M} \to 1 - q$, so
+$F(1^+) = (1-q)^{1+q} < 1$. As $h_0 \to (\frac{2}{1+q})^-$ ($s \to 1^-$),
+$\mathcal{M} \to +\infty$ and $\mathcal{R} \to \frac{1}{q}$, so $F \to +\infty$.
+Direct logarithmic differentiation yields
+\[
+\frac{\dd}{\dd h_0}\ln F(h_0)
+= \frac{2(1+q)(s - q)(qs^2 + 1)}{s(1-s)(1+s)(1 - qs)} > 0
+\qquad \forall s \in (q, 1),
+\]
+so \eqref{eq:exact-randomized-minimax-stepsizes--strong-h0} has a unique root $h_0(q) \in (1, \frac{2}{1+q})$.
+Defining $b$ by \eqref{eq:exact-randomized-minimax-stepsizes--strong-b}, let $u_0 = 1 - qh_0$ and $u_b = 1 - qb = \sqrt{\frac{2-(1+q)h_0}{h_0}}$.
+Then $(u_0 / u_b)^2 = \frac{h_0 u_0^2}{2-(1+q)h_0} = \mathcal{M}(h_0)\mathcal{R}(h_0)$.
+Raising \eqref{eq:exact-randomized-minimax-stepsizes--strong-h0} to the power $\frac{1}{2q}$ and combining with
+$(u_0/u_b)^2 = \mathcal{M}\mathcal{R}$ gives the two identities
+\begin{equation}\label{eq:exact-randomized-minimax-stepsizes--Mb-R-ident}
+M_q(b) = \left(\frac{u_b}{u_0}\right)^{\frac{1-q}{q}} = \mathcal{M}(h_0),
+\qquad
+\left(\frac{u_0}{u_b}\right)^{\frac{1+q}{q}} = \mathcal{R}(h_0) > 1.
+\end{equation}
+Since $\mathcal{R}(h_0) > 1$, $u_b < u_0$, hence $h_0 < b < \frac{1}{q}$.
+
+\emph{Step 2: Dimension-free $\R^d$ upper bound.}
+From $1 + 2b - qb^2 = \frac{1 + q - u_b^2}{q}$ and
+$u_b^2 = \frac{u_0^2}{\mathcal{M}(h_0)\mathcal{R}(h_0)}$ we obtain
+\[
+M_q(b)\bigl(2 - (1+q)h_0\bigr)(1 + 2b - qb^2)
+= \frac{2 - (1+q)h_0}{q}\Bigl((1+q)\mathcal{M}(h_0) - \frac{u_0^2}{\mathcal{R}(h_0)}\Bigr)
+= 2 u_0^2,
+\]
+so $C_0(h_0, b) = 0$ in Lemma~\ref{lem:exact-randomized-minimax-stepsizes--master-power}. Adding
+$M_q(b)\bigl(f(x(b)) - f(x^\star)\bigr) \ge \frac{1}{2}M_q(b)\|g(b)\|^2$
+(which holds for every $f \in \mathcal{F}_1(\R^d) \supset \mathcal{F}_{q,1}(\R^d)$)
+to \eqref{eq:exact-randomized-minimax-stepsizes--master-power} and dividing by $W_q$ yields
+\[
+\frac{1}{2}\E_{h \sim \mu_{1,q}^*}\bigl[\|g(h)\|^2\bigr]
+\le \frac{M_q(b)}{W_q}\bigl(f(0) - f(x^\star)\bigr).
+\]
+Substituting $M_q(b) = \mathcal{M}(h_0)$ into $M_q(b)/W_q$ simplifies directly
+to the rational expression \eqref{eq:exact-randomized-minimax-stepsizes--strong-v}.
+
+\emph{Step 3: Matching Yao-principle lower bound.}
+Each $F_a^{(q)}(x) = f_a^{(q)}(\langle x, e_1 \rangle) + \frac{q}{2}\|P_{e_1^\perp}(x)\|^2$
+($a \in [0, 1/q]$) lies in $\mathcal{F}_{q,1}(\R^d)$ for every $d \ge 1$
+(since $f_a^{(q)} \in \mathcal{F}_{q,1}(\R)$ and the transverse quadratic has
+constant curvature $q \in (0, 1)$), satisfies $F_a^{(q)}(0) = 0$,
+$\nabla F_a^{(q)}(0) = -e_1$, and $F_a^{(q)}(0) - \min F_a^{(q)} = \Delta_q(a)$.
+Writing $h := \langle x_1, e_1 \rangle$, we have
+$\|\nabla F_a^{(q)}(x_1)\|^2 = (f_a^{(q)})'(h)^2 + q^2\|P_{e_1^\perp}(x_1)\|^2 \ge (f_a^{(q)})'(h)^2$.
+Let $w(a) := (1 - qa)^{-(\frac{1}{q}+2)}$ on $[h_0, b]$, $U_0 := u_0^{-(\frac{1}{q}+1)}$,
+and $U_b := u_b^{-(\frac{1}{q}+1)} = \mathcal{R}(h_0) U_0$. Since
+$q^2 \mathcal{R}(h_0) = q((1+q)h_0 - 1) < q < 1$, we have $w_0 = \frac{U_0 - q^2 U_b}{1+q} > 0$.
+The unnormalized dual payoff is
+\[
+\widetilde{I}(h) := \frac{1}{2}\Bigl[w_0 (f_0^{(q)})'(h)^2 + \int_{h_0}^b w(a)(f_a^{(q)})'(h)^2\,\dd a\Bigr].
+\]
+With total dual mass $Z := \frac{w_0}{2} + \int_{h_0}^b w(a)\Delta_q(a)\,\dd a$,
+the oracle output $(F_a^{(q)}(0), \nabla F_a^{(q)}(0)) = (0, -e_1)$ is
+independent of $a$, so Tonelli's theorem yields
+\[
+\sup_{a \in [0, 1/q]} \frac{\frac{1}{2}\E[\|\nabla F_a^{(q)}(x_1)\|^2]}{\Delta_q(a)}
+\ge \E_{a \sim \nu_{1,q}^*}\E_{x_1}\!\left[\frac{\frac{1}{2}(f_a^{(q)})'(h)^2}{\Delta_q(a)}\right]
+= \E_h\!\left[\frac{\widetilde{I}(h)}{Z}\right].
+\]
+For $h \in [h_0, b]$, differentiating twice using
+$\int_{h_0}^h w(a)\,\dd a = \frac{(1-qh)^{-(\frac{1}{q}+1)} - U_0}{1+q}$ gives
+\[
+\widetilde{I}'(h) = w_0(h-1) + \int_{h_0}^h w(a)\bigl(h - 1 - (1-q)a\bigr)\,\dd a
+  - q(1-qh)\int_h^b w(a)\,\dd a,
+\]
+and
+\[
+\widetilde{I}''(h) = w_0 + \int_{h_0}^h w(a)\,\dd a - (1-q)(1-qh)w(h) + q^2\int_h^b w(a)\,\dd a \equiv 0.
+\]
+At $h = h_0$, \eqref{eq:exact-randomized-minimax-stepsizes--Mb-R-ident} gives
+\[
+\widetilde{I}'(h_0) = w_0(h_0 - 1) - q u_0 \frac{U_b - U_0}{1+q}
+= \frac{U_0(1-q)}{1+q}\Bigl(\bigl((1+q)h_0 - 1\bigr) - q\mathcal{R}(h_0)\Bigr) = 0,
+\]
+so $\widetilde{I}(h) \equiv \widetilde{I}(h_0)$ identically on $[h_0, b]$.
+Off $[h_0, b]$: on $(b, \infty)$, $\widetilde{I}'(b)=0$ and
+$\widetilde{I}''(h) = w_0 + \int_{h_0}^b w(a)\,\dd a > 0$; on $(0, h_0)$,
+$\widetilde{I}'(h_0)=0$ and $\widetilde{I}''(h) = w_0 + q^2\int_{h_0}^b w(a)\,\dd a > 0$;
+and on $(-\infty, 0)$, $(1-qh)^2 > 1$, so $\widetilde{I}(h) > \widetilde{I}(0) > \widetilde{I}(h_0)$.
+Finally, with $u = 1 - qa$, $\Delta_q(a) = \frac{1 - (1-q)u^2}{2q}$, so $Z$
+integrates in closed form to
+\[
+Z = \frac{w_0}{2} + \frac{1}{2q}\Bigl[\frac{U_b - U_0}{1+q} - u_0^2 U_0\Bigl(\frac{1}{M_q(b)} - 1\Bigr)\Bigr].
+\]
+Substituting $U_b = \mathcal{R}(h_0) U_0$ and $M_q(b) = \mathcal{M}(h_0)$ into
+$\widetilde{I}(h_0)/Z$ cancels $U_0$ and equals \eqref{eq:exact-randomized-minimax-stepsizes--strong-v} identically.
+\end{proof}\uses{lem:exact-randomized-minimax-stepsizes--master-power,eq:exact-randomized-minimax-stepsizes--interp-q,eq:exact-randomized-minimax-stepsizes--strong-h0,eq:exact-randomized-minimax-stepsizes--strong-b,eq:exact-randomized-minimax-stepsizes--Mb-R-ident}
+
+\begin{corollary}[Uniform optimal stepsize density at condition number $\kappa = 2$]\label{cor:exact-randomized-minimax-stepsizes--kappa2}
+At $q = \frac{1}{2}$ ($\kappa = 2$), the continuous component of the optimal
+randomized stepsize law $\mu_{1, 1/2}^*$ in Theorem~\ref{thm:exact-randomized-minimax-stepsizes--strong-game1} is
+\emph{uniform} on $[h_0(\frac{1}{2}), b(\frac{1}{2})]$, with
+$h_0(\frac{1}{2}) \approx 1.25347794$, $b(\frac{1}{2}) \approx 1.38174247$, and
+$v_1^*(\frac{1}{2}) \approx 0.07117195$.
+\uses{thm:exact-randomized-minimax-stepsizes--strong-game1}
+\end{corollary}
+
+\begin{proof}
+At $q = \frac{1}{2}$, $\Lambda_{1/2}(h) = \frac{1/2}{1 - h/2}\bigl(\frac{1 - h/2}{1 - h_0/2}\bigr)^1 = \frac{1}{2 - h_0}$,
+which is independent of $h$.
+\end{proof}\uses{thm:exact-randomized-minimax-stepsizes--strong-game1}
+\section{Two-Step Randomized Separation Below Lemniscate}\label{sec:exact-randomized-minimax-stepsizes--n2}\ReaderFocus{thm:exact-randomized-minimax-stepsizes--n2-lemniscate}
+
+For $N=2$ steps on $\mathcal{F}_L(\R^d)$ under the Lemniscate criterion
+$\|\nabla f(x_2)\|^2 / (L^2\|x_0 - x^\star\|^2)$, the unique minimax optimal
+deterministic fixed-step first-order method for $d \ge 4$ is \texttt{LemniAcc}
+\cite{exact-randomized-minimax-stepsizes--kim2026lemniscate,exact-randomized-minimax-stepsizes--grimmer2026uniqueness}, which attains
+$1/\Omega_2^2 \approx 0.05770786$ using momentum. We prove that a single fair
+coin flip of pure gradient descent (no momentum, and a deterministic first step)
+strictly beats this bound in every dimension $d \ge 1$.
+
+\begin{theorem}[Single-coin-flip $N=2$ GD beats deterministic Lemniscate]\label{thm:exact-randomized-minimax-stepsizes--n2-lemniscate}\evidence{verify_rso1}
+Let $d \ge 1$, $L > 0$, $f \in \mathcal{F}_L(\R^d)$ with minimizer $x^\star$,
+and $x_0 \in \R^d$. Define the $2$-step randomized gradient descent iterate
+\[
+x_1 := x_0 - \frac{7}{5L}\nabla f(x_0),
+\qquad
+x_2 := x_1 - \frac{h_1}{L}\nabla f(x_1),
+\]
+where $h_1$ is drawn uniformly from $\{1, \frac{9}{5}\}$. Then
+\begin{equation}\label{eq:exact-randomized-minimax-stepsizes--n2-bound}
+\E\bigl[\|\nabla f(x_2)\|^2\bigr]
+\le \frac{71}{1250} L^2\|x_0 - x^\star\|^2
+= 0.0568\,L^2\|x_0 - x^\star\|^2.
+\end{equation}
+\uses{sec:exact-randomized-minimax-stepsizes--n2,eq:exact-randomized-minimax-stepsizes--cocoercive}\ReaderCites{exact-randomized-minimax-stepsizes--kim2026lemniscate,exact-randomized-minimax-stepsizes--grimmer2026uniqueness}
+\end{theorem}
+
+\begin{proof}
+By translation and scaling invariance, assume $L = 1$ and $x_0 = 0$. Denote the
+five points by $y_0 = 0$, $y_1 = x_1 = -\frac{7}{5}g_0$,
+$y_2 = x_1 - g_1$, $y_3 = x_1 - \frac{9}{5}g_1$, and $y_4 = x^\star$, with
+corresponding gradients $g_0, g_1, g_2, g_3$, and $g_4 = 0$.
+Let $P := [x^\star, g_0, g_1, g_2, g_3] \in \R^{d \times 5}$ and
+$G := P^\top P \succeq 0$ be the $5 \times 5$ Gram matrix. Writing $y_i = P u_i$
+and $g_i = P v_i$ with $u_i, v_i \in \Q^5$, each cocoercivity inequality
+$Q_{y_i, y_j}(f) \ge 0$ ($i \ne j$) from \eqref{eq:exact-randomized-minimax-stepsizes--cocoercive} takes the form
+$f(y_i) - f(y_j) \ge \operatorname{tr}(M_{i,j} G)$, where
+\[
+M_{i,j} := \frac{1}{2}\Bigl(v_j(u_i - u_j)^\top + (u_i - u_j)v_j^\top + (v_i - v_j)(v_i - v_j)^\top\Bigr) \in \Q^{5 \times 5}.
+\]
+
+Assign the following seventeen positive rational multipliers $\lambda_{i,j} > 0$
+(with all other $\lambda_{i,j} = 0$):
+\begin{align*}
+\lambda_{0,1} &= \tfrac{533}{2000}, &
+\lambda_{0,2} &= \tfrac{7}{5000}, &
+\lambda_{0,3} &= \tfrac{1}{1250}, &
+\lambda_{1,0} &= \tfrac{99}{1000}, &
+\lambda_{1,2} &= \tfrac{10483}{10000}, \\
+\lambda_{1,3} &= \tfrac{247}{10000}, &
+\lambda_{2,0} &= \tfrac{93}{5000}, &
+\lambda_{2,1} &= \tfrac{2497}{5000}, &
+\lambda_{2,3} &= \tfrac{5961}{10000}, &
+\lambda_{3,0} &= \tfrac{109}{10000}, \\
+\lambda_{3,1} &= \tfrac{103}{500}, &
+\lambda_{3,2} &= \tfrac{133}{5000}, &
+\lambda_{3,4} &= \tfrac{1191}{2500}, &
+\lambda_{4,0} &= \tfrac{701}{5000}, &
+\lambda_{4,1} &= \tfrac{2001}{10000}, \\
+\lambda_{4,2} &= \tfrac{189}{5000}, &
+\lambda_{4,3} &= \tfrac{983}{10000}.
+\end{align*}
+Direct rational arithmetic confirms flow conservation
+$\sum_{j \ne i} \lambda_{i,j} = \sum_{j \ne i} \lambda_{j,i}$ at every node
+$i \in \{0, 1, 2, 3, 4\}$ (with common node sums $\frac{2687}{10000}$,
+$\frac{293}{250}$, $\frac{11141}{10000}$, $\frac{7199}{10000}$, and
+$\frac{1191}{2500}$, respectively). Consequently,
+$0 = \sum_{i \ne j} \lambda_{i,j}(f(y_i) - f(y_j)) \ge \operatorname{tr}\!\bigl(\sum_{i \ne j}\lambda_{i,j} M_{i,j} G\bigr)$.
+
+Now form the symmetric rational slack matrix
+\[
+S := \frac{71}{1250} e_1 e_1^\top - \frac{1}{2} e_4 e_4^\top - \frac{1}{2} e_5 e_5^\top
+     + \sum_{i \ne j} \lambda_{i,j} M_{i,j} \in \Q^{5 \times 5},
+\]
+where $e_1, \dots, e_5$ are the standard basis vectors of $\R^5$.
+Exact rational Gaussian elimination yields a unit
+lower-triangular matrix $L_{\mathrm{fac}} \in \Q^{5 \times 5}$ and
+strictly positive rational pivots
+$D = (d_1, \dots, d_5) \in \Q_{>0}^5$ (numerically
+$d_1 = 0.0568$, $d_2 \approx 0.00228574$, $d_3 \approx 0.12484763$,
+$d_4 \approx 0.00559075$, $d_5 \approx 0.00064245$) such that
+$S = L_{\mathrm{fac}} \operatorname{diag}(D) L_{\mathrm{fac}}^\top$ identically.
+Hence $S \succ 0$, so $\operatorname{tr}(S G) \ge 0$, which expands to
+\[
+\frac{71}{1250}\|x^\star\|^2 - \frac{1}{2}\|g_2\|^2 - \frac{1}{2}\|g_3\|^2
+= \operatorname{tr}(S G) - \sum_{i \ne j}\lambda_{i,j}\operatorname{tr}(M_{i,j} G)
+\ge 0. \qedhere
+\]
+\end{proof}\uses{eq:exact-randomized-minimax-stepsizes--cocoercive}
+\section{Limits}\label{sec:exact-randomized-minimax-stepsizes--limits}\ReaderFocus{thm:exact-randomized-minimax-stepsizes--mixed-minimax}
+
+The results of this chapter have the following scope and limitations.
+\begin{enumerate}
+  \item[(a)] Theorem~\ref{thm:exact-randomized-minimax-stepsizes--mixed-minimax}, Corollary~\ref{cor:exact-randomized-minimax-stepsizes--game1-game3}, and Proposition~\ref{prop:exact-randomized-minimax-stepsizes--game2-resist} treat $N = 1$ first-order queries on $\mathcal{F}_L(\R^d)$. Exact randomized minimax values and matching Yao duals for $N \ge 2$ queries are not established here.
+  \item[(b)] Theorem~\ref{thm:exact-randomized-minimax-stepsizes--strong-game1} and Corollary~\ref{cor:exact-randomized-minimax-stepsizes--kappa2} treat the Game~1 criterion ($\theta = 1$, final gradient norm squared over initial suboptimality) on $\mathcal{F}_{\mu, L}(\R^d)$ for $0 < \mu < L$. Strongly convex counterparts for $\theta < 1$ (including strongly convex Game~3) are outside the scope of the proofs given here.
+  \item[(c)] Theorem~\ref{thm:exact-randomized-minimax-stepsizes--n2-lemniscate} certifies a strict separation below the optimal deterministic fixed-step first-order method (\texttt{LemniAcc}) at $N = 2$ for Game~3 using a two-branch pure gradient descent schedule. It does not determine the exact $N = 2$ randomized minimax value or compare against all deterministic adaptive $2$-query algorithms.
+  \item[(d)] The verification script in \texttt{verification/verify\_rso1.py} checks representative numerical instances of the $N = 1$ primal--dual identities and verifies the exact rational $5 \times 5$ $LDL^\top$ factorization for Theorem~\ref{thm:exact-randomized-minimax-stepsizes--n2-lemniscate}. All $N = 1$ claims rest on the analytical proofs in Sections~\ref{sec:exact-randomized-minimax-stepsizes--mixed}--\ref{sec:exact-randomized-minimax-stepsizes--strong}, and Theorem~\ref{thm:exact-randomized-minimax-stepsizes--n2-lemniscate} rests on the explicit rational certificate in Section~\ref{sec:exact-randomized-minimax-stepsizes--n2}.
+\end{enumerate}
+{\microtypesetup{protrusion=false}
+\begin{thebibliography}{1}
+
+\bibitem{exact-randomized-minimax-stepsizes--agrawal2026adaptive}
+Siddharth Agrawal.
+\newblock {OGM-G} and {L}emniscate are not optimal among adaptive first-order
+  methods.
+\newblock Zenodo, 2026.
+\newblock \href {https://doi.org/10.5281/zenodo.25599123}
+  {\path{doi:10.5281/zenodo.25599123}}.
+
+\bibitem{exact-randomized-minimax-stepsizes--altschuler2024random}
+Jason~M. Altschuler and Pablo~A. Parrilo.
+\newblock Acceleration by random stepsizes: Hedging, equalization, and the
+  arcsine stepsize schedule, 2024.
+\newblock \href {https://arxiv.org/abs/2412.05790} {\path{arXiv:2412.05790}},
+  \href {https://doi.org/10.48550/arXiv.2412.05790}
+  {\path{doi:10.48550/arXiv.2412.05790}}.
+
+\bibitem{exact-randomized-minimax-stepsizes--drori2026weighted}
+Yoel Drori.
+\newblock Exact oracle complexity for function-value suboptimality under
+  weighted initial conditions, 2026.
+\newblock \href {https://arxiv.org/abs/2609.33360} {\path{arXiv:2609.33360}},
+  \href {https://doi.org/10.48550/arXiv.2609.33360}
+  {\path{doi:10.48550/arXiv.2609.33360}}.
+
+\bibitem{exact-randomized-minimax-stepsizes--grimmer2026uniqueness}
+Benjamin Grimmer, Sunghyeon Jo, and Chanwoo Park.
+\newblock On minimax optimality and uniqueness of fixed-step first-order
+  methods for smooth convex optimization, 2026.
+\newblock \href {https://arxiv.org/abs/2609.07671} {\path{arXiv:2609.07671}},
+  \href {https://doi.org/10.48550/arXiv.2609.07671}
+  {\path{doi:10.48550/arXiv.2609.07671}}.
+
+\bibitem{exact-randomized-minimax-stepsizes--grimmer2026randomized}
+Benjamin Grimmer, Kevin Shu, and Alex~L. Wang.
+\newblock On randomization in smooth convex optimization and beating the silver
+  exponent, 2026.
+\newblock \href {https://arxiv.org/abs/2612.42935} {\path{arXiv:2612.42935}},
+  \href {https://doi.org/10.48550/arXiv.2612.42935}
+  {\path{doi:10.48550/arXiv.2612.42935}}.
+
+\bibitem{exact-randomized-minimax-stepsizes--kim2021optimizing}
+Donghwan Kim and Jeffrey~A. Fessler.
+\newblock Optimizing the efficiency of first-order methods for decreasing the
+  gradient of smooth convex functions.
+\newblock {\em Journal of Optimization Theory and Applications},
+  188(1):192--219, 2021.
+\newblock \href {https://arxiv.org/abs/1803.06600} {\path{arXiv:1803.06600}},
+  \href {https://doi.org/10.1007/s10957-020-01770-2}
+  {\path{doi:10.1007/s10957-020-01770-2}}.
+
+\bibitem{exact-randomized-minimax-stepsizes--kim2026lemniscate}
+Heechang Kim, Ernest~K. Ryu, and Shuvomoy~Das Gupta.
+\newblock A domain-specific harness for end-to-end automation of optimization
+  research, 2026.
+\newblock \href {https://arxiv.org/abs/2608.07407} {\path{arXiv:2608.07407}},
+  \href {https://doi.org/10.48550/arXiv.2608.07407}
+  {\path{doi:10.48550/arXiv.2608.07407}}.
+
+\bibitem{exact-randomized-minimax-stepsizes--taylor2017smooth}
+Adrien~B. Taylor, Julien~M. Hendrickx, and Fran\c{c}ois Glineur.
+\newblock Smooth strongly convex interpolation and exact worst-case performance
+  of first-order methods.
+\newblock {\em Mathematical Programming}, 161(1--2):307--345, 2017.
+\newblock Numbering of
+  \href{https://arxiv.org/abs/1502.05666v6}{\texttt{arXiv:1502.05666v6}}.
+\newblock \href {https://arxiv.org/abs/1502.05666} {\path{arXiv:1502.05666}},
+  \href {https://doi.org/10.1007/s10107-016-1009-3}
+  {\path{doi:10.1007/s10107-016-1009-3}}.
+
+\bibitem{exact-randomized-minimax-stepsizes--wang2026arcsine}
+YiFan Wang.
+\newblock Arcsine instability and super-silver acceleration for random-stepsize
+  gradient descent on general smooth convex functions.
+\newblock Zenodo, 2026.
+\newblock \href {https://doi.org/10.5281/zenodo.24653002}
+  {\path{doi:10.5281/zenodo.24653002}}.
+
+\end{thebibliography}
+}
+\endgroup

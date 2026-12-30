@@ -1,0 +1,58 @@
+\section{Yao \texorpdfstring{$\Omega(N^{-1})$}{Omega(1/N)} Lower Bound for I.I.D.\ Gradient Descent}\label{sec:iid-yao}\ReaderFocus{thm:iid-yao-lower-bound}
+
+For separable $m$-strongly convex $M$-smooth functions (in particular, one-dimensional ones), Altschuler and Parrilo \cite[Theorem~1.2]{altschuler2026random} showed that drawing inverse stepsizes i.i.d.\ from the arcsine distribution achieves the asymptotically accelerated almost-sure and $L^1$ rate $(\|x_N - x^\star\|/\|x_0 - x^\star\|)^{1/N} \to (\sqrt{\kappa}-1)/(\sqrt{\kappa}+1)$ (where $\kappa = M/m$), yielding asymptotic log-expected decay at rate $\Theta(1/\sqrt{\kappa})$.
+In contrast, we show via a two-point Yao distribution on $\mathcal{F}_L(\R)$ that for the \emph{expected objective gap} $\E[f(x_N) - f^\star]$, no i.i.d.\ randomized stepsize law (even allowing signed stepsizes) can beat the unaccelerated $\Omega(N^{-1})$ rate, even in dimension $d=1$.
+
+For $\delta > 0$, define the symmetric one-dimensional Huber function $H_\delta^{\mathrm{sym}} \in \mathcal{F}_1(\R)$ by
+\begin{equation}\label{eq:sym-huber}
+  H_\delta^{\mathrm{sym}}(x) :=
+  \begin{cases}
+    \frac{1}{2}x^2, & |x| \le \delta, \\
+    \delta|x| - \frac{1}{2}\delta^2, & |x| > \delta,
+  \end{cases}
+\end{equation}
+which is convex, $1$-smooth, attains its unique minimum $0$ at $x^\star = 0$, and satisfies $|(H_\delta^{\mathrm{sym}})'(x)| = \min(|x|, \delta) \le \delta$ for all $x\in\R$.
+
+\begin{theorem}[$\Omega(N^{-1})$ Yao lower bound for all i.i.d.\ randomized GD schedules]\label{thm:iid-yao-lower-bound}\uses{sec:iid-yao,eq:sym-huber}\ReaderCites{altschuler2026random}
+Fix any integer $N \ge 1$ and $L > 0$, and let $\nu_N := \frac{1}{2}\delta_{f_1} + \frac{1}{2}\delta_{f_2}$ be the two-point distribution on $\mathcal{F}_L(\R)$ with $x_0 = 1$, $x^\star = 0$, $f_1(x) := \frac{L}{2}x^2$, and $f_2(x) := L\,H_{\delta_N}^{\mathrm{sym}}(x)$ where $\delta_N := \frac{1}{8N}$.
+Then for every probability distribution $\mu$ on $\R$ (with no sign or moment restriction), gradient descent $x_{t+1} = x_t - \frac{h_t}{L}\nabla f(x_t)$ with i.i.d.\ normalized stepsizes $h_0,\dots,h_{N-1} \stackrel{\mathrm{i.i.d.}}{\sim} \mu$ satisfies
+\[
+  \E_{f\sim\nu_N,\, h\sim\mu^{\otimes N}}\!\left[\frac{f(x_N) - f^\star}{\frac{L}{2}|x_0 - x^\star|^2}\right]
+  \ge \frac{7}{256\,N}.
+\]
+\end{theorem}
+
+\begin{proof}
+By scaling $f$ by $1/L$, we assume $L = 1$ without loss of generality; then $\frac{1}{2}|x_0 - x^\star|^2 = \frac{1}{2}$ and $f^\star = 0$, so the normalized suboptimality is $2f(x_N)$.
+Let $H \sim \mu$ denote a generic stepsize.
+
+\emph{Case 1: $\E[(1 - H)^2] > 1$ (including $+\infty$).}
+On $f_1(x) = \frac{1}{2}x^2$, $x_N = \prod_{t=0}^{N-1}(1 - h_t)$, so by independence of nonnegative factors $(1 - h_t)^2$,
+\[
+  \E_{h\sim\mu^{\otimes N}}[2f_1(x_N)] = \E\!\left[\prod_{t=0}^{N-1}(1 - h_t)^2\right] = \bigl(\E[(1 - H)^2]\bigr)^N > 1.
+\]
+Since $f_2 \ge 0$, the expectation over $\nu_N$ is at least $\frac{1}{2}\cdot 1 = \frac{1}{2} > \frac{7}{256 N}$.
+
+\emph{Case 2: $\E[(1 - H)^2] \le 1$.}
+Since $H^2 \le 2 + 2(1-H)^2$, $\E[H^2] < \infty$ is finite. Expanding $(1 - H)^2 \ge 0$ gives $\E[H^2] \le 2\E[H] \le 2\E[|H|] \le 2\sqrt{\E[H^2]}$ by Cauchy--Schwarz, so $\E[H^2] \le 4$ and $\E[|H|] \le 2$.
+On $f_2 = H_{\delta_N}^{\mathrm{sym}}$, since $|f_2'(x)| \le \delta_N$ for all $x\in\R$, the triangle inequality gives
+\[
+  x_N \ge x_0 - \delta_N \sum_{t=0}^{N-1}|h_t| = 1 - \frac{1}{8N}\sum_{t=0}^{N-1}|h_t|.
+\]
+Since $\E\bigl[\sum_{t=0}^{N-1}|h_t|\bigr] = N\E[|H|] \le 2N$, Markov's inequality yields
+\[
+  \Prob\!\left(\sum_{t=0}^{N-1}|h_t| \le 4N\right) \ge 1 - \frac{2N}{4N} = \frac{1}{2}.
+\]
+On this event, $x_N \ge 1 - \frac{4N}{8N} = \frac{1}{2} > \frac{1}{8N} = \delta_N$, and therefore
+\[
+  2f_2(x_N) = 2\delta_N x_N - \delta_N^2 \ge \delta_N - \delta_N^2 = \delta_N(1 - \delta_N) \ge \frac{7}{8}\delta_N = \frac{7}{64 N},
+\]
+using $\delta_N = \frac{1}{8N} \le \frac{1}{8}$.
+Taking expectations and using $f_1 \ge 0$ gives
+\[
+  \E_{f\sim\nu_N,\, h\sim\mu^{\otimes N}}[2f(x_N)]
+  \ge \frac{1}{2}\E[2f_2(x_N)]
+  \ge \frac{1}{2}\cdot\frac{1}{2}\cdot\frac{7}{64 N}
+  = \frac{7}{256 N}. \qedhere
+\]
+\end{proof}\uses{sec:iid-yao,eq:sym-huber}

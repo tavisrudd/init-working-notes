@@ -1,0 +1,98 @@
+\section{Finite-\texorpdfstring{$N$}{N} Transition at \texorpdfstring{$N = 1$}{N = 1} and \texorpdfstring{$N = 2$}{N = 2}}
+\label{sec:n1-n2}\ReaderFocus{thm:n2-phase-transition}
+
+For $N \ge 1$ and $\sigma^2 \ge 0$, let $v_{\mathrm{det}}(N, \sigma^2)$ and $v_{\mathrm{rand}}(N, \sigma^2)$ denote the minimax expected terminal objective gaps over deterministic and randomized schedules in $\R^N$, respectively, and define the critical resistance variance
+\[
+\sigma^2_{\mathrm{crit}}(N) := \inf\bigl\{\sigma_0^2 \ge 0 : v_{\mathrm{rand}}(N, \sigma^2) = v_{\mathrm{det}}(N, \sigma^2) \text{ for all } \sigma^2 \ge \sigma_0^2\bigr\}.
+\]
+
+\begin{theorem}[Complete randomization resistance at $N = 1$]
+\label{thm:n1-resistance}
+Let $N = 1$, $L, D > 0$, $\sigma^2 \ge 0$, and $d \ge 1$. For every convex function $f \colon \R^d \to \R$, every $x_0 \in \R^d$, every noise distribution $P_0$ on $\R^d$, and every random stepsize $H \sim \mu$ on $\R$ independent of $\epsilon_0 \sim P_0$ with finite mean $\bar h := \E[H]$, the deterministic step $\bar h$ dominates $\mu$ pointwise:
+\begin{equation}
+\label{eq:n1-jensen}
+\E_{H, \epsilon_0}[f(x_1(H)) - f(x^\star)] \;\ge\; \E_{\epsilon_0}[f(x_1(\bar h)) - f(x^\star)].
+\end{equation}
+Consequently, $v_{\mathrm{rand}}(1, \sigma^2) = v_{\mathrm{det}}(1, \sigma^2)$ for all $\sigma^2 \ge 0$; in particular $\sigma^2_{\mathrm{crit}}(1) = 0$.
+\uses{def:sgd-class}
+\end{theorem}
+
+\begin{proof}
+Fix any realization of $\epsilon_0$ and write $\tilde g_0 = \nabla f(x_0) + \epsilon_0$. Because $f$ is convex and $h \mapsto x_0 - \frac{h}{L} \tilde g_0$ is affine, the map $h \mapsto f(x_0 - \frac{h}{L} \tilde g_0) - f(x^\star)$ is convex on $\R$. Applying Jensen's inequality conditionally on $\epsilon_0$ gives
+\[
+\E_H\Bigl[f\Bigl(x_0 - \frac{H}{L} \tilde g_0\Bigr) - f(x^\star) \,\Big|\, \epsilon_0\Bigr] \ge f\Bigl(x_0 - \frac{\bar h}{L} \tilde g_0\Bigr) - f(x^\star).
+\]
+Taking expectations over $\epsilon_0$ yields~\eqref{eq:n1-jensen}. Any law $\mu$ with $\E[|H|] = \infty$ has $\E[(1 - H)^2] = \infty$ and therefore infinite worst-case gap on the noiseless quadratic $f(x) = \frac{L}{2}\|x\|^2$, so restricting to finite-mean laws is without loss of generality. Taking the supremum over $p \in \mathcal{P}(L, D, \sigma^2)$ and then the infimum over $\mu$ gives $v_{\mathrm{rand}}(1, \sigma^2) = v_{\mathrm{det}}(1, \sigma^2)$.
+\end{proof}
+\uses{eq:n1-jensen}
+
+\begin{proposition}[Rank-$1$ dual certificate for $h^{\mathrm{pl}} = (\sqrt{3}, 3/2)$]
+\label{prop:n2-plateau-exact}\evidence{verify_rso3_rso4}
+Let $N = 2$, $L, D > 0$, $\sigma^2 \ge 0$, and $d \ge 1$. Consider the Bai--Zhou all-capped HH schedule $h^{\mathrm{pl}} := (\sqrt{3}, 3/2) = (\mathrm{cap}(4), \mathrm{cap}(1))$. Then for every $p \in \mathcal{P}(L, D, \sigma^2)$,
+\begin{equation}
+\label{eq:n2-plateau}
+\E[f(x_2(h^{\mathrm{pl}})) - f(x^\star)] \;\le\; \frac{2 - \sqrt{3}}{4}\, L D^2 + \frac{3}{2L}\, \sigma^2.
+\end{equation}
+Moreover, equality in~\eqref{eq:n2-plateau} is attained for every $\sigma^2 \ge 0$ by the $1$D quadratic $f(x) = \frac{L}{2} x^2$ (for all $d \ge 1$) and simultaneously by the $3$D Grimmer--Shen Huber--Rademacher instance $p^\star(h^{\mathrm{pl}})$ (for $d \ge 3$). Hence the $N = 2$ stochastic PEP is exact at $h^{\mathrm{pl}}$ for all $\sigma^2 \ge 0$.
+\uses{def:sgd-class,eq:cap-hh}\ReaderCites{grimmer2026sgd,bai2026nearoptimal}
+\end{proposition}
+
+\begin{proof}
+By translation and rescaling we may assume $L = 1$, $x^\star = 0$, and $f(0) = 0$. Write $g_k := \nabla f(x_k)$ and $f_k := f(x_k)$ for $k \in \{0, 1, 2\}$, with $x_1 = x_0 - \sqrt{3}(g_0 + \epsilon_0)$ and $x_2 = x_1 - \frac{3}{2}(g_1 + \epsilon_1)$. Let $Q_{i,j} := f_i - f_j - \langle g_j, x_i - x_j \rangle - \frac{1}{2}\|g_i - g_j\|^2 \ge 0$ ($i, j \in \{\star, 0, 1, 2\}$, with $x_\star = g_\star = 0$, $f_\star = 0$) be the $1$-smooth convex interpolation inequalities~\cite[Theorem~4]{taylor2017smooth}. Define the nonnegative weights
+\[
+\lambda_{\star,0} = 2 - \sqrt{3}, \quad \lambda_{\star,1} = \lambda_{\star,2} = \frac{\sqrt{3} - 1}{2}, \quad \lambda_{0,1} = \lambda_{0,2} = \frac{2 - \sqrt{3}}{2}, \quad \lambda_{1,2} = \frac{1}{2}.
+\]
+Direct expansion of the function-value terms gives $\sum_{i,j} \lambda_{i,j} (f_i - f_j) = -f_2$. Defining the vector
+\[
+w := \frac{1}{2\sqrt{2}}\Bigl((\sqrt{3} - 1) x_0 - 2(\sqrt{3} - 1) g_0 - \sqrt{3}\,\epsilon_0 - 2 g_1 - 3 \epsilon_1 - 2 g_2\Bigr),
+\]
+exact symbolic verification over $\Q(\sqrt{3})$ (in \texttt{verification/verify\_rso3\_rso4.py}) establishes the identity
+\[
+\frac{2 - \sqrt{3}}{4}\|x_0\|^2 + \frac{3}{8}\|\epsilon_0\|^2 + \frac{9}{8}\|\epsilon_1\|^2 - f_2 = \sum_{i,j} \lambda_{i,j} Q_{i,j} + \|w\|^2 + \mathcal{M},
+\]
+where $\mathcal{M}$ is a linear combination of the six martingale-orthogonal inner products $\langle \epsilon_0, x_0 \rangle$, $\langle \epsilon_0, g_0 \rangle$, $\langle \epsilon_1, x_0 \rangle$, $\langle \epsilon_1, g_0 \rangle$, $\langle \epsilon_1, \epsilon_0 \rangle$, and $\langle \epsilon_1, g_1 \rangle$. Taking expectations annihilates $\E[\mathcal{M}] = 0$ and, since $Q_{i,j} \ge 0$ and $\|w\|^2 \ge 0$, yields~\eqref{eq:n2-plateau}.
+
+For simultaneous tightness: on $f(x) = \frac{L}{2} x^2$ with $x_0 = D$ and independent zero-mean noise of variance $\sigma^2$, $x_2 = (1 - \sqrt{3})(1 - \frac{3}{2}) D - \sqrt{3}(1 - \frac{3}{2})\frac{\epsilon_0}{L} - \frac{3}{2}\frac{\epsilon_1}{L}$, so $\E[f(x_2)] = \frac{2-\sqrt{3}}{4} L D^2 + \frac{3}{2L}\sigma^2$. On the $3$D Huber--Rademacher instance $p^\star(h^{\mathrm{pl}})$~\cite[Lemma~3.1]{grimmer2026sgd}, $\E[f(x_2)] = \frac{LD^2}{2(1 + 2\sqrt{3} + 3)} + \frac{\sigma^2}{2L}(\frac{3}{1+3} + \frac{9}{4}) = \frac{2-\sqrt{3}}{4} L D^2 + \frac{3}{2L}\sigma^2$.
+\end{proof}
+\uses{def:sgd-class,eq:n2-plateau}\ReaderCites{taylor2017smooth,grimmer2026sgd}
+
+\begin{theorem}[Two-phase SGD randomization transition at $N = 2$]
+\label{thm:n2-phase-transition}\evidence{verify_rso3_rso4}
+Let $N = 2$, $L, D > 0$, and $d \ge 4$. Let $v_{\mathrm{det}}(2, \sigma^2)$ and $v_{\mathrm{rand}}(2, \sigma^2)$ denote the minimax expected final objective gaps over deterministic and randomized schedules in $\R^2$, respectively.
+\begin{enumerate}
+\item \emph{Low-noise strict randomization gain:} Consider the single-coin-flip schedule $H$ taking $h^A = (\frac{33}{20}, \frac{31}{20})$ with probability $p = \frac{29}{50}$ and $h^B = (\frac{13}{10}, \frac{11}{5})$ with probability $1 - p = \frac{21}{50}$. Then for every $\sigma^2 \ge 0$ and every $p \in \mathcal{P}(L, D, \sigma^2)$,
+\begin{equation}
+\label{eq:n2-rand-ub}
+\E_{H, \epsilon}[f(x_2(H)) - f(x^\star)] \;\le\; \frac{657}{10000}\, L D^2 + \frac{88109}{10000}\, \frac{\sigma^2}{L}.
+\end{equation}
+In particular, $v_{\mathrm{det}}(2, 0) > \frac{659}{10000} L D^2$ (proved below in every dimension $d \ge 1$; cf.~\cite{wang2026arcsine} according to its published abstract, within the smooth convex PEP framework of~\cite{taylor2017smooth}), so
+\[
+v_{\mathrm{rand}}(2, \sigma^2) \;<\; \frac{659}{10000}\, L D^2 \;<\; v_{\mathrm{det}}(2, 0) \;\le\; v_{\mathrm{det}}(2, \sigma^2)
+\]
+for every $0 \le \sigma^2 < \frac{2}{88109}\, L^2 D^2 \approx 2.27 \times 10^{-5}\, L^2 D^2$.
+\item \emph{High-noise complete resistance:} For every $\sigma^2 \ge \sigma^2_{\mathrm{HH}}(2, L, D) \approx 0.044094\, L^2 D^2$, $v_{\mathrm{rand}}(2, \sigma^2) = v_{\mathrm{det}}(2, \sigma^2) = r^\star(L, D, \sigma^2)$ (and even adaptive and clairvoyant schedules achieve zero gain).
+\end{enumerate}
+\uses{def:sgd-class,cor:hh-resistance}\ReaderCites{wang2026arcsine,taylor2017smooth,grimmer2026sgd,bai2026nearoptimal}
+\end{theorem}
+
+\begin{proof}
+Part~(2) is Corollary~\ref{cor:hh-resistance} at $N = 2$. For part~(1), by rescaling set $L = D = 1$, $x^\star = 0$, $f(0) = 0$. Couple the two branches $A$ and $B$ on the shared initial state $(x_0, g_0, \epsilon_0)$ with branch iterates $x_1^A = x_0 - h_0^A(g_0 + \epsilon_0)$, $x_2^A = x_1^A - h_1^A(g_1^A + \epsilon_1^A)$, and $x_1^B = x_0 - h_0^B(g_0 + \epsilon_0)$, $x_2^B = x_1^B - h_1^B(g_1^B + \epsilon_1^B)$, without any assumption on $\E[\langle \epsilon_1^A, \epsilon_1^B \rangle]$. Let $G \in \R^{9 \times 9}$ be the expected Gram matrix of the nine vectors $(x_0, g_0, \epsilon_0, g_1^A, \epsilon_1^A, g_2^A, g_1^B, \epsilon_1^B, g_2^B)$. Since $x_1^A, x_1^B$ (and hence $g_1^A, g_1^B$) are $\mathcal{F}_1$-measurable, any feasible $p \in \mathcal{P}(1, 1, \sigma^2)$ satisfies $G \succeq 0$, $G_{0,0} \le 1$, $G_{2,2}, G_{4,4}, G_{7,7} \le \sigma^2$, the twelve martingale-orthogonality identities $G_{r,c} = 0$ for $(r,c) \in \mathcal{O}_2$ corresponding to $\epsilon_0 \perp \{x_0, g_0\}$ and $\epsilon_1^A, \epsilon_1^B \perp \{x_0, g_0, \epsilon_0, g_1^A, g_1^B\}$, and all $30$ expected smooth convex interpolation inequalities $\E[Q_{i,j}] \ge 0$ among the six points $\{x^\star, x_0, x_1^A, x_2^A, x_1^B, x_2^B\}$.
+
+The rational certificate stored in \texttt{verification/n2\_rational\_cert.json} and verified in exact arithmetic over $\Q$ by \texttt{verification/verify\_rso3\_rso4.py} exhibits rational scalars $\tau_D = \frac{657}{10000}$, $\tau_0, \tau_{1A}, \tau_{1B} \ge 0$ with $\tau_0 + \tau_{1A} + \tau_{1B} = \frac{88109}{10000}$, rational multipliers $\lambda_{i,j} \ge 0$ satisfying the exact flow balance $\sum_{i,j} \lambda_{i,j}(f_i - f_j) = -(p f_2^A + (1-p) f_2^B)$, and rational orthogonality multipliers $\mu_{r,c}$ such that the dual matrix $S \in \Q^{9 \times 9}$ admits an exact rational $LDL^\top$ factorization with all nine pivots strictly positive (and $\lambda_{\min}(S) \approx 2.93 \times 10^{-4} > 10^{-4}$). Hence $S \succ 0$, so weak duality gives
+\begin{align*}
+p\,\E[f_2^A] + (1 - p)\,\E[f_2^B]
+&\le \tau_D G_{0,0} + \tau_0 G_{2,2} + \tau_{1A} G_{4,4} + \tau_{1B} G_{7,7} - \operatorname{tr}(S G) \\
+&\le \tau_D + (\tau_0 + \tau_{1A} + \tau_{1B}) \sigma^2,
+\end{align*}
+proving~\eqref{eq:n2-rand-ub}.
+
+To verify $v_{\mathrm{det}}(2, 0) > \tau := \frac{659}{10000}$ directly (with $L = D = 1$, $x_0 = 1$, $x^\star = 0$ on $\R$, embedded in $\R^d$), suppose for contradiction that some $(h_0, h_1) \in \R^2$ achieves $f(x_2) \le \tau$ for every $1$-smooth convex $f$ on $\R$ with $f(0) = 0$. Evaluate $f(x_2)$ on four $1$-smooth convex test functions:
+\begin{enumerate}
+\item[(i)] Symmetric Huber $H_a$ with $a = \frac{1}{1 + 2(|h_0|+|h_1|)}$: by~\eqref{eq:huber-props}, $x_2 \ge 1 - a(|h_0|+|h_1|)$ and $H_a(x_2) \ge \frac{1}{2(1 + 2(|h_0|+|h_1|))}$, so $|h_0| + |h_1| \ge S_{\min} := \frac{1}{4\tau} - \frac{1}{2} = \frac{4341}{1318} > 3.293$.
+\item[(ii)] Quadratic $\frac{1}{2}x^2$: $v_2 := \frac{1}{2}(1 - h_0)^2(1 - h_1)^2 \le \tau$, so $|1 - h_0|\,|1 - h_1| \le s := \sqrt{2\tau} < 0.364$.
+\item[(iii)] One-sided Huber $f_b^-(x) := \frac{1}{2}x^2$ ($x \ge -b$), $-bx - \frac{1}{2}b^2$ ($x < -b$) for $h_0 > 1$ with $b = \frac{h_0 - 1}{1 + 2|h_1|} > 0$: $x_1 = 1 - h_0 < 0$, $x_2 \le 1 - h_0 + |h_1|b$, and $f_b^-(z) \ge -bz - \frac{1}{2}b^2$ for all $z$, giving $f_b^-(x_2) \ge \frac{(h_0 - 1)^2}{2(1 + 2|h_1|)} \le \tau$.
+\item[(iv)] One-sided Huber $f_a^+(x) := \frac{1}{2}x^2$ ($x \le a$), $ax - \frac{1}{2}a^2$ ($x > a$) for $h_0 \ge 0$ with $a = \frac{1}{1 + h_0} \in (0, 1]$: $x_1 = a$, $x_2 = a(1 - h_1)$, giving $f_a^+(x_2) = \frac{(h_1 - 1)^2}{2(1 + h_0)^2} \le \tau$ when $h_1 > 1$, and $f_a^+(x_2) = \frac{|h_1| + 1/2}{(1 + h_0)^2}$ when $h_1 \le 0$.
+\end{enumerate}
+If $h_0 \le 0$, then $H_a$ with $a = \frac{1}{1 + 2|h_1|}$ gives $x_1 = 1 + |h_0|a \ge 1$ and $H_a(x_2) \ge \frac{1}{2(1 + 2|h_1|)} \implies |h_1| \ge S_{\min} > 3.29$, contradicting $|1 - h_1| \le s < 0.37$ from~(ii). If $h_0 > 0$ and $h_1 \le 0$, then~(ii) gives $h_0 < 1 + s < 1.37$, (i) gives $|h_1| > 1.92$, and~(iv) gives $f_a^+(x_2) > \frac{2.42}{2.37^2} > 0.43 > \tau$, contradiction. Thus $h_0, h_1 > 0$. If $h_0 \le 1$, then $h_1 \ge S_{\min} - 1 > 2.29$ and~(iv) gives $\frac{(S_{\min} - 2)^2}{8} > 0.20 > \tau$; if $h_0 > 1$ and $h_1 \le 1$, then $h_0 \ge S_{\min} - 1$ and~(iii) gives $\frac{(S_{\min} - 2)^2}{6} > 0.27 > \tau$. Hence $h_0, h_1 > 1$. Combining~(i)--(iv) forces $L(h_0) \le h_1 \le U(h_0)$, where $L(x) := \max\{S_{\min} - x,\, \frac{(x - 1)^2/(2\tau) - 1}{2}\}$ and $U(x) := 1 + s\min\{1 + x,\, \frac{1}{x - 1}\}$. However, exact symbolic evaluation (checked in \texttt{verification/verify\_rso3\_rso4.py}) gives: on $(1, \sqrt{2}]$, $(S_{\min} - x) - (1 + s(1 + x))$ is decreasing with value $> 0.0029 > 0$ at $x = \sqrt{2}$; on $[\sqrt{2}, 7/4]$, $(S_{\min} - x) - (1 + \frac{s}{x - 1})$ is concave with values $> 0.0029 > 0$ at $\sqrt{2}$ and $> 0.059 > 0$ at $7/4$; and on $[7/4, \infty)$, $\frac{(x - 1)^2/(2\tau) - 1}{2} - (1 + \frac{s}{x - 1})$ is strictly increasing with value $> 0.149 > 0$ at $7/4$. Thus $L(x) > U(x)$ for all $x > 1$, contradiction. Therefore $v_{\mathrm{det}}(2, \sigma^2) \ge v_{\mathrm{det}}(2, 0) > \frac{659}{10000} L D^2$, which strictly exceeds~\eqref{eq:n2-rand-ub} whenever $\sigma^2 < \frac{2}{88109} L^2 D^2$.
+\end{proof}
+\uses{def:sgd-class,cor:hh-resistance,eq:n2-rand-ub}\ReaderCites{wang2026arcsine,taylor2017smooth}
