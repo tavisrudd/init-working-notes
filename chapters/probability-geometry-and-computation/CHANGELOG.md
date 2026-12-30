@@ -1,5 +1,9 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.200.0
+
+- Extended Two Visits to a Hidden Spectral Law. For testing a constant law on at most s points against unrestricted alternatives separated in a transport moment, the chapter gives the sharp tradeoff between fresh cuts per draw and independent pairs. It identifies the minimum cut budget for testing at small separations and the budget that matches exact draws in sample order.
+
 ## v0.199.0
 
 - Extended Two Visits to a Hidden Spectral Law. For fresh counts the chapter determines the minimax sample size for testing a constant law on at most s points against arbitrary random laws for which the mean of the a-th power of the order-p Wasserstein distance between independent epochs is at least δ. For s ≥ 2 allowing unrestricted support under the alternative leaves the rates unchanged. For a point mass under the null the power of inverse separation becomes max(1, p/a) for moment a of the order-p Wasserstein distance.
