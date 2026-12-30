@@ -1,5 +1,9 @@
 # Arithmetic Geometry and Representation Theory: changes
 
+## v0.179.0
+
+A Real Obstruction for the Sunset Pair (sunset-chamber) rules out a real mixed Hodge section of the top torus quotient for at least three positive masses and every complex squared momentum outside zero and the squared signed mass sums.
+
 ## v0.177.0
 
 Equal Radicals of Primitive Triples (equal-radicals-of-primitive-triples) bounds the number of ordered pairs of distinct primitive positive sums up to interchange, each of height at most X, with the same prime divisors of their products outside a fixed finite set E, by O(X^(8/5+ε)) for every positive ε, with the constant depending on E and ε.

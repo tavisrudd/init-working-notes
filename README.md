@@ -18,11 +18,11 @@ Tavis Rudd · Working notes · December 2026
 - **[Part D. Positivity and Hidden Structure](#part-d-positivity-and-hidden-structure)** · 58 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/positivity-and-hidden-structure.pdf)
 - **[Part E. Categories, Logic and Discrete Structures](#part-e-categories-logic-and-discrete-structures)** · 28 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/categories-and-discrete-structures.pdf)
 - **[Part F. Harmonic Analysis and Interpolation](#part-f-harmonic-analysis-and-interpolation)** · 24 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf)
-- **[Part G. Arithmetic Geometry and Representation Theory](#part-g-arithmetic-geometry-and-representation-theory)** · 29 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
+- **[Part G. Arithmetic Geometry and Representation Theory](#part-g-arithmetic-geometry-and-representation-theory)** · 30 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
 - **[Part H. Observation, Inference and Dynamics](#part-h-observation-inference-and-dynamics)** · 26 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf)
 - **[Part Z. Syntheses and Compressions](#part-z-syntheses-and-compressions)** · 4 chapters
 
-345 chapters in all.
+346 chapters in all.
 <!-- end -->
 
 [TeX source](main.tex) · [Build](#build)
@@ -369,6 +369,7 @@ This volume collects theorems with complete proofs, one topic to a chapter. Each
 27. **[Prime Supports of Rational Parameters](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=203).** For reduced nonzero fractions we bound collisions of the prime supports of the coordinate product and, separately, the nonzero value of a fixed integral binary form of positive degree nonvanishing on both axes, apart from scalings and scaled reciprocals preserving the set of distinct roots.
 28. **[One-Bit Recovery of Zeros and Prime-Square Poles from One Block](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=208).** For bounded power traces under local continuation and pole hypotheses, one bit per ordered prime encoding the first two traces in one sufficiently late block recovers fixed-height zero multiplicities and locates both zeros and prime-square poles even when their signals cancel.
 29. **[Equal Radicals of Primitive Triples](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=217).** Among primitive sums a + b = c ≤ X of positive integers, all but O(X^(8/5+ε)) are determined up to interchange within this range by the primes dividing abc outside a fixed finite set, for every positive ε with the constant depending on the set and ε.
+30. **[A Real Obstruction for the Sunset Pair](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=223).** For at least three positive masses and every complex squared momentum outside zero and the squared signed mass sums, the top class of the sunset torus has no lift to relative cohomology compatible with the real mixed Hodge structure.
 
 ### Part H. Observation, Inference and Dynamics
 
