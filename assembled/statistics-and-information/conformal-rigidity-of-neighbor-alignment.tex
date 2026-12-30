@@ -1,0 +1,564 @@
+\part{Conformal Rigidity of Neighbor and Spanning-Tree Alignment}\label{part:conformal-rigidity-of-neighbor-alignment}
+\begingroup
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\vol}{\mathrm{vol}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\diag}{\mathrm{diag}}
+\newcommand{\mKNN}{\mathrm{mKNN}}
+\newcommand{\MST}{\mathrm{MST}}
+\newcommand{\CKA}{\mathrm{CKA}}
+\newcommand{\ACG}{\mathrm{ACG}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\begin{abstract}
+We prove three theorems characterizing the Riemannian invariance group of local neighborhood and spanning-tree alignment statistics on a compact smooth $m$-manifold $M$ ($m \ge 1$, possibly with smooth boundary and finitely many connected components) equipped with a smooth positive probability measure $\mu$ and smooth Riemannian metrics $g_1, g_2$. First, for locally Riemannian distances $d_1, d_2$ and $k(n) \to \infty$ with $k(n)/n \to 0$, the mutual $k$-nearest-neighbor overlap $\mathrm{mKNN}_k(d_1, d_2)$ converges in $L^1$ to $\int_M \Phi_m(\Sigma(x))\,\mathrm{d}\mu(x)$, where $\Phi_m(\Sigma) = 1 - d_{\mathrm{TV}}(\mathrm{Unif}(S^{m-1}), \mathrm{ACG}(\Sigma^{-2}))$ is the normalized ball-ellipsoid intersection volume of the volume-normalized principal stretches $\Sigma(x)$, with expectation rate $2/\sqrt{k} + C(k/n)^{1/m}$, exact closed forms in $m=2$ and axisymmetric $m=3$, and a dimension-free Cauchy stability bound. For $m \ge 2$, the limit equals $1$ if and only if $g_2 = e^{2u} g_1$ is conformal, in which case $1 - \mathbb{E}[\mathrm{mKNN}_k] = O((k/n)^{1/m})$ uniformly for all $1 \le k \le n/2$. Second, when each $d_a$ is either the intrinsic geodesic distance $d_{g_a}$ or the ambient Euclidean chordal distance of a smooth embedding with zero-measure distance spheres, the Euclidean minimum spanning tree ($H_0$-skeleton) edge overlap $|E(T_1) \cap E(T_2)|/(n-1)$ has expectation limit $\int_M \Psi_m(\Sigma(x))\,\mathrm{d}\mu(x)$, converging in $L^1$ to $1$ ($m \ge 2$) if and only if $g_2 = e^{2u} g_1$. Under $g_2 = e^{2\beta v} g_1$ with $v \in C^\infty(M)$ non-constant and $\mu$ uniform for $\mathrm{vol}_{g_1}$, spanning-tree overlap tends to $1$ for every $\beta > 0$, while the asymptotic ($n \to \infty$) paired $H_0$ death-time Kendall $\tau$ and Spearman $\rho_S$ are strictly less than $1$ for every $\beta > 0$ and converge to $0$ as $\beta \to \infty$ whenever $v$ has no level set of positive $\mu$-measure. Third, on the round sphere $(S^m, \mathrm{Unif}(S^m))$ ($m \ge 2$), global smooth conformal diffeomorphisms form the M\"obius group $\mathrm{O}^+(m+1, 1)$; under M\"obius boosts $M_a$ with $\|a\|_2 = r \to 1^-$, uncentered linear CKA and orthogonal Procrustes correlation vanish for all $m \ge 2$, whereas centered linear CKA decays as $\frac{\sqrt{6}}{4\log(1/(1-r))}$ at $m = 2$ and converges to $\frac{(m-2)\sqrt{m+1}}{m^{3/2}} > 0$ for $m \ge 3$, governed by the $L^2$-integrability of stereographic projection.
+\end{abstract}
+\section{Introduction}\label{sec:conformal-rigidity-of-neighbor-alignment--intro}\ReaderFocus{thm:conformal-rigidity-of-neighbor-alignment--mknn-anisotropy}
+
+Empirical studies of neural representation alignment repeatedly find that local neighborhood statistics such as mutual $k$-nearest-neighbor overlap ($\mKNN_k$) and Euclidean minimum spanning tree ($H_0$-skeleton) edge overlap remain high across encoders whose global metric alignment—measured by centered kernel alignment (CKA) \cite{conformal-rigidity-of-neighbor-alignment--kornblith2019cka}, orthogonal Procrustes correlation, or $H_0$ persistence death-time ordering—is small \cite{conformal-rigidity-of-neighbor-alignment--huh2024platonic,conformal-rigidity-of-neighbor-alignment--groger2026aristotelian,conformal-rigidity-of-neighbor-alignment--you2026h0skeleton}. On unit-normalized spherical representations, multi-modal contrastive encoders also exhibit a pronounced cone effect and modality gap \cite{conformal-rigidity-of-neighbor-alignment--liang2022mindthegap}.
+
+We characterize the exact Riemannian equivalence class detected by $\mKNN_k$ and Euclidean minimum spanning tree ($\MST$) edge overlap on a compact smooth $m$-manifold $M$ ($m \ge 1$, possibly with smooth boundary $\partial M$ and finitely many connected components) equipped with a smooth positive probability measure $\mu$ and smooth Riemannian metrics $g_1, g_2$. For $\mKNN_k$ we work with locally Riemannian distances $d_1, d_2$ (Definition~\ref{def:conformal-rigidity-of-neighbor-alignment--loc-riem}); for $\MST$ edge overlap we take each $d_a$ to be either the intrinsic geodesic distance $d_{g_a}$ or the ambient Euclidean chordal distance of a smooth embedding with zero-measure distance spheres (for example, any real-analytic embedding of a connected manifold or any generic smooth embedding). Our three main theorems establish:
+\begin{enumerate}
+  \item \emph{Exact $\mKNN_k$ anisotropy law and conformal rigidity} (Proposition~\ref{prop:conformal-rigidity-of-neighbor-alignment--phi-properties}, Theorem~\ref{thm:conformal-rigidity-of-neighbor-alignment--mknn-anisotropy}): as $k(n) \to \infty$ with $k(n)/n \to 0$, $\mKNN_k(d_1, d_2)$ converges in $L^1$ to $\int_M \Phi_m(\Sigma(x))\,\dd\mu(x)$, where $\Phi_m(\Sigma) = \vol(B^m \cap E_\Sigma)/\omega_m = 1 - d_{\mathrm{TV}}(\Unif(S^{m-1}), \ACG(\Sigma^{-2}))$ is the normalized ball-ellipsoid intersection volume of the volume-normalized principal stretches $\Sigma(x)$ of $g_2$ relative to $g_1$. We establish an explicit expectation rate $2/\sqrt{k} + C(k/n)^{1/m}$, exact closed forms in $m = 2$ and axisymmetric $m = 3$, a dimension-free Cauchy stability bound in terms of the quasiconformal dilatation $K(x) = \sigma_1(x)/\sigma_m(x)$, and a first-order linear cusp law. For $m \ge 2$, the limit equals $1$ if and only if $g_2 = e^{2u} g_1$ is conformal, in which case both metrics share the unimodular conformal-gauge metric $\tilde{g} = \rho_{g_1}^{2/m} g_1 = \rho_{g_2}^{2/m} g_2$ and $1 - \E[\mKNN_k] = O((k/n)^{1/m})$ uniformly for all $1 \le k \le n/2$.
+  \item \emph{Conformal rigidity of $\MST$ ($H_0$-skeleton) edge overlap and death-time collapse} (Theorem~\ref{thm:conformal-rigidity-of-neighbor-alignment--emst-conformal}): the expected edge overlap $\E[|E(T_1) \cap E(T_2)|/(n-1)]$ converges to $\int_M \Psi_m(\Sigma(x))\,\dd\mu(x)$ for a universal anisotropic Poisson $\MST$ overlap $\Psi_m(\Sigma)$ satisfying $\Psi_m(\Sigma) = 1 \iff \Sigma = I_m$ ($m \ge 2$, Lemma~\ref{lem:conformal-rigidity-of-neighbor-alignment--psi-strict}). Thus $|E(T_1) \cap E(T_2)|/(n-1) \xrightarrow{L^1} 1$ if and only if $g_2 = e^{2u} g_1$. Under a non-constant smooth conformal warp $g_2 = e^{2\beta v} g_1$ with $\mu$ uniform for $\vol_{g_1}$, spanning-tree overlap tends to $1$ for every $\beta > 0$, while the asymptotic paired Kendall $\tau$ and Spearman $\rho_S$ rank correlations of the $H_0$ death times are strictly less than $1$ for every $\beta > 0$ and converge to $0$ as $\beta \to \infty$ whenever $v$ has no level set of positive $\mu$-measure.
+  \item \emph{Liouville--M\"obius rigidity on $S^m$ and the stereographic CKA phase transition} (Theorem~\ref{thm:conformal-rigidity-of-neighbor-alignment--liouville-cka}): on the round unit sphere $(S^m, \Unif(S^m))$ ($m \ge 2$), Liouville's theorem restricts global smooth conformal diffeomorphisms to the M\"obius group $\mathrm{O}^+(m+1, 1)$. M\"obius boosts $M_a$ ($\|a\|_2 = r \in [0, 1)$) concentrate mass into a narrow cone while preserving asymptotic $\mKNN_k = 1$ and $\MST$ overlap $= 1$. As $r \to 1^-$, uncentered linear CKA decays as $O((1-r)^2)$ and orthogonal Procrustes correlation decays as $O(1-r)$ for all $m \ge 2$. Centered linear CKA, however, exhibits a dimension phase transition: it vanishes as $\frac{\sqrt{6}}{4\log(1/(1-r))}$ on $S^2$, but converges to $\frac{(m-2)\sqrt{m+1}}{m^{3/2}} > 0$ on $S^m$ for all $m \ge 3$, governed by the $L^2$-integrability of stereographic projection.
+\end{enumerate}
+
+\paragraph{Related work.}
+Kleindessner and von Luxburg \cite[Theorem~3 and Proposition~7]{conformal-rigidity-of-neighbor-alignment--kleindessner2014ordinal} prove that a locally weakly isotonic map on an open connected domain in $\R^d$ ($d \ge 2$) is globally a similarity; shrinking the neighborhood radius to zero ($k/n \to 0$) relaxes fixed-radius ordinal rigidity from global similarities to the full conformal class $[g_1]$. Alamgir and von Luxburg \cite[Theorem~1]{conformal-rigidity-of-neighbor-alignment--alamgir2012shortest} analyze shrinking-radius $k$-NN graphs in the same $k \to \infty$, $k/n \to 0$ regime and show that unweighted $k$-NN shortest paths induce the density-conformal rescaling $p(x)^{1/d}\|dx\|$. Kornblith et al.\ \cite{conformal-rigidity-of-neighbor-alignment--kornblith2019cka} introduce linear CKA for neural representation comparison, Huh et al.\ \cite[Appendix~A]{conformal-rigidity-of-neighbor-alignment--huh2024platonic} use $\mKNN_k$ as a representation-alignment metric, and Gr\"oger, Wen, and Brbi\'c \cite{conformal-rigidity-of-neighbor-alignment--groger2026aristotelian} document empirically that local neighborhood similarity persists across modalities where local distances disagree.
+
+You, Jang, Mo, and Jung \cite[Proposition~1 and Section~4]{conformal-rigidity-of-neighbor-alignment--you2026h0skeleton} introduce the $H_0$-skeleton edge overlap $|E(T_1) \cap E(T_2)|/(n-1)$ and observe a strong empirical correlation (Spearman $\rho = 0.968$) with $\mKNN_k$ while distance-weighted persistence measures decay. Theorem~\ref{thm:conformal-rigidity-of-neighbor-alignment--emst-conformal} shows that this co-movement arises because $\MST$ edge overlap is locally stabilizing and detects the conformal class $[g_1]$, rather than global metric structure. For single-metric stabilization on manifolds and Euclidean spaces, we build on the framework of Penrose and Yukich \cite{conformal-rigidity-of-neighbor-alignment--penrose2013manifolds} and Aldous and Steele \cite{conformal-rigidity-of-neighbor-alignment--aldous1992asymptotics}, and we import the uniqueness of the infinite cluster in continuum percolation from Meester and Roy \cite[Theorem~3.6]{conformal-rigidity-of-neighbor-alignment--meester1996continuum}. The angular central Gaussian distribution $\ACG(\Sigma^{-2})$ is due to Tyler \cite{conformal-rigidity-of-neighbor-alignment--tyler1987acg}, and the classical classification of global conformal diffeomorphisms of $S^m$ ($m = 2$ via the Riemann sphere, $m \ge 3$ via Liouville's theorem) is collected in the textbook account of Blair \cite{conformal-rigidity-of-neighbor-alignment--blair2000inversion}. On spherical multi-modal representations, Liang et al.\ \cite{conformal-rigidity-of-neighbor-alignment--liang2022mindthegap} identify the cone effect and modality gap, and Oh et al.\ \cite{conformal-rigidity-of-neighbor-alignment--oh2026hypersphere} note that Euclidean mean shifts can distort spherical neighborhoods.
+
+No earlier source proving the asymptotic $\mKNN_k$ anisotropy integral $\int_M \Phi_m(\Sigma)\,\dd\mu$, the conformal rigidity of $\mKNN_k$ and $\MST$ edge overlap, or the stereographic $L^2$ phase transition of M\"obius CKA on $S^m$ was located in a bounded search (which did not cover MathSciNet or Google Scholar).
+
+\section{Asymptotic mutual \texorpdfstring{$k$}{k}-NN anisotropy law and conformal rigidity}\label{sec:conformal-rigidity-of-neighbor-alignment--mknn}\ReaderFocus{thm:conformal-rigidity-of-neighbor-alignment--mknn-anisotropy}
+
+Let $M$ be a compact smooth $m$-manifold ($m \ge 1$, possibly with smooth boundary $\partial M$ and finitely many connected components) equipped with a probability measure $\mu$ having a strictly positive smooth density on $M$. Given two smooth Riemannian metrics $g_1, g_2$ on $M$, we write $\rho_{g_i} = \dd\mu/\dd\vol_{g_i} \in C^\infty(M, (0,\infty))$ for the density of $\mu$ with respect to the Riemannian volume measure $\vol_{g_i}$, and $\omega_m = \pi^{m/2}/\Gamma(m/2+1)$ for the volume of the closed Euclidean unit ball $B^m \subset \R^m$.
+
+To treat both intrinsic geodesic distances and ambient Euclidean chordal distances of smooth embeddings $f_i \colon M \hookrightarrow \R^{D_i}$ (with $g_i = f_i^* g_{\mathrm{Euc}}$) simultaneously, we work with metrics compatible with $g_i$ in the following sense.
+
+\begin{definition}[Locally Riemannian distance]\label{def:conformal-rigidity-of-neighbor-alignment--loc-riem}
+A finite continuous metric $d$ on $M$ is \emph{locally Riemannian for $g$} if:
+\begin{enumerate}
+  \item on each connected component $M_c$ of $M$, $d$ is bi-Lipschitz equivalent to the geodesic distance $d_g$, i.e., there exist constants $0 < c \le C < \infty$ such that $c\, d_g(x,y) \le d(x,y) \le C\, d_g(x,y)$ for all $x,y \in M_c$; and if $M$ has multiple connected components, distinct components are separated by a positive $d$-distance, $\inf\{d(x,y) : x \in M_c,\, y \in M_{c'}\} > 0$ for $c \ne c'$;
+  \item $d(x,y) = d_g(x,y)\bigl(1 + O(d_g(x,y))\bigr)$ uniformly as $d_g(x,y) \to 0$;
+  \item for every $x \in M$ and $r > 0$, $\mu(\{y \in M : d(x,y) = r\}) = 0$.
+\end{enumerate}
+\end{definition}
+
+When $M$ is connected, the intrinsic geodesic distance $d_{g_i}$ is locally Riemannian for $g_i$; when $M$ is disconnected, $d_{g_i}$ is an extended metric ($+\infty$ between components) and satisfies all results below once $k/(n-1) < \min_c \mu(M_c)$ (and with minimum spanning forests in Section~\ref{sec:conformal-rigidity-of-neighbor-alignment--emst}). For any real-analytic embedding of a connected manifold (or any generic smooth embedding) $f_i \colon M \hookrightarrow \R^{D_i}$ with $f_i^* g_{\mathrm{Euc}} = g_i$, the ambient Euclidean chordal distance $\|f_i(x) - f_i(y)\|_2$ is a finite locally Riemannian distance for $g_i$ (compactness, bounded second fundamental form of $\partial M$, and injectivity of $f_i$ give $\|f_i(x)-f_i(y)\|_2 = d_{g_i}(x,y)(1 + O(d_{g_i}(x,y)^2))$ locally and positive separation between distinct components; on connected $M$, real-analyticity forces $y \mapsto \|f_i(x)-f_i(y)\|_2^2 - r^2$ to have zero-measure zero set since it takes value $-r^2 \ne 0$ at $y = x$, whereas on disconnected $M$ a real-analytic component can lie on a sphere centered at a point of another component; genericity rules out positive-measure spherical level sets in general, and Definition~\ref{def:conformal-rigidity-of-neighbor-alignment--loc-riem}(3) holds automatically at all sufficiently small radii for every smooth embedding).
+
+At each $x \in M$, the endomorphism $g_1(x)^{-1} g_2(x)$ of $T_x M$ is self-adjoint and positive definite with respect to $g_1(x)$. Let
+\begin{equation}\label{eq:conformal-rigidity-of-neighbor-alignment--unimod-tensor}
+  \tilde{A}(x) \coloneqq \bigl(\det(g_1(x)^{-1} g_2(x))\bigr)^{-1/m} g_1(x)^{-1} g_2(x)
+\end{equation}
+be its unimodular normalization ($\det \tilde{A}(x) = 1$), and let
+\[
+  \sigma_1(x) \ge \sigma_2(x) \ge \dots \ge \sigma_m(x) > 0, \qquad \prod_{i=1}^m \sigma_i(x) = 1,
+\]
+be the \emph{volume-normalized principal stretches} of $g_2$ relative to $g_1$ at $x$, defined as the positive square roots of the eigenvalues of $\tilde{A}(x)$. Write $\Sigma(x) = \diag(\sigma_1(x), \dots, \sigma_m(x))$, $K(x) \coloneqq \sigma_1(x)/\sigma_m(x) \ge 1$ for the pointwise quasiconformal dilatation, and $E_\Sigma \coloneqq \{w \in \R^m : \sum_{i=1}^m \sigma_i^2 w_i^2 \le 1\}$ for the equal-volume ellipsoid ($\vol(E_\Sigma) = \omega_m$).
+
+\begin{definition}[Anisotropy overlap functional]\label{def:conformal-rigidity-of-neighbor-alignment--phi-m}
+For $\Sigma = \diag(\sigma_1, \dots, \sigma_m)$ with $\sigma_1 \ge \dots \ge \sigma_m > 0$ and $\prod_{i=1}^m \sigma_i = 1$, define
+\begin{equation}\label{eq:conformal-rigidity-of-neighbor-alignment--phi-m-def}
+  \Phi_m(\Sigma) \coloneqq \frac{\vol(B^m \cap E_\Sigma)}{\omega_m}.
+\end{equation}
+\end{definition}
+
+We identify $1 - \Phi_m(\Sigma)$ with the total variation distance between the normalized uniform measure $\bar\sigma$ on $S^{m-1}$ and the angular central Gaussian distribution $\ACG(\Sigma^{-2})$ \cite{conformal-rigidity-of-neighbor-alignment--tyler1987acg}, which has density $p_{\Sigma}(u) \coloneqq (u^\top \Sigma^2 u)^{-m/2}$ with respect to $\bar\sigma$ (the law of $\Sigma^{-1} Z / \|\Sigma^{-1} Z\|_2$ for $Z \sim \mathcal{N}(0, I_m)$).
+
+\begin{proposition}[ACG total-variation identity, exact closed forms, and stability bounds]\label{prop:conformal-rigidity-of-neighbor-alignment--phi-properties}\evidence{verify_conformal_mknn}
+Let $m \ge 2$ and let $\Sigma = \diag(\sigma_1, \dots, \sigma_m)$ with $\sigma_1 \ge \dots \ge \sigma_m > 0$, $\prod_{i=1}^m \sigma_i = 1$, and $K = \sigma_1/\sigma_m$.
+\begin{enumerate}
+  \item \emph{(ACG total-variation identity)} With $\bar\sigma$ the normalized uniform measure on $S^{m-1}$,
+  \begin{equation}\label{eq:conformal-rigidity-of-neighbor-alignment--acg-tv}
+    \Phi_m(\Sigma)
+    = \int_{S^{m-1}} \min\bigl(1,\, (u^\top \Sigma^2 u)^{-m/2}\bigr)\,\dd\bar\sigma(u)
+    = 1 - d_{\mathrm{TV}}\bigl(\Unif(S^{m-1}),\, \ACG(\Sigma^{-2})\bigr).
+  \end{equation}
+  In particular, $\Phi_m(\Sigma) = \Phi_m(\Sigma^{-1}) = \bar\sigma(\{u : u^\top \Sigma^2 u \le 1\}) + \bar\sigma(\{u : u^\top \Sigma^{-2} u < 1\})$, and $\Phi_m(\Sigma) \le 1$ with equality if and only if $\Sigma = I_m$.
+  \item \emph{(Exact closed forms in $m=2$ and axisymmetric $m=3$)} For $\lambda \ge 1$,
+  \begin{equation}\label{eq:conformal-rigidity-of-neighbor-alignment--phi-closed}
+    \begin{aligned}
+      \Phi_2(\lambda, \lambda^{-1}) &= \frac{4}{\pi}\arctan\!\left(\frac{1}{\lambda}\right), \\
+      \Phi_3(\lambda^2, \lambda^{-1}, \lambda^{-1}) &= \Phi_3(\lambda, \lambda, \lambda^{-2}) = 1 - \frac{\lambda^2 - 1}{\sqrt{\lambda^4 + \lambda^2 + 1}}.
+    \end{aligned}
+  \end{equation}
+  \item \emph{(Dimension-free quasiconformal stability and slab bounds)} For every $m \ge 2$,
+  \begin{equation}\label{eq:conformal-rigidity-of-neighbor-alignment--phi-bounds}
+    \Phi_m(\Sigma) \le \min\!\left(\frac{1}{2} + \frac{2}{\pi}\arctan\!\left(\frac{1}{K}\right),\; \frac{2\omega_{m-1}}{\omega_m}\,\sigma_1^{-1}\right),
+  \end{equation}
+  and hence $1 - \Phi_m(\Sigma) \ge \frac{2}{\pi}\arctan\!\bigl(\frac{K-1}{K+1}\bigr)$.
+  \item \emph{(Exact first-order anisotropy cusp law)} For any traceless symmetric $H \in \R^{m \times m}$ ($\tr\, H = 0$),
+  \begin{equation}\label{eq:conformal-rigidity-of-neighbor-alignment--phi-cusp}
+    1 - \Phi_m(e^{\varepsilon H}) = \frac{m\varepsilon}{2} \int_{S^{m-1}} |u^\top H u|\,\dd\bar\sigma(u) + O(\varepsilon^2) \qquad (\varepsilon \to 0^+).
+  \end{equation}
+\end{enumerate}
+\uses{def:conformal-rigidity-of-neighbor-alignment--phi-m}\end{proposition}\ReaderCites{conformal-rigidity-of-neighbor-alignment--tyler1987acg}
+
+\begin{proof}
+(1) Integrating in spherical coordinates $w = r u$ ($u \in S^{m-1}$, $r \ge 0$), the radial boundary of $B^m \cap E_\Sigma$ along ray $u$ is $r(u) = \min(1, (u^\top \Sigma^2 u)^{-1/2})$, so
+\[
+  \Phi_m(\Sigma) = \frac{1}{\omega_m} \int_{S^{m-1}} \frac{r(u)^m}{m}\,\dd\mathcal{H}^{m-1}(u)
+  = \int_{S^{m-1}} \min\bigl(1,\, (u^\top \Sigma^2 u)^{-m/2}\bigr)\,\dd\bar\sigma(u).
+\]
+Since $\int_{S^{m-1}} (u^\top \Sigma^2 u)^{-m/2}\,\dd\bar\sigma(u) = \vol(E_\Sigma)/\omega_m = \det(\Sigma)^{-1} = 1$, $p_\Sigma(u) = (u^\top \Sigma^2 u)^{-m/2}$ is the probability density of $\ACG(\Sigma^{-2})$ with respect to $\bar\sigma$ \cite{conformal-rigidity-of-neighbor-alignment--tyler1987acg}. For any two probability densities $p, q$, $\int \min(p, q) = 1 - d_{\mathrm{TV}}(p, q)$, yielding \eqref{eq:conformal-rigidity-of-neighbor-alignment--acg-tv}. The symmetry $\Phi_m(\Sigma) = \Phi_m(\Sigma^{-1})$ follows from applying the volume-preserving linear map $\Sigma$ to $B^m \cap E_\Sigma$. Writing $v = \Sigma u / \|\Sigma u\|_2$ on $S^{m-1}$ has Jacobian $(u^\top \Sigma^2 u)^{-m/2}$ (since $\det \Sigma = 1$) and maps $\{u : u^\top \Sigma^2 u > 1\}$ onto $\{v : v^\top \Sigma^{-2} v < 1\}$, giving the sum-of-measures formula. Finally, $\Phi_m(\Sigma) = 1 \iff p_\Sigma(u) = 1$ for all $u \in S^{m-1} \iff \Sigma^2 = I_m \iff \Sigma = I_m$.
+
+(2) For $m = 2$ and $\Sigma = (\lambda, \lambda^{-1})$ ($\lambda \ge 1$), $u^\top \Sigma^2 u \le 1 \iff \lambda^2 \cos^2\theta + \lambda^{-2}\sin^2\theta \le 1 \iff |\theta - \pi/2| \le \arctan(1/\lambda)$ modulo $\pi$, which has $\bar\sigma$-measure $\frac{2}{\pi}\arctan(1/\lambda)$. Since $\Sigma^{-1}$ has the same spectrum as $\Sigma$, summing the two equal terms gives $\Phi_2(\lambda, \lambda^{-1}) = \frac{4}{\pi}\arctan(1/\lambda)$.
+
+For $m = 3$ and $\Sigma = (\lambda^2, \lambda^{-1}, \lambda^{-1})$ ($\lambda \ge 1$), $u_1 \sim \Unif[-1, 1]$ under $\bar\sigma$ on $S^2$. Here $u^\top \Sigma^2 u \le 1 \iff (\lambda^4 - \lambda^{-2}) u_1^2 \le 1 - \lambda^{-2} \iff |u_1| \le c_+ \coloneqq (\lambda^4 + \lambda^2 + 1)^{-1/2}$, giving $\bar\sigma(\{u^\top \Sigma^2 u \le 1\}) = c_+$. Similarly, $u^\top \Sigma^{-2} u < 1 \iff (\lambda^2 - \lambda^{-4})(1 - u_1^2) < 1 - \lambda^{-4} \iff |u_1| > \lambda^2 c_+$, giving $\bar\sigma(\{u^\top \Sigma^{-2} u < 1\}) = 1 - \lambda^2 c_+$. Summing yields $1 - (\lambda^2 - 1) c_+$. By $\Phi_3(\Sigma) = \Phi_3(\Sigma^{-1})$, the oblate case $\Sigma = (\lambda, \lambda, \lambda^{-2})$ has the same value.
+
+(3) Let $A \coloneqq \{u \in S^{m-1} : u_m^2 > u_1^2\}$. By symmetry, $\bar\sigma(A) = 1/2$. Under $Q = \ACG(\Sigma^{-2})$, realised as $u = \Sigma^{-1} Z / \|\Sigma^{-1} Z\|_2$ with $Z \sim \mathcal{N}(0, I_m)$, the denominator $\|\Sigma^{-1} Z\|_2^2$ cancels:
+\[
+  Q(A) = \Prob(\sigma_m^{-2} Z_m^2 > \sigma_1^{-2} Z_1^2) = \Prob(|Z_m / Z_1| > K^{-1}) = 1 - \frac{2}{\pi}\arctan\!\left(\frac{1}{K}\right),
+\]
+since $Z_m/Z_1$ has the standard Cauchy distribution for every $m \ge 2$. Therefore,
+\[
+  1 - \Phi_m(\Sigma) = d_{\mathrm{TV}}(\bar\sigma, Q) \ge Q(A) - \bar\sigma(A) = \frac{1}{2} - \frac{2}{\pi}\arctan\!\left(\frac{1}{K}\right) = \frac{2}{\pi}\arctan\!\left(\frac{K-1}{K+1}\right),
+\]
+which gives the first term in \eqref{eq:conformal-rigidity-of-neighbor-alignment--phi-bounds}. For the second term, $B^m \cap E_\Sigma \subset \{w \in B^m : |w_1| \le \sigma_1^{-1}\}$, whose volume is at most $2\sigma_1^{-1}\omega_{m-1}$.
+
+(4) Expanding $1 - (u^\top e^{2\varepsilon H} u)^{-m/2} = m\varepsilon(u^\top H u) + O(\varepsilon^2)$ uniformly on $S^{m-1}$ and substituting into $1 - \Phi_m(e^{\varepsilon H}) = \frac{1}{2}\int_{S^{m-1}} |1 - (u^\top e^{2\varepsilon H} u)^{-m/2}|\,\dd\bar\sigma(u)$ gives \eqref{eq:conformal-rigidity-of-neighbor-alignment--phi-cusp}.
+\end{proof}\uses{def:conformal-rigidity-of-neighbor-alignment--phi-m,eq:conformal-rigidity-of-neighbor-alignment--acg-tv,eq:conformal-rigidity-of-neighbor-alignment--phi-closed,eq:conformal-rigidity-of-neighbor-alignment--phi-bounds,eq:conformal-rigidity-of-neighbor-alignment--phi-cusp}
+
+Now let $X_1, \dots, X_n \stackrel{\text{i.i.d.}}{\sim} \mu$. For $i \in \{1,\dots,n\}$ and $a \in \{1,2\}$, let $N_k^{(a)}(X_i) \subset \{1,\dots,n\}\setminus\{i\}$ be the set of indices of the $k$ nearest neighbours of $X_i$ under $d_a$ (uniquely defined a.s.\ by Definition~\ref{def:conformal-rigidity-of-neighbor-alignment--loc-riem}(3)). The \emph{mutual $k$-NN overlap} \cite{conformal-rigidity-of-neighbor-alignment--huh2024platonic} is
+\begin{equation}\label{eq:conformal-rigidity-of-neighbor-alignment--mknn-def}
+  \mKNN_k(d_1, d_2) \coloneqq \frac{1}{n} \sum_{i=1}^n \frac{\bigl|N_k^{(1)}(X_i) \cap N_k^{(2)}(X_i)\bigr|}{k}.
+\end{equation}
+
+\begin{theorem}[Asymptotic mKNN anisotropy law and conformal rigidity]\label{thm:conformal-rigidity-of-neighbor-alignment--mknn-anisotropy}\evidence{verify_conformal_mknn}
+Let $M$ be a compact smooth $m$-manifold ($m \ge 1$, possibly with smooth boundary and finitely many connected components), $\mu$ a probability measure with smooth positive density on $M$, $g_1, g_2$ smooth Riemannian metrics on $M$, and $d_1, d_2$ locally Riemannian distances for $g_1, g_2$.
+\begin{enumerate}
+  \item \emph{(Exact anisotropy law and finite-sample rate)} For any sequence $k = k(n) \in \{1, \dots, n-1\}$ with $k(n) \to \infty$ and $k(n)/n \to 0$,
+  \begin{equation}\label{eq:conformal-rigidity-of-neighbor-alignment--mknn-limit}
+    \mKNN_k(d_1, d_2) \xrightarrow{L^1} \int_M \Phi_m(\Sigma(x))\,\dd\mu(x) \qquad (n \to \infty),
+  \end{equation}
+  with explicit expectation rate
+  \begin{equation}\label{eq:conformal-rigidity-of-neighbor-alignment--mknn-rate}
+    \left|\E[\mKNN_k(d_1, d_2)] - \int_M \Phi_m(\Sigma(x))\,\dd\mu(x)\right| \le \frac{2}{\sqrt{k}} + C(M, g_1, g_2, d_1, d_2, \mu)\left(\frac{k}{n}\right)^{1/m}.
+  \end{equation}
+  \item \emph{(Conformal rigidity and unimodular gauge metric)} For $m \ge 2$, the limit in \eqref{eq:conformal-rigidity-of-neighbor-alignment--mknn-limit} equals $1$ if and only if $g_2 = e^{2u} g_1$ for a smooth function $u \in C^\infty(M)$, in which case both metrics induce the same unimodular conformal-gauge metric $\tilde{g} \coloneqq \rho_{g_1}^{2/m} g_1 = \rho_{g_2}^{2/m} g_2$, and $1 - \E[\mKNN_k(d_1, d_2)] = O\bigl((k/n)^{1/m}\bigr)$ uniformly for all $1 \le k \le n/2$ (including fixed $k$).
+  \item \emph{(Quantitative stability)} For $m \ge 2$ and any sequence $k = k(n)$ with $k(n) \to \infty$ and $k(n)/n \to 0$,
+  \begin{equation}\label{eq:conformal-rigidity-of-neighbor-alignment--mknn-stability}
+    1 - \lim_{n \to \infty} \E[\mKNN_k(d_1, d_2)] \ge \frac{2}{\pi} \int_M \arctan\!\left(\frac{K(x) - 1}{K(x) + 1}\right)\dd\mu(x).
+  \end{equation}
+\end{enumerate}
+\uses{def:conformal-rigidity-of-neighbor-alignment--loc-riem,def:conformal-rigidity-of-neighbor-alignment--phi-m,prop:conformal-rigidity-of-neighbor-alignment--phi-properties,eq:conformal-rigidity-of-neighbor-alignment--mknn-def}\end{theorem}\ReaderCites{conformal-rigidity-of-neighbor-alignment--huh2024platonic}
+
+\begin{proof}
+We divide the proof into four steps.
+
+\emph{Step 1: Deterministic-radius reduction.}
+Fix $x \in M$, let $M_x$ be the connected component of $M$ containing $x$, and condition on $X_1 = x$; write $Y_1, \dots, Y_{n-1}$ for $X_2, \dots, X_n$. By Definition~\ref{def:conformal-rigidity-of-neighbor-alignment--loc-riem}(3), the functions $r \mapsto \mu(B_{d_a}(x, r))$ ($a = 1, 2$) are continuous on $[0, \infty)$ and strictly increasing on $[0, \max_{y \in M_x} d_a(x, y)]$. Define $r_{a,n}(x) \coloneqq \inf\{r \ge 0 : \mu(B_{d_a}(x, r)) \ge k/(n-1)\}$; by continuity, $\mu(B_{d_a}(x, r_{a,n}(x))) = k/(n-1)$ (and whenever $k/(n-1) < \min_c \mu(M_c)$, $r_{a,n}(x)$ is the unique solution in $(0, \max_{y \in M_x} d_a(x, y))$). Set
+\[
+  A_a(x) \coloneqq \{j \in \{1,\dots,n-1\} : Y_j \in B_{d_a}(x, r_{a,n}(x))\}, \qquad N_a(x) \coloneqq |A_a(x)|.
+\]
+Since $A_a(x)$ consists of the $N_a(x)$ closest points to $x$ under $d_a$ and $N_k^{(a)}(x)$ consists of the $k$ closest points under $d_a$, one set is a subset of the other a.s., so $|A_a(x) \triangle N_k^{(a)}(x)| = |N_a(x) - k|$. Consequently,
+\begin{equation}\label{eq:conformal-rigidity-of-neighbor-alignment--det-rad-err}
+  \left|\frac{|N_k^{(1)}(x) \cap N_k^{(2)}(x)|}{k} - \frac{|A_1(x) \cap A_2(x)|}{k}\right|
+  \le \frac{|N_1(x) - k| + |N_2(x) - k|}{k}.
+\end{equation}
+Since $N_a(x) \sim \mathrm{Bin}(n-1, k/(n-1))$, $\E[|N_a(x) - k|] \le \sqrt{\mathrm{Var}(N_a(x))} \le \sqrt{k}$. Taking expectations in \eqref{eq:conformal-rigidity-of-neighbor-alignment--det-rad-err} gives
+\begin{equation}\label{eq:conformal-rigidity-of-neighbor-alignment--det-rad-exp}
+  \begin{aligned}
+    \Bigl|\E\!\left[\frac{|N_k^{(1)}(x) \cap N_k^{(2)}(x)|}{k}\right]
+    &- \frac{n-1}{k}\,\mu\bigl(B_{d_1}(x, r_{1,n}(x)) \cap B_{d_2}(x, r_{2,n}(x))\bigr)\Bigr| \\
+    &\le \frac{2}{\sqrt{k}}.
+  \end{aligned}
+\end{equation}
+
+\emph{Step 2: Local normal-coordinate asymptotics.}
+Let $\delta_n \coloneqq (k/(n-1))^{1/m}$. If $\delta_n$ exceeds a sufficiently small threshold $\delta_0(M, g_1, g_2, d_1, d_2, \mu) > 0$, then \eqref{eq:conformal-rigidity-of-neighbor-alignment--mknn-rate} holds trivially by choosing $C \ge 1/\delta_0$. Assume $\delta_n \le \delta_0$, so that $r_{a,n}(x)$ is smaller than the inter-component separation of Definition~\ref{def:conformal-rigidity-of-neighbor-alignment--loc-riem}(1) and $B_{d_a}(x, r_{a,n}(x)) \subset M_x$. Because $\partial M$ is smooth and compact, there is a constant $C_0$ such that the boundary collar $M_{\partial, n} \coloneqq \{x \in M : d_{g_1}(x, \partial M) \le C_0 \delta_n\}$ has measure $\mu(M_{\partial, n}) \le C_1 \delta_n$. For any $x \in M \setminus M_{\partial, n}$ (with $C_0$ chosen sufficiently large relative to the bi-Lipschitz constants of $d_1, d_2$ and $\inf_M \rho_{g_1} > 0$), both balls $B_{d_1}(x, r_{1,n}(x))$ and $B_{d_2}(x, r_{2,n}(x))$ lie inside a $g_1$-normal coordinate chart at $x$ contained in the interior $M^\circ$.
+
+In $g_1(x)$-orthonormal normal coordinates $v \in T_x M \cong \R^m$ (so $g_1(0) = I_m$ and $g_2(0) = A(x) \coloneqq g_1(x)^{-1} g_2(x)$), Definition~\ref{def:conformal-rigidity-of-neighbor-alignment--loc-riem}(2) and compactness of $M$ give uniformly over $x \in M \setminus M_{\partial, n}$:
+\[
+  d_1(x, \exp_x(v)) = \|v\|_2\bigl(1 + O(\|v\|_2)\bigr),
+  \qquad
+  d_2(x, \exp_x(v)) = \|A(x)^{1/2} v\|_2\bigl(1 + O(\|v\|_2)\bigr),
+\]
+and $\dd\mu(\exp_x(v)) = \rho_{g_1}(x)(1 + O(\|v\|_2))\,\dd v$. Solving $\mu(B_{d_a}(x, r_{a,n}(x))) = \delta_n^m$ therefore yields uniformly
+\[
+  r_{1,n}(x) = \bigl(\omega_m \rho_{g_1}(x)\bigr)^{-1/m} \delta_n\bigl(1 + O(\delta_n)\bigr),
+  \qquad
+  r_{2,n}(x) = (\det A(x))^{\frac{1}{2m}} r_{1,n}(x)\bigl(1 + O(\delta_n)\bigr).
+\]
+Rescaling $v = r_{1,n}(x)\, w$ maps $B_{d_1}(x, r_{1,n}(x))$ into $B^m(1 + O(\delta_n))$ and $B_{d_2}(x, r_{2,n}(x))$ into $(1 + O(\delta_n)) E_{\Sigma(x)}$ (and likewise with $1 - O(\delta_n)$ inside), where $E_{\Sigma(x)} = \{w : w^\top \tilde{A}(x) w \le 1\}$. Because the boundary of $B^m \cap E_{\Sigma(x)}$ has uniformly bounded $(m-1)$-dimensional Hausdorff measure on compact $M$,
+\[
+  \frac{n-1}{k}\,\mu\bigl(B_{d_1}(x, r_{1,n}(x)) \cap B_{d_2}(x, r_{2,n}(x))\bigr)
+  = \frac{\vol(B^m \cap E_{\Sigma(x)})}{\omega_m} + O(\delta_n)
+  = \Phi_m(\Sigma(x)) + O(\delta_n)
+\]
+uniformly over $x \in M \setminus M_{\partial, n}$, with implied constant depending on $(M, g_1, g_2, d_1, d_2, \mu)$. Integrating over $M$ (with the collar $M_{\partial, n}$ contributing at most $2\mu(M_{\partial, n}) = O(\delta_n)$) and combining with \eqref{eq:conformal-rigidity-of-neighbor-alignment--det-rad-exp} and exchangeability $\E[\mKNN_k] = \E[|N_k^{(1)}(X_1) \cap N_k^{(2)}(X_1)|/k]$ proves \eqref{eq:conformal-rigidity-of-neighbor-alignment--mknn-rate}.
+
+\emph{Step 3: $L^1$ convergence.}
+Let $Z_i^{\mathrm{det}} \coloneqq k^{-1} \sum_{j \ne i} \mathbf{1}_{X_j \in B_{12}(X_i)}$ where $B_{12}(x) \coloneqq B_{d_1}(x, r_{1,n}(x)) \cap B_{d_2}(x, r_{2,n}(x))$, and set $\overline{Z}_n \coloneqq n^{-1}\sum_{i=1}^n Z_i^{\mathrm{det}}$. By \eqref{eq:conformal-rigidity-of-neighbor-alignment--det-rad-err}, $\E[|\mKNN_k - \overline{Z}_n|] \le 2/\sqrt{k} \to 0$. We bound $\mathrm{Var}(\overline{Z}_n) = n^{-1}\mathrm{Var}(Z_1^{\mathrm{det}}) + (1 - n^{-1})\mathrm{Cov}(Z_1^{\mathrm{det}}, Z_2^{\mathrm{det}})$. Since $Z_1^{\mathrm{det}} \le N_1(X_1)/k$ has $\E[(Z_1^{\mathrm{det}})^2] \le 2$, $n^{-1}\mathrm{Var}(Z_1^{\mathrm{det}}) = O(1/n)$. For the covariance, conditioning on $(X_1, X_2)$ and expanding the double sum over $j \ne 1$ and $\ell \ne 2$: the terms with $j, \ell \ge 3$ distinct give $\frac{(n-2)(n-3)}{k^2}\mu(B_{12}(X_1))\mu(B_{12}(X_2))$, whose expectation minus $\E[Z_1^{\mathrm{det}}]^2$ is $O(1/n)$; the diagonal terms $j = \ell \ge 3$ give $\frac{n-2}{k^2}\mu(B_{12}(X_1) \cap B_{12}(X_2))$; and the terms involving $j=2$ or $\ell=1$ contribute $O(1/n)$ (since $\Prob(X_2 \in B_{12}(X_1)) \le k/(n-1)$). Since $B_{12}(X_1) \cap B_{12}(X_2) = \emptyset$ unless $d_1(X_1, X_2) \le r_{1,n}(X_1) + r_{1,n}(X_2) = O(\delta_n)$ (an event of probability $O(k/n)$) and $\mu(B_{12}(X_1) \cap B_{12}(X_2)) \le k/(n-1)$, the diagonal expectation is at most $\frac{n-2}{k^2} \cdot \frac{k}{n-1} \cdot O(k/n) = O(1/n)$. Thus $\mathrm{Var}(\overline{Z}_n) = O(1/n) \to 0$, proving $\overline{Z}_n \xrightarrow{L^1} \int_M \Phi_m(\Sigma)\,\dd\mu$ and hence \eqref{eq:conformal-rigidity-of-neighbor-alignment--mknn-limit}.
+
+\emph{Step 4: Conformal rigidity, unimodular gauge, uniform rate, and stability.}
+For $m = 1$, every two metrics are conformal and $\Phi_1 \equiv 1$. For $m \ge 2$, $\Phi_m(\Sigma(x)) \le 1$ is continuous on $M$ and $\mu$ has strictly positive density, so $\int_M \Phi_m(\Sigma)\,\dd\mu = 1 \iff \Phi_m(\Sigma(x)) = 1$ for all $x \in M \iff \Sigma(x) = I_m$ for all $x \in M$ (by Proposition~\ref{prop:conformal-rigidity-of-neighbor-alignment--phi-properties}(1)) $\iff g_2 = e^{2u} g_1$ with $u = \frac{1}{2m}\log\det(g_1^{-1} g_2) \in C^\infty(M)$. When $g_2 = e^{2u} g_1$, $\dd\vol_{g_2} = e^{mu}\dd\vol_{g_1}$, so $\rho_{g_2} = e^{-mu}\rho_{g_1}$ and hence $\rho_{g_2}^{2/m} g_2 = (e^{-mu}\rho_{g_1})^{2/m} e^{2u} g_1 = \rho_{g_1}^{2/m} g_1$.
+
+To establish the uniform rate $1 - \E[\mKNN_k(d_1, d_2)] = O((k/n)^{1/m})$ for all $1 \le k \le n/2$ in the conformal case $g_2 = e^{2u} g_1$, observe first that by comparing lengths of $g_1$- and $g_2$-shortest curves in $M$ (which remain within $d_{g_1}$-distance $O(d_{g_1}(x, y))$ of $x$) together with Definition~\ref{def:conformal-rigidity-of-neighbor-alignment--loc-riem}(2), there exist uniform constants $r_* > 0$ (smaller than the inter-component separation) and $C_2 > 0$ such that
+\begin{align*}
+  e^{-u(x)} d_2(x, y) \in \bigl[&d_1(x, y)(1 - C_2 d_1(x, y)), \\
+  &d_1(x, y)(1 + C_2 d_1(x, y))\bigr]
+\end{align*}
+holds uniformly for \emph{all} $x, y \in M$ (including up to $\partial M$) with $d_1(x, y) \le r_*$, with $C_2 r_* \le 1/4$. By compactness of $M$ and positivity of $d_2$ off the diagonal, $\eta_* \coloneqq \inf\{e^{-u(x)} d_2(x, y) : x, y \in M,\, d_1(x, y) > r_*\} > 0$. Choose a uniform $r_{**} \in (0, r_*/2]$ such that $r_{**}(1 + C_2 r_{**}) < \eta_*$ and $\sup_{x \in M} \mu(B_{d_1}(x, r_{**})) \le 1/2$, and set $c_* \coloneqq \inf_{x \in M} \mu(B_{d_1}(x, r_{**})) > 0$. If $k > c_* n / 2$, then $\delta_n = (k/n)^{1/m} = \Omega(1)$ and $1 - \E[\mKNN_k] \le 1 = O(\delta_n)$ trivially. Assume now $1 \le k \le c_* n / 2$, condition on $X_1 = x$, write $F(r) \coloneqq \mu(B_{d_1}(x, r))$, and let $R_1$ be the $k$-th order statistic of $\{d_1(x, Y_j)\}_{j=1}^{n-1}$. Because the count of $Y_j$ in $B_{d_1}(x, r_{**})$ is $\mathrm{Bin}(n-1, F(r_{**}))$ with mean $(n-1)F(r_{**}) \ge c_*(n-1)$, Hoeffding's inequality gives $\Prob(R_1 > r_{**}) \le e^{-c' n}$ for a uniform constant $c' > 0$. On the event $\{R_1 \le r_{**}\}$, every $j \in N_k^{(1)}(x)$ satisfies $e^{-u(x)} d_2(x, Y_j) \le R_1(1 + C_2 R_1) < \eta_*$, every $j$ with $d_1(x, Y_j) > r_*$ satisfies $e^{-u(x)} d_2(x, Y_j) \ge \eta_* > R_1(1 + C_2 R_1)$, and every $j$ with $R_1(1 + 4 C_2 R_1) < d_1(x, Y_j) \le r_*$ also satisfies $e^{-u(x)} d_2(x, Y_j) > R_1(1 + C_2 R_1)$. Hence every index in $N_k^{(2)}(x) \setminus N_k^{(1)}(x)$ lies in the outer annulus $B_{d_1}(x, R_1(1 + 4 C_2 R_1)) \setminus B_{d_1}(x, R_1)$. Conditioned on $R_1 = r \le r_{**}$ (where $1 - F(r) \ge 1/2$), the $n - 1 - k$ points outside $B_{d_1}(x, r)$ are i.i.d.\ from $\mu$ conditioned on $M \setminus B_{d_1}(x, r)$, so the expected number of points in this outer annulus is
+\[
+  (n - 1 - k)\,\frac{F(r(1 + 4 C_2 r)) - F(r)}{1 - F(r)} \le C_3\, n\, r^{m+1},
+\]
+uniformly for all $x \in M$ (including up to $\partial M$, because $\partial M$ is smooth and $\rho_{g_1}$ is bounded). Since $F(R_1) \sim \mathrm{Beta}(k, n - k)$ and $F(r) \asymp r^m$ uniformly on $M$ for $r \le r_{**}$, we have $\E[R_1^{m+1} \mathbf{1}_{R_1 \le r_{**}}] \le C_4\, \E[F(R_1)^{1 + 1/m}]$. By H\"older's inequality (for $m \ge 2$, and directly for $m = 1$),
+\begin{align*}
+  \E\bigl[F(R_1)^{1 + 1/m}\bigr]
+  &\le \E[F(R_1)]^{1 - 1/m}\, \E[F(R_1)^2]^{1/m} \\
+  &= \left(\frac{k}{n}\right)^{1 - 1/m}\left(\frac{k(k+1)}{n(n+1)}\right)^{1/m}
+  \le 2^{1/m}\left(\frac{k}{n}\right)\delta_n.
+\end{align*}
+Dividing by $k$ and combining with the tail event $\{R_1 > r_{**}\}$ gives
+\begin{align*}
+  1 - \E[\mKNN_k(d_1, d_2) \mid X_1 = x]
+  &= \frac{1}{k}\,\E\bigl[|N_k^{(2)}(x) \setminus N_k^{(1)}(x)|\bigr] \\
+  &\le O(\delta_n) + e^{-c' n} = O\bigl((k/n)^{1/m}\bigr)
+\end{align*}
+uniformly over $x \in M$ and $1 \le k \le n/2$. Finally, \eqref{eq:conformal-rigidity-of-neighbor-alignment--mknn-stability} follows from integrating Proposition~\ref{prop:conformal-rigidity-of-neighbor-alignment--phi-properties}(3) over $M$.
+\end{proof}\uses{def:conformal-rigidity-of-neighbor-alignment--loc-riem,def:conformal-rigidity-of-neighbor-alignment--phi-m,prop:conformal-rigidity-of-neighbor-alignment--phi-properties,eq:conformal-rigidity-of-neighbor-alignment--det-rad-err,eq:conformal-rigidity-of-neighbor-alignment--det-rad-exp}
+
+\begin{remark}[Fixed-$k$ mKNN anisotropy and the $1$-NN slope ratio]\label{rem:conformal-rigidity-of-neighbor-alignment--fixed-k}\evidence{verify_conformal_mknn}
+When $k = 1$ is held fixed as $n \to \infty$, rescaling around $x \in M^\circ$ to a unit-intensity Poisson process on $\R^m$ yields a distinct limit $\int_M \Phi_m^{(1)}(\Sigma(x))\,\dd\mu(x)$, where
+\[
+  \Phi_m^{(1)}(\Sigma) = \int_{S^{m-1}} \frac{\dd\bar\sigma(u)}{\int_{S^{m-1}} \max\!\bigl(1,\, (u^\top \Sigma^2 u / v^\top \Sigma^2 v)^{m/2}\bigr)\,\dd\bar\sigma(v)}.
+\]
+Expanding at $\Sigma = e^{\varepsilon H}$ ($\tr\, H = 0$) gives $1 - \Phi_m^{(1)}(e^{\varepsilon H}) = \frac{m\varepsilon}{2}\E[|Y - Y'|] + O(\varepsilon^2)$ for i.i.d.\ $Y = u^\top H u$, $Y' = v^\top H v$ (zero mean). By strict Jensen's inequality on $t \mapsto |t|$, $\E[|Y - Y'|] > \E[|Y|]$ for every nonzero traceless $H$: $1$-NN is strictly more sensitive to infinitesimal anisotropy than large-$k$ mKNN. In $m = 2$, $1 - \Phi_2^{(1)}(e^\varepsilon, e^{-\varepsilon}) = \frac{8}{\pi^2}\varepsilon + O(\varepsilon^2)$ versus $1 - \Phi_2(e^\varepsilon, e^{-\varepsilon}) = \frac{2}{\pi}\varepsilon + O(\varepsilon^2)$, an exact slope ratio of $4/\pi \approx 1.2732$. Thus $k(n) \to \infty$ is necessary for the exact limit \eqref{eq:conformal-rigidity-of-neighbor-alignment--mknn-limit}, whereas conformal rigidity ($\lim \E[\mKNN_k] = 1 \iff g_2 = e^{2u} g_1$) holds for every $k \ge 1$ with $k/n \to 0$ on $(S^m, g_{S^m})$ (proved in Theorem~\ref{thm:conformal-rigidity-of-neighbor-alignment--liouville-cka}(1), and by the same local tangent-space Poisson witness on any compact smooth $m$-manifold with $m \ge 2$).
+\end{remark}
+\section{Conformal rigidity of Euclidean MST (\texorpdfstring{$H_0$}{H0}-skeleton) overlap and collapse of \texorpdfstring{$H_0$}{H0} death-time order}\label{sec:conformal-rigidity-of-neighbor-alignment--emst}\ReaderFocus{thm:conformal-rigidity-of-neighbor-alignment--emst-conformal}
+
+In the same setting as Section~\ref{sec:conformal-rigidity-of-neighbor-alignment--mknn}, let $\mathcal{X}_n = \{X_1, \dots, X_n\} \stackrel{\text{i.i.d.}}{\sim} \mu$ on a compact smooth $m$-manifold $M$ ($m \ge 1$, possibly with smooth boundary and finitely many connected components) with smooth Riemannian metrics $g_1, g_2$. Throughout this section, we assume each $d_a$ ($a = 1, 2$) is either the intrinsic geodesic distance $d_{g_a}$ on $(M, g_a)$ or the ambient Euclidean chordal distance $\|f_a(x) - f_a(y)\|_2$ of a smooth embedding $f_a \colon M \hookrightarrow \R^{D_a}$ ($f_a^* g_{\mathrm{Euc}} = g_a$) satisfying Definition~\ref{def:conformal-rigidity-of-neighbor-alignment--loc-riem}(3) (for example, any real-analytic embedding of a connected manifold or any generic smooth embedding). By Definition~\ref{def:conformal-rigidity-of-neighbor-alignment--loc-riem}(3), all $\binom{n}{2}$ pairwise distances under $d_a$ are a.s.\ distinct, so the minimum spanning tree $T_a = \MST(\mathcal{X}_n, d_a)$ is a.s.\ unique. Its edge set $E(T_a)$ has size $n - 1$ and coincides with the $H_0$-skeleton of the Vietoris--Rips filtration on $(\mathcal{X}_n, d_a)$ \cite{conformal-rigidity-of-neighbor-alignment--you2026h0skeleton}, with edge lengths $\{d_a(e) : e \in E(T_a)\}$ equal to the $n - 1$ finite $H_0$ persistence death times. (If $M$ is disconnected and $d_a = d_{g_a}$ is the extended geodesic distance, $T_a$ is the unique minimum spanning forest across connected components, which differs from a spanning tree by at most $\pi_0(M) - 1 = O(1)$ edges and leaves all asymptotic limits below unchanged.)
+
+For a homogeneous Poisson point process $\mathcal{P}$ of intensity $1$ on $\R^m$ and $\mathcal{P}_0 \coloneqq \mathcal{P} \cup \{0\}$, we define the infinite Euclidean MST $\MST_\Sigma(\mathcal{P}_0)$ with respect to the anisotropic norm $\|v\|_\Sigma \coloneqq \|\Sigma v\|_2$ ($\det \Sigma = 1$) via the cycle property \cite{conformal-rigidity-of-neighbor-alignment--aldous1992asymptotics}: an unordered pair $\{x, y\} \subset \mathcal{P}_0$ belongs to $E(\MST_\Sigma(\mathcal{P}_0))$ if and only if there is no finite path $x = z_0, z_1, \dots, z_L = y$ in $\mathcal{P}_0$ with $\max_{0 \le t < L} \|z_t - z_{t+1}\|_\Sigma < \|x - y\|_\Sigma$. We write $\MST_1(\mathcal{P}_0) \coloneqq \MST_{I_m}(\mathcal{P}_0)$ for the standard Euclidean MST and define the universal anisotropic Poisson MST overlap
+\begin{equation}\label{eq:conformal-rigidity-of-neighbor-alignment--psi-m-def}
+  \Psi_m(\Sigma) \coloneqq \frac{1}{2}\,\E\!\left[\bigl|\bigl\{p \in \mathcal{P} : \{0, p\} \in E(\MST_1(\mathcal{P}_0)) \cap E(\MST_\Sigma(\mathcal{P}_0))\bigr\}\bigr|\right].
+\end{equation}
+
+We import the uniqueness of the infinite cluster in continuum percolation.
+
+\begin{theorem}[Uniqueness of the infinite cluster in continuum percolation]\label{thm:conformal-rigidity-of-neighbor-alignment--meester-roy}
+Let $\mathcal{P}$ be a homogeneous Poisson point process of intensity $1$ on $\R^m$ ($m \ge 1$). For every $r > 0$, the Gilbert random geometric graph $G(\mathcal{P}, < r)$ connecting pairs $x, y \in \mathcal{P}$ with $\|x - y\|_2 < r$ has almost surely at most one infinite connected component.
+\uses{sec:conformal-rigidity-of-neighbor-alignment--emst}\end{theorem}\ReaderCites{conformal-rigidity-of-neighbor-alignment--meester1996continuum}
+
+We first record a deterministic uniform degree bound for $\MST(\mathcal{X}_n, d_1)$ on compact $M$.
+
+\begin{lemma}[Deterministic MST degree bound]\label{lem:conformal-rigidity-of-neighbor-alignment--mst-deg}
+Suppose $d_1$ is either the intrinsic geodesic distance $d_{g_1}$ on $(M, g_1)$ or the ambient Euclidean chordal distance $\|f_1(x) - f_1(y)\|_2$ of a smooth embedding $f_1 \colon M \hookrightarrow \R^{D_1}$ with $f_1^* g_{\mathrm{Euc}} = g_1$. Then there exists a constant $D_{\max}(M, d_1) < \infty$, depending only on $(M, g_1, d_1)$ and independent of $n$ and the point configuration $\mathcal{X}_n \subset M$, such that $\deg_{T_1}(x) \le D_{\max}(M, d_1)$ for every $x \in \mathcal{X}_n$.
+\uses{def:conformal-rigidity-of-neighbor-alignment--loc-riem}\end{lemma}
+
+\begin{proof}
+If $d_1(x, y) = \|f_1(x) - f_1(y)\|_2$ is the ambient Euclidean chordal distance in $\R^{D_1}$, then for any two edges $\{x, y\}, \{x, z\} \in E(T_1)$ incident to $x$, the MST cycle property forces $\|f_1(y) - f_1(z)\|_2 \ge \max(\|f_1(x) - f_1(y)\|_2, \|f_1(x) - f_1(z)\|_2)$. By the Euclidean law of cosines, the angle between $f_1(y) - f_1(x)$ and $f_1(z) - f_1(x)$ in $\R^{D_1}$ is at least $\pi/3$, so $\deg_{T_1}(x)$ is bounded uniformly by the packing number of $S^{D_1 - 1}$ with pairwise angular separation $\ge \pi/3$.
+
+Now suppose $d_1 = d_{g_1}$ is the intrinsic geodesic distance on $(M, g_1)$. If $\partial M \ne \emptyset$, embed $(M, g_1)$ isometrically into a smooth boundaryless collar extension $(\widetilde{M}, \tilde{g}_1)$ (for instance, by extending $g_1$ smoothly across a boundary collar $\partial M \times [0, \varepsilon)$); if $\partial M = \emptyset$, take $(\widetilde{M}, \tilde{g}_1) = (M, g_1)$. By compactness of $M$, there is a uniform radius $r_0 > 0$ (smaller than the injectivity radius of $\widetilde{M}$ on $M$) such that $\tilde{g}_1$-normal coordinates $\exp_x^{-1}$ exist on $B_{\tilde{g}_1}(x, 2 r_0)$ for every $x \in M$, and the sectional curvature of $\tilde{g}_1$ and the second fundamental form of $\partial M$ are uniformly bounded by a constant $\Lambda < \infty$. Consider any $x \in M$ and $y, z \in B_{d_{g_1}}(x, r_0)$ with $\ell \coloneqq d_{g_1}(x, y) \le d_{g_1}(x, z) \eqqcolon L \le r_0$. Let $\gamma \colon [0, L] \to M$ be a unit-speed $g_1$-shortest curve from $x$ to $z$, and set $w \coloneqq \gamma(\ell) \in M$. Because $\gamma$ has geodesic curvature at most $\Lambda$ in $\widetilde{M}$ (zero in $M^\circ$, and at most the second fundamental form of $\partial M$ where $\gamma$ meets $\partial M$), the $\tilde{g}_1$-angle at $x$ between $\exp_x^{-1}(w)$ and $\exp_x^{-1}(z)$ is $O(\Lambda r_0)$. Shrinking $r_0 > 0$ so that this angular deviation is less than $\pi/12$, whenever the $\tilde{g}_1$-angle between $\exp_x^{-1}(y)$ and $\exp_x^{-1}(z)$ is at most $\pi/6$, the $\tilde{g}_1$-angle between $\exp_x^{-1}(y)$ and $\exp_x^{-1}(w)$ is at most $\pi/4$. Since both $y$ and $w$ lie at $d_{g_1}$-distance $\ell$ from $x$, we have $d_{\tilde{g}_1}(x, y) = \ell(1 + O(\ell^2))$ and $d_{\tilde{g}_1}(x, w) = \ell(1 + O(\ell^2))$; by the Euclidean law of cosines in $\tilde{g}_1$-normal coordinates at $x$ (which is $C^2$-close to Euclidean on $B(0, 2r_0)$),
+\[
+  d_{\tilde{g}_1}(y, w) \le \ell\sqrt{2 - \sqrt{2}}\bigl(1 + O(r_0)\bigr),
+\]
+and hence $d_{g_1}(y, w) = d_{\tilde{g}_1}(y, w)(1 + O(r_0^2)) < \ell$ for $r_0$ sufficiently small. By the triangle inequality, $d_{g_1}(y, z) \le d_{g_1}(y, w) + d_{g_1}(w, z) < \ell + (L - \ell) = L = d_{g_1}(x, z)$. By the MST cycle property, two edges $\{x, y\}, \{x, z\} \in E(T_1)$ of length $\le r_0$ cannot lie in the same cone of angular diameter $\pi/6$ at $x$, so at most $K_m$ (the covering number of $S^{m-1}$ by caps of diameter $\pi/6$) edges of length $\le r_0$ are incident to $x$. For any two edges $\{x, y\}, \{x, z\} \in E(T_1)$ of length $> r_0$, the cycle property forces $d_1(y, z) \ge \max(d_1(x, y), d_1(x, z)) > r_0$; by compactness of $M$, at most $N(M, d_1, r_0/2)$ points can be pairwise separated by $> r_0$. Hence $\deg_{T_1}(x) \le K_m + N(M, d_1, r_0/2)$.
+\end{proof}\uses{def:conformal-rigidity-of-neighbor-alignment--loc-riem}
+
+\begin{lemma}[Strict anisotropy drop of $\Psi_m$]\label{lem:conformal-rigidity-of-neighbor-alignment--psi-strict}
+For $m \ge 2$ and every unimodular $\Sigma = \diag(\sigma_1, \dots, \sigma_m)$ with $\prod_{i=1}^m \sigma_i = 1$, we have $\Psi_m(\Sigma) \le 1$, with equality if and only if $\Sigma = I_m$.
+\uses{eq:conformal-rigidity-of-neighbor-alignment--psi-m-def}\end{lemma}
+
+\begin{proof}
+By translation invariance of $\mathcal{P}$ (or taking the $n \to \infty$ limit of $\E[\deg_{T_1}(X_1)] = 2(n-1)/n$), $\E[\deg_{\MST_1(\mathcal{P}_0)}(0)] = 2$, so $\Psi_m(\Sigma) \le 1$, with equality at $\Sigma = I_m$. Suppose $\Sigma \ne I_m$, so $\sigma_1 > \sigma_m$. Choose $h > 0$ such that
+\[
+  \frac{3}{4} < h^2 < \frac{3}{4}\left(\frac{\sigma_1}{\sigma_m}\right)^2.
+\]
+Consider the points $p_1 = e_1$ and $p_2 = \frac{1}{2} e_1 + h e_m$ in $\R^m$. Under $\|\cdot\|_2$, $\|p_1\|_2 = 1 < \sqrt{\frac{1}{4} + h^2} = \|p_2\|_2 = \|p_1 - p_2\|_2$. Under $\|\cdot\|_\Sigma$, $\|p_1\|_\Sigma^2 = \sigma_1^2 > \frac{1}{4}\sigma_1^2 + \sigma_m^2 h^2 = \|p_2\|_\Sigma^2 = \|p_1 - p_2\|_\Sigma^2$. By continuity, there exists $\eta > 0$ such that on the positive-probability Poisson event $\mathcal{E}$ where $B(p_1, \eta)$ and $B(p_2, \eta)$ each contain exactly one point $q_1, q_2 \in \mathcal{P}$ and $B(0, 3\sqrt{\frac{1}{4} + h^2}) \setminus (B(p_1, \eta) \cup B(p_2, \eta))$ contains no points of $\mathcal{P}$, we have: (i) $q_1$ is the unique nearest neighbour of $0$ in $\|\cdot\|_2$, forcing $\{0, q_1\} \in E(\MST_1(\mathcal{P}_0))$; and (ii) $\max(\|q_2\|_\Sigma, \|q_1 - q_2\|_\Sigma) < \|q_1\|_\Sigma$, forcing $\{0, q_1\} \notin E(\MST_\Sigma(\mathcal{P}_0))$ by the cycle property. Hence $\Psi_m(\Sigma) \le 1 - \frac{1}{2}\Prob(\mathcal{E}) < 1$.
+\end{proof}\uses{eq:conformal-rigidity-of-neighbor-alignment--psi-m-def}
+
+\begin{theorem}[Anisotropic EMST overlap law, conformal rigidity, and $H_0$ death-time collapse]\label{thm:conformal-rigidity-of-neighbor-alignment--emst-conformal}\evidence{verify_conformal_mknn}
+Let $M$ be a compact smooth $m$-manifold ($m \ge 1$, possibly with smooth boundary and finitely many connected components), $\mu$ a probability measure with smooth positive density on $M$, $g_1, g_2$ smooth Riemannian metrics on $M$, and let each $d_a$ ($a = 1, 2$) be either the intrinsic geodesic distance $d_{g_a}$ on $(M, g_a)$ or the ambient Euclidean chordal distance $\|f_a(x) - f_a(y)\|_2$ of a smooth embedding $f_a \colon M \hookrightarrow \R^{D_a}$ ($f_a^* g_{\mathrm{Euc}} = g_a$) satisfying Definition~\ref{def:conformal-rigidity-of-neighbor-alignment--loc-riem}(3).
+\begin{enumerate}
+  \item \emph{(Exact anisotropic EMST overlap law)} As $n \to \infty$,
+  \begin{equation}\label{eq:conformal-rigidity-of-neighbor-alignment--emst-limit}
+    \lim_{n \to \infty} \E\!\left[\frac{|E(T_1) \cap E(T_2)|}{n - 1}\right] = \int_M \Psi_m(\Sigma(x))\,\dd\mu(x).
+  \end{equation}
+  \item \emph{(Conformal rigidity of $H_0$-skeleton overlap)} For $m \ge 2$, $\frac{|E(T_1) \cap E(T_2)|}{n-1} \xrightarrow{L^1} 1$ (equivalently, in probability) if and only if $g_2 = e^{2u} g_1$ is conformal for some $u \in C^\infty(M)$.
+  \item \emph{(Collapse of $H_0$ persistence death-time order)} Suppose $g_2 = e^{2\beta v} g_1$ with $v \in C^\infty(M)$ non-constant, $\mu$ uniform with respect to $\vol_{g_1}$, and $\beta > 0$. Then $\frac{|E(T_1) \cap E(T_2)|}{n-1} \xrightarrow{L^1} 1$ for every $\beta > 0$, while the paired empirical Kendall $\tau$ and Spearman $\rho_S$ rank correlations between the $H_0$ death times $\{d_1(e)\}_{e \in E(T_1) \cap E(T_2)}$ and $\{d_2(e)\}_{e \in E(T_1) \cap E(T_2)}$ converge in probability as $n \to \infty$ to limits $\tau(\beta), \rho_S(\beta)$ that are strictly less than $1$ for every $\beta > 0$. Moreover, if $v$ has no level set of positive $\mu$-measure (for example, if $v$ is a Morse function), then $\lim_{\beta \to \infty} \tau(\beta) = \lim_{\beta \to \infty} \rho_S(\beta) = 0$.
+\end{enumerate}
+\uses{def:conformal-rigidity-of-neighbor-alignment--loc-riem,eq:conformal-rigidity-of-neighbor-alignment--psi-m-def,thm:conformal-rigidity-of-neighbor-alignment--meester-roy,lem:conformal-rigidity-of-neighbor-alignment--mst-deg,lem:conformal-rigidity-of-neighbor-alignment--psi-strict}\end{theorem}\ReaderCites{conformal-rigidity-of-neighbor-alignment--meester1996continuum,conformal-rigidity-of-neighbor-alignment--penrose2013manifolds,conformal-rigidity-of-neighbor-alignment--aldous1992asymptotics,conformal-rigidity-of-neighbor-alignment--you2026h0skeleton}
+
+\begin{proof}
+\emph{Proof of (1) and (2).}
+By exchangeability of $X_1, \dots, X_n$,
+\[
+  \E\!\left[\frac{|E(T_1) \cap E(T_2)|}{n - 1}\right]
+  = \frac{n}{2(n - 1)} \int_M \E\bigl[\deg_{T_1 \cap T_2}(X_1) \mid X_1 = x\bigr]\,\dd\mu(x),
+\]
+where $\deg_{T_1 \cap T_2}(X_1) \coloneqq |\{j \ge 2 : \{X_1, X_j\} \in E(T_1) \cap E(T_2)\}| \le D_{\max}(M, d_1)$ by Lemma~\ref{lem:conformal-rigidity-of-neighbor-alignment--mst-deg}. Since $\mu(\partial M) = 0$, by the dominated convergence theorem it suffices to prove that for every interior point $x \in M^\circ$,
+\begin{equation}\label{eq:conformal-rigidity-of-neighbor-alignment--pointwise-mst}
+  \lim_{n \to \infty} \E\bigl[\deg_{T_1 \cap T_2}(X_1) \mid X_1 = x\bigr] = 2\,\Psi_m(\Sigma(x)).
+\end{equation}
+
+Fix $x \in M^\circ$ and condition on $X_1 = x$. Set $s_n \coloneqq (\rho_{g_1}(x) n)^{1/m}$. In $g_1(x)$-orthonormal normal coordinates $v \in T_x M \cong \R^m$ diagonalising $\tilde{A}(x) = \Sigma(x)^2$, let $\mathcal{X}_n(x) \coloneqq \{s_n \exp_x^{-1}(X_j) : j \ge 2,\ X_j \in B_{g_1}(x, \delta_0)\}$ (with $\delta_0 < d_{g_1}(x, \partial M)$ smaller than the injectivity radius at $x$). For every fixed $R > 0$, the total variation distance between $\mathcal{X}_n(x) \cap B(0, R)$ and $\mathcal{P} \cap B(0, R)$ tends to $0$ as $n \to \infty$ (the binomial count in $B_{g_1}(x, R/s_n)$ converges in total variation to $\mathrm{Pois}(\omega_m R^m)$ by Le Cam's inequality, and the conditional density on $B(0, R)$ is uniform up to $1 + O(R/s_n)$). Moreover, on $B(0, R)$, writing $c_2(x) \coloneqq (\det(g_1(x)^{-1} g_2(x)))^{1/(2m)}$, Definition~\ref{def:conformal-rigidity-of-neighbor-alignment--loc-riem}(2) gives uniformly for $v, w \in B(0, R)$:
+\begin{equation}\label{eq:conformal-rigidity-of-neighbor-alignment--local-dist-conv}
+  \begin{aligned}
+    s_n\, d_1(\exp_x(v/s_n), \exp_x(w/s_n)) &= \|v - w\|_2\bigl(1 + O(R/s_n)\bigr), \\
+    \frac{s_n}{c_2(x)}\, d_2(\exp_x(v/s_n), \exp_x(w/s_n)) &= \|v - w\|_{\Sigma(x)}\bigl(1 + O(R/s_n)\bigr).
+  \end{aligned}
+\end{equation}
+
+We now verify local stabilization of $\MST_1(\mathcal{P}_0)$ and $\MST_{\Sigma(x)}(\mathcal{P}_0)$ at $0$. Cover $S^{m-1}$ by $K_m$ cones $C_1, \dots, C_{K_m}$ of angular diameter $< \pi/4$. Almost surely, each cone contains a point of $\mathcal{P}$, and the maximum of the nearest-point distances across the $K_m$ cones is a.s.\ finite; the same holds in the $\Sigma(x)$-norm. Thus there is an a.s.\ finite random radius $R_0$ such that every candidate edge of $\MST_1(\mathcal{P}_0)$ or $\MST_{\Sigma(x)}(\mathcal{P}_0)$ incident to $0$ lies in $B(0, R_0)$. Write $\|\cdot\|_{(1)} = \|\cdot\|_2$ and $\|\cdot\|_{(2)} = \|\cdot\|_{\Sigma(x)}$. By the Slivnyak--Mecke formula for $\mathcal{P}$,
+\begin{align*}
+  \E\Bigl[\sum_{p \in \mathcal{P}} \mathbf{1}\bigl\{&C_a(0), C_a(p) \text{ distinct and both infinite in } G(\mathcal{P}_0, \|\cdot\|_{(a)} < \|p\|_{(a)})\bigr\}\Bigr] \\
+  &= \int_{\R^m} \Prob\bigl(C_a(0), C_a(y) \text{ distinct and both infinite in } \\[-2pt]
+  &\qquad\qquad\qquad G(\mathcal{P} \cup \{0,y\}, \|\cdot\|_{(a)} < \|y\|_{(a)})\bigr)\,\dd y.
+\end{align*}
+For each fixed $y \ne 0$, the radius $r = \|y\|_{(a)}$ is deterministic. If $0$ and $y$ lie in distinct infinite components of $G(\mathcal{P} \cup \{0, y\}, \|\cdot\|_{(a)} < r)$, deleting the two finite-degree vertices $0$ and $y$ leaves at least two distinct infinite components in $G(\mathcal{P}, \|\cdot\|_{(a)} < r)$, which has probability $0$ by Theorem~\ref{thm:conformal-rigidity-of-neighbor-alignment--meester-roy} (directly for $a = 1$, and after the volume-preserving linear bijection $\Sigma(x)$ for $a = 2$). Integrating $0$ over $\R^m$ shows that almost surely, for every $p \in \mathcal{P}$ and $a \in \{1, 2\}$:
+\begin{itemize}
+  \item If $\{0, p\} \notin E(\MST_{(a)}(\mathcal{P}_0))$, there exists a finite path $0 = z_0, \dots, z_L = p$ in $\mathcal{P}_0$ with $\eta_a(p) \coloneqq \|p\|_{(a)} - \max_t \|z_t - z_{t+1}\|_{(a)} > 0$.
+  \item If $\{0, p\} \in E(\MST_{(a)}(\mathcal{P}_0))$, then $0$ and $p$ lie in distinct connected components $C_a(0), C_a(p)$ of $G(\mathcal{P}_0, \|\cdot\|_{(a)} < \|p\|_{(a)})$, and at least one of $C_a(0), C_a(p)$ is finite; call this finite component $S_a(p) \subset \mathcal{P}_0$. Since $S_a(p)$ is finite, $\mathcal{P}_0$ is locally finite, and all pairwise $\|\cdot\|_{(a)}$-distances in $\mathcal{P}_0$ are a.s.\ distinct, the cut gap
+  \[
+    \delta_a(p) \coloneqq \min_{\substack{z \in S_a(p),\, y \in \mathcal{P}_0 \setminus S_a(p) \\ \{z,y\} \neq \{0,p\}}} \|z - y\|_{(a)} - \|p\|_{(a)}
+  \]
+  is strictly positive a.s.
+\end{itemize}
+Let $C_{\mathrm{Lip}} \ge 1$ be a uniform bi-Lipschitz constant such that $C_{\mathrm{Lip}}^{-1} d_{g_1}(y, z) \le d_a(y, z) \le C_{\mathrm{Lip}}\, d_{g_1}(y, z)$ for all $y, z \in M_x$ and $a = 1, 2$ (which exists by Definition~\ref{def:conformal-rigidity-of-neighbor-alignment--loc-riem}(1) and compactness of $M$). Given $\varepsilon > 0$, choose $R < \infty$ and $\eta > 0$ so that the event $\mathcal{G}_{R,\eta}$ on $\mathcal{P}_0$—requiring that (i) every cone $C_b$ contains a point of $\mathcal{P} \cap B(0, R_0)$ for some $R_0 < R/(4 C_{\mathrm{Lip}}^2)$ (in both norms) and $\min_{q \in \mathcal{P} \cap B(0, R_0)} \|q\|_2 > \eta$, and (ii) for every $p \in \mathcal{P} \cap B(0, R_0)$ and $a \in \{1, 2\}$, either the witness path lies in $B(0, R)$ with gap $> \eta$, or the finite cut $S_a(p)$ satisfies $\max_{z \in S_a(p)} \|z\|_2 + C_{\mathrm{Lip}}^2 \|p\|_2 + 1 < R$ and $\delta_a(p) > \eta$—has probability $\Prob(\mathcal{G}_{R,\eta}) \ge 1 - \varepsilon$.
+
+Couple $\mathcal{X}_n(x) \cap B(0, R) = \mathcal{P} \cap B(0, R)$ on an event of probability $1 - o(1)$. On the connected component $M_x$ of $x$ in $M$, a standard $\varepsilon_n$-net covering argument shows that with probability $1 - O(n^{-2})$, every point of $M_x$ lies within $d_a$-distance $\varepsilon_n = C_1 (\log n / n)^{1/m}$ of $\mathcal{X}_n \cap M_x$, so every edge of $T_a$ inside $M_x$ has $d_a$-length at most $3\varepsilon_n \to 0$ (and there are at most $\pi_0(M) - 1 = O(1)$ cross-component edges in $T_a$, which are incident to $X_1$ with probability $O(1/n)$). On the intersection of this event and $\mathcal{G}_{R,\eta}$, for $n$ sufficiently large:
+\begin{enumerate}
+  \item Every $T_a$-edge incident to $X_1$ inside $M_x$ has length $\le 3\varepsilon_n$, hence lies inside the normal chart where the cone property (i) eliminates all vertices outside $B(0, R_0)$;
+  \item By \eqref{eq:conformal-rigidity-of-neighbor-alignment--local-dist-conv}, every witness path in $B(0, R)$ with gap $> \eta$ remains a strict witness path under $d_a$, excluding $\{X_1, p\}$ from $T_a$;
+  \item By \eqref{eq:conformal-rigidity-of-neighbor-alignment--local-dist-conv} and the bi-Lipschitz bound $C_{\mathrm{Lip}}^{-1} d_{g_1} \le d_a \le C_{\mathrm{Lip}}\, d_{g_1}$ on $M_x$ (which ensures no point outside $B(0, R)$ can lie within $d_a$-distance $d_a(X_1, p)$ of $S_a(p)$), every finite cut $S_a(p)$ with gap $> \eta$ remains a strict cut in $G(\mathcal{X}_n, d_a, < d_a(X_1, p))$, certifying $\{X_1, p\} \in E(T_a)$.
+\end{enumerate}
+Therefore, on an event of probability $\ge 1 - \varepsilon - o(1)$, $\deg_{T_1 \cap T_2}(X_1)$ coincides identically with $|\{p \in \mathcal{P} : \{0, p\} \in E(\MST_1(\mathcal{P}_0)) \cap E(\MST_{\Sigma(x)}(\mathcal{P}_0))\}|$. Since both random variables are bounded by $D_{\max}(M, d_1)$ (and $\varepsilon > 0$ is arbitrary), \eqref{eq:conformal-rigidity-of-neighbor-alignment--pointwise-mst} follows, proving \eqref{eq:conformal-rigidity-of-neighbor-alignment--emst-limit}.
+
+For (2), $\frac{|E(T_1) \cap E(T_2)|}{n-1} \in [0, 1]$, so $L^1$ convergence to $1$ is equivalent to $\int_M \Psi_m(\Sigma(x))\,\dd\mu(x) = 1$, which by Lemma~\ref{lem:conformal-rigidity-of-neighbor-alignment--psi-strict} and continuity of $\Sigma$ (as $\Psi_m(\Sigma(x))$ is measurable as the pointwise limit \eqref{eq:conformal-rigidity-of-neighbor-alignment--pointwise-mst}) holds if and only if $\Sigma(x) = I_m$ for all $x \in M$, i.e., $g_2 = e^{2u} g_1$.
+
+\emph{Proof of (3).}
+When $g_2 = e^{2\beta v} g_1$ and $\mu$ is uniform with respect to $\vol_{g_1}$ ($\rho_{g_1} \equiv \vol_{g_1}(M)^{-1}$), set $c \coloneqq \vol_{g_1}(M)^{1/m}$. For any bounded continuous test function $f \colon [0, \infty)^2 \to \R$, consider
+\[
+  S_n(f) \coloneqq \frac{1}{n - 1} \sum_{e \in E(T_1) \cap E(T_2)} f\bigl(n^{1/m} d_1(e),\, n^{1/m} d_2(e)\bigr)
+  = \frac{n}{2(n - 1)} \cdot \frac{1}{n} \sum_{i=1}^n \xi_{n,i}(f),
+\]
+where $\xi_{n,i}(f) \coloneqq \sum_{j \ne i : \{X_i, X_j\} \in E(T_1) \cap E(T_2)} f\bigl(n^{1/m} d_1(X_i, X_j),\, n^{1/m} d_2(X_i, X_j)\bigr)$ satisfies $|\xi_{n,i}(f)| \le D_{\max}(M, d_1)\|f\|_\infty$. By the single-point stabilization coupling in Part~(1) and \eqref{eq:conformal-rigidity-of-neighbor-alignment--local-dist-conv} (with $c_2(x) = e^{\beta v(x)}$), $\E[S_n(f)] \to \E[f(c L,\; c\, e^{\beta v(X)} L)]$, where $X \sim \mu$ is independent of the universal Palm edge-length random variable $L > 0$ of $\MST_1(\mathcal{P}_0)$ (which has a continuous distribution on $(0,\infty)$). To upgrade convergence of expectations to weak convergence in probability of the empirical edge-length measure, observe that for any two distinct interior points $x, y \in M^\circ$, the local stabilization balls $B_{g_1}(x, R/s_n)$ and $B_{g_1}(y, R/s_n)$ are disjoint for all sufficiently large $n$, so the coupled point configurations $\mathcal{X}_n(x) \cap B(0, R)$ and $\mathcal{X}_n(y) \cap B(0, R)$ are asymptotically independent. Consequently, $\E[\xi_{n,1}(f)\xi_{n,2}(f) \mid X_1 = x, X_2 = y] \to \E[\xi_\infty(x; f)]\,\E[\xi_\infty(y; f)]$ for all distinct $x, y \in M^\circ$, where $\E[\xi_\infty(x; f)] = 2\,\E[f(c L, c e^{\beta v(x)} L)]$. By dominated convergence, $\mathrm{Var}(S_n(f)) \to 0$, so $S_n(f) \to \E[f(c L, c e^{\beta v(X)} L)]$ in probability for every bounded continuous $f$. Since $|E(T_1) \cap E(T_2)|/(n-1) \to 1$ in probability, the empirical measure of $(n^{1/m} d_1(e), n^{1/m} d_2(e))$ over $e \in E(T_1) \cap E(T_2)$ converges weakly in probability to the law of $(c L, c e^{\beta v(X)} L)$, which has continuous marginals.
+
+Hence the empirical paired Kendall $\tau$ and Spearman $\rho_S$ converge in probability to their population values $\tau(\beta)$ and $\rho_S(\beta)$ for $(c L, c e^{\beta v(X)} L)$. For two independent draws $(X, L)$ and $(X', L')$,
+\[
+  \tau(\beta) = 2\,\Prob\bigl((L - L')(e^{\beta v(X)} L - e^{\beta v(X')} L') > 0\bigr) - 1.
+\]
+Whenever $v$ is non-constant, $\Prob(v(X) < v(X') \text{ and } L > L' \text{ and } e^{\beta(v(X')-v(X))} > L/L') > 0$, so $\tau(\beta) < 1$ (and similarly $\rho_S(\beta) < 1$) for every $\beta > 0$. If in addition $v$ has no level set of positive $\mu$-measure, then $\Prob(v(X) \ne v(X')) = 1$, so as $\beta \to \infty$, $\mathbf{1}_{e^{\beta v(X)} L < e^{\beta v(X')} L'} \to \mathbf{1}_{v(X) < v(X')}$ almost surely, which is independent of $(L, L')$. By dominated convergence, $\lim_{\beta \to \infty} \tau(\beta) = \lim_{\beta \to \infty} \rho_S(\beta) = 0$.
+\end{proof}\uses{def:conformal-rigidity-of-neighbor-alignment--loc-riem,eq:conformal-rigidity-of-neighbor-alignment--psi-m-def,thm:conformal-rigidity-of-neighbor-alignment--meester-roy,lem:conformal-rigidity-of-neighbor-alignment--mst-deg,lem:conformal-rigidity-of-neighbor-alignment--psi-strict,eq:conformal-rigidity-of-neighbor-alignment--pointwise-mst,eq:conformal-rigidity-of-neighbor-alignment--local-dist-conv}
+
+\begin{remark}[Flat level sets in $H_0$ death-time collapse]\label{rem:conformal-rigidity-of-neighbor-alignment--flat-level}
+In Theorem~\ref{thm:conformal-rigidity-of-neighbor-alignment--emst-conformal}(3), if $v \in C^\infty(M)$ is non-constant but has a level set of positive $\mu$-measure, then $\mathbf{1}_{e^{\beta v(X)} L < e^{\beta v(X')} L'} \to \mathbf{1}_{v(X) < v(X')} + \mathbf{1}_{v(X)=v(X')}\mathbf{1}_{L < L'}$ a.s., giving $\lim_{\beta\to\infty}\tau(\beta) = \Prob(v(X) = v(X')) \in (0, 1)$ rather than $0$.
+\end{remark}
+\section{Liouville--M\"obius rigidity on \texorpdfstring{$S^m$}{Sm} and the stereographic CKA phase transition}\label{sec:conformal-rigidity-of-neighbor-alignment--liouville}\ReaderFocus{thm:conformal-rigidity-of-neighbor-alignment--liouville-cka}
+
+Consider unit-normalized representations on the round unit sphere $(S^m, g_{S^m}) \subset \R^{m+1}$ ($m \ge 2$) equipped with the normalized uniform probability measure $\mu = \Unif(S^m)$. For any $a \in B^{m+1} \coloneqq \{a \in \R^{m+1} : \|a\|_2 < 1\}$, the \emph{M\"obius boost} $M_a \colon S^m \to S^m$ is
+\begin{equation}\label{eq:conformal-rigidity-of-neighbor-alignment--mobius-def}
+  M_a(x) \coloneqq a + \frac{1 - \|a\|_2^2}{\|x + a\|_2^2}\,(x + a)
+  = \frac{(1 - \|a\|_2^2) x + 2(1 + \langle x, a\rangle) a}{1 + 2\langle x, a\rangle + \|a\|_2^2}.
+\end{equation}
+Direct computation shows $\|M_a(x)\|_2 = 1$ for all $x \in S^m$ and
+\begin{equation}\label{eq:conformal-rigidity-of-neighbor-alignment--mobius-conformal}
+  M_a^* g_{S^m} = \left(\frac{1 - \|a\|_2^2}{\|x + a\|_2^2}\right)^2 g_{S^m}.
+\end{equation}
+Thus $M_a$ is a smooth orientation-preserving conformal diffeomorphism of $S^m$ concentrating mass near $a/\|a\|_2$ as $\|a\|_2 \to 1^-$ (a conformal model of the spherical cone effect and modality gap \cite{conformal-rigidity-of-neighbor-alignment--liang2022mindthegap}). Every element of the M\"obius group $\mathrm{O}^+(m+1, 1)$ acting on $S^m$ factors uniquely as $Q \circ M_a$ with $Q \in \mathrm{O}(m+1)$ and $a \in B^{m+1}$ (with orientation-preserving subgroup $\mathrm{SO}^+(m+1, 1)$).
+
+\begin{theorem}[Conformal automorphisms of $S^m$ and Liouville's theorem]\label{thm:conformal-rigidity-of-neighbor-alignment--liouville-imported}
+For $m = 2$, the group of global smooth conformal diffeomorphisms of the round Riemann sphere $(S^2, g_{S^2})$ is the M\"obius group $\mathrm{O}^+(3, 1)$ (with orientation-preserving subgroup $\mathrm{SO}^+(3, 1) \cong \mathrm{PSL}_2(\C)$). For $m \ge 3$, Liouville's theorem states that every local smooth conformal diffeomorphism between connected open subsets of $(S^m, g_{S^m})$ is the restriction of a unique element of $\mathrm{O}^+(m+1, 1)$; in particular, the global smooth conformal group of $(S^m, g_{S^m})$ is $\mathrm{O}^+(m+1, 1)$ for all $m \ge 2$.
+\uses{sec:conformal-rigidity-of-neighbor-alignment--liouville}\end{theorem}\ReaderCites{conformal-rigidity-of-neighbor-alignment--blair2000inversion}
+
+For random vectors $X, Y \in \R^{m+1}$, write $\tilde{X} = X - \E[X]$, $\tilde{Y} = Y - \E[Y]$, and recall the population centered linear CKA \cite{conformal-rigidity-of-neighbor-alignment--kornblith2019cka}, uncentered linear CKA, and orthogonal Procrustes correlation:
+\[
+  \CKA(X, Y) \coloneqq \frac{\|\E[\tilde{X}\tilde{Y}^\top]\|_F^2}{\|\E[\tilde{X}\tilde{X}^\top]\|_F\,\|\E[\tilde{Y}\tilde{Y}^\top]\|_F},
+  \qquad
+  \CKA_{\mathrm{unc}}(X, Y) \coloneqq \frac{\|\E[X Y^\top]\|_F^2}{\|\E[X X^\top]\|_F\,\|\E[Y Y^\top]\|_F},
+\]
+and $\mathrm{Proc}(X, Y) \coloneqq \max_{Q \in \mathrm{O}(m+1)} \E[\langle X, Q Y\rangle] = \|\E[X Y^\top]\|_*$ (so $\min_{Q \in \mathrm{O}(m+1)} \E[\|X - Q Y\|_2^2] = 2 - 2\,\mathrm{Proc}(X, Y)$ for unit vectors).
+
+\begin{theorem}[Liouville--M\"obius rigidity and stereographic CKA phase transition on $S^m$]\label{thm:conformal-rigidity-of-neighbor-alignment--liouville-cka}\evidence{verify_conformal_mknn}
+Let $m \ge 2$, $X \sim \Unif(S^m)$, and let $\phi \colon S^m \to S^m$ be a smooth diffeomorphism. Let $d_1(x,y) = \|x - y\|_2$ and $d_2(x,y) = \|\phi(x) - \phi(y)\|_2$ be the chordal metrics on $S^m$ (or equivalently the spherical geodesic metrics).
+\begin{enumerate}
+  \item \emph{(Liouville--M\"obius rigidity)} The following are equivalent:
+  \begin{enumerate}
+    \item $\lim_{n\to\infty} \E[\mKNN_k(d_1, d_2)] = 1$ (for any sequence $k = k(n) \ge 1$ with $k/n \to 0$);
+    \item $\lim_{n\to\infty} \E\bigl[\frac{|E(T_1) \cap E(T_2)|}{n-1}\bigr] = 1$;
+    \item $\phi \in \mathrm{O}^+(m+1, 1)$ is a M\"obius transformation $\phi = Q \circ M_a$ ($Q \in \mathrm{O}(m+1)$, $a \in B^{m+1}$).
+  \end{enumerate}
+  \item \emph{(Collapse of uncentered CKA and orthogonal Procrustes for all $m \ge 2$)} For $\phi = M_a$ with $\|a\|_2 = r \in [0, 1)$, as $r \to 1^-$,
+  \begin{equation}\label{eq:conformal-rigidity-of-neighbor-alignment--proc-collapse}
+    \CKA_{\mathrm{unc}}(X, M_a(X)) = O\bigl((1-r)^2\bigr) \to 0,
+    \qquad
+    \mathrm{Proc}(X, M_a(X)) = O(1-r) \to 0
+  \end{equation}
+  (so $\min_{Q \in \mathrm{O}(m+1)} \E[\|X - Q M_a(X)\|_2^2] \to 2$), while $\mKNN_k \to 1$ and $\frac{|E(T_1) \cap E(T_2)|}{n-1} \to 1$ for every $r \in [0, 1)$.
+  \item \emph{(Exact stereographic $L^2$-integrability phase transition for centered linear CKA)} As $r = \|a\|_2 \to 1^-$,
+  \begin{equation}\label{eq:conformal-rigidity-of-neighbor-alignment--cka-phase}
+    \CKA(X, M_a(X)) =
+    \begin{cases}
+      \dfrac{\sqrt{6}}{4 \log(1/(1-r))}\bigl(1 + o(1)\bigr) \longrightarrow 0, & m = 2, \\[10pt]
+      \dfrac{(m - 2)\sqrt{m + 1}}{m^{3/2}} + o(1) > 0, & m \ge 3.
+    \end{cases}
+  \end{equation}
+  In particular, on $S^m$ with $m \ge 3$, centered linear CKA does \emph{not} vanish under M\"obius boosts: choosing coordinates by $\mathrm{O}(m+1)$-invariance so that $a = r e_1$ and decomposing $x = (x_1, x_\perp) \in [-1, 1] \times \R^m$, the rescaled centered boost $(M_{r e_1}(X) - \E[M_{r e_1}(X)])/(1-r)$ converges in $L^2(S^m, \R^{m+1})$ to $(0, S(X))$, where $S(x) = x_\perp/(1 + x_1)$ is stereographic projection, which is $L^2$-integrable on $S^m$ if and only if $m \ge 3$.
+\end{enumerate}
+\uses{thm:conformal-rigidity-of-neighbor-alignment--mknn-anisotropy,thm:conformal-rigidity-of-neighbor-alignment--emst-conformal,thm:conformal-rigidity-of-neighbor-alignment--liouville-imported,eq:conformal-rigidity-of-neighbor-alignment--mobius-def,eq:conformal-rigidity-of-neighbor-alignment--mobius-conformal}\end{theorem}\ReaderCites{conformal-rigidity-of-neighbor-alignment--blair2000inversion,conformal-rigidity-of-neighbor-alignment--kornblith2019cka,conformal-rigidity-of-neighbor-alignment--liang2022mindthegap}
+
+\begin{proof}
+(1) Both the chordal metric and the geodesic metric on $S^m$ are locally Riemannian for $g_{S^m}$, and $\phi^* g_{S^m}$ is smooth. By Theorem~\ref{thm:conformal-rigidity-of-neighbor-alignment--emst-conformal}(2), (b) holds if and only if $\phi^* g_{S^m} = e^{2u} g_{S^m}$ is conformal, which by Theorem~\ref{thm:conformal-rigidity-of-neighbor-alignment--liouville-imported} is equivalent to (c). For (a), if $\phi^* g_{S^m} = e^{2u} g_{S^m}$ is conformal, then Theorem~\ref{thm:conformal-rigidity-of-neighbor-alignment--mknn-anisotropy}(2) gives $1 - \E[\mKNN_k(d_1, d_2)] = O((k/n)^{1/m}) \to 0$ for every sequence $k(n) \ge 1$ with $k(n)/n \to 0$. Conversely, suppose $\phi^* g_{S^m}$ is not conformal, so $\Sigma(x) \ne I_m$ on a nonempty open subset $U \subset S^m$. For any fixed $k_0 \ge 1$ and $\Sigma \ne I_m$, both $B^m \setminus E_\Sigma$ and $E_\Sigma \setminus B^m$ have strictly positive volume (since $\vol(B^m) = \vol(E_\Sigma) = \omega_m$). In the tangent-space unit-intensity Poisson process $\mathcal{P}$ at $x \in U$, the event $\mathcal{E}_{k_0}$ that $\mathcal{P}$ places exactly $k_0$ points in $B^m \setminus E_{\Sigma(x)}$, $k_0$ points in $E_{\Sigma(x)} \setminus B^m$, and $0$ points in $B^m \cap E_{\Sigma(x)}$ has strictly positive probability and forces $N_{k_0}^{(1)}(0) \cap N_{k_0}^{(2)}(0) = \emptyset$; hence the limiting fixed-$k_0$ Poisson overlap satisfies $\Phi_m^{(k_0)}(\Sigma(x)) \le 1 - \Prob(\mathcal{E}_{k_0}) < 1$. For an arbitrary sequence $k(n) \ge 1$ with $k(n)/n \to 0$, passing to a subsequence along which either $k(n_j) \to \infty$ (where Theorem~\ref{thm:conformal-rigidity-of-neighbor-alignment--mknn-anisotropy}(1)--(2) gives limit $\int_{S^m} \Phi_m(\Sigma)\,\dd\mu < 1$) or $k(n_j) \equiv k_0$ is constant (where local Poisson convergence gives limit $\int_{S^m} \Phi_m^{(k_0)}(\Sigma)\,\dd\mu < 1$) shows $\liminf_{n\to\infty} \E[\mKNN_k(d_1, d_2)] < 1$. Thus (a) holds if and only if $\phi^* g_{S^m}$ is conformal, completing the equivalence.
+
+(2) and (3) By orthogonal invariance of $\Unif(S^m)$, $\CKA$, $\CKA_{\mathrm{unc}}$, and $\mathrm{Proc}$, we may take $a = r e_1$ with $r \in [0, 1)$ and set $\varepsilon \coloneqq 1 - r \to 0^+$. Write $X = (X_1, X_\perp) \in [-1, 1] \times \R^m$ with $\|X_\perp\|_2^2 = 1 - X_1^2$, and set $t \coloneqq (1 - X_1)/2 \in [0, 1]$. Under $X \sim \Unif(S^m)$, $t \sim \mathrm{Beta}(\frac{m}{2}, \frac{m}{2})$, $1 + X_1 = 2(1 - t)$, $1 - X_1 = 2t$, $1 - X_1^2 = 4t(1 - t)$, and $D \coloneqq 1 + 2r X_1 + r^2 = \varepsilon^2 + 4r(1 - t)$. From \eqref{eq:conformal-rigidity-of-neighbor-alignment--mobius-def}, writing $Y = M_{r e_1}(X) = (Y_1, Y_\perp)$,
+\[
+  1 - Y_1 = \frac{2\varepsilon^2 t}{D}, \qquad Y_\perp = \frac{(1 - r^2)}{D}\, X_\perp.
+\]
+By $\mathrm{O}(m)$-symmetry in $X_\perp$, $\E[X] = 0$, $\E[X X^\top] = \frac{1}{m+1} I_{m+1}$ (so $\|\E[X X^\top]\|_F = (m+1)^{-1/2}$), $\E[Y] = (\E[Y_1], 0)$, $\E[X Y^\top] = \E[X \tilde{Y}^\top] = \diag(c_1(r),\, c_\perp(r) I_m)$, and $\E[\tilde{Y}\tilde{Y}^\top] = \diag(v_1(r),\, v_\perp(r) I_m)$, where
+\[
+  c_1(r) = -\E[X_1 (1 - Y_1)], \qquad
+  c_\perp(r) = \frac{1 - r^2}{m}\,\E\!\left[\frac{4t(1-t)}{D}\right],
+\]
+\[
+  v_1(r) = \mathrm{Var}(1 - Y_1), \qquad
+  v_\perp(r) = \frac{(1 - r^2)^2}{m}\,\E\!\left[\frac{4t(1-t)}{D^2}\right].
+\]
+We evaluate the $\varepsilon \to 0^+$ asymptotics of each term (note $1 - r^2 = \varepsilon(2 - \varepsilon)$):
+\begin{itemize}
+  \item \emph{$c_\perp(r)$:} Since $0 \le \frac{4t(1-t)}{\varepsilon^2 + 4r(1-t)} \le \frac{t}{r} \le 2t$ (for $r \ge 1/2$), the dominated convergence theorem gives
+  \[
+    \lim_{\varepsilon \to 0^+} \frac{c_\perp(r)}{\varepsilon} = \frac{2}{m}\,\E[t] = \frac{1}{m} \qquad (\forall m \ge 2).
+  \]
+  \item \emph{$c_1(r)$:} We have $|c_1(r)| \le \E[1 - Y_1] = 2\varepsilon^2 \E[t / (\varepsilon^2 + 4r(1-t))]$. For $m = 2$ ($t \sim \Unif[0, 1]$), this integral is $O(\log(1/\varepsilon))$, so $|c_1(r)| = O(\varepsilon^2 \log(1/\varepsilon)) = o(\varepsilon)$. For $m \ge 3$, $\E[(1-t)^{-1}] < \infty$, so $|c_1(r)| = O(\varepsilon^2) = o(\varepsilon)$.
+  \item \emph{$v_1(r)$:} Setting $u = 1 - t$ and substituting $u = \varepsilon^2 s$ in $\E[(1 - Y_1)^2] \le 4\varepsilon^4 \E[(\varepsilon^2 + 4r u)^{-2}]$ yields $v_1(r) \le C_m \varepsilon^m \int_0^{\varepsilon^{-2}} s^{m/2 - 1} (1 + 4rs)^{-2}\,\dd s$, which is $O(\varepsilon^2)$ for $m = 2$, $O(\varepsilon^3)$ for $m = 3$, $O(\varepsilon^4 \log(1/\varepsilon))$ for $m = 4$, and $O(\varepsilon^4)$ for $m \ge 5$. In every case $m \ge 3$, $v_1(r) = o(\varepsilon^2)$; for $m = 2$, $v_1(r) = O(\varepsilon^2)$.
+  \item \emph{$v_\perp(r)$:} For $m \ge 3$, $\frac{4t(1-t)}{(\varepsilon^2 + 4r(1-t))^2} \le \frac{t}{4r^2(1-t)}$, which is integrable since $t \sim \mathrm{Beta}(\frac{m}{2}, \frac{m}{2})$ has $\frac{m}{2} - 1 > 0$. By dominated convergence and the Beta identity $\E[t/(1-t)] = \frac{m/2}{m/2 - 1} = \frac{m}{m-2}$,
+  \[
+    \lim_{\varepsilon \to 0^+} \frac{v_\perp(r)}{\varepsilon^2} = \frac{4}{m}\,\E\!\left[\frac{t}{4(1-t)}\right] = \frac{1}{m - 2} \qquad (m \ge 3).
+  \]
+  For $m = 2$ ($t \sim \Unif[0, 1]$), direct integration gives
+  \[
+    \frac{v_\perp(r)}{\varepsilon^2} = \frac{(2 - \varepsilon)^2}{2} \int_0^1 \frac{4(1-u)u}{(\varepsilon^2 + 4ru)^2}\,\dd u
+    = \log\frac{1}{\varepsilon} + O(1).
+  \]
+\end{itemize}
+
+For (2), since $\E[Y_1^2] \to 1$ while $v_\perp(r) \to 0$, $\|\E[Y Y^\top]\|_F \to 1$. Meanwhile $\|\E[X Y^\top]\|_F^2 = c_1(r)^2 + m c_\perp(r)^2 = (\frac{1}{m} + o(1))\varepsilon^2$ and $\mathrm{Proc}(X, Y) = |c_1(r)| + m |c_\perp(r)| = (1 + o(1))\varepsilon$, establishing \eqref{eq:conformal-rigidity-of-neighbor-alignment--proc-collapse}.
+
+For (3), substituting into $\CKA(X, Y) = (c_1^2 + m c_\perp^2) / \bigl((m+1)^{-1/2}\sqrt{v_1^2 + m v_\perp^2}\bigr)$:
+\begin{itemize}
+  \item For $m = 2$: the numerator is $(\frac{1}{2} + o(1))\varepsilon^2$ and the denominator is $\frac{1}{\sqrt{3}}\sqrt{2}\,(\log(1/\varepsilon) + O(1))\varepsilon^2$, giving $\CKA(X, M_a(X)) = \frac{\sqrt{6}}{4\log(1/\varepsilon)}(1 + o(1)) \to 0$.
+  \item For $m \ge 3$: the numerator is $(\frac{1}{m} + o(1))\varepsilon^2$ and the denominator is $\frac{1}{\sqrt{m+1}}\frac{\sqrt{m}}{m-2}\varepsilon^2(1 + o(1))$, giving $\lim_{r\to 1^-} \CKA(X, M_a(X)) = \frac{(m-2)\sqrt{m+1}}{m^{3/2}}$.
+\end{itemize}
+Finally, for $m \ge 3$, $Y_\perp/\varepsilon = \frac{2-\varepsilon}{\varepsilon^2 + 2r(1+X_1)} X_\perp \to \frac{X_\perp}{1 + X_1} = S(X)$ pointwise and in $L^2(S^m)$ by dominated convergence (while $(Y_1 - \E[Y_1])/\varepsilon \to 0$ in $L^2(S^m)$ since $v_1(r) = o(\varepsilon^2)$), proving \eqref{eq:conformal-rigidity-of-neighbor-alignment--cka-phase}.
+\end{proof}\uses{thm:conformal-rigidity-of-neighbor-alignment--mknn-anisotropy,thm:conformal-rigidity-of-neighbor-alignment--emst-conformal,thm:conformal-rigidity-of-neighbor-alignment--liouville-imported,eq:conformal-rigidity-of-neighbor-alignment--mobius-def,eq:conformal-rigidity-of-neighbor-alignment--mobius-conformal,eq:conformal-rigidity-of-neighbor-alignment--proc-collapse,eq:conformal-rigidity-of-neighbor-alignment--cka-phase}
+
+\section{Limits}\label{sec:conformal-rigidity-of-neighbor-alignment--limits}
+
+The theorems in this chapter are subject to the following hypotheses and boundaries.
+\begin{itemize}
+  \item \emph{Regularity, compactness, and admissible distances.} Theorems~\ref{thm:conformal-rigidity-of-neighbor-alignment--mknn-anisotropy} and~\ref{thm:conformal-rigidity-of-neighbor-alignment--emst-conformal} assume a compact smooth $m$-manifold $M$ (possibly with smooth boundary and finitely many connected components), smooth Riemannian metrics $g_1, g_2$, and a smooth strictly positive density $\rho_{g_1}$ for $\mu$. Theorem~\ref{thm:conformal-rigidity-of-neighbor-alignment--mknn-anisotropy} applies to arbitrary locally Riemannian distances $d_1, d_2$ (Definition~\ref{def:conformal-rigidity-of-neighbor-alignment--loc-riem}), whereas Lemma~\ref{lem:conformal-rigidity-of-neighbor-alignment--mst-deg} and Theorem~\ref{thm:conformal-rigidity-of-neighbor-alignment--emst-conformal} restrict to intrinsic geodesic distances $d_{g_a}$ and ambient Euclidean chordal distances of smooth embeddings satisfying Definition~\ref{def:conformal-rigidity-of-neighbor-alignment--loc-riem}(3) (such as real-analytic embeddings of connected manifolds or generic smooth embeddings), since arbitrary perturbations obeying only Definition~\ref{def:conformal-rigidity-of-neighbor-alignment--loc-riem}(2) need not satisfy a uniform MST degree bound. Singularities, vanishing density, non-compact manifolds, or non-injective immersions are outside our proofs.
+  \item \emph{Neighborhood scale $k(n)$.} The exact limit $\int_M \Phi_m(\Sigma)\,\dd\mu$ in Theorem~\ref{thm:conformal-rigidity-of-neighbor-alignment--mknn-anisotropy}(1) requires $k(n) \to \infty$ with $k(n)/n \to 0$. As noted in Remark~\ref{rem:conformal-rigidity-of-neighbor-alignment--fixed-k}, fixed $k$ yields a distinct anisotropic functional $\Phi_m^{(k)}(\Sigma)$, whereas conformal rigidity ($\lim \E[\mKNN_k] = 1 \iff g_2 = e^{2u} g_1$) holds for every sequence $k(n) \ge 1$ with $k(n)/n \to 0$ on $(S^m, g_{S^m})$ (Theorem~\ref{thm:conformal-rigidity-of-neighbor-alignment--liouville-cka}(1), and by the same local tangent-space Poisson witness on any compact smooth $m$-manifold with $m \ge 2$).
+  \item \emph{Flat level sets in $H_0$ death-time collapse.} In Theorem~\ref{thm:conformal-rigidity-of-neighbor-alignment--emst-conformal}(3), the vanishing limit $\lim_{\beta \to \infty} \tau(\beta) = \lim_{\beta \to \infty} \rho_S(\beta) = 0$ requires that the smooth warp potential $v$ have no level set of positive $\mu$-measure. If $v$ is constant on a set of positive measure, $\tau(\beta)$ converges instead to $\Prob(v(X) = v(X')) \in (0, 1)$ (Remark~\ref{rem:conformal-rigidity-of-neighbor-alignment--flat-level}).
+  \item \emph{Uniform spherical measure in Theorem~\ref{thm:conformal-rigidity-of-neighbor-alignment--liouville-cka}.} Parts (2) and (3) of Theorem~\ref{thm:conformal-rigidity-of-neighbor-alignment--liouville-cka} are proved for $X \sim \Unif(S^m)$. Non-uniform densities on $S^m$ (for instance, densities vanishing near the stereographic pole $-a/\|a\|_2$) are not treated here.
+  \item \emph{Global comparison between $\Psi_m$ and $\Phi_m$.} Numerical checks in \texttt{verification/\allowbreak verify\_\allowbreak conformal\_\allowbreak mknn.py} observe $\Psi_2(\lambda, \lambda^{-1}) < \Phi_2(\lambda, \lambda^{-1})$ for $\lambda \in \{1.2, 1.5, 2.0, 3.0\}$, and Remark~\ref{rem:conformal-rigidity-of-neighbor-alignment--fixed-k} proves infinitesimal dominance $\Phi_m^{(1)}(e^{\varepsilon H}) < \Phi_m(e^{\varepsilon H})$ as $\varepsilon \to 0^+$, but a global proof of $\Psi_m(\Sigma) < \Phi_m(\Sigma)$ for all $\Sigma \ne I_m$ is not established here.
+  \item \emph{Imported results and computational checks.} Theorem~\ref{thm:conformal-rigidity-of-neighbor-alignment--meester-roy} (Meester and Roy \cite[Theorem~3.6]{conformal-rigidity-of-neighbor-alignment--meester1996continuum}) and Theorem~\ref{thm:conformal-rigidity-of-neighbor-alignment--liouville-imported} (Blair \cite{conformal-rigidity-of-neighbor-alignment--blair2000inversion}) are imported by citation from secondary accounts; Aldous and Steele \cite{conformal-rigidity-of-neighbor-alignment--aldous1992asymptotics} and Tyler \cite{conformal-rigidity-of-neighbor-alignment--tyler1987acg} are likewise cited from secondary accounts (the ACG density formula is derived directly in Proposition~\ref{prop:conformal-rigidity-of-neighbor-alignment--phi-properties}). All remaining results are proved in the text. The companion script \texttt{verification/\allowbreak verify\_\allowbreak conformal\_\allowbreak mknn.py} provides numerical cross-checks of the closed forms, stability bounds, slope ratio, $S^2$ M\"obius scaling, 2D anisotropic $\MST$ vs.\ $\mKNN_k$ overlap, and 1D quadrature for the CKA phase transition (no proof depends on it; in the finite-sample $\MST$ checks, the spanning tree is computed on a connected $k_{\mathrm{mst}}$-NN graph).
+\end{itemize}
+{\microtypesetup{protrusion=false}
+\begin{thebibliography}{10}
+
+\bibitem{conformal-rigidity-of-neighbor-alignment--alamgir2012shortest}
+Morteza Alamgir and Ulrike von Luxburg.
+\newblock Shortest path distance in random $k$-nearest neighbor graphs.
+\newblock In {\em Proceedings of the 29th International Conference on Machine
+  Learning (ICML)}, 2012.
+\newblock \href{https://arxiv.org/abs/1206.6381v2}{\texttt{arXiv:1206.6381v2}}.
+
+\bibitem{conformal-rigidity-of-neighbor-alignment--aldous1992asymptotics}
+David Aldous and J.~Michael Steele.
+\newblock Asymptotics for {E}uclidean minimal spanning trees on random points.
+\newblock {\em Probability Theory and Related Fields}, 92(2):247--258, 1992.
+\newblock
+  \href{https://doi.org/10.1007/BF01194923}{\path{doi:10.1007/BF01194923}}.
+
+\bibitem{conformal-rigidity-of-neighbor-alignment--blair2000inversion}
+David~E. Blair.
+\newblock {\em Inversion Theory and Conformal Mapping}, volume~9 of {\em
+  Student Mathematical Library}.
+\newblock American Mathematical Society, 2000.
+
+\bibitem{conformal-rigidity-of-neighbor-alignment--groger2026aristotelian}
+Fabian Gr{\"o}ger, Shuo Wen, and Maria Brbi{\'c}.
+\newblock Revisiting the {P}latonic representation hypothesis: An
+  {A}ristotelian view.
+\newblock {\em arXiv preprint}, 2026.
+\newblock
+  \href{https://arxiv.org/abs/2602.14486v2}{\texttt{arXiv:2602.14486v2}}.
+
+\bibitem{conformal-rigidity-of-neighbor-alignment--huh2024platonic}
+Minyoung Huh, Brian Cheung, Tongzhou Wang, and Phillip Isola.
+\newblock The {P}latonic representation hypothesis.
+\newblock {\em arXiv preprint}, 2024.
+\newblock
+  \href{https://arxiv.org/abs/2405.07987v5}{\texttt{arXiv:2405.07987v5}}.
+
+\bibitem{conformal-rigidity-of-neighbor-alignment--kleindessner2014ordinal}
+Matth{\"a}us Kleindessner and Ulrike von Luxburg.
+\newblock Uniqueness of ordinal embedding.
+\newblock In {\em Proceedings of the 27th Conference on Learning Theory (COLT),
+  JMLR Workshop and Conference Proceedings}, volume~35, pages 1--28, 2014.
+
+\bibitem{conformal-rigidity-of-neighbor-alignment--kornblith2019cka}
+Simon Kornblith, Mohammad Norouzi, Honglak Lee, and Geoffrey Hinton.
+\newblock Similarity of neural network representations revisited.
+\newblock In {\em Proceedings of the 36th International Conference on Machine
+  Learning (ICML), Proceedings of Machine Learning Research}, volume~97, pages
+  3519--3529, 2019.
+\newblock
+  \href{https://arxiv.org/abs/1905.00414v4}{\texttt{arXiv:1905.00414v4}}.
+
+\bibitem{conformal-rigidity-of-neighbor-alignment--liang2022mindthegap}
+Weixin Liang, Yuhui Zhang, Yongchan Kwon, Serena Yeung, and James Zou.
+\newblock Mind the gap: Understanding the modality gap in multi-modal
+  contrastive representation learning.
+\newblock In {\em Advances in Neural Information Processing Systems (NeurIPS)},
+  volume~35, 2022.
+\newblock
+  \href{https://arxiv.org/abs/2203.02053v2}{\texttt{arXiv:2203.02053v2}}.
+
+\bibitem{conformal-rigidity-of-neighbor-alignment--meester1996continuum}
+Ronald Meester and Rahul Roy.
+\newblock {\em Continuum Percolation}, volume 119 of {\em Cambridge Tracts in
+  Mathematics}.
+\newblock Cambridge University Press, 1996.
+\newblock
+  \href{https://doi.org/10.1017/CBO9780511895357}{\path{doi:10.1017/CBO9780511895357}}.
+
+\bibitem{conformal-rigidity-of-neighbor-alignment--oh2026hypersphere}
+Hyunwoo Oh, Si-Woo Kim, Seunghee Choi, Sungho Koh, MinJu Jeon, Myoungho Oh,
+  U~Jin Choi, and Dong-Jin Kim.
+\newblock Hypersphere-aware modality decomposition in vision-language joint
+  embedding space.
+\newblock {\em arXiv preprint}, 2026.
+\newblock
+  \href{https://arxiv.org/abs/2612.16796v1}{\texttt{arXiv:2612.16796v1}}.
+
+\bibitem{conformal-rigidity-of-neighbor-alignment--penrose2013manifolds}
+Mathew~D. Penrose and J.~E. Yukich.
+\newblock Limit theory for point processes in manifolds.
+\newblock {\em The Annals of Applied Probability}, 23(6):2161--2211, 2013.
+\newblock
+  \href{https://doi.org/10.1214/12-AAP897}{\path{doi:10.1214/12-AAP897}},
+  \href{https://arxiv.org/abs/1104.0914v2}{\texttt{arXiv:1104.0914v2}}.
+
+\bibitem{conformal-rigidity-of-neighbor-alignment--tyler1987acg}
+David~E. Tyler.
+\newblock Statistical analysis for the angular central {G}aussian distribution
+  on the sphere.
+\newblock {\em Biometrika}, 74(3):579--589, 1987.
+\newblock
+  \href{https://doi.org/10.1093/biomet/74.3.579}{\path{doi:10.1093/biomet/74.3.579}}.
+
+\bibitem{conformal-rigidity-of-neighbor-alignment--you2026h0skeleton}
+Junwon You, Mihyun Jang, Sangwoo Mo, and Jae-Hun Jung.
+\newblock What converges in the {P}latonic representation hypothesis? structure
+  over geometry.
+\newblock {\em arXiv preprint}, 2026.
+\newblock
+  \href{https://arxiv.org/abs/2609.27252v1}{\texttt{arXiv:2609.27252v1}}.
+
+\end{thebibliography}
+}
+\endgroup

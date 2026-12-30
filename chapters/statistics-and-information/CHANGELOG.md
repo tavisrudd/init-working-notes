@@ -1,5 +1,11 @@
 # Statistics and Information: changes
 
+## v0.166.0
+
+A83. Procrustes Holonomy, Orientability Thresholds, and Bures-Wasserstein Curvature: for cycles of m >= 3 full-rank n-by-d representations with nondegenerate pairwise cross-Grams, proves sharp Z/2-holonomy thresholds for whitened (d >= 1, n >= d+1) and unwhitened cycles with Moebius rigidity and a global SO(d)-orientability criterion for graphs, exact triangle and Moebius cycle-GPA excess bounds, a Grassmannian hidden-dimension rank certificate (sharp at m = 3) and codimension-1 spectral dichotomy (d >= 2) for noiseless linear views, and exact second-order discrete Bures-Wasserstein triangle holonomy (d >= 2), a non-asymptotic Sylvester-Lyapunov bound, power-law spectral-tail blowup scaling, and a linearized coboundary synchronization bound on simplicial 2-complexes with H^1 = 0.
+
+A84. Conformal Rigidity of Neighbor and Spanning-Tree Alignment: proves the asymptotic anisotropy law and conformal rigidity of mutual k-NN overlap for locally Riemannian distances on compact smooth m-manifolds (m >= 2), conformal rigidity of minimum spanning tree edge overlap and H_0 death-time rank-correlation collapse for geodesic and zero-measure-sphere chordal distances (under non-constant warps without positive-measure level sets), and Liouville-Moebius rigidity with the exact stereographic L^2 phase transition of centered linear CKA on (S^m, Unif(S^m)).
+
 ## v0.160.0
 
 A82. Exact Sampling from Uniform Pairs determines, for n ≥ 3 and every bound on weight ratios, the minimax orders of the mean observation count and its quantiles of levels in [3/4,1) among samplers that turn independent uniform pairs with proportional winners into one exact proportional draw for every positive weight vector.

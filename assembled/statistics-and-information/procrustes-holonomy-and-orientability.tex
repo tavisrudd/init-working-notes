@@ -1,0 +1,534 @@
+\part{Procrustes Holonomy, Orientability Thresholds, and Bures-Wasserstein Curvature}\label{part:procrustes-holonomy-and-orientability}
+\begingroup
+\newcommand{\Tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\polar}{\operatorname{polar}}
+\newcommand{\CKA}{\operatorname{CKA}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\St}{V}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\Orth}{\mathrm{O}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\SPD}{\mathrm{SPD}}
+\newcommand{\Sym}{\mathrm{Sym}}
+\newcommand{\so}{\mathfrak{so}}
+\newcommand{\Frob}{\mathrm{F}}
+\begin{abstract}
+We study the cycle holonomy $H_{1\cdots m} = R_{12} R_{23} \cdots R_{m,1} \in \mathrm{O}(d)$ of pairwise orthogonal Procrustes alignments $R_{k,k+1} = \operatorname{polar}(X_k^\top X_{k+1})$ around a cycle of $m \ge 3$ full-rank $n \times d$ representations with nondegenerate pairwise cross-Grams $\det(X_k^\top X_{k+1}) \neq 0$. First, for whitened frames ($X_k^\top X_k = I_d$, $d \ge 1$, $n \ge d+1$), orientation reversal $\det(H_{1\cdots m}) = -1$ forces $\sum_{k=1}^m d_P(X_k, X_{k+1})^2 \ge 2m(1 - \cos(\pi/m))$ and $\min_k \operatorname{CKA}(X_k, X_{k+1}) \le 1 - \sin^2(\pi/m)/d$; equality in the Procrustes bound characterizes a rigid regular M\"obius $m$-gon in a $(d+1)$-subspace, yielding a global $\mathrm{SO}(d)$-orientability criterion for graphs, a sharp $\sigma_d$-weighted extension to unwhitened representations, and exact triangle and M\"obius Generalized Procrustes excess bounds. Second, for noiseless full-rank linear views $X_k = Z A_k$ of a $D$-dimensional latent space ($1 \le d \le D \le n$), whitened cycle holonomy satisfies $\operatorname{rank}(\tilde{H}_{1\cdots m} - I_d) \le \min(d, (m-1)(D-d))$, sharp for every $(d, D)$ at $m = 3$, and at $D = d+1$ ($d \ge 2$) the realizable triangle holonomies are precisely single hyperplane reflections and planar rotations by spherical triangle areas $\Omega \in [0, \pi/2)$. Third, for discrete perturbations $X + \varepsilon U, X + \varepsilon V, X + \varepsilon W$ at any full-rank $X$ ($d \ge 2$), first-order holonomy cancels identically and $\log H(\varepsilon) = \varepsilon^2 \Omega_X(V^h - U^h, W^h - U^h) + O(\varepsilon^3)$ recovers the Bures--Wasserstein curvature $2$-form, paired with a non-asymptotic Sylvester--Lyapunov bound, power-law spectral-tail scaling $d^{4\alpha+2}$ of the mean-squared Frobenius curvature $\mathbb{E}\|\Omega_X\|_{\mathrm{F}}^2$ (RMS $d^{2\alpha+1}$), and a linearized coboundary synchronization bound on simplicial $2$-complexes with $H^1(\mathcal{K}; \mathbb{R}) = 0$.
+\end{abstract}
+\section{Introduction}\label{sec:procrustes-holonomy-and-orientability--intro}\ReaderFocus{thm:procrustes-holonomy-and-orientability--z2-threshold}
+
+Pairwise orthogonal Procrustes alignment matches two $n \times d$ feature representations $X, Y \in \R^{n\times d}_*$ by the orthogonal matrix $R_{XY} \in \Orth(d)$ minimizing $\|X R - Y\|_{\Frob}$. Around a closed cycle of $m \ge 3$ representations $(X_1, \dots, X_m)$ whose pairwise cross-Grams are nonsingular, composing the optimal pairwise maps produces an orthogonal holonomy matrix
+\[
+H_{1\cdots m} := R_{12} R_{23} \cdots R_{m,1} \in \Orth(d).
+\]
+When $H_{1\cdots m} \neq I_d$, pairwise alignments fail to close into a single global coordinate system; when $\det(H_{1\cdots m}) = -1$, the cycle reverses orientation and cannot be gauged into $\SO(d)$ by vertex sign flips.
+
+We establish three quantitative characterizations of Procrustes cycle holonomy across distinct geometric regimes.
+\begin{enumerate}
+\item \emph{Orientation-reversal thresholds and M\"obius rigidity} (Section~\ref{sec:procrustes-holonomy-and-orientability--z2-holonomy}). For whitened representations ($X_k^\top X_k = I_d$, $d \ge 1$, $n \ge d+1$), lifting each $d$-frame to its unit Pl\"ucker $d$-blade turns $\det(H_{1\cdots m}) = -1$ into an antipodal geodesic traversal of length at least $\pi$ on the unit sphere in $\Lambda^d(\R^n)$. Combining this spherical bound with Weierstrass's product inequality yields sharp lower bounds on $\sum_k d_P(X_k, X_{k+1})^2$ and sharp upper bounds on $\min_k \CKA(X_k, X_{k+1})$, with equality characterizing a rigid regular M\"obius $m$-gon in a $(d+1)$-subspace (Theorem~\ref{thm:procrustes-holonomy-and-orientability--z2-threshold}). This implies a global $\SO(d)$-orientability criterion for graphs (Corollary~\ref{cor:procrustes-holonomy-and-orientability--graph-orientable}), lifts via a sharp $\sigma_d$-weighted contraction (Lemma~\ref{lem:procrustes-holonomy-and-orientability--unwhitened-contraction}) to unwhitened representations (Theorem~\ref{thm:procrustes-holonomy-and-orientability--unwhitened-z2}), and governs Generalized Procrustes Analysis (GPA) excess energy on cycles (Proposition~\ref{prop:procrustes-holonomy-and-orientability--platonic-excess}).
+\item \emph{Grassmannian hidden-dimension rank certificates} (Section~\ref{sec:procrustes-holonomy-and-orientability--grassmann-holonomy}). When $m \ge 3$ noiseless full-rank linear views $X_k = Z A_k$ observe a shared $D$-dimensional latent representation $Z \in \R^{n\times D}_*$ ($1 \le d \le D \le n$), whitened Procrustes maps act as Grassmannian parallel transport and fix the common subspace intersection $\bigcap_k \col(X_k)$. This yields the $\GL(d)^m$-invariant rank certificate $\rank(\tilde{H}_{1\cdots m} - I_d) \le \min(d, (m-1)(D-d))$, sharp for every $(d, D)$ at $m = 3$ (Theorem~\ref{thm:procrustes-holonomy-and-orientability--grassmann-rank}), and an exact spectral dichotomy at codimension $D = d+1$ ($d \ge 2$) between single hyperplane reflections and planar rotations by spherical triangle areas in $[0, \pi/2)$ (Theorem~\ref{thm:procrustes-holonomy-and-orientability--codim1-dichotomy}).
+\item \emph{Discrete Bures--Wasserstein triangle holonomy and spectral-tail blowup} (Section~\ref{sec:procrustes-holonomy-and-orientability--bw-curvature}). Around a full-rank base representation $X \in \R^{n\times d}_*$ ($n \ge d \ge 2$), the discrete Procrustes holonomy of arbitrary perturbations $X + \varepsilon U, X + \varepsilon V, X + \varepsilon W$ cancels identically at $O(\varepsilon)$ and satisfies $\log H(\varepsilon) = \varepsilon^2 \Omega_X(V^h - U^h, W^h - U^h) + O(\varepsilon^3)$ (Theorem~\ref{thm:procrustes-holonomy-and-orientability--bw-discrete-holonomy}), where $\Omega_X$ is the Bures--Wasserstein curvature $2$-form. A four-line Sylvester--Lyapunov argument provides a non-asymptotic holonomy bound and $\det(H_{ABC}) = +1$ certificate whenever the aligned symmetric cross-Gram $M_s$ is positive definite (Theorem~\ref{thm:procrustes-holonomy-and-orientability--nonasymptotic-holonomy}). For power-law singular values $\sigma_k = c k^{-\alpha}$, the mean-squared Frobenius curvature $\E\|\Omega_X\|_{\Frob}^2$ scales as $d^{4\alpha+2}$ (RMS $d^{2\alpha+1}$; Corollary~\ref{cor:procrustes-holonomy-and-orientability--spectral-tail-blowup}), and on simplicial $2$-complexes with $H^1(\mathcal{K}; \R) = 0$ the up-Laplacian spectral gap controls linearized gauge defects (Proposition~\ref{prop:procrustes-holonomy-and-orientability--coboundary-sync}).
+\end{enumerate}
+
+\paragraph{Related work and priority boundaries.}
+The principal $\Orth(d)$-bundle $\R^{n\times d}_* \to \mathrm{PSD}_d(\R^n)$ with the Bures--Wasserstein metric, its Ehresmann connection, its curvature $2$-form $G\Omega + \Omega G = V^\top W - W^\top V$, its maximal sectional curvature $3/(\sigma_{d-1}^2 + \sigma_d^2)$, and its local injectivity radius $\sigma_d$ are established by Massart, Hendrickx, and Absil~\cite{procrustes-holonomy-and-orientability--massart2019curvature} and Massart and Absil~\cite{procrustes-holonomy-and-orientability--massart2020quotient}, with complex unitary counterparts in Dittmann and Uhlmann~\cite{procrustes-holonomy-and-orientability--dittmann1999explicit}; Harvey, Larsen, and Williams~\cite{procrustes-holonomy-and-orientability--harvey2023duality} identify orthogonal Procrustes distance with Bures--Wasserstein distance on linear kernels. The identification of whitened Procrustes alignment with horizontal geodesic parallel transport on $\Gr(d, D)$ is Theorem~5.4 of Bendokat, Zimmermann, and Absil~\cite{procrustes-holonomy-and-orientability--bendokat2024grassmann}. Sevetlidis and Pavlidis~\cite{procrustes-holonomy-and-orientability--sevetlidis2026holonomy} study gauge-invariant representation holonomy, proving $\GL(d)$-invariance of whitened holonomy spectra (Proposition~A.2) and an $O(r)$ holonomy bound $\|H(\gamma_r) - I\|_{\Frob} = O(r)$ for input-space loops $\gamma_r$ of radius $r$ (Theorem~A.1); Theorems~\ref{thm:procrustes-holonomy-and-orientability--bw-discrete-holonomy} and~\ref{thm:procrustes-holonomy-and-orientability--nonasymptotic-holonomy} sharpen that linear-order scaling on discrete Procrustes triangles to exact $O(\varepsilon^2)$ cancellation and an explicit quadratic non-asymptotic bound. Bandeira, Singer, and Spielman~\cite{procrustes-holonomy-and-orientability--bandeira2013cheeger} analyze $\Orth(d)$ synchronization on graphs via a Cheeger inequality for the graph Connection Laplacian; Proposition~\ref{prop:procrustes-holonomy-and-orientability--coboundary-sync} instead bounds linearized $\so(d)$ gauge defects directly in terms of triangle coboundaries via the simplicial $2$-complex up-Laplacian spectral gap $\lambda_1^{\mathrm{up}}(\mathcal{K})$. No earlier source was located in a bounded search for the sharp $\Z/2$-holonomy thresholds and M\"obius rigidity (Theorem~\ref{thm:procrustes-holonomy-and-orientability--z2-threshold}, Corollary~\ref{cor:procrustes-holonomy-and-orientability--graph-orientable}), the unwhitened $\sigma_d$-weighted contraction and threshold (Lemma~\ref{lem:procrustes-holonomy-and-orientability--unwhitened-contraction}, Theorem~\ref{thm:procrustes-holonomy-and-orientability--unwhitened-z2}), the Platonic holonomy excess and M\"obius cycle-GPA formulas (Proposition~\ref{prop:procrustes-holonomy-and-orientability--platonic-excess}), the Grassmannian hidden-dimension rank certificate and codimension-$1$ realizability dichotomy (Theorems~\ref{thm:procrustes-holonomy-and-orientability--grassmann-rank} and~\ref{thm:procrustes-holonomy-and-orientability--codim1-dichotomy}), the direct discrete $O(\varepsilon^2)$ triangle holonomy expansion for general perturbations (Theorem~\ref{thm:procrustes-holonomy-and-orientability--bw-discrete-holonomy}), the non-asymptotic Sylvester--Lyapunov holonomy bound (Theorem~\ref{thm:procrustes-holonomy-and-orientability--nonasymptotic-holonomy}), or the power-law spectral-tail blowup scaling (Corollary~\ref{cor:procrustes-holonomy-and-orientability--spectral-tail-blowup}).
+
+\section{Sharp \texorpdfstring{$\Z/2$}{Z/2}-Holonomy Thresholds and Rigidity for Multi-Model Stitching}\label{sec:procrustes-holonomy-and-orientability--z2-holonomy}\ReaderFocus{thm:procrustes-holonomy-and-orientability--z2-threshold}
+
+Throughout, let $n \ge d \ge 1$ and write $\R^{n\times d}_* := \{X \in \R^{n\times d} : \rank(X) = d\}$ for the space of full-rank representations of $n$ samples in $\R^d$, and $\St_d(\R^n) := \{X \in \R^{n\times d} : X^\top X = I_d\}$ for the Stiefel manifold of \emph{whitened} representations. For $X, Y \in \R^{n\times d}$, the orthogonal Procrustes distance is
+\begin{equation}\label{eq:procrustes-holonomy-and-orientability--procrustes-dist}
+d_P(X, Y) := \min_{R \in \Orth(d)} \|X R - Y\|_{\Frob}.
+\end{equation}
+When $\det(X^\top Y) \neq 0$, the minimizer in~\eqref{eq:procrustes-holonomy-and-orientability--procrustes-dist} is unique and equals the orthogonal polar factor $R_{XY} := \polar(X^\top Y) = (X^\top Y)(Y^\top X X^\top Y)^{-1/2} \in \Orth(d)$. The (uncentered) linear CKA of nonzero $X, Y \in \R^{n\times d}$ is
+\begin{equation}\label{eq:procrustes-holonomy-and-orientability--cka-def}
+\CKA(X, Y) := \frac{\|X^\top Y\|_{\Frob}^2}{\|X^\top X\|_{\Frob}\,\|Y^\top Y\|_{\Frob}} \in [0, 1].
+\end{equation}
+If $X, Y$ are centered ($\mathbf{1}_n^\top X = \mathbf{1}_n^\top Y = 0$), then~\eqref{eq:procrustes-holonomy-and-orientability--cka-def} coincides identically with centered linear CKA. For a cycle $(X_1, \dots, X_m)$ in $\R^{n\times d}_*$ ($m \ge 3$) with $\det(X_k^\top X_{k+1}) \neq 0$ for all $k \in \Z/m\Z$ (indices taken modulo $m$), we write $R_{k,k+1} := \polar(X_k^\top X_{k+1})$ and define the \emph{Procrustes cycle holonomy}
+\begin{equation}\label{eq:procrustes-holonomy-and-orientability--cycle-holonomy}
+H_{1\cdots m} := R_{12} R_{23} \cdots R_{m-1,m} R_{m,1} \in \Orth(d).
+\end{equation}
+
+\begin{lemma}[Weierstrass product inequality and equality]\label{lem:procrustes-holonomy-and-orientability--weierstrass}
+For any integer $d \ge 1$ and reals $x_1, \dots, x_d \in [0, 1]$,
+\[
+\prod_{r=1}^d (1 - x_r) \ge 1 - \sum_{r=1}^d x_r.
+\]
+Moreover, if $x_1, \dots, x_d \in [0, 1)$, then equality holds if and only if at most one $x_r$ is nonzero.
+\uses{sec:procrustes-holonomy-and-orientability--z2-holonomy}
+\end{lemma}
+
+\begin{proof}
+We proceed by induction on $d \ge 1$. For $d = 1$ both sides equal $1 - x_1$. For $d \ge 2$, set $P := \prod_{r=1}^{d-1}(1 - x_r) \ge 1 - \sum_{r=1}^{d-1} x_r$ by the induction hypothesis. Since $1 - x_d \ge 0$,
+\[
+\prod_{r=1}^d (1 - x_r) = P(1 - x_d) \ge \Bigl(1 - \sum_{r=1}^{d-1} x_r\Bigr)(1 - x_d) = 1 - \sum_{r=1}^d x_r + x_d \sum_{r=1}^{d-1} x_r \ge 1 - \sum_{r=1}^d x_r.
+\]
+If all $x_r \in [0, 1)$, then $1 - x_d > 0$, so equality holds if and only if $x_d \sum_{r=1}^{d-1} x_r = 0$ and equality holds in the induction hypothesis for $(x_1, \dots, x_{d-1})$, which is equivalent to at most one $x_r$ being nonzero.
+\end{proof}\uses{sec:procrustes-holonomy-and-orientability--z2-holonomy}
+
+\begin{theorem}[Sharp $\Z/2$-holonomy threshold and M\"obius rigidity]\label{thm:procrustes-holonomy-and-orientability--z2-threshold}\evidence{verify_procrustes_holonomy}
+Let $m \ge 3$, $d \ge 1$, and $n \ge d + 1$. Let $X_1, \dots, X_m \in \St_d(\R^n)$ be whitened representations such that $\det(X_k^\top X_{k+1}) \neq 0$ for all $k \in \Z/m\Z$, and suppose the Procrustes cycle holonomy reverses orientation: $\det(H_{1\cdots m}) = -1$. Then:
+\begin{enumerate}
+\item $\displaystyle\sum_{k=1}^m d_P(X_k, X_{k+1})^2 \ge 2m\Bigl(1 - \cos\frac{\pi}{m}\Bigr)$, and in particular $\max_{1 \le k \le m} d_P(X_k, X_{k+1}) \ge \sqrt{2(1 - \cos(\pi/m))}$;
+\item $\displaystyle\min_{1 \le k \le m} \CKA(X_k, X_{k+1}) \le 1 - \frac{\sin^2(\pi/m)}{d}$;
+\item \emph{(Rigidity of equality)} Equality holds in~(1) if and only if there exist orthonormal vectors $u_1, \dots, u_{d-1}, e_1, e_2 \in \R^n$ such that for every $k \in \{1, \dots, m\}$,
+\begin{equation}\label{eq:procrustes-holonomy-and-orientability--mobius-mgon}
+\col(X_k) = \Span\!\Bigl(u_1, \dots, u_{d-1},\; \cos\frac{(k-1)\pi}{m}\,e_1 + \sin\frac{(k-1)\pi}{m}\,e_2\Bigr).
+\end{equation}
+In this equality case, equality holds simultaneously in~(2) on every edge, and $H_{1\cdots m}$ is orthogonally conjugate to $\mathrm{diag}(1, \dots, 1, -1)$ (a single hyperplane reflection). In particular, both bounds are simultaneously attained for every $m \ge 3$, $d \ge 1$, $n \ge d+1$ (and by centered frames $\mathbf{1}_n^\top X_k = 0$ for every $n \ge d+2$).
+\end{enumerate}
+\uses{sec:procrustes-holonomy-and-orientability--z2-holonomy,eq:procrustes-holonomy-and-orientability--procrustes-dist,eq:procrustes-holonomy-and-orientability--cka-def,eq:procrustes-holonomy-and-orientability--cycle-holonomy}
+\end{theorem}
+
+\begin{proof}
+For each $k \in \Z/m\Z$, let $v_k := x_k^{(1)} \wedge \dots \wedge x_k^{(d)} \in \Lambda^d(\R^n)$ be the exterior product of the columns of $X_k$. Since $X_k^\top X_k = I_d$, $\|v_k\| = \sqrt{\det(X_k^\top X_k)} = 1$, so $v_k \in S^{\binom{n}{d}-1}$. By the Cauchy--Binet identity,
+\[
+\langle v_k, v_{k+1} \rangle = \det(X_k^\top X_{k+1}).
+\]
+Let $0 \le \theta_1^{(k)} \le \dots \le \theta_d^{(k)} < \pi/2$ be the principal angles between $\col(X_k)$ and $\col(X_{k+1})$, so the singular values of $X_k^\top X_{k+1}$ are $\cos\theta_r^{(k)} > 0$. Writing $X_k^\top X_{k+1} = R_{k,k+1} S_{k,k+1}$ with $S_{k,k+1} \in \SPD(d)$, we have $\det(S_{k,k+1}) = \prod_{r=1}^d \cos\theta_r^{(k)} > 0$, whence
+\[
+\sgn\langle v_k, v_{k+1}\rangle = \det(R_{k,k+1}), \qquad |\langle v_k, v_{k+1}\rangle| = \prod_{r=1}^d \cos\theta_r^{(k)} \in (0, 1].
+\]
+Set $\alpha_k := \arccos(|\langle v_k, v_{k+1}\rangle|) \in [0, \pi/2)$. Define signs $s_1 := 1$ and $s_{k+1} := s_k \det(R_{k,k+1})$ for $k = 1, \dots, m-1$, and put $\tilde{v}_k := s_k v_k \in S^{\binom{n}{d}-1}$. Then $\langle \tilde{v}_k, \tilde{v}_{k+1}\rangle = \cos\alpha_k$ for $1 \le k \le m-1$, while
+\[
+\langle \tilde{v}_m, \tilde{v}_1 \rangle = s_m \langle v_m, v_1 \rangle = \Bigl(\prod_{j=1}^m \det(R_{j,j+1})\Bigr)\cos\alpha_m = \det(H_{1\cdots m})\cos\alpha_m = -\cos\alpha_m.
+\]
+Hence the spherical geodesic distances on $S^{\binom{n}{d}-1}$ satisfy $d_S(\tilde{v}_k, \tilde{v}_{k+1}) = \alpha_k$ ($1 \le k \le m-1$) and $d_S(\tilde{v}_m, -\tilde{v}_1) = \alpha_m$. By the triangle inequality on $S^{\binom{n}{d}-1}$,
+\begin{equation}\label{eq:procrustes-holonomy-and-orientability--angle-sum-pi}
+\sum_{k=1}^m \alpha_k \ge d_S(\tilde{v}_1, -\tilde{v}_1) = \pi.
+\end{equation}
+
+For~(1), note that $d_P(X_k, X_{k+1})^2 = 2d - 2\Tr(S_{k,k+1}) = 2\sum_{r=1}^d (1 - \cos\theta_r^{(k)})$. Applying Lemma~\ref{lem:procrustes-holonomy-and-orientability--weierstrass} to $x_r = 1 - \cos\theta_r^{(k)} \in [0, 1)$ gives
+\begin{equation}\label{eq:procrustes-holonomy-and-orientability--weierstrass-dp}
+\cos\alpha_k = \prod_{r=1}^d \cos\theta_r^{(k)} \ge 1 - \sum_{r=1}^d (1 - \cos\theta_r^{(k)}) = 1 - \frac{1}{2} d_P(X_k, X_{k+1})^2,
+\end{equation}
+so $d_P(X_k, X_{k+1})^2 \ge 2(1 - \cos\alpha_k)$. Because $\alpha \mapsto 1 - \cos\alpha$ is strictly increasing and strictly convex on $[0, \pi/2]$ and $\bar{\alpha} := \frac{1}{m}\sum_{k=1}^m \alpha_k \in [\pi/m, \pi/2)$ by~\eqref{eq:procrustes-holonomy-and-orientability--angle-sum-pi}, Jensen's inequality yields
+\[
+\sum_{k=1}^m d_P(X_k, X_{k+1})^2 \ge 2\sum_{k=1}^m (1 - \cos\alpha_k) \ge 2m(1 - \cos\bar{\alpha}) \ge 2m\Bigl(1 - \cos\frac{\pi}{m}\Bigr).
+\]
+
+For~(2), since $X_k^\top X_k = I_d$ gives $\|X_k^\top X_k\|_{\Frob} = \sqrt{d}$ and $\|X_k^\top X_{k+1}\|_{\Frob}^2 = \sum_{r=1}^d \cos^2\theta_r^{(k)}$, we have $1 - \CKA(X_k, X_{k+1}) = \frac{1}{d}\sum_{r=1}^d \sin^2\theta_r^{(k)}$. Applying Lemma~\ref{lem:procrustes-holonomy-and-orientability--weierstrass} to $y_r = \sin^2\theta_r^{(k)} \in [0, 1)$ gives
+\begin{equation}\label{eq:procrustes-holonomy-and-orientability--weierstrass-cka}
+\cos^2\alpha_k = \prod_{r=1}^d (1 - \sin^2\theta_r^{(k)}) \ge 1 - \sum_{r=1}^d \sin^2\theta_r^{(k)} = 1 - d\bigl(1 - \CKA(X_k, X_{k+1})\bigr),
+\end{equation}
+so $\CKA(X_k, X_{k+1}) \le 1 - \frac{\sin^2\alpha_k}{d}$. By~\eqref{eq:procrustes-holonomy-and-orientability--angle-sum-pi}, $\max_k \alpha_k \ge \pi/m$, and since $\sin^2$ is increasing on $[0, \pi/2]$, claim~(2) follows.
+
+For~(3), suppose equality holds in~(1). Strict monotonicity and strict convexity of $1 - \cos\alpha$ on $[0, \pi/2)$ force $\sum_{k=1}^m \alpha_k = \pi$ and $\alpha_1 = \dots = \alpha_m = \pi/m$. Since $m \ge 3$, $2\pi/m < \pi$, so for each $k$ the triangle inequality from $\tilde{v}_1$ to $-\tilde{v}_1$ forces $d_S(\tilde{v}_{k-1}, \tilde{v}_{k+1}) = 2\pi/m < \pi$ and places $\tilde{v}_k$ on the unique minimizing geodesic from $\tilde{v}_{k-1}$ to $\tilde{v}_{k+1}$; hence $\tilde{v}_1, \tilde{v}_2, \dots, \tilde{v}_m, -\tilde{v}_1$ lie sequentially along a single great semicircle on $S^{\binom{n}{d}-1}$ at angular spacing $\pi/m$, and $\tilde{v}_k \in \Span(\tilde{v}_1, \tilde{v}_2)$ for all $k$. Moreover, equality in~\eqref{eq:procrustes-holonomy-and-orientability--weierstrass-dp} and Lemma~\ref{lem:procrustes-holonomy-and-orientability--weierstrass} force $\theta_d^{(1)} = \pi/m$ and $\theta_1^{(1)} = \dots = \theta_{d-1}^{(1)} = 0$, so $\dim(\col(X_1) \cap \col(X_2)) = d - 1$. Choose an orthonormal basis $u_1, \dots, u_{d-1}$ of $\col(X_1) \cap \col(X_2)$ and orthonormal $e_1, e_2 \perp \{u_1, \dots, u_{d-1}\}$ such that $\col(X_1) = \Span(u_1, \dots, u_{d-1}, e_1)$ and $\col(X_2) = \Span(u_1, \dots, u_{d-1}, \cos(\pi/m)\,e_1 + \sin(\pi/m)\,e_2)$, oriented so that $\tilde{v}_1 = u_1 \wedge \dots \wedge u_{d-1} \wedge e_1$ and $\tilde{v}_2 = u_1 \wedge \dots \wedge u_{d-1} \wedge (\cos(\pi/m)\,e_1 + \sin(\pi/m)\,e_2)$. Since $\tilde{v}_k = \cos\frac{(k-1)\pi}{m}\tilde{v}_1 + \sin\frac{(k-1)\pi}{m}\,u_1\wedge\dots\wedge u_{d-1}\wedge e_2$, factoring out $u_1\wedge\dots\wedge u_{d-1}$ gives
+\[
+\tilde{v}_k = u_1 \wedge \dots \wedge u_{d-1} \wedge \Bigl(\cos\frac{(k-1)\pi}{m}\,e_1 + \sin\frac{(k-1)\pi}{m}\,e_2\Bigr).
+\]
+Because a nonzero decomposable $d$-blade uniquely determines its $d$-subspace $V = \{x \in \R^n : x \wedge \tilde{v}_k = 0\}$, \eqref{eq:procrustes-holonomy-and-orientability--mobius-mgon} holds for all $k$. Conversely, any frames satisfying~\eqref{eq:procrustes-holonomy-and-orientability--mobius-mgon} can be gauged to $X_k = [u_1, \dots, u_{d-1}, w_k]$ with $w_k = \cos\frac{(k-1)\pi}{m} e_1 + \sin\frac{(k-1)\pi}{m} e_2$, for which $X_k^\top X_{k+1} = \mathrm{diag}(1, \dots, 1, \cos(\pi/m))$ ($1 \le k \le m-1$) and $X_m^\top X_1 = \mathrm{diag}(1, \dots, 1, -\cos(\pi/m))$, giving $H_{1\cdots m} = \mathrm{diag}(1, \dots, 1, -1)$ and exact equality in both~(1) and~(2). For centered frames ($\mathbf{1}_n^\top X_k = 0$), choosing $u_1, \dots, u_{d-1}, e_1, e_2$ orthonormal inside $\mathbf{1}_n^\perp \cong \R^{n-1}$ succeeds whenever $n - 1 \ge d + 1$, i.e., $n \ge d + 2$.
+\end{proof}\uses{lem:procrustes-holonomy-and-orientability--weierstrass,eq:procrustes-holonomy-and-orientability--angle-sum-pi,eq:procrustes-holonomy-and-orientability--weierstrass-dp,eq:procrustes-holonomy-and-orientability--weierstrass-cka}
+
+\begin{corollary}[Global $\SO(d)$-orientability of multi-model graphs]\label{cor:procrustes-holonomy-and-orientability--graph-orientable}
+Let $G = (V, E)$ be a finite connected graph whose cycle space $H_1(G; \Z/2)$ is generated by cycles of length at most $L \ge 3$ (for example, $L = 3$ for any clique-triangulated 2-complex with $H^1(\mathcal{K}; \Z/2) = 0$). Let $\{X_v\}_{v \in V} \subset \St_d(\R^n)$ be whitened representations with $\det(X_u^\top X_v) \neq 0$ for every $(u,v) \in E$. If every edge $(u,v) \in E$ satisfies either
+\[
+d_P(X_u, X_v) < \sqrt{2\Bigl(1 - \cos\frac{\pi}{L}\Bigr)} \qquad\text{or}\qquad \CKA(X_u, X_v) > 1 - \frac{\sin^2(\pi/L)}{d},
+\]
+then $\det(H_C) = +1$ for every cycle $C$ in $G$; equivalently, there exist vertex signs $s_v \in \{\pm 1\}$ (hence reflections $D_v = \mathrm{diag}(1, \dots, 1, s_v) \in \Orth(d)$) such that every gauged pairwise stitch $D_u R_{uv} D_v$ lies in $\SO(d)$.
+\uses{thm:procrustes-holonomy-and-orientability--z2-threshold}
+\end{corollary}
+
+\begin{proof}
+For each edge $e = (u, v) \in E$, define $\alpha_e := \arccos(|\det(X_u^\top X_v)|) \in [0, \pi/2)$ as in the proof of Theorem~\ref{thm:procrustes-holonomy-and-orientability--z2-threshold}. If $d_P(X_u, X_v) < \sqrt{2(1 - \cos(\pi/L))}$, then~\eqref{eq:procrustes-holonomy-and-orientability--weierstrass-dp} gives $2(1 - \cos\alpha_e) \le d_P(X_u, X_v)^2 < 2(1 - \cos(\pi/L))$, hence $\alpha_e < \pi/L$. Similarly, if $\CKA(X_u, X_v) > 1 - \sin^2(\pi/L)/d$, then~\eqref{eq:procrustes-holonomy-and-orientability--weierstrass-cka} gives $\sin^2\alpha_e \le d(1 - \CKA(X_u, X_v)) < \sin^2(\pi/L)$, hence again $\alpha_e < \pi/L$. Consequently, for every generating cycle $C$ of length $m \le L$, even when $C$ mixes edges satisfying the $d_P$ and $\CKA$ bounds, every edge $e \in C$ satisfies $\alpha_e < \pi/L \le \pi/m$, so $\sum_{e \in C} \alpha_e < m(\pi/m) = \pi$. This contradicts~\eqref{eq:procrustes-holonomy-and-orientability--angle-sum-pi} and forces $\det(H_C) = +1$ on all generating cycles of $H_1(G; \Z/2)$. Because the orientation cocycle $\omega(u,v) := \det(R_{uv}) \in \{\pm 1\}$ is a multiplicative $\Z/2$-1-cochain, vanishing on a generating set of $H_1(G; \Z/2)$ implies $\omega$ is a coboundary: $\det(R_{uv}) = s_u s_v$ for some $s : V \to \{\pm 1\}$.
+\end{proof}\uses{thm:procrustes-holonomy-and-orientability--z2-threshold,eq:procrustes-holonomy-and-orientability--angle-sum-pi,eq:procrustes-holonomy-and-orientability--weierstrass-dp,eq:procrustes-holonomy-and-orientability--weierstrass-cka}
+
+We now lift Theorem~\ref{thm:procrustes-holonomy-and-orientability--z2-threshold} to arbitrary \emph{unwhitened} full-rank representations, showing that the smallest singular value $\sigma_d(X_k)$ governs the exact threshold.
+
+\begin{lemma}[Exact $\sigma_d$-weighted Procrustes contraction under whitening]\label{lem:procrustes-holonomy-and-orientability--unwhitened-contraction}\evidence{verify_procrustes_holonomy}
+Let $X, Y \in \R^{n\times d}_*$ have whitened polar factors $\tilde{X} := X(X^\top X)^{-1/2}$ and $\tilde{Y} := Y(Y^\top Y)^{-1/2} \in \St_d(\R^n)$, and smallest singular values $\sigma_d(X), \sigma_d(Y) > 0$. Then:
+\begin{enumerate}
+\item $\sgn\det(X^\top Y) = \sgn\det(\tilde{X}^\top \tilde{Y})$ (whenever $\det(X^\top Y) \neq 0$, so $\det(R_{XY}) = \det(\tilde{R}_{XY})$);
+\item $\displaystyle d_P(X, Y)^2 \ge \frac{\sigma_d(X)^2 + \sigma_d(Y)^2}{2}\, d_P(\tilde{X}, \tilde{Y})^2$.
+\end{enumerate}
+\uses{sec:procrustes-holonomy-and-orientability--z2-holonomy,eq:procrustes-holonomy-and-orientability--procrustes-dist}
+\end{lemma}
+
+\begin{proof}
+Write $X = \tilde{X} S_X$ and $Y = \tilde{Y} S_Y$ with $S_X = (X^\top X)^{1/2} \succeq \sigma_d(X) I_d$ and $S_Y = (Y^\top Y)^{1/2} \succeq \sigma_d(Y) I_d$. Then $X^\top Y = S_X (\tilde{X}^\top \tilde{Y}) S_Y$, and since $\det(S_X), \det(S_Y) > 0$, claim~(1) is immediate.
+
+For~(2), let $\tilde{X}^\top \tilde{Y} = U \Sigma V^\top$ be a singular value decomposition with $U, V \in \Orth(d)$ and $\Sigma = \mathrm{diag}(\cos\theta_1, \dots, \cos\theta_d)$ ($\cos\theta_r \in [0, 1]$). For any $R \in \Orth(d)$, define $L := \Sigma^{1/2} V^\top S_Y R^\top$ and $M := S_X U \Sigma^{1/2}$. By cyclic invariance of the trace, Cauchy--Schwarz, and AM--GM,
+\[
+2\Tr(R^\top X^\top Y) = 2\Tr(L M) \le 2\|L\|_{\Frob}\|M\|_{\Frob} \le \|L\|_{\Frob}^2 + \|M\|_{\Frob}^2 = \Tr(\Sigma\, V^\top S_Y^2 V) + \Tr(\Sigma\, U^\top S_X^2 U).
+\]
+Subtracting from $\|X\|_{\Frob}^2 + \|Y\|_{\Frob}^2 = \Tr(U^\top S_X^2 U) + \Tr(V^\top S_Y^2 V)$ gives
+\[
+\|X R - Y\|_{\Frob}^2 \ge \Tr\!\bigl((I_d - \Sigma)\, U^\top S_X^2 U\bigr) + \Tr\!\bigl((I_d - \Sigma)\, V^\top S_Y^2 V\bigr).
+\]
+Since $I_d - \Sigma \succeq 0$, $U^\top S_X^2 U \succeq \sigma_d(X)^2 I_d$, and $V^\top S_Y^2 V \succeq \sigma_d(Y)^2 I_d$, we obtain
+\[
+\|X R - Y\|_{\Frob}^2 \ge \bigl(\sigma_d(X)^2 + \sigma_d(Y)^2\bigr)\Tr(I_d - \Sigma) = \frac{\sigma_d(X)^2 + \sigma_d(Y)^2}{2}\, d_P(\tilde{X}, \tilde{Y})^2.
+\]
+Minimizing over $R \in \Orth(d)$ yields~(2).
+\end{proof}\uses{sec:procrustes-holonomy-and-orientability--z2-holonomy}
+
+\begin{theorem}[Sharp unwhitened $\sigma_d$-weighted $\Z/2$-holonomy threshold]\label{thm:procrustes-holonomy-and-orientability--unwhitened-z2}\evidence{verify_procrustes_holonomy}
+Let $m \ge 3$, $d \ge 1$, $n \ge d+1$, and let $X_1, \dots, X_m \in \R^{n\times d}_*$ satisfy $\det(X_k^\top X_{k+1}) \neq 0$ for all $k \in \Z/m\Z$. If $\det(H_{1\cdots m}) = -1$, then
+\begin{equation}\label{eq:procrustes-holonomy-and-orientability--unwhitened-z2}
+\sum_{k=1}^m \frac{2\, d_P(X_k, X_{k+1})^2}{\sigma_d(X_k)^2 + \sigma_d(X_{k+1})^2} \ge 2m\Bigl(1 - \cos\frac{\pi}{m}\Bigr),
+\end{equation}
+and in particular $\sum_{k=1}^m d_P(X_k, X_{k+1})^2 \ge 2m\,\sigma_{\min}^2(1 - \cos(\pi/m))$ where $\sigma_{\min} := \min_k \sigma_d(X_k)$. Moreover, for every $d \ge 2$, $n \ge d+1$, and $\varepsilon \in (0, 1)$, the anisotropic M\"obius family $X_k = [u_1, \dots, u_{d-1},\, \varepsilon(\cos\frac{(k-1)\pi}{m} e_1 + \sin\frac{(k-1)\pi}{m} e_2)]$ attains exact equality in~\eqref{eq:procrustes-holonomy-and-orientability--unwhitened-z2} with $\sigma_d(X_k) = \varepsilon$, $\max_k d_P(X_k, X_{k+1}) = \varepsilon\sqrt{2(1-\cos(\pi/m))}$, and $\min_k \CKA(X_k, X_{k+1}) = 1 - \frac{\varepsilon^4 \sin^2(\pi/m)}{d - 1 + \varepsilon^4} = 1 - O(\varepsilon^4)$.
+\uses{sec:procrustes-holonomy-and-orientability--z2-holonomy,thm:procrustes-holonomy-and-orientability--z2-threshold,lem:procrustes-holonomy-and-orientability--unwhitened-contraction}
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:procrustes-holonomy-and-orientability--unwhitened-contraction}(1), the whitened cycle $(\tilde{X}_1, \dots, \tilde{X}_m)$ has $\det(\tilde{H}_{1\cdots m}) = \det(H_{1\cdots m}) = -1$. Applying Lemma~\ref{lem:procrustes-holonomy-and-orientability--unwhitened-contraction}(2) to each edge and then Theorem~\ref{thm:procrustes-holonomy-and-orientability--z2-threshold}(1) yields~\eqref{eq:procrustes-holonomy-and-orientability--unwhitened-z2}. For the anisotropic family, $X_k^\top X_k = \mathrm{diag}(1, \dots, 1, \varepsilon^2)$ has $\sigma_d(X_k) = \varepsilon$, $\|X_k^\top X_k\|_{\Frob}^2 = d - 1 + \varepsilon^4$, and $X_k^\top X_{k+1} = \mathrm{diag}(1, \dots, 1, \pm\varepsilon^2\cos(\pi/m))$ (minus sign at $k=m$), giving $d_P(X_k, X_{k+1})^2 = 2\varepsilon^2(1 - \cos(\pi/m))$ and $\CKA(X_k, X_{k+1}) = \frac{d - 1 + \varepsilon^4\cos^2(\pi/m)}{d - 1 + \varepsilon^4} = 1 - \frac{\varepsilon^4\sin^2(\pi/m)}{d - 1 + \varepsilon^4}$.
+\end{proof}\uses{thm:procrustes-holonomy-and-orientability--z2-threshold,lem:procrustes-holonomy-and-orientability--unwhitened-contraction}
+
+Finally, we quantify the global Generalized Procrustes Analysis (GPA) energy penalty forced by cycle holonomy. For $X_1, \dots, X_m \in \R^{n\times d}$, define the cycle-GPA energy
+\[
+E_{\mathrm{GPA}}(C_m; X_1, \dots, X_m) := \min_{Q_1, \dots, Q_m \in \Orth(d)} \sum_{k=1}^m \|X_k Q_k - X_{k+1} Q_{k+1}\|_{\Frob}^2,
+\]
+and for $m = 3$ (where $C_3 = K_3$) define the \emph{Platonic holonomy excess} $\rho_{\mathrm{hol}}(X_1, X_2, X_3) := E_{\mathrm{GPA}}(C_3) / \sum_{1 \le i < j \le 3} d_P(X_i, X_j)^2 \ge 1$ whenever the denominator is nonzero.
+
+\begin{proposition}[Platonic holonomy excess and exact M\"obius cycle-GPA energy]\label{prop:procrustes-holonomy-and-orientability--platonic-excess}\evidence{verify_procrustes_holonomy}\leavevmode
+\begin{enumerate}
+\item For all $d \ge 1$ and $X_1, X_2, X_3 \in \R^{n\times d}$ not all pairwise orthogonally equivalent, $1 \le \rho_{\mathrm{hol}}(X_1, X_2, X_3) \le 2$. When $d = 1$, $\rho_{\mathrm{hol}}(x_1, x_2, x_3) \le 5/3$, which is sharp for every $n \ge 2$.
+\item For every $m \in \{3, 4, 5\}$, $d \ge 1$, and $n \ge d+1$, on the regular M\"obius $m$-gon~\eqref{eq:procrustes-holonomy-and-orientability--mobius-mgon},
+\[
+E_{\mathrm{GPA}}(C_m) = 2m\Bigl(1 - \cos\frac{\pi}{m}\Bigr) + 4\cos\frac{\pi}{m}
+\]
+independently of $d$. In particular, for $m = 3$, $\rho_{\mathrm{hol}} = 5/3$ for every $d \ge 1$.
+\end{enumerate}
+\uses{sec:procrustes-holonomy-and-orientability--z2-holonomy,thm:procrustes-holonomy-and-orientability--z2-threshold}
+\end{proposition}
+
+\begin{proof}
+For~(1), write $d_{ij} := d_P(X_i, X_j)$ and $S := d_{12}^2 + d_{23}^2 + d_{31}^2$. For any hub $h \in \{1, 2, 3\}$ with remaining indices $i, j$, aligning $X_i$ and $X_j$ pairwise to $X_h$ gives a feasible GPA assignment with energy
+\[
+E_{\mathrm{hub}}(h) \le d_{hi}^2 + d_{hj}^2 + (d_{hi} + d_{hj})^2 = 2d_{hi}^2 + 2d_{hj}^2 + 2d_{hi}d_{hj}.
+\]
+Averaging over $h \in \{1, 2, 3\}$ yields $E_{\mathrm{GPA}}(C_3) \le \frac{1}{3}\sum_{h=1}^3 E_{\mathrm{hub}}(h) \le \frac{4}{3}S + \frac{2}{3}(d_{12}d_{23} + d_{23}d_{31} + d_{31}d_{12}) \le 2S$. When $d = 1$, let $g_{ij} := \langle x_i, x_j\rangle$. If $g_{12}g_{23}g_{31} \ge 0$, sign flips make all $g_{ij} \ge 0$, giving $E_{\mathrm{GPA}} = S$ ($\rho_{\mathrm{hol}} = 1$). Otherwise, flip signs so $c_{ij} := -g_{ij} > 0$ for all $i < j$; then $S = 2\sum_i \|x_i\|^2 - 2\sum_{i<j} c_{ij}$ and $E_{\mathrm{GPA}} = S + 4\min(c_{12}, c_{23}, c_{31})$. Since $\|x_1 + x_2 + x_3\|^2 = \sum_i \|x_i\|^2 - 2\sum_{i<j} c_{ij} \ge 0$, we get $S \ge 2(c_{12} + c_{23} + c_{31}) \ge 6\min(c_{12}, c_{23}, c_{31})$, hence $E_{\mathrm{GPA}}/S \le 1 + 4/6 = 5/3$.
+
+For~(2), gauge the M\"obius $m$-gon to $X_k = [u_1, \dots, u_{d-1}, w_k]$, so $M_k := X_k^\top X_{k+1} = I_{d-1} \oplus (c)$ for $1 \le k \le m-1$ and $M_m := X_m^\top X_1 = I_{d-1} \oplus (-c)$, where $c := \cos(\pi/m)$. We must maximize $F(Q_1, \dots, Q_m) := \sum_{k=1}^m \Tr(Q_k^\top M_k Q_{k+1})$ over $Q_k \in \Orth(d)$, since $E_{\mathrm{GPA}}(C_m) = 2md - 2\max F$. Choosing $Q_1 = \dots = Q_m = I_d$ achieves $F = m(d-1) + (m-2)c$, giving $E_{\mathrm{GPA}}(C_m) \le 2m(1-c) + 4c$. For the reverse bound, partition each $Q_k^\top = [P_k^\top,\, a_k]$ where $a_k \in S^{d-1}$ is the $d$-th row of $Q_k$ and $P_k \in \R^{(d-1)\times d}$ satisfies $P_k P_k^\top = I_{d-1}$ and $P_k^\top P_k = I_d - a_k a_k^\top$. Since $P_k (I_d - a_{k+1} a_{k+1}^\top) P_k^\top = I_{d-1} - (P_k a_{k+1})(P_k a_{k+1})^\top$ has eigenvalues $1$ (multiplicity $d - 2$) and $1 - \|P_k a_{k+1}\|^2 = \langle a_k, a_{k+1}\rangle^2$ (multiplicity $1$), we obtain (including $d = 1$, where both sides vanish)
+\[
+\Tr(P_k^\top P_{k+1}) \le \|P_k P_{k+1}^\top\|_* = \Tr\sqrt{P_k (I_d - a_{k+1} a_{k+1}^\top) P_k^\top} = (d - 2) + |\langle a_k, a_{k+1}\rangle|.
+\]
+Hence each term $1 \le k \le m-1$ is at most $(d-2) + |\langle a_k, a_{k+1}\rangle| + c\langle a_k, a_{k+1}\rangle$, and the $m$-th term is at most $(d-2) + |\langle a_m, a_1\rangle| - c\langle a_m, a_1\rangle$. If $\langle a_m, a_1\rangle \ge 0$, or if $\langle a_k, a_{k+1}\rangle \le 0$ for some $1 \le k \le m-1$, then at least one edge contributes at most $(d-2) + (1-c) = d - 1 - c$ while the remaining $m-1$ edges each contribute at most $d - 1 + c$, yielding $F \le m(d-1) + (m-2)c$. In the remaining case, $\langle a_k, a_{k+1}\rangle > 0$ for all $1 \le k \le m-1$ and $\langle a_m, a_1\rangle < 0$. Setting $\phi_k := \arccos|\langle a_k, a_{k+1}\rangle| \in [0, \pi/2)$, the spherical triangle inequality from $a_1$ to $-a_1$ on $S^{d-1}$ gives $\sum_{k=1}^m \phi_k \ge \pi$, so concavity of $\cos$ on $[0, \pi/2]$ yields
+\[
+F \le m(d-2) + (1+c)\sum_{k=1}^m \cos\phi_k \le m(d-2) + m(1+c)c.
+\]
+The excess of $m(d-1)+(m-2)c$ over $m(d-2)+m(1+c)c$ is $m(1-c^2) - 2c = m\sin^2(\pi/m) - 2\cos(\pi/m)$, which is strictly positive for $m \in \{3, 4, 5\}$ ($5/4$, $2-\sqrt{2}$, and $\approx 0.1094$, respectively). Thus $\max F = m(d-1)+(m-2)c$ and $E_{\mathrm{GPA}}(C_m) = 2m(1-c) + 4c$.
+\end{proof}\uses{thm:procrustes-holonomy-and-orientability--z2-threshold}
+\section{Grassmannian Transport and Hidden Dimension}\label{sec:procrustes-holonomy-and-orientability--grassmann-holonomy}\ReaderFocus{thm:procrustes-holonomy-and-orientability--grassmann-rank}
+
+Consider $m \ge 3$ noiseless full-rank linear views $X_k = Z A_k \in \R^{n\times d}_*$ ($k = 1, \dots, m$) of a $D$-dimensional latent representation $Z \in \R^{n\times D}_*$ ($1 \le d \le D \le n$), where $A_k \in \R^{D\times d}$ has rank $d$. Let $\tilde{X}_k := X_k(X_k^\top X_k)^{-1/2} \in \St_d(\R^n)$ be the symmetrically whitened frames, and assume $\det(\tilde{X}_k^\top \tilde{X}_{k+1}) \neq 0$ for all $k \in \Z/m\Z$ so that the whitened pairwise Procrustes maps $\tilde{R}_{k,k+1} := \polar(\tilde{X}_k^\top \tilde{X}_{k+1}) \in \Orth(d)$ and whitened cycle holonomy $\tilde{H}_{1\cdots m} := \tilde{R}_{12}\tilde{R}_{23}\cdots\tilde{R}_{m,1} \in \Orth(d)$ are uniquely defined.
+
+\begin{proposition}[Grassmannian parallel transport and $\GL(d)^m$-invariance]\label{prop:procrustes-holonomy-and-orientability--grassmann-transport}
+Let $W := \col(Z) \subset \R^n$ ($\dim W = D$) and $V_k := \col(X_k) \subset W$ ($\dim V_k = d$). Under the hypotheses above:
+\begin{enumerate}
+\item For each $k$, the map $\tilde{X}_k \mapsto \tilde{X}_{k+1} \tilde{R}_{k,k+1}^\top$ coincides with horizontal geodesic parallel transport of the orthonormal frame along the unique minimizing geodesic from $V_k$ to $V_{k+1}$ in $\Gr(d, W) \cong \Gr(d, D)$ \cite[Thm.~5.4]{procrustes-holonomy-and-orientability--bendokat2024grassmann}.
+\item Replacing each view by $X_k' = X_k G_k$ with arbitrary $G_k \in \GL(d)$ conjugates $\tilde{H}_{1\cdots m}$ by an orthogonal matrix $O_1 \in \Orth(d)$; hence the conjugacy class (spectrum, determinant, and $\rank(\tilde{H}_{1\cdots m} - I_d)$) is $\GL(d)^m$-invariant \cite[Prop.~A.2]{procrustes-holonomy-and-orientability--sevetlidis2026holonomy}.
+\end{enumerate}
+\uses{sec:procrustes-holonomy-and-orientability--grassmann-holonomy}
+\end{proposition}\ReaderCites{procrustes-holonomy-and-orientability--bendokat2024grassmann,procrustes-holonomy-and-orientability--sevetlidis2026holonomy}
+
+\begin{proof}
+Claim~(1) is Theorem~5.4 of~\cite{procrustes-holonomy-and-orientability--bendokat2024grassmann}: since $\det(\tilde{X}_k^\top \tilde{X}_{k+1}) \neq 0$, all principal angles between $V_k$ and $V_{k+1}$ are strictly less than $\pi/2$, so $V_{k+1}$ lies outside the cut locus of $V_k$ in $\Gr(d, W)$, and the unique aligned Stiefel representative $\tilde{X}_{k+1} \tilde{R}_{k,k+1}^\top$ of $V_{k+1}$ satisfies $\tilde{X}_k^\top (\tilde{X}_{k+1} \tilde{R}_{k,k+1}^\top) \in \SPD(d)$, which is the endpoint of the horizontal geodesic lift starting at $\tilde{X}_k$ (while $\tilde{X}_k \tilde{R}_{k,k+1}$ is the reverse lift from $\tilde{X}_{k+1}$ to $V_k$).
+
+For~(2), since $\col(X_k G_k) = \col(X_k)$, the whitened frame $\tilde{X}_k'$ has the same column space as $\tilde{X}_k$, so $\tilde{X}_k' = \tilde{X}_k O_k$ for a unique $O_k \in \Orth(d)$. By orthogonal equivariance of the polar factor, $\tilde{R}_{k,k+1}' = \polar(O_k^\top \tilde{X}_k^\top \tilde{X}_{k+1} O_{k+1}) = O_k^\top \tilde{R}_{k,k+1} O_{k+1}$, and telescoping around the cycle gives $\tilde{H}_{1\cdots m}' = O_1^\top \tilde{H}_{1\cdots m} O_1$.
+\end{proof}\uses{sec:procrustes-holonomy-and-orientability--grassmann-holonomy}
+
+\begin{lemma}[Fixed-subspace lemma]\label{lem:procrustes-holonomy-and-orientability--fixed-subspace}
+Let $\tilde{X}, \tilde{Y} \in \St_d(\R^n)$ with $\det(\tilde{X}^\top \tilde{Y}) \neq 0$ and $\tilde{R} = \polar(\tilde{X}^\top \tilde{Y})$. For every vector $u \in \col(\tilde{X}) \cap \col(\tilde{Y})$, writing $u = \tilde{X} c_X = \tilde{Y} c_Y$ with $c_X, c_Y \in \R^d$, we have $\tilde{R} c_Y = c_X$.
+\uses{sec:procrustes-holonomy-and-orientability--grassmann-holonomy}
+\end{lemma}
+
+\begin{proof}
+Since $\tilde{X} c_X = \tilde{Y} c_Y = u$ and $\tilde{X}^\top \tilde{X} = \tilde{Y}^\top \tilde{Y} = I_d$, we have $\tilde{X}^\top \tilde{Y} c_Y = \tilde{X}^\top u = c_X$ and $\tilde{Y}^\top \tilde{X} c_X = \tilde{Y}^\top u = c_Y$. Therefore $(\tilde{X}^\top \tilde{Y})^\top (\tilde{X}^\top \tilde{Y}) c_Y = c_Y$, so $c_Y$ is an eigenvector of the positive-definite matrix $S := ((\tilde{X}^\top \tilde{Y})^\top (\tilde{X}^\top \tilde{Y}))^{1/2}$ with eigenvalue $1$. Consequently $\tilde{R} c_Y = (\tilde{X}^\top \tilde{Y}) S^{-1} c_Y = \tilde{X}^\top \tilde{Y} c_Y = c_X$.
+\end{proof}\uses{sec:procrustes-holonomy-and-orientability--grassmann-holonomy}
+
+\begin{theorem}[Hidden-dimension rank certificate and sharpness]\label{thm:procrustes-holonomy-and-orientability--grassmann-rank}\evidence{verify_procrustes_holonomy}
+Let $m \ge 3$ and $1 \le d \le D \le n$. For any noiseless full-rank views $X_k = Z A_k \in \R^{n\times d}_*$ ($k = 1, \dots, m$) of a $D$-dimensional world $Z \in \R^{n\times D}_*$ with $\det(\tilde{X}_k^\top \tilde{X}_{k+1}) \neq 0$,
+\begin{equation}\label{eq:procrustes-holonomy-and-orientability--rank-certificate}
+\rank(\tilde{H}_{1\cdots m} - I_d) \le \min\bigl(d,\; (m - 1)(D - d)\bigr),
+\end{equation}
+and hence the hidden world codimension satisfies $D - d \ge \frac{1}{m-1}\rank(\tilde{H}_{1\cdots m} - I_d)$ (for triangles $m = 3$, $D - d \ge \frac{1}{2}\rank(\tilde{H}_{123} - I_d)$). Moreover, for $m = 3$, the bound $\min(d, 2(D-d))$ is sharp for every pair $(d, D)$ with $1 \le d \le D \le n$.
+\uses{sec:procrustes-holonomy-and-orientability--grassmann-holonomy,prop:procrustes-holonomy-and-orientability--grassmann-transport,lem:procrustes-holonomy-and-orientability--fixed-subspace}
+\end{theorem}
+
+\begin{proof}
+Let $V_k := \col(X_k) \subset W := \col(Z)$. Each $V_k$ has codimension $D - d$ in $W$, so the common intersection $U := \bigcap_{k=1}^m V_k$ has codimension at most $m(D - d)$ in $W$, and hence codimension at most $(m - 1)(D - d)$ inside $V_1$:
+\[
+\dim(U) \ge D - m(D - d) = d - (m - 1)(D - d).
+\]
+For every $u \in U$, write $u = \tilde{X}_k c_k$ ($c_k \in \R^d$). Applying Lemma~\ref{lem:procrustes-holonomy-and-orientability--fixed-subspace} around the cycle gives $\tilde{R}_{m,1} c_1 = c_m$, $\tilde{R}_{m-1,m} c_m = c_{m-1}$, \dots, $\tilde{R}_{12} c_2 = c_1$, so $\tilde{H}_{1\cdots m} c_1 = c_1$. Thus $\tilde{X}_1^\top(U) \subseteq \ker(\tilde{H}_{1\cdots m} - I_d)$, which implies
+\begin{align*}
+\rank(\tilde{H}_{1\cdots m} - I_d)
+  &= d - \dim\ker(\tilde{H}_{1\cdots m} - I_d) \\
+  &\le d - \max\bigl(0,\, d - (m-1)(D-d)\bigr) = \min\bigl(d,\, (m-1)(D-d)\bigr).
+\end{align*}
+
+To prove sharpness for $m = 3$, let $r := \min(d, 2(D - d))$ and write $r = 2a + b$ with $a = \lfloor r/2 \rfloor$ and $b \in \{0, 1\}$. Put $c := d - 2a - b \ge 0$. Notice that $3a + 2b + c = d + a + b \le D$ because if $r = 2(D-d)$ then $b = 0$ and $a = D - d$, while if $r = d < 2(D-d)$ then $a + b = \lceil d/2 \rceil \le D - d$. We assemble three block-diagonal orthonormal frames $\tilde{X}_1, \tilde{X}_2, \tilde{X}_3 \in \St_d(\R^D)$ inside $\R^D \cong (\R^3)^{\oplus a} \oplus (\R^2)^{\oplus b} \oplus \R^c \oplus \R^{D-d-a-b}$ from three elementary blocks:
+\begin{itemize}
+\item On each $\R^3$ block ($a$ copies), take three 2-planes $V_1^{(2,3)}, V_2^{(2,3)}, V_3^{(2,3)}$ with unit normals $n_1 = (1,0,0)$, $n_2 = (1,1,0)/\sqrt{2}$, $n_3 = (1,0,1)/\sqrt{2}$; by Theorem~\ref{thm:procrustes-holonomy-and-orientability--codim1-dichotomy} below, their holonomy is a planar rotation by the nonzero spherical area $\Omega(n_1, n_2, n_3) = 2\arctan\frac{1}{3+2\sqrt{2}} = 2\arctan(3 - 2\sqrt{2}) \in (0, \pi/2)$, contributing rank $2$ to $\tilde{H} - I$.
+\item On the $\R^2$ block ($b \in \{0,1\}$ copy), take three lines at angles $0, \pi/3, 2\pi/3$, whose holonomy is $-1 \in \Orth(1)$, contributing rank $1$.
+\item On the $\R^c$ block, take the identical subspace $\R^c$, contributing rank $0$.
+\end{itemize}
+Since polar factors act block-diagonally on orthogonal direct sums, $\rank(\tilde{H}_{123} - I_d) = 2a + b = r$.
+\end{proof}\uses{lem:procrustes-holonomy-and-orientability--fixed-subspace,thm:procrustes-holonomy-and-orientability--codim1-dichotomy}
+
+\begin{theorem}[Codimension-1 spectral realizability dichotomy]\label{thm:procrustes-holonomy-and-orientability--codim1-dichotomy}\evidence{verify_procrustes_holonomy}
+Let $d \ge 2$ and $D = d + 1$, and let $X_1, X_2, X_3 \in \R^{n\times d}_*$ be noiseless full-rank views of a $(d+1)$-dimensional world $Z \in \R^{n\times(d+1)}_*$ with $\det(\tilde{X}_k^\top \tilde{X}_{k+1}) \neq 0$. Choose unit normals $n_1, n_2, n_3 \in \col(Z)$ to $\col(X_1), \col(X_2), \col(X_3)$ respectively, and let $s := \sgn(\langle n_1, n_2\rangle \langle n_2, n_3\rangle \langle n_3, n_1\rangle) \in \{\pm 1\}$. Then:
+\begin{enumerate}
+\item $\det(\tilde{H}_{123}) = s$.
+\item If $s = -1$, then $\tilde{H}_{123}$ is orthogonally conjugate to the single hyperplane reflection $\mathrm{diag}(-1, 1, \dots, 1)$ (so $\rank(\tilde{H}_{123} - I_d) = 1$).
+\item If $s = +1$, then choosing normal signs so $\langle n_i, n_j\rangle > 0$ for all $i \neq j$, $\tilde{H}_{123}$ is orthogonally conjugate to a planar rotation $\mathrm{diag}(R(\Omega), I_{d-2})$ whose angle $\Omega \in [0, \pi/2)$ is the spherical area (excess) of the geodesic triangle $(n_1, n_2, n_3)$ on the unit sphere $S^2 \subset \Span(n_1, n_2, n_3)$:
+\begin{equation}\label{eq:procrustes-holonomy-and-orientability--girard-excess}
+\tan\frac{\Omega}{2} = \frac{|\det(n_1, n_2, n_3)|}{1 + \langle n_1, n_2\rangle + \langle n_2, n_3\rangle + \langle n_3, n_1\rangle} < 1.
+\end{equation}
+\item \emph{(Realizability converse)} Every conjugacy class in~(2) and every planar rotation with $\Omega \in [0, \pi/2)$ in~(3) is realized by a noiseless triple at $D = d + 1$, and no other conjugacy class in $\Orth(d)$ is realizable.
+\end{enumerate}
+\uses{sec:procrustes-holonomy-and-orientability--grassmann-holonomy,prop:procrustes-holonomy-and-orientability--grassmann-transport,thm:procrustes-holonomy-and-orientability--grassmann-rank}
+\end{theorem}\ReaderCites{procrustes-holonomy-and-orientability--vanoosterom1983solid}
+
+\begin{proof}
+Identify $\col(Z) \cong \R^{d+1}$. By the Hodge star isomorphism $\Lambda^d(\R^{d+1}) \cong \R^{d+1}$, if $v_k \in \Lambda^d(\R^{d+1})$ is the unit Pl\"ucker $d$-blade of $\tilde{X}_k$, then $n_k = \pm *v_k$ is a unit normal to $V_k = \col(\tilde{X}_k)$ and $\langle v_i, v_j\rangle = \pm\langle n_i, n_j\rangle$, where the signs cancel around the 3-cycle:
+\[
+\det(\tilde{H}_{123}) = \sgn\!\bigl(\det(\tilde{X}_1^\top \tilde{X}_2)\det(\tilde{X}_2^\top \tilde{X}_3)\det(\tilde{X}_3^\top \tilde{X}_1)\bigr) = \sgn(\langle n_1, n_2\rangle \langle n_2, n_3\rangle \langle n_3, n_1\rangle) = s.
+\]
+Note that $\det(\tilde{X}_i^\top \tilde{X}_j) \neq 0$ implies $\langle n_i, n_j\rangle \neq 0$, so $s \in \{\pm 1\}$ is well-defined.
+
+By the upper bound in Theorem~\ref{thm:procrustes-holonomy-and-orientability--grassmann-rank} (which does not depend on the present theorem), $\tilde{H}_{123}$ fixes the subspace $U = V_1 \cap V_2 \cap V_3 = \Span(n_1, n_2, n_3)^\perp$ of dimension at least $d - 2$, so $\tilde{H}_{123}$ acts non-trivially only on the orthogonal complement $P := U^\perp \cap V_1$ of dimension at most $2$. If $s = -1$, then $\tilde{H}_{123}|_P \in \Orth(\dim P)$ has determinant $-1$, forcing eigenvalues $\{-1, 1, \dots, 1\}$ whether $\dim P = 1$ or $\dim P = 2$, proving~(2).
+
+If $s = +1$, we may flip the signs of $n_2, n_3$ so that $\langle n_1, n_2\rangle, \langle n_2, n_3\rangle, \langle n_3, n_1\rangle > 0$, making $(n_1, n_2, n_3)$ a geodesic triangle on the unit 2-sphere $S^2 \subset \Span(n_1, n_2, n_3)$ (if $\dim\Span(n_1, n_2, n_3) \le 2$, the triangle is degenerate, $\Omega = 0$, and $\tilde{H}_{123} = I_d$). By Proposition~\ref{prop:procrustes-holonomy-and-orientability--grassmann-transport}(1), $\tilde{R}_{ij}^\top$ represents Levi-Civita parallel transport of tangent vectors $V_i \cap \Span(n_1, n_2, n_3) = T_{n_i} S^2$ to $T_{n_j} S^2$ along the unique minimizing geodesic arc from $n_i$ to $n_j$ on $S^2$, so $\tilde{H}_{123} = \tilde{R}_{12}\tilde{R}_{23}\tilde{R}_{31}$ is the holonomy around $(n_1, n_3, n_2)$. By the Gauss--Bonnet theorem on $S^2$, the holonomy of $T S^2$ around this geodesic triangle is a rotation by its unsigned spherical area $\Omega \in [0, \pi/2)$ (up to orientation in the plane), which satisfies the van Oosterom--Strackee formula~\eqref{eq:procrustes-holonomy-and-orientability--girard-excess} \cite{procrustes-holonomy-and-orientability--vanoosterom1983solid} (with $\det(n_1, n_2, n_3)$ taken in an orthonormal basis of $\Span(n_1, n_2, n_3)$). Because $|\det(n_1, n_2, n_3)| \le 1$ and $\langle n_i, n_j\rangle > 0$, the denominator in~\eqref{eq:procrustes-holonomy-and-orientability--girard-excess} is strictly greater than $1$, so $\tan(\Omega/2) < 1$ and $\Omega \in [0, \pi/2)$.
+
+For~(4), $s = -1$ is realized by the regular M\"obius triple~\eqref{eq:procrustes-holonomy-and-orientability--mobius-mgon} ($m=3$). For $s = +1$, let $n_1 = (1,0,0)$, $n_2(t) = (\cos t, \sin t, 0)$, and $n_3(t) = (\cos t, 0, \sin t)$ for $t \in [0, \pi/2)$; then $\langle n_1, n_2\rangle = \langle n_1, n_3\rangle = \cos t > 0$ and $\langle n_2, n_3\rangle = \cos^2 t > 0$, while $\tan(\Omega(t)/2) = \frac{\sin^2 t}{1 + 2\cos t + \cos^2 t} = \frac{1-\cos t}{1+\cos t}$ increases continuously from $0$ to $1$ as $t \uparrow \pi/2$, sweeping out all $\Omega \in [0, \pi/2)$.
+\end{proof}\uses{prop:procrustes-holonomy-and-orientability--grassmann-transport,thm:procrustes-holonomy-and-orientability--grassmann-rank,eq:procrustes-holonomy-and-orientability--mobius-mgon}
+\section{Discrete Procrustes Triangle Holonomy, Bures--Wasserstein Curvature, and Spectral-Tail Blowup}\label{sec:procrustes-holonomy-and-orientability--bw-curvature}\ReaderFocus{thm:procrustes-holonomy-and-orientability--bw-discrete-holonomy}
+
+Let $X \in \R^{n\times d}_*$ ($n \ge d \ge 2$) have Gram matrix $G := X^\top X \in \SPD(d)$ and singular values $\sigma_1 \ge \dots \ge \sigma_d > 0$. The Lyapunov operator $\mathcal{L}_G : \so(d) \to \so(d)$ defined by $\mathcal{L}_G(\Omega) := G\Omega + \Omega G$ is a symmetric positive-definite isomorphism on $\so(d)$; in an orthonormal eigenbasis $G = V_X \mathrm{diag}(\sigma_1^2, \dots, \sigma_d^2) V_X^\top$,
+\begin{equation}\label{eq:procrustes-holonomy-and-orientability--lyapunov-diag}
+\bigl(V_X^\top \mathcal{L}_G^{-1}(K) V_X\bigr)_{ij} = \frac{(V_X^\top K V_X)_{ij}}{\sigma_i^2 + \sigma_j^2} \qquad (K \in \so(d),\; 1 \le i, j \le d).
+\end{equation}
+For the principal $\Orth(d)$-bundle $\pi : \R^{n\times d}_* \to \mathrm{PSD}_d(\R^n)$, $\pi(X) = X X^\top$, endowed with the Bures--Wasserstein metric \cite{procrustes-holonomy-and-orientability--massart2019curvature,procrustes-holonomy-and-orientability--massart2020quotient,procrustes-holonomy-and-orientability--dittmann1999explicit,procrustes-holonomy-and-orientability--harvey2023duality}, every tangent vector $E \in \R^{n\times d}$ decomposes uniquely into horizontal and vertical parts
+\begin{equation}\label{eq:procrustes-holonomy-and-orientability--bw-horiz-decomp}
+E = E^h + X \Omega_E, \qquad \Omega_E := \mathcal{L}_G^{-1}(X^\top E - E^\top X) \in \so(d), \qquad X^\top E^h \in \Sym(d).
+\end{equation}
+The Bures--Wasserstein curvature $2$-form at $X$ on horizontal vectors $V, W$ is
+\begin{equation}\label{eq:procrustes-holonomy-and-orientability--bw-curvature-form}
+\Omega_X(V, W) := \mathcal{L}_G^{-1}(V^\top W - W^\top V) \in \so(d).
+\end{equation}
+
+\begin{lemma}[Second-order expansion of the polar factor]\label{lem:procrustes-holonomy-and-orientability--polar-expansion}
+Let $G \in \SPD(d)$ and let $M(\varepsilon) = G + \varepsilon E + \varepsilon^2 F + O(\varepsilon^3)$ be a smooth curve in $\R^{d\times d}$ near $\varepsilon = 0$. Then for sufficiently small $|\varepsilon|$, $R(\varepsilon) := \polar(M(\varepsilon)) \in \SO(d)$ satisfies
+\begin{equation}\label{eq:procrustes-holonomy-and-orientability--polar-exp-1}
+\log R(\varepsilon) = \varepsilon \mathcal{L}_G^{-1}(E - E^\top) + O(\varepsilon^2).
+\end{equation}
+Moreover, if $E = E^\top$ is symmetric, then the $O(\varepsilon)$ term vanishes and
+\begin{equation}\label{eq:procrustes-holonomy-and-orientability--polar-exp-2}
+\log R(\varepsilon) = \varepsilon^2 \mathcal{L}_G^{-1}(F - F^\top) + O(\varepsilon^3).
+\end{equation}
+\uses{sec:procrustes-holonomy-and-orientability--bw-curvature,eq:procrustes-holonomy-and-orientability--lyapunov-diag}
+\end{lemma}
+
+\begin{proof}
+Since $M(0) = G \in \SPD(d)$, the polar decomposition $M(\varepsilon) = R(\varepsilon) S(\varepsilon)$ with $R(\varepsilon) \in \SO(d)$ and $S(\varepsilon) \in \SPD(d)$ is smooth near $\varepsilon = 0$, with $R(0) = I_d$ and $S(0) = G$. Expand $R(\varepsilon) = \exp(\varepsilon A_1 + \varepsilon^2 A_2 + O(\varepsilon^3)) = I_d + \varepsilon A_1 + \varepsilon^2(A_2 + \frac{1}{2}A_1^2) + O(\varepsilon^3)$ ($A_1, A_2 \in \so(d)$) and $S(\varepsilon) = G + \varepsilon S_1 + \varepsilon^2 S_2 + O(\varepsilon^3)$ ($S_1, S_2 \in \Sym(d)$). Equating the $O(\varepsilon)$ terms of $R(\varepsilon) S(\varepsilon) = M(\varepsilon)$ gives $A_1 G + S_1 = E$. Subtracting the transpose eliminates $S_1 = S_1^\top$ and yields $A_1 G + G A_1 = E - E^\top$, so $A_1 = \mathcal{L}_G^{-1}(E - E^\top)$, proving~\eqref{eq:procrustes-holonomy-and-orientability--polar-exp-1}. When $E = E^\top$, we have $A_1 = 0$, so the $O(\varepsilon^2)$ coefficient of $R(\varepsilon) S(\varepsilon) = M(\varepsilon)$ simplifies to $A_2 G + S_2 = F$. Subtracting the transpose gives $\mathcal{L}_G(A_2) = F - F^\top$, proving~\eqref{eq:procrustes-holonomy-and-orientability--polar-exp-2}.
+\end{proof}\uses{sec:procrustes-holonomy-and-orientability--bw-curvature}
+
+\begin{theorem}[Discrete Procrustes triangle holonomy and Bures--Wasserstein curvature]\label{thm:procrustes-holonomy-and-orientability--bw-discrete-holonomy}\evidence{verify_procrustes_holonomy}
+Let $X \in \R^{n\times d}_*$ ($n \ge d \ge 2$, singular values $\sigma_1 \ge \dots \ge \sigma_d > 0$, not required to be simple), and let $U, V, W \in \R^{n\times d}$ be arbitrary (not necessarily horizontal) tangent vectors. For $\varepsilon \in \R$ sufficiently small, set $X_A(\varepsilon) := X + \varepsilon U$, $X_B(\varepsilon) := X + \varepsilon V$, $X_C(\varepsilon) := X + \varepsilon W$, and $H(\varepsilon) := R_{AB}(\varepsilon) R_{BC}(\varepsilon) R_{CA}(\varepsilon) \in \Orth(d)$. Then the $O(\varepsilon)$ holonomy cancels identically as an exact $1$-coboundary, and
+\begin{equation}\label{eq:procrustes-holonomy-and-orientability--discrete-holonomy-eps2}
+\log H(\varepsilon) = \varepsilon^2\, \Omega_X(V^h - U^h,\; W^h - U^h) + O(\varepsilon^3),
+\end{equation}
+where $U^h, V^h, W^h$ are the horizontal projections~\eqref{eq:procrustes-holonomy-and-orientability--bw-horiz-decomp}. In particular, when $U = 0$ and $V, W$ are horizontal, $\log H(\varepsilon) = \varepsilon^2 \Omega_X(V, W) + O(\varepsilon^3)$, and in the eigenbasis $G = V_X \mathrm{diag}(\sigma_i^2) V_X^\top$ with $\tilde{V} := V V_X$, $\tilde{W} := W V_X$,
+\begin{equation}\label{eq:procrustes-holonomy-and-orientability--omega-singular-basis}
+\bigl(V_X^\top \Omega_X(V, W) V_X\bigr)_{ij} = \frac{(\tilde{V}^\top \tilde{W} - \tilde{W}^\top \tilde{V})_{ij}}{\sigma_i^2 + \sigma_j^2}.
+\end{equation}
+\uses{sec:procrustes-holonomy-and-orientability--bw-curvature,eq:procrustes-holonomy-and-orientability--lyapunov-diag,eq:procrustes-holonomy-and-orientability--bw-horiz-decomp,eq:procrustes-holonomy-and-orientability--bw-curvature-form,lem:procrustes-holonomy-and-orientability--polar-expansion}
+\end{theorem}\ReaderCites{procrustes-holonomy-and-orientability--massart2019curvature,procrustes-holonomy-and-orientability--massart2020quotient,procrustes-holonomy-and-orientability--sevetlidis2026holonomy}
+
+\begin{proof}
+Write $E_A := U$, $E_B := V$, $E_C := W$, and decompose $E_p = E_p^h + X \Omega_p$ via~\eqref{eq:procrustes-holonomy-and-orientability--bw-horiz-decomp}. Define the gauged representations
+\[
+\widehat{X}_p(\varepsilon) := X_p(\varepsilon) \exp(-\varepsilon \Omega_p) = X + \varepsilon E_p^h + \varepsilon^2 F_p + O(\varepsilon^3),
+\]
+where $F_p := -E_p^h \Omega_p - \frac{1}{2} X \Omega_p^2$. By orthogonal equivariance of the polar factor, $\widehat{R}_{pq}(\varepsilon) = \exp(\varepsilon \Omega_p) R_{pq}(\varepsilon) \exp(-\varepsilon \Omega_q)$, so the gauged holonomy $\widehat{H}(\varepsilon) := \widehat{R}_{AB}(\varepsilon)\widehat{R}_{BC}(\varepsilon)\widehat{R}_{CA}(\varepsilon)$ satisfies $\widehat{H}(\varepsilon) = \exp(\varepsilon \Omega_A) H(\varepsilon) \exp(-\varepsilon \Omega_A)$. For each edge $(p, q) \in \{(A,B), (B,C), (C,A)\}$,
+\[
+\widehat{X}_p(\varepsilon)^\top \widehat{X}_q(\varepsilon) = G + \varepsilon\bigl((E_p^h)^\top X + X^\top E_q^h\bigr) + \varepsilon^2\bigl((E_p^h)^\top E_q^h + F_p^\top X + X^\top F_q\bigr) + O(\varepsilon^3).
+\]
+Because $X^\top E_p^h$ and $X^\top E_q^h$ are symmetric, the $O(\varepsilon)$ coefficient is symmetric. Hence Lemma~\ref{lem:procrustes-holonomy-and-orientability--polar-expansion} gives
+\[
+\widehat{R}_{pq}(\varepsilon) = \exp\!\Bigl(\varepsilon^2 \mathcal{L}_G^{-1}\bigl(\mathrm{skew}((E_p^h)^\top E_q^h + F_p^\top X + X^\top F_q)\bigr) + O(\varepsilon^3)\Bigr),
+\]
+where $\mathrm{skew}(M) := M - M^\top$. Because each $\widehat{R}_{pq}(\varepsilon) = I_d + O(\varepsilon^2)$, the three factors commute up to $O(\varepsilon^4)$, so their logarithms add up to $O(\varepsilon^3)$:
+\[
+\log \widehat{H}(\varepsilon) = \varepsilon^2 \mathcal{L}_G^{-1}\!\Bigl(\sum_{\mathrm{cyc}\,(p,q)} \mathrm{skew}\bigl((E_p^h)^\top E_q^h + F_p^\top X + X^\top F_q\bigr)\Bigr) + O(\varepsilon^3).
+\]
+The $F$-terms telescope identically around the triangle because $\mathrm{skew}(F_p^\top X + X^\top F_q) = (F_p^\top X - X^\top F_p) - (F_q^\top X - X^\top F_q)$. The remaining cyclic sum simplifies to
+\[
+\sum_{\mathrm{cyc}\,(p,q)} \mathrm{skew}\bigl((E_p^h)^\top E_q^h\bigr) = (E_B^h - E_A^h)^\top (E_C^h - E_A^h) - (E_C^h - E_A^h)^\top (E_B^h - E_A^h),
+\]
+yielding $\log \widehat{H}(\varepsilon) = \varepsilon^2 \Omega_X(V^h - U^h, W^h - U^h) + O(\varepsilon^3)$. Finally, since $\log H(\varepsilon) = \exp(-\varepsilon \Omega_A) (\log \widehat{H}(\varepsilon)) \exp(\varepsilon \Omega_A) = \log \widehat{H}(\varepsilon) + O(\varepsilon^3)$, \eqref{eq:procrustes-holonomy-and-orientability--discrete-holonomy-eps2} follows, and~\eqref{eq:procrustes-holonomy-and-orientability--omega-singular-basis} is immediate from~\eqref{eq:procrustes-holonomy-and-orientability--lyapunov-diag}.
+\end{proof}\uses{lem:procrustes-holonomy-and-orientability--polar-expansion,eq:procrustes-holonomy-and-orientability--lyapunov-diag,eq:procrustes-holonomy-and-orientability--bw-horiz-decomp,eq:procrustes-holonomy-and-orientability--bw-curvature-form}
+
+\begin{remark}[Recovery of O'Neill sectional curvature]\label{rem:procrustes-holonomy-and-orientability--oneill-curvature}
+For horizontal $V, W$ spanning a nondegenerate $2$-plane at $X$, Theorem~\ref{thm:procrustes-holonomy-and-orientability--bw-discrete-holonomy} together with O'Neill's submersion formula \cite[Cor.~1, Eq.~(2)]{procrustes-holonomy-and-orientability--massart2019curvature} gives
+\[
+K_{\mathrm{BW}}\bigl(\Span(D\pi(V), D\pi(W))\bigr) = \lim_{\varepsilon \to 0} \frac{3}{\varepsilon^4}\, \frac{\Tr\bigl(G\,(\log H(\varepsilon))^\top (\log H(\varepsilon))\bigr)}{\|V\|_{\Frob}^2 \|W\|_{\Frob}^2 - \langle V, W\rangle_{\Frob}^2},
+\]
+whose maximum over horizontal $2$-planes is $\frac{3}{\sigma_{d-1}^2 + \sigma_d^2}$ \cite[Prop.~2]{procrustes-holonomy-and-orientability--massart2019curvature}.
+\uses{thm:procrustes-holonomy-and-orientability--bw-discrete-holonomy}
+\end{remark}\ReaderCites{procrustes-holonomy-and-orientability--massart2019curvature}
+
+\begin{theorem}[Non-asymptotic Sylvester--Lyapunov triangle holonomy bound]\label{thm:procrustes-holonomy-and-orientability--nonasymptotic-holonomy}\evidence{verify_procrustes_holonomy}
+Let $X_A, X_B, X_C \in \R^{n\times d}_*$ with $\det(X_A^\top X_B), \det(X_B^\top X_C), \det(X_C^\top X_A) \neq 0$. Set $\Delta_B := X_B R_{BA} - X_A$ and $\Delta_C := X_C R_{CA} - X_A$ (so $\|\Delta_B\|_{\Frob} = d_P(X_A, X_B)$ and $\|\Delta_C\|_{\Frob} = d_P(X_A, X_C)$), and define the symmetric matrix
+\[
+M_s := X_A^\top X_A + X_A^\top \Delta_B + X_A^\top \Delta_C + \frac{1}{2}(\Delta_B^\top \Delta_C + \Delta_C^\top \Delta_B) \in \Sym(d).
+\]
+If $M_s \succ 0$ with smallest eigenvalue $\mu_{\min} := \lambda_{\min}(M_s) > 0$, then $\det(H_{ABC}) = +1$ and
+\begin{equation}\label{eq:procrustes-holonomy-and-orientability--nonasymptotic-bound}
+\|H_{ABC} - I_d\|_{\Frob} \le \frac{\|\Delta_B^\top \Delta_C - \Delta_C^\top \Delta_B\|_{\Frob}}{2\,\mu_{\min}} \le \frac{d_P(X_A, X_B)\, d_P(X_A, X_C)}{\mu_{\min}}.
+\end{equation}
+\uses{sec:procrustes-holonomy-and-orientability--bw-curvature,eq:procrustes-holonomy-and-orientability--procrustes-dist,eq:procrustes-holonomy-and-orientability--cycle-holonomy}
+\end{theorem}
+
+\begin{proof}
+Set $\widehat{X}_B := X_B R_{BA} = X_A + \Delta_B$ and $\widehat{X}_C := X_C R_{CA} = X_A + \Delta_C$. By definition of $R_{BA} = R_{AB}^\top$ and $R_{CA}$, the cross-Grams $X_A^\top \widehat{X}_B$ and $X_A^\top \widehat{X}_C$ are symmetric positive-definite, so $X_A^\top \Delta_B$ and $X_A^\top \Delta_C$ are symmetric and $\widehat{R}_{AB} = \widehat{R}_{CA} = I_d$. Hence $H_{ABC} = \polar(M)$ where
+\[
+M := \widehat{X}_B^\top \widehat{X}_C = M_s + K, \qquad K := \frac{1}{2}(\Delta_B^\top \Delta_C - \Delta_C^\top \Delta_B) \in \so(d).
+\]
+For every $t \in [0, 1]$ and every unit vector $x \in \R^d$, $\|(M_s + t K)x\| \ge |x^\top (M_s + t K)x| = x^\top M_s x \ge \mu_{\min} > 0$. Thus $\sigma_d(M_s + t K) \ge \mu_{\min} > 0$ for all $t \in [0, 1]$, so $t \mapsto \polar(M_s + t K)$ is a continuous path in $\Orth(d)$ from $\polar(M_s) = I_d$ to $H_{ABC}$, forcing $\det(H_{ABC}) = +1$.
+
+Write $M = H S$ with $H := H_{ABC} \in \SO(d)$ and $S \in \SPD(d)$ ($\lambda_{\min}(S) = \sigma_d(M) \ge \mu_{\min}$). Because $H S - M_s = K$ and $S H^\top - M_s = K^\top = -K$, we obtain the Sylvester identity
+\[
+S(I_d - H^\top) + (I_d - H^\top) M_s = H^\top(H S - M_s) - (S H^\top - M_s) = (H^\top + I_d) K.
+\]
+Transforming to orthonormal eigenbases of $S$ and $M_s$ yields
+\[
+\bigl(\sigma_d(M) + \mu_{\min}\bigr)\|I_d - H^\top\|_{\Frob} \le \|(H^\top + I_d) K\|_{\Frob} \le 2\|K\|_{\Frob}.
+\]
+Since $\|I_d - H^\top\|_{\Frob} = \|H - I_d\|_{\Frob}$ and $\sigma_d(M) \ge \mu_{\min}$, we get $\|H - I_d\|_{\Frob} \le \|K\|_{\Frob}/\mu_{\min}$, which is the first inequality of~\eqref{eq:procrustes-holonomy-and-orientability--nonasymptotic-bound}. The second follows from $\|\Delta_B^\top \Delta_C - \Delta_C^\top \Delta_B\|_{\Frob} \le 2\|\Delta_B^\top \Delta_C\|_{\Frob} \le 2\|\Delta_B\|_{\Frob}\|\Delta_C\|_{\Frob}$.
+\end{proof}\uses{sec:procrustes-holonomy-and-orientability--bw-curvature,eq:procrustes-holonomy-and-orientability--procrustes-dist,eq:procrustes-holonomy-and-orientability--cycle-holonomy}
+
+\begin{corollary}[Power-law spectral-tail blowup]\label{cor:procrustes-holonomy-and-orientability--spectral-tail-blowup}\evidence{verify_procrustes_holonomy}
+Suppose $X \in \R^{n\times d}_*$ ($n \ge d \ge 2$) has power-law singular values $\sigma_k = c k^{-\alpha}$ ($k = 1, \dots, d$; $c > 0$, $\alpha > 0$).
+\begin{enumerate}
+\item For all horizontal perturbations $V, W$,
+\[
+\frac{\|V^\top W - W^\top V\|_{\Frob}}{2 c^2} \le \|\Omega_X(V, W)\|_{\Frob} \le \frac{d^{2\alpha}}{2 c^2}\,\|V^\top W - W^\top V\|_{\Frob},
+\]
+and the upper bound is matched up to $1 + o(1)$ as $d \to \infty$ by perturbations supported on the bottom two singular directions $(v_{d-1}, v_d)$, where $\|\Omega_X(V,W)\|_{\Frob} = \frac{\|V^\top W - W^\top V\|_{\Frob}}{c^2((d-1)^{-2\alpha} + d^{-2\alpha})}$.
+\item If $V, W$ are random horizontal perturbations with $\E\bigl[(\tilde{V}^\top \tilde{W} - \tilde{W}^\top \tilde{V})_{ij}^2\bigr] = \tau^2$ for all $i \neq j$, then
+\[
+\E\bigl[\|\Omega_X(V, W)\|_{\Frob}^2\bigr] = \frac{\tau^2}{c^4} \sum_{1 \le i \neq j \le d} \frac{1}{(i^{-2\alpha} + j^{-2\alpha})^2} = \frac{C_\alpha \tau^2}{c^4}\, d^{4\alpha + 2}\bigl(1 + o(1)\bigr) \qquad (d \to \infty),
+\]
+where $C_\alpha := \int_0^1 \int_0^1 \frac{x^{4\alpha} y^{4\alpha}}{(x^{2\alpha} + y^{2\alpha})^2}\,\dd x\,\dd y \in (0, 1/4)$. Consequently, for $2 \le r \ll d$, the RMS ratio of full-$\Orth(d)$ holonomy to top-$r$ subspace holonomy scales as $(d/r)^{2\alpha + 1}$, and the small-holonomy regime $\varepsilon^2 \|\Omega_X\|_{\Frob} \ll 1$ breaks down once $d \gtrsim \varepsilon^{-1/\alpha}$ (entrywise) or $d \gtrsim \varepsilon^{-2/(2\alpha+1)}$ (Frobenius).
+\end{enumerate}
+\uses{sec:procrustes-holonomy-and-orientability--bw-curvature,thm:procrustes-holonomy-and-orientability--bw-discrete-holonomy}
+\end{corollary}
+
+\begin{proof}
+Part~(1) follows directly from~\eqref{eq:procrustes-holonomy-and-orientability--omega-singular-basis} since $2 c^2 d^{-2\alpha} \le \sigma_i^2 + \sigma_j^2 \le 2 c^2$ for all $1 \le i, j \le d$, and evaluating on the $(d-1, d)$ block gives denominator $c^2((d-1)^{-2\alpha} + d^{-2\alpha}) = 2c^2 d^{-2\alpha}(1 + O(d^{-1}))$. For~(2), taking expectations of the squared Frobenius norm of~\eqref{eq:procrustes-holonomy-and-orientability--omega-singular-basis} gives $\frac{\tau^2}{c^4} \sum_{i \neq j} (i^{-2\alpha} + j^{-2\alpha})^{-2}$. Factoring $d^{4\alpha}$ from each denominator and $d^2$ from the double sum gives $d^{4\alpha+2}$ times the Riemann sum of the bounded continuous integrand $f_\alpha(x,y) := \frac{x^{4\alpha} y^{4\alpha}}{(x^{2\alpha} + y^{2\alpha})^2} \in [0, 1/4]$ on $[0,1]^2$ (extended by $0$ at $(0,0)$, with the $O(d)$ diagonal terms contributing $O(d^{-1})$), which converges to $C_\alpha \in (0, 1/4)$.
+\end{proof}\uses{thm:procrustes-holonomy-and-orientability--bw-discrete-holonomy,eq:procrustes-holonomy-and-orientability--omega-singular-basis}
+
+\begin{proposition}[Linearized $N$-model coboundary synchronization bound]\label{prop:procrustes-holonomy-and-orientability--coboundary-sync}\evidence{verify_procrustes_holonomy}
+Let $\mathcal{K} = (V, E, F)$ be a finite connected simplicial $2$-complex with $H^1(\mathcal{K}; \R) = 0$, coboundary operators $\delta_0 : C^0(\mathcal{K}; \so(d)) \to C^1(\mathcal{K}; \so(d))$ and $\delta_1 : C^1(\mathcal{K}; \so(d)) \to C^2(\mathcal{K}; \so(d))$, and smallest nonzero eigenvalue $\lambda_1^{\mathrm{up}}(\mathcal{K}) > 0$ of the up-Laplacian $\delta_1^* \delta_1$ on $\ker \delta_0^*$. Then for any $\so(d)$-valued $1$-cochain $A \in C^1(\mathcal{K}; \so(d))$,
+\begin{equation}\label{eq:procrustes-holonomy-and-orientability--hodge-coboundary-bound}
+\inf_{\psi \in C^0(\mathcal{K}; \so(d))} \sum_{e=(u,v) \in E} \|A_{uv} - (\psi_v - \psi_u)\|_{\Frob}^2 \le \frac{1}{\lambda_1^{\mathrm{up}}(\mathcal{K})} \sum_{f \in F} \|(\delta_1 A)_f\|_{\Frob}^2.
+\end{equation}
+In particular, for a family of models $X_v(\varepsilon) = X Q_v + \varepsilon E_v$ ($v \in V$, $Q_v \in \Orth(d)$) with horizontal-vertical decompositions $E_v Q_v^\top = (E_v Q_v^\top)^h + X \Omega_v$ ($\Omega_v \in \so(d)$) as in~\eqref{eq:procrustes-holonomy-and-orientability--bw-horiz-decomp}, let $\widehat{Q}_v(\varepsilon) := \exp(\varepsilon \Omega_v) Q_v \in \Orth(d)$ and write the pairwise Procrustes stitches as $R_{uv}(\varepsilon) = \widehat{Q}_u(\varepsilon)^\top \exp(\widehat{A}_{uv}(\varepsilon)) \widehat{Q}_v(\varepsilon)$ ($\widehat{A}_{uv}(\varepsilon) \in \so(d)$). Then $\widehat{A}_{uv}(\varepsilon) = O(\varepsilon^2)$ and the triangle coboundary satisfies
+\[
+(\delta_1 \widehat{A}(\varepsilon))_{uvw} = \log\bigl(Q_u H_{uvw}(\varepsilon) Q_u^\top\bigr) + O(\varepsilon^3)
+\]
+on every face $f = (u, v, w) \in F$ (when every $E_v Q_v^\top$ is already horizontal at $X$, so $\Omega_v = 0$, this holds with $\widehat{Q}_v(\varepsilon) = Q_v$ and error $O(\varepsilon^4)$).
+\uses{sec:procrustes-holonomy-and-orientability--bw-curvature,thm:procrustes-holonomy-and-orientability--bw-discrete-holonomy}
+\end{proposition}\ReaderCites{procrustes-holonomy-and-orientability--bandeira2013cheeger}
+
+\begin{proof}
+Since $H^1(\mathcal{K}; \R) = 0$, the Hodge decomposition of $C^1(\mathcal{K}; \so(d))$ gives the orthogonal splitting $C^1(\mathcal{K}; \so(d)) = \mathrm{im}(\delta_0) \oplus \ker(\delta_0^*)$ with $\ker(\delta_1) = \mathrm{im}(\delta_0)$. Writing $A = \delta_0 \psi^* + A^\perp$ with $A^\perp \in \ker(\delta_0^*)$, the left-hand side of~\eqref{eq:procrustes-holonomy-and-orientability--hodge-coboundary-bound} equals $\|A^\perp\|_2^2$. Because $\delta_1 A = \delta_1 A^\perp$ and $\delta_1^* \delta_1 \succeq \lambda_1^{\mathrm{up}}(\mathcal{K}) I$ on $\ker(\delta_0^*)$, we obtain $\|\delta_1 A\|_2^2 = \langle A^\perp, \delta_1^* \delta_1 A^\perp\rangle \ge \lambda_1^{\mathrm{up}}(\mathcal{K}) \|A^\perp\|_2^2$, proving~\eqref{eq:procrustes-holonomy-and-orientability--hodge-coboundary-bound}.
+
+For the perturbed family, set $\widehat{X}_v(\varepsilon) := X_v(\varepsilon) \widehat{Q}_v(\varepsilon)^\top = (X + \varepsilon E_v Q_v^\top)\exp(-\varepsilon \Omega_v) = X + \varepsilon (E_v Q_v^\top)^h + O(\varepsilon^2)$. By orthogonal equivariance of the polar factor, $\widehat{R}_{uv}(\varepsilon) := \polar(\widehat{X}_u(\varepsilon)^\top \widehat{X}_v(\varepsilon)) = \widehat{Q}_u(\varepsilon) R_{uv}(\varepsilon) \widehat{Q}_v(\varepsilon)^\top = \exp(\widehat{A}_{uv}(\varepsilon))$. Since $(E_u Q_u^\top)^h$ and $(E_v Q_v^\top)^h$ are horizontal at $X$, Lemma~\ref{lem:procrustes-holonomy-and-orientability--polar-expansion} yields $\widehat{A}_{uv}(\varepsilon) = O(\varepsilon^2)$. Therefore the Baker--Campbell--Hausdorff commutator terms in $\log(\widehat{R}_{uv}\widehat{R}_{vw}\widehat{R}_{wu}) = \log(e^{\widehat{A}_{uv}} e^{\widehat{A}_{vw}} e^{\widehat{A}_{wu}})$ are $O(\varepsilon^4)$, giving
+\[
+(\delta_1 \widehat{A}(\varepsilon))_{uvw} = \log\bigl(\widehat{Q}_u(\varepsilon) H_{uvw}(\varepsilon) \widehat{Q}_u(\varepsilon)^\top\bigr) + O(\varepsilon^4).
+\]
+Because $\log(Q_u H_{uvw}(\varepsilon) Q_u^\top) = O(\varepsilon^2)$ by Theorem~\ref{thm:procrustes-holonomy-and-orientability--bw-discrete-holonomy}, conjugating by $\exp(\varepsilon \Omega_u)$ changes the logarithm by $O(\varepsilon^3)$ (and identically by $0$ when $\Omega_u = 0$), yielding the stated expansion.
+\end{proof}\uses{lem:procrustes-holonomy-and-orientability--polar-expansion,thm:procrustes-holonomy-and-orientability--bw-discrete-holonomy}
+\section{Limits}\label{sec:procrustes-holonomy-and-orientability--limits}\ReaderFocus{thm:procrustes-holonomy-and-orientability--z2-threshold}
+
+The results of this chapter have the following scope and limitations.
+\begin{enumerate}
+\item[(a)] Every holonomy statement assumes full-rank representations $X_k \in \R^{n\times d}_*$ and nondegenerate pairwise cross-Grams $\det(X_k^\top X_{k+1}) \neq 0$ (strictly off the Grassmannian cut locus). On the cut locus, where some principal angle equals $\pi/2$, the polar factor $\polar(X_k^\top X_{k+1})$ is non-unique and $\det(H_{1\cdots m})$ is undefined.
+\item[(b)] In Theorem~\ref{thm:procrustes-holonomy-and-orientability--z2-threshold}, uncentered M\"obius equality holds for $n \ge d + 1$, whereas centered equality ($\mathbf{1}_n^\top X_k = 0$) requires $n \ge d + 2$. In Theorem~\ref{thm:procrustes-holonomy-and-orientability--unwhitened-z2}, the anisotropic M\"obius equality family requires $d \ge 2$.
+\item[(c)] In Proposition~\ref{prop:procrustes-holonomy-and-orientability--platonic-excess}, the sharp upper bound $\rho_{\mathrm{hol}} \le 5/3$ is proved for $d = 1$ (and the bound $\rho_{\mathrm{hol}} \le 2$ for all $d \ge 1$), and the exact M\"obius cycle-GPA formula $E_{\mathrm{GPA}}(C_m) = 2m(1 - \cos(\pi/m)) + 4\cos(\pi/m)$ is proved for $m \in \{3, 4, 5\}$ and all $d \ge 1$. Whether $\rho_{\mathrm{hol}} \le 5/3$ holds for $d \ge 2$ or the M\"obius cycle-GPA formula extends to $m \ge 6$ is not settled here.
+\item[(d)] Section~\ref{sec:procrustes-holonomy-and-orientability--grassmann-holonomy} assumes noiseless linear views $X_k = Z A_k$ of a $D$-dimensional latent space. Noisy views $X_k = Z A_k + E_k$ and quantitative perturbation bounds on the hidden-dimension rank certificate are outside the scope of Theorems~\ref{thm:procrustes-holonomy-and-orientability--grassmann-rank} and~\ref{thm:procrustes-holonomy-and-orientability--codim1-dichotomy}. Sharpness in Theorem~\ref{thm:procrustes-holonomy-and-orientability--grassmann-rank} is proved for $m = 3$; sharpness for $m \ge 4$ is not proved here.
+\item[(e)] Theorem~\ref{thm:procrustes-holonomy-and-orientability--bw-discrete-holonomy} and the perturbation application of Proposition~\ref{prop:procrustes-holonomy-and-orientability--coboundary-sync} are asymptotic as $\varepsilon \to 0$; in Proposition~\ref{prop:procrustes-holonomy-and-orientability--coboundary-sync}, first-order gauging by $\widehat{Q}_v(\varepsilon) = \exp(\varepsilon \Omega_v) Q_v$ (or horizontality of $E_v Q_v^\top$) is required so that the Baker--Campbell--Hausdorff commutator does not enter at $O(\varepsilon^2)$. Theorem~\ref{thm:procrustes-holonomy-and-orientability--nonasymptotic-holonomy} is non-asymptotic under the condition $M_s \succ 0$. Corollary~\ref{cor:procrustes-holonomy-and-orientability--spectral-tail-blowup} assumes $d \ge 2$ and, for the top-$r$ ratio, $2 \le r \ll d$.
+\item[(f)] The verification script in \texttt{verification/verify\_procrustes\_holonomy.py} checks representative numerical instances of the proved theorems in double-precision floating-point arithmetic (in particular, the spectral-tail cross-check for Corollary~\ref{cor:procrustes-holonomy-and-orientability--spectral-tail-blowup} evaluates a single random horizontal pair at $d = 10$, $n = 40$ across $\alpha \in \{0, 0.5, 1, 2\}$ rather than an asymptotic $d$-scaling sweep); all mathematical claims in this chapter rest on the proofs in Sections~\ref{sec:procrustes-holonomy-and-orientability--z2-holonomy}--\ref{sec:procrustes-holonomy-and-orientability--bw-curvature} and the imported results cited therein.
+\end{enumerate}
+{\microtypesetup{protrusion=false}
+\begin{thebibliography}{1}
+
+\bibitem{procrustes-holonomy-and-orientability--bandeira2013cheeger}
+Afonso~S. Bandeira, Amit Singer, and Daniel~A. Spielman.
+\newblock A {C}heeger inequality for the graph connection {L}aplacian.
+\newblock {\em SIAM Journal on Matrix Analysis and Applications},
+  34(4):1611--1630, 2013.
+\newblock \href{https://arxiv.org/abs/1204.3873v2}{\texttt{arXiv:1204.3873v2}}.
+\newblock \href {https://doi.org/10.1137/120875338}
+  {\path{doi:10.1137/120875338}}.
+
+\bibitem{procrustes-holonomy-and-orientability--bendokat2024grassmann}
+Thomas Bendokat, Ralf Zimmermann, and P.-A. Absil.
+\newblock A {G}rassmann manifold handbook: Basic geometry and computational
+  aspects.
+\newblock {\em Advances in Computational Mathematics}, 50(1):6, 2024.
+\newblock Numbering of
+  \href{https://arxiv.org/abs/2011.13699v3}{\texttt{arXiv:2011.13699v3}}.
+\newblock \href {https://doi.org/10.1007/s10444-023-10090-8}
+  {\path{doi:10.1007/s10444-023-10090-8}}.
+
+\bibitem{procrustes-holonomy-and-orientability--dittmann1999explicit}
+J.~Dittmann and A.~Uhlmann.
+\newblock Connections and metrics respecting purification of quantum states.
+\newblock {\em Journal of Mathematical Physics}, 40(7):3246--3267, 1999.
+\newblock Preprint title: Connections and Metrics Respecting Standard
+  Purification,
+  \href{https://arxiv.org/abs/quant-ph/9806028v1}{\texttt{arXiv:quant-ph/9806028v1}}.
+\newblock \href {https://doi.org/10.1063/1.532884}
+  {\path{doi:10.1063/1.532884}}.
+
+\bibitem{procrustes-holonomy-and-orientability--harvey2023duality}
+Sarah~E. Harvey, Brett~W. Larsen, and Alex~H. Williams.
+\newblock Duality of {B}ures and shape distances with implications for
+  comparing neural representations, 2023.
+\newblock
+  \href{https://arxiv.org/abs/2311.11436v1}{\texttt{arXiv:2311.11436v1}}.
+
+\bibitem{procrustes-holonomy-and-orientability--massart2020quotient}
+Estelle Massart and P.-A. Absil.
+\newblock Quotient geometry with simple geodesics for the manifold of
+  fixed-rank positive-semidefinite matrices.
+\newblock {\em SIAM Journal on Matrix Analysis and Applications},
+  41(1):171--198, 2020.
+\newblock \href {https://doi.org/10.1137/18M1231389}
+  {\path{doi:10.1137/18M1231389}}.
+
+\bibitem{procrustes-holonomy-and-orientability--massart2019curvature}
+Estelle Massart, Julien~M. Hendrickx, and P.-A. Absil.
+\newblock Curvature of the manifold of fixed-rank positive-semidefinite
+  matrices endowed with the {B}ures--{W}asserstein metric.
+\newblock In {\em Geometric Science of Information (GSI 2019)}, volume 11712 of
+  {\em Lecture Notes in Computer Science}, pages 739--748. Springer, 2019.
+\newblock \href {https://doi.org/10.1007/978-3-030-26980-7_77}
+  {\path{doi:10.1007/978-3-030-26980-7_77}}.
+
+\bibitem{procrustes-holonomy-and-orientability--sevetlidis2026holonomy}
+Vasileios Sevetlidis and George Pavlidis.
+\newblock Gauge-invariant representation holonomy, 2026.
+\newblock
+  \href{https://arxiv.org/abs/2601.21653v1}{\texttt{arXiv:2601.21653v1}}.
+
+\bibitem{procrustes-holonomy-and-orientability--vanoosterom1983solid}
+Adriaan van Oosterom and Jan Strackee.
+\newblock The solid angle of a plane triangle.
+\newblock {\em IEEE Transactions on Biomedical Engineering},
+  BME-30(2):125--126, 1983.
+\newblock \href {https://doi.org/10.1109/TBME.1983.325207}
+  {\path{doi:10.1109/TBME.1983.325207}}.
+
+\end{thebibliography}
+}
+\endgroup
