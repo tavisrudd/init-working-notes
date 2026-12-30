@@ -1,5 +1,9 @@
 # Arithmetic Geometry and Representation Theory: changes
 
+## v0.183.0
+
+Equal Radicals of Primitive Triples (equal-radicals-of-primitive-triples) improves the bound on ordered pairs of distinct primitive positive sums a + b = c ≤ X, up to interchange of summands, with the same prime divisors of abc outside a fixed finite set E, from O(X^(8/5+ε)) to O(X^(88/57+ε)) for every positive ε, with the constants depending on E and ε.
+
 ## v0.182.0
 
 - Updated “A Shared Threshold for Hecke Eigenvalues in Short Prime Intervals”. For two unitary cuspidal GL₂ forms over a number field with distinct cuspidal adjoints and cuspidal normalized fourth lifts, the specified shared random cut on squared Hecke magnitudes gives lower limiting mean disagreement at least 6/25 overall and 3/25 in each direction. The bounds and the coincident-fourth limits now hold in every narrow ray class for a nonzero integral ideal of polylogarithmic norm, cumulatively and on logarithmically short prime intervals.
