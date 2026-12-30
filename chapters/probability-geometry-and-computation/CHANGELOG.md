@@ -1,5 +1,9 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.194.0
+
+- Extended Fixed and Adaptive Samples of a Unitary Determinant. With q < n intensity queries and errors at most a sufficiently small multiple of r^n, the optimal number of candidates at matching radius 0 < r < 1 and fixed confidence strictly between zero and one is of order r^−(n−q). Knowing the determinant reduces the exponent to n−1−q. The chapter also gives the optimal worst-case success probability up to constant factors for every list size.
+
 ## v0.193.0
 
 - Extended Fixed and Adaptive Samples of a Unitary Determinant. For every sufficiently small fixed positive failure probability, exactly n + 1 randomized intensity queries recover unitary spectra of size n with matching error O(ε^{1/n}) under absolute errors at most ε. A random choice of a block of fixed phases suffices. With n queries, at least one of two estimates attains that rate with arbitrarily high fixed confidence. If failure must tend uniformly to zero on a fixed finite menu, the deterministic counts persist.
