@@ -1,5 +1,9 @@
 # Categories, Logic and Discrete Structures: changes
 
+## v0.167.0
+
+E28. Hodge-Orthogonal Stability, Positive-Definite Reversibility, and Noisy-Channel Forcing for Multimodal Fusion: for k >= 2 conditionally independent row-stochastic channels on a finite state space with strictly positive law pi, proves an unconditional Hodge-orthogonal L^2(pi) stability inequality bounding the k-modal predictive defect by the harmonic leakage defect and the leave-one-out defects weighted by the smallest positive eigenvalue of the channel Hodge operator, with exact attainment by strictly positive, strictly positive definite pi-reversible stochastic matrices when the full readout space is proper and the coboundary space has dimension at least 2; obtains sharp l^p stability constants when the harmonic space vanishes, characterizes positive-definite pi-reversible forcing for noisy and binary channels via multilinear hypersurfaces, determines the exact k = 2 forest constants via conditional maximal correlation, proves exact closed forms (k = 2, 3, 4) and a two-sided exponential sandwich for the punctured k-cube under the uniform law, and establishes the homological duality between Cohen-Macaulay interaction splitting and forced k-modal fusion.
+
 ## v0.159.0
 
 E27. Extended the logarithmic cutoff estimate for integer thinning tables to every positive first row, uniformly in the mass for any fixed number of labels at least two.

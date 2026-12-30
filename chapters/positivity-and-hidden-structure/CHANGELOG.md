@@ -1,5 +1,9 @@
 # Positivity and Hidden Structure: changes
 
+## v0.167.0
+
+D56. Conic Realizability of Centered Kernel Alignment and the Odd-Cycle Horn Hierarchy: characterizes m-by-m correlation matrices realizable on n samples by biased CKA via CS_+^m with real cpsd-rank at most n - 1, by commuting centered Gram matrices via CP_m with cp-rank at most n - 1, and by Song et al.'s unbiased CKA (n >= 4) via the rank-bounded elliptope of rank at most n(n - 3)/2; deduces non-realizable limits of finite-sample CKA matrices for large m; proves Z_m cosine Fourier self-duality of circulant CS_+^m matrices; gives a four-line block-matrix sum-of-squares proof of the Horn inequality on C_5-supported CS_+^5 matrices with sharp sample-size (n_min = 3) and noise thresholds; and determines the exact odd-cycle DNN_{2k+1} ceiling m(2 cos(pi/m) - 1) and asymptotic relative position 3/4 of the regular m-gon witness.
+
 ## v0.160.0
 
 D55. For all sufficiently large d, every nonempty finite simple d-regular graph admits a proper edge colouring with each edge uniform on d² colours from independent uniform d-state vertex sources, attaining the minimum number of states at every vertex.

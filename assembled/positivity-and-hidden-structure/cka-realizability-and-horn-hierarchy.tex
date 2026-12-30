@@ -1,0 +1,398 @@
+\part{Conic Realizability of Centered Kernel Alignment and the Odd-Cycle Horn Hierarchy}\label{part:cka-realizability-and-horn-hierarchy}
+\begingroup
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\circmat}{\operatorname{circ}}
+\newcommand{\CKA}{\operatorname{CKA}}
+\newcommand{\HSIC}{\operatorname{HSIC}}
+\newcommand{\cpsdrank}{\operatorname{cpsd-rank}}
+\newcommand{\cprank}{\operatorname{cp-rank}}
+\begin{abstract}
+We prove an exact conic realizability dictionary for multi-model Centered Kernel Alignment (CKA) matrices and analyze the associated odd-cycle Horn hierarchy. For $m \ge 1$, $n \ge 2$, and any correlation matrix $C \in \mathbb{S}^m$ with $\operatorname{diag}(C) = \mathbf{1}_m$, $C$ is realizable as the pairwise biased CKA matrix of $m$ non-degenerate finite-sample representations (or arbitrary positive semidefinite kernel Gram matrices) on $n$ samples if and only if $C$ lies in the completely positive semidefinite cone $\mathcal{CS}_+^m$ with $\operatorname{cpsd-rank}_{\mathbb{R}}(C) \le n - 1$, giving exact minimum sample size $n^*(C) = \operatorname{cpsd-rank}_{\mathbb{R}}(C) + 1$; realizability by pairwise commuting centered Gram matrices holds if and only if $C \in \mathcal{CP}_m$ with $\operatorname{cp-rank}(C) \le n - 1$. By contrast, for $n \ge 4$, Song et al.'s unbiased HSIC estimator is the Frobenius inner product of projections onto the subspace $\mathcal{Z}_n = \{A \in \mathbb{S}^n : \operatorname{diag}(A) = 0,\ A\mathbf{1}_n = 0\}$ of dimension $n(n-3)/2$, whose restriction to $\mathbb{S}_+^n$ is surjective; hence the unbiased-CKA realizability set on $n$ samples is the exact rank-bounded elliptope $\{C \in \mathcal{E}_m : \operatorname{rank}(C) \le n(n-3)/2\}$. Combining the biased dictionary with non-closedness of $\mathcal{CS}_+^m$ yields, for sufficiently large $m$, correlation matrices in $\operatorname{cl}(\mathcal{CS}_+^m) \setminus \mathcal{CS}_+^m$ that are limits of finite-sample CKA matrices yet cannot be realized on any finite sample size $n$. On the circulant slice $\mathcal{CS}_+^m \cap \mathrm{Circ}_m$ ($m \ge 3$), we prove invariance under the orthogonal discrete cosine Fourier involution $\mathcal{F}_m$, identifying the $2$-dimensional regular $m$-gon CKA matrix $L_m = \operatorname{circ}(\cos^2(\pi d/m))$ as the exact Fourier dual of the completely positive cycle-edge matrix $E_m = \operatorname{circ}(1, \frac{1}{2}, 0, \dots, 0, \frac{1}{2})$. For the five-model Horn functional $F_5(C) = \sum_{i \in \mathbb{Z}_5}(C_{i,i+1} - C_{i,i+2})$ on correlation matrices, we give a four-line block-matrix sum-of-squares proof of $C_5$-supported collapse ($F_5(C) \le 5/2$ whenever $C \in \mathcal{CS}_+^5$ satisfies $\operatorname{diag}(C) = \mathbf{1}_5$ and $C_{i,i+2} = 0$), establish $n_{\min} = 3$ as the sharp minimum sample size witnessing $F_5(C) > 5/2$ via $L_5$, and determine exact noise-robustness thresholds $\lambda_* = 1 - 2/\sqrt{5}$ and $\delta_* = (\sqrt{5}-2)/8$; the global $\mathcal{CS}_+^5$ upper bound $F_5(C) \le 5\sqrt{5}/4$ for arbitrary cpsd-rank is not established here. Finally, for every odd $m = 2k + 1 \ge 5$, we determine the exact doubly nonnegative ceiling $\max_{C \in \mathcal{DNN}_m,\,\operatorname{diag}(C)=\mathbf{1}_m} F_m(C) = m(2\cos(\pi/m) - 1)$ alongside explicit $\mathcal{CP}_m$ path and $\mathcal{CS}_+^m$ regular $m$-gon witnesses, showing that the relative position of $L_m$ moves from $1/2$ at $m = 5$ to $3/4$ as $k \to \infty$.
+\end{abstract}
+\section{Introduction}\label{sec:cka-realizability-and-horn-hierarchy--intro}\ReaderFocus{thm:cka-realizability-and-horn-hierarchy--cka-cs-dictionary}
+
+Centered Kernel Alignment (CKA), introduced by Cortes, Mohri, and Rostamizadeh~\cite{cka-realizability-and-horn-hierarchy--cortes2012algorithms} and brought to neural network representation comparison by Kornblith, Norouzi, Lee, and Hinton~\cite{cka-realizability-and-horn-hierarchy--kornblith2019similarity}, measures the cosine similarity between doubly centered positive semidefinite (PSD) kernel Gram matrices on a shared set of $n$ samples. Given $m$ representations or kernels evaluated on the same $n$ samples, their pairwise similarities form an $m \times m$ correlation matrix $C \in \mathbb{S}^m$ with unit diagonal ($\diag(C) = \mathbf{1}_m$). Which correlation matrices $C$ can arise as the pairwise CKA matrix of $m$ finite-sample representations, how many samples are required, and what changes when the representations share a common sample eigenbasis or when the biased estimator is replaced by Song et al.'s unbiased HSIC estimator~\cite{cka-realizability-and-horn-hierarchy--song2012feature}?
+
+This chapter establishes an exact dictionary between finite-sample multi-model CKA realizability and three nested matrix cones—the completely positive cone $\mathcal{CP}_m$, the completely positive semidefinite cone $\mathcal{CS}_+^m$, and the doubly nonnegative cone $\mathcal{DNN}_m$—together with the elliptope $\mathcal{E}_m$, which contains the unit-diagonal correlation slices of all three cones ($\mathcal{CP}_m \cap \mathcal{E}_m \subseteq \mathcal{CS}_+^m \cap \mathcal{E}_m \subseteq \mathcal{DNN}_m \cap \mathcal{E}_m \subseteq \mathcal{E}_m$). It then studies the circulant slice $\mathcal{CS}_+^m \cap \mathrm{Circ}_m$ and the odd-cycle Horn functionals $F_m(C) = \sum_{i \in \Z_m}(C_{i,i+1} - C_{i,i+k})$ for odd $m = 2k + 1 \ge 5$, where these cones separate.
+
+\paragraph{Main results.}
+In Section~\ref{sec:cka-realizability-and-horn-hierarchy--cka-dictionary}, Theorem~\ref{thm:cka-realizability-and-horn-hierarchy--cka-cs-dictionary} proves that for $m \ge 1$, $n \ge 2$, and $C \in \mathbb{S}^m$ with $\diag(C) = \mathbf{1}_m$:
+\begin{enumerate}
+  \item $C$ is realizable as the pairwise biased CKA matrix of $m$ non-degenerate representations (or arbitrary PSD kernel Gram matrices) on $n$ samples if and only if $C \in \mathcal{CS}_+^m$ and $\cpsdrank_{\R}(C) \le n - 1$, yielding the exact minimum sample size $n^*(C) = \cpsdrank_{\R}(C) + 1$;
+  \item $C$ is realizable on $n$ samples by $m$ non-degenerate pairwise commuting centered Gram matrices (equivalently, sharing an orthonormal eigenbasis on $\mathbf{1}_n^\perp$) if and only if $C \in \mathcal{CP}_m$ and $\cprank(C) \le n - 1$, with minimum sample size $n^*_{\mathrm{comm}}(C) = \cprank(C) + 1$.
+\end{enumerate}
+For any specific parametric kernel family (such as fixed-bandwidth RBF or cosine kernels), membership $C \in \mathcal{CS}_+^m$ with $\cpsdrank_{\R}(C) \le n - 1$ is necessary; the sufficiency construction produces linear representations (arbitrary centered PSD Gram matrices). Theorem~\ref{thm:cka-realizability-and-horn-hierarchy--unbiased-cka-elliptope} shows that unbiased CKA exhibits a complete conic collapse: for every $n \ge 4$, Song et al.'s unbiased HSIC~\cite{cka-realizability-and-horn-hierarchy--song2012feature} equals $\frac{1}{n(n-3)}\langle \mathcal{P}_{\mathcal{Z}_n}(K), \mathcal{P}_{\mathcal{Z}_n}(L) \rangle_F$, where $\mathcal{P}_{\mathcal{Z}_n}$ is the Frobenius orthogonal projection onto the subspace $\mathcal{Z}_n = \{A \in \mathbb{S}^n : \diag(A) = 0,\ A\mathbf{1}_n = 0\}$ of dimension $\frac{n(n-3)}{2}$, and $\mathcal{P}_{\mathcal{Z}_n}|_{\mathbb{S}_+^n}$ is surjective. Consequently, the unbiased-CKA realizability set on $n$ samples is the exact rank-bounded elliptope $\mathcal{U}_m(n) = \{C \in \mathcal{E}_m : \rank(C) \le \frac{n(n-3)}{2}\}$, whose union over $n \ge 4$ is all of $\mathcal{E}_m$. Combining Theorem~\ref{thm:cka-realizability-and-horn-hierarchy--cka-cs-dictionary}(a) with non-closedness of $\mathcal{CS}_+^m$ yields Corollary~\ref{cor:cka-realizability-and-horn-hierarchy--finite-vs-population-cka}: for sufficiently large $m$, there exist correlation matrices in $\operatorname{cl}(\mathcal{CS}_+^m) \setminus \mathcal{CS}_+^m$ that are limits of finite-sample CKA matrices as $n \to \infty$ yet cannot be realized on any finite sample size $n < \infty$.
+
+In Section~\ref{sec:cka-realizability-and-horn-hierarchy--horn-hierarchy}, we turn to the separation of $\mathcal{CP}_m$, $\mathcal{CS}_+^m$, and $\mathcal{DNN}_m$ on odd cycles. Proposition~\ref{prop:cka-realizability-and-horn-hierarchy--c5-supported-collapse} gives a direct four-line block-matrix sum-of-squares proof that any $C_5$-supported matrix $C \in \mathcal{CS}_+^5$ (meaning $C_{i,i+2} = 0$ for all $i \in \Z_5$) satisfies $\langle H_5, C \rangle_F \ge 0$, hence $F_5(C) \le \frac{5}{2}$ when $\diag(C) = \mathbf{1}_5$, placing $C_{\mathrm{DNN}} = \circmat(1, \phi^{-1}, 0, 0, \phi^{-1})$ in $\mathcal{DNN}_5 \setminus \mathcal{CS}_+^5$ (the inclusion of cycle-supported $\mathcal{CS}_+^m$ matrices in $\mathcal{CP}_m$ was already proved by Laurent and Piovesan~\cite[\S 3.2, Lemma~3.5 and Theorem~3.7]{cka-realizability-and-horn-hierarchy--laurent2015conic}). Theorem~\ref{thm:cka-realizability-and-horn-hierarchy--zm-fourier-self-duality} proves that for every $m \ge 3$, the circulant slice $\mathcal{CS}_+^m \cap \mathrm{Circ}_m$ is invariant under the orthogonal discrete cosine Fourier involution $\mathcal{F}_m$, and identifies the $2$-dimensional regular $m$-gon CKA matrix $L_m = \circmat(\cos^2(\pi d/m))_{d \in \Z_m}$ as the exact $\Z_m$-Fourier dual of the completely positive cycle-edge matrix $E_m = \circmat(1, \frac{1}{2}, 0, \dots, 0, \frac{1}{2})$: $\mathcal{F}_m(E_m) = \frac{2}{\sqrt{m}} L_m$. Theorem~\ref{thm:cka-realizability-and-horn-hierarchy--five-model-horn-hierarchy} assembles the five-model Horn--CKA hierarchy on correlation matrices ($\max_{\mathcal{CP}_5} F_5 = \frac{5}{2}$, $\sup_{\mathcal{CS}_+^5} F_5 \ge \frac{5\sqrt{5}}{4}$ attained by $L_5$, and $\max_{\mathcal{DNN}_5} F_5 = \frac{5(\sqrt{5}-1)}{2}$), establishes $n_{\min} = 3$ as the sharp minimum sample size realizing $F_5(C) > \frac{5}{2}$, and computes exact noise-robustness thresholds $\lambda_* = 1 - \frac{2}{\sqrt{5}}$ and $\delta_* = \frac{\sqrt{5}-2}{8}$ for empirically certifying non-commutativity. Finally, Theorem~\ref{thm:cka-realizability-and-horn-hierarchy--odd-cycle-dnn-exact} extends the functional to every odd $m = 2k + 1 \ge 5$, proving the exact ceiling $\max_{C \in \mathcal{DNN}_m,\,\diag(C)=\mathbf{1}_m} F_m(C) = m(2\cos(\frac{\pi}{m}) - 1)$ via a rank-$3$ primal witness and a factored circulant dual certificate, exhibiting explicit $\mathcal{CP}_m$ path and $\mathcal{CS}_+^m$ regular $m$-gon witnesses, and showing that the relative position of $L_m$ between the path witness and the $\mathcal{DNN}_m$ ceiling equals $\frac{1}{2}$ at $m = 5$ and converges to $\frac{3}{4}$ as $k \to \infty$. Section~\ref{sec:cka-realizability-and-horn-hierarchy--limits} records the limits and scope boundaries of these results, including that no global upper bound $F_5(C) \le \frac{5\sqrt{5}}{4}$ over all of $\mathcal{CS}_+^5$ is established here.
+
+\subsection*{Related work}
+
+The completely positive semidefinite cone $\mathcal{CS}_+^m$ was introduced under that name by Laurent and Piovesan~\cite{cka-realizability-and-horn-hierarchy--laurent2015conic}, who proved $\mathcal{CP}_m \subseteq \mathcal{CS}_+^m \subseteq \mathcal{DNN}_m$ with equality for $m \le 4$ (using Maxfield and Minc~\cite{cka-realizability-and-horn-hierarchy--maxfield1962matrices}), strict inclusions for $m \ge 5$, and that any matrix in $\mathcal{CS}_+^m$ whose support graph is a cycle or bipartite graph lies in $\mathcal{CP}_m$~\cite[\S 3.2, Lemma~3.5 and Theorem~3.7]{cka-realizability-and-horn-hierarchy--laurent2015conic}. Earlier, Frenkel and Weiner~\cite{cka-realizability-and-horn-hierarchy--frenkel2014vector} studied Gram matrices of PSD matrices, noted that commuting PSD realizations correspond to $\mathcal{CP}_m$, and proved that a scalar multiple of $C_{\mathrm{DNN}}$ admits no realization in any finite tracial von Neumann algebra; combining this with~\cite{cka-realizability-and-horn-hierarchy--burgdorf2017closure}, Laurent and Piovesan~\cite[\S 3.2, Theorem~3.11 and Corollary~3.12]{cka-realizability-and-horn-hierarchy--laurent2015conic} deduced that $C_{\mathrm{DNN}} \notin \operatorname{cl}(\mathcal{CS}_+^5)$. For $m = 5$, Fawzi, Gouveia, Parrilo, Robinson, and Thomas~\cite[\S 8]{cka-realizability-and-horn-hierarchy--fawzi2015positive} and Laurent and Piovesan~\cite[\S 3.2]{cka-realizability-and-horn-hierarchy--laurent2015conic} constructed the circulant witness $L_5 \in \mathcal{CS}_+^5 \setminus \mathcal{CP}_5$ and separated it from $\mathcal{CP}_5$ using the Horn matrix $H_5$ of Hall and Newman~\cite{cka-realizability-and-horn-hierarchy--hall1963copositive} (cited via~\cite{cka-realizability-and-horn-hierarchy--frenkel2014vector}); Laurent and Piovesan~\cite[\S 3.2]{cka-realizability-and-horn-hierarchy--laurent2015conic} explicitly evaluated $\langle H_5, L_5 \rangle_F = \frac{5(2-\sqrt{5})}{2}$ (equivalent to $F_5(L_5) = \frac{5\sqrt{5}}{4}$) alongside $\langle H_5, C_{\mathrm{DNN}} \rangle_F = 5(2-\sqrt{5})$.
+
+Burgdorf, Laurent, and Piovesan~\cite[\S 1, Theorem~4.6]{cka-realizability-and-horn-hierarchy--burgdorf2017closure} characterized $\operatorname{cl}(\mathcal{CS}_+^m)$ via tracial ultraproducts of matrix algebras and noted (citing Man\v{c}inska and Roberson) that closure of $\mathcal{CS}_+^m$ for all $m$ implies closure of the set of bipartite quantum correlations. Non-closure of bipartite quantum correlations was subsequently established by Slofstra (as reported in Gribling, de Laat, and Laurent~\cite[\S 1.1]{cka-realizability-and-horn-hierarchy--gribling2018bounds}), implying that $\mathcal{CS}_+^m$ is not closed for sufficiently large $m$. Real-versus-complex equivalence and exponential cpsd-rank lower bounds were established by Prakash, Sikora, Varvitsiotis, and Wei~\cite{cka-realizability-and-horn-hierarchy--prakash2018completely} and Gribling, de Laat, and Laurent~\cite{cka-realizability-and-horn-hierarchy--gribling2017matrices}; under Theorem~\ref{thm:cka-realizability-and-horn-hierarchy--cka-cs-dictionary}(a), those rank lower bounds translate directly into exponential minimum sample-size lower bounds for realizing $m \times m$ CKA matrices.
+
+In representation similarity and kernel dependence, centered kernel alignment was introduced by Cortes, Mohri, and Rostamizadeh~\cite{cka-realizability-and-horn-hierarchy--cortes2012algorithms} and applied to neural network representations by Kornblith, Norouzi, Lee, and Hinton~\cite{cka-realizability-and-horn-hierarchy--kornblith2019similarity}, unbiased HSIC by Song, Smola, Gretton, Bedo, and Borgwardt~\cite{cka-realizability-and-horn-hierarchy--song2012feature} (building on their 2007 conference estimator cited in~\cite{cka-realizability-and-horn-hierarchy--kornblith2019similarity}), and the single-pair identification of CKA with the normalized Hilbert--Schmidt inner product of PSD matrices was noted by Harvey, Larsen, and Williams~\cite{cka-realizability-and-horn-hierarchy--harvey2023duality}. For unbiased distance correlation, Sz\'ekely and Rizzo~\cite[Definition~2, Theorems~1--2]{cka-realizability-and-horn-hierarchy--szekely2014partial} introduced the projection $\mathcal{P}_{\mathcal{Z}_n}$ as \emph{U-centering}, equipped $\mathcal{Z}_n$ with the Hilbert-space inner product $\frac{1}{n(n-3)}\langle \cdot, \cdot \rangle_F$, and proved surjectivity of U-centering from Euclidean distance matrices.
+
+In a bounded search we located no earlier source for the finite-sample multi-model CKA realizability dictionary and minimum sample-size formula (Theorem~\ref{thm:cka-realizability-and-horn-hierarchy--cka-cs-dictionary}), the PSD-shift surjectivity of $\mathcal{P}_{\mathcal{Z}_n}|_{\mathbb{S}_+^n}$ and resulting multi-model unbiased-CKA elliptope characterization $\mathcal{U}_m(n)$ (Theorem~\ref{thm:cka-realizability-and-horn-hierarchy--unbiased-cka-elliptope}(b)), the direct four-line block-matrix sum-of-squares proof of $\langle H_5, C \rangle_F \ge 0$ on $C_5$-supported $\mathcal{CS}_+^5$ matrices (Proposition~\ref{prop:cka-realizability-and-horn-hierarchy--c5-supported-collapse}), the $\Z_m$ Fourier self-duality of circulant $\mathcal{CS}_+^m$ (Theorem~\ref{thm:cka-realizability-and-horn-hierarchy--zm-fourier-self-duality}), the sharp minimum sample size and noise-robustness thresholds (Theorem~\ref{thm:cka-realizability-and-horn-hierarchy--five-model-horn-hierarchy}(c,e)), or the odd-cycle $\mathcal{DNN}_{2k+1}$ ceiling and asymptotic relative-position law (Theorem~\ref{thm:cka-realizability-and-horn-hierarchy--odd-cycle-dnn-exact}). The search did not cover MathSciNet, Google Scholar, or paywalled monographs.
+\section{Conic realizability of multi-model CKA matrices}\label{sec:cka-realizability-and-horn-hierarchy--cka-dictionary}\ReaderFocus{thm:cka-realizability-and-horn-hierarchy--cka-cs-dictionary}
+
+Let $\mathbb{S}^n$ denote the real vector space of $n \times n$ real symmetric matrices with Frobenius inner product $\langle A, B \rangle_F = \tr(AB)$ and norm $\|A\|_F = \sqrt{\tr(A^2)}$, and let $\mathbb{S}_+^n \subset \mathbb{S}^n$ be the cone of positive semidefinite (PSD) matrices. Let $\mathbf{1}_n \in \R^n$ be the all-ones vector and $H_n = I_n - \frac{1}{n}\mathbf{1}_n\mathbf{1}_n^T$ be the centering projection onto $\mathbf{1}_n^\perp$.
+
+\begin{definition}[Biased and unbiased CKA]\label{def:cka-realizability-and-horn-hierarchy--cka-metrics}\uses{sec:cka-realizability-and-horn-hierarchy--cka-dictionary}\ReaderCites{cka-realizability-and-horn-hierarchy--kornblith2019similarity,cka-realizability-and-horn-hierarchy--song2012feature}
+For $n \ge 2$ samples, a representation $X \in \R^{n \times d}$ has Gram matrix $K_X = X X^T \in \mathbb{S}_+^n$ and centered Gram matrix $\tilde K_X = H_n K_X H_n \in \mathbb{S}_+^n$. More generally, any positive semidefinite kernel Gram matrix $K \in \mathbb{S}_+^n$ has centered Gram matrix $\tilde K = H_n K H_n$. For two non-degenerate centered Gram matrices ($\tilde K \neq 0$, $\tilde L \neq 0$), their (biased) Centered Kernel Alignment (CKA) is
+\begin{equation}\label{eq:cka-realizability-and-horn-hierarchy--cka-def}
+  \CKA(K, L) := \frac{\langle \tilde K, \tilde L \rangle_F}{\|\tilde K\|_F \|\tilde L\|_F} \in [0, 1].
+\end{equation}
+For $n \ge 4$, let $\mathring{K}$ denote $K$ with its diagonal zeroed out ($\mathring{K}_{ii} = 0$, $\mathring{K}_{ij} = K_{ij}$ for $i \neq j$). Song et al.'s unbiased HSIC estimator is
+\begin{equation}\label{eq:cka-realizability-and-horn-hierarchy--hsic-unbiased}
+  \widehat{\HSIC}_1(K, L) := \frac{1}{n(n-3)}\!\left(\tr(\mathring{K}\mathring{L}) + \frac{\mathbf{1}_n^T \mathring{K}\mathbf{1}_n\,\mathbf{1}_n^T\mathring{L}\mathbf{1}_n}{(n-1)(n-2)} - \frac{2}{n-2}\mathbf{1}_n^T\mathring{K}\mathring{L}\mathbf{1}_n\right),
+\end{equation}
+and the unbiased CKA is $\widehat{\CKA}_1(K, L) := \widehat{\HSIC}_1(K, L) / \sqrt{\widehat{\HSIC}_1(K, K)\widehat{\HSIC}_1(L, L)}$ whenever the denominator is nonzero.
+\end{definition}
+
+\begin{definition}[Matrix cones and factorization ranks]\label{def:cka-realizability-and-horn-hierarchy--matrix-cones}\uses{sec:cka-realizability-and-horn-hierarchy--cka-dictionary}\ReaderCites{cka-realizability-and-horn-hierarchy--laurent2015conic,cka-realizability-and-horn-hierarchy--prakash2018completely}
+For $m \ge 1$, define three nested convex cones in $\mathbb{S}^m$ together with the elliptope (whose unit-diagonal constraint yields the nested correlation slices $\mathcal{CP}_m \cap \mathcal{E}_m \subseteq \mathcal{CS}_+^m \cap \mathcal{E}_m \subseteq \mathcal{DNN}_m \cap \mathcal{E}_m \subseteq \mathcal{E}_m$):
+\begin{itemize}
+  \item the completely positive cone $\mathcal{CP}_m := \{ C \in \mathbb{S}^m : C_{ij} = \langle v_i, v_j \rangle \text{ for some } r \ge 1,\ v_1,\dots,v_m \in \R_+^r \}$, with $\cprank(C)$ the minimum such $r$;
+  \item the real completely positive semidefinite cone $\mathcal{CS}_+^m := \{ C \in \mathbb{S}^m : C_{ij} = \tr(A_i A_j) \text{ for some } r \ge 1,\ A_1,\dots,A_m \in \mathbb{S}_+^r \}$, with $\cpsdrank_{\R}(C)$ the minimum such $r$;
+  \item the doubly nonnegative cone $\mathcal{DNN}_m := \{ C \in \mathbb{S}_+^m : C_{ij} \ge 0 \text{ for all } i,j \}$;
+  \item the elliptope $\mathcal{E}_m := \{ C \in \mathbb{S}_+^m : \diag(C) = \mathbf{1}_m \}$.
+\end{itemize}
+Replacing $\mathbb{S}_+^r$ by complex Hermitian PSD matrices $\mathbb{H}_+^r$ yields the same cone $\mathcal{CS}_+^m$, since any $A = R + \ii I \in \mathbb{H}_+^r$ embeds into $\Phi(A) = \frac{1}{\sqrt{2}}\begin{pmatrix} R & -I \\ I & R \end{pmatrix} \in \mathbb{S}_+^{2r}$ with $\tr(\Phi(A)\Phi(B)) = \operatorname{Re}\tr(AB) = \tr(AB)$.
+\end{definition}
+
+\begin{theorem}[Exact finite-sample CKA realizability dictionary]\label{thm:cka-realizability-and-horn-hierarchy--cka-cs-dictionary}\uses{def:cka-realizability-and-horn-hierarchy--cka-metrics,def:cka-realizability-and-horn-hierarchy--matrix-cones}\ReaderCites{cka-realizability-and-horn-hierarchy--laurent2015conic,cka-realizability-and-horn-hierarchy--frenkel2014vector}
+Let $m \ge 1$, $n \ge 2$, and let $C \in \mathbb{S}^m$ satisfy $\diag(C) = \mathbf{1}_m$.
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{General finite-sample CKA:} $C$ is realizable on $n$ samples as the pairwise CKA matrix $(\CKA(K_i, K_j))_{i,j=1}^m$ of $m$ non-degenerate representations $X_1,\dots,X_m$ (or arbitrary PSD kernel Gram matrices $K_1,\dots,K_m \in \mathbb{S}_+^n$) if and only if $C \in \mathcal{CS}_+^m$ and $\cpsdrank_{\R}(C) \le n - 1$. In particular, the minimum sample size realizing $C$ is
+  \begin{equation}\label{eq:cka-realizability-and-horn-hierarchy--nstar-cs}
+    n^*(C) = \cpsdrank_{\R}(C) + 1.
+  \end{equation}
+  For any restricted family of PSD kernels (such as fixed-bandwidth RBF or cosine kernels), $C \in \mathcal{CS}_+^m$ and $\cpsdrank_{\R}(C) \le n - 1$ remain necessary conditions, while sufficiency is established via linear representations $X_i \in \R^{n \times (n-1)}$.
+  \item[\textup{(b)}] \emph{Shared-basis (commuting) CKA:} $C$ is realizable on $n$ samples by $m$ non-degenerate centered Gram matrices $\tilde K_1,\dots,\tilde K_m \in \mathbb{S}_+^n$ that pairwise commute (equivalently, share a common orthonormal eigenbasis on $\mathbf{1}_n^\perp$) if and only if $C \in \mathcal{CP}_m$ and $\cprank(C) \le n - 1$, with minimum sample size
+  \begin{equation}\label{eq:cka-realizability-and-horn-hierarchy--nstar-cp}
+    n^*_{\mathrm{comm}}(C) = \cprank(C) + 1.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Fix an $n \times (n-1)$ matrix $Q$ whose columns form an orthonormal basis of $\mathbf{1}_n^\perp$, so that $Q^T Q = I_{n-1}$ and $Q Q^T = H_n$. The map $\Psi : \mathbb{S}_+^{n-1} \to \{ \tilde K \in \mathbb{S}_+^n : \tilde K \mathbf{1}_n = 0 \}$ given by $\Psi(A) = Q A Q^T$ is a bijection that preserves PSDness, commutativity, and the Frobenius inner product:
+\[
+  \langle Q A Q^T, Q B Q^T \rangle_F = \tr(Q A Q^T Q B Q^T) = \tr(AB) = \langle A, B \rangle_F.
+\]
+For~(a): if $C_{ij} = \CKA(K_i, K_j)$ on $n$ samples, set $A_i := Q^T \tilde K_i Q / \|\tilde K_i\|_F \in \mathbb{S}_+^{n-1}$. Then $\tr(A_i A_j) = C_{ij}$, so $C \in \mathcal{CS}_+^m$ with $\cpsdrank_{\R}(C) \le n - 1$. Conversely, if $C_{ij} = \tr(A_i A_j)$ for $A_1,\dots,A_m \in \mathbb{S}_+^r$ with $r \le n - 1$, pad each $A_i$ with zeros to $\mathbb{S}_+^{n-1}$, set $\tilde K_i := Q A_i Q^T \in \mathbb{S}_+^n$, and factor $\tilde K_i = X_i X_i^T$ with $X_i := Q A_i^{1/2} \in \R^{n \times (n-1)}$. Then $H_n X_i = X_i$, $\|\tilde K_i\|_F = \|A_i\|_F = \sqrt{C_{ii}} = 1 > 0$ (so each $\tilde K_i$ is non-degenerate), and $\CKA(X_i X_i^T, X_j X_j^T) = \tr(A_i A_j) = C_{ij}$. Since $C_{11} = 1$ forces $\cpsdrank_{\R}(C) \ge 1$, taking the minimum over $n \ge 2$ yields~\eqref{eq:cka-realizability-and-horn-hierarchy--nstar-cs}.
+
+For~(b): if $\tilde K_1,\dots,\tilde K_m$ pairwise commute, then $A_i := Q^T \tilde K_i Q / \|\tilde K_i\|_F \in \mathbb{S}_+^{n-1}$ pairwise commute, hence are simultaneously diagonalizable by an orthogonal matrix $U \in O(n-1)$: $A_i = U \diag(v_i) U^T$ with $v_i \in \R_+^{n-1}$ and $\|v_i\|_2 = 1$. Then $C_{ij} = \tr(A_i A_j) = \langle v_i, v_j \rangle$, so $C \in \mathcal{CP}_m$ with $\cprank(C) \le n - 1$. Conversely, if $C_{ij} = \langle v_i, v_j \rangle$ for $v_1,\dots,v_m \in \R_+^r$ with $r \le n - 1$, pad $v_i$ with zeros to $\R_+^{n-1}$ and set $A_i := \diag(v_i) \in \mathbb{S}_+^{n-1}$ and $\tilde K_i := Q A_i Q^T$. Then $\tilde K_1,\dots,\tilde K_m$ are non-degenerate, pairwise commute, and realize $C$, giving~\eqref{eq:cka-realizability-and-horn-hierarchy--nstar-cp}.
+\end{proof}\uses{def:cka-realizability-and-horn-hierarchy--cka-metrics,def:cka-realizability-and-horn-hierarchy--matrix-cones}
+
+\begin{theorem}[Unbiased CKA elliptope collapse]\label{thm:cka-realizability-and-horn-hierarchy--unbiased-cka-elliptope}\evidence{horn-cka-verify}\uses{def:cka-realizability-and-horn-hierarchy--cka-metrics,def:cka-realizability-and-horn-hierarchy--matrix-cones}\ReaderCites{cka-realizability-and-horn-hierarchy--song2012feature,cka-realizability-and-horn-hierarchy--szekely2014partial}
+Let $n \ge 4$ and let $\mathcal{Z}_n := \{ A \in \mathbb{S}^n : \diag(A) = 0,\ A\mathbf{1}_n = 0 \}$, which has dimension $\frac{n(n-3)}{2}$. Let $\mathcal{P}_{\mathcal{Z}_n} : \mathbb{S}^n \to \mathcal{Z}_n$ be the Frobenius orthogonal projection onto $\mathcal{Z}_n$ (the U-centering operator of Sz\'ekely and Rizzo~\cite[Definition~2, Theorem~1]{cka-realizability-and-horn-hierarchy--szekely2014partial}).
+\begin{enumerate}
+  \item[\textup{(a)}] For all $K, L \in \mathbb{S}^n$,
+  \begin{equation}\label{eq:cka-realizability-and-horn-hierarchy--hsic-proj}
+    \widehat{\HSIC}_1(K, L) = \frac{1}{n(n-3)}\langle \mathcal{P}_{\mathcal{Z}_n}(K), \mathcal{P}_{\mathcal{Z}_n}(L) \rangle_F.
+  \end{equation}
+  \item[\textup{(b)}] The restriction $\mathcal{P}_{\mathcal{Z}_n}|_{\mathbb{S}_+^n} : \mathbb{S}_+^n \to \mathcal{Z}_n$ is surjective. Consequently, the set $\mathcal{U}_m(n)$ of $m \times m$ matrices realizable as $(\widehat{\CKA}_1(K_i, K_j))_{i,j=1}^m$ for $K_1,\dots,K_m \in \mathbb{S}_+^n$ is precisely the rank-bounded elliptope
+  \begin{equation}\label{eq:cka-realizability-and-horn-hierarchy--unbiased-elliptope}
+    \mathcal{U}_m(n) = \left\{ C \in \mathcal{E}_m : \rank(C) \le \frac{n(n-3)}{2} \right\},
+  \end{equation}
+  and $\bigcup_{n \ge 4} \mathcal{U}_m(n) = \mathcal{E}_m$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+First note that the $2n$ linear constraints $A_{ii} = 0$ and $(A\mathbf{1}_n)_i = 0$ on $\mathbb{S}^n$ are linearly independent for $n \ge 3$: if $\sum_i \alpha_i A_{ii} + \sum_i \beta_i \sum_j A_{ij} = 0$ for all $A \in \mathbb{S}^n$, then off-diagonal entries give $\beta_i + \beta_j = 0$ for all $i \neq j$, forcing $\beta_i = 0$ for $n \ge 3$ and hence $\alpha_i = 0$. Thus $\dim(\mathcal{Z}_n) = \frac{n(n+1)}{2} - 2n = \frac{n(n-3)}{2} > 0$ for $n \ge 4$.
+
+For~(a): the orthogonal complement of $\mathcal{Z}_n$ in $\mathbb{S}^n$ is $\mathcal{Z}_n^\perp = \{ D + a\mathbf{1}_n^T + \mathbf{1}_n a^T : D \text{ diagonal},\ a \in \R^n \}$. Since $K - \mathring{K}$ is diagonal, $\mathcal{P}_{\mathcal{Z}_n}(K) = \mathcal{P}_{\mathcal{Z}_n}(\mathring{K})$ has the form $\mathring{K} - (a\mathbf{1}_n^T + \mathbf{1}_n a^T) + 2\diag(a)$ for a unique $a \in \R^n$ satisfying $\mathcal{P}_{\mathcal{Z}_n}(K)\mathbf{1}_n = 0$. Expanding the $i$-th row sum gives $(\mathring{K}\mathbf{1}_n)_i - (n-2)a_i - \mathbf{1}_n^T a = 0$; summing over $i$ yields $\mathbf{1}_n^T a = \frac{1}{2(n-1)}\mathbf{1}_n^T \mathring{K}\mathbf{1}_n$, hence
+\[
+  a = \frac{1}{n-2}\!\left(\mathring{K}\mathbf{1}_n - \frac{\mathbf{1}_n^T\mathring{K}\mathbf{1}_n}{2(n-1)}\mathbf{1}_n\right).
+\]
+Using $\langle \mathcal{P}_{\mathcal{Z}_n}(K), \mathcal{P}_{\mathcal{Z}_n}(L) \rangle_F = \langle \mathcal{P}_{\mathcal{Z}_n}(K), \mathring{L} \rangle_F$ and $\diag(\mathring{L}) = 0$, we obtain
+\[
+  \langle \mathcal{P}_{\mathcal{Z}_n}(K), \mathcal{P}_{\mathcal{Z}_n}(L) \rangle_F
+  = \tr(\mathring{K}\mathring{L}) - 2 a^T \mathring{L}\mathbf{1}_n
+  = \tr(\mathring{K}\mathring{L}) - \frac{2}{n-2}\mathbf{1}_n^T\mathring{K}\mathring{L}\mathbf{1}_n + \frac{\mathbf{1}_n^T\mathring{K}\mathbf{1}_n\,\mathbf{1}_n^T\mathring{L}\mathbf{1}_n}{(n-1)(n-2)},
+\]
+which equals $n(n-3)\widehat{\HSIC}_1(K, L)$ by~\eqref{eq:cka-realizability-and-horn-hierarchy--hsic-unbiased}.
+
+For~(b): for any $A \in \mathcal{Z}_n$, $\tr(A) = 0$ implies $\lambda_{\min}(A) \le 0$, so $K := A + |\lambda_{\min}(A)| I_n \in \mathbb{S}_+^n$. Since $I_n \in \mathcal{Z}_n^\perp$, $\mathcal{P}_{\mathcal{Z}_n}(K) = A$, proving surjectivity of $\mathcal{P}_{\mathcal{Z}_n}|_{\mathbb{S}_+^n}$ (analogous to the Euclidean distance-matrix surjectivity of~\cite[Theorem~2]{cka-realizability-and-horn-hierarchy--szekely2014partial}). By~(a), $C \in \mathcal{U}_m(n)$ if and only if $C$ is the Gram matrix of $m$ unit vectors in $\mathcal{Z}_n$ (ensuring strictly positive denominators $\widehat{\HSIC}_1(K_i, K_i) = \frac{1}{n(n-3)}$), which is equivalent to $C \in \mathcal{E}_m$ and $\rank(C) \le \dim(\mathcal{Z}_n) = \frac{n(n-3)}{2}$.
+\end{proof}\uses{def:cka-realizability-and-horn-hierarchy--cka-metrics,def:cka-realizability-and-horn-hierarchy--matrix-cones}
+
+\begin{corollary}[Limits of finite-sample CKA matrices outside finite-sample realizability]\label{cor:cka-realizability-and-horn-hierarchy--finite-vs-population-cka}\uses{thm:cka-realizability-and-horn-hierarchy--cka-cs-dictionary}\ReaderCites{cka-realizability-and-horn-hierarchy--burgdorf2017closure,cka-realizability-and-horn-hierarchy--gribling2018bounds}
+For sufficiently large $m$, there exist correlation matrices $C \in \operatorname{cl}(\mathcal{CS}_+^m) \setminus \mathcal{CS}_+^m$ with $\diag(C) = \mathbf{1}_m$ that are limits of finite-sample CKA matrices (as $n \to \infty$) yet are not realizable as the pairwise CKA matrix of $m$ non-degenerate representations on any finite sample size $n < \infty$.
+\end{corollary}
+
+\begin{proof}
+By Burgdorf, Laurent, and Piovesan~\cite[\S 1]{cka-realizability-and-horn-hierarchy--burgdorf2017closure} (citing Man\v{c}inska and Roberson), closure of $\mathcal{CS}_+^m$ for all $m$ implies closure of the set of bipartite quantum correlations; since bipartite quantum correlations are not closed by Slofstra's theorem (as reported in Gribling, de Laat, and Laurent~\cite[\S 1.1]{cka-realizability-and-horn-hierarchy--gribling2018bounds}), the cone $\mathcal{CS}_+^{m_0}$ is not closed for some integer $m_0$. Moreover, padding any $M_0 \in \operatorname{cl}(\mathcal{CS}_+^{m_0}) \setminus \mathcal{CS}_+^{m_0}$ with zero rows and columns yields a matrix in $\operatorname{cl}(\mathcal{CS}_+^m) \setminus \mathcal{CS}_+^m$ for every $m \ge m_0$ (since $M_0$ is a principal submatrix). Fix any $m \ge m_0$ and choose $M \in \operatorname{cl}(\mathcal{CS}_+^m) \setminus \mathcal{CS}_+^m$.
+
+Since $\mathcal{CS}_+^m \subseteq \mathcal{DNN}_m$ and $\mathcal{DNN}_m$ is closed, $M \in \mathcal{DNN}_m$. Thus any index $i$ with $M_{ii} = 0$ has an all-zero $i$-th row and column. Let $S := \{i \in \{1,\dots,m\} : M_{ii} > 0\}$, which is nonempty because $M \neq 0$, and let $M_S$ be the principal submatrix indexed by $S$. Then $M_S \in \operatorname{cl}(\mathcal{CS}_+^{|S|}) \setminus \mathcal{CS}_+^{|S|}$ (if $M_S \in \mathcal{CS}_+^{|S|}$, padding a PSD realization of $M_S$ with zero matrices for indices outside $S$ would place $M \in \mathcal{CS}_+^m$). Letting $D := \diag(M_{ii})_{i \in S}$, the rescaled matrix $C_S := D^{-1/2} M_S D^{-1/2}$ satisfies $\diag(C_S) = \mathbf{1}_{|S|}$ and $C_S \in \operatorname{cl}(\mathcal{CS}_+^{|S|}) \setminus \mathcal{CS}_+^{|S|}$ because positive diagonal congruence preserves $\mathcal{CS}_+^{|S|}$ and its closure. Duplicating one index of $C_S$ a total of $m - |S|$ times yields a correlation matrix $C \in \operatorname{cl}(\mathcal{CS}_+^m)$ with $\diag(C) = \mathbf{1}_m$ (duplicating an index duplicates the corresponding PSD factor in any approximating sequence); moreover $C \notin \mathcal{CS}_+^m$, since $C_S$ is a principal submatrix of $C$.
+
+Because $C \in \operatorname{cl}(\mathcal{CS}_+^m)$ and $\diag(C) = \mathbf{1}_m$, there is a sequence $M^{(k)} \in \mathcal{CS}_+^m$ with $M^{(k)} \to C$ and $M^{(k)}_{ii} > 0$ for all $i$ and all sufficiently large $k$. Rescaling $C^{(k)} := (\diag M^{(k)})^{-1/2} M^{(k)} (\diag M^{(k)})^{-1/2} \in \mathcal{CS}_+^m$ yields correlation matrices $C^{(k)} \to C$, each realizable as a finite-sample CKA matrix by Theorem~\ref{thm:cka-realizability-and-horn-hierarchy--cka-cs-dictionary}(a), whereas $C \notin \mathcal{CS}_+^m$ implies by Theorem~\ref{thm:cka-realizability-and-horn-hierarchy--cka-cs-dictionary}(a) that no finite sample size $n$ realizes $C$.
+\end{proof}\uses{thm:cka-realizability-and-horn-hierarchy--cka-cs-dictionary}
+\section{Fourier self-duality and the odd-cycle Horn hierarchy}\label{sec:cka-realizability-and-horn-hierarchy--horn-hierarchy}\ReaderFocus{thm:cka-realizability-and-horn-hierarchy--zm-fourier-self-duality}
+
+For an odd integer $m = 2k + 1 \ge 5$, index rows and columns by $\Z_m = \{0, 1, \dots, m-1\}$ and define the cyclic Horn-type functional
+\begin{equation}\label{eq:cka-realizability-and-horn-hierarchy--Fm-def}
+  F_m(C) := \sum_{i \in \Z_m} \bigl(C_{i, i+1} - C_{i, i+k}\bigr), \qquad C \in \mathbb{S}^m.
+\end{equation}
+At $m = 5$ ($k = 2$), $\langle H_5, C \rangle_F = \tr(C) - 2 F_5(C)$, where $H_5 = \circmat(1, -1, 1, 1, -1)$ is the Horn matrix. By Laurent and Piovesan~\cite[\S 3.2, Lemma~3.5 and Theorem~3.7]{cka-realizability-and-horn-hierarchy--laurent2015conic}, every matrix in $\mathcal{CS}_+^5$ supported on the $5$-cycle $C_5$ lies in $\mathcal{CP}_5$ and therefore satisfies $\langle H_5, C \rangle_F \ge 0$; the following proposition gives a direct four-line block-matrix sum-of-squares proof of this inequality.
+
+\begin{proposition}[Block-SOS $C_5$-supported collapse]\label{prop:cka-realizability-and-horn-hierarchy--c5-supported-collapse}\evidence{horn-cka-verify}\uses{def:cka-realizability-and-horn-hierarchy--matrix-cones,sec:cka-realizability-and-horn-hierarchy--horn-hierarchy}\ReaderCites{cka-realizability-and-horn-hierarchy--frenkel2014vector,cka-realizability-and-horn-hierarchy--laurent2015conic}
+Let $A_0, A_1, A_2, A_3, A_4 \in \mathbb{H}_+^r$ ($r \ge 1$) satisfy $\tr(A_i A_{i+2}) = 0$ for all $i \in \Z_5$, and let $C_{ij} = \tr(A_i A_j) \in \mathcal{CS}_+^5$. Then
+\begin{equation}\label{eq:cka-realizability-and-horn-hierarchy--c5-collapse}
+  \langle H_5, C \rangle_F = \sum_{i \in \Z_5} \|A_i\|_F^2 - 2\sum_{i \in \Z_5} \tr(A_i A_{i+1}) \ge 0.
+\end{equation}
+In particular, if $\diag(C) = \mathbf{1}_5$ and $C_{i, i+2} = 0$ for all $i \in \Z_5$, then $F_5(C) \le \frac{5}{2}$, so the $\mathcal{DNN}_5$ matrix $C_{\mathrm{DNN}} = \circmat(1, \phi^{-1}, 0, 0, \phi^{-1})$ (where $\phi = \frac{1+\sqrt{5}}{2}$) lies in $\mathcal{DNN}_5 \setminus \mathcal{CS}_+^5$.
+\end{proposition}
+
+\begin{proof}
+Since $A_i \succeq 0$ and $\tr(A_i A_{i+2}) = \|A_i^{1/2} A_{i+2}^{1/2}\|_F^2 = 0$, we have $A_i A_{i+2} = 0$ for all $i \in \Z_5$. Decompose $\C^r = V_0 \oplus V_0^\perp$ where $V_0 = \operatorname{im}(A_0)$. Because $A_0 A_2 = A_0 A_3 = 0$, the matrices $A_2, A_3$ vanish on $V_0$, so in block form relative to $V_0 \oplus V_0^\perp$:
+\begin{align*}
+  A_0 &= \begin{pmatrix} X_0 & 0 \\ 0 & 0 \end{pmatrix}, &
+  A_2 &= \begin{pmatrix} 0 & 0 \\ 0 & Y_2 \end{pmatrix}, &
+  A_3 &= \begin{pmatrix} 0 & 0 \\ 0 & Y_3 \end{pmatrix}, \\
+  A_1 &= \begin{pmatrix} X_1 & Z_1 \\ Z_1^* & Y_1 \end{pmatrix}, &
+  A_4 &= \begin{pmatrix} X_4 & Z_4 \\ Z_4^* & Y_4 \end{pmatrix},
+\end{align*}
+with $X_j, Y_j \succeq 0$ (if $A_0 = 0$, the $V_0$ blocks are empty and the calculation below holds identically). Moreover, $A_1 A_3 = 0$ gives $Y_1 Y_3 = 0$, $A_2 A_4 = 0$ gives $Y_2 Y_4 = 0$, and $\tr(A_1 A_4) = 0$ gives $\tr(X_1 X_4) + \tr(Y_1 Y_4) + 2\operatorname{Re}\tr(Z_1^* Z_4) = 0$. Substituting $-2\tr(X_1 X_4) = 2\tr(Y_1 Y_4) + 4\operatorname{Re}\tr(Z_1^* Z_4)$ yields the exact identity
+\begin{equation}\label{eq:cka-realizability-and-horn-hierarchy--c5-sos-identity}
+\begin{aligned}
+  \sum_{i \in \Z_5} \|A_i\|_F^2 - 2\sum_{i \in \Z_5} \tr(A_i A_{i+1})
+  &= \|X_0 - X_1 - X_4\|_F^2 + \|Y_1 - Y_2 + Y_3 - Y_4\|_F^2 \\
+  &\quad + 2\|Z_1 + Z_4\|_F^2 + 4\tr(Y_1 Y_4).
+\end{aligned}
+\end{equation}
+Since $Y_1, Y_4 \succeq 0$, every term on the right-hand side of~\eqref{eq:cka-realizability-and-horn-hierarchy--c5-sos-identity} is nonnegative, proving~\eqref{eq:cka-realizability-and-horn-hierarchy--c5-collapse}. Since $F_5(C_{\mathrm{DNN}}) = 5\phi^{-1} = \frac{5(\sqrt{5}-1)}{2} > \frac{5}{2}$, we conclude $C_{\mathrm{DNN}} \notin \mathcal{CS}_+^5$.
+\end{proof}\uses{def:cka-realizability-and-horn-hierarchy--matrix-cones,sec:cka-realizability-and-horn-hierarchy--horn-hierarchy}
+
+\begin{theorem}[$\Z_m$ Fourier self-duality of circulant $\mathcal{CS}_+^m$]\label{thm:cka-realizability-and-horn-hierarchy--zm-fourier-self-duality}\evidence{horn-cka-verify}\uses{def:cka-realizability-and-horn-hierarchy--matrix-cones}\ReaderCites{cka-realizability-and-horn-hierarchy--laurent2015conic}
+Let $m \ge 3$ and let $\mathrm{Circ}_m \subset \mathbb{S}^m$ be the space of real symmetric circulant matrices. Define the discrete cosine Fourier transform $\mathcal{F}_m : \mathrm{Circ}_m \to \mathrm{Circ}_m$ by mapping $C = \circmat(c_0, c_1, \dots, c_{m-1})$ to $\widehat{C} = \circmat(\hat c_0, \hat c_1, \dots, \hat c_{m-1})$, where
+\begin{equation}\label{eq:cka-realizability-and-horn-hierarchy--fourier-map}
+  \hat c_d := \frac{1}{\sqrt{m}} \sum_{j \in \Z_m} \cos\!\left(\frac{2\pi j d}{m}\right) c_j \qquad (d \in \Z_m).
+\end{equation}
+Then $\mathcal{F}_m$ is an orthogonal involution on $\mathrm{Circ}_m$ ($\mathcal{F}_m^2 = \mathrm{id}$ and $\|\mathcal{F}_m(C)\|_F = \|C\|_F$), and the circulant cone $\mathcal{CS}_+^m \cap \mathrm{Circ}_m$ is invariant under $\mathcal{F}_m$:
+\begin{equation}\label{eq:cka-realizability-and-horn-hierarchy--circ-self-dual}
+  C \in \mathcal{CS}_+^m \cap \mathrm{Circ}_m \iff \mathcal{F}_m(C) \in \mathcal{CS}_+^m \cap \mathrm{Circ}_m.
+\end{equation}
+In particular, the $2$-dimensional regular $m$-gon CKA matrix $L_m := \circmat\bigl(\cos^2(\frac{\pi d}{m})\bigr)_{d \in \Z_m}$ is (up to positive scaling) the exact $\Z_m$-Fourier dual of the classical $\mathcal{CP}_m$ cycle-edge matrix $E_m := \circmat(1, \frac{1}{2}, 0, \dots, 0, \frac{1}{2})$:
+\begin{equation}\label{eq:cka-realizability-and-horn-hierarchy--Em-Lm-duality}
+  \mathcal{F}_m(E_m) = \frac{2}{\sqrt{m}}\, L_m.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For real symmetric circulants ($c_{-j} = c_j$), the discrete Fourier transform agrees with the cosine transform $\hat c_d = \frac{1}{\sqrt{m}}\sum_{j \in \Z_m} \omega^{jd} c_j$ ($\omega = e^{2\pi \ii / m}$). By character orthogonality on $\Z_m$, $\sum_{d \in \Z_m} \hat c_d \hat c'_d = \sum_{j \in \Z_m} c_j c'_j$, so $\mathcal{F}_m$ preserves the Frobenius inner product $\langle C, C' \rangle_F = m \sum_{j \in \Z_m} c_j c'_j$ and satisfies $\mathcal{F}_m^2 = \mathrm{id}$. It therefore suffices to prove the forward implication in~\eqref{eq:cka-realizability-and-horn-hierarchy--circ-self-dual}. Let $C = \circmat(c_0,\dots,c_{m-1}) \in \mathcal{CS}_+^m$ be realized by $A_0,\dots,A_{m-1} \in \mathbb{S}_+^r$ ($C_{ij} = \tr(A_i A_j)$). Form the $mr \times mr$ block-diagonal PSD matrices
+\[
+  \widetilde{A}_j := \frac{1}{\sqrt{m}} \diag\bigl(A_j, A_{j+1}, \dots, A_{j+m-1}\bigr) \in \mathbb{S}_+^{mr} \qquad (j \in \Z_m).
+\]
+Then $\tr(\widetilde{A}_i \widetilde{A}_j) = \frac{1}{m}\sum_{s \in \Z_m} C_{i+s, j+s} = C_{ij}$, and $\widetilde{A}_j = U^j \widetilde{A}_0 U^{-j}$ where $U \in O(mr)$ is the block cyclic-shift matrix satisfying $U^m = I_{mr}$.
+
+Diagonalize $U$ over $\C$ into its $\omega^\alpha$-eigenspaces ($\omega = e^{2\pi \ii/m}$, $\alpha \in \Z_m$), and write $\widetilde{A}_0 \in \mathbb{H}_+^{mr}$ as an $m \times m$ block matrix $B = (B_{\alpha,\beta})_{\alpha,\beta \in \Z_m} \succeq 0$. Then $(\widetilde{A}_j)_{\alpha,\beta} = \omega^{j(\alpha-\beta)} B_{\alpha,\beta}$, so
+\[
+  c_j = \tr(\widetilde{A}_0 \widetilde{A}_j)
+  = \sum_{\alpha,\beta \in \Z_m} \omega^{j(\beta-\alpha)} \tr(B_{\alpha,\beta} B_{\beta,\alpha})
+  = \sum_{\alpha,\beta \in \Z_m} \omega^{j(\beta-\alpha)} \|B_{\alpha,\beta}\|_F^2
+  = \sum_{d \in \Z_m} \omega^{jd} w_d,
+\]
+where $w_d := \sum_{\alpha \in \Z_m} \|B_{\alpha, \alpha+d}\|_F^2 = w_{-d}$. By Fourier inversion on $\Z_m$ (using $c_j = c_{-j}$ and $w_d = w_{-d}$), we obtain $\hat c_d = \sqrt{m}\, w_d$.
+
+Now factor the block PSD matrix $B = (B_{\alpha,\beta}) \succeq 0$ as $B = V^* V$ where $V = [V_0, V_1, \dots, V_{m-1}]$ with $V_\alpha \in \C^{R \times r}$, so that $B_{\alpha,\beta} = V_\alpha^* V_\beta$. Setting $G_\alpha := V_\alpha V_\alpha^* \in \mathbb{H}_+^R$, we have
+\[
+  \|B_{\alpha,\beta}\|_F^2 = \tr(V_\beta^* V_\alpha V_\alpha^* V_\beta) = \tr(G_\alpha G_\beta).
+\]
+Hence $w_d = \sum_{\alpha \in \Z_m} \tr(G_\alpha G_{\alpha+d})$ is the $d$-th diagonal of the $m$-fold cyclic sum of the $\mathcal{CS}_+^m$ matrix $(\tr(G_\alpha G_\beta))_{\alpha,\beta \in \Z_m}$. Since $\mathcal{CS}_+^m$ is a convex cone closed under permutation conjugation (and identical over $\R$ and $\C$ by Definition~\ref{def:cka-realizability-and-horn-hierarchy--matrix-cones}), $\mathcal{F}_m(C) = \sqrt{m}\,\circmat(w_0,\dots,w_{m-1}) \in \mathcal{CS}_+^m$.
+
+Finally, for $m \ge 3$ and $E_m = \circmat(1, \frac{1}{2}, 0, \dots, 0, \frac{1}{2})$,~\eqref{eq:cka-realizability-and-horn-hierarchy--fourier-map} gives
+\[
+  \widehat{(E_m)}_d = \frac{1}{\sqrt{m}}\!\left(1 + \cos\!\left(\frac{2\pi d}{m}\right)\right) = \frac{2}{\sqrt{m}}\cos^2\!\left(\frac{\pi d}{m}\right),
+\]
+proving~\eqref{eq:cka-realizability-and-horn-hierarchy--Em-Lm-duality}.
+\end{proof}\uses{def:cka-realizability-and-horn-hierarchy--matrix-cones}
+
+\begin{theorem}[Five-model Horn--CKA hierarchy, sharp sample size, and noise robustness]\label{thm:cka-realizability-and-horn-hierarchy--five-model-horn-hierarchy}\evidence{horn-cka-verify}\uses{thm:cka-realizability-and-horn-hierarchy--cka-cs-dictionary,thm:cka-realizability-and-horn-hierarchy--zm-fourier-self-duality}\ReaderCites{cka-realizability-and-horn-hierarchy--maxfield1962matrices,cka-realizability-and-horn-hierarchy--hall1963copositive,cka-realizability-and-horn-hierarchy--laurent2015conic,cka-realizability-and-horn-hierarchy--fawzi2015positive,cka-realizability-and-horn-hierarchy--frenkel2014vector}
+Let $F_5(C) = \sum_{i \in \Z_5} (C_{i,i+1} - C_{i,i+2})$ over correlation matrices ($\diag(C) = \mathbf{1}_5$).
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Threshold $m \le 4$:} For every $m \le 4$, $\mathcal{CP}_m = \mathcal{CS}_+^m = \mathcal{DNN}_m$.
+  \item[\textup{(b)}] \emph{Shared-basis ceiling:} $\max_{C \in \mathcal{CP}_5,\,\diag(C)=\mathbf{1}_5} F_5(C) = \frac{5}{2}$.
+  \item[\textup{(c)}] \emph{Non-commuting CKA lower bound and sharp minimum sample size:}
+  \[
+    \sup_{C \in \mathcal{CS}_+^5,\,\diag(C)=\mathbf{1}_5} F_5(C) \ge \frac{5\sqrt{5}}{4} \approx 2.795085,
+  \]
+  attained by $L_5 = \circmat\bigl(1, \frac{3+\sqrt{5}}{8}, \frac{3-\sqrt{5}}{8}, \frac{3-\sqrt{5}}{8}, \frac{3+\sqrt{5}}{8}\bigr)$ on $n = 3$ samples via five $1$-dimensional centered representations $X_j = Q(\cos(j\pi/5), \sin(j\pi/5))^T \in \R^{3 \times 1}$ ($j = 0,\dots,4$, where $Q \in \R^{3 \times 2}$ has orthonormal columns spanning $\mathbf{1}_3^\perp$). Moreover, $n_{\min} = 3$ is the exact minimum sample size for which $F_5(C) > \frac{5}{2}$ is achievable.
+  \item[\textup{(d)}] \emph{$\mathcal{DNN}_5$ ceiling:} $\max_{C \in \mathcal{DNN}_5,\,\diag(C)=\mathbf{1}_5} F_5(C) = \frac{5(\sqrt{5}-1)}{2} \approx 3.090170$, attained by $C_{\mathrm{DNN}} = \circmat(1, \phi^{-1}, 0, 0, \phi^{-1})$, every $4 \times 4$ principal submatrix of which lies in $\mathcal{CP}_4 = \mathcal{CS}_+^4$.
+  \item[\textup{(e)}] \emph{Noise robustness of the shared-basis test:} For any $\lambda \in [0, 1)$, the depolarized or common-mode-drifted CKA matrices $C_{\mathrm{iso}}(\lambda) = (1-\lambda) L_5 + \lambda I_5$ and $C_{\mathrm{cm}}(\lambda) = (1-\lambda) L_5 + \lambda J_5$ lie in $\mathcal{CS}_+^5$ and violate the shared-basis bound $F_5(C) \le \frac{5}{2}$ if and only if
+  \begin{equation}\label{eq:cka-realizability-and-horn-hierarchy--noise-threshold}
+    \lambda < \lambda_* := 1 - \frac{2}{\sqrt{5}} = \frac{5 - 2\sqrt{5}}{5} \approx 0.105573.
+  \end{equation}
+  Likewise, any empirical estimate $\widehat{C}$ of $L_5$ with entrywise error $\max_{i \neq j} |\widehat{C}_{ij} - (L_5)_{ij}| < \delta_* := \frac{\sqrt{5}-2}{8} \approx 0.029508$ certifies $F_5(\widehat{C}) > \frac{5}{2}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(a) is the classical equality $\mathcal{CP}_m = \mathcal{DNN}_m$ for $m \le 4$~\cite{cka-realizability-and-horn-hierarchy--maxfield1962matrices} together with $\mathcal{CP}_m \subseteq \mathcal{CS}_+^m \subseteq \mathcal{DNN}_m$.
+Part~(b) follows from copositivity of the Horn matrix $H_5$~\cite{cka-realizability-and-horn-hierarchy--hall1963copositive} (cited via~\cite{cka-realizability-and-horn-hierarchy--frenkel2014vector}): for any $C \in \mathcal{CP}_5$ with $\diag(C) = \mathbf{1}_5$, $5 - 2 F_5(C) = \langle H_5, C \rangle_F \ge 0$, with equality at $E_5 = \circmat(1, \frac{1}{2}, 0, 0, \frac{1}{2}) = \frac{1}{2}\sum_{i \in \Z_5}(e_i + e_{i+1})(e_i + e_{i+1})^T \in \mathcal{CP}_5$.
+
+For~(c): $X_j \in \R^{3 \times 1}$ satisfies $\mathbf{1}_3^T X_j = 0$ and $\|X_j X_j^T\|_F = \|X_j\|_2^2 = 1$, so
+\[
+  \CKA(X_i X_i^T, X_j X_j^T) = \langle X_i, X_j \rangle^2 = \cos^2\!\bigl((i-j)\pi/5\bigr) = (L_5)_{ij},
+\]
+giving $F_5(L_5) = 5(\cos^2(\pi/5) - \cos^2(2\pi/5)) = \frac{5\sqrt{5}}{4}$ (the $\mathcal{CS}_+^5$ matrix $L_5$ was constructed in~\cite[\S 8]{cka-realizability-and-horn-hierarchy--fawzi2015positive} and~\cite[\S 3.2]{cka-realizability-and-horn-hierarchy--laurent2015conic}, and its inner product with $H_5$ was evaluated in~\cite[\S 3.2]{cka-realizability-and-horn-hierarchy--laurent2015conic}). For $n = 2$, $\dim(\mathbf{1}_2^\perp) = 1$, so every non-degenerate centered Gram matrix on $2$ samples is a positive multiple of $\bigl(\begin{smallmatrix} 1 & -1 \\ -1 & 1 \end{smallmatrix}\bigr)$, forcing $C = J_5$ and $F_5(C) = 0 \le \frac{5}{2}$. Thus $n_{\min} = 3$.
+
+Part~(d) is the $k = 2$ case of Theorem~\ref{thm:cka-realizability-and-horn-hierarchy--odd-cycle-dnn-exact}(a) below, and every $4 \times 4$ principal submatrix of $C_{\mathrm{DNN}}$ lies in $\mathcal{DNN}_4 = \mathcal{CP}_4$ by~(a).
+For~(e): since $I_5, J_5 \in \mathcal{CP}_5 \subset \mathcal{CS}_+^5$ and $\mathcal{CS}_+^5$ is convex, $C_{\mathrm{iso}}(\lambda), C_{\mathrm{cm}}(\lambda) \in \mathcal{CS}_+^5$. Because $F_5(I_5) = F_5(J_5) = 0$, both satisfy $F_5 = (1-\lambda)\frac{5\sqrt{5}}{4} > \frac{5}{2} \iff \lambda < 1 - \frac{2}{\sqrt{5}}$. Finally, $F_5(\widehat{C}) = \sum_{i \in \Z_5} (\widehat{C}_{i,i+1} - \widehat{C}_{i,i+2})$ has $10$ off-diagonal terms of unit weight, so $|F_5(\widehat{C}) - F_5(L_5)| \le 10 \max_{i \neq j} |\widehat{C}_{ij} - (L_5)_{ij}| < 10\delta_* = \frac{5\sqrt{5}}{4} - \frac{5}{2}$.
+\end{proof}\uses{thm:cka-realizability-and-horn-hierarchy--cka-cs-dictionary,thm:cka-realizability-and-horn-hierarchy--odd-cycle-dnn-exact}
+
+\begin{theorem}[Odd-cycle Horn--CKA family]\label{thm:cka-realizability-and-horn-hierarchy--odd-cycle-dnn-exact}\evidence{horn-cka-verify}\uses{def:cka-realizability-and-horn-hierarchy--matrix-cones,sec:cka-realizability-and-horn-hierarchy--horn-hierarchy}
+Let $m = 2k + 1 \ge 5$ ($k \ge 2$) and $F_m(C) = \sum_{i \in \Z_m} (C_{i,i+1} - C_{i,i+k})$.
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Exact $\mathcal{DNN}_m$ ceiling:}
+  \begin{equation}\label{eq:cka-realizability-and-horn-hierarchy--dnn-odd-exact}
+    \max_{C \in \mathcal{DNN}_m,\,\diag(C)=\mathbf{1}_m} F_m(C) = m\!\left(2\cos\!\left(\frac{\pi}{m}\right) - 1\right),
+  \end{equation}
+  attained by the rank-$3$ matrix $C^* \in \mathcal{DNN}_m$ with entries $C^*_{ij} = \frac{\cos(2\pi(i-j)/m) + \cos(\pi/m)}{1 + \cos(\pi/m)}$.
+  \item[\textup{(b)}] \emph{$\mathcal{CP}_m$ path witness:} The cyclic sum $C_{\mathrm{path}} = \sum_{s \in \Z_m} (P_m^s x)(P_m^s x)^T \in \mathcal{CP}_m$ (where $P_m$ is the cyclic-shift permutation matrix) of $x_i = \sqrt{\frac{2}{k+1}}\sin(\frac{\pi(i+1)}{k+1})$ ($0 \le i \le k-1$, $x_i = 0$ otherwise) satisfies $\diag(C_{\mathrm{path}}) = \mathbf{1}_m$ and
+  \begin{equation}\label{eq:cka-realizability-and-horn-hierarchy--cp-odd-lower}
+    F_m(C_{\mathrm{path}}) = m \cos\!\left(\frac{\pi}{k+1}\right).
+  \end{equation}
+  \item[\textup{(c)}] \emph{$\mathcal{CS}_+^m$ regular $m$-gon witness and asymptotic relative position:} The $2$-dimensional regular $m$-gon CKA matrix $L_m = \circmat(\cos^2(\pi d/m))_{d \in \Z_m} \in \mathcal{CS}_+^m$ satisfies
+  \begin{equation}\label{eq:cka-realizability-and-horn-hierarchy--cs-odd-lower}
+    F_m(L_m) = m\!\left(\cos^2\!\left(\frac{\pi}{m}\right) - \sin^2\!\left(\frac{\pi}{2m}\right)\right).
+  \end{equation}
+  Consequently, the relative position $\rho_m := \frac{F_m(L_m) - F_m(C_{\mathrm{path}})}{F_m(C^*) - F_m(C_{\mathrm{path}})}$ equals $\frac{1}{2}$ at $m = 5$ and satisfies $\lim_{k \to \infty} \rho_{2k+1} = \frac{3}{4}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(a): let $c := \cos(\frac{\pi}{m}) \in (\frac{1}{2}, 1)$ and $t := 2c - 1$. Because $\cos(\frac{2\pi d}{m}) \ge \cos(\frac{2\pi k}{m}) = -c$ for all $d \in \Z_m$, $C^*$ is entrywise nonnegative with $C^*_{i,i+k} = 0$, $C^*_{ii} = 1$, and $C^*_{i,i+1} = \frac{2c^2 - 1 + c}{1+c} = 2c - 1 = t$. Moreover, $C^* = \frac{c}{1+c} J_m + \frac{1}{1+c}(\cos(\frac{2\pi(i-j)}{m}))_{i,j} \succeq 0$ has rank $3$, so $C^* \in \mathcal{DNN}_m$ and $F_m(C^*) = m t$.
+
+For the upper bound in~(a), let $A_m$ and $B_m$ be the adjacency matrices of the distance-$1$ and distance-$k$ cycles on $\Z_m$, so $F_m(C) = \frac{1}{2}\langle A_m - B_m, C \rangle_F$. Set $\beta := c - \frac{1}{2} > 0$ and $S := t I_m - \frac{1}{2} A_m + (\frac{1}{2} - \beta) B_m$. Using $\cos(\frac{2\pi k j}{m}) = (-1)^j \cos(\frac{\pi j}{m})$, the $j$-th circulant eigenvalue of $S$ ($0 \le j \le k$) is
+\[
+  \lambda_j(S) = (2c - 1) - \cos\!\left(\frac{2\pi j}{m}\right) + (2 - 2c)(-1)^j \cos\!\left(\frac{\pi j}{m}\right).
+\]
+At $j = 0$, $\lambda_0(S) = (2c-1) - 1 + (2-2c) = 0$. Writing $x_j := \cos(\frac{\pi j}{m}) \in (0, c]$ for $1 \le j \le k$ and $\cos(\frac{2\pi j}{m}) = 2x_j^2 - 1$, we have
+\[
+  \lambda_j(S) = 2\bigl(c - x_j^2 + (1-c)(-1)^j x_j\bigr) =
+  \begin{cases}
+    2(c - x_j)(1 + x_j) \ge 0 & j \text{ odd}, \\
+    2(c + x_j)(1 - x_j) > 0 & j \text{ even},
+  \end{cases}
+\]
+with equality at $j = 1$ ($x_1 = c$). Hence $S \succeq 0$ and $\beta B_m \ge 0$. For any $C \in \mathcal{DNN}_m$ with $\diag(C) = \mathbf{1}_m$,
+\[
+  m t - F_m(C) = \langle t I_m - \tfrac{1}{2}(A_m - B_m), C \rangle_F = \langle S, C \rangle_F + \beta \langle B_m, C \rangle_F \ge 0,
+\]
+proving~\eqref{eq:cka-realizability-and-horn-hierarchy--dnn-odd-exact}.
+
+For~(b): $\|x\|_2^2 = \frac{2}{k+1}\sum_{i=1}^k \sin^2(\frac{\pi i}{k+1}) = 1$, so $\diag(C_{\mathrm{path}}) = \mathbf{1}_m$. No two indices in $\{0,\dots,k-1\}$ have cyclic distance $k$ in $\Z_{2k+1}$, so $x_i x_{i+k} = 0$ for all $i$, while $x$ is the top unit eigenvector of the path graph $P_k$ with eigenvalue $2\cos(\frac{\pi}{k+1})$, giving $\sum_i x_i x_{i+1} = \cos(\frac{\pi}{k+1})$ and~\eqref{eq:cka-realizability-and-horn-hierarchy--cp-odd-lower}.
+
+For~(c): $\cos(\frac{k\pi}{2k+1}) = \sin(\frac{\pi}{2(2k+1)})$ gives~\eqref{eq:cka-realizability-and-horn-hierarchy--cs-odd-lower}. As $m = 2k+1 \to \infty$, Taylor expansion yields $F_m(C_{\mathrm{path}})/m = 1 - \frac{2\pi^2}{m^2} + O(m^{-3})$, $F_m(L_m)/m = 1 - \frac{5\pi^2}{4m^2} + O(m^{-4})$, and $F_m(C^*)/m = 1 - \frac{\pi^2}{m^2} + O(m^{-4})$, whence $\rho_m \to \frac{2 - 5/4}{2 - 1} = \frac{3}{4}$.
+\end{proof}\uses{def:cka-realizability-and-horn-hierarchy--matrix-cones,sec:cka-realizability-and-horn-hierarchy--horn-hierarchy}
+\section{Limits}\label{sec:cka-realizability-and-horn-hierarchy--limits}\ReaderFocus{thm:cka-realizability-and-horn-hierarchy--five-model-horn-hierarchy}
+
+The results of this chapter leave four explicit boundaries. First, Theorem~\ref{thm:cka-realizability-and-horn-hierarchy--five-model-horn-hierarchy}(c) proves only the lower bound $\sup_{C \in \mathcal{CS}_+^5,\,\diag(C)=\mathbf{1}_5} F_5(C) \ge \frac{5\sqrt{5}}{4}$; whether the matching global upper bound $F_5(C) \le \frac{5\sqrt{5}}{4}$ holds over all $C \in \mathcal{CS}_+^5$ with $\diag(C) = \mathbf{1}_5$ of arbitrary cpsd-rank $r \ge 1$ is not established here. Second, for odd $m = 2k + 1 \ge 7$, Theorem~\ref{thm:cka-realizability-and-horn-hierarchy--odd-cycle-dnn-exact} establishes the exact $\mathcal{DNN}_m$ ceiling, whereas parts~(b) and~(c) provide explicit $\mathcal{CP}_m$ and $\mathcal{CS}_+^m$ lower-bound witnesses; optimality of those witnesses for $k \ge 3$ is not proved here.
+
+Third, in Theorem~\ref{thm:cka-realizability-and-horn-hierarchy--cka-cs-dictionary}(a), membership $C \in \mathcal{CS}_+^m$ with $\cpsdrank_{\R}(C) \le n - 1$ is necessary for every PSD kernel family (including RBF, polynomial, and cosine kernels), but sufficiency is proved by constructing linear representations $X_i \in \R^{n \times (n-1)}$ (arbitrary centered PSD Gram matrices), not Gram matrices restricted to a fixed parametric kernel family such as fixed-bandwidth RBF. Fourth, Corollary~\ref{cor:cka-realizability-and-horn-hierarchy--finite-vs-population-cka} establishes correlation matrices in $\operatorname{cl}(\mathcal{CS}_+^m) \setminus \mathcal{CS}_+^m$ that are limits of finite-sample CKA matrices as $n \to \infty$; it does not claim that every element of $\operatorname{cl}(\mathcal{CS}_+^m)$ is realized by positive Hilbert--Schmidt integral operators on $L^2$.
+
+Every theorem, proposition, and corollary in this chapter has a self-contained mathematical proof (importing only the explicitly cited results). The companion verification script checks the explicit witnesses, identities, and dual certificates in deterministic floating-point arithmetic.
+{\microtypesetup{protrusion=false}
+\begin{thebibliography}{10}
+
+\bibitem{cka-realizability-and-horn-hierarchy--burgdorf2017closure}
+Sabine Burgdorf, Monique Laurent, and Teresa Piovesan.
+\newblock On the closure of the completely positive semidefinite cone and
+  linear approximations to quantum colorings.
+\newblock {\em Electronic Journal of Linear Algebra}, 32:15--40, 2017.
+\newblock Numbering of
+  \href{https://arxiv.org/abs/1502.02842v1}{\texttt{arXiv:1502.02842v1}}.
+
+\bibitem{cka-realizability-and-horn-hierarchy--cortes2012algorithms}
+Corinna Cortes, Mehryar Mohri, and Afshin Rostamizadeh.
+\newblock Algorithms for learning kernels based on centered alignment.
+\newblock {\em Journal of Machine Learning Research}, 13:795--828, 2012.
+
+\bibitem{cka-realizability-and-horn-hierarchy--fawzi2015positive}
+Hamza Fawzi, Jo{\~a}o Gouveia, Pablo~A. Parrilo, Richard~Z. Robinson, and
+  Rekha~R. Thomas.
+\newblock Positive semidefinite rank.
+\newblock {\em Mathematical Programming}, 153(1):133--177, 2015.
+\newblock Numbering of
+  \href{https://arxiv.org/abs/1407.4095v1}{\texttt{arXiv:1407.4095v1}}.
+
+\bibitem{cka-realizability-and-horn-hierarchy--frenkel2014vector}
+P{\'e}ter~E. Frenkel and Mih{\'a}ly Weiner.
+\newblock On vector configurations that can be realized in the cone of positive
+  matrices.
+\newblock {\em Linear Algebra and its Applications}, 459:465--474, 2014.
+\newblock \href{https://arxiv.org/abs/1004.0686}{\texttt{arXiv:1004.0686}}.
+
+\bibitem{cka-realizability-and-horn-hierarchy--gribling2017matrices}
+Sander Gribling, David de~Laat, and Monique Laurent.
+\newblock Matrices with high completely positive semidefinite rank.
+\newblock {\em Linear Algebra and its Applications}, 513:122--148, 2017.
+\newblock \href{https://arxiv.org/abs/1605.00988}{\texttt{arXiv:1605.00988}}.
+
+\bibitem{cka-realizability-and-horn-hierarchy--gribling2018bounds}
+Sander Gribling, David de~Laat, and Monique Laurent.
+\newblock Bounds on entanglement dimensions and quantum graph parameters via
+  noncommutative polynomial optimization.
+\newblock {\em Mathematical Programming}, 170(1):5--42, 2018.
+\newblock Numbering of
+  \href{https://arxiv.org/abs/1708.09696v2}{\texttt{arXiv:1708.09696v2}}.
+
+\bibitem{cka-realizability-and-horn-hierarchy--hall1963copositive}
+Marshall Hall and Morris Newman.
+\newblock Copositive and completely positive quadratic forms.
+\newblock {\em Mathematical Proceedings of the Cambridge Philosophical
+  Society}, 59(2):329--339, 1963.
+
+\bibitem{cka-realizability-and-horn-hierarchy--harvey2023duality}
+Sarah~E. Harvey, Brett~W. Larsen, and Alex~H. Williams.
+\newblock Duality of bures and shape distances with implications for comparing
+  neural representations, 2023.
+\newblock \href{https://arxiv.org/abs/2311.11436}{\texttt{arXiv:2311.11436}}.
+
+\bibitem{cka-realizability-and-horn-hierarchy--kornblith2019similarity}
+Simon Kornblith, Mohammad Norouzi, Honglak Lee, and Geoffrey Hinton.
+\newblock Similarity of neural network representations revisited.
+\newblock In {\em Proceedings of the 36th International Conference on Machine
+  Learning (ICML)}, volume~97 of {\em PMLR}, pages 3519--3529, 2019.
+\newblock \href{https://arxiv.org/abs/1905.00414}{\texttt{arXiv:1905.00414}}.
+
+\bibitem{cka-realizability-and-horn-hierarchy--laurent2015conic}
+Monique Laurent and Teresa Piovesan.
+\newblock Conic approach to quantum graph parameters using linear optimization
+  over the completely positive semidefinite cone.
+\newblock {\em SIAM Journal on Optimization}, 25(4):2461--2493, 2015.
+\newblock Numbering of
+  \href{https://arxiv.org/abs/1312.6643v6}{\texttt{arXiv:1312.6643v6}}.
+
+\bibitem{cka-realizability-and-horn-hierarchy--maxfield1962matrices}
+John~E. Maxfield and Henryk Minc.
+\newblock On the matrix equation $x'x = a$.
+\newblock {\em Proceedings of the Edinburgh Mathematical Society},
+  13(2):125--129, 1962.
+
+\bibitem{cka-realizability-and-horn-hierarchy--prakash2018completely}
+Anupam Prakash, Jamie Sikora, Antonios Varvitsiotis, and Zhaohui Wei.
+\newblock Completely positive semidefinite rank.
+\newblock {\em Mathematical Programming}, 171(1--2):397--431, 2018.
+\newblock \href{https://arxiv.org/abs/1604.07199}{\texttt{arXiv:1604.07199}}.
+
+\bibitem{cka-realizability-and-horn-hierarchy--song2012feature}
+Le~Song, Alex Smola, Arthur Gretton, Justin Bedo, and Karsten Borgwardt.
+\newblock Feature selection via dependence maximization.
+\newblock {\em Journal of Machine Learning Research}, 13(47):1393--1434, 2012.
+
+\bibitem{cka-realizability-and-horn-hierarchy--szekely2014partial}
+G{\'a}bor~J. Sz{\'e}kely and Maria~L. Rizzo.
+\newblock Partial distance correlation with methods for dissimilarities.
+\newblock {\em The Annals of Statistics}, 42(6):2382--2412, 2014.
+\newblock Numbering of
+  \href{https://arxiv.org/abs/1310.2926v3}{\texttt{arXiv:1310.2926v3}}.
+
+\end{thebibliography}
+}
+\endgroup

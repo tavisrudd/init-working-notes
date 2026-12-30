@@ -1,0 +1,96 @@
+\section{Conic realizability of multi-model CKA matrices}\label{sec:cka-dictionary}\ReaderFocus{thm:cka-cs-dictionary}
+
+Let $\mathbb{S}^n$ denote the real vector space of $n \times n$ real symmetric matrices with Frobenius inner product $\langle A, B \rangle_F = \tr(AB)$ and norm $\|A\|_F = \sqrt{\tr(A^2)}$, and let $\mathbb{S}_+^n \subset \mathbb{S}^n$ be the cone of positive semidefinite (PSD) matrices. Let $\mathbf{1}_n \in \R^n$ be the all-ones vector and $H_n = I_n - \frac{1}{n}\mathbf{1}_n\mathbf{1}_n^T$ be the centering projection onto $\mathbf{1}_n^\perp$.
+
+\begin{definition}[Biased and unbiased CKA]\label{def:cka-metrics}\uses{sec:cka-dictionary}\ReaderCites{kornblith2019similarity,song2012feature}
+For $n \ge 2$ samples, a representation $X \in \R^{n \times d}$ has Gram matrix $K_X = X X^T \in \mathbb{S}_+^n$ and centered Gram matrix $\tilde K_X = H_n K_X H_n \in \mathbb{S}_+^n$. More generally, any positive semidefinite kernel Gram matrix $K \in \mathbb{S}_+^n$ has centered Gram matrix $\tilde K = H_n K H_n$. For two non-degenerate centered Gram matrices ($\tilde K \neq 0$, $\tilde L \neq 0$), their (biased) Centered Kernel Alignment (CKA) is
+\begin{equation}\label{eq:cka-def}
+  \CKA(K, L) := \frac{\langle \tilde K, \tilde L \rangle_F}{\|\tilde K\|_F \|\tilde L\|_F} \in [0, 1].
+\end{equation}
+For $n \ge 4$, let $\mathring{K}$ denote $K$ with its diagonal zeroed out ($\mathring{K}_{ii} = 0$, $\mathring{K}_{ij} = K_{ij}$ for $i \neq j$). Song et al.'s unbiased HSIC estimator is
+\begin{equation}\label{eq:hsic-unbiased}
+  \widehat{\HSIC}_1(K, L) := \frac{1}{n(n-3)}\!\left(\tr(\mathring{K}\mathring{L}) + \frac{\mathbf{1}_n^T \mathring{K}\mathbf{1}_n\,\mathbf{1}_n^T\mathring{L}\mathbf{1}_n}{(n-1)(n-2)} - \frac{2}{n-2}\mathbf{1}_n^T\mathring{K}\mathring{L}\mathbf{1}_n\right),
+\end{equation}
+and the unbiased CKA is $\widehat{\CKA}_1(K, L) := \widehat{\HSIC}_1(K, L) / \sqrt{\widehat{\HSIC}_1(K, K)\widehat{\HSIC}_1(L, L)}$ whenever the denominator is nonzero.
+\end{definition}
+
+\begin{definition}[Matrix cones and factorization ranks]\label{def:matrix-cones}\uses{sec:cka-dictionary}\ReaderCites{laurent2015conic,prakash2018completely}
+For $m \ge 1$, define three nested convex cones in $\mathbb{S}^m$ together with the elliptope (whose unit-diagonal constraint yields the nested correlation slices $\mathcal{CP}_m \cap \mathcal{E}_m \subseteq \mathcal{CS}_+^m \cap \mathcal{E}_m \subseteq \mathcal{DNN}_m \cap \mathcal{E}_m \subseteq \mathcal{E}_m$):
+\begin{itemize}
+  \item the completely positive cone $\mathcal{CP}_m := \{ C \in \mathbb{S}^m : C_{ij} = \langle v_i, v_j \rangle \text{ for some } r \ge 1,\ v_1,\dots,v_m \in \R_+^r \}$, with $\cprank(C)$ the minimum such $r$;
+  \item the real completely positive semidefinite cone $\mathcal{CS}_+^m := \{ C \in \mathbb{S}^m : C_{ij} = \tr(A_i A_j) \text{ for some } r \ge 1,\ A_1,\dots,A_m \in \mathbb{S}_+^r \}$, with $\cpsdrank_{\R}(C)$ the minimum such $r$;
+  \item the doubly nonnegative cone $\mathcal{DNN}_m := \{ C \in \mathbb{S}_+^m : C_{ij} \ge 0 \text{ for all } i,j \}$;
+  \item the elliptope $\mathcal{E}_m := \{ C \in \mathbb{S}_+^m : \diag(C) = \mathbf{1}_m \}$.
+\end{itemize}
+Replacing $\mathbb{S}_+^r$ by complex Hermitian PSD matrices $\mathbb{H}_+^r$ yields the same cone $\mathcal{CS}_+^m$, since any $A = R + \ii I \in \mathbb{H}_+^r$ embeds into $\Phi(A) = \frac{1}{\sqrt{2}}\begin{pmatrix} R & -I \\ I & R \end{pmatrix} \in \mathbb{S}_+^{2r}$ with $\tr(\Phi(A)\Phi(B)) = \operatorname{Re}\tr(AB) = \tr(AB)$.
+\end{definition}
+
+\begin{theorem}[Exact finite-sample CKA realizability dictionary]\label{thm:cka-cs-dictionary}\uses{def:cka-metrics,def:matrix-cones}\ReaderCites{laurent2015conic,frenkel2014vector}
+Let $m \ge 1$, $n \ge 2$, and let $C \in \mathbb{S}^m$ satisfy $\diag(C) = \mathbf{1}_m$.
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{General finite-sample CKA:} $C$ is realizable on $n$ samples as the pairwise CKA matrix $(\CKA(K_i, K_j))_{i,j=1}^m$ of $m$ non-degenerate representations $X_1,\dots,X_m$ (or arbitrary PSD kernel Gram matrices $K_1,\dots,K_m \in \mathbb{S}_+^n$) if and only if $C \in \mathcal{CS}_+^m$ and $\cpsdrank_{\R}(C) \le n - 1$. In particular, the minimum sample size realizing $C$ is
+  \begin{equation}\label{eq:nstar-cs}
+    n^*(C) = \cpsdrank_{\R}(C) + 1.
+  \end{equation}
+  For any restricted family of PSD kernels (such as fixed-bandwidth RBF or cosine kernels), $C \in \mathcal{CS}_+^m$ and $\cpsdrank_{\R}(C) \le n - 1$ remain necessary conditions, while sufficiency is established via linear representations $X_i \in \R^{n \times (n-1)}$.
+  \item[\textup{(b)}] \emph{Shared-basis (commuting) CKA:} $C$ is realizable on $n$ samples by $m$ non-degenerate centered Gram matrices $\tilde K_1,\dots,\tilde K_m \in \mathbb{S}_+^n$ that pairwise commute (equivalently, share a common orthonormal eigenbasis on $\mathbf{1}_n^\perp$) if and only if $C \in \mathcal{CP}_m$ and $\cprank(C) \le n - 1$, with minimum sample size
+  \begin{equation}\label{eq:nstar-cp}
+    n^*_{\mathrm{comm}}(C) = \cprank(C) + 1.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Fix an $n \times (n-1)$ matrix $Q$ whose columns form an orthonormal basis of $\mathbf{1}_n^\perp$, so that $Q^T Q = I_{n-1}$ and $Q Q^T = H_n$. The map $\Psi : \mathbb{S}_+^{n-1} \to \{ \tilde K \in \mathbb{S}_+^n : \tilde K \mathbf{1}_n = 0 \}$ given by $\Psi(A) = Q A Q^T$ is a bijection that preserves PSDness, commutativity, and the Frobenius inner product:
+\[
+  \langle Q A Q^T, Q B Q^T \rangle_F = \tr(Q A Q^T Q B Q^T) = \tr(AB) = \langle A, B \rangle_F.
+\]
+For~(a): if $C_{ij} = \CKA(K_i, K_j)$ on $n$ samples, set $A_i := Q^T \tilde K_i Q / \|\tilde K_i\|_F \in \mathbb{S}_+^{n-1}$. Then $\tr(A_i A_j) = C_{ij}$, so $C \in \mathcal{CS}_+^m$ with $\cpsdrank_{\R}(C) \le n - 1$. Conversely, if $C_{ij} = \tr(A_i A_j)$ for $A_1,\dots,A_m \in \mathbb{S}_+^r$ with $r \le n - 1$, pad each $A_i$ with zeros to $\mathbb{S}_+^{n-1}$, set $\tilde K_i := Q A_i Q^T \in \mathbb{S}_+^n$, and factor $\tilde K_i = X_i X_i^T$ with $X_i := Q A_i^{1/2} \in \R^{n \times (n-1)}$. Then $H_n X_i = X_i$, $\|\tilde K_i\|_F = \|A_i\|_F = \sqrt{C_{ii}} = 1 > 0$ (so each $\tilde K_i$ is non-degenerate), and $\CKA(X_i X_i^T, X_j X_j^T) = \tr(A_i A_j) = C_{ij}$. Since $C_{11} = 1$ forces $\cpsdrank_{\R}(C) \ge 1$, taking the minimum over $n \ge 2$ yields~\eqref{eq:nstar-cs}.
+
+For~(b): if $\tilde K_1,\dots,\tilde K_m$ pairwise commute, then $A_i := Q^T \tilde K_i Q / \|\tilde K_i\|_F \in \mathbb{S}_+^{n-1}$ pairwise commute, hence are simultaneously diagonalizable by an orthogonal matrix $U \in O(n-1)$: $A_i = U \diag(v_i) U^T$ with $v_i \in \R_+^{n-1}$ and $\|v_i\|_2 = 1$. Then $C_{ij} = \tr(A_i A_j) = \langle v_i, v_j \rangle$, so $C \in \mathcal{CP}_m$ with $\cprank(C) \le n - 1$. Conversely, if $C_{ij} = \langle v_i, v_j \rangle$ for $v_1,\dots,v_m \in \R_+^r$ with $r \le n - 1$, pad $v_i$ with zeros to $\R_+^{n-1}$ and set $A_i := \diag(v_i) \in \mathbb{S}_+^{n-1}$ and $\tilde K_i := Q A_i Q^T$. Then $\tilde K_1,\dots,\tilde K_m$ are non-degenerate, pairwise commute, and realize $C$, giving~\eqref{eq:nstar-cp}.
+\end{proof}\uses{def:cka-metrics,def:matrix-cones}
+
+\begin{theorem}[Unbiased CKA elliptope collapse]\label{thm:unbiased-cka-elliptope}\evidence{horn-cka-verify}\uses{def:cka-metrics,def:matrix-cones}\ReaderCites{song2012feature,szekely2014partial}
+Let $n \ge 4$ and let $\mathcal{Z}_n := \{ A \in \mathbb{S}^n : \diag(A) = 0,\ A\mathbf{1}_n = 0 \}$, which has dimension $\frac{n(n-3)}{2}$. Let $\mathcal{P}_{\mathcal{Z}_n} : \mathbb{S}^n \to \mathcal{Z}_n$ be the Frobenius orthogonal projection onto $\mathcal{Z}_n$ (the U-centering operator of Sz\'ekely and Rizzo~\cite[Definition~2, Theorem~1]{szekely2014partial}).
+\begin{enumerate}
+  \item[\textup{(a)}] For all $K, L \in \mathbb{S}^n$,
+  \begin{equation}\label{eq:hsic-proj}
+    \widehat{\HSIC}_1(K, L) = \frac{1}{n(n-3)}\langle \mathcal{P}_{\mathcal{Z}_n}(K), \mathcal{P}_{\mathcal{Z}_n}(L) \rangle_F.
+  \end{equation}
+  \item[\textup{(b)}] The restriction $\mathcal{P}_{\mathcal{Z}_n}|_{\mathbb{S}_+^n} : \mathbb{S}_+^n \to \mathcal{Z}_n$ is surjective. Consequently, the set $\mathcal{U}_m(n)$ of $m \times m$ matrices realizable as $(\widehat{\CKA}_1(K_i, K_j))_{i,j=1}^m$ for $K_1,\dots,K_m \in \mathbb{S}_+^n$ is precisely the rank-bounded elliptope
+  \begin{equation}\label{eq:unbiased-elliptope}
+    \mathcal{U}_m(n) = \left\{ C \in \mathcal{E}_m : \rank(C) \le \frac{n(n-3)}{2} \right\},
+  \end{equation}
+  and $\bigcup_{n \ge 4} \mathcal{U}_m(n) = \mathcal{E}_m$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+First note that the $2n$ linear constraints $A_{ii} = 0$ and $(A\mathbf{1}_n)_i = 0$ on $\mathbb{S}^n$ are linearly independent for $n \ge 3$: if $\sum_i \alpha_i A_{ii} + \sum_i \beta_i \sum_j A_{ij} = 0$ for all $A \in \mathbb{S}^n$, then off-diagonal entries give $\beta_i + \beta_j = 0$ for all $i \neq j$, forcing $\beta_i = 0$ for $n \ge 3$ and hence $\alpha_i = 0$. Thus $\dim(\mathcal{Z}_n) = \frac{n(n+1)}{2} - 2n = \frac{n(n-3)}{2} > 0$ for $n \ge 4$.
+
+For~(a): the orthogonal complement of $\mathcal{Z}_n$ in $\mathbb{S}^n$ is $\mathcal{Z}_n^\perp = \{ D + a\mathbf{1}_n^T + \mathbf{1}_n a^T : D \text{ diagonal},\ a \in \R^n \}$. Since $K - \mathring{K}$ is diagonal, $\mathcal{P}_{\mathcal{Z}_n}(K) = \mathcal{P}_{\mathcal{Z}_n}(\mathring{K})$ has the form $\mathring{K} - (a\mathbf{1}_n^T + \mathbf{1}_n a^T) + 2\diag(a)$ for a unique $a \in \R^n$ satisfying $\mathcal{P}_{\mathcal{Z}_n}(K)\mathbf{1}_n = 0$. Expanding the $i$-th row sum gives $(\mathring{K}\mathbf{1}_n)_i - (n-2)a_i - \mathbf{1}_n^T a = 0$; summing over $i$ yields $\mathbf{1}_n^T a = \frac{1}{2(n-1)}\mathbf{1}_n^T \mathring{K}\mathbf{1}_n$, hence
+\[
+  a = \frac{1}{n-2}\!\left(\mathring{K}\mathbf{1}_n - \frac{\mathbf{1}_n^T\mathring{K}\mathbf{1}_n}{2(n-1)}\mathbf{1}_n\right).
+\]
+Using $\langle \mathcal{P}_{\mathcal{Z}_n}(K), \mathcal{P}_{\mathcal{Z}_n}(L) \rangle_F = \langle \mathcal{P}_{\mathcal{Z}_n}(K), \mathring{L} \rangle_F$ and $\diag(\mathring{L}) = 0$, we obtain
+\[
+  \langle \mathcal{P}_{\mathcal{Z}_n}(K), \mathcal{P}_{\mathcal{Z}_n}(L) \rangle_F
+  = \tr(\mathring{K}\mathring{L}) - 2 a^T \mathring{L}\mathbf{1}_n
+  = \tr(\mathring{K}\mathring{L}) - \frac{2}{n-2}\mathbf{1}_n^T\mathring{K}\mathring{L}\mathbf{1}_n + \frac{\mathbf{1}_n^T\mathring{K}\mathbf{1}_n\,\mathbf{1}_n^T\mathring{L}\mathbf{1}_n}{(n-1)(n-2)},
+\]
+which equals $n(n-3)\widehat{\HSIC}_1(K, L)$ by~\eqref{eq:hsic-unbiased}.
+
+For~(b): for any $A \in \mathcal{Z}_n$, $\tr(A) = 0$ implies $\lambda_{\min}(A) \le 0$, so $K := A + |\lambda_{\min}(A)| I_n \in \mathbb{S}_+^n$. Since $I_n \in \mathcal{Z}_n^\perp$, $\mathcal{P}_{\mathcal{Z}_n}(K) = A$, proving surjectivity of $\mathcal{P}_{\mathcal{Z}_n}|_{\mathbb{S}_+^n}$ (analogous to the Euclidean distance-matrix surjectivity of~\cite[Theorem~2]{szekely2014partial}). By~(a), $C \in \mathcal{U}_m(n)$ if and only if $C$ is the Gram matrix of $m$ unit vectors in $\mathcal{Z}_n$ (ensuring strictly positive denominators $\widehat{\HSIC}_1(K_i, K_i) = \frac{1}{n(n-3)}$), which is equivalent to $C \in \mathcal{E}_m$ and $\rank(C) \le \dim(\mathcal{Z}_n) = \frac{n(n-3)}{2}$.
+\end{proof}\uses{def:cka-metrics,def:matrix-cones}
+
+\begin{corollary}[Limits of finite-sample CKA matrices outside finite-sample realizability]\label{cor:finite-vs-population-cka}\uses{thm:cka-cs-dictionary}\ReaderCites{burgdorf2017closure,gribling2018bounds}
+For sufficiently large $m$, there exist correlation matrices $C \in \operatorname{cl}(\mathcal{CS}_+^m) \setminus \mathcal{CS}_+^m$ with $\diag(C) = \mathbf{1}_m$ that are limits of finite-sample CKA matrices (as $n \to \infty$) yet are not realizable as the pairwise CKA matrix of $m$ non-degenerate representations on any finite sample size $n < \infty$.
+\end{corollary}
+
+\begin{proof}
+By Burgdorf, Laurent, and Piovesan~\cite[\S 1]{burgdorf2017closure} (citing Man\v{c}inska and Roberson), closure of $\mathcal{CS}_+^m$ for all $m$ implies closure of the set of bipartite quantum correlations; since bipartite quantum correlations are not closed by Slofstra's theorem (as reported in Gribling, de Laat, and Laurent~\cite[\S 1.1]{gribling2018bounds}), the cone $\mathcal{CS}_+^{m_0}$ is not closed for some integer $m_0$. Moreover, padding any $M_0 \in \operatorname{cl}(\mathcal{CS}_+^{m_0}) \setminus \mathcal{CS}_+^{m_0}$ with zero rows and columns yields a matrix in $\operatorname{cl}(\mathcal{CS}_+^m) \setminus \mathcal{CS}_+^m$ for every $m \ge m_0$ (since $M_0$ is a principal submatrix). Fix any $m \ge m_0$ and choose $M \in \operatorname{cl}(\mathcal{CS}_+^m) \setminus \mathcal{CS}_+^m$.
+
+Since $\mathcal{CS}_+^m \subseteq \mathcal{DNN}_m$ and $\mathcal{DNN}_m$ is closed, $M \in \mathcal{DNN}_m$. Thus any index $i$ with $M_{ii} = 0$ has an all-zero $i$-th row and column. Let $S := \{i \in \{1,\dots,m\} : M_{ii} > 0\}$, which is nonempty because $M \neq 0$, and let $M_S$ be the principal submatrix indexed by $S$. Then $M_S \in \operatorname{cl}(\mathcal{CS}_+^{|S|}) \setminus \mathcal{CS}_+^{|S|}$ (if $M_S \in \mathcal{CS}_+^{|S|}$, padding a PSD realization of $M_S$ with zero matrices for indices outside $S$ would place $M \in \mathcal{CS}_+^m$). Letting $D := \diag(M_{ii})_{i \in S}$, the rescaled matrix $C_S := D^{-1/2} M_S D^{-1/2}$ satisfies $\diag(C_S) = \mathbf{1}_{|S|}$ and $C_S \in \operatorname{cl}(\mathcal{CS}_+^{|S|}) \setminus \mathcal{CS}_+^{|S|}$ because positive diagonal congruence preserves $\mathcal{CS}_+^{|S|}$ and its closure. Duplicating one index of $C_S$ a total of $m - |S|$ times yields a correlation matrix $C \in \operatorname{cl}(\mathcal{CS}_+^m)$ with $\diag(C) = \mathbf{1}_m$ (duplicating an index duplicates the corresponding PSD factor in any approximating sequence); moreover $C \notin \mathcal{CS}_+^m$, since $C_S$ is a principal submatrix of $C$.
+
+Because $C \in \operatorname{cl}(\mathcal{CS}_+^m)$ and $\diag(C) = \mathbf{1}_m$, there is a sequence $M^{(k)} \in \mathcal{CS}_+^m$ with $M^{(k)} \to C$ and $M^{(k)}_{ii} > 0$ for all $i$ and all sufficiently large $k$. Rescaling $C^{(k)} := (\diag M^{(k)})^{-1/2} M^{(k)} (\diag M^{(k)})^{-1/2} \in \mathcal{CS}_+^m$ yields correlation matrices $C^{(k)} \to C$, each realizable as a finite-sample CKA matrix by Theorem~\ref{thm:cka-cs-dictionary}(a), whereas $C \notin \mathcal{CS}_+^m$ implies by Theorem~\ref{thm:cka-cs-dictionary}(a) that no finite sample size $n$ realizes $C$.
+\end{proof}\uses{thm:cka-cs-dictionary}
