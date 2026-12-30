@@ -1,7 +1,7 @@
 \part{Two Visits to a Hidden Spectral Law}\label{part:paired-count-drift}
 \begingroup
 \begin{abstract}
-We compare two conditionally independent draws given one random law with draws from independent copies of that law. For laws on at most $s$ sorted $n$-tuples in the unit interval, we prove that $k=\min(n,1+\lfloor\log_2 s\rfloor)$ recorded uniform cuts per draw suffice to bound the expected $2k$th power of the Wasserstein distance of order $k$ by a constant times the total variation between the paired count experiments. A partition adapted to the pooled marginals gives the estimate even with independent cuts across visits. Synchronizing the cuts removes the dimension factor for counts.
+We compare two conditionally independent draws given one random law with draws from independent copies of that law. For laws on at most $s$ sorted $n$-tuples in the unit interval, we prove that counts at $k=\min(n,1+\lfloor\log_2 s\rfloor)$ fresh recorded independent uniform cuts per draw control the expected $2k$th power of the order-$k$ Wasserstein distance between independent copies in the sup metric. The bound is linear in the total variation distance between the paired observations, with a constant depending only on $s$. Testing agreement on opposite halves of intervals lets us sum over scales. We determine the optimal moment at every finite transport order for counts and labelled bits, allowing any fixed subsets of cuts and ranks to be shared across visits.
 \end{abstract}
 \section{Introduction}\label{sec:paired-count-drift--intro}\ReaderFocus{thm:paired-count-drift--drift}
 
@@ -36,6 +36,19 @@ independent designs across visits (fresh) or the same design twice
 Write $\Delta$ for total variation between the resulting pair laws,
 the supremum of absolute differences in event probabilities.
 
+For counts we prove
+\[
+ \E W_k(\mu_e,\mu_f)^{2k}\le C(s)\Delta
+\]
+even when the two visits use independent cuts. The constant is
+independent of dimension. Theorem~\ref{thm:paired-count-drift--fresh} gives the sharp
+moment for every transport order. Corollary~\ref{cor:paired-count-drift--designs}
+shows exactly when synchronizing the cuts improves that moment.
+Theorem~\ref{thm:paired-count-drift--partial} gives the exact powers for any fixed
+sets of shared cuts and shared ranks.
+We start with a bound obtained by testing ranks separately. Its
+fresh count entry can thus be replaced by one.
+
 \begin{theorem}[Two visits]\label{thm:paired-count-drift--drift}\ReaderCites{paired-count-drift--wn-sparse-count-transcripts}
 For these random laws and visits there is a constant $C(s)$ such that
 \[
@@ -57,6 +70,10 @@ twice. Instead we divide the cut interval into pieces on which the
 conditional answer probabilities vary little on average. Among
 $s+1$ disjoint intervals each epoch leaves at least one free of jumps
 of a given rank distribution. The empty interval may depend on the epoch.
+To control all ranks together we assign each rank to an interval
+where a jump is unlikely. Comparing two cuts in opposite halves
+then lets us sum the tests over scales without counting any cut
+pair twice.
 
 \subsection*{Related work}
 Pairwise independence for an infinite exchangeable sequence already
@@ -254,11 +271,460 @@ singleton epoch. Across two spectra the mismatch probability is at
 least $w$ for counts and equals the mean absolute coordinate difference
 for labelled bits. Hence $\E W_1(\mu_e,\mu_f)\le a\Delta$.
 The one-interval example forces this first power.
+\section{Fresh counts in every dimension}\label{sec:paired-count-drift--fresh}\ReaderFocus{thm:paired-count-drift--fresh}
 
-\section{Conclusion and limits}\label{sec:paired-count-drift--limits}\ReaderFocus{thm:paired-count-drift--drift}
+A count supplies all the rank comparisons at once. The sum over
+rank tuples in the proof of Theorem~\ref{thm:paired-count-drift--drift} loses this
+information. We now keep it. Write $W_p$ for Wasserstein distance
+of order $p$ with the same sup metric.
 
-Sparsity within each epoch lets a finite collection of variance tests
-control drift even with fresh cuts. The comparison uses population
+\begin{theorem}[Optimal moments for fresh counts]\label{thm:paired-count-drift--fresh}\ReaderCites{paired-count-drift--wn-sparse-count-transcripts}
+Let $\mu_e,\mu_f$ be independent copies of a random probability law on
+at most $s$ ordered $n$-tuples in $[0,1]$, with $n,s\ge1$. Compare
+conditionally independent draws from $(\mu_e,\mu_e)$ and $(\mu_e,\mu_f)$.
+Let $\Delta$ be the total variation distance between the two observation
+laws when each draw gives counts at $k=\min(n,1+\lfloor\log_2 s\rfloor)$
+fresh recorded independent uniform cuts. For every $1\le p<\infty$,
+\[
+ \E W_p(\mu_e,\mu_f)^{\alpha}\le C(s)\Delta,\qquad
+ \alpha=\begin{cases}2\max(p,k)&s\ge2,\\2&s=1.\end{cases}
+\]
+This is the smallest possible positive moment order for a linear bound.
+For the $2p$th moment, the optimal power of $\Delta$ is
+$\min(p/k,1)$, that is,
+\[
+ \E W_p(\mu_e,\mu_f)^{2p}\le C(s)\Delta^{\min(p/k,1)}
+\]
+and no larger power works.
+\uses{sec:paired-count-drift--intro,sec:paired-count-drift--fresh}
+\end{theorem}
+
+Two different cut vectors can still test agreement. Put the first
+in the left halves of short intervals and the second in the right
+halves. If the count probabilities change little inside each interval,
+agreement nearly measures the same variance as with synchronized
+cuts. We need this comparison at many scales. A pair of cuts lies in
+opposite halves of a common interval at only one level of a nested
+grid. To control the error we group counts into bins, keeping each
+rank comparison where its probability is unlikely to change.
+
+\subsection*{Choosing where to test each rank}
+
+Assume $k\ge2$. Let $P_e$ be the fresh visit law given $e$ and put
+\[
+ \Gamma=\E[P_e\otimes P_e]-(\E P_e)\otimes(\E P_e).
+\]
+Write $\gamma$ for its projection onto the first cut and count in
+each visit. The total masses of $|\Gamma|$ and $|\gamma|$ are $2\Delta$
+and at most $2\Delta$, respectively. Restrictions on cuts leave
+counts unrestricted unless specified.
+
+Divide each dyadic interval $J\subseteq[0,1]$ of length $h$ into
+$b=2s$ equal children. Assign each rank $i$ to one child $C$ in
+which the probability over epochs of an interior jump of
+$F_{e,i}(t)=\mu_e\{x:x_i\le t\}$ is at most $1/2$. Such a child
+exists since each epoch gives at most $s$ jumps. Make these choices
+once for all epochs. In $C$ partition the counts $0,\ldots,n$
+into consecutive bins by the comparisons $N(t)\ge i$ assigned to $C$.
+One bin suffices when none are assigned.
+
+Number the bins from $1$ to $m$. Let $Q_e(j)$ be the probability
+given $e$ that the first cut is in $C$ and its count in bin $j$.
+Thus $Q_e$ has total mass $|C|$. Write $H_e(j)$ for the mass in
+bins $1$ through $j$ over the left half of $C$ minus that over
+the right half. Counts increase with the cut, so
+\[
+ H_e(0)=H_e(m)=0,\qquad H_e(j)\ge0,\qquad
+ |H_e(j)-H_e(j-1)|\le Q_e(j)\quad(1\le j\le m).
+\]
+Put $X_C(e)=\max_j H_e(j)$ and $\lambda_C=|\gamma|(C\times C)$.
+
+\begin{lemma}[Controlling all assigned comparisons]\label{lem:paired-count-drift--bins}
+For every such child $C$, the mass on either half whose bin differs
+from the bin of the same spectrum at the midpoint is at most
+$sX_C(e)$ given $e$. Also $\E X_C(e)^2\le C(s)\lambda_C$.
+\uses{sec:paired-count-drift--intro,sec:paired-count-drift--fresh}
+\end{lemma}
+\begin{proof}
+Fix one support point. On the left a change of bin means losing
+the largest assigned rank reached at the midpoint. On the right it
+means gaining the smallest assigned rank above the midpoint count.
+A missing rank means no change on that side. For either rank the
+corresponding $H_e(j)$ integrates the increase of its comparison bit
+as a left cut moves right by half the length of $C$. Every spectrum
+contributes nonnegatively. Whenever the chosen point changes bin
+relative to the midpoint on the given side, the paired cuts detect
+the change, even for a jump at the midpoint. The mass of changes on
+that side from this point, including its weight, is therefore at most
+$X_C(e)$. Sum over the support.
+
+Each internal $H_e(j)$ vanishes unless the distribution function
+at its assigned boundary jumps inside $C$. Thus
+$(\E H_e(j))^2\le \E H_e(j)^2/2$. Its variance integrates the
+tensor square of the signed half test for bins through $j$ against
+$\gamma$, so $\E H_e(j)^2\le2\lambda_C$. For any fixed partition
+of the bins into groups $G$, testing that both counts are in the
+same group with cuts in $C$ gives
+\[
+ \sum_G\operatorname{Var}Q_e(G)\le\lambda_C,
+ \qquad Q_e(G)=\sum_{j\in G}Q_e(j).
+\]
+
+There may be many bins. We show that only a bounded number of
+boundaries need be tested. Write $Q=\E Q_e$ and $T=\E X_C(e)^2$.
+Assume $T>\lambda_C$, since otherwise we are done. Let $B$ consist
+of the $\min(s,m)$ heaviest bins of $Q$ and let $S_e$ be the bins
+occupied at the midpoint under $\mu_e$. Since $|S_e|\le s$ and
+$Q_e,Q$ have equal mass,
+\[
+ Q(B^c)\le Q(S_e^c)
+ \le 2sX_C(e)+\sqrt{s}\,\|Q_e-Q\|_2.
+\]
+Indeed the first part bounds $Q_e(S_e^c)$ and we compare the two
+measures on $S_e$. Average and apply the group estimate to single
+bins to get $Q(B^c)\le 2s\sqrt T+\sqrt{s\lambda_C}\le3s\sqrt T$.
+
+Starting at the left, form successive blocks of bins, taking the
+longest available prefix of $Q$-mass at most $\tau=\sqrt T/4$,
+or one bin if it alone exceeds $\tau$. Each adjacent pair of blocks
+has mass greater than $\tau$. Pair consecutive blocks disjointly.
+At most $s$ pairs meet $B$ and at most $12s$ others fit in $B^c$.
+This gives at most $26s+1$ blocks, fixed independently of the epoch.
+
+Inside a nonsingleton block $G$, the increase from its left endpoint
+is at most $Q_e(G)$. Thus
+\[
+ X_C(e)\le \max_{j\ \mathrm{at\ block\ ends}} H_e(j)
+       +\tau+\max_G|Q_e(G)-Q(G)|.
+\]
+Include the initial zero endpoint. The triangle inequality in $L^2$
+and the two variance estimates give
+\[
+ \tfrac34\sqrt T
+ \le \sqrt{2(26s+1)\lambda_C}+\sqrt{\lambda_C}.
+\]
+This proves the required bound.
+\end{proof}\uses{sec:paired-count-drift--intro,sec:paired-count-drift--fresh}
+
+\subsection*{Comparing opposite halves}
+
+For each of the $k$ cut positions choose a child $C_l$ at the same
+scale $h$, with arbitrary dyadic parents. Let $A$ be the product
+of their left halves and $D$ the product of their right halves.
+Each half has length $\ell=h/(2b)$. Replace each count by the bin
+in its own child. Write $a_e,d_e$ for the vectors of these word
+probabilities with cuts in $A,D$, respectively, given $e$. Both
+have mass $\ell^k$. Put $a=a_e-a_f$ and $d=d_e-d_f$.
+
+\begin{lemma}[Summing over scales]\label{lem:paired-count-drift--halves}
+For $k\ge2$, summing over all dyadic lengths $h\le1$ and all ordered
+child choices at each length gives
+\[
+ \sum_{h,C_1,\ldots,C_k}\E\|a\|_1^2\le C(s)\Delta .
+\]
+\uses{sec:paired-count-drift--intro,sec:paired-count-drift--fresh}
+\end{lemma}
+\begin{proof}
+Let $z_e$ be $\ell^k$ times the word law at the child midpoints.
+Couple by the same spectrum. A union bound over cut positions and
+Lemma~\ref{lem:paired-count-drift--bins} give
+\[
+ \max(\|a_e-z_e\|_1,\|d_e-z_e\|_1)
+ \le 2s\ell^{k-1}\sum_{l=1}^k X_{C_l}(e).
+\]
+The other cuts give the factor $\ell^{k-1}$ by integration. The
+counts need not be independent. For $z=z_e-z_f$ put
+$R=\|a-z\|_1+\|d-z\|_1$. Squaring and using $k\le s$ gives
+\[
+ \E R^2\le C(s)h^{2k-2}\sum_{l=1}^k\lambda_{C_l}.
+\]
+Since $z$ has at most $2s$ nonzero entries,
+\[
+ \|a\|_1\le\sqrt{2s}\|a\|_2+(1+\sqrt{2s})R,\qquad
+ \|a\|_2^2\le 2\langle a,d\rangle+R^2.
+\]
+The second inequality uses $\|a-d\|_2\le R$. By independence of
+$e,f$, the expected inner product is twice $\Gamma$ of the event
+that the cuts lie in $A\times D$ and the two binned words agree.
+Consequently
+\[
+ \E\|a\|_1^2\le C(s)\left(
+ |\Gamma|(A\times D)+h^{2k-2}\sum_{l=1}^k\lambda_{C_l}\right).
+\]
+
+At a given scale the child intervals tile $[0,1]$ at mesh $h/b$.
+Each successive mesh bisects the last. Two cuts in opposite halves
+of one child cannot lie in a common finer child. Thus the sets
+$A\times D$ are disjoint over all choices and scales, up to null
+boundaries. The first terms sum to at most $2\Delta$ before the
+constant. For each $l$ at fixed $h$, the sum of $\lambda_{C_l}$
+over all choices is at most $2\Delta(b/h)^{k-1}$ by disjointness
+on axis $l$ and free choice on the others. The remaining series
+in $h^{k-1}$ converges since $k\ge2$.
+\end{proof}\uses{lem:paired-count-drift--bins,sec:paired-count-drift--fresh,sec:paired-count-drift--intro}
+
+\subsection*{Transport and sharpness}
+
+\begin{proof}[Proof of Theorem~\ref{thm:paired-count-drift--fresh}]
+First take $p=k\ge2$. Fix $e,f$ and use the matching argument
+of Chapter~B59 \cite{paired-count-drift--wn-sparse-count-transcripts}. Pool the support
+points, split each coordinate at all consecutive gaps of length
+at least $r$, and take products of the resulting blocks. Let $U$
+be the largest absolute discrepancy between $\mu_e,\mu_f$ on
+patterns of at most $k$ comparisons across these gaps, allowing
+both answers and repeated ranks.
+
+Each occupied cell has absolute mass difference at most $C(s)U$.
+To recall the isolation step, for $k=n$ difference two initial
+segments per axis. Otherwise the occupied cells give at most $2s$
+distinct answer strings. Each restriction retaining at most half
+the remaining strings costs one comparison, so a chain has length
+at most $\lfloor\log_2(2s)\rfloor=k$. To isolate a target, recurse
+on such a side containing it if possible. If none exists, every other
+string lies on such a side of a comparison distinguishing it from
+the target. Isolate each of those strings separately and subtract
+their individual signed masses from the current pattern's signed
+mass. This finite recursion uses only a bounded number of terms
+depending on $s$.
+
+Match common mass and erase the gaps in increasing order of length,
+together at ties. At each merger match opposite surpluses inside the
+new cells. Just before erasing gaps of length $r$, the residual
+mass in each cell equals its absolute imbalance. After erasure each
+cell has diameter at most $(2s-1)r$ by chaining coordinate values.
+Thus the step costs at most $C(s)r^k U$ in $k$th power. At most
+$2s-1$ steps merge occupied cells, and all mass is matched by the end.
+
+Choose dyadic $r/4<h\le r/2$. Each gap used by a maximizing pattern
+contains a whole grid interval of length $h$, ignoring endpoints.
+Take these as parents, one per test, padding unused positions
+arbitrarily. In each tested position select the child assigned its
+rank. Throughout $A$ the binned word now determines the pattern,
+with the same discrepancy in modulus. Hence
+\[
+ \ell^k U\le\|a\|_1,\qquad r^k U\le C(s)\|a\|_1 .
+\]
+The choices may depend on $e,f$. Pointwise the squared supremum of
+these norms is bounded by their sum of squares over all deterministic
+choices. Lemma~\ref{lem:paired-count-drift--halves} therefore gives
+$\E W_k(\mu_e,\mu_f)^{2k}\le C(s)\Delta$.
+
+For $k=1$ use Theorem~\ref{thm:paired-count-drift--drift} if $n=1$, and the count
+reversal argument in Section~\ref{sec:paired-count-drift--powers} if $s=1$.
+All transport orders agree for singleton laws. In general,
+$W_p\le W_k$ for $p\le k$ by monotonicity of probability norms,
+and $W_p^p\le W_k^k$ for $p\ge k$ by using the same coupling on a
+space of diameter one. This proves the linear estimate. The $2p$th
+moment bound follows by concavity for $p<k$ and directly otherwise,
+using $W_p\le1$ for singletons.
+
+In the parity example of Section~\ref{sec:paired-count-drift--powers}, opposite epochs
+have $W_p=w$ for every $p$ and $\Delta=(k!w^k)^2/2$. As $w$ tends
+to zero, this forces moment order at least $2k$ in a linear bound
+and power at most $p/k$ for the $2p$th moment. For $s\ge2$ the
+two extreme spectra with weights $1/2\pm v$ give $W_p^p=2v$ across
+opposite epochs and $\Delta=2v^2$. Letting $v$ decrease forces
+moment order at least $2p$ and power at most one, respectively.
+In both examples opposite epochs occur with probability one half.
+
+Finally for $s=1$ use the two extreme singleton laws with epoch
+probabilities $v$ and $1-v$, where $0<v<1/2$. The counts identify the spectrum almost
+surely. The two off-diagonal outcomes have total probability
+$2v(1-v)$ under independent epochs and zero under a common epoch,
+with both diagonal differences of the opposite sign. Thus
+$\Delta=2v(1-v)=\E W_p(\mu_e,\mu_f)^{2p}$, forcing power at most one
+here too.
+\end{proof}\proves{thm:paired-count-drift--fresh}\uses{sec:paired-count-drift--intro,sec:paired-count-drift--fresh,sec:paired-count-drift--powers,lem:paired-count-drift--halves,thm:paired-count-drift--drift}
+
+\section{What synchronization saves}\label{sec:paired-count-drift--designs}\ReaderFocus{cor:paired-count-drift--designs}
+
+\begin{corollary}[Sharp moments for the four designs]\label{cor:paired-count-drift--designs}
+In the two-visit model of Theorem~\ref{thm:paired-count-drift--drift}, for $1\le p<\infty$
+and Wasserstein distance of order $p$ in the sup metric,
+\[
+ \E W_p(\mu_e,\mu_f)^\beta\le C(s) L\Delta .
+\]
+Use the following moment order $\beta$ and factor $L$ for the
+chosen design, with $k=\min(n,1+\lfloor\log_2 s\rfloor)$.
+\[
+ \begin{array}{c|cc|cc}
+ &\multicolumn{2}{c|}{\beta}&\multicolumn{2}{c}{L}\\
+ &s\ge2&s=1&\text{counts}&\text{labelled bits}\\ \hline
+ \text{fresh}&2\max(k,p)&2&1&n^{2k}\\
+ \text{synchronized}&\max(k,2p)&1&1&n^k
+ \end{array}
+\]
+Each moment order is least possible, and the powers of $n$ are sharp
+for fixed $s,p$ as $n$ grows.
+\uses{sec:paired-count-drift--intro,sec:paired-count-drift--fresh,thm:paired-count-drift--drift}
+\end{corollary}
+\begin{proof}
+For fresh counts use Theorem~\ref{thm:paired-count-drift--fresh}. For fresh labelled
+bits use Theorem~\ref{thm:paired-count-drift--drift} and the same comparison of transport
+orders. For synchronized singleton laws use Section~\ref{sec:paired-count-drift--powers}.
+For synchronized laws with $s\ge2$ and $k=1$, Theorem~\ref{thm:paired-count-drift--drift}
+already gives the result since $W_p^p\le W_1$.
+
+Suppose $k\ge2$ and put $q=k/2$. Given the common design, take
+the squared Euclidean distance between the two conditional word
+probability vectors for $e,f$. Let $V$ be its average over the design
+with $e,f$ fixed. As in the collision argument in
+Section~\ref{sec:paired-count-drift--inverse}, $\E V\le2\Delta$.
+
+At a merger of scale $r$ in the proof of Theorem~\ref{thm:paired-count-drift--fresh},
+test a pattern attaining discrepancy $U$. The requisite cuts
+land in their gaps with probability at least $r^k$. For labelled
+bits one must also prescribe the ranks in those positions, at
+cost at most a factor $n^k$. On these designs the difference
+of the word laws has at most $2s$ nonzero entries, so by
+Cauchy--Schwarz its squared Euclidean norm is at least $U^2/(2s)$.
+Thus $r^k U^2\le2s L V$. The matching at this step costs at most
+$C(s)r^q U$ in $q$th power, since $q\le s$. Squaring and using the
+bounded number of mergers gives $W_q^{2q}\le C(s)L V$.
+Take expectations and use $W_p\le W_q$ for $p\le q$ and
+$W_p^p\le W_q^q$ for $p\ge q$.
+
+The parity example of Section~\ref{sec:paired-count-drift--powers} forces orders at
+least $2k$ and $k$ for fresh and synchronized designs by letting
+$w$ tend to zero. Taking $w=1/(2k)$ and padding with ones as $n$
+grows forces the displayed dimension powers. For $s\ge2$ varying
+the weights of the extreme spectra forces order at least $2p$ for
+all four designs, since almost every design separates the extremes.
+\end{proof}\uses{sec:paired-count-drift--intro,sec:paired-count-drift--inverse,sec:paired-count-drift--powers,thm:paired-count-drift--drift,thm:paired-count-drift--fresh}
+\section{Sharing only part of the design}\label{sec:paired-count-drift--partial}\ReaderFocus{thm:paired-count-drift--partial}
+
+Sharing a cut and sharing a rank have different effects. A cut
+shared across visits removes one power of the gap width from the
+probability of observing a pattern. A shared rank removes one
+factor of the dimension from the cost of specifying labels.
+These savings hold even when the two sets of positions differ.
+
+\begin{theorem}[Partial sharing]\label{thm:paired-count-drift--partial}
+Keep the model of Theorem~\ref{thm:paired-count-drift--drift}. In a fixed set of $c$
+positions reuse the first visit's cuts in the second. For labelled
+bits also reuse ranks in a fixed set of $j$ positions. Redraw all
+remaining design variables independently. For $1\le p<\infty$,
+\[
+ \E W_p(\mu_e,\mu_f)^\beta\le C(s)L\Delta,
+\]
+where
+\[
+ \beta=\begin{cases}
+ \max(2k-c,2p)&s\ge2,\\
+ 2k-c&s=1,
+ \end{cases}
+ \qquad
+ L=\begin{cases}1&\text{counts},\\ n^{2k-j}&\text{labelled bits}.\end{cases}
+\]
+The moment orders are minimal. The dimension powers are sharp
+as $n$ grows for fixed $s,p$ and fixed sharing sets.
+\uses{sec:paired-count-drift--intro,sec:paired-count-drift--fresh,thm:paired-count-drift--drift}
+\end{theorem}
+\begin{proof}
+For bits, condition on both rank tuples being a specified tuple
+$I$. This event has probability $1/L$. Write $\delta_I$ for the
+pair discrepancy with these ranks fixed and the stated cut sharing.
+Since the design is recorded, $\sum_I\delta_I\le L\Delta$. For
+counts use one index with $\delta_I=\Delta$ and no rank restrictions.
+
+If $c=0$, the fresh proof in Section~\ref{sec:paired-count-drift--inverse} for bits uses
+only this sum, and counts follow from Theorem~\ref{thm:paired-count-drift--fresh}.
+If $c=k$, the synchronized proof of Corollary~\ref{cor:paired-count-drift--designs}
+still applies, since prescribing the same ranks twice now costs
+the factor $L$. This includes the singleton mismatch argument
+on the event of identical ranks.
+
+Suppose $0<c<k$. Put $m=k-c$ and $q=(k+m)/2$. We prove the
+estimate at $p=q$ and moment $2q$. The probability norm and
+diameter comparisons then give the other orders.
+
+\medskip\noindent\emph{Use one shared cut to estimate the error.}
+For counts let $V_I(C)$ be the integral over $t\in C$ of the
+sum of the variances over epochs of the answer probabilities at
+$t$. By agreement at a shared cut, $V_I([0,1])\le\Delta$.
+For bits take the sum of these integrals for the individual bit
+laws at the ranks in $I$, counting repetitions. To observe each
+such rank at a shared cut, swap its position with the first shared
+position in both copies of $I$. This permutation is a bijection
+on tuples. Each diagonal tuple event still has probability $1/L$,
+regardless of which rank positions are shared. The same agreement
+test thus gives in both cases
+\[
+ \sum_I V_I([0,1])\le k L\Delta .
+\]
+
+Assign ranks to children as in Lemma~\ref{lem:paired-count-drift--bins} for each fresh
+position. For bits keep only the prescribed rank there, using
+its assigned child and the bit itself. In either case
+\[
+ \E X_C(e)^2\le 8s h V_I(C).
+\]
+Indeed, given $e$, take a boundary attaining the maximum. With
+probability at least half over $f$ its half difference vanishes.
+The square of the difference between the two epochs' half
+differences at any boundary is bounded by $h$ times the integral
+over $C$ of the squared $\ell^1$ distance between the answer laws.
+Their combined support has size at most $2s$. Cauchy--Schwarz and
+averaging give the claim, since the expected squared Euclidean
+distance is twice the sum of the variances.
+
+\medskip\noindent\emph{Keep the shared answers in the word.}
+Fix the shared cut vector $y$. Use the two opposite products
+$A,D$ of Lemma~\ref{lem:paired-count-drift--halves} on the $m$ fresh positions only.
+Include the exact answers at $y$ in both words and write $a(y)$
+for the difference of the two epochs' word laws restricted to $A$.
+For fixed $I$ let $\Gamma_y$ be the signed pair difference conditional
+on $y$. The midpoint law still has at most $s$ atoms. Coupling by
+the same spectrum leaves the shared answers unchanged, so the
+coupling and polarization in that lemma give
+\[
+ \E\|a(y)\|_1^2\le C(s)\left(
+ |\Gamma_y|(A\times D)+h^{2m-1}\sum_{l=1}^m V_I(C_l)\right).
+\]
+Here the first term restricts only the fresh cuts. Integrate over
+$y$ and sum over scales and fresh children. Opposite halves are
+disjoint since $m\ge1$, and the integrated variation is $2\delta_I$
+by conditioning on the recorded design. At scale $h$ the second
+term costs at most $C(s)h^m V_I([0,1])$ after summation, since
+each of the other $m-1$ positions has at most $2s/h$ choices.
+The geometric series converges. Summing also over $I$ costs at
+most $C(s)L\Delta$ in total.
+
+At each merger choose the witnessing pattern and parents as in
+Theorem~\ref{thm:paired-count-drift--fresh}, prescribing a compatible $I$ for bits.
+For every $y$ in the shared parents, apart from endpoints, the
+word on $A$ tests this pattern. Thus
+\[
+ \int_{[0,1]^c}\|a(y)\|_1^2\,dy\ge h^c(h/(4s))^{2m}U^2 .
+\]
+Since $c+2m=2q$, this bounds the squared cost of the merger in
+$q$th power up to a factor depending only on $s$. The sum just
+estimated covers every possible choice before the epochs are
+drawn. This proves the bound.
+
+\medskip\noindent\emph{Count the successful permutations.}
+In the parity example let $d$ be the size of the union of the
+shared position sets, ignoring ranks for counts. For each of
+$k!$ assignments of gaps to the first visit, a successful second
+assignment must coincide on that union and is free elsewhere.
+The conditional pair discrepancy is one half when both visits
+reveal parity and zero otherwise. Therefore
+\[
+ \Delta=\frac{k!(k-d)!}{2L}w^{2k-c}.
+\]
+Varying $w$ and then using fixed gaps as in Corollary~\ref{cor:paired-count-drift--designs}
+forces the gap exponent and the dimension factor. The weight
+perturbation there still forces order at least $2p$ when $s\ge2$.
+\end{proof}\proves{thm:paired-count-drift--partial}\uses{sec:paired-count-drift--intro,sec:paired-count-drift--inverse,sec:paired-count-drift--powers,thm:paired-count-drift--fresh,cor:paired-count-drift--designs,lem:paired-count-drift--bins,lem:paired-count-drift--halves}
+
+\section{Conclusion and limits}\label{sec:paired-count-drift--limits}\ReaderFocus{cor:paired-count-drift--designs}
+
+In the parity example both visits must hit every gap. With fresh
+cuts the hit probabilities multiply. With synchronization a single
+design suffices.
+Changes in the weights of two spectra still enter quadratically in
+both experiments. These two examples account for the moment orders
+in Corollary~\ref{cor:paired-count-drift--designs}. The comparison uses population
 probabilities. It gives neither a sample size for a test nor a
 reconstruction of the distribution of epochs.
 
@@ -266,8 +732,8 @@ Conditional independence matters. For a constant law giving equal
 mass to the two extreme spectra, reusing one draw across visits
 forces equal counts almost surely. Independent draws disagree with
 probability one half. Such dependence can therefore imitate drift.
-For $s>1$ the fresh count bound retains a factor $n^k$.
-The examples do not establish its necessity.
+These estimates do not determine the optimal dependence of the
+constants on $s$.
 {\microtypesetup{protrusion=false}
 \begin{thebibliography}{1}
 

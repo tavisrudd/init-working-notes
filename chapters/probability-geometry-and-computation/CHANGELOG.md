@@ -1,5 +1,9 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.195.0
+
+- Extended Two Visits to a Hidden Spectral Law. The fresh count estimate now holds with a constant independent of dimension at fixed support bound. The chapter determines the optimal moment orders at every finite Wasserstein order for counts and labelled rank bits with any fixed sets of shared cuts and ranks.
+
 ## v0.194.0
 
 - Extended Fixed and Adaptive Samples of a Unitary Determinant. With q < n intensity queries and errors at most a sufficiently small multiple of r^n, the optimal number of candidates at matching radius 0 < r < 1 and fixed confidence strictly between zero and one is of order r^−(n−q). Knowing the determinant reduces the exponent to n−1−q. The chapter also gives the optimal worst-case success probability up to constant factors for every list size.
