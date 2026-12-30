@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.180.0
+
+A89. Critical-Line Bounded-Variance SGD, Capped-HH Resistance, and Unequal-Weight 3-Way Acceleration: derives exact variance weights and the sharp Holder tail-peeling criterion H_{1-1/beta}(W, pi) < 1 for noisy unequal-weight 3-way randomized composition, yielding log-free Pell-Lucas (1.28222) and Narayana (1.28348) low-noise SGD rates strictly beating equal-weight 3-way composition across all alpha > 1/2; resolves the critical SGD noise line sigma^2 = c_0 N^(-1) L^2 D^2 (alpha = 1/2) by proving 0 < c_crit <= 1/4 and a polynomially vanishing dimension-free randomized-to-deterministic error ratio O(c_0^Delta_Nar) -> 0 as c_0 -> 0+; and certifies exact L1 pathwise (d >= N+2) and L3 two-point (d >= N+1) resistance across the entire 1-capped Huber-to-Huber band for all N >= 2 alongside exact Q(sqrt(3)) sum-of-squares L1/L3 resistance on the N = 2 plateau down to (137/10000) L^2 D^2.
+
 ## v0.176.0
 
 - A87 adds the strongly convex mixed minimax results.

@@ -1,0 +1,229 @@
+\section{Noisy Unequal-Weight 3-Way Composition}\label{sec:noisy-unequal-3way}\ReaderFocus{thm:weighted-splitting}
+
+Let $\mathcal{P}(L, D, \sigma^2)$ denote the bounded-variance smooth convex stochastic optimization class on $\R^d$: $f \in \mathcal{F}_L(\R^d)$ with minimizer $x^\star \in \R^d$, initial point $x_0 \in \R^d$ satisfying $\|x_0 - x^\star\| \le D$, and stochastic gradient oracle $\tilde g_k = \nabla f(x_k) + \epsilon_k$ with $\E[\epsilon_k \mid \mathcal{F}_k] = 0$ and $\E[\|\epsilon_k\|^2 \mid \mathcal{F}_k] \le \sigma^2$ along the SGD trajectory $x_{k+1} = x_k - \frac{h_k}{L}\tilde g_k$.
+Throughout this section we rescale so that $L = 1$, $x^\star = 0$, $f(0) = 0$, and $\bar\sigma := \sigma / L$, restoring $L$ and $D$ in the final theorem.
+As in~\cite[Section~4.1]{grimmer2026randomization}, write $\phi := (f^\star - \frac{1}{2}\|\cdot\|^2)^\star$, $D_f(x, y) := \phi(x) + \phi^\star(y) - \langle x, y \rangle \ge 0$, and $x^+ := x - \nabla f(x)$.
+
+\begin{definition}[Noise-shifted $s$-composability potential]
+\label{def:rso6-shifted-potential}
+Let $h = (h_0, \dots, h_{M-1}) \in \R_{\ge 0}^M$ be a randomized stepsize schedule of deterministic weight $\eta := 1 + \sum_{i=0}^{M-1} h_i$.
+Along an SGD trajectory started at $x_0$ with oracle noise $\epsilon_0, \dots, \epsilon_{M-1}$ and true gradients $g_k := \nabla f(x_k)$, set $\Delta_h := \sum_{i=0}^{M-1} h_i \epsilon_i$, $\hat x_0 := x_0 - \Delta_h$, $m := (\hat x_0 - x_M^+)/\eta$, and
+\begin{equation}
+\label{eq:rso6-shifted-P}
+  \widehat P_{h, f, x_0} := \frac{1}{2}\bigl(\|\hat x_0 - x_M^+\|^2 - \eta^2 \|g_M\|^2\bigr) - \eta D_f(x_M^+, m).
+\end{equation}
+We say that $h$ has \emph{stochastic variance parameter} at most $q_h \ge 0$ if $\E_{h, \epsilon}[\widehat P_{h, f, x_0}] \ge -\frac{\bar\sigma^2}{2}\eta^2 q_h$ for every $f \in \mathcal{F}_1(\R^d)$ and $x_0 \in \R^d$.
+\uses{sec:noisy-unequal-3way}\ReaderCites{grimmer2026randomization,bai2026nearoptimal}
+\end{definition}
+
+Fix positive block weights $(w_1, w_2, w_3) \in \R_{>0}^3$, positive parameters $a_1, b_1, a_2, b_2 > 0$ with $a_1 + b_1 = a_2 + b_2$, and $p \in (0, 1)$.
+Define the unequal-weight $3$-way constants
+\begin{equation}
+\label{eq:rso6-unequal-consts}
+\begin{aligned}
+  q &:= w_1 + w_2 + w_3 + a_1 + b_1, &
+  W_{12} &:= w_1 + w_2 + a_1, \\
+  W_{23} &:= w_2 + w_3 + b_2, &
+  \lambda &:= \frac{(q - w_3)(b_1 q - W_{12} w_3)}{w_3^2}, \\
+  \theta &:= \frac{p}{1 - p}\cdot\frac{\lambda W_{23}}{q(w_1 + a_2)}, &
+  t &:= (w_3 + b_1)\!\left(\frac{1}{W_{23}} + \frac{1}{q}\right), \\
+  \kappa &:= \frac{w_1 + a_1}{w_2 + a_1}(w_1 w_2 - a_1 W_{12}) + \frac{\lambda(w_3 + b_1)(w_2 - a_1)}{w_2 + a_1}, &
+  C &:= \frac{(w_3 + b_1)\kappa}{\lambda w_2^2}, \\
+  K &:= (w_3 + b_1)\!\left(1 + \frac{w_3 + b_1}{w_2 + a_1} + \frac{w_1(w_1 + a_1)}{\lambda(w_2 + a_1)}\right), &&
+\end{aligned}
+\end{equation}
+and the $2 \times 2$ quadratic-form matrix
+\begin{equation}
+\label{eq:rso6-M2}
+  M_2 := \begin{pmatrix} \theta(C - 1) & -(1 - \theta) \\ -(1 - \theta) & 2 - \theta - t \end{pmatrix}.
+\end{equation}
+
+\begin{lemma}[Noisy unequal-weight 3-way binary randomized composition]
+\label{lem:noisy-unequal-3way}\evidence{verify_rso6}
+Suppose $(w_1, w_2, w_3, a_1, b_1, a_2, b_2, p)$ with $a_1 + b_1 = a_2 + b_2$ satisfies
+\begin{equation}
+\label{eq:rso6-strict-conds}
+\begin{aligned}
+  \lambda > 0, \qquad
+  b_2 W_{23} \le w_2 w_3, \qquad
+  C > 1, \qquad
+  t \ge 1, \\
+  \theta K \ge W_{23}, \qquad
+  \theta(w_3 + b_1) \le W_{23}\!\left(1 - \frac{w_3 + b_1}{q}\right), \qquad
+  \det M_2 > 0.
+\end{aligned}
+\end{equation}
+Let $h^{(1)}, h^{(2)}, h^{(3)}$ be independent randomized schedules of deterministic weights $w_1 \eta, w_2 \eta, w_3 \eta$ ($\eta \ge 1$) with stochastic variance parameters at most $q_1, q_2, q_3$, respectively.
+Sample $(A, B)$ independently as $(a_1, b_1)$ with probability $p$ and $(a_2, b_2)$ with probability $1 - p$, and set $h := [h^{(1)},\, 1 + A\eta,\, \allowbreak h^{(2)},\, 1 + B\eta,\, h^{(3)}]$.
+Then $h$ has deterministic weight $q\eta$ and stochastic variance parameter at most
+\begin{equation}
+\label{eq:rso6-unequal-var}
+  q_h \;\le\; W_1 q_1 + W_2 q_2 + W_3 q_3 + C_{\mathrm{comp}},
+\end{equation}
+where $C_{\mathrm{comp}} > 0$ depends only on $(w_1, w_2, w_3, \allowbreak a_1, b_1, a_2, b_2, p)$ (independent of $\eta, q_1, q_2, q_3, \allowbreak d, L, \sigma$), and
+\begin{equation}
+\label{eq:rso6-var-weights}
+  W_1 := \frac{w_1^2}{q^2}, \qquad
+  W_2 := \frac{1}{q^2}\!\left(p\bigl(W_{12}^2 + \lambda(w_3 + b_1)\bigr) + (1 - p)\frac{q^2 w_2^2}{W_{23}^2}\right), \qquad
+  W_3 := 1.
+\end{equation}
+\uses{def:rso6-shifted-potential,eq:rso6-unequal-consts,eq:rso6-M2,eq:rso6-strict-conds}\ReaderCites{grimmer2026randomization,bai2026nearoptimal}
+\end{lemma}
+
+\begin{proof}
+Couple the two outcomes $h_{\mathrm{I}} = [h^{(\mathrm{I},1)}, \allowbreak 1 + b_1\eta, h^{(3)}]$ and $h_{\mathrm{II}} = [h^{(1)}, \allowbreak 1 + a_2\eta, h^{(\mathrm{II},2)}]$ to share the oracle noise on phase~1 ($h^{(1)}$) and use independent oracle noise on phases~2 and~3; this preserves the marginal expectations $\E[\widehat P_{h_{\mathrm{I}}}]$ and $\E[\widehat P_{h_{\mathrm{II}}}]$.
+Since every nonnegative schedule of weight $\zeta$ satisfies $\sum_i h_i^2 \le (\zeta - 1)^2 < \zeta^2$, each phase noise vector $W_{\mathrm{I},2}, W_{\mathrm{I},3}, \allowbreak W_{\mathrm{II},3}, W_{\mathrm{II},23}$ satisfies $\E[\|W\|^2] \le C_W \eta^2 \bar\sigma^2$ for a constant $C_W$ depending only on $(w_1, w_2, w_3, \allowbreak a_1, b_1, a_2, b_2)$.
+
+Apply the noise-shifted pairwise composition identities (the noisy analogues of~\cite[Lemma~4.2 and Corollary~4.3]{grimmer2026randomization}, obtained by shifting $x_0 \mapsto \hat x_0 = x_0 - \Delta_h$ and applying conditional-expectation Bregman cancellation $\zeta \E[D_f(x^+, m)] + \zeta \E[\langle W, m \rangle] \ge -\E[\|W\|^2]$) to the four pairwise steps of unequal-weight $3$-way composition.
+To verify the Bregman cancellation directly, write $\bar x := \E[x^+ \mid \mathcal{F}_0]$ and $\delta := x^+ - \bar x$; by Jensen's inequality on $\phi, \phi^\star$ and Fenchel--Young at $(\bar x, \E[m \mid \mathcal{F}_0])$, we have $\E[\phi(x^+) + \phi^\star(m) - \langle \bar x, m \rangle \mid \mathcal{F}_0] \ge 0$.
+Since $\zeta m = (x_0 - \bar x) - (\delta + W)$ and $\E[\delta \mid \mathcal{F}_0] = \E[W \mid \mathcal{F}_0] = 0$, the remaining term simplifies identically to $-\zeta \E[\langle \delta - W, m \rangle \mid \mathcal{F}_0] = \E[\langle \delta - W, \delta + W \rangle \mid \mathcal{F}_0] = \E[\|\delta\|^2 - \|W\|^2 \mid \mathcal{F}_0] \ge -\E[\|W\|^2 \mid \mathcal{F}_0]$.
+Applying this bound to each pairwise step yields:
+\begin{enumerate}
+\item On $h^{(\mathrm{I},1)} = [h^{(1)}, 1+a_1\eta, h^{(2)}]$ with weights $(w_1\eta, w_2\eta)$: subtracting $\widehat P_{h^{(1)}} + \frac{W_{12}^2}{w_2^2}\widehat P_{h^{(2)}}$ and applying Bregman cancellation absorbs the noise coupling up to $O(\eta^2\bar\sigma^2)$ plus a linear term $O(\eta)\E[\langle W_{\mathrm{I},2}, u \rangle]$ in $u := g_1 - m_2^{\mathrm{I}}$.
+\item On $h_{\mathrm{I}} = [h^{(\mathrm{I},1)}, 1+b_1\eta, h^{(3)}]$ with weights $(W_{12}\eta, w_3\eta)$ and comparison point $y = x_3^{\mathrm{II}+}$ (independent of $W_{\mathrm{I},3}$ given $\mathcal{F}_{N_1}$): subtracting $\widehat P_{h^{(\mathrm{I},1)}} + \frac{q^2}{w_3^2}\widehat P_{h^{(3)}}$ and eliminating $\|g_2^{\mathrm{I}}\|^2$ via $\frac{\lambda(w_3+b_1)}{w_2^2}\widehat P_{h^{(2)}}$ introduces only $O(\eta^2\bar\sigma^2)$ plus linear couplings $O(\eta)\E[\langle W_{\mathrm{I},2}, u \rangle]$ and $O(\eta)\E[\langle W_{\mathrm{II},23}, v \rangle]$ in $v := g_1 - m_{23}^{\mathrm{II}}$ (cross-branch products $\langle W_{\mathrm{I},2}, m_{23}^{\mathrm{II}} \rangle$ and $\langle W_{\mathrm{II},23}, m_2^{\mathrm{I}} \rangle$ vanish by conditional independence after phase~1).
+\item On $h^{(\mathrm{II},2)} = [h^{(2)}, 1+b_2\eta, h^{(3)}]$ with $b_2 W_{23} \le w_2 w_3$: subtracting $\widehat P_{h^{(2)}} + \frac{W_{23}^2}{w_3^2}\widehat P_{h^{(3)}}$ absorbs all noise at cost $O(\eta^2\bar\sigma^2)$ via Bregman cancellation.
+\item On $h_{\mathrm{II}} = [h^{(1)}, 1+a_2\eta, h^{(\mathrm{II},2)}]$: subtracting $\widehat P_{h^{(1)}} + \frac{q^2}{W_{23}^2}\widehat P_{h^{(\mathrm{II},2)}}$ adds only $O(\eta^2\bar\sigma^2)$ plus a linear coupling $O(\eta)\E[\langle W_{\mathrm{II},23}, v \rangle]$.
+\end{enumerate}
+Forming $p\,\E[\widehat P_{h_{\mathrm{I}}}] + (1 - p)\,\E[\widehat P_{h_{\mathrm{II}}}]$ and adding the cross-realization Fenchel--Young identity yields the exact quadratic form $\frac{p\lambda}{2(w_3+b_1)\theta}\E[(w_2 u,\, W_{23} v)\, M_2\, (w_2 u,\, W_{23} v)^\top]$ plus nonnegative Fenchel--Young gaps (by~\eqref{eq:rso6-strict-conds}) minus linear couplings $O(\eta)\E[\langle W_{\mathrm{I},2}, u \rangle] + O(\eta)\E[\langle W_{\mathrm{II},23}, v \rangle] + O(\eta^2\bar\sigma^2)$.
+Since $\theta(C - 1) > 0$ and $\det M_2 > 0$, we have $\lambda_{\min}(M_2) > 0$.
+Completing the square via Young's inequality absorbs both linear couplings into $\frac{p\lambda\lambda_{\min}(M_2)}{2(w_3+b_1)\theta}(\|w_2 u\|^2 + \|W_{23} v\|^2)$ at cost $O(\lambda_{\min}(M_2)^{-1}\eta^2\bar\sigma^2)$.
+Collecting the coefficients of $\widehat P_{h^{(1)}}, \widehat P_{h^{(2)}}, \widehat P_{h^{(3)}}$---namely $1$ for $\widehat P_{h^{(1)}}$, $p\frac{W_{12}^2 + \lambda(w_3+b_1)}{w_2^2} + (1-p)\frac{q^2}{W_{23}^2}$ for $\widehat P_{h^{(2)}}$, and $\frac{q^2}{w_3^2}$ for $\widehat P_{h^{(3)}}$---applying $\E[\widehat P_{h^{(i)}}] \ge -\frac{\bar\sigma^2}{2}(w_i\eta)^2 q_i$, and dividing by $\frac{\bar\sigma^2}{2}(q\eta)^2$ gives~\eqref{eq:rso6-unequal-var}--\eqref{eq:rso6-var-weights}.
+\end{proof}
+\uses{def:rso6-shifted-potential,eq:rso6-unequal-consts,eq:rso6-M2,eq:rso6-strict-conds,eq:rso6-unequal-var,eq:rso6-var-weights}\ReaderCites{grimmer2026randomization,bai2026nearoptimal}
+
+\begin{theorem}[Sharp H\"older variance-budget splitting and bounded-variance blocks]
+\label{thm:weighted-splitting}\evidence{verify_rso6}
+Let $(w_1, w_2, w_3, a_1, b_1, a_2, b_2, p)$ satisfy~\eqref{eq:rso6-strict-conds}, let $\beta > 1$ be the unique root of $\sum_{i=1}^3 (w_i/q)^{1/\beta} = 1$, and set $\pi_i := (w_i/q)^{1/\beta}$ ($i = 1, 2, 3$).
+Suppose the H\"older tail-peeling splitting constant satisfies
+\begin{equation}
+\label{eq:rso6-H-split}
+  \mathcal{H}_{1 - 1/\beta}(W, \pi) := \sum_{i=1}^3 W_i^{\frac{\beta - 1}{2\beta - 1}} \pi_i^{\frac{\beta}{2\beta - 1}} \;<\; 1,
+\end{equation}
+where $(W_1, W_2, W_3)$ are given by~\eqref{eq:rso6-var-weights}.
+Then there exist constants $C_L, C_q > 0$ such that for every real $\tau \ge 1$, there is a randomized stepsize schedule $R(\tau)$ of \emph{exact} deterministic weight $\eta(R(\tau)) = \tau$, length $|R(\tau)| + 1 \le C_L \tau^{1/\beta}$, and stochastic variance parameter $q_{R(\tau)} \le C_q$.
+\uses{def:rso6-shifted-potential,lem:noisy-unequal-3way,eq:rso6-H-split}\ReaderCites{bai2026nearoptimal}
+\end{theorem}
+
+\begin{proof}
+For any $\gamma > 0$ and $\alpha_1, \alpha_2, \alpha_3 > 0$, H\"older's inequality with conjugate exponents $\frac{1+\gamma}{\gamma}$ and $1 + \gamma$ gives
+\[
+  \sum_{i=1}^3 W_i^{\frac{\gamma}{1+\gamma}} \pi_i^{\frac{1}{1+\gamma}}
+  = \sum_{i=1}^3 (W_i \alpha_i)^{\frac{\gamma}{1+\gamma}} (\pi_i \alpha_i^{-\gamma})^{\frac{1}{1+\gamma}}
+  \;\le\; \Bigl(\sum_{i=1}^3 W_i \alpha_i\Bigr)^{\frac{\gamma}{1+\gamma}} \Bigl(\sum_{i=1}^3 \pi_i \alpha_i^{-\gamma}\Bigr)^{\frac{1}{1+\gamma}},
+\]
+with equality when $\alpha_i := (\pi_i / W_i)^{\frac{1}{1+\gamma}}$.
+At $\gamma_0 := 1 - 1/\beta = \frac{\beta - 1}{\beta}$, we have $\frac{\gamma_0}{1+\gamma_0} = \frac{\beta - 1}{2\beta - 1}$ and $\frac{1}{1+\gamma_0} = \frac{\beta}{2\beta - 1}$, so setting $\alpha_i := (\pi_i / W_i)^{\frac{\beta}{2\beta - 1}}$ gives $\sum_{i=1}^3 W_i \alpha_i = \sum_{i=1}^3 \pi_i \alpha_i^{-\gamma_0} = \mathcal{H}_{1-1/\beta}(W, \pi) < 1$.
+By continuity in $\gamma$, there exist $\alpha_1, \alpha_2, \alpha_3 > 0$ and $\gamma > 1 - 1/\beta$ such that
+\[
+  \rho_w := \sum_{i=1}^3 W_i \alpha_i < 1 \qquad\text{and}\qquad \delta_\gamma := \sum_{i=1}^3 \pi_i \alpha_i^{-\gamma} < 1.
+\]
+Let $\alpha_{\min} := \min\{\alpha_1, \alpha_2, \alpha_3\} \in (0, 1)$ (since $W_3 = 1 > \rho_w$, we have $\alpha_3 < 1$).
+
+Fix $m_0 := 2$ and $\tau_0 := q m_0 / \min_i w_i$.
+For any $\tau \ge 1$, let $\Pi(\tau)$ be the deterministic base block consisting of $\lfloor\tau\rfloor - 1$ unit steps followed by $s_0 := \tau - \lfloor\tau\rfloor \in [0, 1)$ (omitting $s_0$ if $s_0 = 0$). Composing right-to-left via the noise-shifted pairwise identity gives exact deterministic weight $\tau$, length at most $\lfloor\tau\rfloor$, and stochastic variance parameter $q_{\Pi(\tau)} \le C_\Pi$ for a universal constant $C_\Pi$ (e.g.\ $C_\Pi = 4$).
+Set $V_0 := \max\bigl\{\frac{C_{\mathrm{comp}}}{1 - \rho_w},\; \frac{2 C_\Pi}{\alpha_{\min}}\bigr\}$, and let $\Lambda \ge 2$ be a large constant chosen below, with $K_0 := \Lambda V_0$.
+Define $R(\tau, v)$ recursively on the closed domain $(\tau, v) \in [1, \infty) \times [\alpha_{\min} V_0, \infty)$:
+\begin{itemize}
+\item \emph{Base case ($\tau < \tau_0$):} set $R(\tau, v) := \Pi(\tau)$, which has exact weight $\tau$ and $q_{\Pi(\tau)} \le C_\Pi \le \alpha_{\min} V_0 \le v$.
+\item \emph{3-way composition ($\tau \ge \tau_0$, $v \ge V_0$):} compose three independent blocks $R(\frac{w_i}{q}\tau, \alpha_i v)$ ($i = 1, 2, 3$) via Lemma~\ref{lem:noisy-unequal-3way}. Each recursive call has $\frac{w_i}{q}\tau \ge m_0 > 1$ and $\alpha_i v \ge \alpha_{\min} V_0$. By~\eqref{eq:rso6-unequal-var} and the choice of $V_0$, $R(\tau, v)$ has exact weight $\tau$ and variance parameter at most $\rho_w v + C_{\mathrm{comp}} \le v$.
+\item \emph{Tail-peeling ($\tau \ge \tau_0$, $v \in [\alpha_{\min} V_0, V_0)$):} apply Bai and Zhou's exact-weight PP tail-peeling chain $A_d := \mathrm{ConPP}(R(m_d/d, K_0), A_{d+1})$ for $d = d_0, \dots, d^\star - 1$ with $m_{d_0} := \tau$ and $m_{d+1} := \frac{d-1}{d+1} m_d$, terminating at $A_{d^\star} := \Pi(m_{d^\star})$ at the first $d^\star \ge d_0$ with $m_{d^\star}/d^\star < m_0$~\cite[Definition~3.7]{bai2026nearoptimal}.
+Because the exact PP join $\alpha m_d = (m_d/d) m_{d+1}$ satisfies $\frac{m_d}{d} + \frac{d-1}{d+1} m_d + \frac{d-1}{d(d+1)} m_d = m_d$ identically, every $A_d$ has exact deterministic weight $m_d$, and in particular $A_{d_0}$ has exact weight $\tau$.
+
+To track the variance parameter in the noise-shifted potential $\widehat P$, write $S_2(B) := \eta(B)^{-2}\E[\sum_j B_j^2]$ so that $\E[\|\Delta_B\|^2] \le \bar\sigma^2 \eta(B)^2 S_2(B)$.
+If $d^\star = d_0$, the loop is empty and $A_{d_0} = \Pi(\tau)$ already satisfies $q_{A_{d_0}} \le C_\Pi \le \alpha_{\min} V_0 \le v$.
+Otherwise $d^\star \ge d_0 + 1 \ge 3$ and $m_{d^\star - 1}/(d^\star - 1) \ge m_0 = 2$, so $m_{d^\star} = \frac{d^\star - 2}{d^\star} m_{d^\star - 1} \ge 2\frac{(d^\star - 2)(d^\star - 1)}{(d^\star)^2} d^\star \ge \frac{4}{9} d^\star$, giving $S_2(\Pi(m_{d^\star})) \le m_{d^\star}^{-1} \le \frac{9}{4 d^\star} \le C_S / d^\star$ with $C_S := 8$.
+Backward induction on $d$ then gives $S_2(A_d) \le C_S / d$ for all $d_0 \le d \le d^\star$: the new steps contribute at most $((m_d/d)^2 + (1+\alpha)^2)/m_d^2 \le 5/d^2$, while $(m_{d+1}/m_d)^2 (C_S/(d+1)) = \frac{(d-1)^2}{(d+1)^3} C_S \le \frac{C_S}{d} - \frac{5 C_S}{8 d^2}$ for $d \ge 2$, closing with $C_S = 8$.
+Hence $\E[\|\Delta_{A_{d+1}}\|^2] = O(\bar\sigma^2 m_{d+1}^2 / d)$.
+In the noise-shifted PP join identity for $\widehat P_{A_d} - \widehat P_{R(m_d/d, K_0)} - \frac{m_d^2}{m_{d+1}^2}\widehat P_{A_{d+1}}$, the residual $-\frac{m_d^2 - m_{d+1}^2}{2 m_{d+1}^2}\E[\|\Delta_{A_{d+1}}\|^2]$ has prefactor $\frac{m_d^2 - m_{d+1}^2}{2 m_{d+1}^2} = O(1/d)$ multiplying $O(\bar\sigma^2 m_{d+1}^2 / d)$, so after dividing by $\frac{\bar\sigma^2}{2} m_d^2$ it contributes $O(1/d^2)$ to $q_{A_d} - q_{A_{d+1}}$ rather than $O(1/d)$.
+Together with $\frac{(m_d/d)^2}{m_d^2} q_{R(m_d/d, K_0)} \le \frac{K_0}{d^2}$ and the join-step noise $O(1/d^2)$, we obtain $q_{A_d} - q_{A_{d+1}} \le \frac{K_0 + C_{\mathrm{pp}}}{d^2}$ for a constant $C_{\mathrm{pp}}$ independent of $d_0, \Lambda, \tau$.
+Summing over $d \ge d_0$ yields $q_{A_{d_0}} \le C_\Pi + \frac{2(K_0 + C_{\mathrm{pp}})}{d_0}$.
+Setting $d_0(\Lambda) := \max\bigl\{2,\, \lceil 2(\Lambda V_0 + C_{\mathrm{pp}})/C_\Pi \rceil\bigr\} = \Theta(\Lambda)$ gives $q_{A_{d_0}} \le 2 C_\Pi \le \alpha_{\min} V_0 \le v$.
+\end{itemize}
+
+We now close the two-constant length induction
+\begin{equation}
+\label{eq:rso6-len-ind}
+  |R(\tau, v)| + 1 \;\le\; C_L\, \tau^{1/\beta}\!\left(1 + M_0 \Bigl(\frac{v}{V_0}\Bigr)^{-\gamma}\right)
+\end{equation}
+simultaneously in all three branches.
+In the base case ($\tau < \tau_0$), $|R(\tau, v)| + 1 = \lfloor\tau\rfloor + 1 \le \tau_0 + 1$, which satisfies~\eqref{eq:rso6-len-ind} whenever $C_L \ge \tau_0 + 1$.
+In the $3$-way branch ($\tau \ge \tau_0$, $v \ge V_0$), $\sum_{i=1}^3 \pi_i = 1$ and $\sum_{i=1}^3 \pi_i \alpha_i^{-\gamma} = \delta_\gamma < 1$ give
+\begin{align*}
+  |R(\tau, v)| + 1
+  &= \sum_{i=1}^3 \bigl(|R(\tfrac{w_i}{q}\tau, \alpha_i v)| + 1\bigr) \\
+  &\le C_L \tau^{1/\beta}\!\left(1 + \delta_\gamma M_0 \Bigl(\frac{v}{V_0}\Bigr)^{-\gamma}\right)
+  \le C_L \tau^{1/\beta}\!\left(1 + M_0 \Bigl(\frac{v}{V_0}\Bigr)^{-\gamma}\right).
+\end{align*}
+In the tail-peeling branch ($\tau \ge \tau_0$, $v \in [\alpha_{\min} V_0, V_0)$), we have $(v/V_0)^{-\gamma} > 1$, so the right-hand side of~\eqref{eq:rso6-len-ind} is at least $C_L \tau^{1/\beta}(1 + M_0)$.
+On the other hand, $m_d = \tau \frac{d_0(d_0-1)}{d(d-1)}$ and $3/\beta > 1$ yield
+\[
+  \sum_{d=d_0}^{d^\star - 1} \Bigl(\frac{m_d}{d}\Bigr)^{1/\beta}
+  \le \tau^{1/\beta}\bigl(d_0(d_0 - 1)\bigr)^{1/\beta} \sum_{d=d_0}^\infty \bigl(d^2(d - 1)\bigr)^{-1/\beta}
+  \le C_\beta\, \tau^{1/\beta} d_0^{1 - 1/\beta}
+\]
+for a constant $C_\beta > 0$ depending only on $\beta$.
+Moreover, termination $m_{d^\star}/d^\star < m_0$ implies $d^\star = O((\tau d_0^2)^{1/3})$ and hence $|\Pi(m_{d^\star})| + 1 \le m_{d^\star} + 1 \le C_{\mathrm{term}} d_0^{2/3} \tau^{1/3} \le C_{\mathrm{term}} d_0^{2/3} \tau^{1/\beta}$ (since $\beta < 3$ and $\tau \ge 1$).
+Applying the induction hypothesis to each block $R(m_d/d, \Lambda V_0)$ (whose weight $m_d/d < \tau$) gives
+\begin{align*}
+  |A_{d_0}| + 1
+  &= \sum_{d=d_0}^{d^\star - 1}\bigl(|R(m_d/d, \Lambda V_0)| + 1\bigr) + |\Pi(m_{d^\star})| + 1 \\
+  &\le C_L \tau^{1/\beta}\!\left(C_\beta d_0(\Lambda)^{1 - 1/\beta}\bigl(1 + M_0 \Lambda^{-\gamma}\bigr) + \frac{C_{\mathrm{term}} d_0(\Lambda)^{2/3}}{C_L}\right).
+\end{align*}
+Because $d_0(\Lambda) = \Theta(\Lambda)$ and $\gamma > 1 - 1/\beta$, we have $C_\beta d_0(\Lambda)^{1 - 1/\beta} \Lambda^{-\gamma} = O(\Lambda^{1 - 1/\beta - \gamma}) \to 0$ as $\Lambda \to \infty$.
+Choose the constants in acyclic order:
+(i)~fix $\Lambda \ge 2$ large enough that $C_\beta d_0(\Lambda)^{1 - 1/\beta} \Lambda^{-\gamma} \le \frac{1}{2}$;
+(ii)~fix $M_0 := 2 C_\beta d_0(\Lambda)^{1 - 1/\beta} + 2$; and
+(iii)~fix $C_L := \max\{\tau_0 + 1,\, C_{\mathrm{term}} d_0(\Lambda)^{2/3}\}$.
+Then the parenthetical factor above is at most $C_\beta d_0(\Lambda)^{1 - 1/\beta} + \frac{1}{2}M_0 + 1 = M_0 < 1 + M_0 < 1 + M_0(v/V_0)^{-\gamma}$, closing~\eqref{eq:rso6-len-ind} in the tail-peeling branch as well.
+Setting $R(\tau) := R(\tau, K_0)$ with length constant $C_L(1 + M_0 \Lambda^{-\gamma})$ and $C_q := K_0$ completes the proof.
+\end{proof}
+\uses{lem:noisy-unequal-3way,eq:rso6-H-split,eq:rso6-len-ind}\ReaderCites{bai2026nearoptimal}
+
+\begin{corollary}[Pell--Lucas and Narayana low-noise randomized SGD acceleration]
+\label{cor:pell-narayana-sgd}\evidence{verify_rso6}
+Both the Pell--Lucas triple ($w = (1, \rho_{\mathrm{P}}^{-1}, 1)$, $q = \rho_{\mathrm{P}} = \frac{387}{125}$, $a_1 = \frac{83}{1000}$, $b_2 = \frac{21}{100}$, $p = \frac{61}{200}$, $\beta_{\mathrm{Pell}} = \frac{\log(387/125)}{\log(1+\sqrt{2})} = 1.28221559\ldots$) and the Narayana triple ($w = (1, \rho_{\mathrm{N}}^{-2}, \rho_{\mathrm{N}}^{-1})$, $q = \rho_{\mathrm{N}}^2$ with $\rho_{\mathrm{N}} = \frac{16333}{10000}$, $a_1 = \frac{6543}{100000}$, $b_2 = \frac{19425}{100000}$, $p = \frac{2121}{10000}$, $\beta_{\mathrm{Nar}} = \frac{\log(16333/10000)}{\log\psi} = 1.28347629\ldots$, where $\psi^3 = \psi^2 + 1$) satisfy~\eqref{eq:rso6-strict-conds} and~\eqref{eq:rso6-H-split}, with $\mathcal{H}_{1-1/\beta_{\mathrm{Pell}}} \approx 0.98097 < 1$ and $\mathcal{H}_{1-1/\beta_{\mathrm{Nar}}} \approx 0.99473 < 1$.
+Consequently, for every $\alpha > 1/2$, $c_0 > 0$, $L, D > 0$, $d \ge 1$, and $N \ge 1$, there exists a randomized stepsize schedule of length $N$ achieving (with no logarithmic factor)
+\begin{equation}
+\label{eq:rso6-narayana-sgd}
+  \sup_{p \in \mathcal{P}(L, D, c_0 N^{-2\alpha} L^2 D^2)} \E\bigl[f(x_N) - f(x^\star)\bigr]
+  \;\le\; C\, L D^2\, N^{-\min\!\left\{\beta_{\mathrm{Nar}},\; \frac{\beta_{\mathrm{Nar}} + (2\beta_{\mathrm{Nar}} - 2)\alpha}{2\beta_{\mathrm{Nar}} - 1}\right\}},
+\end{equation}
+where $C > 0$ depends only on $c_0$.
+Because $\frac{\dd}{\dd\beta}\bigl(\frac{\beta + (2\beta - 2)\alpha}{2\beta - 1}\bigr) = \frac{2\alpha - 1}{(2\beta - 1)^2} > 0$ for all $\alpha > 1/2$, this strictly improves upon the equal-weight randomized exponent ($\beta_{\mathrm{GSW}} = \log_3(118/29) \approx 1.27742$, $\mathcal{H}_{1-1/\beta_{\mathrm{GSW}}} \approx 0.98529 < 1$) and the Pell--Lucas exponent ($\beta_{\mathrm{Pell}} \approx 1.28222$) across the entire low-noise regime $\alpha > 1/2$.
+\uses{thm:weighted-splitting,eq:rso6-strict-conds,eq:rso6-H-split}\ReaderCites{grimmer2026randomization,bai2026nearoptimal,dambrosio2026sgd}
+\end{corollary}
+
+\begin{proof}
+Exact rational arithmetic (\texttt{verification/verify\_rso6.py {-}{-}check}) certifies all seven inequalities~\eqref{eq:rso6-strict-conds}---including $\det M_2 > 1.31 \times 10^{-3}$ for Pell--Lucas and $\det M_2 > 2.82 \times 10^{-4}$ for Narayana---and verifies explicit rational splitting vectors with $\gamma = \frac{1}{4} > 1 - 1/\beta$:
+\begin{itemize}
+\item Pell--Lucas: $\alpha = (3, 1, \frac{1}{2})$ gives $\rho_w \approx 0.98905 < 1$ and $\delta_{1/4} \approx 0.97889 < 1$ ($\gamma = 0.25 > 1 - 1/\beta_{\mathrm{Pell}} \approx 0.22010$).
+\item Narayana: $\alpha = (\frac{13}{5}, \frac{3}{4}, \frac{2}{5})$ gives $\rho_w \approx 0.98542 < 1$ and $\delta_{1/4} \approx 0.99901 < 1$ ($\gamma = 0.25 > 1 - 1/\beta_{\mathrm{Nar}} \approx 0.22087$).
+\end{itemize}
+Thus Theorem~\ref{thm:weighted-splitting} produces bounded-variance exact-weight blocks $R(\tau)$ for $\beta := \beta_{\mathrm{Nar}}$ with $|R(\tau)| + 1 \le C_L \tau^{1/\beta}$ and $q_{R(\tau)} \le C_q$.
+
+To bridge $\widehat P_{R(\tau), f, x_0}$ to Bai and Zhou's PD join~\cite[Theorem~3.4(iii)]{bai2026nearoptimal}, note that adding $\widehat P_{A, f, x_0}$ to $2\eta f(x_{|A|}) - \eta\|g_{|A|}\|^2 + \frac{1}{2}\|x_{|A|} - (\eta + 1)g_{|A|}\|^2$ and taking expectations adds $+\frac{\bar\sigma^2}{2}\eta^2$ from $\frac{1}{2}\E[\|\Delta_A\|^2]$, replacing $q_A$ by $q_A + 1 \le C_q + 1$.
+For small horizons $N < \max\{8, \lceil C_L \rceil\}$, constant stepsize $h_k = 1$ yields~\eqref{eq:rso6-narayana-sgd} by absorbing the bounded horizon into $C$.
+For $N \ge \max\{8, \lceil C_L \rceil\}$, set $M := \lfloor N^{\frac{2\alpha-1}{2\beta-1}} \rfloor$.
+If $\alpha \ge \beta$ or $M > N/8$, run a single block $R(\tau)$ of length $\le N$ with $\tau = \Theta(N^\beta)$ (padded with zeros if needed), giving $O(L D^2 (N^{-\beta} + N^{\beta - 2\alpha}))$, which satisfies~\eqref{eq:rso6-narayana-sgd} uniformly in $\alpha$ since $M > N/8$ implies $N^{2\beta - 2\alpha} < 8^{2\beta - 1}$.
+
+For $1/2 < \alpha < \beta$ and $1 \le M \le N/8$, set $m := \lfloor N/2 \rfloor \ge 4$ and $K := \lfloor N/(4M) \rfloor \ge 2$.
+Take the linearly decaying HH suffix $B_0$ of length $m$ with steps $h_i = \frac{m-i}{m} \in (0, 1]$ ($D_0(B_0) = m + 2 > N/2$, $\nu(B_0) < 2$).
+For $k = 1, \dots, K$, set $M_k := \lceil \frac{k}{K} M \rceil$ and $\tau_k := \max\{1, (M_k / C_L)^\beta\}$: whenever $M_k < C_L$, take the empty block $R_k := \emptyset$ ($\tau_k = 1$, $|R_k| + 1 = 1 \le M_k$, $q_\emptyset = 0$); otherwise take $R_k := R(\tau_k)$ ($|R_k| + 1 \le M_k$).
+Prepending $R_1, \dots, R_K$ sequentially onto $B_0$ via Bai and Zhou's PD join~\cite[Definition~3.3 and Theorem~3.4(iii)]{bai2026nearoptimal} has total length at most $m + \sum_{k=1}^K M_k < N$ (padded with zeros to length $N$).
+Denoting the parameters after $k$ joins by $(D_0^{(k)}, \nu^{(k)})$, we have $D_0^{(k)} > D_0^{(k-1)} + 2\tau_k$, so $D_0^{(K)} \ge c_1 N M^{\beta - 1}$ (when $M < 2 C_L$, $D_0^{(K)} \ge N/2$ already absorbs $(2 C_L)^{\beta-1}$ into $c_1$).
+At each join $k \ge 1$, the PD stepsize satisfies $s_k \le 1 + \min\{\tau_k,\, \sqrt{\tau_k D_0^{(k-1)} / 2}\}$, so
+\[
+  \nu^{(k)} - \nu^{(k-1)}
+  = \frac{\tau_k^2(q_{R_k} + 1)}{D_0^{(k)}} + \frac{s_k^2}{D_0^{(k-1)}}
+  \le \frac{2}{D_0^{(k-1)}} + (C_q + 3)\min\!\left\{\frac{\tau_k^2}{D_0^{(k-1)}},\; \tau_k\right\}.
+\]
+At $k = 1$ (where $\tau_1$ can exceed $D_0(B_0)$ when $M \approx N/8$), the second branch gives $\nu^{(1)} - \nu^{(0)} \le \frac{4}{N} + (C_q + 3) M^\beta = O(M^\beta)$; for $k \ge 2$, the first branch sums to $\sum_{k=2}^K (\nu^{(k)} - \nu^{(k-1)}) = O(M^\beta)$ since $\beta > 1$ and $D_0^{(k-1)} = \Omega((M/K)^\beta (k-1)^{\beta+1})$.
+Hence $\nu(h) \le 2 + c_2 M^\beta$, giving the log-free master bound
+\begin{equation}
+\label{eq:rso6-pdhh-master}
+  \sup_{p \in \mathcal{P}(L, D, \sigma^2)} \E\bigl[f(x_N) - f(x^\star)\bigr]
+  \;\le\; \frac{L D^2}{2 c_1 N M^{\beta_{\mathrm{Nar}} - 1}} + \frac{\sigma^2}{2L}\bigl(2 + c_2 M^{\beta_{\mathrm{Nar}}}\bigr).
+\end{equation}
+Substituting $\sigma^2 = c_0 N^{-2\alpha} L^2 D^2$ and $M = \lfloor N^{\frac{2\alpha-1}{2\beta_{\mathrm{Nar}}-1}} \rfloor$ balances both terms to~\eqref{eq:rso6-narayana-sgd}.
+\end{proof}
+\uses{thm:weighted-splitting,eq:rso6-narayana-sgd,eq:rso6-pdhh-master}\ReaderCites{bai2026nearoptimal}

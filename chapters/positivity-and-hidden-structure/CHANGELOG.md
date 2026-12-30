@@ -1,5 +1,9 @@
 # Positivity and Hidden Structure: changes
 
+## v0.180.0
+
+D59. Exact B-PEP Comb Records, Prefix-Sharing Deterministic-Horizon Schedules, and the Continuum-Spine Obstruction: upgrades every deterministic-horizon or Markov-conditioned B-PEP tree automatically to simultaneous O(T^(-p)) objective-gap and squared-gradient-norm bounds; proves a sharp concave-cost obstruction ruling out infinitesimal-block continuum-spine combs for every p > 1; certifies by zero-float exact rational nullspace LDL^T factorizations five Markov-conditioned comb schedules pushing the certified rate from 13/10 = 1.300 to 6501/5000 = 1.3002 (6 blocks), 163/125 = 1.304 (8 blocks), 327/250 = 1.308 (12 blocks), 2617/2000 = 1.3085 (14 blocks), and 818/625 = 1.3088 (14 blocks, restarted strongly convex complexity O(kappa^(625/818)(1 + log_+(...)))); and certifies a 9-node prefix-sharing 4-block deterministic-horizon comb (zero rejection sampling) at 321/250 = 1.284 and 257/200 = 1.285 (C_obj < 1.306, C_grad < 2.611).
+
 ## v0.176.0
 
 - D58 adds the Narayana schedule and lower bounds for independent blocks and independent steps.

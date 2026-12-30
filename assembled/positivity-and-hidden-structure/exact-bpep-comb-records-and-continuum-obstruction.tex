@@ -1,0 +1,411 @@
+\part{Exact B-PEP Comb Records, Prefix-Sharing Deterministic-Horizon Schedules, and the Continuum-Spine Obstruction}\label{part:exact-bpep-comb-records-and-continuum-obstruction}
+\begingroup
+\newcommand{\Prob}{\mathbb P}
+\begin{abstract}
+We advance Aitian Zhang's Cross-Branch Block-Level Coupled PEP (B-PEP) framework for randomized predetermined gradient descent on $\mathcal{F}_L(\mathbb{R}^d)$. First, by evaluating Zhang's pathwise block inequality $I_{\mathrm{block}}$ at $(v,w) = (y_0, p_0)$ (mirroring the $u = x_0^+$ substitution of Grimmer, Shu, and Wang for $P_h$), we prove the pathwise inequality $C(\sigma; x_{\mathrm{in}}) + \frac{M^2}{L^2}\|\nabla f(x_e)\|^2 \le \frac{2M}{L}(f(x_{\mathrm{in}}) - f^\star)$, automatically upgrading every B-PEP schedule---both deterministic-horizon and Markov-conditioned variable-horizon---to simultaneous $O((T+1)^{-p})$ expected objective-gap and expected squared-gradient-norm guarantees. Second, we prove a concave-cost obstruction for depth-$D$ comb trees $\mathcal{T}_D$: for any $p > 1$, the spine contraction cost satisfies $\Phi_p^{\mathrm{sp}}(\mathcal{T}_D) \ge \delta^{-(1-1/p)}\mathbb{E}[M_{\mathrm{sp}}]$, forcing every contracting comb ($\Phi_p \le 1$) to maintain maximum spine block mass $\delta \ge (\mathbb{E}[M_{\mathrm{sp}}]/(1-m_0^{1/p}))^{p/(p-1)} \ge (\mathbb{E}[M_{\mathrm{sp}}])^{p/(p-1)}$ and ruling out infinitesimal-spine ($\delta_D \to 0$) continuum limits with non-vanishing expected spine traversal. Third, we construct and verify with zero floating-point arithmetic five exact rational nullspace $LDL^\top$ B-PEP comb certificates strictly surpassing Zhang's $13/10 = 1.300$: $6501/5000 = 1.3002$ ($6$-block, $7$ squares), $163/125 = 1.304$ ($8$-block, $10$ squares), $327/250 = 1.308$ ($12$-block, $16$ squares), $2617/2000 = 1.3085$ ($14$-block, $19$ squares), and $818/625 = 1.3088$ ($14$-block, $19$ squares), improving restarted strongly convex plain-GD complexity to $O(\kappa^{625/818}(1 + \log_+(L\|x_0 - x^\star\|^2/\varepsilon)))$. Finally, we certify $9$-node prefix-sharing $4$-block deterministic-horizon combs achieving $p = 321/250 = 1.284$ ($C_{\mathrm{obj}} < 1.329$, $C_{\mathrm{grad}} < 2.657$) and $p = 257/200 = 1.285$ ($13$ squares, $C_{\mathrm{obj}} < 1.306$, $C_{\mathrm{grad}} < 2.611$) with strictly deterministic observation count $N(\sigma) \equiv N(M)$ and zero rejection sampling, surpassing Grimmer, Shu, and Wang's $\log_3(118/29) \approx 1.27742$, Zhang's $32/25 = 1.280$, and the $3$-way binary Pell--Lucas ($1.28222$) and Narayana ($1.28348$) schedules.
+\end{abstract}
+\section{Introduction}\label{sec:exact-bpep-comb-records-and-continuum-obstruction--intro}\ReaderFocus{thm:exact-bpep-comb-records-and-continuum-obstruction--comb-records}
+
+For $L$-smooth convex minimization over $\R^d$, plain gradient descent $x_{i+1} = x_i - \frac{h_i}{L}\nabla f(x_i)$ with deterministic predetermined stepsizes reaches the silver rate $O(T^{-\alpha})$ ($\alpha = \log_2(1+\sqrt{2}) \approx 1.27155$) of Altschuler and Parrilo~\cite{exact-bpep-comb-records-and-continuum-obstruction--altschuler2025silver}, which is sharp for deterministic schedules~\cite{exact-bpep-comb-records-and-continuum-obstruction--ma2026lower,exact-bpep-comb-records-and-continuum-obstruction--jung2026stronger,exact-bpep-comb-records-and-continuum-obstruction--ye2026silver,exact-bpep-comb-records-and-continuum-obstruction--jeong2026silver}.
+Randomization breaks the silver barrier: Divilkovskiy~\cite{exact-bpep-comb-records-and-continuum-obstruction--divilkovskiy2026adaptive} reached $51/40 = 1.275$; Grimmer, Shu, and Wang~\cite{exact-bpep-comb-records-and-continuum-obstruction--grimmer2026randomization} introduced randomized $s$-composability, certifying the deterministic-horizon rate $\log_3(118/29) \approx 1.27742$ while remarking without construction or proof (\cite[\S 1, p.~3]{exact-bpep-comb-records-and-continuum-obstruction--grimmer2026randomization}) that AI-assisted search reached exponents of at least $1.32$; and Aitian Zhang~\cite{exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking} introduced Cross-Branch Block-Level Coupled PEP (B-PEP), certifying the deterministic-horizon $5$-block Swap-Sym rate $32/25 = 1.280$ and the variable-horizon Markov-conditioned comb rates $129/100 = 1.290$ ($4$-block) and $13/10 = 1.300$ ($8$-block).
+In the companion chapter (\texttt{pell-lucas-randomized-gradient-descent}), unequal-weight $3$-way binary randomized $s$-composition pushes the strictly deterministic-horizon exponent to $1.28222$ (Pell--Lucas) and $1.28348$ (supergolden Narayana).
+
+This chapter advances the B-PEP framework of~\cite{exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking} in four directions: simultaneous objective-gap and gradient-norm transfer for every B-PEP tree, a sharp concave-cost obstruction explaining why comb trees cannot take an infinitesimal-spine continuum limit, five exact zero-float rational Markov-conditioned comb records pushing the certified rate to $818/625 = 1.3088$ (with restarted strongly convex complexity $\kappa^{625/818}$), and $9$-node prefix-sharing $4$-block deterministic-horizon combs certified to $257/200 = 1.285$ with zero rejection sampling.
+
+\paragraph{Main results.}
+In Section~\ref{sec:exact-bpep-comb-records-and-continuum-obstruction--bpep-grad-transfer}, Theorem~\ref{thm:exact-bpep-comb-records-and-continuum-obstruction--bpep-grad-transfer} shows that evaluating Zhang's pathwise block inequality $I_{\mathrm{block}}$ at $(v, w) = (y_0, p_0)$ yields the exact pathwise inequality $C(\sigma; x_{\mathrm{in}}) + \frac{M^2}{L^2}\|\nabla f(x_e)\|^2 \le \frac{2M}{L}(f(x_{\mathrm{in}}) - f^\star)$ for every deterministic block of mass $M \ge 1$.
+As a result, every B-PEP schedule---both strictly deterministic-horizon and Markov-conditioned variable-horizon---automatically achieves simultaneous $O((T+1)^{-p})$ expected objective-gap and expected squared-gradient-norm convergence on $\mathcal{F}_L(\R^d)$.
+
+In Section~\ref{sec:exact-bpep-comb-records-and-continuum-obstruction--continuum-comb}, Theorem~\ref{thm:exact-bpep-comb-records-and-continuum-obstruction--continuum-comb-obstruction} proves a concave-cost obstruction for depth-$D$ comb trees $\mathcal{T}_D$: for any exponent $p > 1$, the spine contraction cost satisfies $\Phi_p^{\mathrm{sp}}(\mathcal{T}_D) \ge \delta^{-(1-1/p)}\E[M_{\mathrm{sp}}]$, where $\delta := \max_{1\le d\le D} m_{2d}$ is the maximum spine block mass and $\E[M_{\mathrm{sp}}]$ is the expected spine mass traversed before jumping to a leaf.
+Every contracting comb ($\Phi_p(\mathcal{T}_D) \le 1$) must therefore maintain $\delta \ge (\E[M_{\mathrm{sp}}]/(1 - m_0^{1/p}))^{p/(p-1)} \ge (\E[M_{\mathrm{sp}}])^{p/(p-1)}$, ruling out continuous-branching limits with infinitesimal spine blocks ($\delta_D \to 0$) and non-vanishing expected spine traversal; for uniform spine blocks $m_{2d} = S_{\mathrm{sp}}/D$, the spine cost diverges as $\bar{q}\,S_{\mathrm{sp}}^{1/p}\,D^{1-1/p}$.
+
+In Section~\ref{sec:exact-bpep-comb-records-and-continuum-obstruction--certified-records}, Theorem~\ref{thm:exact-bpep-comb-records-and-continuum-obstruction--comb-records} certifies five exact rational nullspace $LDL^\top$ B-PEP comb trees beyond $13/10 = 1.300$: a $6$-block comb at $p = 6501/5000 = 1.3002$ ($7$ squares, $C_{\mathrm{obj}} < 6.303$), an $8$-block comb at $p = 163/125 = 1.304$ ($10$ squares, $C_{\mathrm{obj}} < 7.068$), a $12$-block comb at $p = 327/250 = 1.308$ ($16$ squares, $C_{\mathrm{obj}} < 8.037$), and two $14$-block combs at $p = 2617/2000 = 1.3085$ ($C_{\mathrm{obj}} < 8.823$) and $p = 818/625 = 1.3088$ ($19$ squares, $C_{\mathrm{obj}} < 8.871$).
+Corollary~\ref{cor:exact-bpep-comb-records-and-continuum-obstruction--sc-restart-record} transfers the $818/625$ comb via independent restarts to strongly convex plain gradient descent, improving complexity to $O(\kappa^{625/818}(1 + \log_+(L\|x_0 - x^\star\|^2/\varepsilon)))$ ($625/818 \approx 0.764059$).
+Finally, Theorem~\ref{thm:exact-bpep-comb-records-and-continuum-obstruction--det-horizon-1284} certifies $9$-node prefix-sharing $4$-block deterministic-horizon combs at $p = 321/250 = 1.284$ ($C_{\mathrm{obj}} < 1.329$, $C_{\mathrm{grad}} < 2.657$) and $p = 257/200 = 1.285$ ($13$ squares, $C_{\mathrm{obj}} < 1.306$, $C_{\mathrm{grad}} < 2.611$) with strictly deterministic observation count $N(\sigma) \equiv N(M)$ and zero rejection sampling, surpassing Zhang's $32/25 = 1.280$, Grimmer, Shu, and Wang's $\log_3(118/29) \approx 1.27742$, and the Pell--Lucas ($1.28222$) and Narayana ($1.28348$) $3$-way binary schedules.
+Section~\ref{sec:exact-bpep-comb-records-and-continuum-obstruction--limits} records the scope boundaries of these results.
+
+\subsection*{Related work}
+
+Altschuler and Parrilo~\cite{exact-bpep-comb-records-and-continuum-obstruction--altschuler2025silver} introduced the deterministic silver stepsize schedule, Grimmer, Shu, and Wang~\cite{exact-bpep-comb-records-and-continuum-obstruction--grimmer2025composing} formalized deterministic $s$-composability, and Altschuler and Parrilo~\cite{exact-bpep-comb-records-and-continuum-obstruction--altschuler2026random} studied random stepsize hedging and arcsine schedules; deterministic lower bounds matching the silver exponent were proved in~\cite{exact-bpep-comb-records-and-continuum-obstruction--ma2026lower,exact-bpep-comb-records-and-continuum-obstruction--jung2026stronger,exact-bpep-comb-records-and-continuum-obstruction--ye2026silver,exact-bpep-comb-records-and-continuum-obstruction--jeong2026silver}.
+Divilkovskiy~\cite{exact-bpep-comb-records-and-continuum-obstruction--divilkovskiy2026adaptive} introduced the signed block credit $C(\sigma; x_{\mathrm{in}})$ and first broke the silver exponent to $51/40 = 1.275$.
+Grimmer, Shu, and Wang~\cite{exact-bpep-comb-records-and-continuum-obstruction--grimmer2026randomization} established simultaneous objective-gap and gradient-norm bounds for fixed-horizon randomized $s$-composable schedules (\cite[Theorem~4.1]{exact-bpep-comb-records-and-continuum-obstruction--grimmer2026randomization}), certified the deterministic-horizon rate $\log_3(118/29) \approx 1.27742$, and remarked without construction or proof (\cite[\S 1, p.~3]{exact-bpep-comb-records-and-continuum-obstruction--grimmer2026randomization}) that AI search reached exponents of at least $1.32$.
+Aitian Zhang~\cite{exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking} developed the B-PEP framework, exact finite-$M$ composition, and nullspace $LDL^\top$ certification, certifying deterministic-horizon $32/25 = 1.280$ (Theorem~4.1), Markov-conditioned comb rates $129/100 = 1.290$ and $13/10 = 1.300$ (Theorem~4.2), and restarted strongly convex complexity $\kappa^{10/13}$ (Corollary~4.3), alongside exploratory floating-point sweeps at $D = 4, 5$ (\cite[\S 6]{exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking}).
+In the companion chapter (\texttt{pell-lucas-randomized-gradient-descent}), unequal-weight $3$-way binary randomized $s$-composition achieves deterministic-horizon rates $1.28222$ (Pell--Lucas) and $1.28348$ (Narayana).
+
+In a bounded literature search (arXiv \texttt{math.OC} API queries, Optimization Online, and pinned-DOI citation lookups), to our knowledge no earlier source proves the concave-cost continuum-spine comb obstruction (Theorem~\ref{thm:exact-bpep-comb-records-and-continuum-obstruction--continuum-comb-obstruction}), certifies B-PEP comb trees beyond $13/10 = 1.300$ (Theorem~\ref{thm:exact-bpep-comb-records-and-continuum-obstruction--comb-records} and Corollary~\ref{cor:exact-bpep-comb-records-and-continuum-obstruction--sc-restart-record}), certifies a strictly deterministic-horizon schedule at $257/200 = 1.285$ (Theorem~\ref{thm:exact-bpep-comb-records-and-continuum-obstruction--det-horizon-1284}), or upgrades Zhang's B-PEP trees (including Markov-conditioned schedules) to simultaneous gradient-norm guarantees (Theorem~\ref{thm:exact-bpep-comb-records-and-continuum-obstruction--bpep-grad-transfer}, whose $(y_0, p_0)$ evaluation mirrors the $u = x_0^+$ substitution of~\cite[Theorem~4.1]{exact-bpep-comb-records-and-continuum-obstruction--grimmer2026randomization}).
+The search did not cover OpenAlex keyword search (rate-limited), Semantic Scholar (rate-limited on arXiv seeds), Crossref (unindexed December 2026 preprints), MathSciNet, Google Scholar, or automated Zenodo search.
+\section{Simultaneous Gradient-Norm Transfer}\label{sec:exact-bpep-comb-records-and-continuum-obstruction--bpep-grad-transfer}\ReaderFocus{thm:exact-bpep-comb-records-and-continuum-obstruction--bpep-grad-transfer}
+
+Let $\mathcal{F}_L(\R^d)$ denote the class of $L$-smooth ($L>0$) convex functions $f:\R^d\to\R$ ($d\ge 1$) attaining a finite minimum $f^\star = f(x^\star)$ at some $x^\star\in\R^d$.
+By rescaling $f\mapsto f/L$, we normalize $L=1$ in intermediate block calculations and restore $L$ in all theorem statements.
+For any iterate $x_i\in\R^d$, write $f_i := f(x_i)$, $g_i := \nabla f(x_i)$, $G_i := \|g_i\|^2$, $y_i := x_i - g_i$, and $p_i := f_i - \frac{1}{2}G_i$.
+
+\begin{definition}[Block credit and B-PEP trees {\cite{exact-bpep-comb-records-and-continuum-obstruction--divilkovskiy2026adaptive,exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking}}]\label{def:exact-bpep-comb-records-and-continuum-obstruction--bpep-credit}
+A deterministic block is a finite nonnegative stepsize tuple $\sigma = (h_0,\dots,h_{e-1}) \in \R_{\ge 0}^e$ ($e\ge 0$), with observation count $N(\sigma) := e+1$ and mass $M(\sigma) := 1 + \sum_{i=0}^{e-1} h_i \ge 1$.
+Executed on $f\in\mathcal{F}_1(\R^d)$ from $x_0 = x_{\mathrm{in}}$ via $x_{i+1} = x_i - h_i g_i$, its signed block credit is
+\begin{equation}\label{eq:exact-bpep-comb-records-and-continuum-obstruction--credit-def}
+  C(\sigma; x_{\mathrm{in}}) := \sum_{i=0}^{e-1} h_i\bigl(2(f_i - f_e) + (1 - h_i)G_i\bigr) - M(\sigma)\bigl(M(\sigma) - 1\bigr)G_e.
+\end{equation}
+A rational B-PEP tree $(\mathcal{T}, p)$ consists of a rooted tree $\mathcal{T}$ on nodes $\{0,1,\dots,N_{\mathrm{sub}}\}$ (topological order $p_c < c$, leaf set $\mathcal{L}\subset\{1,\dots,N_{\mathrm{sub}}\}$), rational masses $m_b\in(0,1)\cap\Q$, rational edge connectors $u_c\in\Q_{>0}$, rational leaf probabilities $w_\ell\in\Q_{>0}$ ($\sum_{\ell\in\mathcal{L}} w_\ell = 1$), and a rational exponent $p = p_{\mathrm{num}}/p_{\mathrm{den}} > 1$ satisfying:
+\begin{enumerate}
+\item[(T1)] Every root-to-leaf path has exact total relative mass $m_0 + \sum_{c\in\mathrm{path}(\ell)}(u_c + m_c) = 1$.
+\item[(T2)] There exist $q_b\in\Q_{>0}$ with $q_b^{p_{\mathrm{num}}} \ge m_b^{p_{\mathrm{den}}}$ and $\sum_{b=0}^{N_{\mathrm{sub}}}\mathrm{node\_prob}(b)\,q_b < 1$, where $\mathrm{node\_prob}(0):=1$ and $\mathrm{node\_prob}(b):=\sum_{\ell\in\mathcal{L}:\, b\in\mathrm{path}(\ell)} w_\ell$.
+\end{enumerate}
+An \emph{exact rational B-PEP certificate} for $(\mathcal{T}, p)$ consists of nonnegative rational multipliers $\mu = (\{\alpha_{c,v}\}, \{\beta_{i,j}\})$ satisfying exact potential cancellation (C1), leaf-gradient decoupling (C2), and exact linear-function nullspace plus positive-pivot rational $LDL^\top$ factorization of the reduced Gram residual $S_{\mathrm{sub}}$ (C3) as in \cite[Definition~3.1]{exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking}.
+\end{definition}\ReaderCites{exact-bpep-comb-records-and-continuum-obstruction--divilkovskiy2026adaptive,exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking}
+
+\begin{lemma}[Pathwise block inequality and master B-PEP guarantee {\cite[Lemma~2.1 and Theorem~3.3]{exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking}}]\label{lem:exact-bpep-comb-records-and-continuum-obstruction--bpep-master}
+Let $f\in\mathcal{F}_1(\R^d)$ ($d\ge 1$) and $x_{\mathrm{in}}\in\R^d$.
+\begin{enumerate}
+\item[(a)] For any block $\sigma\in\R_{\ge 0}^e$ of mass $M = M(\sigma)\ge 1$ executed from $x_0 = x_{\mathrm{in}}$ and any pair $(v,w)\in\R^d\times\R$ satisfying $w \ge p_i + \langle g_i, v - y_i\rangle$ for all $0\le i\le e$,
+\begin{equation}\label{eq:exact-bpep-comb-records-and-continuum-obstruction--iblock}
+  \begin{aligned}
+    I_{\mathrm{block}}(\sigma, x_{\mathrm{in}}; v, w)
+    := {}& \|x_{\mathrm{in}} - v\|^2 - \|y_e - v\|^2 \\
+         & - 2M(p_e - w) - M^2 G_e - C(\sigma; x_{\mathrm{in}}) \ge 0.
+  \end{aligned}
+\end{equation}
+\item[(b)] Suppose $(\mathcal{T}, p)$ satisfies (T1)--(T2) and admits an exact rational B-PEP certificate, let $M_{\mathrm{base}} := \lceil 1/\min_b m_b\rceil$, and let $K\in\Q_{>0}$ satisfy $(k+1)^{p_{\mathrm{num}}} \le K^{p_{\mathrm{num}}} k^{p_{\mathrm{den}}}$ for every integer $1\le k < M_{\mathrm{base}}$.
+Then the recursive block distribution $\mathcal{B}_M$ of \cite[Section~3]{exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking} produces finite-length nonnegative stepsize schedules of exact deterministic mass $M(\sigma) \equiv M$ satisfying, for every $M\ge 1$,
+\begin{equation}\label{eq:exact-bpep-comb-records-and-continuum-obstruction--bpep-master}
+  \E_{\sigma\sim\mathcal{B}_M}[C(\sigma; x_{\mathrm{in}})] \ge 0
+  \qquad\text{and}\qquad
+  \E_{\sigma\sim\mathcal{B}_M}[N(\sigma)] \le K M^{1/p}.
+\end{equation}
+\end{enumerate}
+\end{lemma}\uses{def:exact-bpep-comb-records-and-continuum-obstruction--bpep-credit,eq:exact-bpep-comb-records-and-continuum-obstruction--credit-def}\ReaderCites{exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking,exact-bpep-comb-records-and-continuum-obstruction--divilkovskiy2026adaptive}
+
+In~\cite{exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking}, only the objective-gap bound $\E[f(x_e) - f^\star] \le \frac{L}{2M}\|x_{\mathrm{in}}-x^\star\|^2$ is deduced from~\eqref{eq:exact-bpep-comb-records-and-continuum-obstruction--iblock}--\eqref{eq:exact-bpep-comb-records-and-continuum-obstruction--bpep-master} by evaluating~\eqref{eq:exact-bpep-comb-records-and-continuum-obstruction--iblock} at $(v,w) = (x^\star, f^\star)$.
+We show that evaluating~\eqref{eq:exact-bpep-comb-records-and-continuum-obstruction--iblock} at $(v,w) = (y_0, p_0)$---directly paralleling the $u = x_0^+$ substitution in the proof of~\cite[Theorem~4.1]{exact-bpep-comb-records-and-continuum-obstruction--grimmer2026randomization} for the randomized $s$-composability potential $P_h$---automatically upgrades \emph{every} B-PEP schedule (both deterministic-horizon and Markov-conditioned variable-horizon) to a simultaneous gradient-norm guarantee.
+
+\begin{theorem}[Simultaneous objective-gap and gradient-norm transfer for B-PEP schedules]\label{thm:exact-bpep-comb-records-and-continuum-obstruction--bpep-grad-transfer}
+Let $d\ge 1$, $L>0$, $f\in\mathcal{F}_L(\R^d)$ with minimizer $x^\star$, and $x_{\mathrm{in}}\in\R^d$.
+\begin{enumerate}
+\item[(a)] For every deterministic block $\sigma\in\R_{\ge 0}^e$ of mass $M = M(\sigma)\ge 1$ executed on $f$ from $x_0 = x_{\mathrm{in}}$ (with $C$ computed on $f/L$),
+\begin{equation}\label{eq:exact-bpep-comb-records-and-continuum-obstruction--pathwise-grad-bound}
+  C(\sigma; x_{\mathrm{in}}) + \frac{M^2}{L^2}\|\nabla f(x_e)\|^2 \le \frac{2M}{L}\bigl(f(x_{\mathrm{in}}) - f^\star\bigr).
+\end{equation}
+\item[(b)] If $\mathcal{B}_M$ is any randomized block distribution of exact deterministic mass $M\ge 1$ satisfying $\E_{\sigma\sim\mathcal{B}_M}[C(\sigma; x_{\mathrm{in}})] \ge 0$, then simultaneously
+\begin{equation}\label{eq:exact-bpep-comb-records-and-continuum-obstruction--bpep-simultaneous}
+  \begin{aligned}
+    \E_{\sigma\sim\mathcal{B}_M}[f(x_e) - f^\star] &\le \frac{L\|x_{\mathrm{in}} - x^\star\|^2}{2M}, \\
+    \E_{\sigma\sim\mathcal{B}_M}\!\left[\frac{1}{2L}\|\nabla f(x_e)\|^2\right] &\le \frac{f(x_{\mathrm{in}}) - f^\star}{M}.
+  \end{aligned}
+\end{equation}
+\item[(c)] Under the hypotheses of Lemma~\ref{lem:exact-bpep-comb-records-and-continuum-obstruction--bpep-master}(b), for every integer budget $T\ge 1$:
+\begin{itemize}
+\item If $N(\sigma) \equiv N(M)$ is strictly deterministic for all $M\ge 1$, setting $M = ((T+1)/K)^p$ and padding $\sigma\sim\mathcal{B}_M$ with $T - (N(M)-1)\ge 0$ zero steps (or taking $T$ zero steps if $M < 1$) yields a zero-rejection-sampling schedule $\mathcal{S}_T$ satisfying
+\begin{equation}\label{eq:exact-bpep-comb-records-and-continuum-obstruction--det-simultaneous}
+  \begin{aligned}
+    \E[f(x_T) - f^\star] &\le \frac{K^p}{2}\,L\|x_0 - x^\star\|^2 (T+1)^{-p}, \\
+    \E\!\left[\frac{1}{2L}\|\nabla f(x_T)\|^2\right] &\le K^p\,(f(x_0) - f^\star)(T+1)^{-p}.
+  \end{aligned}
+\end{equation}
+\item In general (without deterministic $N$), setting $M = ((T+1)/(2K))^p$, conditioning $\sigma\sim\mathcal{B}_M$ on the schedule-only event $E_T := \{N(\sigma) \le T+1\}$ (which has $\Prob(E_T)\ge 1/2$ whenever $M\ge 1$), and padding with zero steps (or taking $T$ zero steps if $M < 1$) yields a schedule $\mathcal{S}_T$ satisfying
+\begin{equation}\label{eq:exact-bpep-comb-records-and-continuum-obstruction--markov-simultaneous}
+  \begin{aligned}
+    \E[f(x_T) - f^\star] &\le (2K)^p\,L\|x_0 - x^\star\|^2 (T+1)^{-p}, \\
+    \E\!\left[\frac{1}{2L}\|\nabla f(x_T)\|^2\right] &\le 2(2K)^p\,(f(x_0) - f^\star)(T+1)^{-p}.
+  \end{aligned}
+\end{equation}
+\end{itemize}
+\end{enumerate}
+\end{theorem}\uses{def:exact-bpep-comb-records-and-continuum-obstruction--bpep-credit,lem:exact-bpep-comb-records-and-continuum-obstruction--bpep-master,eq:exact-bpep-comb-records-and-continuum-obstruction--iblock,eq:exact-bpep-comb-records-and-continuum-obstruction--bpep-master}\ReaderCites{exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking,exact-bpep-comb-records-and-continuum-obstruction--grimmer2026randomization}
+
+\begin{proof}
+By replacing $f$ with $f/L$, it suffices to prove (a) and (b) for $L = 1$ and then restore $L$.
+
+\emph{Proof of (a).}
+Set $(v, w) := (y_0, p_0) = (x_{\mathrm{in}} - g_0, f_0 - \frac{1}{2}G_0)$, directly mirroring the $u = x_0^+$ substitution in the proof of~\cite[Theorem~4.1]{exact-bpep-comb-records-and-continuum-obstruction--grimmer2026randomization} (pp.~10--11) for $P_h$ and transferring it to Zhang's pathwise inequality $I_{\mathrm{block}}$.
+By smooth convex interpolation~\cite[eq.~(2)]{exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking}, for every $0\le i\le e$, $p_0 - p_i - \langle g_i, y_0 - y_i\rangle = I_{\mathrm{sup}}(i, 0) \ge 0$, so $(v,w)$ is admissible in~\eqref{eq:exact-bpep-comb-records-and-continuum-obstruction--iblock}.
+Moreover, $\|x_{\mathrm{in}} - y_0\|^2 = \|g_0\|^2 = G_0$, $-\|y_e - y_0\|^2 \le 0$, and $p_e = f_e - \frac{1}{2}G_e \ge f^\star$ by the unit descent bound $f(x_e - g_e) \le f_e - \frac{1}{2}G_e$.
+Substituting into~\eqref{eq:exact-bpep-comb-records-and-continuum-obstruction--iblock} yields
+\begin{align*}
+  0 \le I_{\mathrm{block}}(\sigma, x_{\mathrm{in}}; y_0, p_0)
+  &\le G_0 + 2M(p_0 - p_e) - M^2 G_e - C(\sigma; x_{\mathrm{in}}) \\
+  &\le G_0 + 2M\!\left(f_0 - \tfrac{1}{2}G_0 - f^\star\right) - M^2 G_e - C(\sigma; x_{\mathrm{in}}) \\
+  &= 2M(f_0 - f^\star) - (M - 1)G_0 - M^2 G_e - C(\sigma; x_{\mathrm{in}}).
+\end{align*}
+Since $M\ge 1$ implies $(M-1)G_0 \ge 0$, rearranging gives $C(\sigma; x_{\mathrm{in}}) + M^2 G_e \le 2M(f_0 - f^\star)$, which upon restoring $L$ is~\eqref{eq:exact-bpep-comb-records-and-continuum-obstruction--pathwise-grad-bound}.
+
+\emph{Proof of (b).}
+The first inequality in~\eqref{eq:exact-bpep-comb-records-and-continuum-obstruction--bpep-simultaneous} follows by taking expectation in~\cite[eq.~(5)]{exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking} using $\E[C]\ge 0$ and deterministic $M$.
+The second follows by dividing~\eqref{eq:exact-bpep-comb-records-and-continuum-obstruction--pathwise-grad-bound} by $2M^2$, taking expectation, and using $\E[C]\ge 0$.
+
+\emph{Proof of (c).}
+In the deterministic-horizon case, if $M = ((T+1)/K)^p < 1$, taking $T$ zero steps yields $f(x_0)-f^\star \le \frac{L}{2}\|x_0-x^\star\|^2 \le \frac{L}{2M}\|x_0-x^\star\|^2$ and $\frac{1}{2L}\|\nabla f(x_0)\|^2 \le f(x_0)-f^\star \le \frac{1}{M}(f(x_0)-f^\star)$, which already satisfies~\eqref{eq:exact-bpep-comb-records-and-continuum-obstruction--det-simultaneous}.
+For $M\ge 1$, Lemma~\ref{lem:exact-bpep-comb-records-and-continuum-obstruction--bpep-master}(b) gives $N(M) \le K M^{1/p} = T+1$, so padding with $T-(N(M)-1)\ge 0$ zero steps leaves $x_T = x_e$, and~\eqref{eq:exact-bpep-comb-records-and-continuum-obstruction--bpep-simultaneous} yields~\eqref{eq:exact-bpep-comb-records-and-continuum-obstruction--det-simultaneous}.
+In the Markov-conditioned case, when $M < 1$ taking $T$ zero steps gives $f(x_0)-f^\star \le \frac{L}{2M}\|x_0-x^\star\|^2 < \frac{L}{M}\|x_0-x^\star\|^2$ and $\frac{1}{2L}\|\nabla f(x_0)\|^2 \le f(x_0)-f^\star < \frac{2}{M}(f(x_0)-f^\star)$, satisfying~\eqref{eq:exact-bpep-comb-records-and-continuum-obstruction--markov-simultaneous}.
+When $M\ge 1$, Lemma~\ref{lem:exact-bpep-comb-records-and-continuum-obstruction--bpep-master}(b) gives $\E[N(\sigma)] \le K M^{1/p} = (T+1)/2$, so Markov's inequality yields $\Prob(E_T) \ge 1/2$.
+Because $E_T$ is independent of $(f, x_0)$ and both $f(x_e) - f^\star \ge 0$ and $\frac{1}{2L}\|\nabla f(x_e)\|^2 \ge 0$ are pathwise nonnegative, conditioning each inequality of~\eqref{eq:exact-bpep-comb-records-and-continuum-obstruction--bpep-simultaneous} on $E_T$ multiplies the upper bound by at most $\Prob(E_T)^{-1} \le 2$, yielding~\eqref{eq:exact-bpep-comb-records-and-continuum-obstruction--markov-simultaneous}.
+\end{proof}\uses{def:exact-bpep-comb-records-and-continuum-obstruction--bpep-credit,lem:exact-bpep-comb-records-and-continuum-obstruction--bpep-master,eq:exact-bpep-comb-records-and-continuum-obstruction--iblock,eq:exact-bpep-comb-records-and-continuum-obstruction--bpep-master,eq:exact-bpep-comb-records-and-continuum-obstruction--pathwise-grad-bound,eq:exact-bpep-comb-records-and-continuum-obstruction--bpep-simultaneous}
+\section{Continuum-Spine Comb Obstruction}\label{sec:exact-bpep-comb-records-and-continuum-obstruction--continuum-comb}\ReaderFocus{thm:exact-bpep-comb-records-and-continuum-obstruction--continuum-comb-obstruction}
+
+A natural question for $k$-way and comb-tree B-PEP recursions is whether taking a continuous-branching limit---subdividing the spine into $D\to\infty$ infinitesimal blocks of mass $m_{2d}\to 0$ so that a single large jump occurs at a continuous random position along the spine---can push the B-PEP exponent strictly higher.
+We prove a sharp structural obstruction showing that the concavity of $t\mapsto t^{1/p}$ for $p > 1$ forces every contracting comb tree to maintain a strictly positive maximum spine block mass bounded below in terms of the expected spine mass traversed.
+
+\begin{definition}[Depth-$D$ comb tree and spine traversal mass]\label{def:exact-bpep-comb-records-and-continuum-obstruction--comb-tree}
+A \emph{depth-$D$ comb tree} ($D\ge 1$) is a rooted tree $\mathcal{T}_D$ on $2D+2$ nodes $\{0,1,\dots,2D+1\}$ with root $0$, spine nodes $\{2d : 1\le d\le D\}$ (with parent $p_{2d} = 2d-2$), and leaf set $\mathcal{L}_D = \{2d+1 : 0\le d\le D\}$ (with parent $p_{2d+1} = 2d$), equipped with positive block masses $m_b > 0$, positive connectors $u_c > 0$, and leaf probabilities $w_d := w_{2d+1} \ge 0$ ($\sum_{d=0}^D w_d = 1$).
+For $1\le d\le D$, let $q_d := \mathrm{node\_prob}(2d) = \sum_{j=d}^D w_j$ be the survival probability along the spine to node $2d$.
+Define the \emph{expected spine block mass} traversed before jumping to a leaf by
+\begin{equation}\label{eq:exact-bpep-comb-records-and-continuum-obstruction--expected-spine-mass}
+  \E[M_{\mathrm{sp}}] := \sum_{d=1}^D q_d\, m_{2d} = \sum_{j=1}^D w_j \sum_{d=1}^j m_{2d},
+\end{equation}
+and for any $p > 1$, define the total and spine contraction costs by
+\begin{equation}\label{eq:exact-bpep-comb-records-and-continuum-obstruction--comb-cost}
+  \Phi_p(\mathcal{T}_D) := \sum_{b=0}^{2D+1} \mathrm{node\_prob}(b)\,m_b^{1/p},
+  \qquad
+  \Phi_p^{\mathrm{sp}}(\mathcal{T}_D) := \sum_{d=1}^D q_d\, m_{2d}^{1/p}.
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Concave-cost obstruction for continuum-spine combs]\label{thm:exact-bpep-comb-records-and-continuum-obstruction--continuum-comb-obstruction}
+Let $\mathcal{T}_D$ be any depth-$D$ comb tree ($D\ge 1$) with maximum spine block mass $\delta := \max_{1\le d\le D} m_{2d} > 0$, and let $p > 1$. Then:
+\begin{enumerate}
+\item[(a)] The spine contraction cost satisfies
+\begin{equation}\label{eq:exact-bpep-comb-records-and-continuum-obstruction--spine-cost-lb}
+  \Phi_p^{\mathrm{sp}}(\mathcal{T}_D) \ge \delta^{-(1 - 1/p)}\,\E[M_{\mathrm{sp}}].
+\end{equation}
+\item[(b)] If $\mathcal{T}_D$ is contracting at exponent $p$ (meaning $\Phi_p(\mathcal{T}_D) \le 1$), then necessarily
+\begin{equation}\label{eq:exact-bpep-comb-records-and-continuum-obstruction--spine-scale-lb}
+  \delta \ge \left(\frac{\E[M_{\mathrm{sp}}]}{1 - m_0^{1/p}}\right)^{\frac{p}{p-1}} \ge \bigl(\E[M_{\mathrm{sp}}]\bigr)^{\frac{p}{p-1}}.
+\end{equation}
+In particular, no sequence of depth-$D$ comb trees with infinitesimal spine blocks ($\delta_D \to 0$) and non-vanishing expected spine traversal ($\liminf_{D\to\infty}\E[M_{\mathrm{sp}}(\mathcal{T}_D)] > 0$) can satisfy $\Phi_p(\mathcal{T}_D) \le 1$ for any exponent $p > 1$.
+\item[(c)] In the uniform-block specialization $m_{2d} = S_{\mathrm{sp}}/D$ ($1\le d\le D$) with average survival probability $\bar{q} := \frac{1}{D}\sum_{d=1}^D q_d$,
+\begin{equation}\label{eq:exact-bpep-comb-records-and-continuum-obstruction--uniform-spine-div}
+  \Phi_p^{\mathrm{sp}}(\mathcal{T}_D) = \bar{q}\, S_{\mathrm{sp}}^{1/p}\, D^{1 - 1/p},
+\end{equation}
+which diverges as $D^{1 - 1/p} \to \infty$ whenever $\bar{q}\, S_{\mathrm{sp}}^{1/p}$ stays bounded away from zero.
+\end{enumerate}
+\end{theorem}\uses{def:exact-bpep-comb-records-and-continuum-obstruction--comb-tree,eq:exact-bpep-comb-records-and-continuum-obstruction--expected-spine-mass,eq:exact-bpep-comb-records-and-continuum-obstruction--comb-cost}
+
+\begin{proof}
+Since $p > 1$, the exponent $1 - 1/p = (p-1)/p$ is strictly positive, so $t\mapsto t^{-(1-1/p)}$ is strictly decreasing on $(0,\infty)$.
+For every $1\le d\le D$, $0 < m_{2d} \le \delta$ implies $m_{2d}^{1/p} = m_{2d}\cdot m_{2d}^{-(1-1/p)} \ge m_{2d}\,\delta^{-(1-1/p)}$.
+Multiplying by $q_d \ge 0$ and summing over $d=1,\dots,D$ gives
+\[
+  \Phi_p^{\mathrm{sp}}(\mathcal{T}_D)
+  = \sum_{d=1}^D q_d\, m_{2d}^{1/p}
+  \ge \delta^{-(1-1/p)} \sum_{d=1}^D q_d\, m_{2d}
+  = \delta^{-(1-1/p)}\,\E[M_{\mathrm{sp}}],
+\]
+proving~\eqref{eq:exact-bpep-comb-records-and-continuum-obstruction--spine-cost-lb}.
+
+For (b), every leaf term $w_d m_{2d+1}^{1/p}$ in~\eqref{eq:exact-bpep-comb-records-and-continuum-obstruction--comb-cost} is nonnegative and at least one is strictly positive (since $m_{2d+1} > 0$ and $\sum_{d=0}^D w_d = 1$), so $\Phi_p(\mathcal{T}_D) \le 1$ implies $m_0^{1/p} + \Phi_p^{\mathrm{sp}}(\mathcal{T}_D) < 1$, i.e., $\Phi_p^{\mathrm{sp}}(\mathcal{T}_D) < 1 - m_0^{1/p} \in (0, 1)$.
+Combining with~\eqref{eq:exact-bpep-comb-records-and-continuum-obstruction--spine-cost-lb} and raising both sides to the power $p/(p-1) > 0$ yields~\eqref{eq:exact-bpep-comb-records-and-continuum-obstruction--spine-scale-lb}.
+If $\delta_D \to 0$ while $\liminf_{D\to\infty}\E[M_{\mathrm{sp}}(\mathcal{T}_D)] > 0$, then~\eqref{eq:exact-bpep-comb-records-and-continuum-obstruction--spine-cost-lb} forces $\Phi_p^{\mathrm{sp}}(\mathcal{T}_D) \to \infty$, contradicting $\Phi_p(\mathcal{T}_D) \le 1$.
+
+For (c), substituting $m_{2d} = S_{\mathrm{sp}}/D$ into~\eqref{eq:exact-bpep-comb-records-and-continuum-obstruction--comb-cost} gives $\Phi_p^{\mathrm{sp}}(\mathcal{T}_D) = (S_{\mathrm{sp}}/D)^{1/p}\sum_{d=1}^D q_d = \bar{q}\,S_{\mathrm{sp}}^{1/p}\,D^{1-1/p}$.
+\end{proof}\uses{def:exact-bpep-comb-records-and-continuum-obstruction--comb-tree,eq:exact-bpep-comb-records-and-continuum-obstruction--expected-spine-mass,eq:exact-bpep-comb-records-and-continuum-obstruction--comb-cost,eq:exact-bpep-comb-records-and-continuum-obstruction--spine-cost-lb}
+
+\begin{remark}[Geometric convergence of optimal finite-depth combs]\label{rem:exact-bpep-comb-records-and-continuum-obstruction--comb-asymptote}
+Theorem~\ref{thm:exact-bpep-comb-records-and-continuum-obstruction--continuum-comb-obstruction} explains the empirical structure observed in our numerical B-PEP comb sweeps ($D = 1,\dots,6$): the optimal spine block masses do not shrink to zero as $D$ increases---in the certified $D = 6$ comb \texttt{comb-14block-13088}, they lie in $[0.0174, 0.0225]$---while the tail leaf probabilities $w_d$ decay geometrically (with successive ratio $\approx 0.67$), causing the optimal exponent $p_{\mathrm{comb}}(D)$ to converge geometrically ($1.29259 \to 1.30055 \to 1.30468 \to 1.30669 \to 1.30847 \to 1.30892$) toward a finite comb ceiling near $1.3095$.
+\end{remark}
+\section{Certified Comb and Deterministic-Horizon Records}\label{sec:exact-bpep-comb-records-and-continuum-obstruction--certified-records}\ReaderFocus{thm:exact-bpep-comb-records-and-continuum-obstruction--comb-records}
+
+Combining the B-PEP framework of~\cite{exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking} with Theorem~\ref{thm:exact-bpep-comb-records-and-continuum-obstruction--bpep-grad-transfer} and exact rational nullspace $LDL^\top$ certificates (verified with zero floating-point arithmetic by the companion script \texttt{verify\_rso5.py} against \texttt{certs\_rso5.json}), we establish two families of strictly improved randomized predetermined gradient descent rates on $\mathcal{F}_L(\R^d)$:
+(i) Markov-conditioned comb trees pushing the certified exponent from $13/10 = 1.300$~\cite[Theorem~4.2]{exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking} to $818/625 = 1.3088$ (including a $6$-block comb beating $13/10$, an $8$-block comb reaching $163/125 = 1.304$ on the same $8$-block topology, and $14$-block combs reaching $2617/2000 = 1.3085$ and $818/625 = 1.3088$, while noting that~\cite[\S 1, p.~3]{exact-bpep-comb-records-and-continuum-obstruction--grimmer2026randomization} remarks without construction or proof that AI search reached exponents of at least $1.32$), and
+(ii) $9$-node prefix-sharing $4$-block deterministic-horizon combs reaching $321/250 = 1.284$ and $257/200 = 1.285$ with strictly deterministic observation count $N(\sigma) \equiv N(M)$ and zero rejection sampling, surpassing Grimmer, Shu, and Wang's $\log_3(118/29) \approx 1.27742$~\cite{exact-bpep-comb-records-and-continuum-obstruction--grimmer2026randomization}, Zhang's $32/25 = 1.280$~\cite[Theorem~4.1]{exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking}, and the Pell--Lucas ($1.28222$) and Narayana ($1.28348$) $3$-way binary schedules of the companion chapter (\texttt{pell-lucas-randomized-gradient-descent}).
+
+\begin{theorem}[Exact rational B-PEP comb records beyond $13/10$]\label{thm:exact-bpep-comb-records-and-continuum-obstruction--comb-records}\evidence{bpep-comb-exact}
+Each of the five rational comb trees in Table~\ref{tab:exact-bpep-comb-records-and-continuum-obstruction--rso5-certs} (\texttt{comb-6block-13002}, \texttt{comb-8block-1304}, \texttt{comb-12block-1308}, \texttt{comb-14block-13085}, \texttt{comb-14block-13088}, stored in exact integer-pair form in \texttt{certs\_rso5.json}) satisfies (T1)--(T2) and admits an exact rational B-PEP certificate (C1)--(C3) with strictly positive rational $LDL^\top$ pivots.
+Consequently, for every $d\ge 1$, $L > 0$, $f\in\mathcal{F}_L(\R^d)$ with minimizer $x^\star$, $x_0\in\R^d$, and integer budget $T\ge 1$, the corresponding Markov-conditioned randomized predetermined schedule $\mathcal{S}_T$ satisfies the simultaneous objective-gap and gradient-norm bounds
+\begin{equation}\label{eq:exact-bpep-comb-records-and-continuum-obstruction--comb-record-bounds}
+  \begin{aligned}
+    \E[f(x_T) - f^\star] &\le C_{\mathrm{obj}}\,L\|x_0 - x^\star\|^2 (T+1)^{-p}, \\
+    \E\!\left[\frac{1}{2L}\|\nabla f(x_T)\|^2\right] &\le C_{\mathrm{grad}}\,(f(x_0) - f^\star)(T+1)^{-p},
+  \end{aligned}
+\end{equation}
+with explicit exponents and constants:
+\begin{enumerate}
+\item[(a)] $6$-block comb ($D=2$, $7$ squares, $M_{\mathrm{base}}=19$, $K=103/50$): $p = 6501/5000 = 1.3002$, $C_{\mathrm{obj}} = (103/25)^{6501/5000} < 6.303$, $C_{\mathrm{grad}} = 2C_{\mathrm{obj}} < 12.605$;
+\item[(b)] $8$-block comb ($D=3$, $10$ squares, $M_{\mathrm{base}}=28$, $K=56/25$): $p = 163/125 = 1.304$, $C_{\mathrm{obj}} = (112/25)^{163/125} < 7.068$, $C_{\mathrm{grad}} = 2C_{\mathrm{obj}} < 14.136$;
+\item[(c)] $12$-block comb ($D=5$, $16$ squares, $M_{\mathrm{base}}=42$, $K=123/50$): $p = 327/250 = 1.308$, $C_{\mathrm{obj}} = (123/25)^{327/250} < 8.037$, $C_{\mathrm{grad}} = 2C_{\mathrm{obj}} < 16.074$;
+\item[(d)] $14$-block comb ($D=6$, $19$ squares, $M_{\mathrm{base}}=58$, $K=66/25$): $p = 2617/2000 = 1.3085$, $C_{\mathrm{obj}} = (132/25)^{2617/2000} < 8.823$, $C_{\mathrm{grad}} = 2C_{\mathrm{obj}} < 17.645$;
+\item[(e)] $14$-block comb ($D=6$, $19$ squares, $M_{\mathrm{base}}=58$, $K=53/20$, sharing the exact masses and connectors of (d) with re-optimized leaf weights and multipliers): $p = 818/625 = 1.3088$, $C_{\mathrm{obj}} = (53/10)^{818/625} < 8.871$, $C_{\mathrm{grad}} = 2C_{\mathrm{obj}} < 17.741$.
+\end{enumerate}
+\end{theorem}\uses{def:exact-bpep-comb-records-and-continuum-obstruction--bpep-credit,lem:exact-bpep-comb-records-and-continuum-obstruction--bpep-master,thm:exact-bpep-comb-records-and-continuum-obstruction--bpep-grad-transfer,eq:exact-bpep-comb-records-and-continuum-obstruction--markov-simultaneous}\ReaderCites{exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking}
+
+\begin{proof}
+For each of the five comb trees, the standalone pure-rational verifier \texttt{verify\_rso5.py} (rejecting all floating-point literals) checks in exact $\Q$-arithmetic:
+(i) topological order $p_c < c$, strictly positive rational masses, connectors, and leaf weights summing to $1$, and exact path mass $1$ on every root-to-leaf path (T1);
+(ii) exact integer-power node bounds $q_b^{p_{\mathrm{num}}} \ge m_b^{p_{\mathrm{den}}}$ and strict contraction $\sum_b \mathrm{node\_prob}(b)\,q_b < 1$ (T2), with exact cost upper bounds $< 0.99990$, $0.99970$, $0.99986$, $0.99987$, and $0.99999$ respectively;
+(iii) $M_{\mathrm{base}} \ge \lceil 1/\min_b m_b\rceil$ and $(k+1)^{p_{\mathrm{num}}} \le K^{p_{\mathrm{num}}} k^{p_{\mathrm{den}}}$ for all integers $1\le k < M_{\mathrm{base}}$;
+(iv) nonnegativity $\mu_k \ge 0$, exact potential cancellation (C1), exact leaf-gradient decoupling (C2), exact linear-function nullspace $S_K u_k = 0$, and exact rational $LDL^\top$ factorization $S_{\mathrm{sub}} = L D L^\top$ with strictly positive pivots $D_r > 0$ (minimum pivots $> 6.1\times 10^{-5}$, $6.8\times 10^{-5}$, $5.6\times 10^{-5}$, $4.1\times 10^{-5}$, and $1.2\times 10^{-5}$ respectively) (C3).
+Applying Lemma~\ref{lem:exact-bpep-comb-records-and-continuum-obstruction--bpep-master}(b) and Theorem~\ref{thm:exact-bpep-comb-records-and-continuum-obstruction--bpep-grad-transfer}(c) (eq.~\eqref{eq:exact-bpep-comb-records-and-continuum-obstruction--markov-simultaneous}) yields~\eqref{eq:exact-bpep-comb-records-and-continuum-obstruction--comb-record-bounds} with $C_{\mathrm{obj}} = (2K)^p$ and $C_{\mathrm{grad}} = 2(2K)^p$.
+\end{proof}\uses{lem:exact-bpep-comb-records-and-continuum-obstruction--bpep-master,thm:exact-bpep-comb-records-and-continuum-obstruction--bpep-grad-transfer,eq:exact-bpep-comb-records-and-continuum-obstruction--markov-simultaneous}
+
+\begin{corollary}[Restarted strongly convex plain-GD complexity at $\kappa^{625/818}$]\label{cor:exact-bpep-comb-records-and-continuum-obstruction--sc-restart-record}\evidence{bpep-comb-exact}
+Let $f:\R^d\to\R$ ($d\ge 1$) be $L$-smooth and $\mu$-strongly convex ($0 < \mu \le L$, $\kappa := L/\mu \ge 1$).
+Applying the independent-restart scheme of~\cite[Corollary~4.3]{exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking} with the $14$-block comb schedule of Theorem~\ref{thm:exact-bpep-comb-records-and-continuum-obstruction--comb-records}(e) ($p = 818/625$) achieves $\E[f(x^{(K_{\mathrm{st}})}) - f^\star] \le \varepsilon$ for any target accuracy $\varepsilon > 0$ in
+\[
+  T_{\mathrm{total}} = O\!\left(\kappa^{625/818}\!\left(1 + \log_+\!\frac{L\|x_0 - x^\star\|^2}{\varepsilon}\right)\right)
+\]
+gradient evaluations, where $\log_+(x) := \max(0, \log x)$ and $625/818 \approx 0.764059$ (improving $10/13 \approx 0.769231$ in~\cite{exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking}).
+\end{corollary}\uses{thm:exact-bpep-comb-records-and-continuum-obstruction--comb-records}\ReaderCites{exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking}
+
+\begin{proof}
+Substitute Theorem~\ref{thm:exact-bpep-comb-records-and-continuum-obstruction--comb-records}(e) ($p = 818/625$, $C_{\mathrm{obj}} < 8.871$) directly into~\cite[Corollary~4.3]{exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking}.
+\end{proof}\uses{thm:exact-bpep-comb-records-and-continuum-obstruction--comb-records}
+
+We now turn to strictly deterministic-horizon (zero-rejection-sampling) trees.
+In~\cite{exact-bpep-comb-records-and-continuum-obstruction--grimmer2026randomization}, equal-weight $3$-way binary randomized $s$-composition achieves $\log_3(118/29) \approx 1.27742$; in~\cite{exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking}, the $5$-block Swap-Sym tree achieves deterministic horizon at $p = 32/25 = 1.280$ by permuting $\{m_1, m_2\}$ across two branches; and in the companion chapter on Pell--Lucas and Narayana randomized gradient descent (\texttt{pell-lucas-\allowbreak randomized-\allowbreak gradient-\allowbreak descent}), unequal-weight $3$-way binary schedules reach $1.28222$ and $1.28348$.
+By introducing a \emph{prefix-sharing $4$-block deterministic-horizon comb} on $9$ nodes ($3$ leaves, all sharing the exact block-mass multiset $\{m_0, m_1, m_2, m_3\}$ while sharing the spine prefix $0\to 1$), we surpass $32/25 = 1.280$ and both the Pell--Lucas and Narayana schedules, certifying both $321/250 = 1.284$ and $257/200 = 1.285$.
+
+\begin{theorem}[Deterministic-horizon records to $257/200 = 1.285$]\label{thm:exact-bpep-comb-records-and-continuum-obstruction--det-horizon-1284}\evidence{bpep-comb-exact}
+Consider the $9$-node tree topology with parent array $(p_0, \dots, p_8) = (-1, 0, 1, 2, 0, 4, 5, 1, 7)$, leaf set $\mathcal{L} = \{3, 6, 8\}$, and node mass assignment $(m_0, m_1, m_2, m_3,\allowbreak m_1, m_2, m_3,\allowbreak m_2, m_3)$ on nodes $(0,\dots,8)$.
+Both exact rational certificates in \texttt{certs\_rso5.json}---namely \texttt{det-\allowbreak comb-\allowbreak 9node-\allowbreak 1285} and \texttt{det-\allowbreak comb-\allowbreak 9node-\allowbreak 1284}---use this topology with:
+\begin{itemize}
+\item \texttt{det-comb-9node-1285} (headline record):
+\[
+  m_0 = \frac{1211}{5000}, \;\;
+  m_1 = \frac{401}{10000}, \;\;
+  m_2 = \frac{257}{2500}, \;\;
+  m_3 = \frac{3241}{10000};
+\]
+\item \texttt{det-comb-9node-1284}:
+\[
+  m_0 = \frac{2427}{10000}, \;\;
+  m_1 = \frac{47}{1250} = \frac{376}{10000}, \;\;
+  m_2 = \frac{203}{2000} = \frac{1015}{10000}, \;\;
+  m_3 = \frac{659}{2000}.
+\]
+\end{itemize}
+Then:
+\begin{enumerate}
+\item[(a)] In both trees, every root-to-leaf path uses the identical block-mass multiset $\{m_0, m_1, m_2, m_3\}$ and has exact total relative mass $1$.
+Consequently, for every real scale $M\ge 1$, the unconditioned observation count $N(\sigma) \equiv N(M)$ of $\mathcal{B}_M$ is strictly deterministic (independent of all coin flips).
+\item[(b)] The tree \texttt{det-comb-9node-1285} satisfies (T1)--(T2) at $p = 257/200 = 1.285$ ($M_{\mathrm{base}} = 25$, $K = 211/100$) and admits an exact rational B-PEP certificate (C1)--(C3) with $13$ positively rational-weighted squares; likewise, the $321/250$ tree \texttt{det-comb-9node-1284} satisfies (T1)--(T2) and (C1)--(C3) ($13$ squares) at $p = 321/250 = 1.284$ ($M_{\mathrm{base}} = 27$, $K = 107/50$).
+\item[(c)] For every $d\ge 1$, $L > 0$, $f\in\mathcal{F}_L(\R^d)$ with minimizer $x^\star$, $x_0\in\R^d$, and integer budget $T\ge 1$, the zero-rejection-sampling schedule $\mathcal{S}_T$ of Theorem~\ref{thm:exact-bpep-comb-records-and-continuum-obstruction--bpep-grad-transfer}(c) built from \texttt{det-comb-9node-1285} satisfies simultaneously
+\begin{equation}\label{eq:exact-bpep-comb-records-and-continuum-obstruction--det-1284-bounds}
+  \begin{aligned}
+    \E[f(x_T) - f^\star] &\le 1.306\,L\|x_0 - x^\star\|^2 (T+1)^{-257/200}, \\
+    \E\!\left[\frac{1}{2L}\|\nabla f(x_T)\|^2\right] &\le 2.611\,(f(x_0) - f^\star)(T+1)^{-257/200},
+  \end{aligned}
+\end{equation}
+while \texttt{det-comb-9node-1284} satisfies the analogous simultaneous bounds at exponent $321/250 = 1.284$ with constants $1.329$ and $2.657$.
+\end{enumerate}
+\end{theorem}\uses{def:exact-bpep-comb-records-and-continuum-obstruction--bpep-credit,lem:exact-bpep-comb-records-and-continuum-obstruction--bpep-master,thm:exact-bpep-comb-records-and-continuum-obstruction--bpep-grad-transfer,eq:exact-bpep-comb-records-and-continuum-obstruction--det-simultaneous}\ReaderCites{exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking}
+
+\begin{proof}
+For (a), the three root-to-leaf paths are $0\to 1\to 2\to 3$, $0\to 4\to 5\to 6$, and $0\to 1\to 7\to 8$, whose node masses are all $(m_0, m_1, m_2, m_3)$.
+Since the base case $1\le M < M_{\mathrm{base}}$ has deterministic observation count $N(\sigma) = \lceil M\rceil$ and observation counts are additive along each root-to-leaf path, induction on recursion depth (as in~\cite[Theorem~4.1]{exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking}) shows that $N(\sigma) \equiv N(M)$ is identical on every realization of $\mathcal{B}_M$.
+
+For (b), the zero-float verifier \texttt{verify\_rso5.py} checks (T1), multiset invariance, (T2) (exact cost upper bounds $< 0.99992 < 1$ for \texttt{det-comb-9node-1285} and $< 0.99921 < 1$ for the $321/250$ tree \texttt{det-comb-9node-1284}), admissibility of $M_{\mathrm{base}} = 25 = \lceil 10000/401\rceil$ and $K = 211/100$ (respectively $M_{\mathrm{base}} = 27 = \lceil 1250/47\rceil$ and $K = 107/50$), and (C1)--(C3) with $13$ strictly positive rational $LDL^\top$ pivots (minimum pivots $> 8.91\times 10^{-6}$ and $> 1.07\times 10^{-5}$ respectively).
+
+For (c), applying Lemma~\ref{lem:exact-bpep-comb-records-and-continuum-obstruction--bpep-master}(b) and Theorem~\ref{thm:exact-bpep-comb-records-and-continuum-obstruction--bpep-grad-transfer}(c) (eq.~\eqref{eq:exact-bpep-comb-records-and-continuum-obstruction--det-simultaneous}) with $K = 211/100$ and $p = 257/200$ gives $\frac{1}{2}(211/100)^{257/200} = 1.30518\ldots < 1.306$ and $(211/100)^{257/200} = 2.61037\ldots < 2.611$, proving~\eqref{eq:exact-bpep-comb-records-and-continuum-obstruction--det-1284-bounds}; for $K = 107/50$ and $p = 321/250$, $\frac{1}{2}(107/50)^{321/250} = 1.32807\ldots < 1.329$ and $(107/50)^{321/250} = 2.65614\ldots < 2.657$.
+\end{proof}\uses{lem:exact-bpep-comb-records-and-continuum-obstruction--bpep-master,thm:exact-bpep-comb-records-and-continuum-obstruction--bpep-grad-transfer,eq:exact-bpep-comb-records-and-continuum-obstruction--det-simultaneous}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Certificate ID & Nodes/Leaves & Exact $p$ & Det.? & Sq. & $M_{\mathrm{base}}, K$ & Cost UB \\
+\midrule
+\texttt{det-comb-9node-1284} & $9/3$  & $321/250 = 1.2840$  & Yes & $13$ & $27,\, 107/50$  & $0.999206$ \\
+\texttt{det-comb-9node-1285} & $9/3$  & $257/200 = 1.2850$  & Yes & $13$ & $25,\, 211/100$ & $0.999919$ \\
+\texttt{comb-6block-13002}   & $6/3$  & $6501/5000 = 1.3002$ & No  & $7$  & $19,\, 103/50$  & $0.999895$ \\
+\texttt{comb-8block-1304}    & $8/4$  & $163/125 = 1.3040$  & No  & $10$ & $28,\, 56/25$   & $0.999698$ \\
+\texttt{comb-12block-1308}   & $12/6$ & $327/250 = 1.3080$  & No  & $16$ & $42,\, 123/50$  & $0.999852$ \\
+\texttt{comb-14block-13085}  & $14/7$ & $2617/2000 = 1.3085$ & No  & $19$ & $58,\, 66/25$   & $0.999861$ \\
+\texttt{comb-14block-13088}  & $14/7$ & $818/625 = 1.3088$  & No  & $19$ & $58,\, 53/20$   & $0.999985$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact rational B-PEP certificates verified in \texttt{verify\_rso5.py} against \texttt{certs\_rso5.json}.}\label{tab:exact-bpep-comb-records-and-continuum-obstruction--rso5-certs}
+\end{table}
+\section{Limits}\label{sec:exact-bpep-comb-records-and-continuum-obstruction--limits}\ReaderFocus{thm:exact-bpep-comb-records-and-continuum-obstruction--comb-records}
+
+The results of this chapter leave three explicit boundaries.
+First, Theorem~\ref{thm:exact-bpep-comb-records-and-continuum-obstruction--comb-records} certifies Markov-conditioned zero-anchor B-PEP comb trees up to depth $D = 6$ ($14$ blocks, $p = 818/625 = 1.3088$), and Remark~\ref{rem:exact-bpep-comb-records-and-continuum-obstruction--comb-asymptote} notes that numerical sweeps through $D = 6$ converge geometrically toward a finite comb ceiling near $1.3095$; we do not certify combs of depth $D \ge 7$, compute the exact infinite-depth comb supremum, or test ancestor-anchored or multi-potential B-PEP recursions that could bridge the gap to the unproved $1.32$ remark of~\cite[\S 1, p.~3]{exact-bpep-comb-records-and-continuum-obstruction--grimmer2026randomization}.
+
+Second, Theorem~\ref{thm:exact-bpep-comb-records-and-continuum-obstruction--continuum-comb-obstruction} rules out infinitesimal-spine ($\delta_D \to 0$) continuum limits for depth-$D$ comb trees with non-vanishing expected spine traversal under $\Phi_p(\mathcal{T}_D) \le 1$; we do not prove a structural optimality theorem establishing that comb topologies maximize the B-PEP exponent among all zero-anchor trees of a given node count.
+
+Third, Theorem~\ref{thm:exact-bpep-comb-records-and-continuum-obstruction--det-horizon-1284} certifies $9$-node prefix-sharing $4$-block deterministic-horizon combs to $p = 257/200 = 1.285$; we do not certify prefix-sharing deterministic-horizon combs with $k \ge 5$ blocks here.
+
+Theorems~\ref{thm:exact-bpep-comb-records-and-continuum-obstruction--bpep-grad-transfer} and~\ref{thm:exact-bpep-comb-records-and-continuum-obstruction--continuum-comb-obstruction} have self-contained mathematical proofs (importing Lemma~2.1 and Theorem~3.3 of~\cite{exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking}).
+Theorems~\ref{thm:exact-bpep-comb-records-and-continuum-obstruction--comb-records} and~\ref{thm:exact-bpep-comb-records-and-continuum-obstruction--det-horizon-1284} and Corollary~\ref{cor:exact-bpep-comb-records-and-continuum-obstruction--sc-restart-record} combine Lemma~\ref{lem:exact-bpep-comb-records-and-continuum-obstruction--bpep-master}, Theorem~\ref{thm:exact-bpep-comb-records-and-continuum-obstruction--bpep-grad-transfer}, and~\cite[Corollary~4.3]{exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking} with exact zero-float rational certificates checked in pure Python (\texttt{fractions.Fraction}, with floating-point literals rejected) by the companion verification script \texttt{verify\_rso5.py} against \texttt{certs\_rso5.json}.
+{\microtypesetup{protrusion=false}
+\begin{thebibliography}{10}
+
+\bibitem{exact-bpep-comb-records-and-continuum-obstruction--altschuler2025silver}
+Jason~M. Altschuler and Pablo~A. Parrilo.
+\newblock Acceleration by stepsize hedging: Silver stepsize schedule for smooth
+  convex optimization.
+\newblock {\em Mathematical Programming}, 213(1--2):1105--1118, 2025.
+\newblock Preprint:
+  \href{https://arxiv.org/abs/2309.16530v1}{\texttt{arXiv:2309.16530v1}}
+  (titled ``Acceleration by Stepsize Hedging II: Silver Stepsize Schedule for
+  Smooth Convex Optimization'').
+\newblock \href {https://doi.org/10.1007/s10107-024-02164-2}
+  {\path{doi:10.1007/s10107-024-02164-2}}.
+
+\bibitem{exact-bpep-comb-records-and-continuum-obstruction--altschuler2026random}
+Jason~M. Altschuler and Pablo~A. Parrilo.
+\newblock Acceleration by random stepsizes: Hedging, equalization, and the
+  arcsine stepsize schedule.
+\newblock
+  \href{https://arxiv.org/abs/2412.05790v2}{\texttt{arXiv:2412.05790v2}}
+  [math.OC], 2026.
+
+\bibitem{exact-bpep-comb-records-and-continuum-obstruction--divilkovskiy2026adaptive}
+Maxim Divilkovskiy.
+\newblock Adaptive gradient descent breaks the silver rate.
+\newblock
+  \href{https://arxiv.org/abs/2612.38130v1}{\texttt{arXiv:2612.38130v1}}
+  [math.OC], 2026.
+
+\bibitem{exact-bpep-comb-records-and-continuum-obstruction--grimmer2025composing}
+Benjamin Grimmer, Kevin Shu, and Alex~L. Wang.
+\newblock Composing optimized stepsize schedules for gradient descent.
+\newblock
+  \href{https://arxiv.org/abs/2410.16249v2}{\texttt{arXiv:2410.16249v2}}
+  [math.OC], 2025.
+
+\bibitem{exact-bpep-comb-records-and-continuum-obstruction--grimmer2026randomization}
+Benjamin Grimmer, Kevin Shu, and Alex~L. Wang.
+\newblock On randomization in smooth convex optimization and beating the silver
+  exponent.
+\newblock
+  \href{https://arxiv.org/abs/2612.42935v1}{\texttt{arXiv:2612.42935v1}}
+  [math.OC], 2026.
+
+\bibitem{exact-bpep-comb-records-and-continuum-obstruction--jeong2026silver}
+Yechan Jeong and Youngjoon Hong.
+\newblock Silver rate is sharp for gradient descent.
+\newblock
+  \href{https://arxiv.org/abs/2611.30100v2}{\texttt{arXiv:2611.30100v2}}
+  [math.OC], 2026.
+
+\bibitem{exact-bpep-comb-records-and-continuum-obstruction--jung2026stronger}
+Minchan Jung, Hanseul Cho, and Chulhee Yun.
+\newblock Stronger lower bounds for (non-)anytime acceleration of gradient
+  descent.
+\newblock
+  \href{https://arxiv.org/abs/2609.04032v2}{\texttt{arXiv:2609.04032v2}}
+  [math.OC], 2026.
+
+\bibitem{exact-bpep-comb-records-and-continuum-obstruction--ma2026lower}
+Jianhao Ma and Yuxin Chen.
+\newblock A lower bound for stepsize-based acceleration of gradient descent.
+\newblock
+  \href{https://arxiv.org/abs/2608.10418v1}{\texttt{arXiv:2608.10418v1}}
+  [math.OC], 2026.
+
+\bibitem{exact-bpep-comb-records-and-continuum-obstruction--ye2026silver}
+Yuhan Ye and Kaizhao Liu.
+\newblock Silver rate is (almost) optimal for gradient descent.
+\newblock
+  \href{https://arxiv.org/abs/2609.09152v3}{\texttt{arXiv:2609.09152v3}}
+  [math.OC], 2026.
+
+\bibitem{exact-bpep-comb-records-and-continuum-obstruction--zhang2026breaking}
+Aitian Zhang.
+\newblock Breaking the silver rate to 13/10 via cross-branch block-level
+  coupled {PEP} and deterministic-horizon randomized gradient descent.
+\newblock Optimization Online EPrint 38958, DOI:10.5281/zenodo.25663577, 2026.
+
+\end{thebibliography}
+}
+\endgroup

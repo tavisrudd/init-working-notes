@@ -1,0 +1,105 @@
+\section{Simultaneous Gradient-Norm Transfer}\label{sec:bpep-grad-transfer}\ReaderFocus{thm:bpep-grad-transfer}
+
+Let $\mathcal{F}_L(\R^d)$ denote the class of $L$-smooth ($L>0$) convex functions $f:\R^d\to\R$ ($d\ge 1$) attaining a finite minimum $f^\star = f(x^\star)$ at some $x^\star\in\R^d$.
+By rescaling $f\mapsto f/L$, we normalize $L=1$ in intermediate block calculations and restore $L$ in all theorem statements.
+For any iterate $x_i\in\R^d$, write $f_i := f(x_i)$, $g_i := \nabla f(x_i)$, $G_i := \|g_i\|^2$, $y_i := x_i - g_i$, and $p_i := f_i - \frac{1}{2}G_i$.
+
+\begin{definition}[Block credit and B-PEP trees {\cite{divilkovskiy2026adaptive,zhang2026breaking}}]\label{def:bpep-credit}
+A deterministic block is a finite nonnegative stepsize tuple $\sigma = (h_0,\dots,h_{e-1}) \in \R_{\ge 0}^e$ ($e\ge 0$), with observation count $N(\sigma) := e+1$ and mass $M(\sigma) := 1 + \sum_{i=0}^{e-1} h_i \ge 1$.
+Executed on $f\in\mathcal{F}_1(\R^d)$ from $x_0 = x_{\mathrm{in}}$ via $x_{i+1} = x_i - h_i g_i$, its signed block credit is
+\begin{equation}\label{eq:credit-def}
+  C(\sigma; x_{\mathrm{in}}) := \sum_{i=0}^{e-1} h_i\bigl(2(f_i - f_e) + (1 - h_i)G_i\bigr) - M(\sigma)\bigl(M(\sigma) - 1\bigr)G_e.
+\end{equation}
+A rational B-PEP tree $(\mathcal{T}, p)$ consists of a rooted tree $\mathcal{T}$ on nodes $\{0,1,\dots,N_{\mathrm{sub}}\}$ (topological order $p_c < c$, leaf set $\mathcal{L}\subset\{1,\dots,N_{\mathrm{sub}}\}$), rational masses $m_b\in(0,1)\cap\Q$, rational edge connectors $u_c\in\Q_{>0}$, rational leaf probabilities $w_\ell\in\Q_{>0}$ ($\sum_{\ell\in\mathcal{L}} w_\ell = 1$), and a rational exponent $p = p_{\mathrm{num}}/p_{\mathrm{den}} > 1$ satisfying:
+\begin{enumerate}
+\item[(T1)] Every root-to-leaf path has exact total relative mass $m_0 + \sum_{c\in\mathrm{path}(\ell)}(u_c + m_c) = 1$.
+\item[(T2)] There exist $q_b\in\Q_{>0}$ with $q_b^{p_{\mathrm{num}}} \ge m_b^{p_{\mathrm{den}}}$ and $\sum_{b=0}^{N_{\mathrm{sub}}}\mathrm{node\_prob}(b)\,q_b < 1$, where $\mathrm{node\_prob}(0):=1$ and $\mathrm{node\_prob}(b):=\sum_{\ell\in\mathcal{L}:\, b\in\mathrm{path}(\ell)} w_\ell$.
+\end{enumerate}
+An \emph{exact rational B-PEP certificate} for $(\mathcal{T}, p)$ consists of nonnegative rational multipliers $\mu = (\{\alpha_{c,v}\}, \{\beta_{i,j}\})$ satisfying exact potential cancellation (C1), leaf-gradient decoupling (C2), and exact linear-function nullspace plus positive-pivot rational $LDL^\top$ factorization of the reduced Gram residual $S_{\mathrm{sub}}$ (C3) as in \cite[Definition~3.1]{zhang2026breaking}.
+\end{definition}\ReaderCites{divilkovskiy2026adaptive,zhang2026breaking}
+
+\begin{lemma}[Pathwise block inequality and master B-PEP guarantee {\cite[Lemma~2.1 and Theorem~3.3]{zhang2026breaking}}]\label{lem:bpep-master}
+Let $f\in\mathcal{F}_1(\R^d)$ ($d\ge 1$) and $x_{\mathrm{in}}\in\R^d$.
+\begin{enumerate}
+\item[(a)] For any block $\sigma\in\R_{\ge 0}^e$ of mass $M = M(\sigma)\ge 1$ executed from $x_0 = x_{\mathrm{in}}$ and any pair $(v,w)\in\R^d\times\R$ satisfying $w \ge p_i + \langle g_i, v - y_i\rangle$ for all $0\le i\le e$,
+\begin{equation}\label{eq:iblock}
+  \begin{aligned}
+    I_{\mathrm{block}}(\sigma, x_{\mathrm{in}}; v, w)
+    := {}& \|x_{\mathrm{in}} - v\|^2 - \|y_e - v\|^2 \\
+         & - 2M(p_e - w) - M^2 G_e - C(\sigma; x_{\mathrm{in}}) \ge 0.
+  \end{aligned}
+\end{equation}
+\item[(b)] Suppose $(\mathcal{T}, p)$ satisfies (T1)--(T2) and admits an exact rational B-PEP certificate, let $M_{\mathrm{base}} := \lceil 1/\min_b m_b\rceil$, and let $K\in\Q_{>0}$ satisfy $(k+1)^{p_{\mathrm{num}}} \le K^{p_{\mathrm{num}}} k^{p_{\mathrm{den}}}$ for every integer $1\le k < M_{\mathrm{base}}$.
+Then the recursive block distribution $\mathcal{B}_M$ of \cite[Section~3]{zhang2026breaking} produces finite-length nonnegative stepsize schedules of exact deterministic mass $M(\sigma) \equiv M$ satisfying, for every $M\ge 1$,
+\begin{equation}\label{eq:bpep-master}
+  \E_{\sigma\sim\mathcal{B}_M}[C(\sigma; x_{\mathrm{in}})] \ge 0
+  \qquad\text{and}\qquad
+  \E_{\sigma\sim\mathcal{B}_M}[N(\sigma)] \le K M^{1/p}.
+\end{equation}
+\end{enumerate}
+\end{lemma}\uses{def:bpep-credit,eq:credit-def}\ReaderCites{zhang2026breaking,divilkovskiy2026adaptive}
+
+In~\cite{zhang2026breaking}, only the objective-gap bound $\E[f(x_e) - f^\star] \le \frac{L}{2M}\|x_{\mathrm{in}}-x^\star\|^2$ is deduced from~\eqref{eq:iblock}--\eqref{eq:bpep-master} by evaluating~\eqref{eq:iblock} at $(v,w) = (x^\star, f^\star)$.
+We show that evaluating~\eqref{eq:iblock} at $(v,w) = (y_0, p_0)$---directly paralleling the $u = x_0^+$ substitution in the proof of~\cite[Theorem~4.1]{grimmer2026randomization} for the randomized $s$-composability potential $P_h$---automatically upgrades \emph{every} B-PEP schedule (both deterministic-horizon and Markov-conditioned variable-horizon) to a simultaneous gradient-norm guarantee.
+
+\begin{theorem}[Simultaneous objective-gap and gradient-norm transfer for B-PEP schedules]\label{thm:bpep-grad-transfer}
+Let $d\ge 1$, $L>0$, $f\in\mathcal{F}_L(\R^d)$ with minimizer $x^\star$, and $x_{\mathrm{in}}\in\R^d$.
+\begin{enumerate}
+\item[(a)] For every deterministic block $\sigma\in\R_{\ge 0}^e$ of mass $M = M(\sigma)\ge 1$ executed on $f$ from $x_0 = x_{\mathrm{in}}$ (with $C$ computed on $f/L$),
+\begin{equation}\label{eq:pathwise-grad-bound}
+  C(\sigma; x_{\mathrm{in}}) + \frac{M^2}{L^2}\|\nabla f(x_e)\|^2 \le \frac{2M}{L}\bigl(f(x_{\mathrm{in}}) - f^\star\bigr).
+\end{equation}
+\item[(b)] If $\mathcal{B}_M$ is any randomized block distribution of exact deterministic mass $M\ge 1$ satisfying $\E_{\sigma\sim\mathcal{B}_M}[C(\sigma; x_{\mathrm{in}})] \ge 0$, then simultaneously
+\begin{equation}\label{eq:bpep-simultaneous}
+  \begin{aligned}
+    \E_{\sigma\sim\mathcal{B}_M}[f(x_e) - f^\star] &\le \frac{L\|x_{\mathrm{in}} - x^\star\|^2}{2M}, \\
+    \E_{\sigma\sim\mathcal{B}_M}\!\left[\frac{1}{2L}\|\nabla f(x_e)\|^2\right] &\le \frac{f(x_{\mathrm{in}}) - f^\star}{M}.
+  \end{aligned}
+\end{equation}
+\item[(c)] Under the hypotheses of Lemma~\ref{lem:bpep-master}(b), for every integer budget $T\ge 1$:
+\begin{itemize}
+\item If $N(\sigma) \equiv N(M)$ is strictly deterministic for all $M\ge 1$, setting $M = ((T+1)/K)^p$ and padding $\sigma\sim\mathcal{B}_M$ with $T - (N(M)-1)\ge 0$ zero steps (or taking $T$ zero steps if $M < 1$) yields a zero-rejection-sampling schedule $\mathcal{S}_T$ satisfying
+\begin{equation}\label{eq:det-simultaneous}
+  \begin{aligned}
+    \E[f(x_T) - f^\star] &\le \frac{K^p}{2}\,L\|x_0 - x^\star\|^2 (T+1)^{-p}, \\
+    \E\!\left[\frac{1}{2L}\|\nabla f(x_T)\|^2\right] &\le K^p\,(f(x_0) - f^\star)(T+1)^{-p}.
+  \end{aligned}
+\end{equation}
+\item In general (without deterministic $N$), setting $M = ((T+1)/(2K))^p$, conditioning $\sigma\sim\mathcal{B}_M$ on the schedule-only event $E_T := \{N(\sigma) \le T+1\}$ (which has $\Prob(E_T)\ge 1/2$ whenever $M\ge 1$), and padding with zero steps (or taking $T$ zero steps if $M < 1$) yields a schedule $\mathcal{S}_T$ satisfying
+\begin{equation}\label{eq:markov-simultaneous}
+  \begin{aligned}
+    \E[f(x_T) - f^\star] &\le (2K)^p\,L\|x_0 - x^\star\|^2 (T+1)^{-p}, \\
+    \E\!\left[\frac{1}{2L}\|\nabla f(x_T)\|^2\right] &\le 2(2K)^p\,(f(x_0) - f^\star)(T+1)^{-p}.
+  \end{aligned}
+\end{equation}
+\end{itemize}
+\end{enumerate}
+\end{theorem}\uses{def:bpep-credit,lem:bpep-master,eq:iblock,eq:bpep-master}\ReaderCites{zhang2026breaking,grimmer2026randomization}
+
+\begin{proof}
+By replacing $f$ with $f/L$, it suffices to prove (a) and (b) for $L = 1$ and then restore $L$.
+
+\emph{Proof of (a).}
+Set $(v, w) := (y_0, p_0) = (x_{\mathrm{in}} - g_0, f_0 - \frac{1}{2}G_0)$, directly mirroring the $u = x_0^+$ substitution in the proof of~\cite[Theorem~4.1]{grimmer2026randomization} (pp.~10--11) for $P_h$ and transferring it to Zhang's pathwise inequality $I_{\mathrm{block}}$.
+By smooth convex interpolation~\cite[eq.~(2)]{zhang2026breaking}, for every $0\le i\le e$, $p_0 - p_i - \langle g_i, y_0 - y_i\rangle = I_{\mathrm{sup}}(i, 0) \ge 0$, so $(v,w)$ is admissible in~\eqref{eq:iblock}.
+Moreover, $\|x_{\mathrm{in}} - y_0\|^2 = \|g_0\|^2 = G_0$, $-\|y_e - y_0\|^2 \le 0$, and $p_e = f_e - \frac{1}{2}G_e \ge f^\star$ by the unit descent bound $f(x_e - g_e) \le f_e - \frac{1}{2}G_e$.
+Substituting into~\eqref{eq:iblock} yields
+\begin{align*}
+  0 \le I_{\mathrm{block}}(\sigma, x_{\mathrm{in}}; y_0, p_0)
+  &\le G_0 + 2M(p_0 - p_e) - M^2 G_e - C(\sigma; x_{\mathrm{in}}) \\
+  &\le G_0 + 2M\!\left(f_0 - \tfrac{1}{2}G_0 - f^\star\right) - M^2 G_e - C(\sigma; x_{\mathrm{in}}) \\
+  &= 2M(f_0 - f^\star) - (M - 1)G_0 - M^2 G_e - C(\sigma; x_{\mathrm{in}}).
+\end{align*}
+Since $M\ge 1$ implies $(M-1)G_0 \ge 0$, rearranging gives $C(\sigma; x_{\mathrm{in}}) + M^2 G_e \le 2M(f_0 - f^\star)$, which upon restoring $L$ is~\eqref{eq:pathwise-grad-bound}.
+
+\emph{Proof of (b).}
+The first inequality in~\eqref{eq:bpep-simultaneous} follows by taking expectation in~\cite[eq.~(5)]{zhang2026breaking} using $\E[C]\ge 0$ and deterministic $M$.
+The second follows by dividing~\eqref{eq:pathwise-grad-bound} by $2M^2$, taking expectation, and using $\E[C]\ge 0$.
+
+\emph{Proof of (c).}
+In the deterministic-horizon case, if $M = ((T+1)/K)^p < 1$, taking $T$ zero steps yields $f(x_0)-f^\star \le \frac{L}{2}\|x_0-x^\star\|^2 \le \frac{L}{2M}\|x_0-x^\star\|^2$ and $\frac{1}{2L}\|\nabla f(x_0)\|^2 \le f(x_0)-f^\star \le \frac{1}{M}(f(x_0)-f^\star)$, which already satisfies~\eqref{eq:det-simultaneous}.
+For $M\ge 1$, Lemma~\ref{lem:bpep-master}(b) gives $N(M) \le K M^{1/p} = T+1$, so padding with $T-(N(M)-1)\ge 0$ zero steps leaves $x_T = x_e$, and~\eqref{eq:bpep-simultaneous} yields~\eqref{eq:det-simultaneous}.
+In the Markov-conditioned case, when $M < 1$ taking $T$ zero steps gives $f(x_0)-f^\star \le \frac{L}{2M}\|x_0-x^\star\|^2 < \frac{L}{M}\|x_0-x^\star\|^2$ and $\frac{1}{2L}\|\nabla f(x_0)\|^2 \le f(x_0)-f^\star < \frac{2}{M}(f(x_0)-f^\star)$, satisfying~\eqref{eq:markov-simultaneous}.
+When $M\ge 1$, Lemma~\ref{lem:bpep-master}(b) gives $\E[N(\sigma)] \le K M^{1/p} = (T+1)/2$, so Markov's inequality yields $\Prob(E_T) \ge 1/2$.
+Because $E_T$ is independent of $(f, x_0)$ and both $f(x_e) - f^\star \ge 0$ and $\frac{1}{2L}\|\nabla f(x_e)\|^2 \ge 0$ are pathwise nonnegative, conditioning each inequality of~\eqref{eq:bpep-simultaneous} on $E_T$ multiplies the upper bound by at most $\Prob(E_T)^{-1} \le 2$, yielding~\eqref{eq:markov-simultaneous}.
+\end{proof}\uses{def:bpep-credit,lem:bpep-master,eq:iblock,eq:bpep-master,eq:pathwise-grad-bound,eq:bpep-simultaneous}

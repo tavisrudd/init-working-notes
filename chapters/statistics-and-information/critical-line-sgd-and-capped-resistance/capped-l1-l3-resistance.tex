@@ -1,0 +1,215 @@
+\section{Capped-HH and Two-Step Plateau Resistance}\label{sec:capped-l1-l3}\ReaderFocus{thm:1cap-resistance}
+
+For $a > 0$, define the symmetric $1$-smooth convex Huber function $H_a : \R \to \R$ and Bai and Zhou's asymmetric quadratic--Huber function $f_{A, a} : \R \to \R$~\cite[Appendix~C, Lemma~C.1]{bai2026nearoptimal} by
+\begin{equation}
+\label{eq:huber-and-asym}
+  H_a(z) := \begin{cases} \frac{1}{2} z^2 & |z| \le a, \\ a|z| - \frac{1}{2} a^2 & |z| > a, \end{cases}
+  \qquad
+  f_{A, a}(z) := \begin{cases} \frac{1}{2} z^2 & z \ge 0, \\ H_a(z) & z < 0. \end{cases}
+\end{equation}
+Both $H_a$ and $f_{A, a}$ belong to $\mathcal{F}_1(\R)$ with unique minimizer $0$ and minimum value $0$, and satisfy the global supporting-tangent lower bounds
+\begin{equation}
+\label{eq:supporting-tangents}
+  H_a(z) \ge \max\!\left\{0,\; a z - \frac{1}{2} a^2\right\}, \qquad
+  f_{A, a}(z) \ge \max\!\left\{0,\; -a z - \frac{1}{2} a^2\right\} \qquad (\forall\, z \in \R).
+\end{equation}
+For $D \ge 1$, let $\mathrm{cap}(D) \in (1, 2)$ denote Bai and Zhou's HH cap~\cite[Definition~3.2, eq.~(3.4)]{bai2026nearoptimal}, the unique root in $(1, 2)$ of $(h - 1)^2 (D + 2h) = D$ (for instance $\mathrm{cap}(1) = \frac{3}{2}$ and $\mathrm{cap}(4) = \sqrt{3}$).
+Whereas Bai and Zhou~\cite[Theorem~3.13 and Lemma~C.1]{bai2026nearoptimal} construct an instance using $f_{A,a}$ adaptively for each tested deterministic schedule $h$, we combine $f_{A,a}$ and $H_{a_0}$ into a single schedule-independent saddle that resists all randomized, adaptive, clairvoyant, and signed schedules simultaneously.
+
+\begin{lemma}[Global linear lower bounds along arbitrary signed trajectories]
+\label{lem:global-linear-lb}
+Let $N \ge 2$ and $h = (h_0, \dots, h_{N-1}) \in \R^N$ be any (possibly signed) stepsize sequence.
+\begin{enumerate}
+\item For $H_a$ with $0 < a < 1$ started at $x_0 = 1$ (noiseless gradient descent $x_{k+1} = x_k - h_k H_a'(x_k)$):
+\begin{equation}
+\label{eq:huber-traj-lb}
+  H_a(x_N) \;\ge\; \max\!\left\{0,\; a\Bigl(1 - a h_0 - a \sum_{j=1}^{N-1} |h_j|\Bigr) - \frac{1}{2} a^2\right\}.
+\end{equation}
+\item For $f_{A, a}$ with $a > 0$ started at $x_0 = 1$ (noiseless gradient descent $x_{k+1} = x_k - h_k f_{A, a}'(x_k)$):
+\begin{equation}
+\label{eq:asym-traj-lb}
+  f_{A, a}(x_N) \;\ge\; \max\!\left\{0,\; a\Bigl(h_0 - 1 - a \sum_{j=1}^{N-1} |h_j|\Bigr) - \frac{1}{2} a^2\right\}.
+\end{equation}
+\item For $H_a$ with $a > 0$ started at $y_0 = 0$ with single Rademacher impulse $\epsilon_{k-1} = s \sigma$ ($s \in \{-1, +1\}$, $\sigma > 0$, $1 \le k \le N - 1$, and zero noise at all other steps):
+\begin{equation}
+\label{eq:noise-traj-lb}
+  H_a(y_N) \;\ge\; \max\!\left\{0,\; a\Bigl(\sigma |h_{k-1}| - a \sum_{j=k}^{N-1} |h_j|\Bigr) - \frac{1}{2} a^2\right\}.
+\end{equation}
+\end{enumerate}
+\uses{eq:huber-and-asym,eq:supporting-tangents}\ReaderCites{bai2026nearoptimal}
+\end{lemma}
+
+\begin{proof}
+\emph{Part (1).} Since $x_0 = 1 > a$, we have $H_a'(x_0) = a$ and $x_1 = 1 - a h_0$.
+Because $|H_a'(z)| \le a$ for all $z \in \R$, $x_N = x_1 - \sum_{j=1}^{N-1} h_j H_a'(x_j) \ge 1 - a h_0 - a \sum_{j=1}^{N-1} |h_j|$.
+Applying~\eqref{eq:supporting-tangents} gives~\eqref{eq:huber-traj-lb}.
+
+\emph{Part (2).} Set $R := h_0 - 1 - a \sum_{j=1}^{N-1} |h_j|$.
+If $R \le 0$, then $a R - \frac{1}{2} a^2 < 0 \le f_{A, a}(x_N)$, so~\eqref{eq:asym-traj-lb} holds trivially.
+Suppose $R > 0$. Then $h_0 > 1$, so $x_1 = 1 - h_0 < -a \sum_{j=1}^{N-1} |h_j| \le 0$.
+We prove by induction on $m = 1, \dots, N$ that $x_m < -a \sum_{j=m}^{N-1} |h_j| \le 0$: the base $m = 1$ holds, and if $x_m < 0$ then $f_{A, a}'(x_m) = H_a'(x_m) \in [-a, 0]$, so
+\[
+  x_{m+1} = x_m - h_m f_{A, a}'(x_m) \le x_m + a |h_m| < -a \sum_{j=m+1}^{N-1} |h_j| \le 0.
+\]
+In particular $-x_N \ge R$, and~\eqref{eq:supporting-tangents} yields $f_{A, a}(x_N) \ge -a x_N - \frac{1}{2} a^2 \ge a R - \frac{1}{2} a^2$.
+
+\emph{Part (3).} By symmetry of $H_a$, replace $y_m$ by $-y_m$ if necessary so that $y_k = \sigma |h_{k-1}| \ge 0$.
+Since $|H_a'(z)| \le a$ for all $z \in \R$, $y_N = y_k - \sum_{j=k}^{N-1} h_j H_a'(y_j) \ge \sigma |h_{k-1}| - a \sum_{j=k}^{N-1} |h_j|$, and~\eqref{eq:supporting-tangents} gives~\eqref{eq:noise-traj-lb}.
+\end{proof}
+\uses{eq:huber-and-asym,eq:supporting-tangents,eq:huber-traj-lb,eq:asym-traj-lb,eq:noise-traj-lb}
+
+We now parameterize the \emph{$1$-capped HH band} for any $N \ge 2$.
+Rescale to $L = D = 1$.
+For any $c_1 > 0$, define the Riccati sequence $c_{k+1} = c_k + c_k^2$ ($k = 1, \dots, N - 2$), set $D_N := 1$ and backwards $h_k^\star := c_k D_{k+1}$, $D_k := D_{k+1} + 2 h_k^\star = D_{k+1}(1 + 2 c_k)$ for $k = N - 1, \dots, 1$, and set the capped first step $h_0^\star := \mathrm{cap}(D_1)$, $D_0 := D_1 + 2 h_0^\star$.
+Let $a_0 := 1/D_0$ and $a_A := (h_0^\star - 1)/D_1$ (the threshold of~\cite[Appendix~C, Lemma~C.1]{bai2026nearoptimal}, satisfying $a_A^2 = a_0 / D_1$ by the cap equation $(h_0^\star - 1)^2 D_0 = D_1$).
+Define $\sigma^2(c_1)$ and $\theta(c_1)$ by
+\begin{equation}
+\label{eq:1cap-param}
+  \sigma^2(c_1) := \frac{a_0^2 (a_A + a_A^2) / (a_A + a_0^2)}{c_1 - (h_0^\star / D_1)^2 + (h_0^\star / D_1)(a_A^2 - a_0^2)/(a_A + a_0^2)},
+  \qquad
+  \theta(c_1) := \frac{a_0^2 - \sigma^2(c_1) h_0^\star / D_1}{a_A + a_0^2}.
+\end{equation}
+Let $c_1^{\mathrm{HH}}$ be the value where $\theta(c_1^{\mathrm{HH}}) = 0$ (corresponding to the uncapped HH boundary $\sigma^2 = \sigma^2_{\mathrm{HH}}(N)$ where $h_0^\star$ first hits $\mathrm{cap}(D_1)$) and let $c_1^{\mathrm{1cap}} > c_1^{\mathrm{HH}}$ be the unique value where $h_1^\star = c_1 D_2 = \mathrm{cap}(D_2)$, defining the lower boundary $\sigma^2_{\mathrm{1cap}}(N) := \sigma^2(c_1^{\mathrm{1cap}}) < \sigma^2_{\mathrm{HH}}(N)$.
+For $c_1 \in (c_1^{\mathrm{HH}}, c_1^{\mathrm{1cap}}]$, we have $h_k^\star \le \mathrm{cap}(D_{k+1})$ for all $k = 1, \dots, N - 1$ (since $h_1^\star \le \mathrm{cap}(D_2)$ implies all subsequent steps are uncapped).
+Moreover, as $c_1$ increases above $c_1^{\mathrm{HH}}$, $D_1$ increases and $h_0^\star / D_1$ strictly decreases from its value at $c_1^{\mathrm{HH}}$ (where $c_1^{\mathrm{HH}} = h_0^\star/D_1 + (h_0^\star/D_1)^2$), while $a_A^2 = a_0/D_1 > a_0^2$; hence $c_1 > h_0^\star/D_1 + (h_0^\star/D_1)^2$, which ensures that the denominator of $\sigma^2(c_1)$ in~\eqref{eq:1cap-param} is strictly positive and that $\theta(c_1) \in (0, 1)$.
+
+\begin{theorem}[Exact L1 and 2-point L3 resistance across the 1-capped HH band]
+\label{thm:1cap-resistance}\evidence{verify_rso6}
+Let $N \ge 2$, $L, D > 0$, and $\sigma^2 \in [\sigma^2_{\mathrm{1cap}}(N) L^2 D^2,\; \sigma^2_{\mathrm{HH}}(N) L^2 D^2)$ with corresponding $1$-capped HH schedule $h^\star = (h_0^\star, h_1^\star, \dots, h_{N-1}^\star)$, parameter $\theta = \theta(c_1) \in (0, 1)$, and HH upper-bound value
+\begin{equation}
+\label{eq:1cap-value}
+  v_{\mathrm{1cap}}^\star(N, \sigma^2) := \frac{L D^2}{2 D_0} + \frac{\sigma^2}{2L}\!\left(\sum_{k=0}^{N-2} \frac{(h_k^\star)^2}{D_{k+1}} + (h_{N-1}^\star)^2\right).
+\end{equation}
+Rescale to $L = D = 1$ and set $a_k := \sigma h_{k-1}^\star / D_k$ for $k = 1, \dots, N - 1$.
+\begin{enumerate}
+\item \emph{Exact L1 pathwise resistance ($d \ge N + 2$):} On the single fixed $(N + 2)$-dimensional instance $p_{\mathrm{1cap}}^\star \in \mathcal{P}(1, 1, \sigma^2)$ with
+\[
+  f_{\mathrm{1cap}}(u, v, y_1, \dots, y_N) := f_{A, \sqrt{\theta} a_A}(u) + H_{\sqrt{1 - \theta} a_0}(v) + \sum_{k=1}^{N-1} H_{a_k}(y_k) + \frac{1}{2} y_N^2,
+\]
+initial point $x_0 = (\sqrt{\theta}, \sqrt{1 - \theta}, 0, \dots, 0)$ ($\|x_0\| = 1$), and independent Rademacher noise $\epsilon_{k-1} = s_k \sigma e_{k+2}$ ($s_k \in \{-1, +1\}$, $k = 1, \dots, N$), \emph{every} stepsize sequence $h \in \R^N$ (deterministic, randomized, adaptive, or clairvoyant, even signed) satisfies pathwise (for every sign realization $s \in \{-1, +1\}^N$)
+\begin{equation}
+\label{eq:1cap-pathwise-lb}
+  f_{\mathrm{1cap}}\bigl(x_N(h)\bigr) \;\ge\; v_{\mathrm{1cap}}^\star(N, \sigma^2),
+\end{equation}
+matching Bai and Zhou's HH upper bound $\sup_{p \in \mathcal{P}(1, 1, \sigma^2)} \E[f(x_N(h^\star)) - f^\star] \le v_{\mathrm{1cap}}^\star(N, \sigma^2)$~\cite[Theorem~3.4(ii)]{bai2026nearoptimal}.
+\item \emph{Exact L3 2-point mixed-adversary resistance ($d \ge N + 1$):} On the $2$-point mixed adversary $\nu(\sigma^2) = \theta \delta_{p_A} + (1 - \theta) \delta_{p_H}$ supported on $\mathcal{P}(1, 1, \sigma^2)$ in $\R^{N+1}$, where $f_H(x, y_1, \dots, y_N) := H_{a_0}(x) + \sum_{k=1}^{N-1} H_{a_k}(y_k) + \frac{1}{2} y_N^2$ and $f_A(x, y_1, \dots, y_N) := f_{A, a_A}(x) + \sum_{k=1}^{N-1} H_{a_k}(y_k) + \frac{1}{2} y_N^2$ ($x_0 = e_1$, $\epsilon_{k-1} = s_k \sigma e_{k+1}$), every randomized schedule $\mu$ on $\R^N$ satisfies $\E_{H \sim \mu,\, p \sim \nu,\, \epsilon}[f(x_N(H))] \ge v_{\mathrm{1cap}}^\star(N, \sigma^2)$.
+\item \emph{Exact $N = 2$ plateau exit:} At $N = 2$, $h^\star(\sigma^2_{\mathrm{1cap}}(2)) = (\sqrt{3}, \frac{3}{2}) = h^{\mathrm{pl}}$ and
+\begin{equation}
+\label{eq:s2-exit-exact}
+\begin{aligned}
+  \sigma^2_{\mathrm{exit}}(2) &:= \sigma^2_{\mathrm{1cap}}(2)\, L^2 D^2 = \frac{88\sqrt{3} - 126}{1839}\, L^2 D^2 \\
+  &\approx 0.01436676\, L^2 D^2 \;<\; 0.326\,\sigma^2_{\mathrm{HH}}(2)\, L^2 D^2,
+\end{aligned}
+\end{equation}
+with $\theta(\sigma^2_{\mathrm{exit}}(2)) = \frac{1176 - 617\sqrt{3}}{1839} \approx 0.05836033$.
+\end{enumerate}
+\uses{lem:global-linear-lb,eq:1cap-param,eq:1cap-value}\ReaderCites{bai2026nearoptimal,grimmer2026sgd}
+\end{theorem}
+
+\begin{proof}
+By homogeneity of $H_a$ and $f_{A, a}$ ($H_{\alpha a}(\alpha z) = \alpha^2 H_a(z)$ and $f_{A, \alpha a}(\alpha z) = \alpha^2 f_{A, a}(z)$), for every $h \in \R^N$ and every Rademacher realization $s \in \{-1, +1\}^N$, the pathwise value of $f_{\mathrm{1cap}}(x_N(h))$ in part~(1) equals identically the mixed-adversary expectation $\E_{p \sim \nu}[f(x_N(h))]$ in part~(2), namely
+\[
+  \Phi(h) := \theta\, f_{A, a_A}(x_N^{(A)}) + (1 - \theta)\, H_{a_0}(x_N^{(H)}) + \sum_{k=1}^{N-1} H_{a_k}(y_k^{(N)}) + \frac{1}{2}\sigma^2 h_{N-1}^2.
+\]
+Apply Lemma~\ref{lem:global-linear-lb} to each coordinate and use $|h_0| \ge h_0$ in the $k = 1$ noise term ($a_1 \sigma > 0$):
+\begin{align*}
+  \Phi(h)
+  &\ge \theta\Bigl(a_A\Bigl(h_0 - 1 - a_A\sum_{j=1}^{N-1} |h_j|\Bigr) - \frac{a_A^2}{2}\Bigr)
+  + (1 - \theta)\Bigl(a_0\Bigl(1 - a_0 h_0 - a_0\sum_{j=1}^{N-1} |h_j|\Bigr) - \frac{a_0^2}{2}\Bigr) \\
+  &\quad + a_1\Bigl(\sigma h_0 - a_1\sum_{j=1}^{N-1} |h_j|\Bigr) - \frac{a_1^2}{2}
+  + \sum_{k=2}^{N-1}\Bigl(a_k\Bigl(\sigma |h_{k-1}| - a_k\sum_{j=k}^{N-1} |h_j|\Bigr) - \frac{a_k^2}{2}\Bigr)
+  + \frac{\sigma^2}{2} h_{N-1}^2.
+\end{align*}
+Set $B := \theta a_A^2 + (1 - \theta) a_0^2$.
+Collecting the linear coefficients in $h_0$ and $|h_1|, \dots, |h_{N-2}|$:
+\begin{itemize}
+\item Coefficient of $h_0$: $\theta a_A - (1 - \theta) a_0^2 + a_1 \sigma = \theta(a_A + a_0^2) - a_0^2 + \sigma^2 h_0^\star / D_1 = 0$ by~\eqref{eq:1cap-param}.
+\item Coefficient of $|h_k|$ ($1 \le k \le N - 2$): $-B - \sum_{j=1}^k a_j^2 + a_{k+1}\sigma = \sigma^2\bigl(c_k - (B/\sigma^2 + \sum_{j=1}^k (h_{j-1}^\star/D_j)^2)\bigr)$.
+By~\eqref{eq:1cap-param}, $c_1 = B/\sigma^2 + (h_0^\star / D_1)^2$, and by induction $c_k = c_{k-1} + c_{k-1}^2 = B/\sigma^2 + \sum_{j=1}^k (h_{j-1}^\star/D_j)^2$ since $c_{j-1} = h_{j-1}^\star / D_j$ for $j \ge 2$.
+Thus every $|h_k|$ ($1 \le k \le N - 2$) cancels identically.
+\item Remaining function of $|h_{N-1}|$:
+\[
+  \frac{\sigma^2}{2}|h_{N-1}|^2 - \Bigl(B + \sum_{j=1}^{N-1} a_j^2\Bigr)|h_{N-1}| + C_0
+  = \frac{\sigma^2}{2}\bigl(|h_{N-1}| - h_{N-1}^\star\bigr)^2 + C_0 - \frac{\sigma^2}{2}(h_{N-1}^\star)^2,
+\]
+because $B + \sum_{j=1}^{N-1} a_j^2 = \sigma^2 c_{N-1} = \sigma^2 h_{N-1}^\star$ (since $D_N = 1$).
+\end{itemize}
+At $h = h^\star$, every supporting-tangent inequality in Lemma~\ref{lem:global-linear-lb} holds with equality: $x_N^{(H)} = 1 - a_0(D_0 - 1)/2 = \frac{1}{2} + \frac{a_0}{2} > a_0$ (using $D_0 > 2$), $x_N^{(A)} = -(h_0^\star - 1) + a_A(D_1 - 1)/2 = -\frac{1}{2}(h_0^\star - 1 + a_A) < -a_A$, and $y_k^{(N)} = \sigma h_{k-1}^\star - a_k(D_k - 1)/2 = \frac{1}{2}(\sigma h_{k-1}^\star + a_k) > a_k$.
+Therefore the minimum value $C_0 - \frac{\sigma^2}{2}(h_{N-1}^\star)^2$ equals $\Phi(h^\star) = v_{\mathrm{1cap}}^\star(N, \sigma^2)$ identically, proving~\eqref{eq:1cap-pathwise-lb} and parts~(1)--(2).
+Since $h_0^\star = \mathrm{cap}(D_1)$ and $h_k^\star \le \mathrm{cap}(D_{k+1})$ ($k \ge 1$), Bai and Zhou's HH upper bound~\cite[Theorem~3.4(ii)]{bai2026nearoptimal} matches $v_{\mathrm{1cap}}^\star(N, \sigma^2)$ identically.
+Part~(3) follows by substituting $N = 2$, $h_1^\star = \frac{3}{2}$, $D_1 = 4$, $h_0^\star = \sqrt{3}$, $a_0 = \frac{2-\sqrt{3}}{2}$, and $a_A = \frac{\sqrt{3}-1}{4}$ into~\eqref{eq:1cap-param} (verified symbolically over $\Q(\sqrt{3})$ in \texttt{verification/verify\_rso6.py}).
+\end{proof}
+\uses{lem:global-linear-lb,eq:1cap-param,eq:1cap-value,eq:1cap-pathwise-lb,eq:s2-exit-exact}\ReaderCites{bai2026nearoptimal}
+
+Finally, we push exact resistance strictly into the interior of the $N = 2$ plateau $h^{\mathrm{pl}} = (\sqrt{3}, \frac{3}{2})$ below $\sigma^2_{\mathrm{exit}}(2) \approx 0.014367\, L^2 D^2$.
+
+\begin{theorem}[Exact L1/L3 resistance on the $N = 2$ plateau $h^{\mathrm{pl}} = (\sqrt{3}, 3/2)$]
+\label{thm:n2-plateau-resistance}\evidence{verify_rso6}
+Let $N = 2$, $L, D > 0$, and $\sigma^2 \in \bigl[\frac{137}{10000}\, L^2 D^2,\; \sigma^2_{\mathrm{exit}}(2)\bigr]$ (where $\sigma^2_{\mathrm{exit}}(2) = \frac{88\sqrt{3} - 126}{1839}\, L^2 D^2 \approx 0.014367\, L^2 D^2$).
+Rescale to $L = D = 1$ and set $a_0 := \frac{2 - \sqrt{3}}{2}$, $a_A := \frac{\sqrt{3} - 1}{4}$, $a_1 := \frac{\sqrt{3}}{4}\sigma$,
+\[
+  \theta(\sigma^2) := \frac{a_0^2 - \frac{\sqrt{3}}{4}\sigma^2}{a_A + a_0^2} \in (0, 1),
+  \qquad
+  \phi(\sigma^2) := \frac{\theta(\sigma^2) a_A^2 + (1 - \theta(\sigma^2)) a_0^2 - \frac{21}{16}\sigma^2}{\frac{27}{16}\sigma^2} \in [0, 1).
+\]
+Then:
+\begin{enumerate}
+\item \emph{Exact L1 pathwise resistance ($d \ge 5$):} On the single fixed $5$-dimensional instance $p_{\mathrm{pl}}^\star(\sigma^2) \in \mathcal{P}(1, 1, \sigma^2)$ with
+\[
+  f_{\mathrm{pl}}(u, v, z_1, w_1, y_2) := f_{A, \sqrt{\theta} a_A}(u) + H_{\sqrt{1 - \theta} a_0}(v) + \frac{1}{2} z_1^2 + H_{\sqrt{1 - \phi} a_1}(w_1) + \frac{1}{2} y_2^2,
+\]
+$x_0 = (\sqrt{\theta}, \sqrt{1 - \theta}, 0, 0, 0)$, $\epsilon_0 = s_1\sigma(0, 0, \sqrt{\phi}, \sqrt{1 - \phi}, 0)$, and $\epsilon_1 = s_2\sigma(0, 0, 0, 0, 1)$ ($s_1, s_2 \in \{-1, +1\}$), every stepsize sequence $h \in \R^2$ (deterministic, randomized, adaptive, or clairvoyant, even signed) satisfies pathwise
+\begin{equation}
+\label{eq:plateau-l1-lb}
+  f_{\mathrm{pl}}\bigl(x_2(h)\bigr) \;\ge\; \frac{2 - \sqrt{3}}{4} + \frac{3}{2}\sigma^2.
+\end{equation}
+\item \emph{Exact L3 3-point mixed-adversary resistance ($d \ge 3$):} The same lower bound~\eqref{eq:plateau-l1-lb} holds in expectation over all randomized schedules $\mu$ on $\R^2$ against the $3$-point mixed adversary in $\R^3$ combining $(f_{A, a_A} + H_{a_1} + \frac{1}{2}y_2^2)$, $(H_{a_0} + H_{a_1} + \frac{1}{2}y_2^2)$, and $(H_{a_0} + \frac{1}{2}y_1^2 + \frac{1}{2}y_2^2)$ with weights $(\theta,\, 1 - \theta - \phi,\, \phi)$.
+\end{enumerate}
+Consequently, for every $\sigma^2 \ge \frac{137}{10000}\, L^2 D^2$ ($3.22\times$ below $\sigma^2_{\mathrm{HH}}(2)\, L^2 D^2 \approx 0.044094\, L^2 D^2$), $v_{\mathrm{rand}}(2, \sigma^2) = v_{\mathrm{det}}(2, \sigma^2)$ (and $h^{\mathrm{pl}} = (\sqrt{3}, \frac{3}{2})$ is minimax optimal over all randomized schedules on $[\frac{137}{10000} L^2 D^2,\, \sigma^2_{\mathrm{exit}}(2)]$).
+\uses{lem:global-linear-lb,thm:1cap-resistance,eq:plateau-l1-lb}\ReaderCites{bai2026nearoptimal,grimmer2026sgd}
+\end{theorem}
+
+\begin{proof}
+Since $f_{\mathrm{pl}}(x_2(h))$ equals $\theta f_{A, a_A}(x_2^{(A)}) + (1 - \theta) H_{a_0}(x_2^{(H)}) + \frac{1}{2}\phi\sigma^2 h_0^2(1 - h_1)^2 + (1 - \phi) H_{a_1}(y_1^{(2)}) + \frac{1}{2}\sigma^2 h_1^2$ pathwise (and also equals the $3$-point mixed-adversary expectation in part~(2), noting $\theta + \phi < 0.11 < 1$ on $[\frac{137}{10000}, \sigma^2_{\mathrm{exit}}(2)]$), it suffices to show $\Phi_{\sigma^2}(h_0, h_1) \ge v_{\mathrm{pl}}(\sigma^2) := \frac{2-\sqrt{3}}{4} + \frac{3}{2}\sigma^2$ for all $(h_0, h_1) \in \R^2$.
+Applying Lemma~\ref{lem:global-linear-lb} first (for arbitrary signed $(h_0, h_1) \in \R^2$) gives $\Phi_{\sigma^2}(h_0, h_1) - v_{\mathrm{pl}}(\sigma^2) \ge \widetilde{\mathrm{LB}}_{\sigma^2}(h_0, h_1)$, where $T_A, T_H, T_1$ depend on $h_1$ only through $|h_1|$.
+Since replacing $h_1$ by $|h_1|$ only decreases $(1 - h_1)^2$ while leaving $|h_1|$ and $h_1^2$ unchanged, we have $\widetilde{\mathrm{LB}}_{\sigma^2}(h_0, h_1) \ge \mathrm{LB}_{\sigma^2}(h_0, |h_1|)$ and may assume $h_1 \ge 0$, where
+\begin{align*}
+  \mathrm{LB}_{\sigma^2}(h_0, h_1)
+  &:= \theta T_A(h_0, h_1) + (1 - \theta)\max\{0, T_H(h_0, h_1)\} + \frac{\phi\sigma^2}{2} h_0^2 (1 - h_1)^2 \\
+  &\quad + (1 - \phi) T_1(h_0, h_1) + \frac{\sigma^2}{2} h_1^2 - v_{\mathrm{pl}}(\sigma^2),
+\end{align*}
+with $T_A := a_A(h_0 - 1 - a_A h_1) - \frac{a_A^2}{2}$, $T_H := a_0(1 - a_0 h_0 - a_0 h_1) - \frac{a_0^2}{2}$, and $T_1 := a_1(\sigma h_0 - a_1 h_1) - \frac{a_1^2}{2}$.
+
+Observe that $\theta(\sigma^2)$ and $\phi(\sigma^2)\sigma^2$ are both \emph{affine} in $\sigma^2$, so for every fixed $(h_0, h_1)$, $\mathrm{LB}_{\sigma^2}(h_0, h_1)$ is affine in $\sigma^2$.
+At the upper endpoint $\sigma^2 = \sigma^2_{\mathrm{exit}}(2)$, $\phi = 0$ and $\mathrm{LB}_{\sigma^2_{\mathrm{exit}}}(h_0, h_1) \ge \frac{\sigma^2_{\mathrm{exit}}}{2}(h_1 - \frac{3}{2})^2 \ge 0$ by Theorem~\ref{thm:1cap-resistance}.
+Hence it suffices to prove $\mathrm{LB}_{\sigma^2}(h_0, h_1) \ge 0$ at the single lower endpoint $\sigma^2 = \frac{137}{10000}$.
+
+Fix $\sigma^2 = \frac{137}{10000}$ and write $h_{0, H}(h_1) := \frac{1}{a_0} - h_1 - \frac{1}{2} = 2\sqrt{3} + \frac{7}{2} - h_1$ for the zero of $T_H$.
+All symbolic identities below are verified in exact $\Q(\sqrt{3})$ arithmetic in \texttt{verification/verify\_rso6.py {-}{-}check}:
+\begin{itemize}
+\item \emph{Region $h_0 \ge h_{0, H}(h_1)$ (where $T_H \le 0$):} Here $\mathrm{LB}(h_0, h_1) = \frac{\phi\sigma^2}{2}(1 - h_1)^2 h_0^2 + \lambda_2 h_0 + \mathrm{LB}(0, h_1)$ is a convex quadratic in $h_0$ with strictly positive linear slope $\lambda_2 := \theta a_A + (1 - \phi)\frac{\sqrt{3}}{4}\sigma^2 \approx 0.01665 > 0$, hence strictly increasing on $h_0 \ge 0$.
+If $h_{0, H}(h_1) \ge 0$, its minimum on $h_0 \ge h_{0, H}(h_1)$ is attained at $h_0 = h_{0, H}(h_1)$, where $\mathrm{LB}(h_{0, H}(h_1), h_1)$ equals a degree-$4$ polynomial $p_{137}(h_1)$ over $\Q(\sqrt{3})$ admitting the exact sum-of-squares decomposition (with shift $\alpha = \frac{81}{10}$)
+\[
+  p_{137}(h_1) = c_4\Bigl(h_1^2 + \frac{c_3}{2 c_4} h_1 + \frac{81}{10}\Bigr)^2 + q_2\Bigl(h_1 + \frac{q_1}{2 q_2}\Bigr)^2 + r_0 > 0 \qquad (\forall\, h_1 \in \R),
+\]
+with $c_4 \approx 2.659 \times 10^{-4} > 0$, $q_2 \approx 6.246 \times 10^{-3} > 0$, and $r_0 \approx 1.184 \times 10^{-5} > 0$.
+If $h_{0, H}(h_1) < 0$ (so $h_1 > 2\sqrt{3} + \frac{7}{2} > 6$), completing the square over all signed $h_0 \in \R$ (covering both $h_0 \in [h_{0, H}(h_1), 0)$ and $h_0 \ge 0$) gives
+\begin{align*}
+  \min_{h_0 \in \R} \mathrm{LB}(h_0, h_1)
+  &= \mathrm{LB}(0, h_1) - \frac{\lambda_2^2}{2\phi\sigma^2(1 - h_1)^2} \\
+  &\ge \mathrm{LB}(0, 6) - \frac{\lambda_2^2}{50\phi\sigma^2} > 0.119 - 0.011 = 0.108 > 0,
+\end{align*}
+since $\mathrm{LB}(0, h_1)$ is strictly increasing for $h_1 \ge 6$ while $(1 - h_1)^{-2}$ is strictly decreasing.
+\item \emph{Region $h_0 \le h_{0, H}(h_1)$ (where $T_H \ge 0$):} Here $\mathrm{LB}(h_0, h_1)$ is a convex quadratic in $h_0$ with leading coefficient $\frac{1}{2}\phi\sigma^2(1 - h_1)^2$ and linear coefficient $-\phi\frac{\sqrt{3}}{4}\sigma^2$, so its unconstrained minimizer is $h_0^\star(h_1) := \frac{\sqrt{3}}{4(1 - h_1)^2}$.
+If $h_0^\star(h_1) > h_{0, H}(h_1)$ (including $h_1 = 1$), $\mathrm{LB}(\cdot, h_1)$ is decreasing on $(-\infty, h_{0, H}(h_1)]$, so its minimum is $p_{137}(h_1) > 0$.
+If $h_0^\star(h_1) \le h_{0, H}(h_1)$, exact algebraic division over $\Q(\sqrt{3})$ gives
+\[
+  (1 - h_1)^2\, \mathrm{LB}\bigl(h_0^\star(h_1), h_1\bigr) = \Bigl(h_1 - \frac{3}{2}\Bigr)^2 q_A(h_1),
+\]
+where $q_A(h_1) = \frac{137}{20000} h_1^2 + \frac{62877 - 40822\sqrt{3}}{540000} h_1 + \frac{20411\sqrt{3}}{360000} - \frac{21781}{240000}$ satisfies $q_A(\frac{3}{4}) > 0$, $q_A(\frac{5}{4}) > 0$, and vertex $\approx 1.0582 \in (\frac{3}{4}, \frac{5}{4})$, so $q_A(h_1) > 0$ for all $h_1 \notin (\frac{3}{4}, \frac{5}{4})$.
+On $[\frac{3}{4}, \frac{5}{4}]$, $4(1 - h_1)^2(2\sqrt{3} + \frac{7}{2} - h_1) \le \frac{1}{4}(2\sqrt{3} + \frac{11}{4}) = \frac{\sqrt{3}}{2} + \frac{11}{16} < \sqrt{3}$, so $h_0^\star(h_1) > h_{0, H}(h_1)$ holds throughout $[\frac{3}{4}, \frac{5}{4}]$.
+Hence $\mathrm{LB}(h_0, h_1) \ge 0$ for all $(h_0, h_1) \in \R^2$.
+\end{itemize}
+Combining with the matching upper bound $\frac{2-\sqrt{3}}{4} + \frac{3}{2}\sigma^2$ at $h^{\mathrm{pl}} = (\sqrt{3}, \frac{3}{2})$ (and Theorem~\ref{thm:1cap-resistance} for $\sigma^2 \ge \sigma^2_{\mathrm{exit}}(2)$) completes the proof.
+\end{proof}
+\uses{lem:global-linear-lb,thm:1cap-resistance,eq:plateau-l1-lb}\ReaderCites{bai2026nearoptimal}

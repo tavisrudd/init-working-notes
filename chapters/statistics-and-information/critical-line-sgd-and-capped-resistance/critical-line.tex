@@ -1,0 +1,88 @@
+\section{Critical-Line Separation and Vanishing Ratio}\label{sec:critical-line}\ReaderFocus{thm:critical-line}
+
+We now settle the behavior of bounded-variance SGD \emph{on} the critical noise line $\alpha = 1/2$, i.e., $\sigma^2 = c_0 N^{-1} L^2 D^2$ for $0 < c_0 \le 1/4$.
+Following Bai and Zhou~\cite[eq.~(1.6)]{bai2026nearoptimal}, let
+\begin{align*}
+  v_{\mathrm{det}}(N, \sigma^2) &:= \inf_{h \in \R_{\ge 0}^N} \sup_{d \ge 1} \sup_{p \in \mathcal{P}_d(L, D, \sigma^2)} \E\bigl[f(x_N(h)) - f(x^\star)\bigr], \\
+  v_{\mathrm{rand}}(N, \sigma^2) &:= \inf_{\mu} \sup_{d \ge 1} \sup_{p \in \mathcal{P}_d(L, D, \sigma^2)} \E_{H \sim \mu,\, \epsilon}\bigl[f(x_N(H)) - f(x^\star)\bigr]
+\end{align*}
+denote the \emph{dimension-free} minimax worst-case expected terminal objective gaps over deterministic predetermined nonnegative schedules $h \in \R_{\ge 0}^N$ and randomized nonnegative schedules $\mu$ on $\R_{\ge 0}^N$, respectively, where $\mathcal{P}_d(L, D, \sigma^2)$ denotes $\mathcal{P}(L, D, \sigma^2)$ in $\R^d$.
+
+\begin{theorem}[Critical-line $\alpha = 1/2$ randomized separation and vanishing ratio]
+\label{thm:critical-line}\evidence{verify_rso6}
+Let $L, D > 0$, $p := \log_2(1 + \sqrt{2}) \approx 1.27155$, and $\beta := \beta_{\mathrm{Nar}} = \frac{\log(16333/10000)}{\log\psi} \approx 1.28348 > p$.
+Define the asymptotic critical-line constants for $c_0 > 0$:
+\begin{equation}
+\label{eq:critical-constants}
+\begin{aligned}
+  C_{\mathrm{det}}(c_0) &:= \liminf_{N \to \infty} \frac{N}{L D^2}\, v_{\mathrm{det}}\!\left(N,\, \frac{c_0 L^2 D^2}{N}\right), \\
+  C_{\mathrm{rand}}(c_0) &:= \limsup_{N \to \infty} \frac{N}{L D^2}\, v_{\mathrm{rand}}\!\left(N,\, \frac{c_0 L^2 D^2}{N}\right).
+\end{aligned}
+\end{equation}
+Then there exist universal constants $c_{\mathrm{det}}, C_{\mathrm{rand}} > 0$ (independent of $c_0, L, D$) such that for every $c_0 \in (0, 1/4]$:
+\begin{enumerate}
+\item \emph{Deterministic lower bound:}
+\begin{equation}
+\label{eq:crit-det-lb}
+  C_{\mathrm{det}}(c_0) \;\ge\; c_{\mathrm{det}}\, c_0^{\frac{p - 1}{2p - 1}}, \qquad \frac{p - 1}{2p - 1} \approx 0.175978.
+\end{equation}
+\item \emph{Randomized upper bound:}
+\begin{equation}
+\label{eq:crit-rand-ub}
+  C_{\mathrm{rand}}(c_0) \;\le\; C_{\mathrm{rand}}\, c_0^{\frac{\beta - 1}{2\beta - 1}}, \qquad \frac{\beta - 1}{2\beta - 1} \approx 0.180909.
+\end{equation}
+\item \emph{Strict critical-line threshold and vanishing ratio:} Setting
+\begin{align*}
+  c_{\mathrm{crit}} &:= \sup\!\left\{c_0 > 0 : C_{\mathrm{rand}}(c_0) < C_{\mathrm{det}}(c_0)\right\}, \\
+  \Delta_{\mathrm{Nar}} &:= \frac{\beta - 1}{2\beta - 1} - \frac{p - 1}{2p - 1} = \frac{\beta - p}{(2\beta - 1)(2p - 1)} \approx 0.004931 > 0,
+\end{align*}
+we have $0 < c_{\mathrm{crit}} \le 1/4$, and the critical-line randomized-to-deterministic ratio vanishes polynomially as $c_0 \to 0^+$:
+\begin{equation}
+\label{eq:crit-vanishing-ratio}
+  \limsup_{N \to \infty} \frac{v_{\mathrm{rand}}\!\left(N,\, c_0 N^{-1} L^2 D^2\right)}{v_{\mathrm{det}}\!\left(N,\, c_0 N^{-1} L^2 D^2\right)}
+  \;\le\; \frac{C_{\mathrm{rand}}}{c_{\mathrm{det}}}\, c_0^{\Delta_{\mathrm{Nar}}}
+  \;\longrightarrow\; 0 \qquad (c_0 \to 0^+).
+\end{equation}
+\end{enumerate}
+\uses{cor:pell-narayana-sgd,eq:rso6-pdhh-master}\ReaderCites{bai2026nearoptimal,jeong2026silver,grimmer2026sgd}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (1).}
+By Bai and Zhou's log-free dimension-free three-term lower bound~\cite[Theorem~2.2, eq.~(2.6)]{bai2026nearoptimal} (which imports Jeong and Hong's sharp deterministic silver-rate lower bound~\cite[Theorem~2.2]{jeong2026silver} over $\sup_{d \ge 1}$), there exists a universal constant $c_{\mathrm{BZ}} > 0$ such that for every $\epsilon \in (0, \frac{L D^2}{4}]$ and every predetermined nonnegative schedule $h \in \R_{\ge 0}^N$ achieving $\sup_{d \ge 1}\sup_{p \in \mathcal{P}_d(L, D, \sigma^2)} \E[f(x_N(h)) - f^\star] \le \epsilon$,
+\[
+  N \;\ge\; c_{\mathrm{BZ}}\left(\frac{L D^2}{\epsilon}\right)^{\rho}\left(\frac{D\sigma}{\epsilon}\right)^{2(1 - \rho)}, \qquad \rho := \frac{1}{p} \in (0, 1).
+\]
+Fix $c_0 \in (0, 1/4]$ and set $\sigma^2 = c_0 N^{-1} L^2 D^2$.
+For every $N \ge 1$, if $\epsilon_N := v_{\mathrm{det}}(N, c_0 N^{-1} L^2 D^2) \le \frac{L D^2}{4}$, then substituting $\sigma = \sqrt{c_0 / N}\, L D$ yields
+\[
+  N \;\ge\; c_{\mathrm{BZ}} \left(\frac{L D^2}{\epsilon_N}\right)^{2 - \rho} c_0^{1 - \rho} N^{-(1 - \rho)}
+  \;\implies\;
+  N^{2 - \rho} \;\ge\; c_{\mathrm{BZ}} \left(\frac{L D^2}{\epsilon_N}\right)^{2 - \rho} c_0^{1 - \rho}.
+\]
+Taking $(2 - \rho)$-th roots and noting $\frac{1 - \rho}{2 - \rho} = \frac{1 - 1/p}{2 - 1/p} = \frac{p - 1}{2p - 1}$ gives
+\[
+  \frac{N}{L D^2}\, \epsilon_N \;\ge\; c_{\mathrm{det}}\, c_0^{\frac{p - 1}{2p - 1}}, \qquad c_{\mathrm{det}} := c_{\mathrm{BZ}}^{\frac{1}{2 - \rho}}.
+\]
+If instead $\epsilon_N > \frac{L D^2}{4}$, then $\frac{N}{L D^2}\epsilon_N > \frac{N}{4}$, which exceeds $c_{\mathrm{det}} c_0^{\frac{p-1}{2p-1}}$ for all sufficiently large $N$.
+Taking $\liminf_{N \to \infty}$ establishes~\eqref{eq:crit-det-lb}.
+
+\emph{Part (2).}
+Fix $c_0 \in (0, 1/4]$ and set the \emph{constant} (independent of $N$) block length
+\[
+  M := \left\lceil c_0^{-\frac{1}{2\beta - 1}} \right\rceil \;\ge\; 2.
+\]
+For every $N \ge \max\{8 M, \lceil C_L \rceil\}$, instantiate the log-free PD--HH bound~\eqref{eq:rso6-pdhh-master} from Corollary~\ref{cor:pell-narayana-sgd} (which holds uniformly across all dimensions $d \ge 1$) with $\sigma^2 = c_0 N^{-1} L^2 D^2$:
+\[
+  \frac{N}{L D^2}\, v_{\mathrm{rand}}\!\left(N,\, \frac{c_0 L^2 D^2}{N}\right)
+  \;\le\; \frac{1}{2 c_1 M^{\beta - 1}} + c_0 + \frac{c_2}{2}\, c_0 M^\beta.
+\]
+Since $c_0^{-\frac{1}{2\beta - 1}} \le M \le 2\, c_0^{-\frac{1}{2\beta - 1}}$, we have $M^{-(\beta - 1)} \le c_0^{\frac{\beta - 1}{2\beta - 1}}$, $c_0 M^\beta \le 2^\beta c_0^{\frac{\beta - 1}{2\beta - 1}}$, and $c_0 \le c_0^{\frac{\beta - 1}{2\beta - 1}}$ (as $c_0 \le 1/4 < 1$ and $\frac{\beta - 1}{2\beta - 1} < 1$).
+Hence $C_{\mathrm{rand}}(c_0) \le C_{\mathrm{rand}} c_0^{\frac{\beta - 1}{2\beta - 1}}$ with $C_{\mathrm{rand}} := \frac{1}{2c_1} + 1 + 2^{\beta - 1} c_2$, proving~\eqref{eq:crit-rand-ub}.
+
+\emph{Part (3).}
+Dividing~\eqref{eq:crit-rand-ub} by~\eqref{eq:crit-det-lb} gives~\eqref{eq:crit-vanishing-ratio}.
+Since $\Delta_{\mathrm{Nar}} > 0$, for every $c_0 > 0$ small enough that $(C_{\mathrm{rand}}/c_{\mathrm{det}}) c_0^{\Delta_{\mathrm{Nar}}} < 1$, we have $C_{\mathrm{rand}}(c_0) < C_{\mathrm{det}}(c_0)$, so $c_{\mathrm{crit}} > 0$.
+Conversely, for every $c_0 > 1/4$ and all sufficiently large $N$, $\sigma^2 = c_0 N^{-1} L^2 D^2$ lies in the uncapped HH regime $\sigma^2 \ge \sigma^2_{\mathrm{HH}}(N) L^2 D^2$; combining Grimmer and Shen's Huber--Rademacher instance~\cite{grimmer2026sgd} with Bai and Zhou's uncapped HH upper bound~\cite[Theorem~3.4(ii)]{bai2026nearoptimal} (already witnessed in dimensions $d \ge N + 1$, and recovered directly at the $\theta = 0$ boundary of Theorem~\ref{thm:1cap-resistance} below) yields pathwise resistance $v_{\mathrm{rand}}(N, c_0 N^{-1} L^2 D^2) = v_{\mathrm{det}}(N, c_0 N^{-1} L^2 D^2)$, so $c_{\mathrm{crit}} \le 1/4$.
+\end{proof}
+\uses{cor:pell-narayana-sgd,eq:rso6-pdhh-master,eq:critical-constants,eq:crit-det-lb,eq:crit-rand-ub,eq:crit-vanishing-ratio,thm:1cap-resistance}\ReaderCites{bai2026nearoptimal,jeong2026silver,grimmer2026sgd}

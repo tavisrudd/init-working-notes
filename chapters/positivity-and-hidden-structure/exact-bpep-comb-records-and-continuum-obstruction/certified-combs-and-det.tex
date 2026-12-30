@@ -1,0 +1,114 @@
+\section{Certified Comb and Deterministic-Horizon Records}\label{sec:certified-records}\ReaderFocus{thm:comb-records}
+
+Combining the B-PEP framework of~\cite{zhang2026breaking} with Theorem~\ref{thm:bpep-grad-transfer} and exact rational nullspace $LDL^\top$ certificates (verified with zero floating-point arithmetic by the companion script \texttt{verify\_rso5.py} against \texttt{certs\_rso5.json}), we establish two families of strictly improved randomized predetermined gradient descent rates on $\mathcal{F}_L(\R^d)$:
+(i) Markov-conditioned comb trees pushing the certified exponent from $13/10 = 1.300$~\cite[Theorem~4.2]{zhang2026breaking} to $818/625 = 1.3088$ (including a $6$-block comb beating $13/10$, an $8$-block comb reaching $163/125 = 1.304$ on the same $8$-block topology, and $14$-block combs reaching $2617/2000 = 1.3085$ and $818/625 = 1.3088$, while noting that~\cite[\S 1, p.~3]{grimmer2026randomization} remarks without construction or proof that AI search reached exponents of at least $1.32$), and
+(ii) $9$-node prefix-sharing $4$-block deterministic-horizon combs reaching $321/250 = 1.284$ and $257/200 = 1.285$ with strictly deterministic observation count $N(\sigma) \equiv N(M)$ and zero rejection sampling, surpassing Grimmer, Shu, and Wang's $\log_3(118/29) \approx 1.27742$~\cite{grimmer2026randomization}, Zhang's $32/25 = 1.280$~\cite[Theorem~4.1]{zhang2026breaking}, and the Pell--Lucas ($1.28222$) and Narayana ($1.28348$) $3$-way binary schedules of the companion chapter (\texttt{pell-lucas-randomized-gradient-descent}).
+
+\begin{theorem}[Exact rational B-PEP comb records beyond $13/10$]\label{thm:comb-records}\evidence{bpep-comb-exact}
+Each of the five rational comb trees in Table~\ref{tab:rso5-certs} (\texttt{comb-6block-13002}, \texttt{comb-8block-1304}, \texttt{comb-12block-1308}, \texttt{comb-14block-13085}, \texttt{comb-14block-13088}, stored in exact integer-pair form in \texttt{certs\_rso5.json}) satisfies (T1)--(T2) and admits an exact rational B-PEP certificate (C1)--(C3) with strictly positive rational $LDL^\top$ pivots.
+Consequently, for every $d\ge 1$, $L > 0$, $f\in\mathcal{F}_L(\R^d)$ with minimizer $x^\star$, $x_0\in\R^d$, and integer budget $T\ge 1$, the corresponding Markov-conditioned randomized predetermined schedule $\mathcal{S}_T$ satisfies the simultaneous objective-gap and gradient-norm bounds
+\begin{equation}\label{eq:comb-record-bounds}
+  \begin{aligned}
+    \E[f(x_T) - f^\star] &\le C_{\mathrm{obj}}\,L\|x_0 - x^\star\|^2 (T+1)^{-p}, \\
+    \E\!\left[\frac{1}{2L}\|\nabla f(x_T)\|^2\right] &\le C_{\mathrm{grad}}\,(f(x_0) - f^\star)(T+1)^{-p},
+  \end{aligned}
+\end{equation}
+with explicit exponents and constants:
+\begin{enumerate}
+\item[(a)] $6$-block comb ($D=2$, $7$ squares, $M_{\mathrm{base}}=19$, $K=103/50$): $p = 6501/5000 = 1.3002$, $C_{\mathrm{obj}} = (103/25)^{6501/5000} < 6.303$, $C_{\mathrm{grad}} = 2C_{\mathrm{obj}} < 12.605$;
+\item[(b)] $8$-block comb ($D=3$, $10$ squares, $M_{\mathrm{base}}=28$, $K=56/25$): $p = 163/125 = 1.304$, $C_{\mathrm{obj}} = (112/25)^{163/125} < 7.068$, $C_{\mathrm{grad}} = 2C_{\mathrm{obj}} < 14.136$;
+\item[(c)] $12$-block comb ($D=5$, $16$ squares, $M_{\mathrm{base}}=42$, $K=123/50$): $p = 327/250 = 1.308$, $C_{\mathrm{obj}} = (123/25)^{327/250} < 8.037$, $C_{\mathrm{grad}} = 2C_{\mathrm{obj}} < 16.074$;
+\item[(d)] $14$-block comb ($D=6$, $19$ squares, $M_{\mathrm{base}}=58$, $K=66/25$): $p = 2617/2000 = 1.3085$, $C_{\mathrm{obj}} = (132/25)^{2617/2000} < 8.823$, $C_{\mathrm{grad}} = 2C_{\mathrm{obj}} < 17.645$;
+\item[(e)] $14$-block comb ($D=6$, $19$ squares, $M_{\mathrm{base}}=58$, $K=53/20$, sharing the exact masses and connectors of (d) with re-optimized leaf weights and multipliers): $p = 818/625 = 1.3088$, $C_{\mathrm{obj}} = (53/10)^{818/625} < 8.871$, $C_{\mathrm{grad}} = 2C_{\mathrm{obj}} < 17.741$.
+\end{enumerate}
+\end{theorem}\uses{def:bpep-credit,lem:bpep-master,thm:bpep-grad-transfer,eq:markov-simultaneous}\ReaderCites{zhang2026breaking}
+
+\begin{proof}
+For each of the five comb trees, the standalone pure-rational verifier \texttt{verify\_rso5.py} (rejecting all floating-point literals) checks in exact $\Q$-arithmetic:
+(i) topological order $p_c < c$, strictly positive rational masses, connectors, and leaf weights summing to $1$, and exact path mass $1$ on every root-to-leaf path (T1);
+(ii) exact integer-power node bounds $q_b^{p_{\mathrm{num}}} \ge m_b^{p_{\mathrm{den}}}$ and strict contraction $\sum_b \mathrm{node\_prob}(b)\,q_b < 1$ (T2), with exact cost upper bounds $< 0.99990$, $0.99970$, $0.99986$, $0.99987$, and $0.99999$ respectively;
+(iii) $M_{\mathrm{base}} \ge \lceil 1/\min_b m_b\rceil$ and $(k+1)^{p_{\mathrm{num}}} \le K^{p_{\mathrm{num}}} k^{p_{\mathrm{den}}}$ for all integers $1\le k < M_{\mathrm{base}}$;
+(iv) nonnegativity $\mu_k \ge 0$, exact potential cancellation (C1), exact leaf-gradient decoupling (C2), exact linear-function nullspace $S_K u_k = 0$, and exact rational $LDL^\top$ factorization $S_{\mathrm{sub}} = L D L^\top$ with strictly positive pivots $D_r > 0$ (minimum pivots $> 6.1\times 10^{-5}$, $6.8\times 10^{-5}$, $5.6\times 10^{-5}$, $4.1\times 10^{-5}$, and $1.2\times 10^{-5}$ respectively) (C3).
+Applying Lemma~\ref{lem:bpep-master}(b) and Theorem~\ref{thm:bpep-grad-transfer}(c) (eq.~\eqref{eq:markov-simultaneous}) yields~\eqref{eq:comb-record-bounds} with $C_{\mathrm{obj}} = (2K)^p$ and $C_{\mathrm{grad}} = 2(2K)^p$.
+\end{proof}\uses{lem:bpep-master,thm:bpep-grad-transfer,eq:markov-simultaneous}
+
+\begin{corollary}[Restarted strongly convex plain-GD complexity at $\kappa^{625/818}$]\label{cor:sc-restart-record}\evidence{bpep-comb-exact}
+Let $f:\R^d\to\R$ ($d\ge 1$) be $L$-smooth and $\mu$-strongly convex ($0 < \mu \le L$, $\kappa := L/\mu \ge 1$).
+Applying the independent-restart scheme of~\cite[Corollary~4.3]{zhang2026breaking} with the $14$-block comb schedule of Theorem~\ref{thm:comb-records}(e) ($p = 818/625$) achieves $\E[f(x^{(K_{\mathrm{st}})}) - f^\star] \le \varepsilon$ for any target accuracy $\varepsilon > 0$ in
+\[
+  T_{\mathrm{total}} = O\!\left(\kappa^{625/818}\!\left(1 + \log_+\!\frac{L\|x_0 - x^\star\|^2}{\varepsilon}\right)\right)
+\]
+gradient evaluations, where $\log_+(x) := \max(0, \log x)$ and $625/818 \approx 0.764059$ (improving $10/13 \approx 0.769231$ in~\cite{zhang2026breaking}).
+\end{corollary}\uses{thm:comb-records}\ReaderCites{zhang2026breaking}
+
+\begin{proof}
+Substitute Theorem~\ref{thm:comb-records}(e) ($p = 818/625$, $C_{\mathrm{obj}} < 8.871$) directly into~\cite[Corollary~4.3]{zhang2026breaking}.
+\end{proof}\uses{thm:comb-records}
+
+We now turn to strictly deterministic-horizon (zero-rejection-sampling) trees.
+In~\cite{grimmer2026randomization}, equal-weight $3$-way binary randomized $s$-composition achieves $\log_3(118/29) \approx 1.27742$; in~\cite{zhang2026breaking}, the $5$-block Swap-Sym tree achieves deterministic horizon at $p = 32/25 = 1.280$ by permuting $\{m_1, m_2\}$ across two branches; and in the companion chapter on Pell--Lucas and Narayana randomized gradient descent (\texttt{pell-lucas-\allowbreak randomized-\allowbreak gradient-\allowbreak descent}), unequal-weight $3$-way binary schedules reach $1.28222$ and $1.28348$.
+By introducing a \emph{prefix-sharing $4$-block deterministic-horizon comb} on $9$ nodes ($3$ leaves, all sharing the exact block-mass multiset $\{m_0, m_1, m_2, m_3\}$ while sharing the spine prefix $0\to 1$), we surpass $32/25 = 1.280$ and both the Pell--Lucas and Narayana schedules, certifying both $321/250 = 1.284$ and $257/200 = 1.285$.
+
+\begin{theorem}[Deterministic-horizon records to $257/200 = 1.285$]\label{thm:det-horizon-1284}\evidence{bpep-comb-exact}
+Consider the $9$-node tree topology with parent array $(p_0, \dots, p_8) = (-1, 0, 1, 2, 0, 4, 5, 1, 7)$, leaf set $\mathcal{L} = \{3, 6, 8\}$, and node mass assignment $(m_0, m_1, m_2, m_3,\allowbreak m_1, m_2, m_3,\allowbreak m_2, m_3)$ on nodes $(0,\dots,8)$.
+Both exact rational certificates in \texttt{certs\_rso5.json}---namely \texttt{det-\allowbreak comb-\allowbreak 9node-\allowbreak 1285} and \texttt{det-\allowbreak comb-\allowbreak 9node-\allowbreak 1284}---use this topology with:
+\begin{itemize}
+\item \texttt{det-comb-9node-1285} (headline record):
+\[
+  m_0 = \frac{1211}{5000}, \;\;
+  m_1 = \frac{401}{10000}, \;\;
+  m_2 = \frac{257}{2500}, \;\;
+  m_3 = \frac{3241}{10000};
+\]
+\item \texttt{det-comb-9node-1284}:
+\[
+  m_0 = \frac{2427}{10000}, \;\;
+  m_1 = \frac{47}{1250} = \frac{376}{10000}, \;\;
+  m_2 = \frac{203}{2000} = \frac{1015}{10000}, \;\;
+  m_3 = \frac{659}{2000}.
+\]
+\end{itemize}
+Then:
+\begin{enumerate}
+\item[(a)] In both trees, every root-to-leaf path uses the identical block-mass multiset $\{m_0, m_1, m_2, m_3\}$ and has exact total relative mass $1$.
+Consequently, for every real scale $M\ge 1$, the unconditioned observation count $N(\sigma) \equiv N(M)$ of $\mathcal{B}_M$ is strictly deterministic (independent of all coin flips).
+\item[(b)] The tree \texttt{det-comb-9node-1285} satisfies (T1)--(T2) at $p = 257/200 = 1.285$ ($M_{\mathrm{base}} = 25$, $K = 211/100$) and admits an exact rational B-PEP certificate (C1)--(C3) with $13$ positively rational-weighted squares; likewise, the $321/250$ tree \texttt{det-comb-9node-1284} satisfies (T1)--(T2) and (C1)--(C3) ($13$ squares) at $p = 321/250 = 1.284$ ($M_{\mathrm{base}} = 27$, $K = 107/50$).
+\item[(c)] For every $d\ge 1$, $L > 0$, $f\in\mathcal{F}_L(\R^d)$ with minimizer $x^\star$, $x_0\in\R^d$, and integer budget $T\ge 1$, the zero-rejection-sampling schedule $\mathcal{S}_T$ of Theorem~\ref{thm:bpep-grad-transfer}(c) built from \texttt{det-comb-9node-1285} satisfies simultaneously
+\begin{equation}\label{eq:det-1284-bounds}
+  \begin{aligned}
+    \E[f(x_T) - f^\star] &\le 1.306\,L\|x_0 - x^\star\|^2 (T+1)^{-257/200}, \\
+    \E\!\left[\frac{1}{2L}\|\nabla f(x_T)\|^2\right] &\le 2.611\,(f(x_0) - f^\star)(T+1)^{-257/200},
+  \end{aligned}
+\end{equation}
+while \texttt{det-comb-9node-1284} satisfies the analogous simultaneous bounds at exponent $321/250 = 1.284$ with constants $1.329$ and $2.657$.
+\end{enumerate}
+\end{theorem}\uses{def:bpep-credit,lem:bpep-master,thm:bpep-grad-transfer,eq:det-simultaneous}\ReaderCites{zhang2026breaking}
+
+\begin{proof}
+For (a), the three root-to-leaf paths are $0\to 1\to 2\to 3$, $0\to 4\to 5\to 6$, and $0\to 1\to 7\to 8$, whose node masses are all $(m_0, m_1, m_2, m_3)$.
+Since the base case $1\le M < M_{\mathrm{base}}$ has deterministic observation count $N(\sigma) = \lceil M\rceil$ and observation counts are additive along each root-to-leaf path, induction on recursion depth (as in~\cite[Theorem~4.1]{zhang2026breaking}) shows that $N(\sigma) \equiv N(M)$ is identical on every realization of $\mathcal{B}_M$.
+
+For (b), the zero-float verifier \texttt{verify\_rso5.py} checks (T1), multiset invariance, (T2) (exact cost upper bounds $< 0.99992 < 1$ for \texttt{det-comb-9node-1285} and $< 0.99921 < 1$ for the $321/250$ tree \texttt{det-comb-9node-1284}), admissibility of $M_{\mathrm{base}} = 25 = \lceil 10000/401\rceil$ and $K = 211/100$ (respectively $M_{\mathrm{base}} = 27 = \lceil 1250/47\rceil$ and $K = 107/50$), and (C1)--(C3) with $13$ strictly positive rational $LDL^\top$ pivots (minimum pivots $> 8.91\times 10^{-6}$ and $> 1.07\times 10^{-5}$ respectively).
+
+For (c), applying Lemma~\ref{lem:bpep-master}(b) and Theorem~\ref{thm:bpep-grad-transfer}(c) (eq.~\eqref{eq:det-simultaneous}) with $K = 211/100$ and $p = 257/200$ gives $\frac{1}{2}(211/100)^{257/200} = 1.30518\ldots < 1.306$ and $(211/100)^{257/200} = 2.61037\ldots < 2.611$, proving~\eqref{eq:det-1284-bounds}; for $K = 107/50$ and $p = 321/250$, $\frac{1}{2}(107/50)^{321/250} = 1.32807\ldots < 1.329$ and $(107/50)^{321/250} = 2.65614\ldots < 2.657$.
+\end{proof}\uses{lem:bpep-master,thm:bpep-grad-transfer,eq:det-simultaneous}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Certificate ID & Nodes/Leaves & Exact $p$ & Det.? & Sq. & $M_{\mathrm{base}}, K$ & Cost UB \\
+\midrule
+\texttt{det-comb-9node-1284} & $9/3$  & $321/250 = 1.2840$  & Yes & $13$ & $27,\, 107/50$  & $0.999206$ \\
+\texttt{det-comb-9node-1285} & $9/3$  & $257/200 = 1.2850$  & Yes & $13$ & $25,\, 211/100$ & $0.999919$ \\
+\texttt{comb-6block-13002}   & $6/3$  & $6501/5000 = 1.3002$ & No  & $7$  & $19,\, 103/50$  & $0.999895$ \\
+\texttt{comb-8block-1304}    & $8/4$  & $163/125 = 1.3040$  & No  & $10$ & $28,\, 56/25$   & $0.999698$ \\
+\texttt{comb-12block-1308}   & $12/6$ & $327/250 = 1.3080$  & No  & $16$ & $42,\, 123/50$  & $0.999852$ \\
+\texttt{comb-14block-13085}  & $14/7$ & $2617/2000 = 1.3085$ & No  & $19$ & $58,\, 66/25$   & $0.999861$ \\
+\texttt{comb-14block-13088}  & $14/7$ & $818/625 = 1.3088$  & No  & $19$ & $58,\, 53/20$   & $0.999985$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact rational B-PEP certificates verified in \texttt{verify\_rso5.py} against \texttt{certs\_rso5.json}.}\label{tab:rso5-certs}
+\end{table}
