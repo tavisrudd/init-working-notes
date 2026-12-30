@@ -1,0 +1,209 @@
+\section{Fixed-dimension reversal via \texorpdfstring{$\chi^2$}{chi-squared}-divergence}\label{sec:fixed-dim-reversal}\ReaderFocus{thm:fixed-dim-chi2}
+
+In fixed ambient dimension $d$, metric and angular $k$-NN neighborhoods shrink to balls of volume $\Theta(k/n)$,
+reversing the gallery-size scaling from the high-effective-rank Sibuya exponent $(1-r)/(1+r) < 1$ to the strictly
+faster exponent $1$, with an exact asymptotic prefactor equal to one plus the Pearson $\chi^2$-divergence between
+the joint law and the product of its marginals.
+
+\begin{theorem}[Fixed-dimension $\chi^2$-divergence law]\label{thm:fixed-dim-chi2}\evidence{verify_sibuya_mknn}
+Fix integers $k\ge 1$ and $d\ge 1$, and let $(x_i,y_i)_{i=1}^n$ be i.i.d.\ draws in $\R^d\times\R^d$.
+\begin{enumerate}
+\item[(a)] \emph{(Cosine similarity on $S^{d-1}$)} Suppose $d\ge 2$, $\PP(x_1=0)=\PP(y_1=0)=0$, and the projected
+unit vectors $(\hat x_1,\hat y_1) \coloneqq (x_1/\|x_1\|, y_1/\|y_1\|)$ admit a continuous joint density
+$f(\hat x,\hat y)$ on $S^{d-1}\times S^{d-1}$ with respect to $\sigma_{d-1}\otimes\sigma_{d-1}$ (where
+$\sigma_{d-1}$ is the normalized surface measure on $S^{d-1}$) whose marginals $f_X,f_Y$ are strictly positive
+everywhere on $S^{d-1}$. Then as $n\to\infty$,
+\begin{equation}\label{eq:fixed-dim-cos}
+\begin{aligned}
+  \E\bigl[\mkNN_k^{\mathrm{cos}}(X,Y)\bigr]
+  &= \bigl(1+o(1)\bigr)\,\frac{k}{n}\iint_{S^{d-1}\times S^{d-1}}
+    \frac{f(\hat x,\hat y)^2}{f_X(\hat x)\,f_Y(\hat y)}\,\dd\sigma_{d-1}(\hat x)\,\dd\sigma_{d-1}(\hat y) \\
+  &= \bigl(1+o(1)\bigr)\,\frac{k}{n}\bigl(1 + \chi^2(P_{\hat X,\hat Y}\,\|\, P_{\hat X}\otimes P_{\hat Y})\bigr).
+\end{aligned}
+\end{equation}
+\item[(b)] \emph{(Euclidean distance on $\R^d$)} Suppose $(x_1,y_1)$ admits a continuous joint density $p(x,y)$
+on $\R^d\times\R^d$ with positive marginals $p_X,p_Y$ such that $\chi^2(P_{X,Y}\|P_X\otimes P_Y)<\infty$. Then
+\begin{equation}\label{eq:fixed-dim-euc-lb}
+\begin{aligned}
+  \liminf_{n\to\infty} \frac{n}{k}\,\E\bigl[\mkNN_k^{\mathrm{Euc}}(X,Y)\bigr]
+  &\ge 1 + \chi^2(P_{X,Y}\,\|\, P_X\otimes P_Y) \\
+  &= \iint_{\R^d\times\R^d} \frac{p(x,y)^2}{p_X(x)\,p_Y(y)}\,\dd x\,\dd y.
+\end{aligned}
+\end{equation}
+If moreover the density ratio $p(x,y)/(p_X(x)p_Y(y))$ is bounded on $\R^d\times\R^d$ (or if $(x_1,y_1)$ is
+non-degenerate jointly Gaussian), then equality holds in \eqref{eq:fixed-dim-euc-lb}:
+\begin{equation}\label{eq:fixed-dim-euc}
+  \E\bigl[\mkNN_k^{\mathrm{Euc}}(X,Y)\bigr]
+  = \bigl(1+o(1)\bigr)\,\frac{k}{n}\bigl(1 + \chi^2(P_{X,Y}\,\|\, P_X\otimes P_Y)\bigr).
+\end{equation}
+\end{enumerate}
+\uses{lem:loo-copula}\end{theorem}
+
+\begin{proof}
+We prove (a) first; the pointwise step in (b) is identical.
+
+\emph{Part (a).} By compactness of $S^{d-1}$ and continuity of $f, f_X, f_Y$, there exist constants
+$0 < c_{\min} \le c_{\max} < \infty$ such that $c_{\min} \le f_X(\hat x), f_Y(\hat y) \le c_{\max}$ and
+$f(\hat x,\hat y) \le c_{\max}$ everywhere. Fix $(\hat x_1,\hat y_1) = (\hat x,\hat y)\in S^{d-1}\times S^{d-1}$,
+and let $N \coloneqq n-2$. Let $B_X \coloneqq \{\hat u\in S^{d-1}: \langle\hat x,\hat u\rangle > \tau_X\}$ and
+$B_Y \coloneqq \{\hat v\in S^{d-1}: \langle\hat y,\hat v\rangle > \tau_Y\}$ be the random spherical caps
+determined by the $k$-th largest cosine similarities to $\hat x$ and $\hat y$ among $\{3,\dots,n\}$.
+Write $P_{(k)}^{(-2)} = \PP(\hat x_2\in B_X \mid B_X)$ and $Q_{(k)}^{(-2)} = \PP(\hat y_2\in B_Y \mid B_Y)$,
+and set $\alpha_n \coloneqq N P_{(k)}^{(-2)}$, $\beta_n \coloneqq N Q_{(k)}^{(-2)}$.
+
+By Lemma~\ref{lem:loo-copula}, the per-query overlap at query $1$ satisfies
+\[
+\begin{aligned}
+  \frac{n}{k^2}\,\E\bigl[\,|N_k^{X,\mathrm{cos}}(1)\cap N_k^{Y,\mathrm{cos}}(1)| \mid \hat x_1=\hat x,\, \hat y_1=\hat y\,\bigr]
+  \\ = \frac{n(n-1)}{k^2}\,\E\bigl[\PP((\hat x_2,\hat y_2)\in B_X\times B_Y \mid B_X, B_Y)\bigr].
+\end{aligned}
+\]
+For any cap $B_X$, $c_{\min}\sigma_{d-1}(B_X) \le P_{(k)}^{(-2)} \le c_{\max}\sigma_{d-1}(B_X)$, so
+$\sigma_{d-1}(B_X) \le c_{\min}^{-1} \alpha_n / N$, and likewise $\sigma_{d-1}(B_Y) \le c_{\min}^{-1}\beta_n/N$.
+Hence the integrand satisfies the uniform envelope
+\[
+\begin{aligned}
+  \frac{n(n-1)}{k^2}\,\PP\bigl((\hat x_2,\hat y_2)\in B_X\times B_Y \mid B_X, B_Y\bigr)
+  &\le \frac{n(n-1)}{k^2}\, c_{\max}\,\sigma_{d-1}(B_X)\sigma_{d-1}(B_Y) \\
+  &\le \frac{c_{\max}}{c_{\min}^2}\,\frac{n(n-1)}{k^2 N^2}\,\alpha_n \beta_n.
+\end{aligned}
+\]
+By Cauchy--Schwarz and uniform boundedness of $\E[\alpha_n^4] = \E[\beta_n^4]$ (as scaled
+$\operatorname{Beta}(k, N-k+1)$ variables), this sequence is uniformly integrable (both in $n$ and jointly over
+$(\hat x,\hat y)$).
+
+Moreover, for any fixed $a,b>0$, the deterministic caps $B_X(a), B_Y(b)$ of marginal probabilities $a/N, b/N$ have
+joint probability $\PP((\hat x_j,\hat y_j)\in B_X(a)\times B_Y(b)) \le c_{\max} c_{\min}^{-2} ab/N^2 = O(N^{-2})$,
+so the expected number of joint hits among $\{3,\dots,n\}$ is $O(N^{-1})\to 0$. Repeating Step~1 of
+Theorem~\ref{thm:bvn-mknn} shows $(\alpha_n,\beta_n)\xrightarrow{d}(G_k,G_k')$ with independent
+$G_k,G_k'\sim\operatorname{Gamma}(k,1)$. Since $\sigma_{d-1}(B_X)\to 0$ and $\sigma_{d-1}(B_Y)\to 0$ in
+probability, continuity of $f, f_X, f_Y$ at $(\hat x,\hat y)$ gives
+\[
+  \sigma_{d-1}(B_X) = (1+o_p(1))\frac{\alpha_n}{N f_X(\hat x)}, \qquad
+  \sigma_{d-1}(B_Y) = (1+o_p(1))\frac{\beta_n}{N f_Y(\hat y)},
+\]
+and $\PP((\hat x_2,\hat y_2)\in B_X\times B_Y \mid B_X,B_Y) = (f(\hat x,\hat y) + o_p(1))\sigma_{d-1}(B_X)\sigma_{d-1}(B_Y)$.
+By uniform integrability and $\E[G_k]\E[G_k'] = k^2$,
+\[
+  \frac{n}{k^2}\,\E\bigl[\,|N_k^{X,\mathrm{cos}}(1)\cap N_k^{Y,\mathrm{cos}}(1)| \mid \hat x_1=\hat x,\, \hat y_1=\hat y\,\bigr]
+  \longrightarrow \frac{f(\hat x,\hat y)}{f_X(\hat x)f_Y(\hat y)}
+\]
+pointwise and boundedly on $S^{d-1}\times S^{d-1}$. Integrating over $(\hat x,\hat y)\sim f$ and using
+Lemma~\ref{lem:loo-copula} yields \eqref{eq:fixed-dim-cos}.
+
+\emph{Part (b).} Replacing spherical caps by Euclidean balls $B_X(x,r_X)$ and $B_Y(y,r_Y)$, Lebesgue's
+differentiation theorem (applied to the marginals $p_X, p_Y$) together with continuity of $p$ shows that for
+Lebesgue-a.e.\ $(x,y)$ with $p_X(x)>0$ and $p_Y(y)>0$,
+$\liminf_{n\to\infty} \frac{n}{k^2}\E[|N_k^{X,\mathrm{Euc}}(1)\cap N_k^{Y,\mathrm{Euc}}(1)|\mid x_1=x, y_1=y] \ge p(x,y)/(p_X(x)p_Y(y))$ by
+Fatou's lemma; integrating over $(x,y)$ and applying Fatou again gives \eqref{eq:fixed-dim-euc-lb}.
+If $p(x,y)/(p_X(x)p_Y(y)) \le M$, then $\PP((x_2,y_2)\in B_X\times B_Y \mid B_X,B_Y) \le M P_{(k)}^{(-2)} Q_{(k)}^{(-2)}$,
+which gives the uniform envelope $M\frac{n(n-1)}{k^2 N^2}\alpha_n\beta_n$ and hence \eqref{eq:fixed-dim-euc} by
+dominated convergence.
+
+Finally, suppose $(x_1,y_1)$ is non-degenerate jointly Gaussian on $\R^d\times\R^d$ with means $(\mu_X,\mu_Y)$ and
+positive-definite marginal covariances $(\Sigma_X,\Sigma_Y)$. Define the whitened Mahalanobis coordinates
+$\tilde x \coloneqq \Sigma_X^{-1/2}(x - \mu_X)$ and $\tilde y \coloneqq \Sigma_Y^{-1/2}(y - \mu_Y)$. Because
+$\Sigma_X, \Sigma_Y$ are fixed positive-definite matrices, Euclidean balls in $x$- and $y$-space have bounded
+eccentricity relative to Mahalanobis balls: there exist constants $0 < c_1 \le c_2 < \infty$ such that
+$c_1\|u\| \le \|\Sigma_X^{-1/2}u\| \le c_2\|u\|$ and $c_1\|v\| \le \|\Sigma_Y^{-1/2}v\| \le c_2\|v\|$.
+Set $R_n \coloneqq \sqrt{(2+\eta)\log n}$ ($\eta>0$ small) and $R_n' \coloneqq \sqrt{(2-\eta')\log n}$ ($\eta'>0$ small),
+and define the Mahalanobis sets
+$K_n \coloneqq \{\|\tilde x\|\le R_n,\, \|\tilde y\|\le R_n\}$,
+$D_n \coloneqq \{\|\tilde x\|\le R_n',\, \|\tilde y\|\le R_n'\}$,
+and the thin shell $S_n \coloneqq K_n \setminus D_n$.
+
+First, $\PP((x_1,y_1)\notin K_n) \le C_d R_n^{d-2} e^{-R_n^2/2} = O(n^{-1-\eta/2}(\log n)^{d/2}) = o(1/n)$, so
+since $|N_k^X(1)\cap N_k^Y(1)|/k \le 1$, the region $K_n^c$ contributes $o(1/n)$.
+Second, because the joint covariance is non-degenerate, the conditional densities $p_{Y|X}(y\mid x)$ and
+$p_{X|Y}(x\mid y)$ are uniformly bounded by a constant $M_0 < \infty$ on $\R^d\times\R^d$, and the maximal
+canonical correlation satisfies $\rho_{\max} < 1$.
+For any $(x,y)$ with $\|\tilde y\|\le R_n$ and any Euclidean ball $B_Y(y,r_Y)$, a Gaussian density ratio comparison
+on the inner half-ball (using bounded eccentricity) shows $\operatorname{Vol}(B_Y(y,r_Y)) \le C_d'\,\PP(Y\in B_Y(y,r_Y))/p_Y(y)$
+whenever $r_Y \le c_3 / R_n$, while for $r_Y > c_3 / R_n$ one has $\PP(Y\in B_Y(y,r_Y)) \ge c_d' R_n^{-d} p_Y(y)$.
+On $D_n$, $n p_Y(y) R_n^{-d} \ge c_0 n^{\eta'/2}(\log n)^{-d/2}$ (and similarly for $p_X(x)$), so the event
+$\{\max(\alpha_n,\beta_n) > (\log n)^2\} \cup \{r_X > c_3/R_n\} \cup \{r_Y > c_3/R_n\}$ has super-polynomially small
+probability $O(e^{-(\log n)^2})$. On the complementary event $\{\alpha_n,\beta_n \le (\log n)^2,\, r_X, r_Y \le c_3/R_n\}$,
+the Euclidean radii satisfy $r_X^d \lesssim (\log n)^2/(n p_X(x)) \le C (\log n)^2 n^{-\eta'/2}$ (and likewise for $r_Y$),
+so $R_n(r_X + r_Y) \to 0$ uniformly on $D_n$. Since the quadratic Gaussian density satisfies
+$p(x',y') \le p(x,y) e^{C' R_n(r_X+r_Y)}$ for $x'\in B_X(x,r_X)$ and $y'\in B_Y(y,r_Y)$, we obtain on $D_n$
+\[
+  \frac{n}{k^2}\,\E\bigl[\,|N_k^{X,\mathrm{Euc}}(1)\cap N_k^{Y,\mathrm{Euc}}(1)| \mid x_1=x,\, y_1=y\,\bigr]
+  \le 3\,\frac{p(x,y)}{p_X(x)p_Y(y)} + o(1),
+\]
+which is integrable against $p(x,y)$ because $\chi^2(P_{X,Y}\|P_X\otimes P_Y) < \infty$.
+
+Third, on the thin shell $S_n = K_n \setminus D_n$:
+(i) on $\{\|\tilde x\| > R_n',\, \|\tilde y\| > R_n'\}$, non-degeneracy ($\rho_{\max} < 1$) gives
+$\PP(\|\tilde x\| > R_n',\, \|\tilde y\| > R_n') = O((\log n)^{d-1} n^{-(2-\eta')/(1+\rho_{\max})}) = o(1/n)$ once $\eta' < 1 - \rho_{\max}$;
+(ii) on the mixed region $S_n^{(1)} \coloneqq \{\|\tilde x\| > R_n',\, \|\tilde y\| \le R_n'\}$ (where $y\in D_n$),
+the uniform bound $p_{Y|X}\le M_0$ gives
+$\PP((x_2,y_2)\in B_X\times B_Y \mid B_X,B_Y) \le M_0 P_{(k)}^{(-2)} \operatorname{Vol}(B_Y)$, whose expectation
+is $O(\frac{k^2}{n^2 p_Y(y)}) + O(e^{-(\log n)^2})$. Integrating $\frac{k}{n p_Y(y)}$ against $p(x,y)$ over $S_n^{(1)}$ yields
+\[
+  \frac{k}{n}\iint_{S_n^{(1)}} \frac{p(x,y)}{p_Y(y)}\,\dd x\,\dd y
+  = \frac{k}{n}\int_{\{\|\tilde y\|\le R_n'\}} \PP\bigl(\|\tilde X\| > R_n' \mid Y = y\bigr)\,\dd y.
+\]
+Conditional on $Y = y$ with $\|\tilde y\| \le R_n'$, the conditional mean of $\tilde X$ has norm at most
+$\rho_{\max} R_n'$ and its conditional covariance has operator norm at most $1$, so Gaussian tail bounds give
+$\sup_{\|\tilde y\|\le R_n'} \PP(\|\tilde X\| > R_n' \mid Y = y) \le C_d \exp(-\frac{1}{4}(1-\rho_{\max})^2 (R_n')^2) = C_d\, n^{-c(\rho_{\max})}$
+with $c(\rho_{\max}) = \frac{1}{4}(1-\rho_{\max})^2(2-\eta') > 0$. Since
+$\operatorname{Vol}(\{y:\|\tilde y\|\le R_n'\}) = O((\log n)^{d/2})$, this integral is
+$O(\frac{k}{n}(\log n)^{d/2} n^{-c(\rho_{\max})}) = o(k/n)$. By symmetry, the same bound holds on
+$S_n^{(2)} \coloneqq \{\|\tilde x\|\le R_n',\, \|\tilde y\| > R_n'\}$. Combining $D_n$, $S_n$, and $K_n^c$ with
+dominated convergence on $D_n$ establishes \eqref{eq:fixed-dim-euc}.
+\end{proof}\uses{lem:loo-copula,thm:bvn-mknn,eq:fixed-dim-cos,eq:fixed-dim-euc-lb,eq:fixed-dim-euc}
+
+\begin{corollary}[Fixed-dimension Gaussian reversal]\label{cor:fixed-dim-gaussian}
+In the isotropic correlated Gaussian model $\Sigma_X = \Sigma_Y = I_d$, $\Sigma_{XY} = \rho I_d$ with fixed
+$d\ge 1$, $\rho\in(0,1)$, and $k\ge 1$,
+\begin{equation}\label{eq:fixed-dim-gaussian}
+  \E\bigl[\mkNN_k^{\mathrm{Euc}}(X,Y)\bigr] = \bigl(1+o(1)\bigr)\,(1-\rho^2)^{-d}\,\frac{k}{n},
+\end{equation}
+and for $d\ge 2$, $\E[\mkNN_k^{\mathrm{cos}}(X,Y)] = \Theta_d(k/n)$ with exact prefactor
+$1 + \chi^2(P_{\hat X,\hat Y}\|P_{\hat X}\otimes P_{\hat Y})$. In both cases the gallery-size decay exponent is
+$1 > (1-\rho^2)/(1+\rho^2)$, strictly faster than the high-effective-rank Sibuya--CKA regime of
+Theorem~\ref{thm:sibuya-cka}.
+\uses{thm:fixed-dim-chi2,thm:sibuya-cka}\end{corollary}
+
+\begin{proof}
+For $d=1$, direct Gaussian integration yields
+\[
+\begin{aligned}
+  \iint_{\R^2} \frac{p(x,y)^2}{p_X(x)p_Y(y)}\,\dd x\,\dd y
+  &= \frac{1}{2\pi(1-\rho^2)} \iint_{\R^2} \exp\!\left(-\frac{(1+\rho^2)(x^2+y^2) - 4\rho xy}{2(1-\rho^2)}\right)\dd x\,\dd y \\
+  &= \frac{1}{1-\rho^2},
+\end{aligned}
+\]
+since $\det\bigl(\frac{1}{1-\rho^2}\begin{psmallmatrix}1+\rho^2 & -2\rho\\ -2\rho & 1+\rho^2\end{psmallmatrix}\bigr) = 1$.
+By independence of the $d$ coordinate pairs, $1 + \chi^2(P_{X,Y}\|P_X\otimes P_Y) = (1-\rho^2)^{-d}$, and
+Theorem~\ref{thm:fixed-dim-chi2}(b) gives \eqref{eq:fixed-dim-gaussian}. For $d\ge 2$, the angular pair
+$(\hat x_1,\hat y_1)$ has a continuous strictly positive density on $S^{d-1}\times S^{d-1}$, so
+Theorem~\ref{thm:fixed-dim-chi2}(a) applies.
+\end{proof}\uses{thm:fixed-dim-chi2,eq:fixed-dim-gaussian}
+
+\begin{proposition}[Non-reversal of fixed-$d$ inner product]\label{prop:fixed-dim-ip}\evidence{verify_sibuya_mknn}
+In the isotropic correlated Gaussian model with fixed $d\ge 2$, $\rho\in(0,1)$, and $k\ge 1$, inner-product
+mutual $k$-NN does \emph{not} reverse to $\Theta_d(k/n)$; instead, there exists a constant $c_{d,\rho,k}>0$ such that
+for all sufficiently large $n$,
+\begin{equation}\label{eq:fixed-dim-ip-lb}
+  \E\bigl[\mkNN_k^{\mathrm{IP}}(X,Y)\bigr]
+  \ge c_{d,\rho,k}\, (\log n)^{-\frac{d-1}{2} - \frac{\rho}{1+\rho}}\, n^{-\frac{1-\rho}{1+\rho}},
+\end{equation}
+which decays strictly slower than both $\Theta_d(k/n)$ and the high-effective-rank Sibuya--CKA rate
+$n^{-(1-\rho^2)/(1+\rho^2)}$.
+\uses{thm:bvn-mknn,lem:corr-conc}\end{proposition}
+
+\begin{proof}
+By Lemmas~\ref{lem:loo-copula} and~\ref{lem:corr-conc}, conditional on $(x_1,y_1)$ the per-query overlap satisfies
+$\frac{1}{k}\E[|N_k^{X,\mathrm{IP}}(1)\cap N_k^{Y,\mathrm{IP}}(1)|\mid x_1,y_1] = g_n(\rho T)$,
+where $T = \langle\hat x_1,\hat y_1\rangle \in [-1,1]$ and $g_n(\cdot) = \E[\mkNN_k^{\mathrm{BVN}}(n-1,\cdot)]$.
+Let $\theta = \arccos T \in [0,\pi]$ be the angle between $\hat x_1$ and $\hat y_1$. On the event
+$\mathcal{H}_n \coloneqq \{\theta \le (\log n)^{-1/2}\}$, we have
+$T = \cos\theta \ge 1 - \frac{1}{2\log n}$, so $\rho T \ge \rho - \frac{\rho}{2\log n}$.
+Because the angular density of $(\hat x_1,\hat y_1)$ is strictly positive and continuous at the diagonal
+$\hat x_1 = \hat y_1$, the spherical cap volume gives $\PP(\mathcal{H}_n) \ge c_{d,\rho} (\log n)^{-(d-1)/2}$.
+On $\mathcal{H}_n$, Theorem~\ref{thm:bvn-mknn} gives
+$g_n(\rho T) \ge c'_{\rho,k} (2\log n)^{-\rho/(1+\rho)} n^{-(1-\rho)/(1+\rho)}$ (since shifting $\rho$ by
+$-O(1/\log n)$ changes $n^{-(1-\rho)/(1+\rho)}$ by only a constant factor). Taking expectations over $(x_1,y_1)$
+and restricting to $\mathcal{H}_n$ establishes \eqref{eq:fixed-dim-ip-lb}.
+\end{proof}\uses{lem:loo-copula,thm:bvn-mknn,lem:corr-conc,eq:fixed-dim-ip-lb}

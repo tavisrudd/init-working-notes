@@ -1,5 +1,9 @@
 # Positivity and Hidden Structure: changes
 
+## v0.168.0
+
+D57. Isotypic Decomposition of Centered Kernel Alignment, Orthocentric Null Cones, and Antipodal Catastrophes: for n >= 4 samples, decomposes biased linear CKA via the S_n-isotypic splitting of doubly centered symmetric matrices into a permutation baseline, centered squared-norm Pearson correlation, and Song et al.'s unbiased CKA; analyzes the (0, alpha, 1) Pareto family of S_n-unbiased estimators and sharp PSD energy bounds; derives the exact S_n-null third moment and universal non-negative self-skewness on the U-centered subspace Z_n; classifies the Euclidean orthocentric-simplex null cone while refuting Szekely and Rizzo's (2014, arXiv:1310.2926v3, p. 5) zero-distance remark via the Descartes-Soddy-Gosset tangent-sphere inequality; and proves sharp quantitative instability, dual antipodal (-1) catastrophes attaining every value in [-1, 1] under identical strict pairwise distance ordering, and a spherical monotone positivity barrier paired with a general-n tie-free negative calibrated-CKA family.
+
 ## v0.167.0
 
 D56. Conic Realizability of Centered Kernel Alignment and the Odd-Cycle Horn Hierarchy: characterizes m-by-m correlation matrices realizable on n samples by biased CKA via CS_+^m with real cpsd-rank at most n - 1, by commuting centered Gram matrices via CP_m with cp-rank at most n - 1, and by Song et al.'s unbiased CKA (n >= 4) via the rank-bounded elliptope of rank at most n(n - 3)/2; deduces non-realizable limits of finite-sample CKA matrices for large m; proves Z_m cosine Fourier self-duality of circulant CS_+^m matrices; gives a four-line block-matrix sum-of-squares proof of the Horn inequality on C_5-supported CS_+^5 matrices with sharp sample-size (n_min = 3) and noise thresholds; and determines the exact odd-cycle DNN_{2k+1} ceiling m(2 cos(pi/m) - 1) and asymptotic relative position 3/4 of the regular m-gon witness.

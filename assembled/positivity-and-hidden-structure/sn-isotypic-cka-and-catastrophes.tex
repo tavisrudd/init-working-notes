@@ -1,0 +1,608 @@
+\part{Isotypic Decomposition of Centered Kernel Alignment, Orthocentric Null Cones, and Antipodal Catastrophes}\label{part:sn-isotypic-cka-and-catastrophes}
+\begingroup
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Corr}{\operatorname{Corr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CKA}{\mathrm{CKA}}
+\newcommand{\HSIC}{\mathrm{HSIC}}
+\newcommand{\NBS}{\mathrm{NBS}}
+\newcommand{\reff}{r_{\mathrm{eff}}}
+\begin{abstract}
+We analyze the $S_n$-isotypic geometry of Centered Kernel Alignment (CKA) on $\mathcal{C}_n = \operatorname{Sym}^2(\mathbf{1}_n^\perp) = V_{[n]} \oplus V_{[n-1,1]} \oplus V_{[n-2,2]}$ for $n \ge 4$. This orthogonal splitting separates biased linear CKA into a deterministic permutation baseline $V_{[n]} = \mathbb{R} H_n$, a radial-norm channel $V_{[n-1,1]}$ whose normalized inner product is the exact sample Pearson correlation of centered squared norms, and the U-centered relational subspace $V_{[n-2,2]} = \mathcal{Z}_n$ carrying Song et al.'s unbiased HSIC, diagonalizing the Kazi-Aoual--Josse permutation variance into $\operatorname{Var}_{S_n}[\mathrm{CKA}] = \frac{w_{1,A}w_{1,B}}{n-1} + \frac{2 w_{2,A}w_{2,B}}{n(n-3)}$. We introduce the $(0, \alpha, 1)$ Pareto family $\mathrm{CKA}^{(\alpha)}$ ($\alpha \ge 0$) of $S_n$-unbiased isotypic estimators interpolating unbiased CKA ($\alpha = 0$) and rescaled permutation-calibrated biased CKA ($\alpha = 1$), proving that $\alpha = 0$ is uniquely distribution-free with null variance $\frac{2}{n(n-3)}$, whereas for $\alpha > 0$ the null variance spans $[0, \max(\frac{1}{n-1}, \frac{2}{n(n-3)})]$ over general PSD pairs and $[\frac{2}{(n-2)(n+1)}, \max(\frac{1}{n-1}, \frac{2}{n(n-3)})]$ over self-permutations, while collapsing the orthocentric null cone to $\mathbb{R}_{\ge 0} H_n$ and preventing local $-1$ catastrophes whenever $w_{1,A} > 0$. On $\mathcal{Z}_n$, reducing all eight loopless $3$-edge injective multigraph sums to two cubic invariants $E_3(A) = \sum_{i,j} A_{ij}^3$ and $\Delta_3(A) = \operatorname{tr}(A^3) - 2E_3(A)$ yields the exact $S_n$-null third moment for all $n \ge 4$, establishes $\dim \operatorname{Hom}_{S_n}(\operatorname{Sym}^3(\mathcal{Z}_n), \mathbb{R}) = 1$ ($n \in \{4, 5\}$) and $2$ ($n \ge 6$), and proves universal non-negative self-skewness $\mathbb{E}_\pi[\widehat{\mathrm{CKA}}_1(K, P_\pi K P_\pi^T)^3] \ge 0$. Geometrically, we classify the Euclidean null cone $\ker(\mathcal{P}_{\mathcal{Z}_n}) \cap \mathbb{S}_+^n$ as non-obtuse and obtuse orthocentric simplices, prove the $n$-dimensional Descartes--Soddy--Gosset criterion $(\sum r_i^{-1})^2 \ge (n-2)\sum r_i^{-2}$ for pairwise externally tangent spheres to refute Sz\'ekely and Rizzo's (2014, arXiv:1310.2926v3, p.~5) U-centered Euclidean-distance zero remark for every $n \ge 4$, and establish a sharp quantitative instability law near the orthocentric cone. Finally, for every $n \ge 4$, we prove an exact $1$-dimensional rational metric $-1$ catastrophe, an exact joint-range theorem attaining every $t \in [-1, 1]$ identically as $\widehat{\mathrm{CKA}}_1$ under tie-free identical strict pairwise distance ordering with $\mathrm{CKA}, \mathrm{NBS} > 1 - \eta$, a tie-free Schoenberg-snowflake power-transform $-1$ catastrophe, and a spherical monotone positivity barrier paired with a general-$n$ tie-free negative calibrated-CKA construction.
+\end{abstract}
+\section{Introduction}\label{sec:sn-isotypic-cka-and-catastrophes--intro}\ReaderFocus{thm:sn-isotypic-cka-and-catastrophes--dual-catastrophes}
+
+Centered Kernel Alignment (CKA)~\cite{sn-isotypic-cka-and-catastrophes--cortes2012algorithms,sn-isotypic-cka-and-catastrophes--kornblith2019similarity} measures the Frobenius cosine similarity between doubly centered positive semidefinite (PSD) kernel Gram matrices $K_A, K_B \in \mathcal{C}_n := \Sym^2(\mathbf{1}_n^\perp)$ on $n$ shared samples. Because biased CKA has a positive baseline under random sample permutations, neural representation benchmarks frequently replace it with Song et al.'s unbiased HSIC estimator~\cite{sn-isotypic-cka-and-catastrophes--song2012feature} (normalized to unbiased CKA $\widehat{\CKA}_1$) or with permutation-calibrated biased CKA~\cite{sn-isotypic-cka-and-catastrophes--murphy2024correcting,sn-isotypic-cka-and-catastrophes--groger2026aristotelian}. How do biased CKA, permutation-calibrated CKA, and unbiased CKA decompose under the conjugation action of the symmetric group $S_n$ on $\mathcal{C}_n$, what is the exact Euclidean geometry of the null cone annihilated by unbiased HSIC, and how far can unbiased CKA diverge from biased CKA, Normalized Bures Similarity (NBS)~\cite{sn-isotypic-cka-and-catastrophes--harvey2023duality}, and pairwise distance rankings?
+
+This chapter develops the $S_n$-isotypic geometry of $\mathcal{C}_n = V_{[n]} \oplus V_{[n-1,1]} \oplus V_{[n-2,2]}$ for all $n \ge 4$. The decomposition separates biased CKA into three orthogonal channels: a deterministic permutation baseline $V_{[n]} = \R H_n$, a radial-norm channel $V_{[n-1,1]}$ measuring the sample Pearson correlation of centered squared norms, and the U-centered relational subspace $V_{[n-2,2]} = \mathcal{Z}_n$ carrying Song et al.'s unbiased HSIC (Chapter~D56). Projecting out $V_{[n-1,1]}$ alongside $V_{[n]}$ gives unbiased CKA its universal permutation variance $\frac{2}{n(n-3)}$, but simultaneously creates an $n$-parameter orthocentric-simplex null cone around which unbiased CKA suffers antipodal $-1$ catastrophes even under nearly identical Gram matrices or identical strict pairwise distance orderings.
+
+\paragraph{Main results.}
+In Section~\ref{sec:sn-isotypic-cka-and-catastrophes--sn-isotypic}, Theorem~\ref{thm:sn-isotypic-cka-and-catastrophes--sn-cka-moments} records the self-contained $S_n$-isotypic three-channel dictionary on $\mathcal{C}_n$: it identifies the middle block $\CKA_{[n-1,1]}(K_A, K_B)$ with the exact sample Pearson correlation $\Corr(\diag(K_A), \diag(K_B))$ of centered squared norms, identifies $\CKA_{[n-2,2]}$ with $\widehat{\CKA}_1$, and diagonalizes the exact $S_n$-null mean and variance of linear CKA into $\E_\pi[\CKA] = s_{AB}\sqrt{\reff(K_A)\reff(K_B)}/(n-1)$ and $\Var_\pi[\CKA] = \frac{w_{1,A}w_{1,B}}{n-1} + \frac{2 w_{2,A}w_{2,B}}{n(n-3)}$. Theorem~\ref{thm:sn-isotypic-cka-and-catastrophes--pareto-alpha-family} introduces the one-parameter $(0, \alpha, 1)$ Pareto family $\CKA^{(\alpha)}$ ($\alpha \ge 0$) interpolating $\widehat{\CKA}_1$ ($\alpha = 0$) and rescaled permutation-calibrated biased CKA $\CKA_0$ ($\alpha = 1$). Every $\CKA^{(\alpha)}$ has exact $S_n$-null mean $0$; $\alpha = 0$ is uniquely distribution-free with null variance $\frac{2}{n(n-3)}$, whereas for $\alpha > 0$ the null variance spans $[0, \max(\frac{1}{n-1}, \frac{2}{n(n-3)})]$ over general PSD pairs and $[\frac{2}{(n-2)(n+1)}, \max(\frac{1}{n-1}, \frac{2}{n(n-3)})]$ over self-permutations. Conversely, every $\alpha > 0$ collapses the orthocentric null cone to the single equidistant ray $\R_{\ge 0} H_n$ and prevents local $-1$ catastrophes whenever $w_{1,A} > 0$, at the price of admitting complete $[n-1,1]$-vs-$[n-2,2]$ channel separation ($\widehat{\CKA}_1 = 0$ while $\CKA^{(\alpha)} = 1 - O(\varepsilon^2/\alpha)$). Sharp PSD energy bounds $w_0 \ge \frac{1}{n-1}$, $w_1 \le \frac{n-2}{n-1}$ ($n \ge 3$), and $w_2 \le \frac{n-2}{n-1}$ (even $n \ge 4$) are also proved.
+
+In Section~\ref{sec:sn-isotypic-cka-and-catastrophes--third-moment}, Lemma~\ref{lem:sn-isotypic-cka-and-catastrophes--eight-graphs} reduces all eight loopless $3$-edge injective multigraph sums on $\mathcal{Z}_n$ to two cubic $S_n$-invariants $E_3(A) = \sum_{i,j} A_{ij}^3$ and $\Delta_3(A) = \tr(A^3) - 2 E_3(A)$ (proving $\Delta_3 \equiv 0$ for $n \in \{4, 5\}$). Theorem~\ref{thm:sn-isotypic-cka-and-catastrophes--zn-third-moment} then derives the exact rational-function $S_n$-null third moment $\E_\pi[\langle A, P_\pi B P_\pi^T\rangle_F^3]$ for all $n \ge 4$, determines $\dim\operatorname{Hom}_{S_n}(\Sym^3(\mathcal{Z}_n), \R) = 1$ ($n \in \{4, 5\}$) and $2$ ($n \ge 6$), and proves universal non-negative self-skewness: $\E_\pi[\widehat{\CKA}_1(K, P_\pi K P_\pi^T)^3] \ge 0$ for every $n \ge 4$ and every $K$ with $A = \mathcal{P}_{\mathcal{Z}_n}(K) \neq 0$, vanishing if and only if $E_3(A) = \tr(A^3) = 0$.
+
+In Section~\ref{sec:sn-isotypic-cka-and-catastrophes--null-catastrophes}, Theorem~\ref{thm:sn-isotypic-cka-and-catastrophes--null-cone-descartes} classifies the Euclidean null cone $\ker(\mathcal{P}_{\mathcal{Z}_n}) \cap \mathbb{S}_+^n$ for all $n \ge 4$ as orthocentric simplices ($\|x_i - x_j\|_2^2 = w_i + w_j$ with either $w_i \ge 0$ for all $i$, or one $w_k < 0$ with $\sum_i w_i^{-1} \le 0$), characterizes exact private-noise invariance, and proves the $n$-dimensional Descartes--Soddy--Gosset Euclidean criterion $(\sum \kappa_i)^2 \ge (n-2)\sum \kappa_i^2$ for pairwise externally tangent spheres ($\|x_i - x_j\|_2 = r_i + r_j$, $\kappa_i = r_i^{-1}$). For every $n \ge 4$, this yields a full-dimensional open cone of non-coincident, non-equidistant point clouds with identically zero U-centered Euclidean distance matrix $\mathcal{P}_{\mathcal{Z}_n}(D_X) = 0$, directly refuting a remark of Sz\'ekely and Rizzo~\cite[p.~5, arXiv:1310.2926v3]{sn-isotypic-cka-and-catastrophes--szekely2014partial}. Theorem~\ref{thm:sn-isotypic-cka-and-catastrophes--instability-B2} proves a sharp quantitative instability law near the orthocentric cone: any unit-norm PSD $K_A$ with $w_{2,A} = \varepsilon^2$ and $\lambda_{\min}^+(K_A) > 2\varepsilon$ admits $K_B(t)$ at Frobenius distance $\varepsilon\sqrt{2(1-t)}$ achieving $\CKA = 1 - (1-t)\varepsilon^2$ and $\widehat{\CKA}_1 = t$ identically for every $t \in [-1, 1]$. Theorem~\ref{thm:sn-isotypic-cka-and-catastrophes--dual-catastrophes} establishes three antipodal catastrophes for every $n \ge 4$: an exact $1$-dimensional rational metric catastrophe ($\CKA = 1 - \frac{4n(n-2)}{(n-1)^2}\varepsilon^2 + O(\varepsilon^4)$, $\NBS = \sqrt{\CKA}$, $\widehat{\CKA}_1 = -1$); an exact joint-range theorem attaining every $t \in [-1, 1]$ identically with tie-free clouds sharing the exact same strict pairwise distance ordering ($\mathrm{mNN}_k = 1$ for all $k$, Kendall $\tau = 1$, Spearman $\rho = 1$) and $\CKA, \NBS > 1 - \eta$; and a tie-free Schoenberg-snowflake power-transform catastrophe ($d_Y = d_X^\alpha$, $\alpha \to 0^+$, $\widehat{\CKA}_1 \to -1$). Finally, Theorem~\ref{thm:sn-isotypic-cka-and-catastrophes--spherical-barrier} proves the spherical monotone positivity barrier—if either $X$ or $Y$ is centered-spherical ($w_1 = 0$), then $\widehat{\CKA}_1 \ge 0$ and $\CKA_{\mathrm{cal}} \ge 0$ for every weakly comonotonic $Y$—and constructs a tie-free non-spherical family achieving strictly negative $\CKA_{\mathrm{cal}}$ under identical strict distance order for every $n \ge 4$. Section~\ref{sec:sn-isotypic-cka-and-catastrophes--limits} records the scope boundaries of these results.
+
+\subsection*{Related work}
+
+The $S_n$-irreducible decomposition of symmetric arrays into $[n] \oplus [n-1,1] \oplus [n-2,2]$ is classical in permutation group representations and statistical models: McCullagh~\cite[\S 2.6]{sn-isotypic-cka-and-catastrophes--mccullagh2002what} records the dimensions $1$, $n-1$, and $\frac{n(n-3)}{2}$ (citing Diaconis~\cite{sn-isotypic-cka-and-catastrophes--diaconis1988group}). Because linear CKA coincides with the RV coefficient (noted in~\cite{sn-isotypic-cka-and-catastrophes--kornblith2019similarity,sn-isotypic-cka-and-catastrophes--murphy2024correcting}), the exact $S_n$-null mean $\sqrt{\reff(K_A)\reff(K_B)}/(n-1)$ and exact $S_n$-null variance of linear CKA were obtained in trace coordinates by Kazi-Aoual, Hitier, Sabatier, and Lebreton~\cite{sn-isotypic-cka-and-catastrophes--kaziaoual1995precise} and Josse, Pag\`es, and Husson~\cite{sn-isotypic-cka-and-catastrophes--josse2008testing} (as reported in Josse and Holmes~\cite[\S 2.2.2, Eq.~(5)]{sn-isotypic-cka-and-catastrophes--josse2016measuring}). Song, Smola, Gretton, Bedo, and Borgwardt~\cite[Theorems~2--3]{sn-isotypic-cka-and-catastrophes--song2012feature} introduced the unbiased HSIC estimator $\widehat{\HSIC}_1$, Sz\'ekely and Rizzo~\cite[Definition~2, Theorems~1--2]{sn-isotypic-cka-and-catastrophes--szekely2014partial} introduced U-centering $\mathcal{P}_{\mathcal{Z}_n}$ on the Hilbert space $\mathcal{Z}_n$ (identified with $\widehat{\HSIC}_1$ in Chapter~D56, Theorem~D56.2.4(a)), and Zhang~\cite[Corollary~2.3 and Theorem~6.9, Eq.~(80)]{sn-isotypic-cka-and-catastrophes--zhang2026subset} established both the algebraic kernel $\ker(U_{n,2}) = \{C : C_{ij} = u_i + u_j\}$ and the exact finite-$n$ universal permutation mean $0$ and variance $\frac{2}{n(n-3)}$ of normalized U-centered correlation.
+
+In neural representation alignment, Kornblith, Norouzi, Lee, and Hinton~\cite{sn-isotypic-cka-and-catastrophes--kornblith2019similarity} popularized linear and unbiased CKA, Harvey, Larsen, and Williams~\cite{sn-isotypic-cka-and-catastrophes--harvey2023duality} studied Normalized Bures Similarity, Murphy, Zylberberg, and Fyshe~\cite[\S 2]{sn-isotypic-cka-and-catastrophes--murphy2024correcting} analyzed debiased CKA (noting its $[-1,1]$ range under null fluctuations, as Josse and Holmes~\cite[\S 2.3]{sn-isotypic-cka-and-catastrophes--josse2016measuring} noted for modified RV), Chun, Canatar, Chung, and Lee~\cite{sn-isotypic-cka-and-catastrophes--chun2025estimating} analyzed input and feature sampling bias in CKA, and Gr\"oger, Wen, and Brbi\'c~\cite[Proposition~4.1]{sn-isotypic-cka-and-catastrophes--groger2026aristotelian} studied permutation null-calibration of CKA alongside an i.i.d.\ isotropic null-energy analysis.
+
+In a bounded search we located no earlier source for the three-channel norm-leverage dictionary inside biased linear CKA and its two-term diagonalized permutation variance (Theorem~\ref{thm:sn-isotypic-cka-and-catastrophes--sn-cka-moments}(b,c)), the $(0,\alpha,1)$ Pareto family and its variance-range, null-cone, channel-separation, and PSD energy bounds (Theorem~\ref{thm:sn-isotypic-cka-and-catastrophes--pareto-alpha-family}), the exact $S_n$-null third moment and universal non-negative self-skewness on $\mathcal{Z}_n$ (Lemma~\ref{lem:sn-isotypic-cka-and-catastrophes--eight-graphs} and Theorem~\ref{thm:sn-isotypic-cka-and-catastrophes--zn-third-moment}), the orthocentric-simplex classification of $\ker(\mathcal{P}_{\mathcal{Z}_n}) \cap \mathbb{S}_+^n$ and the Descartes--Soddy--Gosset refutation of~\cite[p.~5, arXiv:1310.2926v3]{sn-isotypic-cka-and-catastrophes--szekely2014partial} (Theorem~\ref{thm:sn-isotypic-cka-and-catastrophes--null-cone-descartes}(a,c)), the sharp quantitative instability law near the orthocentric cone (Theorem~\ref{thm:sn-isotypic-cka-and-catastrophes--instability-B2}), the dual antipodal $(-1)$ catastrophes and exact joint-range theorem (Theorem~\ref{thm:sn-isotypic-cka-and-catastrophes--dual-catastrophes}), or the spherical monotone positivity barrier and general-$n$ negative calibrated-CKA family (Theorem~\ref{thm:sn-isotypic-cka-and-catastrophes--spherical-barrier}). The search did not cover MathSciNet or Google Scholar.
+\section{\texorpdfstring{$S_n$}{Sn}-isotypic CKA and the \texorpdfstring{$(0,\alpha,1)$}{(0,alpha,1)} Pareto family}\label{sec:sn-isotypic-cka-and-catastrophes--sn-isotypic}\ReaderFocus{thm:sn-isotypic-cka-and-catastrophes--pareto-alpha-family}
+
+Let $\mathbb{S}^n$ denote the real vector space of $n \times n$ real symmetric matrices equipped with the Frobenius inner product $\langle A, B \rangle_F = \tr(AB)$ and norm $\|A\|_F = \sqrt{\tr(A^2)}$, and let $\mathbb{S}_+^n \subset \mathbb{S}^n$ be the positive semidefinite (PSD) cone. Write $\mathbf{1}_n \in \R^n$ for the all-ones vector, $J_n := \mathbf{1}_n \mathbf{1}_n^T$ for the all-ones matrix, $H_n := I_n - \frac{1}{n}J_n$ for the orthogonal projection onto $\mathbf{1}_n^\perp$, and
+\[
+  \mathcal{C}_n := \Sym^2(\mathbf{1}_n^\perp) = \{ K \in \mathbb{S}^n : K\mathbf{1}_n = 0 \}, \qquad \dim(\mathcal{C}_n) = \frac{n(n-1)}{2}.
+\]
+The symmetric group $S_n$ acts orthogonally on $\mathbb{S}^n$ (and preserves $\mathcal{C}_n$) by conjugation, $(\pi \cdot K) := P_\pi K P_\pi^T$, where $(P_\pi)_{ij} = \delta_{i,\pi(j)}$ is the permutation matrix of $\pi \in S_n$.
+
+\begin{definition}[Biased CKA, effective rank, and unbiased HSIC]\label{def:sn-isotypic-cka-and-catastrophes--cka-hsic}\uses{sec:sn-isotypic-cka-and-catastrophes--sn-isotypic}\ReaderCites{sn-isotypic-cka-and-catastrophes--cortes2012algorithms,sn-isotypic-cka-and-catastrophes--kornblith2019similarity,sn-isotypic-cka-and-catastrophes--song2012feature,sn-isotypic-cka-and-catastrophes--szekely2014partial}
+Let $n \ge 2$ and let $G_A, G_B \in \mathbb{S}_+^n$ be PSD Gram matrices with doubly centered versions $K_A := H_n G_A H_n$ and $K_B := H_n G_B H_n$ in $\mathcal{C}_n \cap \mathbb{S}_+^n$. Whenever $K_A \neq 0$ and $K_B \neq 0$, their (biased) Centered Kernel Alignment (CKA)~\cite{sn-isotypic-cka-and-catastrophes--cortes2012algorithms,sn-isotypic-cka-and-catastrophes--kornblith2019similarity} is
+\begin{equation}\label{eq:sn-isotypic-cka-and-catastrophes--cka-def}
+  \CKA(K_A, K_B) := \frac{\langle K_A, K_B \rangle_F}{\|K_A\|_F \|K_B\|_F} \in [0, 1].
+\end{equation}
+The same cosine formula~\eqref{eq:sn-isotypic-cka-and-catastrophes--cka-def} extends to arbitrary nonzero $K_A, K_B \in \mathcal{C}_n$ with values in $[-1, 1]$. For any nonzero $K \in \mathcal{C}_n$, its effective rank (participation ratio) is
+\begin{equation}\label{eq:sn-isotypic-cka-and-catastrophes--reff-def}
+  \reff(K) := \frac{(\tr K)^2}{\|K\|_F^2}.
+\end{equation}
+For $n \ge 4$ and any $G \in \mathbb{S}^n$, let $\mathring{G}$ be $G$ with its diagonal zeroed out ($\mathring{G}_{ii} = 0$, $\mathring{G}_{ij} = G_{ij}$ for $i \neq j$). Song et al.'s unbiased HSIC estimator~\cite{sn-isotypic-cka-and-catastrophes--song2012feature} is
+\begin{equation}\label{eq:sn-isotypic-cka-and-catastrophes--song-hsic}
+  \widehat{\HSIC}_1(G_A, G_B) := \frac{1}{n(n-3)}\!\left(
+    \tr(\mathring{G}_A\mathring{G}_B)
+    + \frac{\mathbf{1}_n^T \mathring{G}_A \mathbf{1}_n\,\mathbf{1}_n^T \mathring{G}_B \mathbf{1}_n}{(n-1)(n-2)}
+    - \frac{2}{n-2}\mathbf{1}_n^T \mathring{G}_A \mathring{G}_B \mathbf{1}_n
+  \right),
+\end{equation}
+and the debiased (unbiased) CKA is
+\[
+  \widehat{\CKA}_1(G_A, G_B) := \frac{\widehat{\HSIC}_1(G_A, G_B)}{\sqrt{\widehat{\HSIC}_1(G_A, G_A)\widehat{\HSIC}_1(G_B, G_B)}}
+\]
+whenever the denominator is nonzero.
+\end{definition}
+
+\begin{lemma}[Diagonal-lifting isometry on $\mathbf{1}_n^\perp$]\label{lem:sn-isotypic-cka-and-catastrophes--diag-lift}\uses{sec:sn-isotypic-cka-and-catastrophes--sn-isotypic}
+Let $n \ge 3$ and define the linear map $M : \mathbf{1}_n^\perp \to \mathcal{C}_n$ by $M(v) := H_n \diag(v) H_n$. Then for all $u, v \in \mathbf{1}_n^\perp$ and all $K \in \mathcal{C}_n$:
+\begin{enumerate}
+  \item[\textup{(a)}] $M(v) = \diag(v) - \frac{1}{n}(v\mathbf{1}_n^T + \mathbf{1}_n v^T)$, $\tr(M(v)) = 0$, and $\diag(M(v)) = \frac{n-2}{n} v$.
+  \item[\textup{(b)}] $\langle K, M(v) \rangle_F = \langle \diag(K), v \rangle = \langle H_n \diag(K), v \rangle$, and $\langle M(u), M(v) \rangle_F = \frac{n-2}{n}\langle u, v \rangle$.
+  \item[\textup{(c)}] $M$ is $S_n$-equivariant: $P_\pi M(v) P_\pi^T = M(P_\pi v)$ for all $\pi \in S_n$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $v \in \mathbf{1}_n^\perp$, $\mathbf{1}_n^T \diag(v) \mathbf{1}_n = \sum_{i=1}^n v_i = 0$. Expanding $M(v) = (I_n - \frac{1}{n}\mathbf{1}_n\mathbf{1}_n^T)\diag(v)(I_n - \frac{1}{n}\mathbf{1}_n\mathbf{1}_n^T)$ yields $M(v) = \diag(v) - \frac{1}{n}(v\mathbf{1}_n^T + \mathbf{1}_n v^T)$. Its $i$-th diagonal entry is $v_i - \frac{2}{n}v_i = \frac{n-2}{n}v_i$, and its trace is $\frac{n-2}{n}\sum_i v_i = 0$, proving~(a).
+
+For~(b), since $K \in \mathcal{C}_n$ satisfies $K\mathbf{1}_n = 0$, we have $\langle K, v\mathbf{1}_n^T + \mathbf{1}_n v^T \rangle_F = 2 v^T K \mathbf{1}_n = 0$, so
+\[
+  \langle K, M(v) \rangle_F = \langle K, \diag(v) \rangle_F = \langle \diag(K), v \rangle = \langle H_n\diag(K), v \rangle
+\]
+because $v \in \mathbf{1}_n^\perp$. Setting $K = M(u)$ and substituting $\diag(M(u)) = \frac{n-2}{n}u$ gives $\langle M(u), M(v) \rangle_F = \frac{n-2}{n}\langle u, v \rangle$. Finally, $P_\pi H_n P_\pi^T = H_n$ and $P_\pi \diag(v) P_\pi^T = \diag(P_\pi v)$, giving~(c).
+\end{proof}\uses{sec:sn-isotypic-cka-and-catastrophes--sn-isotypic}
+
+The $S_n$-irreducible splitting $[n] \oplus [n-1,1] \oplus [n-2,2]$ on symmetric arrays is classical~\cite[\S 2.6]{sn-isotypic-cka-and-catastrophes--mccullagh2002what} (citing~\cite{sn-isotypic-cka-and-catastrophes--diaconis1988group}); the exact $S_n$-null mean and variance of the RV coefficient (which coincides with linear CKA) are due to Kazi-Aoual et al.~\cite{sn-isotypic-cka-and-catastrophes--kaziaoual1995precise} and Josse, Pag\`es, and Husson~\cite{sn-isotypic-cka-and-catastrophes--josse2008testing} (as reported in~\cite[\S 2.2.2, Eq.~(5)]{sn-isotypic-cka-and-catastrophes--josse2016measuring}); and the exact universal $S_n$-null mean $0$ and variance $\frac{2}{n(n-3)}$ of normalized U-centered HSIC follow from Zhang~\cite[Theorem~6.9, Eq.~(80)]{sn-isotypic-cka-and-catastrophes--zhang2026subset}. The theorem below gives a self-contained derivation on $\mathcal{C}_n = \Sym^2(\mathbf{1}_n^\perp)$ that supplies the three-channel dictionary inside biased linear CKA—identifying $V_{[n-1,1]}$ with centered squared-norm Pearson correlation and diagonalizing the permutation variance into two isotypic terms.
+
+\begin{theorem}[Three-channel CKA dictionary and $S_n$-null moments]\label{thm:sn-isotypic-cka-and-catastrophes--sn-cka-moments}\evidence{verify_sn_cka}\uses{def:sn-isotypic-cka-and-catastrophes--cka-hsic,lem:sn-isotypic-cka-and-catastrophes--diag-lift}\ReaderCites{sn-isotypic-cka-and-catastrophes--diaconis1988group,sn-isotypic-cka-and-catastrophes--mccullagh2002what,sn-isotypic-cka-and-catastrophes--kaziaoual1995precise,sn-isotypic-cka-and-catastrophes--josse2008testing,sn-isotypic-cka-and-catastrophes--josse2016measuring,sn-isotypic-cka-and-catastrophes--song2012feature,sn-isotypic-cka-and-catastrophes--szekely2014partial,sn-isotypic-cka-and-catastrophes--zhang2026subset}
+Define three $S_n$-invariant subspaces of $\mathcal{C}_n = \Sym^2(\mathbf{1}_n^\perp)$:
+\begin{align*}
+  V_{[n]} &:= \R H_n, \qquad
+  V_{[n-1,1]} := \{ H_n \diag(v) H_n : v \in \mathbf{1}_n^\perp \}, \\
+  V_{[n-2,2]} &:= \mathcal{Z}_n := \{ A \in \mathbb{S}^n : \diag(A) = 0,\ A\mathbf{1}_n = 0 \}.
+\end{align*}
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Irreducible orthogonal decomposition and projections:} $\mathcal{C}_n = V_{[n]} \oplus V_{[n-1,1]} \oplus V_{[n-2,2]}$ is a Frobenius-orthogonal decomposition into pairwise non-isomorphic absolutely irreducible $S_n$-submodules of dimensions $1$, $n-1$ (for $n \ge 3$; $0$ for $n=2$), and $\frac{n(n-3)}{2}$ (for $n \ge 4$; $0$ for $n \le 3$). For $K \in \mathcal{C}_n$ with centered diagonal $\tilde d(K) := H_n \diag(K)$, the orthogonal projections are given for $n \ge 3$ by
+  \begin{equation}\label{eq:sn-isotypic-cka-and-catastrophes--isotypic-projs}
+    \begin{aligned}
+      \Pi_{[n]}(K) &= \frac{\tr K}{n-1} H_n, \qquad
+      \Pi_{[n-1,1]}(K) = \frac{n}{n-2} H_n \diag(\tilde d(K)) H_n, \\
+      \Pi_{[n-2,2]}(K) &= K - \Pi_{[n]}(K) - \Pi_{[n-1,1]}(K),
+    \end{aligned}
+  \end{equation}
+  while at $n = 2$, $\Pi_{[n]}(K) = (\tr K)H_2$ and $\Pi_{[n-1,1]} = \Pi_{[n-2,2]} = 0$ (and $\Pi_{[n-2,2]} = 0$ at $n = 3$). For $n \ge 4$ and all $G \in \mathbb{S}^n$, $\Pi_{[n-2,2]}(H_n G H_n) = \mathcal{P}_{\mathcal{Z}_n}(G)$, where $\mathcal{P}_{\mathcal{Z}_n}$ is Sz\'ekely--Rizzo U-centering~\cite[Definition~2, Theorem~1]{sn-isotypic-cka-and-catastrophes--szekely2014partial} satisfying $\widehat{\HSIC}_1(G_A, G_B) = \frac{1}{n(n-3)}\langle \mathcal{P}_{\mathcal{Z}_n}(G_A), \mathcal{P}_{\mathcal{Z}_n}(G_B)\rangle_F$ (Chapter~D56, Theorem~D56.2.4(a);~\cite{sn-isotypic-cka-and-catastrophes--song2012feature}).
+  \item[\textup{(b)}] \emph{Three-channel CKA identity and norm-leverage dictionary:} For $n \ge 4$ and nonzero $K_A, K_B \in \mathcal{C}_n$, let $w_{0,A} := \frac{\|\Pi_{[n]}(K_A)\|_F^2}{\|K_A\|_F^2} = \frac{\reff(K_A)}{n-1}$, $w_{1,A} := \frac{\|\Pi_{[n-1,1]}(K_A)\|_F^2}{\|K_A\|_F^2}$, $w_{2,A} := \frac{\|\Pi_{[n-2,2]}(K_A)\|_F^2}{\|K_A\|_F^2}$ ($w_{0,A}+w_{1,A}+w_{2,A}=1$), and $s_{AB} := \operatorname{sgn}(\tr K_A \tr K_B)$ (equal to $+1$ on $\mathbb{S}_+^n \setminus \{0\}$). Then
+  \begin{equation}\label{eq:sn-isotypic-cka-and-catastrophes--three-channel}
+    \begin{aligned}
+      \CKA(K_A, K_B) &= s_{AB}\sqrt{w_{0,A} w_{0,B}}
+        + \sqrt{w_{1,A} w_{1,B}}\,\CKA_{[n-1,1]}(K_A, K_B) \\
+      &\qquad + \sqrt{w_{2,A} w_{2,B}}\,\CKA_{[n-2,2]}(K_A, K_B),
+    \end{aligned}
+  \end{equation}
+  where (with $0 \cdot \CKA_\lambda := 0$)
+  \[
+    \CKA_\lambda(K_A, K_B) := \frac{\langle \Pi_\lambda(K_A), \Pi_\lambda(K_B)\rangle_F}{\|\Pi_\lambda(K_A)\|_F \|\Pi_\lambda(K_B)\|_F}.
+  \]
+  Whenever $\Pi_{[n-1,1]}(K_A)$ and $\Pi_{[n-1,1]}(K_B)$ are nonzero, $\CKA_{[n-1,1]}(K_A, K_B)$ equals $\Corr(\diag(K_A), \diag(K_B))$, the exact sample Pearson correlation of centered squared norms ($\|x_i - \bar x\|_2^2$ versus $\|y_i - \bar y\|_2^2$ for linear kernels). Whenever $\Pi_{[n-2,2]}(K_A)$ and $\Pi_{[n-2,2]}(K_B)$ are nonzero, $\CKA_{[n-2,2]}(K_A, K_B)$ equals $\widehat{\CKA}_1(K_A, K_B) \in [-1, 1]$, which coincides with $\widehat{\CKA}_1(G_A, G_B)$ for any $G_A, G_B \in \mathbb{S}^n$ with $K_A = H_n G_A H_n$ and $K_B = H_n G_B H_n$.
+  \item[\textup{(c)}] \emph{Diagonalized $S_n$-null mean and variance:} For $\pi \sim \mathrm{Unif}(S_n)$ and $n \ge 4$,
+  \begin{align}
+    \E_{\pi \in S_n}\!\left[\CKA(K_A, P_\pi K_B P_\pi^T)\right] &= s_{AB}\frac{\sqrt{\reff(K_A)\reff(K_B)}}{n-1}, \label{eq:sn-isotypic-cka-and-catastrophes--sn-mean} \\
+    \Var_{\pi \in S_n}\!\left[\CKA(K_A, P_\pi K_B P_\pi^T)\right] &= \frac{w_{1,A} w_{1,B}}{n-1} + \frac{2\, w_{2,A} w_{2,B}}{n(n-3)}. \label{eq:sn-isotypic-cka-and-catastrophes--sn-var}
+  \end{align}
+  (For $n = 3$,~\eqref{eq:sn-isotypic-cka-and-catastrophes--sn-mean} holds and~\eqref{eq:sn-isotypic-cka-and-catastrophes--sn-var} holds without the second term; for $n = 2$, $\E_\pi[\CKA] = s_{AB}$ and $\Var_\pi[\CKA] = 0$.) In particular, whenever $\Pi_{[n-2,2]}(K_A), \Pi_{[n-2,2]}(K_B) \neq 0$, $\widehat{\CKA}_1(K_A, P_\pi K_B P_\pi^T)$ has exact $S_n$-null mean $0$ and universal variance $\frac{2}{n(n-3)}$~\cite[Theorem~6.9]{sn-isotypic-cka-and-catastrophes--zhang2026subset}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(a), $\dim V_{[n]} = 1$; for $n \ge 3$, Lemma~\ref{lem:sn-isotypic-cka-and-catastrophes--diag-lift}(b) shows $M : \mathbf{1}_n^\perp \to V_{[n-1,1]}$ scales inner products by $\frac{n-2}{n} > 0$, so $\dim V_{[n-1,1]} = n-1$ and $V_{[n-1,1]} \perp V_{[n]}$. A matrix $A \in \mathcal{C}_n$ is orthogonal to $V_{[n]} \oplus V_{[n-1,1]}$ iff $\tr(A) = 0$ and $\diag(A) \in \R\mathbf{1}_n$ (by Lemma~\ref{lem:sn-isotypic-cka-and-catastrophes--diag-lift}(b)), i.e.\ $\diag(A) = 0$, giving $V_{[n-2,2]} = \mathcal{Z}_n$ of dimension $\frac{n(n-1)}{2} - n = \frac{n(n-3)}{2}$ for $n \ge 4$ (and $0$ for $n \le 3$). At $n = 2$, $\dim \mathcal{C}_2 = 1 = \dim V_{[2]}$, so $V_{[1,1]} = 0$.
+
+To verify absolute irreducibility directly, let $c_1(\pi), c_2(\pi)$ be the numbers of $1$- and $2$-cycles of $\pi \in S_n$. Since $\chi_{\mathbf{1}_n^\perp}(\pi) = c_1(\pi) - 1$ and $\chi_{\mathbf{1}_n^\perp}(\pi^2) = c_1(\pi) + 2c_2(\pi) - 1$, the symmetric-square character is
+\[
+  \chi_{\mathcal{C}_n}(\pi) = \frac{1}{2}\!\left((c_1(\pi)-1)^2 + c_1(\pi) + 2c_2(\pi) - 1\right) = \binom{c_1(\pi)}{2} + c_2(\pi),
+\]
+the number of unordered pairs $e \in \binom{[n]}{2}$ fixed by $\pi$. By Burnside's lemma on $\binom{[n]}{2} \times \binom{[n]}{2}$, $\langle \chi_{\mathcal{C}_n}, \chi_{\mathcal{C}_n}\rangle_{S_n}$ equals the number of $S_n$-orbits on pairs $(e_1, e_2)$, classified by $|e_1 \cap e_2|$: $1$ orbit for $n=2$, $2$ for $n=3$, and $3$ for $n \ge 4$. Because $\mathcal{C}_n$ already splits into $1, 2, 3$ nonzero $S_n$-submodules respectively, $\sum m_i^2 = \sum m_i$ forces every multiplicity $m_i = 1$, proving pairwise non-isomorphic absolute irreducibility. The projection formulas~\eqref{eq:sn-isotypic-cka-and-catastrophes--isotypic-projs} follow for $n \ge 3$ from $\|H_n\|_F^2 = n-1$ and Lemma~\ref{lem:sn-isotypic-cka-and-catastrophes--diag-lift}(b); since $G - H_n G H_n = a\mathbf{1}_n^T + \mathbf{1}_n a^T \in \mathcal{Z}_n^\perp$, $\mathcal{P}_{\mathcal{Z}_n}(G) = \Pi_{[n-2,2]}(H_n G H_n)$ for $n \ge 4$.
+
+For~(b), orthogonality gives~\eqref{eq:sn-isotypic-cka-and-catastrophes--three-channel}, Lemma~\ref{lem:sn-isotypic-cka-and-catastrophes--diag-lift}(b) gives
+\[
+  \langle \Pi_{[n-1,1]}(K_A), \Pi_{[n-1,1]}(K_B)\rangle_F = \frac{n}{n-2}\langle \tilde d(K_A), \tilde d(K_B)\rangle
+\]
+(whose normalization is $\Corr(\diag(K_A), \diag(K_B))$), and Chapter~D56 (Theorem~D56.2.4(a)) identifies $\CKA_{[n-2,2]} = \widehat{\CKA}_1$.
+
+For~(c), set $A := K_A/\|K_A\|_F$, $B := K_B/\|K_B\|_F$. Since $V_{[n]}$ is the unique trivial submodule, $\E_\pi[P_\pi B P_\pi^T] = \Pi_{[n]}(B)$, yielding~\eqref{eq:sn-isotypic-cka-and-catastrophes--sn-mean}. For the variance, $T_B(X) := \E_\pi[\langle X, P_\pi B P_\pi^T\rangle_F P_\pi B P_\pi^T]$ is real symmetric and $S_n$-equivariant; by Schur's lemma on the pairwise non-isomorphic absolutely irreducible summands $V_\lambda$, $T_B|_{V_\lambda} = c_\lambda I_{V_\lambda}$ with $c_\lambda \dim(V_\lambda) = \tr(T_B|_{V_\lambda}) = \|\Pi_\lambda(B)\|_F^2 = w_{\lambda,B}$. Hence $\E_\pi[\langle A, P_\pi B P_\pi^T\rangle_F^2] = \langle A, T_B(A)\rangle_F = \sum_\lambda w_{\lambda,A}w_{\lambda,B}/\dim(V_\lambda)$. Subtracting $w_{0,A}w_{0,B}$ yields~\eqref{eq:sn-isotypic-cka-and-catastrophes--sn-var}. Specializing to unit vectors in $V_{[n-2,2]}$ ($w_0=w_1=0, w_2=1$) recovers $\E_\pi[\widehat{\CKA}_1] = 0$ and $\Var_\pi[\widehat{\CKA}_1] = \frac{2}{n(n-3)}$.
+\end{proof}\uses{def:sn-isotypic-cka-and-catastrophes--cka-hsic,lem:sn-isotypic-cka-and-catastrophes--diag-lift}
+
+\begin{theorem}[The $(0,\alpha,1)$ Pareto family of isotypic CKA estimators]\label{thm:sn-isotypic-cka-and-catastrophes--pareto-alpha-family}\evidence{verify_sn_cka}\uses{thm:sn-isotypic-cka-and-catastrophes--sn-cka-moments}\ReaderCites{sn-isotypic-cka-and-catastrophes--groger2026aristotelian,sn-isotypic-cka-and-catastrophes--song2012feature}
+Let $n \ge 4$. For any weight $\alpha \ge 0$, define the $S_n$-equivariant linear map $T_\alpha : \mathcal{C}_n \to \mathcal{C}_n$ by $T_\alpha(K) := \sqrt{\alpha}\,\Pi_{[n-1,1]}(K) + \Pi_{[n-2,2]}(K)$, which has squared Frobenius norm $\|T_\alpha(K)\|_F^2 = \alpha\|\Pi_{[n-1,1]}(K)\|_F^2 + \|\Pi_{[n-2,2]}(K)\|_F^2$. For $K_A, K_B \in \mathcal{C}_n$ with $T_\alpha(K_A), T_\alpha(K_B) \neq 0$, define the $(0, \alpha, 1)$ isotypic CKA estimator
+\begin{equation}\label{eq:sn-isotypic-cka-and-catastrophes--cka-alpha}
+  \begin{aligned}
+    \CKA^{(\alpha)}(K_A, K_B) &:= \frac{\langle T_\alpha(K_A), T_\alpha(K_B)\rangle_F}{\|T_\alpha(K_A)\|_F \|T_\alpha(K_B)\|_F} \\
+    &\phantom{:}= \frac{\alpha\langle \Pi_{[n-1,1]}(K_A), \Pi_{[n-1,1]}(K_B)\rangle_F + \langle \Pi_{[n-2,2]}(K_A), \Pi_{[n-2,2]}(K_B)\rangle_F}{\|T_\alpha(K_A)\|_F \|T_\alpha(K_B)\|_F}.
+  \end{aligned}
+\end{equation}
+Thus $\alpha = 0$ is Song et al.'s unbiased CKA $\widehat{\CKA}_1$, and $\alpha = 1$ is rescaled permutation-calibrated biased CKA $\CKA_0(K_A, K_B) := (\CKA(K_A, K_B) - s_{AB}\sqrt{w_{0,A}w_{0,B}})/\sqrt{(1-w_{0,A})(1-w_{0,B})}$ (with $s_{AB} = +1$ for $K_A, K_B \in \mathcal{C}_n \cap \mathbb{S}_+^n$). Then:
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Exact $S_n$-null mean and variance:} For every $\alpha \ge 0$, $\E_{\pi \in S_n}[\CKA^{(\alpha)}(K_A, P_\pi K_B P_\pi^T)] = 0$ and
+  \begin{equation}\label{eq:sn-isotypic-cka-and-catastrophes--cka-alpha-var}
+    \begin{aligned}
+      \Var_{\pi \in S_n}\!\left[\CKA^{(\alpha)}(K_A, P_\pi K_B P_\pi^T)\right] &= \frac{w_{1,A}^{(\alpha)} w_{1,B}^{(\alpha)}}{n-1} + \frac{2\,w_{2,A}^{(\alpha)} w_{2,B}^{(\alpha)}}{n(n-3)}, \\
+      w_{1,A}^{(\alpha)} &:= \frac{\alpha w_{1,A}}{\alpha w_{1,A} + w_{2,A}}, \qquad w_{2,A}^{(\alpha)} := 1 - w_{1,A}^{(\alpha)}.
+    \end{aligned}
+  \end{equation}
+  In particular, $\alpha = 0$ is the unique choice with universal distribution-free null variance $\frac{2}{n(n-3)}$. For every $\alpha > 0$, the null variance over general PSD pairs $(K_A, K_B) \in (\mathcal{C}_n \cap \mathbb{S}_+^n)^2$ with $T_\alpha(K_A), T_\alpha(K_B) \neq 0$ has exact range $\bigl[0, \max\!\bigl(\frac{1}{n-1}, \frac{2}{n(n-3)}\bigr)\bigr]$ (where $\frac{2}{n(n-3)} = \frac{1}{2} > \frac{1}{3} = \frac{1}{n-1}$ at $n = 4$, and $\frac{1}{n-1} > \frac{2}{n(n-3)}$ for $n \ge 5$). Restricted to self-permutations $K_A = K_B$, the exact null-variance range is $\bigl[\frac{2}{(n-2)(n+1)}, \max\!\bigl(\frac{1}{n-1}, \frac{2}{n(n-3)}\bigr)\bigr]$, with the strict interior minimum $\frac{2}{(n-2)(n+1)}$ uniquely attained at $w_1^{(\alpha)} = \frac{2(n-1)}{(n-2)(n+1)}$.
+  \item[\textup{(b)}] \emph{Null-cone collapse and local catastrophe immunity for $\alpha > 0$:} For every $\alpha > 0$, $\ker(T_\alpha) \cap (\mathcal{C}_n \cap \mathbb{S}_+^n) = \R_{\ge 0} H_n$ (only equidistant regular simplices), strictly collapsing the $n$-parameter orthocentric null cone of $\alpha = 0$ (Theorem~\ref{thm:sn-isotypic-cka-and-catastrophes--null-cone-descartes}). Consequently, for every $\alpha > 0$ and every $K_A \in \mathcal{C}_n$ with $w_{1,A} > 0$, $\CKA^{(\alpha)}(K_A, K_B) \to 1$ continuously as $K_B \to K_A$, preventing $-1$ catastrophes whenever the $V_{[n-1,1]}$ channel is strictly positive and aligned (including the local metric and star-tree families of Theorem~\ref{thm:sn-isotypic-cka-and-catastrophes--dual-catastrophes}(a)--(b)).
+  \item[\textup{(c)}] \emph{Complete $[n-1,1]$-vs-$[n-2,2]$ channel separation for $\alpha > 0$:} For any non-constant $w \in \R_{>0}^n$ and orthogonal $Z_A, Z_B \in \mathcal{Z}_n \setminus \{0\}$, $G_A(\varepsilon) := \diag(w) + \varepsilon Z_A \succ 0$ and $G_B(\varepsilon) := \diag(w) + \varepsilon Z_B \succ 0$ (for small $\varepsilon > 0$) satisfy $\widehat{\CKA}_1(G_A(\varepsilon), G_B(\varepsilon)) = 0$ identically, yet $\CKA^{(\alpha)}(H_n G_A(\varepsilon) H_n, H_n G_B(\varepsilon) H_n) = 1 - O(\varepsilon^2/\alpha)$ for every $\alpha > 0$.
+  \item[\textup{(d)}] \emph{Sharp PSD energy bounds:} Every nonzero $K \in \mathcal{C}_n \cap \mathbb{S}_+^n$ satisfies $w_0(K) \ge \frac{1}{n-1}$ and $w_1(K) + w_2(K) \le \frac{n-2}{n-1}$ (equality iff $\rank(K) = 1$). Here $w_1(K) \le \frac{n-2}{n-1}$ is sharp for all $n \ge 4$ (and also at $n = 3$, attained by $H_n e_1 e_1^T H_n$), and $w_2(K) \le \frac{n-2}{n-1}$ is sharp for all even $n \ge 4$ (attained by $x x^T$ with $x \in \{\pm 1\}^n$, $\sum_i x_i = 0$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(a), applying Theorem~\ref{thm:sn-isotypic-cka-and-catastrophes--sn-cka-moments}(c) to $T_\alpha(K_A)$ and $T_\alpha(K_B)$, whose fractional energies in $(V_{[n]}, V_{[n-1,1]}, V_{[n-2,2]})$ are $(0, w_1^{(\alpha)}, w_2^{(\alpha)})$, yields mean $0$ and~\eqref{eq:sn-isotypic-cka-and-catastrophes--cka-alpha-var}. When $\alpha = 0$, $w_1^{(0)} = 0$ and $w_2^{(0)} = 1$, giving constant variance $\frac{2}{n(n-3)}$.
+
+Now fix $\alpha > 0$ and write $x := w_{1,A}^{(\alpha)} \in [0, 1]$, $y := w_{1,B}^{(\alpha)} \in [0, 1]$, $a := \frac{1}{n-1}$, and $b := \frac{2}{n(n-3)}$. Every $x \in [0, 1]$ is attained by a PSD matrix $K(x) := H_n + \varepsilon\bigl(\sqrt{x/\alpha}\, U_1 + \sqrt{1-x}\, U_2\bigr) \in \mathcal{C}_n \cap \mathbb{S}_+^n$ for unit matrices $U_1 \in V_{[n-1,1]}$, $U_2 \in V_{[n-2,2]}$ and sufficiently small $\varepsilon > 0$. Over $(x, y) \in [0, 1]^2$, the bilinear function $g(x, y) = a x y + b(1-x)(1-y)$ is nonnegative and convex along each coordinate, so its minimum is $0$ (attained at $(x, y) = (1, 0)$, i.e.\ pairing an orthocentric $K_A$ with a centered-spherical $K_B$) and its maximum is $\max(a, b)$ (attained at $(1, 1)$ when $a \ge b$, i.e.\ $n \ge 5$, and at $(0, 0)$ when $b > a$, i.e.\ $n = 4$). Restricted to $K_A = K_B$ ($x = y$), the strictly convex quadratic $f(x) = a x^2 + b(1-x)^2$ has maximum $\max(a, b)$ on $[0, 1]$ and unique interior minimizer
+\[
+  x^* = \frac{b}{a + b} = \frac{2(n-1)}{n(n-3) + 2(n-1)} = \frac{2(n-1)}{(n-2)(n+1)} \in (0, 1),
+\]
+with minimum value $f(x^*) = \frac{ab}{a+b} = \frac{2}{(n-2)(n+1)} < \min(a, b)$, attained by $K(x^*) \in \mathcal{C}_n \cap \mathbb{S}_+^n$.
+
+For~(b), if $\alpha > 0$ then $\|T_\alpha(K)\|_F^2 = \alpha\|\Pi_{[n-1,1]}(K)\|_F^2 + \|\Pi_{[n-2,2]}(K)\|_F^2 = 0$ iff $\Pi_{[n-1,1]}(K) = \Pi_{[n-2,2]}(K) = 0$, i.e.\ $K \in V_{[n]} = \R H_n$ (intersected with $\mathbb{S}_+^n$, $\R_{\ge 0} H_n$). If $w_{1,A} > 0$, then $\|T_\alpha(K_A)\|_F \ge \sqrt{\alpha w_{1,A}}\|K_A\|_F > 0$, so $K_B \mapsto \CKA^{(\alpha)}(K_A, K_B)$ is continuous at $K_B = K_A$ with value $1$.
+
+For~(c), since $\diag(w) \succ 0$ and $\diag(w) \in \mathcal{Z}_n^\perp$, $\mathcal{P}_{\mathcal{Z}_n}(G_A(\varepsilon)) = \varepsilon Z_A$ and $\mathcal{P}_{\mathcal{Z}_n}(G_B(\varepsilon)) = \varepsilon Z_B$, giving $\widehat{\CKA}_1 = 0$. Meanwhile $K_0 := H_n\diag(w)H_n$ has $c_0 := \|\Pi_{[n-1,1]}(K_0)\|_F^2 > 0$ (since $w$ is non-constant), so
+\[
+  \CKA^{(\alpha)}\bigl(H_n G_A(\varepsilon) H_n, H_n G_B(\varepsilon) H_n\bigr)
+  = \frac{\alpha c_0}{\sqrt{(\alpha c_0 + \varepsilon^2\|Z_A\|_F^2)(\alpha c_0 + \varepsilon^2\|Z_B\|_F^2)}}
+  = 1 - O(\varepsilon^2/\alpha).
+\]
+
+For~(d), if $\lambda_1,\dots,\lambda_{n-1} \ge 0$ are the eigenvalues of $K$ on $\mathbf{1}_n^\perp$, then $(\sum \lambda_i)^2 \ge \sum \lambda_i^2$ with equality iff $\rank(K) = 1$, giving $w_0(K) = \reff(K)/(n-1) \ge \frac{1}{n-1}$. The single outlier $H_n e_1 e_1^T H_n$ has $\rank = 1$ and $w_2 = 0$, giving $w_1 = \frac{n-2}{n-1}$; for even $n \ge 4$, balanced $x \in \{\pm 1\}^n$ gives $K = x x^T$ with $\rank = 1$, $\diag(K) = \mathbf{1}_n$, $w_1 = 0$, and $w_2 = \frac{n-2}{n-1}$.
+\end{proof}\uses{thm:sn-isotypic-cka-and-catastrophes--sn-cka-moments}
+
+\begin{remark}[Johnson scheme $J(n, 2)$ and Hoeffding--ANOVA]\label{rem:sn-isotypic-cka-and-catastrophes--johnson-anova}\uses{thm:sn-isotypic-cka-and-catastrophes--sn-cka-moments}\ReaderCites{sn-isotypic-cka-and-catastrophes--diaconis1988group,sn-isotypic-cka-and-catastrophes--mccullagh2002what}
+Since $\chi_{\mathcal{C}_n}(\pi) = \binom{c_1(\pi)}{2} + c_2(\pi)$ coincides with the permutation character on $\binom{[n]}{2}$, $\mathcal{C}_n \cong \R^{\binom{[n]}{2}}$ as $S_n$-modules. Under this isomorphism, $V_{[n]}, V_{[n-1,1]}, V_{[n-2,2]}$ are the three Bose--Mesner eigenspaces of the Johnson association scheme $J(n, 2)$ (indexed by $|e_1 \cap e_2| \in \{2, 1, 0\}$), and equivalently the three components of the empirical Hoeffding--ANOVA decomposition $f(i,j) = \mu + (\alpha_i + \alpha_j) + \gamma_{ij}$ of symmetric dyadic data ($\sum_i \alpha_i = 0$, $\sum_{j \neq i}\gamma_{ij} = 0$).
+\end{remark}
+\section{Third permutation moment and self-skewness on \texorpdfstring{$\mathcal{Z}_n$}{Zn}}\label{sec:sn-isotypic-cka-and-catastrophes--third-moment}\ReaderFocus{thm:sn-isotypic-cka-and-catastrophes--zn-third-moment}
+
+Unlike the universal distribution-free second moment $\E_\pi[\widehat{\CKA}_1(K_A, P_\pi K_B P_\pi^T)^2] = \frac{2}{n(n-3)}$ on $V_{[n-2,2]} = \mathcal{Z}_n$, the third moment depends on two explicit cubic $S_n$-invariants. For any $A \in \mathcal{Z}_n$, define
+\begin{equation}\label{eq:sn-isotypic-cka-and-catastrophes--cubic-invariants}
+  E_3(A) := \sum_{i,j=1}^n A_{ij}^3, \qquad T_3(A) := \tr(A^3) = \sum_{i,j,k=1}^n A_{ij} A_{jk} A_{ki}, \qquad \Delta_3(A) := T_3(A) - 2 E_3(A).
+\end{equation}
+
+\begin{lemma}[Reduction of $3$-edge injective graph sums on $\mathcal{Z}_n$]\label{lem:sn-isotypic-cka-and-catastrophes--eight-graphs}\uses{sec:sn-isotypic-cka-and-catastrophes--third-moment,thm:sn-isotypic-cka-and-catastrophes--sn-cka-moments}
+Let $n \ge 4$ and $A \in \mathcal{Z}_n$ (so $A = A^T$, $\diag(A) = 0$, and $A\mathbf{1}_n = 0$). For each loopless $3$-edge multigraph $G$ on $v = |V(G)|$ vertices, let
+\[
+  S_G(A) := \sum_{\phi : [v] \hookrightarrow [n]} \prod_{\{u,w\} \in E(G)} A_{\phi(u)\phi(w)}
+\]
+be the injective homomorphism sum (understood as $0$ when $v > n$). Writing $\mathrm{triple}$ for a triple edge, $P_3^+$ for a $2$-edge path with one edge doubled, and $K_2^{(2)} \sqcup K_2$ for a doubled edge disjoint from a single edge, we have:
+\begin{align*}
+  S_{\mathrm{triple}}(A) &= E_3(A) && (v = 2), &
+  S_{K_3}(A) &= T_3(A) && (v = 3), \\
+  S_{P_3^+}(A) &= -E_3(A) && (v = 3), &
+  S_{K_{1,3}}(A) &= 2 E_3(A) && (v = 4), \\
+  S_{P_4}(A) &= E_3(A) - T_3(A) && (v = 4), &
+  S_{K_2^{(2)}\sqcup K_2}(A) &= 2 E_3(A) && (v = 4), \\
+  S_{P_3 \sqcup K_2}(A) &= 2\Delta_3(A) && (v = 5,\ n \ge 5), &
+  S_{3 K_2}(A) &= -8\Delta_3(A) && (v = 6,\ n \ge 6).
+\end{align*}
+Moreover, for $n \in \{4, 5\}$, $\Delta_3(A) = 0$ identically for every $A \in \mathcal{Z}_n$ (that is, $T_3(A) = 2 E_3(A)$).
+\end{lemma}
+
+\begin{proof}
+Since $\diag(A) = 0$, we have immediately
+\[
+  S_{\mathrm{triple}}(A) = \sum_{i \neq j} A_{ij}^3 = E_3(A), \qquad
+  S_{K_3}(A) = \sum_{\text{distinct } i,j,k} A_{ij}A_{jk}A_{ki} = \tr(A^3) = T_3(A).
+\]
+Using $\sum_{k \neq i,j} A_{jk} = -A_{ji} = -A_{ij}$ gives
+\[
+  S_{P_3^+}(A) = \sum_{i \neq j} A_{ij}^2 \sum_{k \neq i,j} A_{jk} = -\sum_{i \neq j} A_{ij}^3 = -E_3(A).
+\]
+Expanding $0 = \sum_i (\sum_j A_{ij})^3 = S_{K_{1,3}}(A) + 3 S_{P_3^+}(A) + S_{\mathrm{triple}}(A)$ yields $S_{K_{1,3}}(A) = 2 E_3(A)$. For $P_4$, summing over $\ell \neq i,j,k$ uses $\sum_{\ell \neq i,j,k} A_{k\ell} = -A_{ki} - A_{kj}$, giving
+\[
+  S_{P_4}(A) = \sum_{\text{distinct } i,j,k} A_{ij}A_{jk}(-A_{ki} - A_{kj}) = -T_3(A) - S_{P_3^+}(A) = E_3(A) - T_3(A).
+\]
+Next, for any subset $S \subset [n]$ of size $|S| \in \{2, 3, 4\}$, expanding $0 = \sum_{r,s \in [n]} A_{rs}$ into pairs with both, one, or zero endpoints in $S$ and using $\sum_{v \notin S} A_{uv} = -\sum_{w \in S} A_{uw}$ for $u \in S$ yields the complement-sum identity
+\begin{equation}\label{eq:sn-isotypic-cka-and-catastrophes--comp-sum}
+  \sum_{\substack{r, s \notin S \\ r \neq s}} A_{rs} = 2 \sum_{\substack{u, w \in S \\ u < w}} A_{uw} = \sum_{\substack{u, w \in S \\ u \neq w}} A_{uw}.
+\end{equation}
+Applying~\eqref{eq:sn-isotypic-cka-and-catastrophes--comp-sum} with $S = \{i, j\}$ ($|S|=2$) gives $S_{K_2^{(2)}\sqcup K_2}(A) = \sum_{i \neq j} A_{ij}^2 (2 A_{ij}) = 2 E_3(A)$. With $S = \{i, j, k\}$ ($|S|=3$) it gives
+\begin{align*}
+  S_{P_3 \sqcup K_2}(A)
+  &= 2\sum_{\text{distinct } i,j,k} A_{ij}A_{jk}(A_{ij} + A_{jk} + A_{ki}) \\
+  &= 2\bigl(2 S_{P_3^+}(A) + S_{K_3}(A)\bigr) = 2\bigl(T_3(A) - 2 E_3(A)\bigr) = 2\Delta_3(A).
+\end{align*}
+With $S = \{i, j, k, \ell\}$ ($|S|=4$) it gives
+\begin{align*}
+  S_{3K_2}(A)
+  &= 2\sum_{\text{distinct } i,j,k,\ell} A_{ij}A_{k\ell}(A_{ij} + A_{k\ell} + A_{ik} + A_{i\ell} + A_{jk} + A_{j\ell}) \\
+  &= 2\bigl(2 S_{K_2^{(2)}\sqcup K_2}(A) + 4 S_{P_4}(A)\bigr) = 16 E_3(A) - 8 T_3(A) = -8\Delta_3(A).
+\end{align*}
+Finally, the identities for $S_{P_3 \sqcup K_2}$ and $S_{3K_2}$ hold algebraically for all $n \ge 4$ (with empty sums equal to $0$ when $v > n$). For $n = 4$, $v = 5 > 4$ forces $0 = S_{P_3 \sqcup K_2}(A) = 2\Delta_3(A)$; for $n = 5$, $v = 6 > 5$ forces $0 = S_{3K_2}(A) = -8\Delta_3(A)$. Thus $\Delta_3(A) = 0$ identically on $\mathcal{Z}_4$ and $\mathcal{Z}_5$.
+\end{proof}\uses{sec:sn-isotypic-cka-and-catastrophes--third-moment,thm:sn-isotypic-cka-and-catastrophes--sn-cka-moments}
+
+\begin{theorem}[Exact third moment and non-negative self-skewness]\label{thm:sn-isotypic-cka-and-catastrophes--zn-third-moment}\evidence{verify_sn_cka}\uses{sec:sn-isotypic-cka-and-catastrophes--third-moment,lem:sn-isotypic-cka-and-catastrophes--eight-graphs}
+Let $n \ge 4$ and let $A, B \in \mathcal{Z}_n$. Write $(n)_v := n(n-1)\cdots(n-v+1)$. Then for $\pi \sim \mathrm{Unif}(S_n)$,
+\begin{equation}\label{eq:sn-isotypic-cka-and-catastrophes--m3-exact}
+  \begin{aligned}
+    \E_{\pi \in S_n}\!\left[\langle A, P_\pi B P_\pi^T \rangle_F^3\right]
+    &= c_{EE}(n)\, E_3(A) E_3(B) \\
+    &\qquad + c_{E\Delta}(n)\bigl(E_3(A)\Delta_3(B) + \Delta_3(A)E_3(B)\bigr) \\
+    &\qquad + c_{\Delta\Delta}(n)\,\Delta_3(A)\Delta_3(B),
+  \end{aligned}
+\end{equation}
+where for all $n \ge 4$,
+\begin{equation}\label{eq:sn-isotypic-cka-and-catastrophes--m3-coeffs}
+  c_{EE}(n) = \frac{4(n^2 + 9n - 16)}{(n)_4}, \qquad c_{E\Delta}(n) = \frac{8(2n - 3)}{(n)_4},
+\end{equation}
+and both $\Delta_3$ terms vanish for $n \in \{4, 5\}$ (since $\Delta_3 \equiv 0$), while for all $n \ge 6$,
+\begin{equation}\label{eq:sn-isotypic-cka-and-catastrophes--m3-cdd}
+  c_{\Delta\Delta}(n) = \frac{8(n^3 - 9n^2 + 26n - 22)}{(n)_6}.
+\end{equation}
+In particular, $\E_\pi[\langle A, P_\pi B P_\pi^T\rangle_F^3] = 6 E_3(A) E_3(B)$ at $n = 4$ and $\frac{9}{5} E_3(A) E_3(B)$ at $n = 5$. Moreover:
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Cubic invariant dimension:} $\dim \operatorname{Hom}_{S_n}(\Sym^3(\mathcal{Z}_n), \R) = 1$ for $n \in \{4, 5\}$ and $= 2$ for all $n \ge 6$.
+  \item[\textup{(b)}] \emph{Universal non-negative self-skewness:} For every $n \ge 4$ and every $K \in \mathbb{S}^n$ with $A := \mathcal{P}_{\mathcal{Z}_n}(K) \neq 0$, the self-permutation third moment of unbiased CKA is always nonnegative:
+  \begin{equation}\label{eq:sn-isotypic-cka-and-catastrophes--self-skew-pos}
+    \E_{\pi \in S_n}\!\left[\widehat{\CKA}_1(K, P_\pi K P_\pi^T)^3\right] = \frac{\E_{\pi \in S_n}[\langle A, P_\pi A P_\pi^T\rangle_F^3]}{\|A\|_F^6} \ge 0,
+  \end{equation}
+  with equality if and only if $E_3(A) = T_3(A) = 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Re-indexing $\pi \mapsto \pi^{-1}$ under $\E_{\pi \in S_n}$ (so $(P_{\pi^{-1}} B P_{\pi^{-1}}^T)_{ij} = B_{\pi(i)\pi(j)}$), expanding
+\[
+  \langle A, P_{\pi^{-1}} B P_{\pi^{-1}}^T \rangle_F^3
+  = \sum_{i_1 \neq j_1} \sum_{i_2 \neq j_2} \sum_{i_3 \neq j_3}
+    A_{i_1 j_1} A_{i_2 j_2} A_{i_3 j_3}\, B_{\pi(i_1)\pi(j_1)} B_{\pi(i_2)\pi(j_2)} B_{\pi(i_3)\pi(j_3)}
+\]
+and grouping the $6$-tuples by the isomorphism type of the underlying loopless $3$-edge multigraph $G$ on $v \le \min(6, n)$ vertices gives
+\[
+  \E_{\pi \in S_n}\!\left[\langle A, P_\pi B P_\pi^T \rangle_F^3\right] = \sum_{G :\, |V(G)| \le n} \frac{M(G)}{|\mathrm{Aut}(G)| \cdot (n)_{|V(G)|}}\, S_G(A)\, S_G(B),
+\]
+where $M(G)$ is the number of ordered $3$-tuples of directed edges whose underlying undirected multigraph equals a fixed labeled representative $G_0$ on $[v]$, and $|\mathrm{Aut}(G)|$ is its vertex-automorphism count. Each of the $3$ undirected edges has $2$ orientations ($2^3 = 8$ factor); the edge-ordering counts and automorphism sizes for the eight multigraphs are:
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+Multigraph $G$ & $v$ & $M(G)$ & $|\mathrm{Aut}(G)|$ & $M(G)/|\mathrm{Aut}(G)|$ \\
+\midrule
+$\mathrm{triple}$ & $2$ & $1 \cdot 8 = 8$ & $2$ & $4$ \\
+$K_3$ & $3$ & $3! \cdot 8 = 48$ & $6$ & $8$ \\
+$P_3^+$ & $3$ & $3 \cdot 8 = 24$ & $1$ & $24$ \\
+$K_{1,3}$ & $4$ & $3! \cdot 8 = 48$ & $6$ & $8$ \\
+$P_4$ & $4$ & $3! \cdot 8 = 48$ & $2$ & $24$ \\
+$K_2^{(2)}\sqcup K_2$ & $4$ & $3 \cdot 8 = 24$ & $4$ & $6$ \\
+$P_3 \sqcup K_2$ & $5$ & $3! \cdot 8 = 48$ & $4$ & $12$ \\
+$3 K_2$ & $6$ & $3! \cdot 8 = 48$ & $48$ & $1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Substituting the eight formulas from Lemma~\ref{lem:sn-isotypic-cka-and-catastrophes--eight-graphs} (with $T_3 = 2 E_3 + \Delta_3$, so $S_{P_4} = -E_3 - \Delta_3$) and collecting coefficients over common denominators yields:
+\begin{align*}
+  c_{EE}(n) &= \frac{4}{(n)_2} + \frac{8 \cdot 4 + 24}{(n)_3} + \frac{8 \cdot 4 + 24 + 6 \cdot 4}{(n)_4} \\
+            &= \frac{4(n-2)(n-3) + 56(n-3) + 80}{(n)_4} = \frac{4(n^2 + 9n - 16)}{(n)_4}, \\
+  c_{E\Delta}(n) &= \frac{8 \cdot 2}{(n)_3} + \frac{24}{(n)_4} = \frac{16(n-3) + 24}{(n)_4} = \frac{8(2n-3)}{(n)_4}, \\
+  c_{\Delta\Delta}(n) &= \frac{8}{(n)_3} + \frac{24}{(n)_4} + \frac{12 \cdot 4}{(n)_5} + \frac{64}{(n)_6} \\
+                      &= \frac{8(n^3 - 9n^2 + 26n - 22)}{(n)_6} \qquad (n \ge 6).
+\end{align*}
+For $n \in \{4, 5\}$, $\Delta_3 \equiv 0$ by Lemma~\ref{lem:sn-isotypic-cka-and-catastrophes--eight-graphs}, so only $c_{EE}(n) E_3(A) E_3(B)$ remains, evaluating to $6$ at $n=4$ and $\frac{9}{5}$ at $n=5$.
+
+For~(a) and~(b), consider the symmetric $2 \times 2$ matrix $M(n) := \begin{pmatrix} c_{EE}(n) & c_{E\Delta}(n) \\ c_{E\Delta}(n) & c_{\Delta\Delta}(n) \end{pmatrix}$ for $n \ge 6$. Direct simplification gives
+\[
+  \det M(n) = c_{EE}(n)c_{\Delta\Delta}(n) - c_{E\Delta}(n)^2 = \frac{32(n-2)}{n^2 (n-3)^2 (n-4)(n-5)} > 0 \qquad (\forall n \ge 6),
+\]
+and $c_{EE}(n) > 0$ for all $n \ge 4$. Hence $M(n)$ is strictly positive definite for all $n \ge 6$. Writing $\mathcal{R}(T) := \E_\pi[\pi \cdot T]$ for the orthogonal $S_n$-Reynolds projection on $\Sym^3(\mathcal{Z}_n)$, we have $\E_\pi[\langle A, P_\pi B P_\pi^T\rangle_F^3] = \langle \mathcal{R}(A^{\otimes 3}), \mathcal{R}(B^{\otimes 3})\rangle$, which is the Gram form on the spanning set $\{A^{\otimes 3} : A \in \mathcal{Z}_n\}$ of $\Sym^3(\mathcal{Z}_n)$; its rank therefore equals $\dim(\Sym^3(\mathcal{Z}_n)^{S_n}) = \dim \operatorname{Hom}_{S_n}(\Sym^3(\mathcal{Z}_n), \R)$. For $n \ge 4$, the zero-padded matrix $A_1 := \mathcal{P}_{\mathcal{Z}_4}(e_1 e_2^T + e_2 e_1^T) \oplus 0_{n-4} \in \mathcal{Z}_n$ has off-diagonal entries $+\frac{1}{3}$ on $\{1,2\},\{3,4\}$ and $-\frac{1}{6}$ on the other four pairs of $[4]$, giving $E_3(A_1) = 4(\frac{1}{3})^3 + 8(-\frac{1}{6})^3 = \frac{1}{9} \neq 0$ and $\Delta_3(A_1) = 0$ (by Lemma~\ref{lem:sn-isotypic-cka-and-catastrophes--eight-graphs} on $\mathcal{Z}_4$). For $n \ge 6$, letting $A(\cdot)$ denote the symmetric $\{0,1\}$ adjacency matrix, the zero-padded matrix $A_2 := \bigl(A(K_3^{(123)} \sqcup K_3^{(456)}) - A(C_6^{(1,4,2,5,3,6)})\bigr) \oplus 0_{n-6} \in \mathcal{Z}_n$ has twelve $+1$ and twelve $-1$ off-diagonal entries (with row sums $2 - 2 = 0$), giving $E_3(A_2) = 12 - 12 = 0$ and $\Delta_3(A_2) = T_3(A_2) = 48 \neq 0$. Thus $(E_3, \Delta_3)$ is linearly independent on $\mathcal{Z}_n$ for every $n \ge 6$ (with diagonal $2 \times 2$ witness matrix on $(A_1, A_2)$), while $\Delta_3 \equiv 0$ and $E_3(A_1) \neq 0$ for $n \in \{4, 5\}$. Together with $c_{EE}(n) > 0$ and $M(n) \succ 0$, this proves that the Gram form has rank $1$ for $n \in \{4, 5\}$ and rank $2$ for $n \ge 6$, establishing~(a). Positive definiteness of $M(n)$ for $n \ge 6$ and positivity of $c_{EE}(n)$ for $n \in \{4, 5\}$ yield $\E_\pi[\langle A, P_\pi A P_\pi^T\rangle_F^3] \ge 0$, with equality iff $E_3(A) = \Delta_3(A) = 0$, i.e.\ $E_3(A) = T_3(A) = 0$, proving~(b).
+\end{proof}\uses{sec:sn-isotypic-cka-and-catastrophes--third-moment,lem:sn-isotypic-cka-and-catastrophes--eight-graphs}
+\section{Orthocentric null cones and antipodal catastrophes}\label{sec:sn-isotypic-cka-and-catastrophes--null-catastrophes}\ReaderFocus{thm:sn-isotypic-cka-and-catastrophes--dual-catastrophes}
+
+For a Euclidean point cloud $X = (x_1, \dots, x_n)^T \in \R^{n \times d}$ with Gram matrix $G_X = X X^T \in \mathbb{S}_+^n$ and centered Gram matrix $K_X = H_n G_X H_n$, let $\Delta_X, D_X \in \mathbb{S}^n$ denote its squared and unsquared Euclidean distance matrices,
+\[
+  (\Delta_X)_{ij} := \|x_i - x_j\|_2^2 = (G_X)_{ii} + (G_X)_{jj} - 2(G_X)_{ij},
+  \qquad (D_X)_{ij} := \|x_i - x_j\|_2.
+\]
+For normalized centered Gram matrices $\rho_X := K_X/\tr(K_X)$ and $\rho_Y := K_Y/\tr(K_Y)$, let
+\[
+  \NBS(G_X, G_Y) := \tr\bigl((\rho_X^{1/2}\rho_Y\rho_X^{1/2})^{1/2}\bigr)
+\]
+denote their Normalized Bures Similarity~\cite{sn-isotypic-cka-and-catastrophes--harvey2023duality}. For convenience we write $\CKA(G_X, G_Y) := \CKA(K_X, K_Y)$ when applying biased CKA to uncentered Gram matrices.
+
+\begin{theorem}[Orthocentric null cone and tangent-sphere refutation]\label{thm:sn-isotypic-cka-and-catastrophes--null-cone-descartes}\evidence{verify_sn_cka}\uses{sec:sn-isotypic-cka-and-catastrophes--null-catastrophes,thm:sn-isotypic-cka-and-catastrophes--sn-cka-moments}\ReaderCites{sn-isotypic-cka-and-catastrophes--zhang2026subset,sn-isotypic-cka-and-catastrophes--szekely2014partial,sn-isotypic-cka-and-catastrophes--song2012feature}
+Let $n \ge 4$. As established algebraically in~\cite[Corollary~2.3]{sn-isotypic-cka-and-catastrophes--zhang2026subset},
+\[
+  \ker(\mathcal{P}_{\mathcal{Z}_n}) = \{ D + a\mathbf{1}_n^T + \mathbf{1}_n a^T : D \text{ diagonal},\ a \in \R^n \}.
+\]
+In particular, $\mathcal{P}_{\mathcal{Z}_n}(\Delta_X) = -2\mathcal{P}_{\mathcal{Z}_n}(G_X)$ for every $X \in \R^{n \times d}$, and:
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Orthocentric-simplex null cone:} A Euclidean point cloud $X = (x_1, \dots, x_n)^T \in \R^{n \times d}$ satisfies $\widehat{\HSIC}_1(G_X, G_X) = 0$ if and only if there exists $w \in \R^n$ such that
+  \[
+    \|x_i - x_j\|_2^2 = w_i + w_j \quad (\forall i \neq j) \qquad\text{and}\qquad H_n \diag(w) H_n \succeq 0.
+  \]
+  Equivalently, either:
+  \begin{itemize}
+    \item[\textup{(i)}] $w_i \ge 0$ for all $i$ (a non-obtuse orthocentric simplex, or star-tree $d^2$-metric, realized by mutually orthogonal rays $x_i = \sqrt{w_i}\, e_i \in \R^n$ up to rigid motion); or
+    \item[\textup{(ii)}] exactly one coordinate $w_k < 0$, all other $w_j > 0$, and $\sum_{i=1}^n w_i^{-1} \le 0$ (an obtuse or degenerate orthocentric simplex, e.g.\ $w = (-1, 3, 3, 3)$ at $n=4$, giving an equilateral triangle with its centroid).
+  \end{itemize}
+  \item[\textup{(b)}] \emph{Private-noise invariance:} For $G_A, G_B \in \mathbb{S}_+^n \setminus \ker(\mathcal{P}_{\mathcal{Z}_n})$, $\widehat{\CKA}_1(G_A, G_B) = 1$ if and only if
+  \[
+    G_B = c G_A + D + a\mathbf{1}_n^T + \mathbf{1}_n a^T
+  \]
+  for some $c > 0$, diagonal $D$, and $a \in \R^n$. In particular, $\widehat{\HSIC}_1$ and $\widehat{\CKA}_1$ are invariant under adding private orthogonal noise $G \mapsto G + \diag(\sigma_1^2, \dots, \sigma_n^2)$.
+  \item[\textup{(c)}] \emph{Descartes--Soddy--Gosset refutation:} Let $r_1, \dots, r_n > 0$ with curvatures $\kappa_i := r_i^{-1}$. The matrix $A_{ij} := (r_i + r_j)(1 - \delta_{ij})$ is the unsquared Euclidean distance matrix $D_X$ of $n$ points $x_1, \dots, x_n \in \R^{n-1}$ (the centers of $n$ pairwise externally tangent spheres of radii $r_1, \dots, r_n$) if and only if
+  \begin{equation}\label{eq:sn-isotypic-cka-and-catastrophes--descartes-soddy}
+    \left(\sum_{i=1}^n \kappa_i\right)^2 \ge (n - 2)\sum_{i=1}^n \kappa_i^2.
+  \end{equation}
+  For every $n \ge 4$, the set of non-constant tuples $(r_1, \dots, r_n) \in \R_{>0}^n$ satisfying~\eqref{eq:sn-isotypic-cka-and-catastrophes--descartes-soddy} is a full-dimensional open cone (e.g.\ $r = (1, 2, 3, 4)$ at $n = 4$, or $r_i = 1 + \eta 2^i$ for small $\eta > 0$). Every such configuration has all $n$ points distinct, non-equidistant (strictly distinct pairwise distances when $r_i + r_j$ are distinct), and identically zero U-centered distance matrix $\mathcal{P}_{\mathcal{Z}_n}(D_X) = 0$, which refutes the remark of Sz\'ekely and Rizzo~\cite[p.~5, arXiv:1310.2926v3]{sn-isotypic-cka-and-catastrophes--szekely2014partial} that $\mathcal{P}_{\mathcal{Z}_n}(D_X) = 0$ holds if and only if the $n$ sample observations are equally distant or at least $n-1$ of them are identical.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $\Delta_X = \diag(G_X)\mathbf{1}_n^T + \mathbf{1}_n\diag(G_X)^T - 2 G_X$ and the first two terms lie in $\ker(\mathcal{P}_{\mathcal{Z}_n})$, we have $\mathcal{P}_{\mathcal{Z}_n}(\Delta_X) = -2\mathcal{P}_{\mathcal{Z}_n}(G_X)$.
+
+For~(a), $\widehat{\HSIC}_1(G_X, G_X) = 0$ iff $\mathcal{P}_{\mathcal{Z}_n}(\Delta_X) = 0$, i.e.\ $\Delta_X = D' + w\mathbf{1}_n^T + \mathbf{1}_n w^T$. Since $\diag(\Delta_X) = 0$, this means $(\Delta_X)_{ij} = w_i + w_j$ for all $i \neq j$, hence $\Delta_X = w\mathbf{1}_n^T + \mathbf{1}_n w^T - 2\diag(w)$ and $K_X = -\frac{1}{2}H_n \Delta_X H_n = H_n \diag(w) H_n$. By Schoenberg's Euclidean-distance criterion, $\Delta_X$ is realizable in $\R^{n-1}$ iff $H_n \diag(w) H_n \succeq 0$. By Cauchy interlacing, $H_n\diag(w)H_n \succeq 0$ forbids two negative entries in $w$. If all $w_i \ge 0$, then $\diag(w) \succeq 0$ implies $H_n\diag(w)H_n \succeq 0$ (realized by $x_i = \sqrt{w_i}e_i$). If one entry is negative (say $w_1 < 0$), then $w_i + w_j \ge 0$ forces $w_j \ge |w_1| > 0$ for all $j \ge 2$, so $\diag(w)$ is invertible with signature $(n-1, 1)$. Applying Sylvester's law of inertia to the bordered matrix
+\[
+  \begin{pmatrix} \diag(w) & \mathbf{1}_n \\ \mathbf{1}_n^T & 0 \end{pmatrix},
+\]
+whose Schur complement is $-\mathbf{1}_n^T\diag(w)^{-1}\mathbf{1}_n$, shows that $H_n\diag(w)H_n \succeq 0$ iff $-\mathbf{1}_n^T\diag(w)^{-1}\mathbf{1}_n \ge 0$, i.e.\ $\sum_{i=1}^n w_i^{-1} \le 0$.
+
+Part~(b) is the equality case of Cauchy--Schwarz in $\mathcal{Z}_n$: $\widehat{\CKA}_1(G_A, G_B) = 1 \iff \mathcal{P}_{\mathcal{Z}_n}(G_B) = c\mathcal{P}_{\mathcal{Z}_n}(G_A)$ for some $c > 0 \iff G_B - c G_A \in \ker(\mathcal{P}_{\mathcal{Z}_n})$.
+
+For~(c), let $A_{ij} = (r_i + r_j)(1 - \delta_{ij})$ with $r_i > 0$. Then $A = r\mathbf{1}_n^T + \mathbf{1}_n r^T - 2\diag(r) \in \ker(\mathcal{P}_{\mathcal{Z}_n})$, so $\mathcal{P}_{\mathcal{Z}_n}(A) = 0$ identically. The squared distance matrix $\Delta_{ij} = A_{ij}^2$ satisfies
+\[
+  \Delta = r^{\circ 2}\mathbf{1}_n^T + \mathbf{1}_n(r^{\circ 2})^T + 2 r r^T - 4\diag(r^{\circ 2}),
+\]
+where $(r^{\circ 2})_i := r_i^2$. Hence the centered Gram matrix is $K = -\frac{1}{2}H_n \Delta H_n = H_n(2\diag(r^{\circ 2}) - r r^T)H_n$, which is PSD iff $2\sum_{i=1}^n r_i^2 v_i^2 \ge (\sum_{i=1}^n r_i v_i)^2$ for all $v \in \mathbf{1}_n^\perp$. Substituting $u_i := r_i v_i$ turns $v \in \mathbf{1}_n^\perp$ into $u \perp \kappa$ (where $\kappa_i = r_i^{-1}$), so PSDness holds iff
+\[
+  2 \ge \max_{\substack{u \perp \kappa \\ \|u\|_2 = 1}} (\mathbf{1}_n^T u)^2 = \left\|\mathbf{1}_n - \frac{\langle \mathbf{1}_n, \kappa\rangle}{\|\kappa\|_2^2}\kappa\right\|_2^2 = n - \frac{(\sum_{i=1}^n \kappa_i)^2}{\sum_{i=1}^n \kappa_i^2},
+\]
+which rearranges identically to~\eqref{eq:sn-isotypic-cka-and-catastrophes--descartes-soddy}. At $\kappa = \mathbf{1}_n$, $(\sum \kappa_i)^2 = n^2 > (n-2)n = (n-2)\sum \kappa_i^2$, so~\eqref{eq:sn-isotypic-cka-and-catastrophes--descartes-soddy} holds strictly on a nonempty open cone of non-constant radii around $\mathbf{1}_n$ (and at $n=4$ for $r=(1,2,3,4)$, where $(\sum \kappa_i)^2 = \frac{625}{144} > \frac{205}{72} = 2\sum \kappa_i^2$).
+\end{proof}\uses{sec:sn-isotypic-cka-and-catastrophes--null-catastrophes,thm:sn-isotypic-cka-and-catastrophes--sn-cka-moments}
+
+\begin{theorem}[Quantitative instability near the orthocentric cone]\label{thm:sn-isotypic-cka-and-catastrophes--instability-B2}\evidence{verify_sn_cka}\uses{thm:sn-isotypic-cka-and-catastrophes--sn-cka-moments,thm:sn-isotypic-cka-and-catastrophes--null-cone-descartes}
+Let $n \ge 4$, and let $K_A \in \mathcal{C}_n \cap \mathbb{S}_+^n$ have $\|K_A\|_F = 1$, $V_{[n-2,2]}$-energy $w_{2,A} = \varepsilon^2 \in (0, 1)$, and smallest nonzero eigenvalue $\lambda_{\min}^+(K_A) := \min_{v \in \mathbf{1}_n^\perp, \|v\|_2=1} v^T K_A v > 2\varepsilon$. Then for every $t \in [-1, 1]$, there exists $K_B(t) \in \mathcal{C}_n \cap \mathbb{S}_+^n$ with $\|K_B(t)\|_F = 1$ such that:
+\begin{equation}\label{eq:sn-isotypic-cka-and-catastrophes--b2-exact}
+  \begin{aligned}
+    \|K_B(t) - K_A\|_F &= \varepsilon\sqrt{2(1 - t)} \le 2\varepsilon, \\
+    \CKA(K_A, K_B(t)) &= 1 - (1 - t)\varepsilon^2, \qquad \widehat{\CKA}_1(K_A, K_B(t)) = t.
+  \end{aligned}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Set $U := \Pi_{[n-2,2]}(K_A)/\varepsilon \in \mathcal{Z}_n$, so $\|U\|_F = 1$. Since $\dim(\mathcal{Z}_n) = \frac{n(n-3)}{2} \ge 2$ for $n \ge 4$, choose a unit matrix $V \in \mathcal{Z}_n$ with $\langle U, V \rangle_F = 0$. For $t \in [-1, 1]$, define $W_t := t U + \sqrt{1 - t^2}\, V \in \mathcal{Z}_n$ (so $\|W_t\|_F = 1$ and $\langle U, W_t\rangle_F = t$) and
+\[
+  K_B(t) := K_A + \varepsilon(W_t - U) = \Pi_{[n]}(K_A) + \Pi_{[n-1,1]}(K_A) + \varepsilon W_t \in \mathcal{C}_n.
+\]
+Then $\|K_B(t) - K_A\|_F = \varepsilon\|W_t - U\|_F = \varepsilon\sqrt{2(1 - t)} \le 2\varepsilon < \lambda_{\min}^+(K_A)$, so $K_B(t) \succeq 0$ on $\mathbf{1}_n^\perp$ and hence $K_B(t) \in \mathcal{C}_n \cap \mathbb{S}_+^n$. By orthogonality of the three isotypic subspaces, $\|K_B(t)\|_F^2 = (1 - \varepsilon^2) + \varepsilon^2\|W_t\|_F^2 = 1$, $\langle K_A, K_B(t)\rangle_F = (1 - \varepsilon^2) + \varepsilon^2 t = 1 - (1 - t)\varepsilon^2$, and $\widehat{\CKA}_1(K_A, K_B(t)) = \langle U, W_t\rangle_F = t$.
+\end{proof}\uses{thm:sn-isotypic-cka-and-catastrophes--sn-cka-moments,thm:sn-isotypic-cka-and-catastrophes--null-cone-descartes}
+
+\begin{theorem}[Dual antipodal catastrophes and exact joint range]\label{thm:sn-isotypic-cka-and-catastrophes--dual-catastrophes}\evidence{verify_sn_cka}\uses{sec:sn-isotypic-cka-and-catastrophes--null-catastrophes,thm:sn-isotypic-cka-and-catastrophes--sn-cka-moments,thm:sn-isotypic-cka-and-catastrophes--null-cone-descartes}\ReaderCites{sn-isotypic-cka-and-catastrophes--schoenberg1937certain,sn-isotypic-cka-and-catastrophes--harvey2023duality}
+Let $n \ge 4$.
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{1D metric antipodal catastrophe (exact closed form):} For every $\varepsilon > 0$, the 1D representations $X_\varepsilon = (1, -\varepsilon, 0, \dots, 0)^T \in \R^n$ and $Y_\varepsilon = (1, +\varepsilon, 0, \dots, 0)^T \in \R^n$ satisfy $\widehat{\CKA}_1(X_\varepsilon X_\varepsilon^T, Y_\varepsilon Y_\varepsilon^T) = -1$ identically, while
+  \begin{equation}\label{eq:sn-isotypic-cka-and-catastrophes--metric-cat-exact}
+    \begin{aligned}
+      \CKA(X_\varepsilon X_\varepsilon^T, Y_\varepsilon Y_\varepsilon^T)
+      &= \frac{(n-1)^2(1 - \varepsilon^2)^2}{(n-1)^2(1 + \varepsilon^2)^2 - 4\varepsilon^2}
+      = 1 - \frac{4n(n-2)}{(n-1)^2}\varepsilon^2 + O(\varepsilon^4), \\
+      \NBS(X_\varepsilon X_\varepsilon^T, Y_\varepsilon Y_\varepsilon^T)
+      &= \sqrt{\CKA(X_\varepsilon X_\varepsilon^T, Y_\varepsilon Y_\varepsilon^T)}.
+    \end{aligned}
+  \end{equation}
+  \item[\textup{(b)}] \emph{Exact joint-range theorem under identical strict pairwise distance ordering:} For every $t \in [-1, 1]$ and every $\eta > 0$, there exist tie-free Euclidean point clouds $X, Y \in \R^{n \times n}$ whose $\binom{n}{2}$ pairwise distances are strictly distinct and have the \emph{exact same strict ordering} (hence mutual $k$-NN overlap $\mathrm{mNN}_k(X, Y) = 1$ for all $k \in \{1, \dots, n-1\}$, Kendall's $\tau = 1$, and Spearman's $\rho = 1$), with $\CKA(G_X, G_Y) > 1 - \eta$ and $\NBS(G_X, G_Y) > 1 - \eta$, yet $\widehat{\CKA}_1(G_X, G_Y) = t$ \emph{identically} (in particular, $t = -1$ is attained exactly). Consequently, the closure of the achievable triples $(\CKA, \NBS, \widehat{\CKA}_1)$ over strictly tie-free same-distance-order pairs contains $\{1\} \times \{1\} \times [-1, 1]$.
+  \item[\textup{(c)}] \emph{Monotone metric-transform (Schoenberg snowflake) ordinal catastrophe:} Even when $Y$ is constrained to be an exact monotone power transform of the pairwise distances of $X$, $d_Y(i,j) = d_X(i,j)^\alpha$ ($\alpha \in (0, 1)$), there exists for every $n \ge 4$ a tie-free Euclidean family $X_\delta \in \R^{n \times n}$ ($\delta > 0$) and its Schoenberg snowflake $X_\delta^{(\alpha)}$ (with identical strict pairwise distance ordering) such that $\lim_{\delta \to 0^+}\lim_{\alpha \to 0^+} \widehat{\CKA}_1(G_{X_\delta}, G_{X_\delta^{(\alpha)}}) = -1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(a), let $M_{12} := e_1 e_2^T + e_2 e_1^T$. Then $X_\varepsilon X_\varepsilon^T = e_1 e_1^T + \varepsilon^2 e_2 e_2^T - \varepsilon M_{12}$ and $Y_\varepsilon Y_\varepsilon^T = e_1 e_1^T + \varepsilon^2 e_2 e_2^T + \varepsilon M_{12}$. Since diagonal matrices lie in $\ker(\mathcal{P}_{\mathcal{Z}_n})$, $\mathcal{P}_{\mathcal{Z}_n}(X_\varepsilon X_\varepsilon^T) = -\varepsilon\mathcal{P}_{\mathcal{Z}_n}(M_{12})$ and $\mathcal{P}_{\mathcal{Z}_n}(Y_\varepsilon Y_\varepsilon^T) = +\varepsilon\mathcal{P}_{\mathcal{Z}_n}(M_{12})$. By~\eqref{eq:sn-isotypic-cka-and-catastrophes--song-hsic},
+\[
+  \|\mathcal{P}_{\mathcal{Z}_n}(M_{12})\|_F^2 = 2 + \frac{4}{(n-1)(n-2)} - \frac{4}{n-2} = \frac{2(n-3)}{n-1} > 0 \qquad (\forall n \ge 4),
+\]
+so $\widehat{\CKA}_1 = -1$ identically for all $\varepsilon > 0$. Writing $\tilde x_\varepsilon = H_n X_\varepsilon$ and $\tilde y_\varepsilon = H_n Y_\varepsilon$, direct computation gives $\|\tilde x_\varepsilon\|_2^2 = \frac{(n-1)(1+\varepsilon^2)+2\varepsilon}{n}$, $\|\tilde y_\varepsilon\|_2^2 = \frac{(n-1)(1+\varepsilon^2)-2\varepsilon}{n}$, and $\langle \tilde x_\varepsilon, \tilde y_\varepsilon\rangle = \frac{n-1}{n}(1 - \varepsilon^2)$. Since $\tilde K_\varepsilon = \tilde x_\varepsilon \tilde x_\varepsilon^T$ and $\tilde L_\varepsilon = \tilde y_\varepsilon \tilde y_\varepsilon^T$ have rank $1$, $\CKA = \langle \tilde x_\varepsilon, \tilde y_\varepsilon\rangle^2 / (\|\tilde x_\varepsilon\|_2^2 \|\tilde y_\varepsilon\|_2^2)$ and $\NBS = |\langle \tilde x_\varepsilon, \tilde y_\varepsilon\rangle| / (\|\tilde x_\varepsilon\|_2 \|\tilde y_\varepsilon\|_2) = \sqrt{\CKA}$, yielding~\eqref{eq:sn-isotypic-cka-and-catastrophes--metric-cat-exact}.
+
+For~(b), set $w_i := 2^i$ ($i = 1, \dots, n$). All $\binom{n}{2}$ pairwise sums $w_i + w_j$ ($i < j$) are strictly distinct integers separated by at least $2$. Choose orthonormal matrices $U, V \in \mathcal{Z}_n$ (possible since $\dim \mathcal{Z}_n = \frac{n(n-3)}{2} \ge 2$ for $n \ge 4$), and for $t \in [-1, 1]$ set $W_t := t U + \sqrt{1 - t^2}\, V \in \mathcal{Z}_n$. For $\delta > 0$, define
+\[
+  G_X(\delta) := \diag(w) - \frac{\delta}{2} U, \qquad G_Y(\delta, t) := \diag(w) - \frac{\delta}{2} W_t.
+\]
+For all sufficiently small $\delta > 0$, both $G_X(\delta)$ and $G_Y(\delta, t)$ are strictly positive definite (hence exact Gram matrices of point clouds $X, Y \in \R^{n \times n}$), and since $\diag(U) = \diag(W_t) = 0$, their squared distance matrices are $\Delta_X(\delta)_{ij} = w_i + w_j + \delta U_{ij}$ and $\Delta_Y(\delta, t)_{ij} = w_i + w_j + \delta (W_t)_{ij}$ for $i \neq j$. Taking $\delta < \min(1/\max_{i,j}|U_{ij}|, 1/\max_{i,j}|(W_t)_{ij}|)$ keeps every perturbation strictly below half the minimum gap $2$ between distinct $w_i + w_j$, so $\Delta_X(\delta)$ and $\Delta_Y(\delta, t)$ are both tie-free and share the exact same strict ordering of all $\binom{n}{2}$ pairwise distances. Meanwhile, $\mathcal{P}_{\mathcal{Z}_n}(G_X(\delta)) = -\frac{\delta}{2}U$ and $\mathcal{P}_{\mathcal{Z}_n}(G_Y(\delta, t)) = -\frac{\delta}{2}W_t$, so $\widehat{\CKA}_1(G_X(\delta), G_Y(\delta, t)) = \langle U, W_t\rangle_F = t$ identically. As $\delta \to 0^+$, $G_X(\delta), G_Y(\delta, t) \to \diag(w) \succ 0$, so both $\CKA \to 1$ and $\NBS \to 1$, achieving $> 1 - \eta$ for sufficiently small $\delta > 0$.
+
+For~(c), again set $w_i := 2^i$ ($i = 1, \dots, n$) and let $(D_0)_{ij} := w_i + w_j$ ($i \neq j$, $(D_0)_{ii} = 0$) and $(L_0)_{ij} := \frac{1}{2}\log(w_i + w_j)$ ($i \neq j$, $(L_0)_{ii} = 0$). Let $C_{1234} := e_1 e_4^T + e_4 e_1^T + e_2 e_3^T + e_3 e_2^T - e_1 e_2^T - e_2 e_1^T - e_3 e_4^T - e_4 e_3^T \in \mathcal{Z}_n$. Then
+\[
+  \langle \mathcal{P}_{\mathcal{Z}_n}(L_0), C_{1234} \rangle_F = \langle L_0, C_{1234} \rangle_F = \log\frac{(w_1+w_4)(w_2+w_3)}{(w_1+w_2)(w_3+w_4)} > 0
+\]
+because $(w_1+w_4)(w_2+w_3) - (w_1+w_2)(w_3+w_4) = (w_3 - w_1)(w_4 - w_2) > 0$. Thus $B := \mathcal{P}_{\mathcal{Z}_n}(L_0) \in \mathcal{Z}_n$ is nonzero. For small $\delta > 0$, $G_{X_\delta} := \diag(w) + \frac{\delta}{2} B \succ 0$ is a tie-free Euclidean point cloud with squared distances $(\Delta_{X_\delta})_{ij} = w_i + w_j - \delta B_{ij}$ ($i \neq j$), so $\mathcal{P}_{\mathcal{Z}_n}(\Delta_{X_\delta}) = -\delta B$. By Schoenberg's theorem~\cite{sn-isotypic-cka-and-catastrophes--schoenberg1937certain}, for every $\alpha \in (0, 1)$, $d_Y(i,j) := d_{X_\delta}(i,j)^\alpha$ is a Euclidean distance metric (with identical strict pairwise distance ordering), and its squared distance matrix expands as $(\Delta_{X_\delta^{(\alpha)}})_{ij} = (\Delta_{X_\delta})_{ij}^\alpha = 1 + \alpha \log(\Delta_{X_\delta})_{ij} + O(\alpha^2)$ ($i \neq j$). Setting $(L_{X_\delta})_{ij} := \frac{1}{2}\log(\Delta_{X_\delta})_{ij}$ ($i \neq j$, $(L_{X_\delta})_{ii} = 0$) and using $J_n - I_n \in \ker(\mathcal{P}_{\mathcal{Z}_n})$, we obtain
+\[
+  \lim_{\alpha \to 0^+} \frac{1}{2\alpha} \mathcal{P}_{\mathcal{Z}_n}(\Delta_{X_\delta^{(\alpha)}}) = \mathcal{P}_{\mathcal{Z}_n}(L_{X_\delta}) = B + O(\delta).
+\]
+Consequently,
+\[
+  \lim_{\alpha \to 0^+} \widehat{\CKA}_1(G_{X_\delta}, G_{X_\delta^{(\alpha)}})
+  = \frac{\langle -\delta B,\, B + O(\delta)\rangle_F}{\|\delta B\|_F \|B + O(\delta)\|_F}
+  = -1 + O(\delta) \longrightarrow -1 \qquad (\delta \to 0^+).
+\]
+\end{proof}\uses{sec:sn-isotypic-cka-and-catastrophes--null-catastrophes,thm:sn-isotypic-cka-and-catastrophes--sn-cka-moments,thm:sn-isotypic-cka-and-catastrophes--null-cone-descartes}
+
+For nonzero PSD centered Gram matrices $K_X, K_Y \in \mathcal{C}_n \cap \mathbb{S}_+^n$, define the (unrescaled) permutation-calibrated biased CKA by
+\begin{equation}\label{eq:sn-isotypic-cka-and-catastrophes--cka-cal-def}
+  \begin{aligned}
+    \CKA_{\mathrm{cal}}(K_X, K_Y)
+    &:= \CKA(K_X, K_Y) - \E_{\pi \in S_n}\!\left[\CKA(K_X, P_\pi K_Y P_\pi^T)\right] \\
+    &\phantom{:}= \CKA(K_X, K_Y) - \sqrt{w_{0,X} w_{0,Y}}.
+  \end{aligned}
+\end{equation}
+
+\begin{theorem}[Spherical positivity barrier and negative calibrated CKA]\label{thm:sn-isotypic-cka-and-catastrophes--spherical-barrier}\evidence{verify_sn_cka}\uses{sec:sn-isotypic-cka-and-catastrophes--null-catastrophes,thm:sn-isotypic-cka-and-catastrophes--sn-cka-moments,thm:sn-isotypic-cka-and-catastrophes--pareto-alpha-family}
+Let $n \ge 4$.
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Spherical monotone positivity barrier:} Let $X \in \R^{n \times d}$ be any centered \emph{spherical} representation ($\|x_i - \bar x\|_2 = R > 0$ constant, equivalently $w_{1,X} = 0$). Then for \emph{every} Euclidean representation $Y \in \R^{n \times d'}$ whose pairwise distances are weakly comonotonic with those of $X$ ($d_X(i,j) < d_X(k,\ell) \implies d_Y(i,j) \le d_Y(k,\ell)$),
+  \begin{equation}\label{eq:sn-isotypic-cka-and-catastrophes--spherical-pos}
+    \widehat{\CKA}_1(G_X, G_Y) \ge 0 \qquad \text{and} \qquad \CKA_{\mathrm{cal}}(K_X, K_Y) \ge 0
+  \end{equation}
+  (whenever defined). In particular, non-sphericity ($w_1 > 0$) of \emph{both} $X$ and $Y$ is a necessary condition for any negative unbiased CKA or negative permutation-calibrated biased CKA under matching pairwise distance orders.
+  \item[\textup{(b)}] \emph{General-$n$ negative permutation-calibrated biased CKA under identical strict distance order:} Without sphericity, for every $n \ge 4$ there exist tie-free Euclidean point clouds $X, Y \in \R^{n \times (n-1)}$ with identical strict pairwise distance ordering ($\mathrm{mNN}_k = 1$ for all $k$, Kendall $\tau = 1$) and strictly negative permutation-calibrated biased CKA: specifically, arbitrarily small tie-free perturbations of $\Delta_X^{(0)} := (J_n - I_n) - (e_1 e_2^T + e_2 e_1^T)$ and $\Delta_Y^{(0)} := \frac{1}{2}(J_n - I_n) + \frac{1}{2}(e_3 e_4^T + e_4 e_3^T)$ achieve
+  \begin{equation}\label{eq:sn-isotypic-cka-and-catastrophes--neg-cal-exact}
+    \CKA_{\mathrm{cal}}(K_X, K_Y) \longrightarrow \frac{-4(n - 2)}{(n - 1)\sqrt{(n - 2)(n^2 + 3n - 2)(n + 2)(n^2 - n + 2)}} < 0.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(a), since $K_X = H_n G_X H_n$ has constant diagonal $R^2$, we have $\tilde d(K_X) = 0$ (so $w_{1,X} = 0$) and $\Pi_{[n]}(K_X) = \frac{n R^2}{n-1} H_n$. Hence $K_X = \frac{n R^2}{n-1} H_n + \Pi_{[n-2,2]}(K_X)$, so for all $i \neq j$,
+\[
+  (\Delta_X)_{ij} = 2 R^2 - 2 (K_X)_{ij} = \frac{2n R^2}{n-1} - 2\bigl(\Pi_{[n-2,2]}(K_X)\bigr)_{ij}.
+\]
+Setting $B_X := \mathcal{P}_{\mathcal{Z}_n}(\Delta_X) = -2\Pi_{[n-2,2]}(K_X) \in \mathcal{Z}_n$, we see that $(B_X)_{ij} = (\Delta_X)_{ij} - \frac{2n R^2}{n-1}$ for all $i \neq j$. Thus the $\binom{n}{2}$ numbers $(B_X)_{ij}$ ($i < j$) have the exact same ordering as $(\Delta_X)_{ij}$, hence are weakly comonotonic with $(\Delta_Y)_{ij}$, and sum to $\sum_{i < j} (B_X)_{ij} = \frac{1}{2}\mathbf{1}_n^T B_X \mathbf{1}_n = 0$. By self-adjointness of $\mathcal{P}_{\mathcal{Z}_n}$ and Chebyshev's sum inequality,
+\begin{align*}
+  4 n(n-3)\,\widehat{\HSIC}_1(G_X, G_Y)
+  &= \langle \mathcal{P}_{\mathcal{Z}_n}(\Delta_X), \mathcal{P}_{\mathcal{Z}_n}(\Delta_Y)\rangle_F
+   = \langle B_X, \Delta_Y \rangle_F \\
+  &= 2 \sum_{i < j} (B_X)_{ij} (\Delta_Y)_{ij}
+   \ge \frac{2}{\binom{n}{2}}\left(\sum_{i<j}(B_X)_{ij}\right)\left(\sum_{i<j}(\Delta_Y)_{ij}\right) = 0.
+\end{align*}
+Therefore $\widehat{\CKA}_1(G_X, G_Y) \ge 0$. Since $w_{1,X} = 0$,~\eqref{eq:sn-isotypic-cka-and-catastrophes--three-channel} and~\eqref{eq:sn-isotypic-cka-and-catastrophes--cka-cal-def} give $\CKA_{\mathrm{cal}}(K_X, K_Y) = \sqrt{w_{2,X}w_{2,Y}}\,\widehat{\CKA}_1(G_X, G_Y) \ge 0$.
+
+For~(b), $\Delta_X^{(0)}$ is realized by $x_1 = x_2 = \frac{1}{\sqrt{2}}e_1$ and $x_j = \frac{1}{\sqrt{2}}e_{j-1}$ ($j = 3, \dots, n$), and $\Delta_Y^{(0)}$ is realized by $y_3 = -\frac{1}{2}e_1$, $y_4 = +\frac{1}{2}e_1$, and $y_j = \frac{1}{2}u_j$ ($j \notin \{3, 4\}$), where $\{e_1\} \cup \{u_j : j \notin \{3, 4\}\}$ is an orthonormal basis of $\R^{n-1}$. Their rescaled centered Gram matrices are $A := 2 K_X^{(0)} = H_n + M$ and $B := 4 K_Y^{(0)} = H_n - N$, where $M := H_n(e_1 e_2^T + e_2 e_1^T)H_n$ and $N := H_n(e_3 e_4^T + e_4 e_3^T)H_n$. Writing $v = e_1 + e_2$ and $u = e_1 - e_2$ gives $M = \frac{1}{2}((H_n v)(H_n v)^T - u u^T)$ with $\|H_n v\|_2^2 = \frac{2(n-2)}{n}$, $\|u\|_2^2 = 2$, and $\langle H_n v, u\rangle = 0$; hence $\tr(M) = \tr(N) = -\frac{2}{n}$, $\|M\|_F^2 = \|N\|_F^2 = \frac{(n-2)^2 + n^2}{n^2}$, and $\langle M, N\rangle_F = \frac{1}{4}\langle H_n(e_1+e_2), H_n(e_3+e_4)\rangle^2 = \frac{4}{n^2}$. Direct substitution yields
+\begin{align*}
+  \tr A &= \frac{(n-2)(n+1)}{n}, &
+  \|A\|_F^2 &= \frac{(n-2)(n^2+3n-2)}{n^2}, \\
+  \tr B &= \frac{n^2-n+2}{n}, &
+  \|B\|_F^2 &= \frac{(n+2)(n^2-n+2)}{n^2},
+\end{align*}
+and $\langle A, B\rangle_F - \frac{\tr A \tr B}{n-1} = -\frac{4(n-2)}{n^2(n-1)} < 0$, which divides by $\|A\|_F\|B\|_F$ to give~\eqref{eq:sn-isotypic-cka-and-catastrophes--neg-cal-exact}. Finally, $K_Y^{(0)}$ is strictly positive definite on $\mathbf{1}_n^\perp$ (its points span an $(n-1)$-dimensional affine space), and adding $\eta(J_n - I_n)$ ($\eta > 0$ small) to $\Delta_X^{(0)}$ makes $K_X$ strictly positive definite on $\mathbf{1}_n^\perp$ as well; adding $\varepsilon T$ (for a symmetric zero-diagonal tie-breaker $T$ with $T_{12} = 0$, $T_{34} = 1$, and distinct values in $(0, 1)$ elsewhere) for $0 < \varepsilon \ll \eta \ll 1$ preserves PSDness on $\mathbf{1}_n^\perp$, yields identical strict tie-free pairwise distance ordering, and keeps $\CKA_{\mathrm{cal}}(K_X, K_Y) < 0$ by continuity.
+\end{proof}\uses{sec:sn-isotypic-cka-and-catastrophes--null-catastrophes,thm:sn-isotypic-cka-and-catastrophes--sn-cka-moments,thm:sn-isotypic-cka-and-catastrophes--pareto-alpha-family}
+\section{Limits}\label{sec:sn-isotypic-cka-and-catastrophes--limits}\ReaderFocus{thm:sn-isotypic-cka-and-catastrophes--dual-catastrophes}
+
+The results of this chapter leave four explicit boundaries. First, Theorem~\ref{thm:sn-isotypic-cka-and-catastrophes--pareto-alpha-family}(b) shows that every weight $\alpha > 0$ collapses the orthocentric null cone to $\R_{\ge 0} H_n$ and prevents local $-1$ catastrophes whenever the $V_{[n-1,1]}$ channel is strictly positive and aligned ($w_{1,A} > 0$, $K_B \to K_A$); it does not assert that $\alpha > 0$ prevents negative values or ordinal catastrophes when $K_A$ and $K_B$ are not close in Frobenius norm (indeed, Theorem~\ref{thm:sn-isotypic-cka-and-catastrophes--spherical-barrier}(b) already constructs strictly negative $\CKA_{\mathrm{cal}}$ for every $n \ge 4$ under identical strict distance order). Second, Theorem~\ref{thm:sn-isotypic-cka-and-catastrophes--spherical-barrier}(b) achieves $\CKA_{\mathrm{cal}} = -\Theta(n^{-3})$ as $n \to \infty$; the sharp finite-$n$ infimum of $\CKA_{\mathrm{cal}}$ over non-spherical same-distance-order Euclidean clouds is not determined here.
+
+Third, Theorem~\ref{thm:sn-isotypic-cka-and-catastrophes--dual-catastrophes} treats linear kernel Gram matrices $G_X = X X^T$; extensions to arbitrary nonlinear radial kernels $k(x, y) = f(\|x - y\|_2^2)$ (such as Gaussian RBF CKA) and unbiased distance correlation are not established in this chapter. Fourth, Theorem~\ref{thm:sn-isotypic-cka-and-catastrophes--zn-third-moment} determines the exact $S_n$-null third moment on $\mathcal{Z}_n$; fourth-moment and kurtosis structure constants on $\mathcal{Z}_n$ are not computed here.
+
+Every theorem and lemma in this chapter has a self-contained mathematical proof (importing only the explicitly cited literature). The companion verification script checks the explicit witnesses, exact permutation moments for $n \le 7$, injective graph sums, and closed-form formulas in deterministic floating-point arithmetic.
+{\microtypesetup{protrusion=false}
+\begin{thebibliography}{10}
+
+\bibitem{sn-isotypic-cka-and-catastrophes--chun2025estimating}
+Chanwoo Chun, Abdulkadir Canatar, SueYeon Chung, and Daniel~D. Lee.
+\newblock Estimating neural representation alignment from sparsely sampled
+  inputs and features, 2025.
+\newblock \href{https://arxiv.org/abs/2502.15104}{\texttt{arXiv:2502.15104}}.
+
+\bibitem{sn-isotypic-cka-and-catastrophes--cortes2012algorithms}
+Corinna Cortes, Mehryar Mohri, and Afshin Rostamizadeh.
+\newblock Algorithms for learning kernels based on centered alignment.
+\newblock {\em Journal of Machine Learning Research}, 13:795--828, 2012.
+
+\bibitem{sn-isotypic-cka-and-catastrophes--diaconis1988group}
+Persi Diaconis.
+\newblock {\em Group Representations in Probability and Statistics}.
+\newblock Institute of Mathematical Statistics, 1988.
+
+\bibitem{sn-isotypic-cka-and-catastrophes--groger2026aristotelian}
+Fabian Gr{\"o}ger, Shuo Wen, and Maria Brbi{\'c}.
+\newblock Revisiting the platonic representation hypothesis: An aristotelian
+  view, 2026.
+\newblock
+  \href{https://arxiv.org/abs/2602.14486v2}{\texttt{arXiv:2602.14486v2}}.
+
+\bibitem{sn-isotypic-cka-and-catastrophes--harvey2023duality}
+Sarah~E. Harvey, Brett~W. Larsen, and Alex~H. Williams.
+\newblock Duality of bures and shape distances with implications for comparing
+  neural representations, 2023.
+\newblock \href{https://arxiv.org/abs/2311.11436}{\texttt{arXiv:2311.11436}}.
+
+\bibitem{sn-isotypic-cka-and-catastrophes--josse2016measuring}
+Julie Josse and Susan Holmes.
+\newblock Measuring multivariate association and beyond.
+\newblock {\em Statistics Surveys}, 10:132--167, 2016.
+\newblock Numbering of
+  \href{https://arxiv.org/abs/1307.7383v3}{\texttt{arXiv:1307.7383v3}}.
+
+\bibitem{sn-isotypic-cka-and-catastrophes--josse2008testing}
+Julie Josse, J{\'e}r{\^o}me Pag{\`e}s, and Fran{\c{c}}ois Husson.
+\newblock Testing the significance of the {RV} coefficient.
+\newblock {\em Computational Statistics \& Data Analysis}, 53(1):82--91, 2008.
+
+\bibitem{sn-isotypic-cka-and-catastrophes--kaziaoual1995precise}
+F.~Kazi-Aoual, S.~Hitier, R.~Sabatier, and J.-D. Lebreton.
+\newblock Refined approximations to permutation tests for multivariate
+  inference.
+\newblock {\em Computational Statistics \& Data Analysis}, 20(6):643--656,
+  1995.
+
+\bibitem{sn-isotypic-cka-and-catastrophes--kornblith2019similarity}
+Simon Kornblith, Mohammad Norouzi, Honglak Lee, and Geoffrey Hinton.
+\newblock Similarity of neural network representations revisited.
+\newblock In {\em Proceedings of the 36th International Conference on Machine
+  Learning (ICML)}, volume~97 of {\em PMLR}, pages 3519--3529, 2019.
+\newblock \href{https://arxiv.org/abs/1905.00414}{\texttt{arXiv:1905.00414}}.
+
+\bibitem{sn-isotypic-cka-and-catastrophes--mccullagh2002what}
+Peter McCullagh.
+\newblock Quasi-symmetry and representation theory.
+\newblock {\em Annales de la Facult{\'e} des Sciences de Toulouse},
+  11(4):541--561, 2002.
+\newblock DOI:10.5802/afst.1038.
+
+\bibitem{sn-isotypic-cka-and-catastrophes--murphy2024correcting}
+Alex Murphy, Joel Zylberberg, and Alona Fyshe.
+\newblock Correcting biased centered kernel alignment measures in biological
+  and artificial neural networks, 2024.
+\newblock \href{https://arxiv.org/abs/2405.01012}{\texttt{arXiv:2405.01012}}.
+
+\bibitem{sn-isotypic-cka-and-catastrophes--schoenberg1937certain}
+Isaac~J. Schoenberg.
+\newblock On certain metric spaces arising from euclidean spaces by a change of
+  metric and their imbedding in hilbert space.
+\newblock {\em Annals of Mathematics}, 38(4):787--793, 1937.
+
+\bibitem{sn-isotypic-cka-and-catastrophes--song2012feature}
+Le~Song, Alex Smola, Arthur Gretton, Justin Bedo, and Karsten Borgwardt.
+\newblock Feature selection via dependence maximization.
+\newblock {\em Journal of Machine Learning Research}, 13(47):1393--1434, 2012.
+
+\bibitem{sn-isotypic-cka-and-catastrophes--szekely2014partial}
+G{\'a}bor~J. Sz{\'e}kely and Maria~L. Rizzo.
+\newblock Partial distance correlation with methods for dissimilarities.
+\newblock {\em The Annals of Statistics}, 42(6):2382--2412, 2014.
+\newblock Numbering of
+  \href{https://arxiv.org/abs/1310.2926v3}{\texttt{arXiv:1310.2926v3}}.
+
+\bibitem{sn-isotypic-cka-and-catastrophes--zhang2026subset}
+Xianyang Zhang.
+\newblock {U}-centering as subset {ANOVA}: edge regression and higher-order
+  theory, 2026.
+\newblock
+  \href{https://arxiv.org/abs/2608.01364v4}{\texttt{arXiv:2608.01364v4}}.
+
+\end{thebibliography}
+}
+\endgroup

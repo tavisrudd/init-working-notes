@@ -1,0 +1,158 @@
+\section{\texorpdfstring{$S_n$}{Sn}-isotypic CKA and the \texorpdfstring{$(0,\alpha,1)$}{(0,alpha,1)} Pareto family}\label{sec:sn-isotypic}\ReaderFocus{thm:pareto-alpha-family}
+
+Let $\mathbb{S}^n$ denote the real vector space of $n \times n$ real symmetric matrices equipped with the Frobenius inner product $\langle A, B \rangle_F = \tr(AB)$ and norm $\|A\|_F = \sqrt{\tr(A^2)}$, and let $\mathbb{S}_+^n \subset \mathbb{S}^n$ be the positive semidefinite (PSD) cone. Write $\mathbf{1}_n \in \R^n$ for the all-ones vector, $J_n := \mathbf{1}_n \mathbf{1}_n^T$ for the all-ones matrix, $H_n := I_n - \frac{1}{n}J_n$ for the orthogonal projection onto $\mathbf{1}_n^\perp$, and
+\[
+  \mathcal{C}_n := \Sym^2(\mathbf{1}_n^\perp) = \{ K \in \mathbb{S}^n : K\mathbf{1}_n = 0 \}, \qquad \dim(\mathcal{C}_n) = \frac{n(n-1)}{2}.
+\]
+The symmetric group $S_n$ acts orthogonally on $\mathbb{S}^n$ (and preserves $\mathcal{C}_n$) by conjugation, $(\pi \cdot K) := P_\pi K P_\pi^T$, where $(P_\pi)_{ij} = \delta_{i,\pi(j)}$ is the permutation matrix of $\pi \in S_n$.
+
+\begin{definition}[Biased CKA, effective rank, and unbiased HSIC]\label{def:cka-hsic}\uses{sec:sn-isotypic}\ReaderCites{cortes2012algorithms,kornblith2019similarity,song2012feature,szekely2014partial}
+Let $n \ge 2$ and let $G_A, G_B \in \mathbb{S}_+^n$ be PSD Gram matrices with doubly centered versions $K_A := H_n G_A H_n$ and $K_B := H_n G_B H_n$ in $\mathcal{C}_n \cap \mathbb{S}_+^n$. Whenever $K_A \neq 0$ and $K_B \neq 0$, their (biased) Centered Kernel Alignment (CKA)~\cite{cortes2012algorithms,kornblith2019similarity} is
+\begin{equation}\label{eq:cka-def}
+  \CKA(K_A, K_B) := \frac{\langle K_A, K_B \rangle_F}{\|K_A\|_F \|K_B\|_F} \in [0, 1].
+\end{equation}
+The same cosine formula~\eqref{eq:cka-def} extends to arbitrary nonzero $K_A, K_B \in \mathcal{C}_n$ with values in $[-1, 1]$. For any nonzero $K \in \mathcal{C}_n$, its effective rank (participation ratio) is
+\begin{equation}\label{eq:reff-def}
+  \reff(K) := \frac{(\tr K)^2}{\|K\|_F^2}.
+\end{equation}
+For $n \ge 4$ and any $G \in \mathbb{S}^n$, let $\mathring{G}$ be $G$ with its diagonal zeroed out ($\mathring{G}_{ii} = 0$, $\mathring{G}_{ij} = G_{ij}$ for $i \neq j$). Song et al.'s unbiased HSIC estimator~\cite{song2012feature} is
+\begin{equation}\label{eq:song-hsic}
+  \widehat{\HSIC}_1(G_A, G_B) := \frac{1}{n(n-3)}\!\left(
+    \tr(\mathring{G}_A\mathring{G}_B)
+    + \frac{\mathbf{1}_n^T \mathring{G}_A \mathbf{1}_n\,\mathbf{1}_n^T \mathring{G}_B \mathbf{1}_n}{(n-1)(n-2)}
+    - \frac{2}{n-2}\mathbf{1}_n^T \mathring{G}_A \mathring{G}_B \mathbf{1}_n
+  \right),
+\end{equation}
+and the debiased (unbiased) CKA is
+\[
+  \widehat{\CKA}_1(G_A, G_B) := \frac{\widehat{\HSIC}_1(G_A, G_B)}{\sqrt{\widehat{\HSIC}_1(G_A, G_A)\widehat{\HSIC}_1(G_B, G_B)}}
+\]
+whenever the denominator is nonzero.
+\end{definition}
+
+\begin{lemma}[Diagonal-lifting isometry on $\mathbf{1}_n^\perp$]\label{lem:diag-lift}\uses{sec:sn-isotypic}
+Let $n \ge 3$ and define the linear map $M : \mathbf{1}_n^\perp \to \mathcal{C}_n$ by $M(v) := H_n \diag(v) H_n$. Then for all $u, v \in \mathbf{1}_n^\perp$ and all $K \in \mathcal{C}_n$:
+\begin{enumerate}
+  \item[\textup{(a)}] $M(v) = \diag(v) - \frac{1}{n}(v\mathbf{1}_n^T + \mathbf{1}_n v^T)$, $\tr(M(v)) = 0$, and $\diag(M(v)) = \frac{n-2}{n} v$.
+  \item[\textup{(b)}] $\langle K, M(v) \rangle_F = \langle \diag(K), v \rangle = \langle H_n \diag(K), v \rangle$, and $\langle M(u), M(v) \rangle_F = \frac{n-2}{n}\langle u, v \rangle$.
+  \item[\textup{(c)}] $M$ is $S_n$-equivariant: $P_\pi M(v) P_\pi^T = M(P_\pi v)$ for all $\pi \in S_n$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $v \in \mathbf{1}_n^\perp$, $\mathbf{1}_n^T \diag(v) \mathbf{1}_n = \sum_{i=1}^n v_i = 0$. Expanding $M(v) = (I_n - \frac{1}{n}\mathbf{1}_n\mathbf{1}_n^T)\diag(v)(I_n - \frac{1}{n}\mathbf{1}_n\mathbf{1}_n^T)$ yields $M(v) = \diag(v) - \frac{1}{n}(v\mathbf{1}_n^T + \mathbf{1}_n v^T)$. Its $i$-th diagonal entry is $v_i - \frac{2}{n}v_i = \frac{n-2}{n}v_i$, and its trace is $\frac{n-2}{n}\sum_i v_i = 0$, proving~(a).
+
+For~(b), since $K \in \mathcal{C}_n$ satisfies $K\mathbf{1}_n = 0$, we have $\langle K, v\mathbf{1}_n^T + \mathbf{1}_n v^T \rangle_F = 2 v^T K \mathbf{1}_n = 0$, so
+\[
+  \langle K, M(v) \rangle_F = \langle K, \diag(v) \rangle_F = \langle \diag(K), v \rangle = \langle H_n\diag(K), v \rangle
+\]
+because $v \in \mathbf{1}_n^\perp$. Setting $K = M(u)$ and substituting $\diag(M(u)) = \frac{n-2}{n}u$ gives $\langle M(u), M(v) \rangle_F = \frac{n-2}{n}\langle u, v \rangle$. Finally, $P_\pi H_n P_\pi^T = H_n$ and $P_\pi \diag(v) P_\pi^T = \diag(P_\pi v)$, giving~(c).
+\end{proof}\uses{sec:sn-isotypic}
+
+The $S_n$-irreducible splitting $[n] \oplus [n-1,1] \oplus [n-2,2]$ on symmetric arrays is classical~\cite[\S 2.6]{mccullagh2002what} (citing~\cite{diaconis1988group}); the exact $S_n$-null mean and variance of the RV coefficient (which coincides with linear CKA) are due to Kazi-Aoual et al.~\cite{kaziaoual1995precise} and Josse, Pag\`es, and Husson~\cite{josse2008testing} (as reported in~\cite[\S 2.2.2, Eq.~(5)]{josse2016measuring}); and the exact universal $S_n$-null mean $0$ and variance $\frac{2}{n(n-3)}$ of normalized U-centered HSIC follow from Zhang~\cite[Theorem~6.9, Eq.~(80)]{zhang2026subset}. The theorem below gives a self-contained derivation on $\mathcal{C}_n = \Sym^2(\mathbf{1}_n^\perp)$ that supplies the three-channel dictionary inside biased linear CKA—identifying $V_{[n-1,1]}$ with centered squared-norm Pearson correlation and diagonalizing the permutation variance into two isotypic terms.
+
+\begin{theorem}[Three-channel CKA dictionary and $S_n$-null moments]\label{thm:sn-cka-moments}\evidence{verify_sn_cka}\uses{def:cka-hsic,lem:diag-lift}\ReaderCites{diaconis1988group,mccullagh2002what,kaziaoual1995precise,josse2008testing,josse2016measuring,song2012feature,szekely2014partial,zhang2026subset}
+Define three $S_n$-invariant subspaces of $\mathcal{C}_n = \Sym^2(\mathbf{1}_n^\perp)$:
+\begin{align*}
+  V_{[n]} &:= \R H_n, \qquad
+  V_{[n-1,1]} := \{ H_n \diag(v) H_n : v \in \mathbf{1}_n^\perp \}, \\
+  V_{[n-2,2]} &:= \mathcal{Z}_n := \{ A \in \mathbb{S}^n : \diag(A) = 0,\ A\mathbf{1}_n = 0 \}.
+\end{align*}
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Irreducible orthogonal decomposition and projections:} $\mathcal{C}_n = V_{[n]} \oplus V_{[n-1,1]} \oplus V_{[n-2,2]}$ is a Frobenius-orthogonal decomposition into pairwise non-isomorphic absolutely irreducible $S_n$-submodules of dimensions $1$, $n-1$ (for $n \ge 3$; $0$ for $n=2$), and $\frac{n(n-3)}{2}$ (for $n \ge 4$; $0$ for $n \le 3$). For $K \in \mathcal{C}_n$ with centered diagonal $\tilde d(K) := H_n \diag(K)$, the orthogonal projections are given for $n \ge 3$ by
+  \begin{equation}\label{eq:isotypic-projs}
+    \begin{aligned}
+      \Pi_{[n]}(K) &= \frac{\tr K}{n-1} H_n, \qquad
+      \Pi_{[n-1,1]}(K) = \frac{n}{n-2} H_n \diag(\tilde d(K)) H_n, \\
+      \Pi_{[n-2,2]}(K) &= K - \Pi_{[n]}(K) - \Pi_{[n-1,1]}(K),
+    \end{aligned}
+  \end{equation}
+  while at $n = 2$, $\Pi_{[n]}(K) = (\tr K)H_2$ and $\Pi_{[n-1,1]} = \Pi_{[n-2,2]} = 0$ (and $\Pi_{[n-2,2]} = 0$ at $n = 3$). For $n \ge 4$ and all $G \in \mathbb{S}^n$, $\Pi_{[n-2,2]}(H_n G H_n) = \mathcal{P}_{\mathcal{Z}_n}(G)$, where $\mathcal{P}_{\mathcal{Z}_n}$ is Sz\'ekely--Rizzo U-centering~\cite[Definition~2, Theorem~1]{szekely2014partial} satisfying $\widehat{\HSIC}_1(G_A, G_B) = \frac{1}{n(n-3)}\langle \mathcal{P}_{\mathcal{Z}_n}(G_A), \mathcal{P}_{\mathcal{Z}_n}(G_B)\rangle_F$ (Chapter~D56, Theorem~D56.2.4(a);~\cite{song2012feature}).
+  \item[\textup{(b)}] \emph{Three-channel CKA identity and norm-leverage dictionary:} For $n \ge 4$ and nonzero $K_A, K_B \in \mathcal{C}_n$, let $w_{0,A} := \frac{\|\Pi_{[n]}(K_A)\|_F^2}{\|K_A\|_F^2} = \frac{\reff(K_A)}{n-1}$, $w_{1,A} := \frac{\|\Pi_{[n-1,1]}(K_A)\|_F^2}{\|K_A\|_F^2}$, $w_{2,A} := \frac{\|\Pi_{[n-2,2]}(K_A)\|_F^2}{\|K_A\|_F^2}$ ($w_{0,A}+w_{1,A}+w_{2,A}=1$), and $s_{AB} := \operatorname{sgn}(\tr K_A \tr K_B)$ (equal to $+1$ on $\mathbb{S}_+^n \setminus \{0\}$). Then
+  \begin{equation}\label{eq:three-channel}
+    \begin{aligned}
+      \CKA(K_A, K_B) &= s_{AB}\sqrt{w_{0,A} w_{0,B}}
+        + \sqrt{w_{1,A} w_{1,B}}\,\CKA_{[n-1,1]}(K_A, K_B) \\
+      &\qquad + \sqrt{w_{2,A} w_{2,B}}\,\CKA_{[n-2,2]}(K_A, K_B),
+    \end{aligned}
+  \end{equation}
+  where (with $0 \cdot \CKA_\lambda := 0$)
+  \[
+    \CKA_\lambda(K_A, K_B) := \frac{\langle \Pi_\lambda(K_A), \Pi_\lambda(K_B)\rangle_F}{\|\Pi_\lambda(K_A)\|_F \|\Pi_\lambda(K_B)\|_F}.
+  \]
+  Whenever $\Pi_{[n-1,1]}(K_A)$ and $\Pi_{[n-1,1]}(K_B)$ are nonzero, $\CKA_{[n-1,1]}(K_A, K_B)$ equals $\Corr(\diag(K_A), \diag(K_B))$, the exact sample Pearson correlation of centered squared norms ($\|x_i - \bar x\|_2^2$ versus $\|y_i - \bar y\|_2^2$ for linear kernels). Whenever $\Pi_{[n-2,2]}(K_A)$ and $\Pi_{[n-2,2]}(K_B)$ are nonzero, $\CKA_{[n-2,2]}(K_A, K_B)$ equals $\widehat{\CKA}_1(K_A, K_B) \in [-1, 1]$, which coincides with $\widehat{\CKA}_1(G_A, G_B)$ for any $G_A, G_B \in \mathbb{S}^n$ with $K_A = H_n G_A H_n$ and $K_B = H_n G_B H_n$.
+  \item[\textup{(c)}] \emph{Diagonalized $S_n$-null mean and variance:} For $\pi \sim \mathrm{Unif}(S_n)$ and $n \ge 4$,
+  \begin{align}
+    \E_{\pi \in S_n}\!\left[\CKA(K_A, P_\pi K_B P_\pi^T)\right] &= s_{AB}\frac{\sqrt{\reff(K_A)\reff(K_B)}}{n-1}, \label{eq:sn-mean} \\
+    \Var_{\pi \in S_n}\!\left[\CKA(K_A, P_\pi K_B P_\pi^T)\right] &= \frac{w_{1,A} w_{1,B}}{n-1} + \frac{2\, w_{2,A} w_{2,B}}{n(n-3)}. \label{eq:sn-var}
+  \end{align}
+  (For $n = 3$,~\eqref{eq:sn-mean} holds and~\eqref{eq:sn-var} holds without the second term; for $n = 2$, $\E_\pi[\CKA] = s_{AB}$ and $\Var_\pi[\CKA] = 0$.) In particular, whenever $\Pi_{[n-2,2]}(K_A), \Pi_{[n-2,2]}(K_B) \neq 0$, $\widehat{\CKA}_1(K_A, P_\pi K_B P_\pi^T)$ has exact $S_n$-null mean $0$ and universal variance $\frac{2}{n(n-3)}$~\cite[Theorem~6.9]{zhang2026subset}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(a), $\dim V_{[n]} = 1$; for $n \ge 3$, Lemma~\ref{lem:diag-lift}(b) shows $M : \mathbf{1}_n^\perp \to V_{[n-1,1]}$ scales inner products by $\frac{n-2}{n} > 0$, so $\dim V_{[n-1,1]} = n-1$ and $V_{[n-1,1]} \perp V_{[n]}$. A matrix $A \in \mathcal{C}_n$ is orthogonal to $V_{[n]} \oplus V_{[n-1,1]}$ iff $\tr(A) = 0$ and $\diag(A) \in \R\mathbf{1}_n$ (by Lemma~\ref{lem:diag-lift}(b)), i.e.\ $\diag(A) = 0$, giving $V_{[n-2,2]} = \mathcal{Z}_n$ of dimension $\frac{n(n-1)}{2} - n = \frac{n(n-3)}{2}$ for $n \ge 4$ (and $0$ for $n \le 3$). At $n = 2$, $\dim \mathcal{C}_2 = 1 = \dim V_{[2]}$, so $V_{[1,1]} = 0$.
+
+To verify absolute irreducibility directly, let $c_1(\pi), c_2(\pi)$ be the numbers of $1$- and $2$-cycles of $\pi \in S_n$. Since $\chi_{\mathbf{1}_n^\perp}(\pi) = c_1(\pi) - 1$ and $\chi_{\mathbf{1}_n^\perp}(\pi^2) = c_1(\pi) + 2c_2(\pi) - 1$, the symmetric-square character is
+\[
+  \chi_{\mathcal{C}_n}(\pi) = \frac{1}{2}\!\left((c_1(\pi)-1)^2 + c_1(\pi) + 2c_2(\pi) - 1\right) = \binom{c_1(\pi)}{2} + c_2(\pi),
+\]
+the number of unordered pairs $e \in \binom{[n]}{2}$ fixed by $\pi$. By Burnside's lemma on $\binom{[n]}{2} \times \binom{[n]}{2}$, $\langle \chi_{\mathcal{C}_n}, \chi_{\mathcal{C}_n}\rangle_{S_n}$ equals the number of $S_n$-orbits on pairs $(e_1, e_2)$, classified by $|e_1 \cap e_2|$: $1$ orbit for $n=2$, $2$ for $n=3$, and $3$ for $n \ge 4$. Because $\mathcal{C}_n$ already splits into $1, 2, 3$ nonzero $S_n$-submodules respectively, $\sum m_i^2 = \sum m_i$ forces every multiplicity $m_i = 1$, proving pairwise non-isomorphic absolute irreducibility. The projection formulas~\eqref{eq:isotypic-projs} follow for $n \ge 3$ from $\|H_n\|_F^2 = n-1$ and Lemma~\ref{lem:diag-lift}(b); since $G - H_n G H_n = a\mathbf{1}_n^T + \mathbf{1}_n a^T \in \mathcal{Z}_n^\perp$, $\mathcal{P}_{\mathcal{Z}_n}(G) = \Pi_{[n-2,2]}(H_n G H_n)$ for $n \ge 4$.
+
+For~(b), orthogonality gives~\eqref{eq:three-channel}, Lemma~\ref{lem:diag-lift}(b) gives
+\[
+  \langle \Pi_{[n-1,1]}(K_A), \Pi_{[n-1,1]}(K_B)\rangle_F = \frac{n}{n-2}\langle \tilde d(K_A), \tilde d(K_B)\rangle
+\]
+(whose normalization is $\Corr(\diag(K_A), \diag(K_B))$), and Chapter~D56 (Theorem~D56.2.4(a)) identifies $\CKA_{[n-2,2]} = \widehat{\CKA}_1$.
+
+For~(c), set $A := K_A/\|K_A\|_F$, $B := K_B/\|K_B\|_F$. Since $V_{[n]}$ is the unique trivial submodule, $\E_\pi[P_\pi B P_\pi^T] = \Pi_{[n]}(B)$, yielding~\eqref{eq:sn-mean}. For the variance, $T_B(X) := \E_\pi[\langle X, P_\pi B P_\pi^T\rangle_F P_\pi B P_\pi^T]$ is real symmetric and $S_n$-equivariant; by Schur's lemma on the pairwise non-isomorphic absolutely irreducible summands $V_\lambda$, $T_B|_{V_\lambda} = c_\lambda I_{V_\lambda}$ with $c_\lambda \dim(V_\lambda) = \tr(T_B|_{V_\lambda}) = \|\Pi_\lambda(B)\|_F^2 = w_{\lambda,B}$. Hence $\E_\pi[\langle A, P_\pi B P_\pi^T\rangle_F^2] = \langle A, T_B(A)\rangle_F = \sum_\lambda w_{\lambda,A}w_{\lambda,B}/\dim(V_\lambda)$. Subtracting $w_{0,A}w_{0,B}$ yields~\eqref{eq:sn-var}. Specializing to unit vectors in $V_{[n-2,2]}$ ($w_0=w_1=0, w_2=1$) recovers $\E_\pi[\widehat{\CKA}_1] = 0$ and $\Var_\pi[\widehat{\CKA}_1] = \frac{2}{n(n-3)}$.
+\end{proof}\uses{def:cka-hsic,lem:diag-lift}
+
+\begin{theorem}[The $(0,\alpha,1)$ Pareto family of isotypic CKA estimators]\label{thm:pareto-alpha-family}\evidence{verify_sn_cka}\uses{thm:sn-cka-moments}\ReaderCites{groger2026aristotelian,song2012feature}
+Let $n \ge 4$. For any weight $\alpha \ge 0$, define the $S_n$-equivariant linear map $T_\alpha : \mathcal{C}_n \to \mathcal{C}_n$ by $T_\alpha(K) := \sqrt{\alpha}\,\Pi_{[n-1,1]}(K) + \Pi_{[n-2,2]}(K)$, which has squared Frobenius norm $\|T_\alpha(K)\|_F^2 = \alpha\|\Pi_{[n-1,1]}(K)\|_F^2 + \|\Pi_{[n-2,2]}(K)\|_F^2$. For $K_A, K_B \in \mathcal{C}_n$ with $T_\alpha(K_A), T_\alpha(K_B) \neq 0$, define the $(0, \alpha, 1)$ isotypic CKA estimator
+\begin{equation}\label{eq:cka-alpha}
+  \begin{aligned}
+    \CKA^{(\alpha)}(K_A, K_B) &:= \frac{\langle T_\alpha(K_A), T_\alpha(K_B)\rangle_F}{\|T_\alpha(K_A)\|_F \|T_\alpha(K_B)\|_F} \\
+    &\phantom{:}= \frac{\alpha\langle \Pi_{[n-1,1]}(K_A), \Pi_{[n-1,1]}(K_B)\rangle_F + \langle \Pi_{[n-2,2]}(K_A), \Pi_{[n-2,2]}(K_B)\rangle_F}{\|T_\alpha(K_A)\|_F \|T_\alpha(K_B)\|_F}.
+  \end{aligned}
+\end{equation}
+Thus $\alpha = 0$ is Song et al.'s unbiased CKA $\widehat{\CKA}_1$, and $\alpha = 1$ is rescaled permutation-calibrated biased CKA $\CKA_0(K_A, K_B) := (\CKA(K_A, K_B) - s_{AB}\sqrt{w_{0,A}w_{0,B}})/\sqrt{(1-w_{0,A})(1-w_{0,B})}$ (with $s_{AB} = +1$ for $K_A, K_B \in \mathcal{C}_n \cap \mathbb{S}_+^n$). Then:
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Exact $S_n$-null mean and variance:} For every $\alpha \ge 0$, $\E_{\pi \in S_n}[\CKA^{(\alpha)}(K_A, P_\pi K_B P_\pi^T)] = 0$ and
+  \begin{equation}\label{eq:cka-alpha-var}
+    \begin{aligned}
+      \Var_{\pi \in S_n}\!\left[\CKA^{(\alpha)}(K_A, P_\pi K_B P_\pi^T)\right] &= \frac{w_{1,A}^{(\alpha)} w_{1,B}^{(\alpha)}}{n-1} + \frac{2\,w_{2,A}^{(\alpha)} w_{2,B}^{(\alpha)}}{n(n-3)}, \\
+      w_{1,A}^{(\alpha)} &:= \frac{\alpha w_{1,A}}{\alpha w_{1,A} + w_{2,A}}, \qquad w_{2,A}^{(\alpha)} := 1 - w_{1,A}^{(\alpha)}.
+    \end{aligned}
+  \end{equation}
+  In particular, $\alpha = 0$ is the unique choice with universal distribution-free null variance $\frac{2}{n(n-3)}$. For every $\alpha > 0$, the null variance over general PSD pairs $(K_A, K_B) \in (\mathcal{C}_n \cap \mathbb{S}_+^n)^2$ with $T_\alpha(K_A), T_\alpha(K_B) \neq 0$ has exact range $\bigl[0, \max\!\bigl(\frac{1}{n-1}, \frac{2}{n(n-3)}\bigr)\bigr]$ (where $\frac{2}{n(n-3)} = \frac{1}{2} > \frac{1}{3} = \frac{1}{n-1}$ at $n = 4$, and $\frac{1}{n-1} > \frac{2}{n(n-3)}$ for $n \ge 5$). Restricted to self-permutations $K_A = K_B$, the exact null-variance range is $\bigl[\frac{2}{(n-2)(n+1)}, \max\!\bigl(\frac{1}{n-1}, \frac{2}{n(n-3)}\bigr)\bigr]$, with the strict interior minimum $\frac{2}{(n-2)(n+1)}$ uniquely attained at $w_1^{(\alpha)} = \frac{2(n-1)}{(n-2)(n+1)}$.
+  \item[\textup{(b)}] \emph{Null-cone collapse and local catastrophe immunity for $\alpha > 0$:} For every $\alpha > 0$, $\ker(T_\alpha) \cap (\mathcal{C}_n \cap \mathbb{S}_+^n) = \R_{\ge 0} H_n$ (only equidistant regular simplices), strictly collapsing the $n$-parameter orthocentric null cone of $\alpha = 0$ (Theorem~\ref{thm:null-cone-descartes}). Consequently, for every $\alpha > 0$ and every $K_A \in \mathcal{C}_n$ with $w_{1,A} > 0$, $\CKA^{(\alpha)}(K_A, K_B) \to 1$ continuously as $K_B \to K_A$, preventing $-1$ catastrophes whenever the $V_{[n-1,1]}$ channel is strictly positive and aligned (including the local metric and star-tree families of Theorem~\ref{thm:dual-catastrophes}(a)--(b)).
+  \item[\textup{(c)}] \emph{Complete $[n-1,1]$-vs-$[n-2,2]$ channel separation for $\alpha > 0$:} For any non-constant $w \in \R_{>0}^n$ and orthogonal $Z_A, Z_B \in \mathcal{Z}_n \setminus \{0\}$, $G_A(\varepsilon) := \diag(w) + \varepsilon Z_A \succ 0$ and $G_B(\varepsilon) := \diag(w) + \varepsilon Z_B \succ 0$ (for small $\varepsilon > 0$) satisfy $\widehat{\CKA}_1(G_A(\varepsilon), G_B(\varepsilon)) = 0$ identically, yet $\CKA^{(\alpha)}(H_n G_A(\varepsilon) H_n, H_n G_B(\varepsilon) H_n) = 1 - O(\varepsilon^2/\alpha)$ for every $\alpha > 0$.
+  \item[\textup{(d)}] \emph{Sharp PSD energy bounds:} Every nonzero $K \in \mathcal{C}_n \cap \mathbb{S}_+^n$ satisfies $w_0(K) \ge \frac{1}{n-1}$ and $w_1(K) + w_2(K) \le \frac{n-2}{n-1}$ (equality iff $\rank(K) = 1$). Here $w_1(K) \le \frac{n-2}{n-1}$ is sharp for all $n \ge 4$ (and also at $n = 3$, attained by $H_n e_1 e_1^T H_n$), and $w_2(K) \le \frac{n-2}{n-1}$ is sharp for all even $n \ge 4$ (attained by $x x^T$ with $x \in \{\pm 1\}^n$, $\sum_i x_i = 0$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(a), applying Theorem~\ref{thm:sn-cka-moments}(c) to $T_\alpha(K_A)$ and $T_\alpha(K_B)$, whose fractional energies in $(V_{[n]}, V_{[n-1,1]}, V_{[n-2,2]})$ are $(0, w_1^{(\alpha)}, w_2^{(\alpha)})$, yields mean $0$ and~\eqref{eq:cka-alpha-var}. When $\alpha = 0$, $w_1^{(0)} = 0$ and $w_2^{(0)} = 1$, giving constant variance $\frac{2}{n(n-3)}$.
+
+Now fix $\alpha > 0$ and write $x := w_{1,A}^{(\alpha)} \in [0, 1]$, $y := w_{1,B}^{(\alpha)} \in [0, 1]$, $a := \frac{1}{n-1}$, and $b := \frac{2}{n(n-3)}$. Every $x \in [0, 1]$ is attained by a PSD matrix $K(x) := H_n + \varepsilon\bigl(\sqrt{x/\alpha}\, U_1 + \sqrt{1-x}\, U_2\bigr) \in \mathcal{C}_n \cap \mathbb{S}_+^n$ for unit matrices $U_1 \in V_{[n-1,1]}$, $U_2 \in V_{[n-2,2]}$ and sufficiently small $\varepsilon > 0$. Over $(x, y) \in [0, 1]^2$, the bilinear function $g(x, y) = a x y + b(1-x)(1-y)$ is nonnegative and convex along each coordinate, so its minimum is $0$ (attained at $(x, y) = (1, 0)$, i.e.\ pairing an orthocentric $K_A$ with a centered-spherical $K_B$) and its maximum is $\max(a, b)$ (attained at $(1, 1)$ when $a \ge b$, i.e.\ $n \ge 5$, and at $(0, 0)$ when $b > a$, i.e.\ $n = 4$). Restricted to $K_A = K_B$ ($x = y$), the strictly convex quadratic $f(x) = a x^2 + b(1-x)^2$ has maximum $\max(a, b)$ on $[0, 1]$ and unique interior minimizer
+\[
+  x^* = \frac{b}{a + b} = \frac{2(n-1)}{n(n-3) + 2(n-1)} = \frac{2(n-1)}{(n-2)(n+1)} \in (0, 1),
+\]
+with minimum value $f(x^*) = \frac{ab}{a+b} = \frac{2}{(n-2)(n+1)} < \min(a, b)$, attained by $K(x^*) \in \mathcal{C}_n \cap \mathbb{S}_+^n$.
+
+For~(b), if $\alpha > 0$ then $\|T_\alpha(K)\|_F^2 = \alpha\|\Pi_{[n-1,1]}(K)\|_F^2 + \|\Pi_{[n-2,2]}(K)\|_F^2 = 0$ iff $\Pi_{[n-1,1]}(K) = \Pi_{[n-2,2]}(K) = 0$, i.e.\ $K \in V_{[n]} = \R H_n$ (intersected with $\mathbb{S}_+^n$, $\R_{\ge 0} H_n$). If $w_{1,A} > 0$, then $\|T_\alpha(K_A)\|_F \ge \sqrt{\alpha w_{1,A}}\|K_A\|_F > 0$, so $K_B \mapsto \CKA^{(\alpha)}(K_A, K_B)$ is continuous at $K_B = K_A$ with value $1$.
+
+For~(c), since $\diag(w) \succ 0$ and $\diag(w) \in \mathcal{Z}_n^\perp$, $\mathcal{P}_{\mathcal{Z}_n}(G_A(\varepsilon)) = \varepsilon Z_A$ and $\mathcal{P}_{\mathcal{Z}_n}(G_B(\varepsilon)) = \varepsilon Z_B$, giving $\widehat{\CKA}_1 = 0$. Meanwhile $K_0 := H_n\diag(w)H_n$ has $c_0 := \|\Pi_{[n-1,1]}(K_0)\|_F^2 > 0$ (since $w$ is non-constant), so
+\[
+  \CKA^{(\alpha)}\bigl(H_n G_A(\varepsilon) H_n, H_n G_B(\varepsilon) H_n\bigr)
+  = \frac{\alpha c_0}{\sqrt{(\alpha c_0 + \varepsilon^2\|Z_A\|_F^2)(\alpha c_0 + \varepsilon^2\|Z_B\|_F^2)}}
+  = 1 - O(\varepsilon^2/\alpha).
+\]
+
+For~(d), if $\lambda_1,\dots,\lambda_{n-1} \ge 0$ are the eigenvalues of $K$ on $\mathbf{1}_n^\perp$, then $(\sum \lambda_i)^2 \ge \sum \lambda_i^2$ with equality iff $\rank(K) = 1$, giving $w_0(K) = \reff(K)/(n-1) \ge \frac{1}{n-1}$. The single outlier $H_n e_1 e_1^T H_n$ has $\rank = 1$ and $w_2 = 0$, giving $w_1 = \frac{n-2}{n-1}$; for even $n \ge 4$, balanced $x \in \{\pm 1\}^n$ gives $K = x x^T$ with $\rank = 1$, $\diag(K) = \mathbf{1}_n$, $w_1 = 0$, and $w_2 = \frac{n-2}{n-1}$.
+\end{proof}\uses{thm:sn-cka-moments}
+
+\begin{remark}[Johnson scheme $J(n, 2)$ and Hoeffding--ANOVA]\label{rem:johnson-anova}\uses{thm:sn-cka-moments}\ReaderCites{diaconis1988group,mccullagh2002what}
+Since $\chi_{\mathcal{C}_n}(\pi) = \binom{c_1(\pi)}{2} + c_2(\pi)$ coincides with the permutation character on $\binom{[n]}{2}$, $\mathcal{C}_n \cong \R^{\binom{[n]}{2}}$ as $S_n$-modules. Under this isomorphism, $V_{[n]}, V_{[n-1,1]}, V_{[n-2,2]}$ are the three Bose--Mesner eigenspaces of the Johnson association scheme $J(n, 2)$ (indexed by $|e_1 \cap e_2| \in \{2, 1, 0\}$), and equivalently the three components of the empirical Hoeffding--ANOVA decomposition $f(i,j) = \mu + (\alpha_i + \alpha_j) + \gamma_{ij}$ of symmetric dyadic data ($\sum_i \alpha_i = 0$, $\sum_{j \neq i}\gamma_{ij} = 0$).
+\end{remark}

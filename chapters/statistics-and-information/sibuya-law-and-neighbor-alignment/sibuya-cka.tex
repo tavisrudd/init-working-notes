@@ -1,0 +1,403 @@
+\section{Sibuya--CKA gallery-size law and critical crossover}\label{sec:sibuya-cka}\ReaderFocus{thm:sibuya-cka}
+
+Let $(x_i, y_i)_{i=1}^n$ be i.i.d.\ random pairs in $\R^{p_1}\times\R^{p_2}$ with $n\ge k+2$ and integer $k\ge 1$.
+Given measurable similarity functions $s_X:\R^{p_1}\times\R^{p_1}\to\R$ and $s_Y:\R^{p_2}\times\R^{p_2}\to\R$
+inducing continuous pairwise distributions (so ties occur with probability $0$), for each query $i\in\{1,\dots,n\}$
+let $N_k^X(i)$ and $N_k^Y(i)$ denote the sets of $k$ indices in $\{1,\dots,n\}\setminus\{i\}$ maximizing
+$s_X(x_i,x_j)$ and $s_Y(y_i,y_j)$, respectively. Define the mutual $k$-NN alignment
+\begin{equation}\label{eq:mknn-def}
+  \mkNN_k(X,Y) \coloneqq \frac{1}{nk}\sum_{i=1}^n \bigl|N_k^X(i)\cap N_k^Y(i)\bigr|.
+\end{equation}
+We write $\mkNN_k^{\mathrm{IP}}$, $\mkNN_k^{\mathrm{cos}}$, and $\mkNN_k^{\mathrm{Euc}}$ when $s_X(x,x')$ is
+respectively the inner product $\langle x,x'\rangle$, the cosine similarity $\langle x/\|x\|, x'/\|x'\|\rangle$,
+or the negative squared Euclidean distance $-\|x-x'\|^2$ (and likewise for $s_Y$).
+
+\begin{lemma}[Leave-one-out survival-copula identity]\label{lem:loo-copula}
+Let $m \coloneqq n-1 \ge k+1$. Conditional on $(x_1,y_1)$, assume the gallery similarity pairs
+$(S_j^X, S_j^Y) \coloneqq (s_X(x_1,x_j), s_Y(y_1,y_j))$ for $j=2,\dots,n$ are i.i.d.\ with continuous marginal
+distribution functions $F_X, F_Y$ and survival copula
+\[
+  \bar C(u,v) \coloneqq \PP\bigl(1-F_X(S_2^X)\le u,\; 1-F_Y(S_2^Y)\le v \mid x_1, y_1\bigr),
+  \qquad u,v\in[0,1].
+\]
+Set $P_j \coloneqq 1-F_X(S_j^X)$ and $Q_j \coloneqq 1-F_Y(S_j^Y)$, and let $P_{(k)}^{(-2)}$ and $Q_{(k)}^{(-2)}$
+denote the $k$-th smallest order statistics of $\{P_3,\dots,P_n\}$ and $\{Q_3,\dots,Q_n\}$, respectively. Then
+the per-query overlap at query $1$ satisfies
+\begin{equation}\label{eq:loo-copula}
+  \frac{1}{k}\,\E\bigl[\,|N_k^X(1)\cap N_k^Y(1)| \mid x_1, y_1\,\bigr]
+  = \frac{m}{k}\,\E\Bigl[\bar C\bigl(P_{(k)}^{(-2)},\, Q_{(k)}^{(-2)}\bigr) \;\Big|\; x_1, y_1\Bigr],
+\end{equation}
+and taking expectations over $(x_1,y_1)$ gives
+$\E[\mkNN_k(X,Y)] = \frac{m}{k}\,\E[\bar C(P_{(k)}^{(-2)}, Q_{(k)}^{(-2)})]$.
+\uses{eq:mknn-def}\end{lemma}
+
+\begin{proof}
+By conditional exchangeability of $j\in\{2,\dots,n\}$ given $(x_1,y_1)$,
+$\frac{1}{k}\E[|N_k^X(1)\cap N_k^Y(1)|\mid x_1,y_1] = \frac{m}{k}\PP(2\in N_k^X(1)\cap N_k^Y(1)\mid x_1,y_1)$.
+Almost surely there are no ties, so $2\in N_k^X(1)$ if and only if strictly fewer than $k$ indices in
+$\{3,\dots,n\}$ have $P_j < P_2$, which is equivalent to $P_2 < P_{(k)}^{(-2)}$. Likewise
+$2\in N_k^Y(1)$ if and only if $Q_2 < Q_{(k)}^{(-2)}$. Because $(P_2,Q_2)$ is conditionally independent of
+$\{(P_j,Q_j)\}_{j=3}^n$ given $(x_1,y_1)$, conditioning on $(P_{(k)}^{(-2)}, Q_{(k)}^{(-2)})$ yields
+\eqref{eq:loo-copula}. Averaging over $(x_1,y_1)$ and using exchangeability of $(x_i,y_i)_{i=1}^n$ in
+\eqref{eq:mknn-def} gives the unconditional expectation identity.
+\end{proof}\uses{eq:mknn-def,eq:loo-copula}
+
+Let $\Phi$ and $\phi$ denote the standard normal distribution and density functions, $\bar\Phi \coloneqq 1-\Phi$,
+and for $r\in(-1,1)$ let $\bar\Phi_r(u,v) \coloneqq \PP(U>u,\, V>v)$ where $(U,V)$ is standard bivariate normal
+with correlation $r$.
+
+\begin{lemma}[Bivariate normal Mills ratio bounds]\label{lem:savage-mills}
+Let $r\in(0,1)$ and let $u,v\in\R$ satisfy $u-rv > 0$ and $v-ru > 0$. Set
+\[
+  M_r(u,v) \coloneqq \frac{(1-r^2)^{3/2}}{2\pi(u-rv)(v-ru)}\exp\!\left(-\frac{u^2-2ruv+v^2}{2(1-r^2)}\right).
+\]
+Then
+\begin{equation}\label{eq:savage-bounds}
+  \left(1 - \frac{1-r^2}{(u-rv)^2} - \frac{1-r^2}{(v-ru)^2} + \frac{r(1-r^2)}{(u-rv)(v-ru)}\right) M_r(u,v)
+  \le \bar\Phi_r(u,v) \le M_r(u,v).
+\end{equation}
+\uses{sec:sibuya-cka}\end{lemma}\ReaderCites{savage1962}
+
+\begin{proof}
+Substitute $U=u+s$ and $V=v+t$ with $s,t\ge 0$ in the bivariate normal density. Expanding the exponent gives
+\[
+  \frac{(u+s)^2-2r(u+s)(v+t)+(v+t)^2}{2(1-r^2)}
+  = \frac{u^2-2ruv+v^2}{2(1-r^2)} + a s + b t + q(s,t),
+\]
+where $a \coloneqq (u-rv)/(1-r^2) > 0$, $b \coloneqq (v-ru)/(1-r^2) > 0$, and
+$q(s,t) \coloneqq (s^2-2rst+t^2)/(2(1-r^2)) \ge 0$. Since $1 - q(s,t) \le e^{-q(s,t)} \le 1$, integrating
+against $e^{-as-bt}\,\dd s\,\dd t$ over $[0,\infty)^2$ and using $\int_0^\infty s^2 e^{-as}\,\dd s = 2/a^3$,
+$\int_0^\infty s e^{-as}\,\dd s = 1/a^2$, and $\int_0^\infty e^{-as}\,\dd s = 1/a$ yields \eqref{eq:savage-bounds};
+see \cite{savage1962}.
+\end{proof}\uses{eq:savage-bounds}
+
+\begin{theorem}[Exact bivariate normal mutual $k$-NN law]\label{thm:bvn-mknn}\evidence{verify_sibuya_mknn}
+Fix an integer $k\ge 1$ and $r\in(0,1)$. Let $(U_j,V_j)_{j=1}^m$ be i.i.d.\ standard bivariate normal with
+correlation $r$, and let $\mkNN_k^{\mathrm{BVN}}(m,r)$ denote the fraction of indices in the top $k$ of both
+$(U_j)_{j=1}^m$ and $(V_j)_{j=1}^m$. Then as $m\to\infty$,
+\begin{equation}\label{eq:bvn-mknn}
+  \E\bigl[\mkNN_k^{\mathrm{BVN}}(m,r)\bigr]
+  = \bigl(1+o(1)\bigr)\, C_k(r)\, \frac{(1+r)^{3/2}}{\sqrt{1-r}}\,
+    (2\pi)^{-\frac{r}{1+r}}\, (2\log m)^{-\frac{r}{1+r}}\, \left(\frac{k}{m}\right)^{\frac{1-r}{1+r}},
+\end{equation}
+uniformly for $r$ in compact subsets of $(0,1)$, where the Gamma-moment prefactor is
+\begin{equation}\label{eq:gamma-prefactor}
+  C_k(r) \coloneqq \left(\frac{\Gamma\bigl(k + \frac{1}{1+r}\bigr)}{\Gamma(k)\,k^{\frac{1}{1+r}}}\right)^2
+  \in \left(\frac{\pi}{4},\, 1\right).
+\end{equation}
+Moreover, $C_k(r)$ is strictly increasing in $k$ with $\lim_{k\to\infty} C_k(r) = 1$, and at $r=0$ one has the
+exact null identity $\E[\mkNN_k^{\mathrm{BVN}}(m,0)] = k/m$.
+\uses{lem:loo-copula,lem:savage-mills}\end{theorem}\ReaderCites{sibuya1960,ledford-tawn1996,groger2026aristotelian}
+
+\begin{proof}
+The $r=0$ identity follows immediately from Lemma~\ref{lem:loo-copula} with $\bar C(u,v)=uv$ and
+$\E[P_{(k)}^{(-1)}]=\E[Q_{(k)}^{(-1)}]=k/m$ (cf.\ \cite[Proposition~4.2]{groger2026aristotelian}), where for
+$(U_j,V_j)_{j=1}^m$ we leave out index $j=1$ and let $P_{(k)}^{(-1)}, Q_{(k)}^{(-1)}$ be the $k$-th smallest
+of $\{P_2,\dots,P_m\}$ and $\{Q_2,\dots,Q_m\}$. For $r\in(0,1)$, set
+$N \coloneqq m-1$, $\alpha_m \coloneqq N P_{(k)}^{(-1)}$, and $\beta_m \coloneqq N Q_{(k)}^{(-1)}$, where
+$P_j = \bar\Phi(U_j)$ and $Q_j = \bar\Phi(V_j)$. By Lemma~\ref{lem:loo-copula},
+\[
+  \E\bigl[\mkNN_k^{\mathrm{BVN}}(m,r)\bigr]
+  = \frac{m}{k}\,\E\bigl[\bar\Phi_r(u_m, v_m)\bigr],
+  \qquad u_m \coloneqq \bar\Phi^{-1}(\alpha_m/N),\quad v_m \coloneqq \bar\Phi^{-1}(\beta_m/N).
+\]
+
+\emph{Step 1: Joint convergence of $(\alpha_m,\beta_m)$.}
+Fix $a,b>0$ and let $u_N \coloneqq \bar\Phi^{-1}(a/N)$, $v_N \coloneqq \bar\Phi^{-1}(b/N)$. Let
+$M_X \coloneqq \sum_{j=2}^m \1\{U_j>u_N\}$, $M_Y \coloneqq \sum_{j=2}^m \1\{V_j>v_N\}$, and
+$M_{XY} \coloneqq \sum_{j=2}^m \1\{U_j>u_N,\, V_j>v_N\}$. Since $u_N, v_N = \sqrt{2\log N} + O((\log N)^{-1/2})$,
+Lemma~\ref{lem:savage-mills} yields $\E[M_{XY}] = N\bar\Phi_r(u_N,v_N) = O(N^{-(1-r)/(1+r)}) \to 0$, so
+$\PP(M_{XY}\ge 1)\to 0$ (Sibuya's tail independence \cite{sibuya1960}). On $\{M_{XY}=0\}$, $(M_X,M_Y)$ coincides
+with the disjoint-event counts from a $\operatorname{Multinomial}(N; p_A, p_B, 1-p_A-p_B)$ with $Np_A\to a$ and $Np_B\to b$, which
+converges in distribution to independent $\operatorname{Poisson}(a)$ and $\operatorname{Poisson}(b)$ variables.
+Because $\{\alpha_m > a,\, \beta_m > b\} = \{M_X \le k-1,\, M_Y \le k-1\}$, we obtain
+\[
+  \PP(\alpha_m>a,\, \beta_m>b) \longrightarrow \PP(G_k>a)\,\PP(G_k'>b),
+\]
+where $G_k, G_k' \stackrel{\text{i.i.d.}}{\sim} \operatorname{Gamma}(k,1)$. Hence $(\alpha_m,\beta_m)\xrightarrow{d}(G_k,G_k')$.
+
+\emph{Step 2: Pointwise asymptotics and uniform integrability.}
+Pick $\delta \coloneqq (1-r^2)/(4r^2) > 0$, and define
+\[
+  W_m \coloneqq N^{\frac{2}{1+r}} (2\log N)^{\frac{r}{1+r}} \bar\Phi_r(u_m,v_m), \qquad
+  \mathcal{E}_m \coloneqq \bigl\{N^{-\delta} \le \alpha_m, \beta_m \le (\log N)^2\bigr\}.
+\]
+On $\mathcal{E}_m$, the univariate Mills ratio asymptotic
+$\bar\Phi(u) = (1+O(u^{-2}))(\sqrt{2\pi}\,u)^{-1} e^{-u^2/2}$ yields
+\[
+  u_m^2 = 2\log N - \log(4\pi\log N) - 2\log\alpha_m + O(1)
+\]
+uniformly on $\mathcal{E}_m$ (with $+o(1)$ whenever $\log\alpha_m = o(\log N)$), and analogously for $v_m^2$, so
+$u_m/v_m \in [\sqrt{1+\delta}^{-1} - o(1),\, \sqrt{1+\delta} + o(1)] \subset (r, 1/r)$.
+Thus $u_m - r v_m \ge c_r \sqrt{2\log N}$ and $v_m - r u_m \ge c_r \sqrt{2\log N}$ on $\mathcal{E}_m$ for a
+constant $c_r>0$. Using the identity
+\[
+  u_m^2 - 2r u_m v_m + v_m^2 = (1-r)(u_m^2+v_m^2) + r(u_m-v_m)^2 \ge (1-r)(u_m^2+v_m^2)
+\]
+in Lemma~\ref{lem:savage-mills}, we obtain on $\mathcal{E}_m$ both:
+(i) the pointwise convergence
+\[
+  W_m \xrightarrow{d} \frac{(1+r)^{3/2}}{\sqrt{1-r}}\,(2\pi)^{-\frac{r}{1+r}}\,(G_k G_k')^{\frac{1}{1+r}}
+\]
+(since $u_m - v_m = O((\log N)^{-1/2})$ for fixed $(\alpha_m,\beta_m)$, so $r(u_m-v_m)^2 = o(1)$); and
+(ii) the envelope $W_m \1_{\mathcal{E}_m} \le C_r' (\alpha_m\beta_m)^{\frac{1}{1+r}}$ for a constant $C_r'$
+depending only on $r$ (uniform on compact subsets of $(0,1)$). Since $\alpha_m \stackrel{d}{=} \beta_m \sim
+N\cdot\operatorname{Beta}(k, N-k+1)$, all positive moments of $\alpha_m$ and $\beta_m$ are uniformly bounded in
+$m$, so $\sup_m \E[(W_m\1_{\mathcal{E}_m})^{1+\eta}] < \infty$ for small $\eta>0$ by Cauchy--Schwarz. Hence
+$W_m\1_{\mathcal{E}_m}$ is uniformly integrable and
+\[
+\begin{aligned}
+  \E[W_m\1_{\mathcal{E}_m}] &\longrightarrow
+  \frac{(1+r)^{3/2}}{\sqrt{1-r}}\,(2\pi)^{-\frac{r}{1+r}}\,
+  \E\bigl[G_k^{\frac{1}{1+r}}\bigr]\E\bigl[(G_k')^{\frac{1}{1+r}}\bigr] \\
+  &= \frac{(1+r)^{3/2}}{\sqrt{1-r}}\,(2\pi)^{-\frac{r}{1+r}}\,
+    \left(\frac{\Gamma\bigl(k+\frac{1}{1+r}\bigr)}{\Gamma(k)}\right)^2.
+\end{aligned}
+\]
+
+\emph{Step 3: Neglected complement $\mathcal{E}_m^c$.}
+On $\{\max(\alpha_m,\beta_m) > (\log N)^2\}$, $\bar\Phi_r(u_m,v_m) \le 1$, while the Beta tail satisfies
+$\PP(\alpha_m > (\log N)^2) \le C_k (\log N)^{2(k-1)} \exp(-(\log N)^2)$, which decays super-polynomially in $N$
+and dominates $N^{2/(1+r)}(2\log N)^{r/(1+r)}$.
+On $\{\alpha_m < N^{-\delta},\, \beta_m \le (\log N)^2\}$, we have $u_m \ge \sqrt{2(1+\delta)\log N}(1-o(1))$ and
+$v_m \ge \sqrt{2\log N}(1-o(1)) > 0$. Since $U+V\sim\mathcal{N}(0, 2(1+r))$, the Chernoff bound gives
+\[
+  \bar\Phi_r(u_m, v_m) \le \PP(U+V > u_m+v_m) \le \exp\!\left(-\frac{(u_m+v_m)^2}{4(1+r)}\right)
+  \le N^{-\frac{2}{1+r} - \frac{\delta}{2(1+r)}}
+\]
+for all large $N$ because $(\sqrt{1+\delta}+1)^2/2 > 2 + \delta/2$. By symmetry, the same holds on
+$\{\beta_m < N^{-\delta},\, \alpha_m \le (\log N)^2\}$. Thus $\E[W_m\1_{\mathcal{E}_m^c}] \to 0$.
+Multiplying by $\frac{m}{k} N^{-\frac{2}{1+r}}(2\log N)^{-\frac{r}{1+r}}$ and noting $m/N\to 1$ yields
+\eqref{eq:bvn-mknn}--\eqref{eq:gamma-prefactor}, uniformly on compact subsets of $(0,1)$ via subsequence compactness.
+
+Finally, write $\theta \coloneqq 1/(1+r) \in (1/2, 1)$. Strict concavity of $x\mapsto x^\theta$ gives $C_k(r) < 1$
+by Jensen's inequality. For strict monotonicity in $k$, $\sqrt{C_{k+1}(r)/C_k(r)} = (1 + \theta/k)/(1+1/k)^\theta > 1$
+by Bernoulli's inequality for $\theta \in (0,1)$. Since $\Gamma$ is strictly increasing on $[3/2, 2]$,
+$C_1(r) = \Gamma(1+\theta)^2 > \Gamma(3/2)^2 = \pi/4$, and Stirling's formula gives $C_k(r)\to 1$ as $k\to\infty$.
+\end{proof}\uses{lem:loo-copula,lem:savage-mills,eq:bvn-mknn,eq:gamma-prefactor}
+
+We now lift Theorem~\ref{thm:bvn-mknn} to high-dimensional Gaussian representations. Let $(x_i,y_i)_{i=1}^n$ be
+i.i.d.\ centered jointly Gaussian in $\R^{p_1}\times\R^{p_2}$ with covariance blocks $\Sigma_X = \E[x_1 x_1^\top]$,
+$\Sigma_Y = \E[y_1 y_1^\top]$, and $\Sigma_{XY} = \E[x_1 y_1^\top]$. Define the population linear CKA
+\begin{equation}\label{eq:pop-cka}
+  r \coloneqq \CKA_\infty(X,Y) \coloneqq \frac{\|\Sigma_{XY}\|_F^2}{\|\Sigma_X\|_F\,\|\Sigma_Y\|_F} \in [0,1],
+\end{equation}
+the second- and fourth-moment effective ranks $r_2(\Sigma) \coloneqq (\tr\Sigma)^2/\|\Sigma\|_F^2$ and
+$r_4(\Sigma) \coloneqq \|\Sigma\|_F^4 / \|\Sigma\|_{S_4}^4$, and the first- and second-order stable ranks
+$\sr_1(\Sigma) \coloneqq \tr(\Sigma)/\|\Sigma\|_{\mathrm{op}}$ and
+$\sr_2(\Sigma) \coloneqq \|\Sigma\|_F^2/\|\Sigma\|_{\mathrm{op}}^2$. Note that $\sqrt{r_4(\Sigma)} \le \sr_2(\Sigma) \le r_4(\Sigma)$.
+
+\begin{lemma}[Concentration of conditional correlation]\label{lem:corr-conc}
+In the centered jointly Gaussian model above with $r = \CKA_\infty(X,Y) \in (0,1)$, conditional on $(x_1,y_1)$
+the gallery inner-product pairs $(\langle x_1,x_j\rangle, \langle y_1,y_j\rangle)_{j=2}^n$ are i.i.d.\ centered
+bivariate normal with correlation
+\begin{equation}\label{eq:cond-corr}
+  R(x_1,y_1) \coloneqq \frac{x_1^\top \Sigma_{XY} y_1}{\sqrt{(x_1^\top \Sigma_X x_1)(y_1^\top \Sigma_Y y_1)}}.
+\end{equation}
+Let $r_{4,\min} \coloneqq \min(r_4(\Sigma_X), r_4(\Sigma_Y))$ and
+$s_{\min} \coloneqq \min(\sr_2(\Sigma_X), \sr_2(\Sigma_Y))$. There exists an absolute constant $c_0 > 0$ such that
+for all $t \in (0, 1/2)$,
+\begin{equation}\label{eq:corr-hw}
+  \PP\bigl(|R(x_1,y_1) - r| > t\bigr)
+  \le 8\exp\!\left(-c_0 \min\bigl(r_{4,\min}\, t^2,\; s_{\min}\, t\bigr)\right).
+\end{equation}
+\uses{eq:pop-cka}\end{lemma}\ReaderCites{laurent-massart2000}
+
+\begin{proof}
+Since $R(x_1,y_1)$ is scale-invariant in $x_1$ and $y_1$, rescale so $\|\Sigma_X\|_F = \|\Sigma_Y\|_F = 1$.
+Conditional on $(x_1,y_1)$, each $(x_j,y_j)$ ($j\ge 2$) is independent of $(x_1,y_1)$, so
+$(\langle x_1,x_j\rangle, \langle y_1,y_j\rangle)$ is centered bivariate normal with variances
+$x_1^\top \Sigma_X x_1$, $y_1^\top \Sigma_Y y_1$ and covariance $x_1^\top \Sigma_{XY} y_1$, giving \eqref{eq:cond-corr}.
+Moreover, $\E[x_1^\top \Sigma_X x_1] = \|\Sigma_X\|_F^2 = 1$, $\E[y_1^\top \Sigma_Y y_1] = \|\Sigma_Y\|_F^2 = 1$, and
+$\E[x_1^\top \Sigma_{XY} y_1] = \tr(\Sigma_{XY}\Sigma_{XY}^\top) = \|\Sigma_{XY}\|_F^2 = r$.
+
+Write $(x_1,y_1) = \Sigma^{1/2} g$ with $g\sim\mathcal{N}(0,I_{p_1+p_2})$, where $\Sigma$ is the joint covariance
+matrix. Then $x_1^\top \Sigma_X x_1 = g^\top M_X g$, $y_1^\top \Sigma_Y y_1 = g^\top M_Y g$, and
+$x_1^\top \Sigma_{XY} y_1 = g^\top M_{XY} g$ are Gaussian quadratic forms in symmetric matrices where $M_X, M_Y \succeq 0$
+satisfy $\|M_X\|_F = \|\Sigma_X\|_{S_4}^2 = r_4(\Sigma_X)^{-1/2}$, $\|M_X\|_{\mathrm{op}} = \|\Sigma_X\|_{\mathrm{op}}^2 = \sr_2(\Sigma_X)^{-1}$
+(and analogously for $M_Y$). Writing $\Sigma_{XY} = \Sigma_X^{1/2} K \Sigma_Y^{1/2}$ with $\|K\|_{\mathrm{op}}\le 1$,
+we have $x_1^\top\Sigma_{XY} y_1 = g_1^\top \Sigma_X K \Sigma_Y (K^\top g_1 + (I-K^\top K)^{1/2} g_2)$ for
+independent standard Gaussians $g_1,g_2$, whence by Schatten--H\"older
+$\|M_{XY}\|_F \le 2\|\Sigma_X K \Sigma_Y\|_F \le 2\|\Sigma_X\|_{S_4}\|\Sigma_Y\|_{S_4} \le 2 r_{4,\min}^{-1/2}$
+and $\|M_{XY}\|_{\mathrm{op}} \le 2\|\Sigma_X\|_{\mathrm{op}}\|\Sigma_Y\|_{\mathrm{op}} \le 2 s_{\min}^{-1}$.
+Decompose the symmetric matrix $M_{XY} = M_{XY}^+ - M_{XY}^-$ into its positive and negative semidefinite parts,
+which satisfy $\|M_{XY}^\pm\|_F \le \|M_{XY}\|_F$ and $\|M_{XY}^\pm\|_{\mathrm{op}} \le \|M_{XY}\|_{\mathrm{op}}$.
+Applying the PSD Gaussian quadratic-form tail bound of Laurent and Massart \cite[Lemma~1]{laurent-massart2000}
+to $M_X$, $M_Y$, $M_{XY}^+$, and $M_{XY}^-$ gives
+$\PP(|g^\top M_X g - 1| > u) \le 2\exp(-c'\min(r_{4,\min}u^2, s_{\min}u))$, the same for $M_Y$, and
+$\PP(|g^\top M_{XY} g - r| > u) \le 4\exp(-c'\min(r_{4,\min}u^2, s_{\min}u))$ for an absolute constant $c'>0$.
+On the intersection of these three events with $u = t/4 < 1/8$, elementary ratio perturbation gives
+$|R(x_1,y_1) - r| \le \frac{4}{7}t < t$, proving \eqref{eq:corr-hw}.
+\end{proof}\uses{eq:pop-cka,eq:cond-corr,eq:corr-hw}
+
+\begin{theorem}[High-effective-rank Sibuya--CKA law]\label{thm:sibuya-cka}\evidence{verify_sibuya_mknn}
+Fix an integer $k\ge 1$. Consider a sequence of centered jointly Gaussian distributions on $\R^{p_1}\times\R^{p_2}$
+with population linear CKA $r = \CKA_\infty(X,Y)$ staying in a compact subset of $(0,1)$.
+\begin{enumerate}
+\item[(a)] \emph{(Inner product)} If $r_{4,\min} / (\log n)^2 \to \infty$ and $s_{\min} / \log n \to \infty$ as
+$n\to\infty$, then
+\begin{equation}\label{eq:sibuya-cka}
+  \E\bigl[\mkNN_k^{\mathrm{IP}}(X,Y)\bigr]
+  = \bigl(1+o(1)\bigr)\, C_k(r)\, \frac{(1+r)^{3/2}}{\sqrt{1-r}}\,
+    (2\pi)^{-\frac{r}{1+r}}\, (2\log n)^{-\frac{r}{1+r}}\, \left(\frac{k}{n}\right)^{\frac{1-r}{1+r}},
+\end{equation}
+with $C_k(r)$ as in \eqref{eq:gamma-prefactor}.
+\item[(b)] \emph{(Cosine similarity)} If in addition $r_2(\Sigma_X), r_2(\Sigma_Y) \gg (\log n)^3$
+and $\sr_1(\Sigma_X), \sr_1(\Sigma_Y) \gg (\log n)^3$ (in particular, in the isotropic model
+$\Sigma_X = \Sigma_Y = I_d$, $\Sigma_{XY} = \rho I_d$ with $r=\rho^2$ whenever $d/(\log n)^3\to\infty$), then
+$\E[\mkNN_k^{\mathrm{cos}}(X,Y)]$ obeys the identical asymptotic formula \eqref{eq:sibuya-cka}.
+\end{enumerate}
+\uses{thm:bvn-mknn,lem:corr-conc}\end{theorem}\ReaderCites{sibuya1960,ledford-tawn1996,koepke2026plato}
+
+\begin{proof}
+\emph{Part (a).} By Lemmas~\ref{lem:loo-copula} and~\ref{lem:corr-conc},
+$\E[\mkNN_k^{\mathrm{IP}}(X,Y)] = \E[g_n(R(x_1,y_1))]$, where
+$g_n(\rho) \coloneqq \E[\mkNN_k^{\mathrm{BVN}}(n-1,\rho)]$. Fix $\delta_0 \coloneqq \frac{1}{2}\min(r, 1-r) > 0$.
+By Theorem~\ref{thm:bvn-mknn}, uniformly for $\rho \in [r-\delta_0, r+\delta_0]$,
+\[
+  \frac{g_n(\rho)}{g_n(r)}
+  = \bigl(1+o(1)\bigr)\frac{C_k(\rho)\psi(\rho)}{C_k(r)\psi(r)}
+    \exp\!\left(\frac{2(\rho-r)}{(1+r)(1+\rho)}\log n + O\bigl(|\rho-r|\log\log n\bigr)\right),
+\]
+where $\psi(\rho) \coloneqq (1+\rho)^{3/2}(1-\rho)^{-1/2}(2\pi)^{-\rho/(1+\rho)} k^{(1-\rho)/(1+\rho)}$.
+Split the expectation into three regions:
+(i) $|R - r| \le \eta_n$ with $\eta_n \coloneqq \max\bigl(r_{4,\min}^{-1/2}, s_{\min}^{-1}\bigr)\cdot\omega_n$,
+where $\omega_n \to \infty$ slowly enough that $\eta_n \log n \to 0$ (possible since $r_{4,\min} \gg (\log n)^2$
+and $s_{\min} \gg \log n$). On $\{|R-r|\le\eta_n\}$, we have $\PP(|R-r|>\eta_n)\to 0$ and
+$g_n(R)/g_n(r) = 1 + o(1)$ uniformly, so $\E[g_n(R)\1\{|R-r|\le\eta_n\}]/g_n(r) \to 1$.
+(ii) $\eta_n < |R-r| \le \delta_0$: here $g_n(R)/g_n(r) \le C_1 \exp(c_1 |R-r|\log n)$ for constants $C_1, c_1>0$.
+Integrating by parts against the tail bound \eqref{eq:corr-hw},
+\[
+\begin{aligned}
+  \frac{\E[g_n(R)\1\{\eta_n < |R-r| \le \delta_0\}]}{g_n(r)}
+  &\le 8 C_1 \int_{\eta_n}^{\delta_0} c_1\log n \exp\!\bigl(c_1 t\log n - c_0\min(r_{4,\min}t^2,\, s_{\min}t)\bigr)\,\dd t \\
+  &\quad + 8 C_1 \exp\!\bigl(c_1\eta_n\log n - c_0\min(r_{4,\min}\eta_n^2,\, s_{\min}\eta_n)\bigr).
+\end{aligned}
+\]
+Since $r_{4,\min} \gg (\log n)^2$ and $s_{\min} \gg \log n$, for all large $n$ and all $t \ge \eta_n$ we have
+$c_0 r_{4,\min} t^2 \ge 2 c_1 t\log n$ and $c_0 s_{\min} t \ge 2 c_1 t\log n$, so the exponent is at most
+$-\frac{1}{2} c_0 \min(r_{4,\min} t^2, s_{\min} t)$. Splitting the integral into the quadratic and linear regimes yields
+\begin{align*}
+  \int_{\eta_n}^{\delta_0} c_1\log n\, e^{-\frac{1}{2}c_0\min(r_{4,\min}t^2,\, s_{\min}t)}\,\dd t
+  &\le \int_{\eta_n}^\infty c_1\log n\, e^{-\frac{1}{2}c_0 r_{4,\min}t^2}\,\dd t \\
+  &\quad + \int_{\eta_n}^\infty c_1\log n\, e^{-\frac{1}{2}c_0 s_{\min}t}\,\dd t \\
+  &\le \frac{c_1\log n}{c_0 r_{4,\min}\eta_n}\, e^{-\frac{1}{2}c_0 r_{4,\min}\eta_n^2}
+       + \frac{2 c_1\log n}{c_0 s_{\min}}\, e^{-\frac{1}{2}c_0 s_{\min}\eta_n},
+\end{align*}
+which tends to $0$ since $r_{4,\min}\eta_n^2 \ge \omega_n^2 \to \infty$, $s_{\min}\eta_n \ge \omega_n \to \infty$,
+$\frac{\log n}{r_{4,\min}\eta_n} \le \frac{\log n}{\sqrt{r_{4,\min}}\omega_n} \to 0$, and $\frac{\log n}{s_{\min}} \to 0$.
+The boundary term is likewise $O(e^{-\frac{1}{2}c_0\omega_n}) \to 0$.
+(iii) $|R-r| > \delta_0$: since $g_n(R)\le 1$ and $g_n(r) \ge c_2 n^{-1}$,
+$\E[g_n(R)\1\{|R-r|>\delta_0\}]/g_n(r) \le 8 c_2^{-1} n \exp(-c_0\min(r_{4,\min}\delta_0^2, s_{\min}\delta_0)) \to 0$
+because $\min(r_{4,\min}\delta_0^2, s_{\min}\delta_0)/\log n \to \infty$. Combining (i)--(iii) proves \eqref{eq:sibuya-cka}.
+
+\emph{Part (b).} Conditional on $(x_1,y_1)$, ranking gallery items $j\ge 2$ by cosine similarity is identical to
+ranking them by $U_j / (\|x_j\|/\sqrt{\tr\Sigma_X})$ and $V_j / (\|y_j\|/\sqrt{\tr\Sigma_Y})$, where
+$(U_j,V_j)$ are the standardized bivariate normal inner products from Lemma~\ref{lem:corr-conc}. By
+\cite[Lemma~1]{laurent-massart2000} applied to $\|x_j\|^2 = g_j^\top \Sigma_X g_j$, a union bound over $j\in\{2,\dots,n\}$
+shows that the event
+\[
+  \mathcal{A}_n \coloneqq \Bigl\{\max_{2\le j\le n} \Bigl|\frac{\|x_j\|}{\sqrt{\tr\Sigma_X}} - 1\Bigr| \le \zeta_n,\;
+  \max_{2\le j\le n} \Bigl|\frac{\|y_j\|}{\sqrt{\tr\Sigma_Y}} - 1\Bigr| \le \zeta_n\Bigr\}
+\]
+with $\zeta_n \coloneqq C\sqrt{\log n / \min(r_2(\Sigma_X), r_2(\Sigma_Y))} + C\log n / \min(\sr_1(\Sigma_X), \sr_1(\Sigma_Y))$
+satisfies $\PP(\mathcal{A}_n^c) \le n^{-3}$ for sufficiently large constant $C$. By hypothesis,
+$\zeta_n \log n \to 0$. On $\mathcal{A}_n$ (for $\zeta_n \le 1/3$ and $U_{(k)}^{(-2)}>0, V_{(k)}^{(-2)}>0$, which holds with probability
+$1 - O(n^{-3})$), $(1+\zeta_n)/(1-\zeta_n) \le 1+3\zeta_n$ and $(1-\zeta_n)/(1+\zeta_n) \ge 1-3\zeta_n$, so
+the top-$k$ cosine thresholds are sandwiched between $(1\pm 3\zeta_n)U_{(k)}^{(-2)}$ and
+$(1\pm 3\zeta_n)V_{(k)}^{(-2)}$. Removing the indicator of $\mathcal{A}_n$ via the union bound
+$\PP(\mathcal{A}_n^c) \le n^{-3}$ restores conditional independence of $(U_2,V_2)$ from
+$(U_{(k)}^{(-2)}, V_{(k)}^{(-2)})$ given $(x_1,y_1)$. In the leave-one-out representation of
+Lemma~\ref{lem:loo-copula}, shifting thresholds $(u_m,v_m)$ by a multiplicative factor $1\pm 3\zeta_n$
+multiplies $\bar\Phi_r(u_m,v_m)$ by $\exp(\pm O(\zeta_n \log n)) = 1 + o(1)$ uniformly on the good event
+$\mathcal{E}_m$ of Theorem~\ref{thm:bvn-mknn}, while the shifted-threshold contributions on $\mathcal{E}_m^c$
+and $\{|R-r|>\delta_0\}$ remain $o(g_n(r))$ by the same tail bounds as in Theorem~\ref{thm:bvn-mknn} Step~3 and
+Part~(a). Hence $\E[\mkNN_k^{\mathrm{cos}}(X,Y)] = (1+o(1))\E[\mkNN_k^{\mathrm{IP}}(X,Y)]$, completing the proof.
+\end{proof}\uses{lem:loo-copula,thm:bvn-mknn,lem:corr-conc,eq:sibuya-cka}
+
+The requirement $r_{4,\min} \gg (\log n)^2$ in Theorem~\ref{thm:sibuya-cka}(a) cannot be weakened to
+$r_2(\Sigma) \gg \log n$, for two distinct reasons: first, a single spike can make $r_2\to\infty$ while $r_4=O(1)$;
+second, even in the isotropic model where $r_2 = r_4 = d$, the scale $d \asymp (\log n)^2$ is a sharp critical
+boundary with an exact log-normal amplification factor.
+
+\begin{proposition}[Spiked counterexample to $r_2 \gg \log n$]\label{prop:spiked-counterexample}\evidence{verify_sibuya_mknn}
+Let $p\to\infty$ and define $\Sigma_X = \Sigma_Y = \operatorname{diag}(1, p^{-3/4}, \dots, p^{-3/4})\in\R^{p\times p}$
+and $\Sigma_{XY} = \rho\Sigma_X$ with $\rho\in(0,1)$ (so $r = \CKA_\infty = \rho^2$). Then
+$r_2(\Sigma_X) = \Theta(p^{1/2})\to\infty$ whereas $r_4(\Sigma_X) \to 1$. As $p\to\infty$ first and then
+$n\to\infty$, the conditional correlation $R(x_1,y_1)$ converges in distribution to $\rho\,\operatorname{sgn}(g_{1,1}h_{1,1})$
+where $(g_{1,1},h_{1,1})$ is standard bivariate normal with correlation $\rho$, so
+\[
+  \liminf_{n\to\infty} \frac{\lim_{p\to\infty}\E[\mkNN_k^{\mathrm{IP}}(X,Y)]}{n^{-\frac{1-\rho}{1+\rho}} (2\log n)^{-\frac{\rho}{1+\rho}}} > 0.
+\]
+Thus $\E[\mkNN_k^{\mathrm{IP}}(X,Y)]$ decays at exponent $(1-\rho)/(1+\rho)$, strictly slower than the
+Sibuya--CKA exponent $(1-\rho^2)/(1+\rho^2)$, even when $r_2(\Sigma_X) \gg (\log n)^A$ for any $A>0$.
+\uses{thm:bvn-mknn,lem:corr-conc}\end{proposition}
+
+\begin{proof}
+Direct summation gives $\tr\Sigma_X = 1 + (p-1)p^{-3/4} \sim p^{1/4}$, $\|\Sigma_X\|_F^2 = 1 + (p-1)p^{-3/2} \to 1$,
+and $\|\Sigma_X\|_{S_4}^4 = 1 + (p-1)p^{-3} \to 1$, so $r_2(\Sigma_X)\sim p^{1/2}$ and $r_4(\Sigma_X)\to 1$.
+In \eqref{eq:cond-corr}, $x_1^\top\Sigma_X x_1 = g_{1,1}^2 + O_p(p^{-1/2})$,
+$y_1^\top\Sigma_Y y_1 = h_{1,1}^2 + O_p(p^{-1/2})$, and
+$x_1^\top\Sigma_{XY} y_1 = \rho g_{1,1} h_{1,1} + O_p(p^{-1/2})$, so
+$R(x_1,y_1) \xrightarrow{p} \rho\,\operatorname{sgn}(g_{1,1} h_{1,1})$. Since
+$\PP(g_{1,1} h_{1,1} > 0) = \frac{1}{2} + \frac{1}{\pi}\arcsin\rho > \frac{1}{2}$, conditioning on the positive-sign
+event and applying Theorem~\ref{thm:bvn-mknn} at correlation $\rho$ yields the stated lower bound.
+\end{proof}\uses{thm:bvn-mknn,lem:corr-conc,eq:cond-corr}
+
+\begin{theorem}[Exact critical crossover at $d = c(\log n)^2$]\label{thm:crossover}\evidence{verify_sibuya_mknn}
+Fix $k\ge 1$, $\rho\in(0,1)$ with $r = \rho^2$, and $c > 0$. In the isotropic correlated Gaussian model
+$\Sigma_X = \Sigma_Y = I_d$, $\Sigma_{XY} = \rho I_d$ with dimension $d = \lfloor c(\log n)^2\rfloor$, as
+$n\to\infty$,
+\begin{equation}\label{eq:crossover}
+\begin{aligned}
+  \E\bigl[\mkNN_k^{\mathrm{IP}}(X,Y)\bigr]
+  = \bigl(1+o(1)\bigr)\, &\exp\!\left(\frac{2 r (1-r)^2}{c (1+r)^4}\right)\,
+    C_k(r)\, \frac{(1+r)^{3/2}}{\sqrt{1-r}} \\
+  &\times (2\pi)^{-\frac{r}{1+r}}\, (2\log n)^{-\frac{r}{1+r}}\, \left(\frac{k}{n}\right)^{\frac{1-r}{1+r}}.
+\end{aligned}
+\end{equation}
+In particular, $d \gg (\log n)^2$ is both necessary and sufficient for the unamplified Sibuya--CKA law
+\eqref{eq:sibuya-cka} under inner-product similarity.
+\uses{thm:bvn-mknn,lem:corr-conc}\end{theorem}
+
+\begin{proof}
+In the isotropic model, $R(x_1,y_1) = \rho T$, where $T \coloneqq \langle x_1,y_1\rangle/(\|x_1\|\|y_1\|)$.
+By orthogonal invariance, write $y_1 = \rho x_1 + \sqrt{1-\rho^2}\,e$ with $e\sim\mathcal{N}(0,I_d)$ independent
+of $x_1$, and rotate so $x_1 = \|x_1\| e_1$. Then
+\[
+  T = \frac{S}{\sqrt{S^2+1}}, \qquad
+  S \coloneqq \frac{\rho U + \sqrt{1-\rho^2}\,Z}{\sqrt{1-\rho^2}\,V},
+\]
+where $U \coloneqq \|x_1\|\sim\chi_d$, $V \coloneqq \|e_{-1}\|\sim\chi_{d-1}$, and $Z \coloneqq e_1\sim\mathcal{N}(0,1)$
+are mutually independent. Writing $U = \sqrt{d}(1 + \xi_1/\sqrt{2d})$, $V = \sqrt{d}(1 + \xi_2/\sqrt{2d})$,
+and expanding $R = \rho S/\sqrt{S^2+1}$ around $(\xi_1,\xi_2,Z) = (0,0,0)$ yields
+\[
+  \Delta \coloneqq R - r = \frac{\rho(1-\rho^2)}{\sqrt{d}} \left(\frac{\rho(\xi_1-\xi_2)}{\sqrt{2}} + \sqrt{1-\rho^2}\,Z\right)
+  + O\!\left(\frac{1 + \xi_1^2 + \xi_2^2 + Z^2}{d}\right).
+\]
+Set $\sigma_R^2 \coloneqq r(1-r)^2 = \rho^2(1-\rho^2)^2$ and $\varepsilon_n \coloneqq (\log n)^{-2/3}$.
+By Theorem~\ref{thm:bvn-mknn}, on $\{|\Delta|\le\varepsilon_n\}$ we have
+\[
+  \frac{g_n(r+\Delta)}{g_n(r)}
+  = \bigl(1+o(1)\bigr) \exp\!\left(\frac{2\log n}{(1+r)^2}\,\Delta + O(\Delta^2\log n + |\Delta|\log\log n)\right),
+\]
+where $\Delta^2\log n \le (\log n)^{-1/3} = o(1)$ and $|\Delta|\log\log n = o(1)$ uniformly on $\{|\Delta|\le\varepsilon_n\}$.
+Moreover, $\frac{2\log n}{(1+r)^2}\cdot\frac{1}{\sqrt{d}} = \frac{2}{\sqrt{c}(1+r)^2} + O((\log n)^{-2})$, which is
+a bounded constant $\lambda \coloneqq 2/(\sqrt{c}(1+r)^2)$. On the event
+$\mathcal{B}_n \coloneqq \{|\xi_1|, |\xi_2|, |Z| \le (\log n)^{1/3}\}$, the remainder $O((1+\xi_1^2+\xi_2^2+Z^2)\log n / d)$
+is $O((\log n)^{-1/3}) = o(1)$ uniformly, while the exact log-densities of $\xi_1,\xi_2$ (from $\chi_d,\chi_{d-1}$)
+agree with the standard normal log-density up to $O((1+|\xi_i|^3)/\sqrt{d}) = O(1)$ with pointwise convergence to
+$\mathcal{N}(0,1)$. Evaluating the Gaussian moment generating function of the standard normal limit
+$\frac{\rho(\xi_1-\xi_2)}{\sqrt{2}} + \sqrt{1-\rho^2}\,Z \xrightarrow{d} \mathcal{N}(0, 1)$ at parameter
+$\lambda\rho(1-\rho^2)$ gives
+\[
+  \E\Bigl[\exp\bigl(\lambda\sqrt{d}\,\Delta\bigr)\,\1_{\mathcal{B}_n}\Bigr]
+  \longrightarrow \exp\!\left(\frac{1}{2}\lambda^2 \sigma_R^2\right)
+  = \exp\!\left(\frac{2 r (1-r)^2}{c (1+r)^4}\right).
+\]
+On the complement $\{|\Delta|>\varepsilon_n\} \cup \mathcal{B}_n^c$, Lemma~\ref{lem:corr-conc} (with
+$r_{4,\min} = s_{\min} = d = \lfloor c(\log n)^2\rfloor$) gives
+$\PP(|\Delta|>t) \le 8\exp(-c_0 c(\log n)^2 t^2)$ for $t\le 1/2$, while $c_0 c(\log n)^2 \varepsilon_n^2 = c_0 c(\log n)^{2/3} \gg \varepsilon_n\log n = (\log n)^{1/3}$.
+Hence the complement contributes $O(\exp(-c'(\log n)^{2/3})) = o(1)$ to $\E[g_n(R)]/g_n(r)$. Combining both
+regions establishes \eqref{eq:crossover}.
+\end{proof}\uses{thm:bvn-mknn,lem:corr-conc,eq:crossover}

@@ -1,0 +1,1011 @@
+\part{Sibuya--CKA Gallery-Size Law, Dimension Reversal, and Heavy-Tail Escape}\label{part:sibuya-law-and-neighbor-alignment}
+\begingroup
+\newcommand{\PP}{\mathbb P}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\CKA}{\operatorname{CKA}}
+\newcommand{\mkNN}{\operatorname{m\text{-}kNN}}
+\newcommand{\sr}{\operatorname{sr}}
+\begin{abstract}
+We determine the exact gallery-size asymptotics of mutual $k$-nearest-neighbor alignment ($\mathrm{m\text{-}kNN}_k$) across high-effective-rank Gaussian, critical-crossover, fixed-dimensional, and heavy-tailed representation models via a unified leave-one-out survival-copula identity. First, for i.i.d.\ standard bivariate normal similarity pairs of correlation $r \in (0,1)$ and fixed $k \ge 1$, $\mathbb{E}[\mathrm{m\text{-}kNN}_k^{\mathrm{BVN}}(m,r)] = (1+o(1))\, C_k(r)\, (1+r)^{3/2}(1-r)^{-1/2}(2\pi)^{-r/(1+r)}(2\log m)^{-r/(1+r)}(k/m)^{(1-r)/(1+r)}$, where the exact Gamma-moment prefactor $C_k(r) = (\Gamma(k + 1/(1+r))/(\Gamma(k)k^{1/(1+r)}))^2 \in (\pi/4, 1)$ captures order-statistic fluctuations missed by deterministic thresholds. Lifting to centered jointly Gaussian representations with population linear CKA $r \in (0,1)$, the identical Sibuya--CKA law governs inner-product $\mathrm{m\text{-}kNN}_k$ whenever the minimum fourth-moment effective rank $r_{4,\min} \gg (\log n)^2$ and minimum second-order stable rank $s_{\min} \gg \log n$, and cosine $\mathrm{m\text{-}kNN}_k$ when additionally the second-moment effective ranks $r_2$ and first-order stable ranks $\mathrm{sr}_1$ satisfy $r_2, \mathrm{sr}_1 \gg (\log n)^3$. A spiked covariance shows $r_2 \gg \log n$ is insufficient, and in the isotropic model of correlation $\rho = \sqrt{r}$ at $d = \lfloor c(\log n)^2\rfloor$ inner-product $\mathrm{m\text{-}kNN}_k$ exhibits the exact critical amplification $\exp(2r(1-r)^2/(c(1+r)^4))$. Second, in fixed dimension $d$, cosine similarity on $S^{d-1}$ ($d \ge 2$, continuous angular density with strictly positive marginals) and Euclidean distance on $\mathbb{R}^d$ (bounded density ratio or non-degenerate Gaussian) reverse to the strictly faster rate $(1+o(1))(k/n)(1+\chi^2)$ in terms of Pearson $\chi^2$-divergence---equal to $(1-\rho^2)^{-d}(k/n)$ for isotropic Gaussian Euclidean distance---whereas fixed-$d$ Gaussian inner-product $\mathrm{m\text{-}kNN}_k$ does not reverse, decaying no faster than $c_{d,\rho,k}(\log n)^{-(d-1)/2-\rho/(1+\rho)} n^{-(1-\rho)/(1+\rho)}$. Third, for i.i.d.\ gallery similarity pairs whose survival copula has upper tail dependence function $R_{\mathrm{tail}}$ with $\lambda_U = R_{\mathrm{tail}}(1,1) > 0$, the single-query overlap satisfies $\lim_{m\to\infty}\mathbb{E}[\mathrm{m\text{-}kNN}_k] = \mu_k = k^{-1}\mathbb{E}[R_{\mathrm{tail}}(\alpha_k,\beta_k)] > 0$ (where $\alpha_k, \beta_k$ are the $k$-th smallest coordinates of the limiting extremal Poisson point process), coinciding at $k=1$ with extremal concurrence $\mu_1 \in [\lambda_U/2, \lambda_U]$ and approaching $\lambda_U$ as $k \to \infty$. Averaging over random queries produces an $L^2$-normalization dichotomy: elliptical Student-$t_\nu$ embeddings escape to a positive floor under inner product but collapse identically to the Gaussian law under cosine similarity, while coordinate-wise regularly varying embeddings of index $\alpha > 0$ achieve an explicit finite-sum single-big-jump floor under inner product yet decay as $(1+o(1))(k/n)(1+\chi^2)$ under fixed-$d$ cosine similarity whenever $\alpha > 2d - 2$.
+\end{abstract}
+\section{Introduction}\label{sec:sibuya-law-and-neighbor-alignment--intro}\ReaderFocus{thm:sibuya-law-and-neighbor-alignment--sibuya-cka}
+
+Mutual $k$-nearest-neighbor alignment ($\mkNN_k$) is widely used to compare neural representations across modalities and architectures \cite{sibuya-law-and-neighbor-alignment--huh2024prh,sibuya-law-and-neighbor-alignment--groger2026aristotelian}. Empirical scaling studies report that for fixed $k$, $\mkNN_k$ decreases steadily as gallery size $n$ grows \cite{sibuya-law-and-neighbor-alignment--koepke2026plato}. We analyze this gallery-size scaling across high-effective-rank Gaussian, critical-crossover, fixed-dimensional, and heavy-tailed representation models via a single leave-one-out survival-copula identity (Lemma~\ref{lem:sibuya-law-and-neighbor-alignment--loo-copula}).
+
+Our main results establish four regimes for fixed $k \ge 1$ as $n \to \infty$:
+\begin{enumerate}
+  \item \emph{Exact bivariate normal and high-effective-rank Sibuya--CKA laws} (Theorems~\ref{thm:sibuya-law-and-neighbor-alignment--bvn-mknn} and~\ref{thm:sibuya-law-and-neighbor-alignment--sibuya-cka}, Proposition~\ref{prop:sibuya-law-and-neighbor-alignment--spiked-counterexample}): for i.i.d.\ standard bivariate normal similarity pairs of correlation $r \in (0,1)$, the expected mutual $k$-NN overlap decays as
+  \[
+    \bigl(1+o(1)\bigr)\, C_k(r)\, \frac{(1+r)^{3/2}}{\sqrt{1-r}}\,
+    (2\pi)^{-\frac{r}{1+r}}\, (2\log m)^{-\frac{r}{1+r}}\, \left(\frac{k}{m}\right)^{\frac{1-r}{1+r}},
+  \]
+  where the exact Gamma-moment prefactor $C_k(r) = (\Gamma(k + \frac{1}{1+r})/(\Gamma(k)k^{\frac{1}{1+r}}))^2 \in (\pi/4, 1)$ captures the Gumbel fluctuations of the $k$-th order statistics missed by deterministic thresholds ($C_k \equiv 1$), with $C_k(r) \uparrow 1$ as $k \to \infty$ and exact null value $k/m$ at $r = 0$. Lifting to centered jointly Gaussian representations with population linear CKA $r = \CKA_\infty(X,Y) \in (0,1)$, inner-product $\mkNN_k^{\mathrm{IP}}$ obeys the identical Sibuya--CKA law whenever the fourth-moment effective rank satisfies $r_{4,\min} \gg (\log n)^2$ and the second-order stable rank satisfies $s_{\min} \gg \log n$; cosine similarity $\mkNN_k^{\mathrm{cos}}$ obeys the same law under the additional norm-concentration condition $\min(r_2(\Sigma_X), r_2(\Sigma_Y)), \min(\sr_1(\Sigma_X), \sr_1(\Sigma_Y)) \gg (\log n)^3$. A spiked covariance shows that $r_2(\Sigma) \gg \log n$ is insufficient.
+  \item \emph{Exact critical crossover at $d = c(\log n)^2$} (Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--crossover}): in the isotropic correlated Gaussian model $\Sigma_X = \Sigma_Y = I_d$, $\Sigma_{XY} = \rho I_d$ ($r = \rho^2$) with $d = \lfloor c(\log n)^2\rfloor$ ($c > 0$), inner-product $\mkNN_k^{\mathrm{IP}}$ acquires the exact log-normal amplification factor $\exp(2r(1-r)^2 / (c(1+r)^4))$ relative to the bivariate normal law. Thus $d \gg (\log n)^2$ is both necessary and sufficient for the unamplified Sibuya--CKA law under inner-product similarity.
+  \item \emph{Fixed-dimension reversal via $\chi^2$-divergence and non-reversal of inner product} (Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--fixed-dim-chi2}, Corollary~\ref{cor:sibuya-law-and-neighbor-alignment--fixed-dim-gaussian}, Proposition~\ref{prop:sibuya-law-and-neighbor-alignment--fixed-dim-ip}): in fixed dimension $d$, cosine similarity on $S^{d-1}$ ($d \ge 2$, continuous positive angular density) and Euclidean distance on $\R^d$ (bounded density ratio or non-degenerate jointly Gaussian) reverse to the strictly faster rate $(1+o(1))\frac{k}{n}(1 + \chi^2)$, equal to $(1+o(1))(1-\rho^2)^{-d}\frac{k}{n}$ for isotropic Gaussian Euclidean distance. By contrast, fixed-$d$ Gaussian inner-product $\mkNN_k^{\mathrm{IP}}$ does not reverse to $\Theta_d(k/n)$: rare aligned queries drive a lower bound of order $(\log n)^{-(d-1)/2 - \rho/(1+\rho)} n^{-(1-\rho)/(1+\rho)}$.
+  \item \emph{Heavy-tail escape and the $L^2$-normalization dichotomy} (Theorems~\ref{thm:sibuya-law-and-neighbor-alignment--tail-copula-floor}, \ref{thm:sibuya-law-and-neighbor-alignment--elliptical-dichotomy}, and~\ref{thm:sibuya-law-and-neighbor-alignment--coord-rv-dichotomy}): for i.i.d.\ gallery similarity pairs whose survival copula has upper tail dependence function $R_{\mathrm{tail}}$ with $\lambda_U = R_{\mathrm{tail}}(1,1) > 0$, the single-query overlap satisfies $\lim_{m\to\infty}\E[\mkNN_k] = \mu_k = k^{-1}\E[R_{\mathrm{tail}}(\alpha_k,\beta_k)] > 0$. At $k = 1$, $\mu_1 \in [\lambda_U/2, \lambda_U]$ is the extremal concurrence probability, while $\lim_{k\to\infty}\mu_k = \lambda_U$. Averaging over random queries produces an $L^2$-normalization dichotomy: elliptical Student-$t_\nu$ embeddings escape to a positive floor under inner product but collapse identically to the Gaussian law under cosine similarity, whereas coordinate-wise regularly varying embeddings of index $\alpha > 0$ achieve an explicit finite-sum single-big-jump floor under inner product yet decay as $(1+o(1))\frac{k}{n}(1+\chi^2) \to 0$ under fixed-$d$ cosine similarity whenever $\alpha > 2d - 2$ (and exhibit singular angular densities for $\alpha \le 2d - 2$; Remark~\ref{rem:sibuya-law-and-neighbor-alignment--coord-rv-singular}).
+\end{enumerate}
+
+\paragraph{Related work.}
+In extreme value theory, Sibuya \cite{sibuya-law-and-neighbor-alignment--sibuya1960} proved asymptotic upper-tail independence of bivariate normal pairs with $|\rho| < 1$, and Ledford and Tawn \cite{sibuya-law-and-neighbor-alignment--ledford-tawn1996,sibuya-law-and-neighbor-alignment--ledford-tawn1997} refined this to the residual tail dependence coefficient $\eta = (1+r)/2$ and conditional exceedance rate $(k/n)^{(1-r)/(1+r)}$ times a logarithmic slowly varying factor. For heavy-tailed pairs, Demarta and McNeil \cite{sibuya-law-and-neighbor-alignment--demarta-mcneil2005} derived the bivariate Student-$t_\nu$ upper tail dependence coefficient $\lambda_U^{\mathrm{t}}$, and Dombry, Ribatet, and Stoev \cite{sibuya-law-and-neighbor-alignment--dombry-ribatet-stoev2018} introduced the $k = 1$ extremal concurrence probability for max-stable processes, showing in the bivariate case that it equals Kendall's $\tau$ of the limiting max-stable vector (which in general differs from $\lambda_U$). In representation alignment, Huh et al.\ \cite{sibuya-law-and-neighbor-alignment--huh2024prh} use $\mkNN_k$ as a cross-modal alignment metric, Gr\"oger, Wen, and Brbi\'c \cite[Proposition~4.2]{sibuya-law-and-neighbor-alignment--groger2026aristotelian} prove the independent-null expectation $\E_{H_0}[\mkNN_k] = k/(n-1)$, and Koepke et al.\ \cite[Section~3.2.1]{sibuya-law-and-neighbor-alignment--koepke2026plato} document empirically that fixed-$k$ $\mkNN_k$ decays with gallery size $n$.
+
+No earlier source establishing the exact random top-$k$ Gamma-moment prefactor $C_k(r)$, the high-effective-rank Sibuya--CKA law and critical crossover at $d = c(\log n)^2$, the fixed-dimension $\chi^2$-divergence reversal and inner-product non-reversal, or the heavy-tail $L^2$-normalization dichotomy for mutual $k$-NN was located in a bounded search (which did not cover Crossref, Semantic Scholar, MathSciNet, or Google Scholar).
+
+\section{Sibuya--CKA gallery-size law and critical crossover}\label{sec:sibuya-law-and-neighbor-alignment--sibuya-cka}\ReaderFocus{thm:sibuya-law-and-neighbor-alignment--sibuya-cka}
+
+Let $(x_i, y_i)_{i=1}^n$ be i.i.d.\ random pairs in $\R^{p_1}\times\R^{p_2}$ with $n\ge k+2$ and integer $k\ge 1$.
+Given measurable similarity functions $s_X:\R^{p_1}\times\R^{p_1}\to\R$ and $s_Y:\R^{p_2}\times\R^{p_2}\to\R$
+inducing continuous pairwise distributions (so ties occur with probability $0$), for each query $i\in\{1,\dots,n\}$
+let $N_k^X(i)$ and $N_k^Y(i)$ denote the sets of $k$ indices in $\{1,\dots,n\}\setminus\{i\}$ maximizing
+$s_X(x_i,x_j)$ and $s_Y(y_i,y_j)$, respectively. Define the mutual $k$-NN alignment
+\begin{equation}\label{eq:sibuya-law-and-neighbor-alignment--mknn-def}
+  \mkNN_k(X,Y) \coloneqq \frac{1}{nk}\sum_{i=1}^n \bigl|N_k^X(i)\cap N_k^Y(i)\bigr|.
+\end{equation}
+We write $\mkNN_k^{\mathrm{IP}}$, $\mkNN_k^{\mathrm{cos}}$, and $\mkNN_k^{\mathrm{Euc}}$ when $s_X(x,x')$ is
+respectively the inner product $\langle x,x'\rangle$, the cosine similarity $\langle x/\|x\|, x'/\|x'\|\rangle$,
+or the negative squared Euclidean distance $-\|x-x'\|^2$ (and likewise for $s_Y$).
+
+\begin{lemma}[Leave-one-out survival-copula identity]\label{lem:sibuya-law-and-neighbor-alignment--loo-copula}
+Let $m \coloneqq n-1 \ge k+1$. Conditional on $(x_1,y_1)$, assume the gallery similarity pairs
+$(S_j^X, S_j^Y) \coloneqq (s_X(x_1,x_j), s_Y(y_1,y_j))$ for $j=2,\dots,n$ are i.i.d.\ with continuous marginal
+distribution functions $F_X, F_Y$ and survival copula
+\[
+  \bar C(u,v) \coloneqq \PP\bigl(1-F_X(S_2^X)\le u,\; 1-F_Y(S_2^Y)\le v \mid x_1, y_1\bigr),
+  \qquad u,v\in[0,1].
+\]
+Set $P_j \coloneqq 1-F_X(S_j^X)$ and $Q_j \coloneqq 1-F_Y(S_j^Y)$, and let $P_{(k)}^{(-2)}$ and $Q_{(k)}^{(-2)}$
+denote the $k$-th smallest order statistics of $\{P_3,\dots,P_n\}$ and $\{Q_3,\dots,Q_n\}$, respectively. Then
+the per-query overlap at query $1$ satisfies
+\begin{equation}\label{eq:sibuya-law-and-neighbor-alignment--loo-copula}
+  \frac{1}{k}\,\E\bigl[\,|N_k^X(1)\cap N_k^Y(1)| \mid x_1, y_1\,\bigr]
+  = \frac{m}{k}\,\E\Bigl[\bar C\bigl(P_{(k)}^{(-2)},\, Q_{(k)}^{(-2)}\bigr) \;\Big|\; x_1, y_1\Bigr],
+\end{equation}
+and taking expectations over $(x_1,y_1)$ gives
+$\E[\mkNN_k(X,Y)] = \frac{m}{k}\,\E[\bar C(P_{(k)}^{(-2)}, Q_{(k)}^{(-2)})]$.
+\uses{eq:sibuya-law-and-neighbor-alignment--mknn-def}\end{lemma}
+
+\begin{proof}
+By conditional exchangeability of $j\in\{2,\dots,n\}$ given $(x_1,y_1)$,
+$\frac{1}{k}\E[|N_k^X(1)\cap N_k^Y(1)|\mid x_1,y_1] = \frac{m}{k}\PP(2\in N_k^X(1)\cap N_k^Y(1)\mid x_1,y_1)$.
+Almost surely there are no ties, so $2\in N_k^X(1)$ if and only if strictly fewer than $k$ indices in
+$\{3,\dots,n\}$ have $P_j < P_2$, which is equivalent to $P_2 < P_{(k)}^{(-2)}$. Likewise
+$2\in N_k^Y(1)$ if and only if $Q_2 < Q_{(k)}^{(-2)}$. Because $(P_2,Q_2)$ is conditionally independent of
+$\{(P_j,Q_j)\}_{j=3}^n$ given $(x_1,y_1)$, conditioning on $(P_{(k)}^{(-2)}, Q_{(k)}^{(-2)})$ yields
+\eqref{eq:sibuya-law-and-neighbor-alignment--loo-copula}. Averaging over $(x_1,y_1)$ and using exchangeability of $(x_i,y_i)_{i=1}^n$ in
+\eqref{eq:sibuya-law-and-neighbor-alignment--mknn-def} gives the unconditional expectation identity.
+\end{proof}\uses{eq:sibuya-law-and-neighbor-alignment--mknn-def,eq:sibuya-law-and-neighbor-alignment--loo-copula}
+
+Let $\Phi$ and $\phi$ denote the standard normal distribution and density functions, $\bar\Phi \coloneqq 1-\Phi$,
+and for $r\in(-1,1)$ let $\bar\Phi_r(u,v) \coloneqq \PP(U>u,\, V>v)$ where $(U,V)$ is standard bivariate normal
+with correlation $r$.
+
+\begin{lemma}[Bivariate normal Mills ratio bounds]\label{lem:sibuya-law-and-neighbor-alignment--savage-mills}
+Let $r\in(0,1)$ and let $u,v\in\R$ satisfy $u-rv > 0$ and $v-ru > 0$. Set
+\[
+  M_r(u,v) \coloneqq \frac{(1-r^2)^{3/2}}{2\pi(u-rv)(v-ru)}\exp\!\left(-\frac{u^2-2ruv+v^2}{2(1-r^2)}\right).
+\]
+Then
+\begin{equation}\label{eq:sibuya-law-and-neighbor-alignment--savage-bounds}
+  \left(1 - \frac{1-r^2}{(u-rv)^2} - \frac{1-r^2}{(v-ru)^2} + \frac{r(1-r^2)}{(u-rv)(v-ru)}\right) M_r(u,v)
+  \le \bar\Phi_r(u,v) \le M_r(u,v).
+\end{equation}
+\uses{sec:sibuya-law-and-neighbor-alignment--sibuya-cka}\end{lemma}\ReaderCites{sibuya-law-and-neighbor-alignment--savage1962}
+
+\begin{proof}
+Substitute $U=u+s$ and $V=v+t$ with $s,t\ge 0$ in the bivariate normal density. Expanding the exponent gives
+\[
+  \frac{(u+s)^2-2r(u+s)(v+t)+(v+t)^2}{2(1-r^2)}
+  = \frac{u^2-2ruv+v^2}{2(1-r^2)} + a s + b t + q(s,t),
+\]
+where $a \coloneqq (u-rv)/(1-r^2) > 0$, $b \coloneqq (v-ru)/(1-r^2) > 0$, and
+$q(s,t) \coloneqq (s^2-2rst+t^2)/(2(1-r^2)) \ge 0$. Since $1 - q(s,t) \le e^{-q(s,t)} \le 1$, integrating
+against $e^{-as-bt}\,\dd s\,\dd t$ over $[0,\infty)^2$ and using $\int_0^\infty s^2 e^{-as}\,\dd s = 2/a^3$,
+$\int_0^\infty s e^{-as}\,\dd s = 1/a^2$, and $\int_0^\infty e^{-as}\,\dd s = 1/a$ yields \eqref{eq:sibuya-law-and-neighbor-alignment--savage-bounds};
+see \cite{sibuya-law-and-neighbor-alignment--savage1962}.
+\end{proof}\uses{eq:sibuya-law-and-neighbor-alignment--savage-bounds}
+
+\begin{theorem}[Exact bivariate normal mutual $k$-NN law]\label{thm:sibuya-law-and-neighbor-alignment--bvn-mknn}\evidence{verify_sibuya_mknn}
+Fix an integer $k\ge 1$ and $r\in(0,1)$. Let $(U_j,V_j)_{j=1}^m$ be i.i.d.\ standard bivariate normal with
+correlation $r$, and let $\mkNN_k^{\mathrm{BVN}}(m,r)$ denote the fraction of indices in the top $k$ of both
+$(U_j)_{j=1}^m$ and $(V_j)_{j=1}^m$. Then as $m\to\infty$,
+\begin{equation}\label{eq:sibuya-law-and-neighbor-alignment--bvn-mknn}
+  \E\bigl[\mkNN_k^{\mathrm{BVN}}(m,r)\bigr]
+  = \bigl(1+o(1)\bigr)\, C_k(r)\, \frac{(1+r)^{3/2}}{\sqrt{1-r}}\,
+    (2\pi)^{-\frac{r}{1+r}}\, (2\log m)^{-\frac{r}{1+r}}\, \left(\frac{k}{m}\right)^{\frac{1-r}{1+r}},
+\end{equation}
+uniformly for $r$ in compact subsets of $(0,1)$, where the Gamma-moment prefactor is
+\begin{equation}\label{eq:sibuya-law-and-neighbor-alignment--gamma-prefactor}
+  C_k(r) \coloneqq \left(\frac{\Gamma\bigl(k + \frac{1}{1+r}\bigr)}{\Gamma(k)\,k^{\frac{1}{1+r}}}\right)^2
+  \in \left(\frac{\pi}{4},\, 1\right).
+\end{equation}
+Moreover, $C_k(r)$ is strictly increasing in $k$ with $\lim_{k\to\infty} C_k(r) = 1$, and at $r=0$ one has the
+exact null identity $\E[\mkNN_k^{\mathrm{BVN}}(m,0)] = k/m$.
+\uses{lem:sibuya-law-and-neighbor-alignment--loo-copula,lem:sibuya-law-and-neighbor-alignment--savage-mills}\end{theorem}\ReaderCites{sibuya-law-and-neighbor-alignment--sibuya1960,sibuya-law-and-neighbor-alignment--ledford-tawn1996,sibuya-law-and-neighbor-alignment--groger2026aristotelian}
+
+\begin{proof}
+The $r=0$ identity follows immediately from Lemma~\ref{lem:sibuya-law-and-neighbor-alignment--loo-copula} with $\bar C(u,v)=uv$ and
+$\E[P_{(k)}^{(-1)}]=\E[Q_{(k)}^{(-1)}]=k/m$ (cf.\ \cite[Proposition~4.2]{sibuya-law-and-neighbor-alignment--groger2026aristotelian}), where for
+$(U_j,V_j)_{j=1}^m$ we leave out index $j=1$ and let $P_{(k)}^{(-1)}, Q_{(k)}^{(-1)}$ be the $k$-th smallest
+of $\{P_2,\dots,P_m\}$ and $\{Q_2,\dots,Q_m\}$. For $r\in(0,1)$, set
+$N \coloneqq m-1$, $\alpha_m \coloneqq N P_{(k)}^{(-1)}$, and $\beta_m \coloneqq N Q_{(k)}^{(-1)}$, where
+$P_j = \bar\Phi(U_j)$ and $Q_j = \bar\Phi(V_j)$. By Lemma~\ref{lem:sibuya-law-and-neighbor-alignment--loo-copula},
+\[
+  \E\bigl[\mkNN_k^{\mathrm{BVN}}(m,r)\bigr]
+  = \frac{m}{k}\,\E\bigl[\bar\Phi_r(u_m, v_m)\bigr],
+  \qquad u_m \coloneqq \bar\Phi^{-1}(\alpha_m/N),\quad v_m \coloneqq \bar\Phi^{-1}(\beta_m/N).
+\]
+
+\emph{Step 1: Joint convergence of $(\alpha_m,\beta_m)$.}
+Fix $a,b>0$ and let $u_N \coloneqq \bar\Phi^{-1}(a/N)$, $v_N \coloneqq \bar\Phi^{-1}(b/N)$. Let
+$M_X \coloneqq \sum_{j=2}^m \1\{U_j>u_N\}$, $M_Y \coloneqq \sum_{j=2}^m \1\{V_j>v_N\}$, and
+$M_{XY} \coloneqq \sum_{j=2}^m \1\{U_j>u_N,\, V_j>v_N\}$. Since $u_N, v_N = \sqrt{2\log N} + O((\log N)^{-1/2})$,
+Lemma~\ref{lem:sibuya-law-and-neighbor-alignment--savage-mills} yields $\E[M_{XY}] = N\bar\Phi_r(u_N,v_N) = O(N^{-(1-r)/(1+r)}) \to 0$, so
+$\PP(M_{XY}\ge 1)\to 0$ (Sibuya's tail independence \cite{sibuya-law-and-neighbor-alignment--sibuya1960}). On $\{M_{XY}=0\}$, $(M_X,M_Y)$ coincides
+with the disjoint-event counts from a $\operatorname{Multinomial}(N; p_A, p_B, 1-p_A-p_B)$ with $Np_A\to a$ and $Np_B\to b$, which
+converges in distribution to independent $\operatorname{Poisson}(a)$ and $\operatorname{Poisson}(b)$ variables.
+Because $\{\alpha_m > a,\, \beta_m > b\} = \{M_X \le k-1,\, M_Y \le k-1\}$, we obtain
+\[
+  \PP(\alpha_m>a,\, \beta_m>b) \longrightarrow \PP(G_k>a)\,\PP(G_k'>b),
+\]
+where $G_k, G_k' \stackrel{\text{i.i.d.}}{\sim} \operatorname{Gamma}(k,1)$. Hence $(\alpha_m,\beta_m)\xrightarrow{d}(G_k,G_k')$.
+
+\emph{Step 2: Pointwise asymptotics and uniform integrability.}
+Pick $\delta \coloneqq (1-r^2)/(4r^2) > 0$, and define
+\[
+  W_m \coloneqq N^{\frac{2}{1+r}} (2\log N)^{\frac{r}{1+r}} \bar\Phi_r(u_m,v_m), \qquad
+  \mathcal{E}_m \coloneqq \bigl\{N^{-\delta} \le \alpha_m, \beta_m \le (\log N)^2\bigr\}.
+\]
+On $\mathcal{E}_m$, the univariate Mills ratio asymptotic
+$\bar\Phi(u) = (1+O(u^{-2}))(\sqrt{2\pi}\,u)^{-1} e^{-u^2/2}$ yields
+\[
+  u_m^2 = 2\log N - \log(4\pi\log N) - 2\log\alpha_m + O(1)
+\]
+uniformly on $\mathcal{E}_m$ (with $+o(1)$ whenever $\log\alpha_m = o(\log N)$), and analogously for $v_m^2$, so
+$u_m/v_m \in [\sqrt{1+\delta}^{-1} - o(1),\, \sqrt{1+\delta} + o(1)] \subset (r, 1/r)$.
+Thus $u_m - r v_m \ge c_r \sqrt{2\log N}$ and $v_m - r u_m \ge c_r \sqrt{2\log N}$ on $\mathcal{E}_m$ for a
+constant $c_r>0$. Using the identity
+\[
+  u_m^2 - 2r u_m v_m + v_m^2 = (1-r)(u_m^2+v_m^2) + r(u_m-v_m)^2 \ge (1-r)(u_m^2+v_m^2)
+\]
+in Lemma~\ref{lem:sibuya-law-and-neighbor-alignment--savage-mills}, we obtain on $\mathcal{E}_m$ both:
+(i) the pointwise convergence
+\[
+  W_m \xrightarrow{d} \frac{(1+r)^{3/2}}{\sqrt{1-r}}\,(2\pi)^{-\frac{r}{1+r}}\,(G_k G_k')^{\frac{1}{1+r}}
+\]
+(since $u_m - v_m = O((\log N)^{-1/2})$ for fixed $(\alpha_m,\beta_m)$, so $r(u_m-v_m)^2 = o(1)$); and
+(ii) the envelope $W_m \1_{\mathcal{E}_m} \le C_r' (\alpha_m\beta_m)^{\frac{1}{1+r}}$ for a constant $C_r'$
+depending only on $r$ (uniform on compact subsets of $(0,1)$). Since $\alpha_m \stackrel{d}{=} \beta_m \sim
+N\cdot\operatorname{Beta}(k, N-k+1)$, all positive moments of $\alpha_m$ and $\beta_m$ are uniformly bounded in
+$m$, so $\sup_m \E[(W_m\1_{\mathcal{E}_m})^{1+\eta}] < \infty$ for small $\eta>0$ by Cauchy--Schwarz. Hence
+$W_m\1_{\mathcal{E}_m}$ is uniformly integrable and
+\[
+\begin{aligned}
+  \E[W_m\1_{\mathcal{E}_m}] &\longrightarrow
+  \frac{(1+r)^{3/2}}{\sqrt{1-r}}\,(2\pi)^{-\frac{r}{1+r}}\,
+  \E\bigl[G_k^{\frac{1}{1+r}}\bigr]\E\bigl[(G_k')^{\frac{1}{1+r}}\bigr] \\
+  &= \frac{(1+r)^{3/2}}{\sqrt{1-r}}\,(2\pi)^{-\frac{r}{1+r}}\,
+    \left(\frac{\Gamma\bigl(k+\frac{1}{1+r}\bigr)}{\Gamma(k)}\right)^2.
+\end{aligned}
+\]
+
+\emph{Step 3: Neglected complement $\mathcal{E}_m^c$.}
+On $\{\max(\alpha_m,\beta_m) > (\log N)^2\}$, $\bar\Phi_r(u_m,v_m) \le 1$, while the Beta tail satisfies
+$\PP(\alpha_m > (\log N)^2) \le C_k (\log N)^{2(k-1)} \exp(-(\log N)^2)$, which decays super-polynomially in $N$
+and dominates $N^{2/(1+r)}(2\log N)^{r/(1+r)}$.
+On $\{\alpha_m < N^{-\delta},\, \beta_m \le (\log N)^2\}$, we have $u_m \ge \sqrt{2(1+\delta)\log N}(1-o(1))$ and
+$v_m \ge \sqrt{2\log N}(1-o(1)) > 0$. Since $U+V\sim\mathcal{N}(0, 2(1+r))$, the Chernoff bound gives
+\[
+  \bar\Phi_r(u_m, v_m) \le \PP(U+V > u_m+v_m) \le \exp\!\left(-\frac{(u_m+v_m)^2}{4(1+r)}\right)
+  \le N^{-\frac{2}{1+r} - \frac{\delta}{2(1+r)}}
+\]
+for all large $N$ because $(\sqrt{1+\delta}+1)^2/2 > 2 + \delta/2$. By symmetry, the same holds on
+$\{\beta_m < N^{-\delta},\, \alpha_m \le (\log N)^2\}$. Thus $\E[W_m\1_{\mathcal{E}_m^c}] \to 0$.
+Multiplying by $\frac{m}{k} N^{-\frac{2}{1+r}}(2\log N)^{-\frac{r}{1+r}}$ and noting $m/N\to 1$ yields
+\eqref{eq:sibuya-law-and-neighbor-alignment--bvn-mknn}--\eqref{eq:sibuya-law-and-neighbor-alignment--gamma-prefactor}, uniformly on compact subsets of $(0,1)$ via subsequence compactness.
+
+Finally, write $\theta \coloneqq 1/(1+r) \in (1/2, 1)$. Strict concavity of $x\mapsto x^\theta$ gives $C_k(r) < 1$
+by Jensen's inequality. For strict monotonicity in $k$, $\sqrt{C_{k+1}(r)/C_k(r)} = (1 + \theta/k)/(1+1/k)^\theta > 1$
+by Bernoulli's inequality for $\theta \in (0,1)$. Since $\Gamma$ is strictly increasing on $[3/2, 2]$,
+$C_1(r) = \Gamma(1+\theta)^2 > \Gamma(3/2)^2 = \pi/4$, and Stirling's formula gives $C_k(r)\to 1$ as $k\to\infty$.
+\end{proof}\uses{lem:sibuya-law-and-neighbor-alignment--loo-copula,lem:sibuya-law-and-neighbor-alignment--savage-mills,eq:sibuya-law-and-neighbor-alignment--bvn-mknn,eq:sibuya-law-and-neighbor-alignment--gamma-prefactor}
+
+We now lift Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--bvn-mknn} to high-dimensional Gaussian representations. Let $(x_i,y_i)_{i=1}^n$ be
+i.i.d.\ centered jointly Gaussian in $\R^{p_1}\times\R^{p_2}$ with covariance blocks $\Sigma_X = \E[x_1 x_1^\top]$,
+$\Sigma_Y = \E[y_1 y_1^\top]$, and $\Sigma_{XY} = \E[x_1 y_1^\top]$. Define the population linear CKA
+\begin{equation}\label{eq:sibuya-law-and-neighbor-alignment--pop-cka}
+  r \coloneqq \CKA_\infty(X,Y) \coloneqq \frac{\|\Sigma_{XY}\|_F^2}{\|\Sigma_X\|_F\,\|\Sigma_Y\|_F} \in [0,1],
+\end{equation}
+the second- and fourth-moment effective ranks $r_2(\Sigma) \coloneqq (\tr\Sigma)^2/\|\Sigma\|_F^2$ and
+$r_4(\Sigma) \coloneqq \|\Sigma\|_F^4 / \|\Sigma\|_{S_4}^4$, and the first- and second-order stable ranks
+$\sr_1(\Sigma) \coloneqq \tr(\Sigma)/\|\Sigma\|_{\mathrm{op}}$ and
+$\sr_2(\Sigma) \coloneqq \|\Sigma\|_F^2/\|\Sigma\|_{\mathrm{op}}^2$. Note that $\sqrt{r_4(\Sigma)} \le \sr_2(\Sigma) \le r_4(\Sigma)$.
+
+\begin{lemma}[Concentration of conditional correlation]\label{lem:sibuya-law-and-neighbor-alignment--corr-conc}
+In the centered jointly Gaussian model above with $r = \CKA_\infty(X,Y) \in (0,1)$, conditional on $(x_1,y_1)$
+the gallery inner-product pairs $(\langle x_1,x_j\rangle, \langle y_1,y_j\rangle)_{j=2}^n$ are i.i.d.\ centered
+bivariate normal with correlation
+\begin{equation}\label{eq:sibuya-law-and-neighbor-alignment--cond-corr}
+  R(x_1,y_1) \coloneqq \frac{x_1^\top \Sigma_{XY} y_1}{\sqrt{(x_1^\top \Sigma_X x_1)(y_1^\top \Sigma_Y y_1)}}.
+\end{equation}
+Let $r_{4,\min} \coloneqq \min(r_4(\Sigma_X), r_4(\Sigma_Y))$ and
+$s_{\min} \coloneqq \min(\sr_2(\Sigma_X), \sr_2(\Sigma_Y))$. There exists an absolute constant $c_0 > 0$ such that
+for all $t \in (0, 1/2)$,
+\begin{equation}\label{eq:sibuya-law-and-neighbor-alignment--corr-hw}
+  \PP\bigl(|R(x_1,y_1) - r| > t\bigr)
+  \le 8\exp\!\left(-c_0 \min\bigl(r_{4,\min}\, t^2,\; s_{\min}\, t\bigr)\right).
+\end{equation}
+\uses{eq:sibuya-law-and-neighbor-alignment--pop-cka}\end{lemma}\ReaderCites{sibuya-law-and-neighbor-alignment--laurent-massart2000}
+
+\begin{proof}
+Since $R(x_1,y_1)$ is scale-invariant in $x_1$ and $y_1$, rescale so $\|\Sigma_X\|_F = \|\Sigma_Y\|_F = 1$.
+Conditional on $(x_1,y_1)$, each $(x_j,y_j)$ ($j\ge 2$) is independent of $(x_1,y_1)$, so
+$(\langle x_1,x_j\rangle, \langle y_1,y_j\rangle)$ is centered bivariate normal with variances
+$x_1^\top \Sigma_X x_1$, $y_1^\top \Sigma_Y y_1$ and covariance $x_1^\top \Sigma_{XY} y_1$, giving \eqref{eq:sibuya-law-and-neighbor-alignment--cond-corr}.
+Moreover, $\E[x_1^\top \Sigma_X x_1] = \|\Sigma_X\|_F^2 = 1$, $\E[y_1^\top \Sigma_Y y_1] = \|\Sigma_Y\|_F^2 = 1$, and
+$\E[x_1^\top \Sigma_{XY} y_1] = \tr(\Sigma_{XY}\Sigma_{XY}^\top) = \|\Sigma_{XY}\|_F^2 = r$.
+
+Write $(x_1,y_1) = \Sigma^{1/2} g$ with $g\sim\mathcal{N}(0,I_{p_1+p_2})$, where $\Sigma$ is the joint covariance
+matrix. Then $x_1^\top \Sigma_X x_1 = g^\top M_X g$, $y_1^\top \Sigma_Y y_1 = g^\top M_Y g$, and
+$x_1^\top \Sigma_{XY} y_1 = g^\top M_{XY} g$ are Gaussian quadratic forms in symmetric matrices where $M_X, M_Y \succeq 0$
+satisfy $\|M_X\|_F = \|\Sigma_X\|_{S_4}^2 = r_4(\Sigma_X)^{-1/2}$, $\|M_X\|_{\mathrm{op}} = \|\Sigma_X\|_{\mathrm{op}}^2 = \sr_2(\Sigma_X)^{-1}$
+(and analogously for $M_Y$). Writing $\Sigma_{XY} = \Sigma_X^{1/2} K \Sigma_Y^{1/2}$ with $\|K\|_{\mathrm{op}}\le 1$,
+we have $x_1^\top\Sigma_{XY} y_1 = g_1^\top \Sigma_X K \Sigma_Y (K^\top g_1 + (I-K^\top K)^{1/2} g_2)$ for
+independent standard Gaussians $g_1,g_2$, whence by Schatten--H\"older
+$\|M_{XY}\|_F \le 2\|\Sigma_X K \Sigma_Y\|_F \le 2\|\Sigma_X\|_{S_4}\|\Sigma_Y\|_{S_4} \le 2 r_{4,\min}^{-1/2}$
+and $\|M_{XY}\|_{\mathrm{op}} \le 2\|\Sigma_X\|_{\mathrm{op}}\|\Sigma_Y\|_{\mathrm{op}} \le 2 s_{\min}^{-1}$.
+Decompose the symmetric matrix $M_{XY} = M_{XY}^+ - M_{XY}^-$ into its positive and negative semidefinite parts,
+which satisfy $\|M_{XY}^\pm\|_F \le \|M_{XY}\|_F$ and $\|M_{XY}^\pm\|_{\mathrm{op}} \le \|M_{XY}\|_{\mathrm{op}}$.
+Applying the PSD Gaussian quadratic-form tail bound of Laurent and Massart \cite[Lemma~1]{sibuya-law-and-neighbor-alignment--laurent-massart2000}
+to $M_X$, $M_Y$, $M_{XY}^+$, and $M_{XY}^-$ gives
+$\PP(|g^\top M_X g - 1| > u) \le 2\exp(-c'\min(r_{4,\min}u^2, s_{\min}u))$, the same for $M_Y$, and
+$\PP(|g^\top M_{XY} g - r| > u) \le 4\exp(-c'\min(r_{4,\min}u^2, s_{\min}u))$ for an absolute constant $c'>0$.
+On the intersection of these three events with $u = t/4 < 1/8$, elementary ratio perturbation gives
+$|R(x_1,y_1) - r| \le \frac{4}{7}t < t$, proving \eqref{eq:sibuya-law-and-neighbor-alignment--corr-hw}.
+\end{proof}\uses{eq:sibuya-law-and-neighbor-alignment--pop-cka,eq:sibuya-law-and-neighbor-alignment--cond-corr,eq:sibuya-law-and-neighbor-alignment--corr-hw}
+
+\begin{theorem}[High-effective-rank Sibuya--CKA law]\label{thm:sibuya-law-and-neighbor-alignment--sibuya-cka}\evidence{verify_sibuya_mknn}
+Fix an integer $k\ge 1$. Consider a sequence of centered jointly Gaussian distributions on $\R^{p_1}\times\R^{p_2}$
+with population linear CKA $r = \CKA_\infty(X,Y)$ staying in a compact subset of $(0,1)$.
+\begin{enumerate}
+\item[(a)] \emph{(Inner product)} If $r_{4,\min} / (\log n)^2 \to \infty$ and $s_{\min} / \log n \to \infty$ as
+$n\to\infty$, then
+\begin{equation}\label{eq:sibuya-law-and-neighbor-alignment--sibuya-cka}
+  \E\bigl[\mkNN_k^{\mathrm{IP}}(X,Y)\bigr]
+  = \bigl(1+o(1)\bigr)\, C_k(r)\, \frac{(1+r)^{3/2}}{\sqrt{1-r}}\,
+    (2\pi)^{-\frac{r}{1+r}}\, (2\log n)^{-\frac{r}{1+r}}\, \left(\frac{k}{n}\right)^{\frac{1-r}{1+r}},
+\end{equation}
+with $C_k(r)$ as in \eqref{eq:sibuya-law-and-neighbor-alignment--gamma-prefactor}.
+\item[(b)] \emph{(Cosine similarity)} If in addition $r_2(\Sigma_X), r_2(\Sigma_Y) \gg (\log n)^3$
+and $\sr_1(\Sigma_X), \sr_1(\Sigma_Y) \gg (\log n)^3$ (in particular, in the isotropic model
+$\Sigma_X = \Sigma_Y = I_d$, $\Sigma_{XY} = \rho I_d$ with $r=\rho^2$ whenever $d/(\log n)^3\to\infty$), then
+$\E[\mkNN_k^{\mathrm{cos}}(X,Y)]$ obeys the identical asymptotic formula \eqref{eq:sibuya-law-and-neighbor-alignment--sibuya-cka}.
+\end{enumerate}
+\uses{thm:sibuya-law-and-neighbor-alignment--bvn-mknn,lem:sibuya-law-and-neighbor-alignment--corr-conc}\end{theorem}\ReaderCites{sibuya-law-and-neighbor-alignment--sibuya1960,sibuya-law-and-neighbor-alignment--ledford-tawn1996,sibuya-law-and-neighbor-alignment--koepke2026plato}
+
+\begin{proof}
+\emph{Part (a).} By Lemmas~\ref{lem:sibuya-law-and-neighbor-alignment--loo-copula} and~\ref{lem:sibuya-law-and-neighbor-alignment--corr-conc},
+$\E[\mkNN_k^{\mathrm{IP}}(X,Y)] = \E[g_n(R(x_1,y_1))]$, where
+$g_n(\rho) \coloneqq \E[\mkNN_k^{\mathrm{BVN}}(n-1,\rho)]$. Fix $\delta_0 \coloneqq \frac{1}{2}\min(r, 1-r) > 0$.
+By Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--bvn-mknn}, uniformly for $\rho \in [r-\delta_0, r+\delta_0]$,
+\[
+  \frac{g_n(\rho)}{g_n(r)}
+  = \bigl(1+o(1)\bigr)\frac{C_k(\rho)\psi(\rho)}{C_k(r)\psi(r)}
+    \exp\!\left(\frac{2(\rho-r)}{(1+r)(1+\rho)}\log n + O\bigl(|\rho-r|\log\log n\bigr)\right),
+\]
+where $\psi(\rho) \coloneqq (1+\rho)^{3/2}(1-\rho)^{-1/2}(2\pi)^{-\rho/(1+\rho)} k^{(1-\rho)/(1+\rho)}$.
+Split the expectation into three regions:
+(i) $|R - r| \le \eta_n$ with $\eta_n \coloneqq \max\bigl(r_{4,\min}^{-1/2}, s_{\min}^{-1}\bigr)\cdot\omega_n$,
+where $\omega_n \to \infty$ slowly enough that $\eta_n \log n \to 0$ (possible since $r_{4,\min} \gg (\log n)^2$
+and $s_{\min} \gg \log n$). On $\{|R-r|\le\eta_n\}$, we have $\PP(|R-r|>\eta_n)\to 0$ and
+$g_n(R)/g_n(r) = 1 + o(1)$ uniformly, so $\E[g_n(R)\1\{|R-r|\le\eta_n\}]/g_n(r) \to 1$.
+(ii) $\eta_n < |R-r| \le \delta_0$: here $g_n(R)/g_n(r) \le C_1 \exp(c_1 |R-r|\log n)$ for constants $C_1, c_1>0$.
+Integrating by parts against the tail bound \eqref{eq:sibuya-law-and-neighbor-alignment--corr-hw},
+\[
+\begin{aligned}
+  \frac{\E[g_n(R)\1\{\eta_n < |R-r| \le \delta_0\}]}{g_n(r)}
+  &\le 8 C_1 \int_{\eta_n}^{\delta_0} c_1\log n \exp\!\bigl(c_1 t\log n - c_0\min(r_{4,\min}t^2,\, s_{\min}t)\bigr)\,\dd t \\
+  &\quad + 8 C_1 \exp\!\bigl(c_1\eta_n\log n - c_0\min(r_{4,\min}\eta_n^2,\, s_{\min}\eta_n)\bigr).
+\end{aligned}
+\]
+Since $r_{4,\min} \gg (\log n)^2$ and $s_{\min} \gg \log n$, for all large $n$ and all $t \ge \eta_n$ we have
+$c_0 r_{4,\min} t^2 \ge 2 c_1 t\log n$ and $c_0 s_{\min} t \ge 2 c_1 t\log n$, so the exponent is at most
+$-\frac{1}{2} c_0 \min(r_{4,\min} t^2, s_{\min} t)$. Splitting the integral into the quadratic and linear regimes yields
+\begin{align*}
+  \int_{\eta_n}^{\delta_0} c_1\log n\, e^{-\frac{1}{2}c_0\min(r_{4,\min}t^2,\, s_{\min}t)}\,\dd t
+  &\le \int_{\eta_n}^\infty c_1\log n\, e^{-\frac{1}{2}c_0 r_{4,\min}t^2}\,\dd t \\
+  &\quad + \int_{\eta_n}^\infty c_1\log n\, e^{-\frac{1}{2}c_0 s_{\min}t}\,\dd t \\
+  &\le \frac{c_1\log n}{c_0 r_{4,\min}\eta_n}\, e^{-\frac{1}{2}c_0 r_{4,\min}\eta_n^2}
+       + \frac{2 c_1\log n}{c_0 s_{\min}}\, e^{-\frac{1}{2}c_0 s_{\min}\eta_n},
+\end{align*}
+which tends to $0$ since $r_{4,\min}\eta_n^2 \ge \omega_n^2 \to \infty$, $s_{\min}\eta_n \ge \omega_n \to \infty$,
+$\frac{\log n}{r_{4,\min}\eta_n} \le \frac{\log n}{\sqrt{r_{4,\min}}\omega_n} \to 0$, and $\frac{\log n}{s_{\min}} \to 0$.
+The boundary term is likewise $O(e^{-\frac{1}{2}c_0\omega_n}) \to 0$.
+(iii) $|R-r| > \delta_0$: since $g_n(R)\le 1$ and $g_n(r) \ge c_2 n^{-1}$,
+$\E[g_n(R)\1\{|R-r|>\delta_0\}]/g_n(r) \le 8 c_2^{-1} n \exp(-c_0\min(r_{4,\min}\delta_0^2, s_{\min}\delta_0)) \to 0$
+because $\min(r_{4,\min}\delta_0^2, s_{\min}\delta_0)/\log n \to \infty$. Combining (i)--(iii) proves \eqref{eq:sibuya-law-and-neighbor-alignment--sibuya-cka}.
+
+\emph{Part (b).} Conditional on $(x_1,y_1)$, ranking gallery items $j\ge 2$ by cosine similarity is identical to
+ranking them by $U_j / (\|x_j\|/\sqrt{\tr\Sigma_X})$ and $V_j / (\|y_j\|/\sqrt{\tr\Sigma_Y})$, where
+$(U_j,V_j)$ are the standardized bivariate normal inner products from Lemma~\ref{lem:sibuya-law-and-neighbor-alignment--corr-conc}. By
+\cite[Lemma~1]{sibuya-law-and-neighbor-alignment--laurent-massart2000} applied to $\|x_j\|^2 = g_j^\top \Sigma_X g_j$, a union bound over $j\in\{2,\dots,n\}$
+shows that the event
+\[
+  \mathcal{A}_n \coloneqq \Bigl\{\max_{2\le j\le n} \Bigl|\frac{\|x_j\|}{\sqrt{\tr\Sigma_X}} - 1\Bigr| \le \zeta_n,\;
+  \max_{2\le j\le n} \Bigl|\frac{\|y_j\|}{\sqrt{\tr\Sigma_Y}} - 1\Bigr| \le \zeta_n\Bigr\}
+\]
+with $\zeta_n \coloneqq C\sqrt{\log n / \min(r_2(\Sigma_X), r_2(\Sigma_Y))} + C\log n / \min(\sr_1(\Sigma_X), \sr_1(\Sigma_Y))$
+satisfies $\PP(\mathcal{A}_n^c) \le n^{-3}$ for sufficiently large constant $C$. By hypothesis,
+$\zeta_n \log n \to 0$. On $\mathcal{A}_n$ (for $\zeta_n \le 1/3$ and $U_{(k)}^{(-2)}>0, V_{(k)}^{(-2)}>0$, which holds with probability
+$1 - O(n^{-3})$), $(1+\zeta_n)/(1-\zeta_n) \le 1+3\zeta_n$ and $(1-\zeta_n)/(1+\zeta_n) \ge 1-3\zeta_n$, so
+the top-$k$ cosine thresholds are sandwiched between $(1\pm 3\zeta_n)U_{(k)}^{(-2)}$ and
+$(1\pm 3\zeta_n)V_{(k)}^{(-2)}$. Removing the indicator of $\mathcal{A}_n$ via the union bound
+$\PP(\mathcal{A}_n^c) \le n^{-3}$ restores conditional independence of $(U_2,V_2)$ from
+$(U_{(k)}^{(-2)}, V_{(k)}^{(-2)})$ given $(x_1,y_1)$. In the leave-one-out representation of
+Lemma~\ref{lem:sibuya-law-and-neighbor-alignment--loo-copula}, shifting thresholds $(u_m,v_m)$ by a multiplicative factor $1\pm 3\zeta_n$
+multiplies $\bar\Phi_r(u_m,v_m)$ by $\exp(\pm O(\zeta_n \log n)) = 1 + o(1)$ uniformly on the good event
+$\mathcal{E}_m$ of Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--bvn-mknn}, while the shifted-threshold contributions on $\mathcal{E}_m^c$
+and $\{|R-r|>\delta_0\}$ remain $o(g_n(r))$ by the same tail bounds as in Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--bvn-mknn} Step~3 and
+Part~(a). Hence $\E[\mkNN_k^{\mathrm{cos}}(X,Y)] = (1+o(1))\E[\mkNN_k^{\mathrm{IP}}(X,Y)]$, completing the proof.
+\end{proof}\uses{lem:sibuya-law-and-neighbor-alignment--loo-copula,thm:sibuya-law-and-neighbor-alignment--bvn-mknn,lem:sibuya-law-and-neighbor-alignment--corr-conc,eq:sibuya-law-and-neighbor-alignment--sibuya-cka}
+
+The requirement $r_{4,\min} \gg (\log n)^2$ in Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--sibuya-cka}(a) cannot be weakened to
+$r_2(\Sigma) \gg \log n$, for two distinct reasons: first, a single spike can make $r_2\to\infty$ while $r_4=O(1)$;
+second, even in the isotropic model where $r_2 = r_4 = d$, the scale $d \asymp (\log n)^2$ is a sharp critical
+boundary with an exact log-normal amplification factor.
+
+\begin{proposition}[Spiked counterexample to $r_2 \gg \log n$]\label{prop:sibuya-law-and-neighbor-alignment--spiked-counterexample}\evidence{verify_sibuya_mknn}
+Let $p\to\infty$ and define $\Sigma_X = \Sigma_Y = \operatorname{diag}(1, p^{-3/4}, \dots, p^{-3/4})\in\R^{p\times p}$
+and $\Sigma_{XY} = \rho\Sigma_X$ with $\rho\in(0,1)$ (so $r = \CKA_\infty = \rho^2$). Then
+$r_2(\Sigma_X) = \Theta(p^{1/2})\to\infty$ whereas $r_4(\Sigma_X) \to 1$. As $p\to\infty$ first and then
+$n\to\infty$, the conditional correlation $R(x_1,y_1)$ converges in distribution to $\rho\,\operatorname{sgn}(g_{1,1}h_{1,1})$
+where $(g_{1,1},h_{1,1})$ is standard bivariate normal with correlation $\rho$, so
+\[
+  \liminf_{n\to\infty} \frac{\lim_{p\to\infty}\E[\mkNN_k^{\mathrm{IP}}(X,Y)]}{n^{-\frac{1-\rho}{1+\rho}} (2\log n)^{-\frac{\rho}{1+\rho}}} > 0.
+\]
+Thus $\E[\mkNN_k^{\mathrm{IP}}(X,Y)]$ decays at exponent $(1-\rho)/(1+\rho)$, strictly slower than the
+Sibuya--CKA exponent $(1-\rho^2)/(1+\rho^2)$, even when $r_2(\Sigma_X) \gg (\log n)^A$ for any $A>0$.
+\uses{thm:sibuya-law-and-neighbor-alignment--bvn-mknn,lem:sibuya-law-and-neighbor-alignment--corr-conc}\end{proposition}
+
+\begin{proof}
+Direct summation gives $\tr\Sigma_X = 1 + (p-1)p^{-3/4} \sim p^{1/4}$, $\|\Sigma_X\|_F^2 = 1 + (p-1)p^{-3/2} \to 1$,
+and $\|\Sigma_X\|_{S_4}^4 = 1 + (p-1)p^{-3} \to 1$, so $r_2(\Sigma_X)\sim p^{1/2}$ and $r_4(\Sigma_X)\to 1$.
+In \eqref{eq:sibuya-law-and-neighbor-alignment--cond-corr}, $x_1^\top\Sigma_X x_1 = g_{1,1}^2 + O_p(p^{-1/2})$,
+$y_1^\top\Sigma_Y y_1 = h_{1,1}^2 + O_p(p^{-1/2})$, and
+$x_1^\top\Sigma_{XY} y_1 = \rho g_{1,1} h_{1,1} + O_p(p^{-1/2})$, so
+$R(x_1,y_1) \xrightarrow{p} \rho\,\operatorname{sgn}(g_{1,1} h_{1,1})$. Since
+$\PP(g_{1,1} h_{1,1} > 0) = \frac{1}{2} + \frac{1}{\pi}\arcsin\rho > \frac{1}{2}$, conditioning on the positive-sign
+event and applying Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--bvn-mknn} at correlation $\rho$ yields the stated lower bound.
+\end{proof}\uses{thm:sibuya-law-and-neighbor-alignment--bvn-mknn,lem:sibuya-law-and-neighbor-alignment--corr-conc,eq:sibuya-law-and-neighbor-alignment--cond-corr}
+
+\begin{theorem}[Exact critical crossover at $d = c(\log n)^2$]\label{thm:sibuya-law-and-neighbor-alignment--crossover}\evidence{verify_sibuya_mknn}
+Fix $k\ge 1$, $\rho\in(0,1)$ with $r = \rho^2$, and $c > 0$. In the isotropic correlated Gaussian model
+$\Sigma_X = \Sigma_Y = I_d$, $\Sigma_{XY} = \rho I_d$ with dimension $d = \lfloor c(\log n)^2\rfloor$, as
+$n\to\infty$,
+\begin{equation}\label{eq:sibuya-law-and-neighbor-alignment--crossover}
+\begin{aligned}
+  \E\bigl[\mkNN_k^{\mathrm{IP}}(X,Y)\bigr]
+  = \bigl(1+o(1)\bigr)\, &\exp\!\left(\frac{2 r (1-r)^2}{c (1+r)^4}\right)\,
+    C_k(r)\, \frac{(1+r)^{3/2}}{\sqrt{1-r}} \\
+  &\times (2\pi)^{-\frac{r}{1+r}}\, (2\log n)^{-\frac{r}{1+r}}\, \left(\frac{k}{n}\right)^{\frac{1-r}{1+r}}.
+\end{aligned}
+\end{equation}
+In particular, $d \gg (\log n)^2$ is both necessary and sufficient for the unamplified Sibuya--CKA law
+\eqref{eq:sibuya-law-and-neighbor-alignment--sibuya-cka} under inner-product similarity.
+\uses{thm:sibuya-law-and-neighbor-alignment--bvn-mknn,lem:sibuya-law-and-neighbor-alignment--corr-conc}\end{theorem}
+
+\begin{proof}
+In the isotropic model, $R(x_1,y_1) = \rho T$, where $T \coloneqq \langle x_1,y_1\rangle/(\|x_1\|\|y_1\|)$.
+By orthogonal invariance, write $y_1 = \rho x_1 + \sqrt{1-\rho^2}\,e$ with $e\sim\mathcal{N}(0,I_d)$ independent
+of $x_1$, and rotate so $x_1 = \|x_1\| e_1$. Then
+\[
+  T = \frac{S}{\sqrt{S^2+1}}, \qquad
+  S \coloneqq \frac{\rho U + \sqrt{1-\rho^2}\,Z}{\sqrt{1-\rho^2}\,V},
+\]
+where $U \coloneqq \|x_1\|\sim\chi_d$, $V \coloneqq \|e_{-1}\|\sim\chi_{d-1}$, and $Z \coloneqq e_1\sim\mathcal{N}(0,1)$
+are mutually independent. Writing $U = \sqrt{d}(1 + \xi_1/\sqrt{2d})$, $V = \sqrt{d}(1 + \xi_2/\sqrt{2d})$,
+and expanding $R = \rho S/\sqrt{S^2+1}$ around $(\xi_1,\xi_2,Z) = (0,0,0)$ yields
+\[
+  \Delta \coloneqq R - r = \frac{\rho(1-\rho^2)}{\sqrt{d}} \left(\frac{\rho(\xi_1-\xi_2)}{\sqrt{2}} + \sqrt{1-\rho^2}\,Z\right)
+  + O\!\left(\frac{1 + \xi_1^2 + \xi_2^2 + Z^2}{d}\right).
+\]
+Set $\sigma_R^2 \coloneqq r(1-r)^2 = \rho^2(1-\rho^2)^2$ and $\varepsilon_n \coloneqq (\log n)^{-2/3}$.
+By Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--bvn-mknn}, on $\{|\Delta|\le\varepsilon_n\}$ we have
+\[
+  \frac{g_n(r+\Delta)}{g_n(r)}
+  = \bigl(1+o(1)\bigr) \exp\!\left(\frac{2\log n}{(1+r)^2}\,\Delta + O(\Delta^2\log n + |\Delta|\log\log n)\right),
+\]
+where $\Delta^2\log n \le (\log n)^{-1/3} = o(1)$ and $|\Delta|\log\log n = o(1)$ uniformly on $\{|\Delta|\le\varepsilon_n\}$.
+Moreover, $\frac{2\log n}{(1+r)^2}\cdot\frac{1}{\sqrt{d}} = \frac{2}{\sqrt{c}(1+r)^2} + O((\log n)^{-2})$, which is
+a bounded constant $\lambda \coloneqq 2/(\sqrt{c}(1+r)^2)$. On the event
+$\mathcal{B}_n \coloneqq \{|\xi_1|, |\xi_2|, |Z| \le (\log n)^{1/3}\}$, the remainder $O((1+\xi_1^2+\xi_2^2+Z^2)\log n / d)$
+is $O((\log n)^{-1/3}) = o(1)$ uniformly, while the exact log-densities of $\xi_1,\xi_2$ (from $\chi_d,\chi_{d-1}$)
+agree with the standard normal log-density up to $O((1+|\xi_i|^3)/\sqrt{d}) = O(1)$ with pointwise convergence to
+$\mathcal{N}(0,1)$. Evaluating the Gaussian moment generating function of the standard normal limit
+$\frac{\rho(\xi_1-\xi_2)}{\sqrt{2}} + \sqrt{1-\rho^2}\,Z \xrightarrow{d} \mathcal{N}(0, 1)$ at parameter
+$\lambda\rho(1-\rho^2)$ gives
+\[
+  \E\Bigl[\exp\bigl(\lambda\sqrt{d}\,\Delta\bigr)\,\1_{\mathcal{B}_n}\Bigr]
+  \longrightarrow \exp\!\left(\frac{1}{2}\lambda^2 \sigma_R^2\right)
+  = \exp\!\left(\frac{2 r (1-r)^2}{c (1+r)^4}\right).
+\]
+On the complement $\{|\Delta|>\varepsilon_n\} \cup \mathcal{B}_n^c$, Lemma~\ref{lem:sibuya-law-and-neighbor-alignment--corr-conc} (with
+$r_{4,\min} = s_{\min} = d = \lfloor c(\log n)^2\rfloor$) gives
+$\PP(|\Delta|>t) \le 8\exp(-c_0 c(\log n)^2 t^2)$ for $t\le 1/2$, while $c_0 c(\log n)^2 \varepsilon_n^2 = c_0 c(\log n)^{2/3} \gg \varepsilon_n\log n = (\log n)^{1/3}$.
+Hence the complement contributes $O(\exp(-c'(\log n)^{2/3})) = o(1)$ to $\E[g_n(R)]/g_n(r)$. Combining both
+regions establishes \eqref{eq:sibuya-law-and-neighbor-alignment--crossover}.
+\end{proof}\uses{thm:sibuya-law-and-neighbor-alignment--bvn-mknn,lem:sibuya-law-and-neighbor-alignment--corr-conc,eq:sibuya-law-and-neighbor-alignment--crossover}
+\section{Fixed-dimension reversal via \texorpdfstring{$\chi^2$}{chi-squared}-divergence}\label{sec:sibuya-law-and-neighbor-alignment--fixed-dim-reversal}\ReaderFocus{thm:sibuya-law-and-neighbor-alignment--fixed-dim-chi2}
+
+In fixed ambient dimension $d$, metric and angular $k$-NN neighborhoods shrink to balls of volume $\Theta(k/n)$,
+reversing the gallery-size scaling from the high-effective-rank Sibuya exponent $(1-r)/(1+r) < 1$ to the strictly
+faster exponent $1$, with an exact asymptotic prefactor equal to one plus the Pearson $\chi^2$-divergence between
+the joint law and the product of its marginals.
+
+\begin{theorem}[Fixed-dimension $\chi^2$-divergence law]\label{thm:sibuya-law-and-neighbor-alignment--fixed-dim-chi2}\evidence{verify_sibuya_mknn}
+Fix integers $k\ge 1$ and $d\ge 1$, and let $(x_i,y_i)_{i=1}^n$ be i.i.d.\ draws in $\R^d\times\R^d$.
+\begin{enumerate}
+\item[(a)] \emph{(Cosine similarity on $S^{d-1}$)} Suppose $d\ge 2$, $\PP(x_1=0)=\PP(y_1=0)=0$, and the projected
+unit vectors $(\hat x_1,\hat y_1) \coloneqq (x_1/\|x_1\|, y_1/\|y_1\|)$ admit a continuous joint density
+$f(\hat x,\hat y)$ on $S^{d-1}\times S^{d-1}$ with respect to $\sigma_{d-1}\otimes\sigma_{d-1}$ (where
+$\sigma_{d-1}$ is the normalized surface measure on $S^{d-1}$) whose marginals $f_X,f_Y$ are strictly positive
+everywhere on $S^{d-1}$. Then as $n\to\infty$,
+\begin{equation}\label{eq:sibuya-law-and-neighbor-alignment--fixed-dim-cos}
+\begin{aligned}
+  \E\bigl[\mkNN_k^{\mathrm{cos}}(X,Y)\bigr]
+  &= \bigl(1+o(1)\bigr)\,\frac{k}{n}\iint_{S^{d-1}\times S^{d-1}}
+    \frac{f(\hat x,\hat y)^2}{f_X(\hat x)\,f_Y(\hat y)}\,\dd\sigma_{d-1}(\hat x)\,\dd\sigma_{d-1}(\hat y) \\
+  &= \bigl(1+o(1)\bigr)\,\frac{k}{n}\bigl(1 + \chi^2(P_{\hat X,\hat Y}\,\|\, P_{\hat X}\otimes P_{\hat Y})\bigr).
+\end{aligned}
+\end{equation}
+\item[(b)] \emph{(Euclidean distance on $\R^d$)} Suppose $(x_1,y_1)$ admits a continuous joint density $p(x,y)$
+on $\R^d\times\R^d$ with positive marginals $p_X,p_Y$ such that $\chi^2(P_{X,Y}\|P_X\otimes P_Y)<\infty$. Then
+\begin{equation}\label{eq:sibuya-law-and-neighbor-alignment--fixed-dim-euc-lb}
+\begin{aligned}
+  \liminf_{n\to\infty} \frac{n}{k}\,\E\bigl[\mkNN_k^{\mathrm{Euc}}(X,Y)\bigr]
+  &\ge 1 + \chi^2(P_{X,Y}\,\|\, P_X\otimes P_Y) \\
+  &= \iint_{\R^d\times\R^d} \frac{p(x,y)^2}{p_X(x)\,p_Y(y)}\,\dd x\,\dd y.
+\end{aligned}
+\end{equation}
+If moreover the density ratio $p(x,y)/(p_X(x)p_Y(y))$ is bounded on $\R^d\times\R^d$ (or if $(x_1,y_1)$ is
+non-degenerate jointly Gaussian), then equality holds in \eqref{eq:sibuya-law-and-neighbor-alignment--fixed-dim-euc-lb}:
+\begin{equation}\label{eq:sibuya-law-and-neighbor-alignment--fixed-dim-euc}
+  \E\bigl[\mkNN_k^{\mathrm{Euc}}(X,Y)\bigr]
+  = \bigl(1+o(1)\bigr)\,\frac{k}{n}\bigl(1 + \chi^2(P_{X,Y}\,\|\, P_X\otimes P_Y)\bigr).
+\end{equation}
+\end{enumerate}
+\uses{lem:sibuya-law-and-neighbor-alignment--loo-copula}\end{theorem}
+
+\begin{proof}
+We prove (a) first; the pointwise step in (b) is identical.
+
+\emph{Part (a).} By compactness of $S^{d-1}$ and continuity of $f, f_X, f_Y$, there exist constants
+$0 < c_{\min} \le c_{\max} < \infty$ such that $c_{\min} \le f_X(\hat x), f_Y(\hat y) \le c_{\max}$ and
+$f(\hat x,\hat y) \le c_{\max}$ everywhere. Fix $(\hat x_1,\hat y_1) = (\hat x,\hat y)\in S^{d-1}\times S^{d-1}$,
+and let $N \coloneqq n-2$. Let $B_X \coloneqq \{\hat u\in S^{d-1}: \langle\hat x,\hat u\rangle > \tau_X\}$ and
+$B_Y \coloneqq \{\hat v\in S^{d-1}: \langle\hat y,\hat v\rangle > \tau_Y\}$ be the random spherical caps
+determined by the $k$-th largest cosine similarities to $\hat x$ and $\hat y$ among $\{3,\dots,n\}$.
+Write $P_{(k)}^{(-2)} = \PP(\hat x_2\in B_X \mid B_X)$ and $Q_{(k)}^{(-2)} = \PP(\hat y_2\in B_Y \mid B_Y)$,
+and set $\alpha_n \coloneqq N P_{(k)}^{(-2)}$, $\beta_n \coloneqq N Q_{(k)}^{(-2)}$.
+
+By Lemma~\ref{lem:sibuya-law-and-neighbor-alignment--loo-copula}, the per-query overlap at query $1$ satisfies
+\[
+\begin{aligned}
+  \frac{n}{k^2}\,\E\bigl[\,|N_k^{X,\mathrm{cos}}(1)\cap N_k^{Y,\mathrm{cos}}(1)| \mid \hat x_1=\hat x,\, \hat y_1=\hat y\,\bigr]
+  \\ = \frac{n(n-1)}{k^2}\,\E\bigl[\PP((\hat x_2,\hat y_2)\in B_X\times B_Y \mid B_X, B_Y)\bigr].
+\end{aligned}
+\]
+For any cap $B_X$, $c_{\min}\sigma_{d-1}(B_X) \le P_{(k)}^{(-2)} \le c_{\max}\sigma_{d-1}(B_X)$, so
+$\sigma_{d-1}(B_X) \le c_{\min}^{-1} \alpha_n / N$, and likewise $\sigma_{d-1}(B_Y) \le c_{\min}^{-1}\beta_n/N$.
+Hence the integrand satisfies the uniform envelope
+\[
+\begin{aligned}
+  \frac{n(n-1)}{k^2}\,\PP\bigl((\hat x_2,\hat y_2)\in B_X\times B_Y \mid B_X, B_Y\bigr)
+  &\le \frac{n(n-1)}{k^2}\, c_{\max}\,\sigma_{d-1}(B_X)\sigma_{d-1}(B_Y) \\
+  &\le \frac{c_{\max}}{c_{\min}^2}\,\frac{n(n-1)}{k^2 N^2}\,\alpha_n \beta_n.
+\end{aligned}
+\]
+By Cauchy--Schwarz and uniform boundedness of $\E[\alpha_n^4] = \E[\beta_n^4]$ (as scaled
+$\operatorname{Beta}(k, N-k+1)$ variables), this sequence is uniformly integrable (both in $n$ and jointly over
+$(\hat x,\hat y)$).
+
+Moreover, for any fixed $a,b>0$, the deterministic caps $B_X(a), B_Y(b)$ of marginal probabilities $a/N, b/N$ have
+joint probability $\PP((\hat x_j,\hat y_j)\in B_X(a)\times B_Y(b)) \le c_{\max} c_{\min}^{-2} ab/N^2 = O(N^{-2})$,
+so the expected number of joint hits among $\{3,\dots,n\}$ is $O(N^{-1})\to 0$. Repeating Step~1 of
+Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--bvn-mknn} shows $(\alpha_n,\beta_n)\xrightarrow{d}(G_k,G_k')$ with independent
+$G_k,G_k'\sim\operatorname{Gamma}(k,1)$. Since $\sigma_{d-1}(B_X)\to 0$ and $\sigma_{d-1}(B_Y)\to 0$ in
+probability, continuity of $f, f_X, f_Y$ at $(\hat x,\hat y)$ gives
+\[
+  \sigma_{d-1}(B_X) = (1+o_p(1))\frac{\alpha_n}{N f_X(\hat x)}, \qquad
+  \sigma_{d-1}(B_Y) = (1+o_p(1))\frac{\beta_n}{N f_Y(\hat y)},
+\]
+and $\PP((\hat x_2,\hat y_2)\in B_X\times B_Y \mid B_X,B_Y) = (f(\hat x,\hat y) + o_p(1))\sigma_{d-1}(B_X)\sigma_{d-1}(B_Y)$.
+By uniform integrability and $\E[G_k]\E[G_k'] = k^2$,
+\[
+  \frac{n}{k^2}\,\E\bigl[\,|N_k^{X,\mathrm{cos}}(1)\cap N_k^{Y,\mathrm{cos}}(1)| \mid \hat x_1=\hat x,\, \hat y_1=\hat y\,\bigr]
+  \longrightarrow \frac{f(\hat x,\hat y)}{f_X(\hat x)f_Y(\hat y)}
+\]
+pointwise and boundedly on $S^{d-1}\times S^{d-1}$. Integrating over $(\hat x,\hat y)\sim f$ and using
+Lemma~\ref{lem:sibuya-law-and-neighbor-alignment--loo-copula} yields \eqref{eq:sibuya-law-and-neighbor-alignment--fixed-dim-cos}.
+
+\emph{Part (b).} Replacing spherical caps by Euclidean balls $B_X(x,r_X)$ and $B_Y(y,r_Y)$, Lebesgue's
+differentiation theorem (applied to the marginals $p_X, p_Y$) together with continuity of $p$ shows that for
+Lebesgue-a.e.\ $(x,y)$ with $p_X(x)>0$ and $p_Y(y)>0$,
+$\liminf_{n\to\infty} \frac{n}{k^2}\E[|N_k^{X,\mathrm{Euc}}(1)\cap N_k^{Y,\mathrm{Euc}}(1)|\mid x_1=x, y_1=y] \ge p(x,y)/(p_X(x)p_Y(y))$ by
+Fatou's lemma; integrating over $(x,y)$ and applying Fatou again gives \eqref{eq:sibuya-law-and-neighbor-alignment--fixed-dim-euc-lb}.
+If $p(x,y)/(p_X(x)p_Y(y)) \le M$, then $\PP((x_2,y_2)\in B_X\times B_Y \mid B_X,B_Y) \le M P_{(k)}^{(-2)} Q_{(k)}^{(-2)}$,
+which gives the uniform envelope $M\frac{n(n-1)}{k^2 N^2}\alpha_n\beta_n$ and hence \eqref{eq:sibuya-law-and-neighbor-alignment--fixed-dim-euc} by
+dominated convergence.
+
+Finally, suppose $(x_1,y_1)$ is non-degenerate jointly Gaussian on $\R^d\times\R^d$ with means $(\mu_X,\mu_Y)$ and
+positive-definite marginal covariances $(\Sigma_X,\Sigma_Y)$. Define the whitened Mahalanobis coordinates
+$\tilde x \coloneqq \Sigma_X^{-1/2}(x - \mu_X)$ and $\tilde y \coloneqq \Sigma_Y^{-1/2}(y - \mu_Y)$. Because
+$\Sigma_X, \Sigma_Y$ are fixed positive-definite matrices, Euclidean balls in $x$- and $y$-space have bounded
+eccentricity relative to Mahalanobis balls: there exist constants $0 < c_1 \le c_2 < \infty$ such that
+$c_1\|u\| \le \|\Sigma_X^{-1/2}u\| \le c_2\|u\|$ and $c_1\|v\| \le \|\Sigma_Y^{-1/2}v\| \le c_2\|v\|$.
+Set $R_n \coloneqq \sqrt{(2+\eta)\log n}$ ($\eta>0$ small) and $R_n' \coloneqq \sqrt{(2-\eta')\log n}$ ($\eta'>0$ small),
+and define the Mahalanobis sets
+$K_n \coloneqq \{\|\tilde x\|\le R_n,\, \|\tilde y\|\le R_n\}$,
+$D_n \coloneqq \{\|\tilde x\|\le R_n',\, \|\tilde y\|\le R_n'\}$,
+and the thin shell $S_n \coloneqq K_n \setminus D_n$.
+
+First, $\PP((x_1,y_1)\notin K_n) \le C_d R_n^{d-2} e^{-R_n^2/2} = O(n^{-1-\eta/2}(\log n)^{d/2}) = o(1/n)$, so
+since $|N_k^X(1)\cap N_k^Y(1)|/k \le 1$, the region $K_n^c$ contributes $o(1/n)$.
+Second, because the joint covariance is non-degenerate, the conditional densities $p_{Y|X}(y\mid x)$ and
+$p_{X|Y}(x\mid y)$ are uniformly bounded by a constant $M_0 < \infty$ on $\R^d\times\R^d$, and the maximal
+canonical correlation satisfies $\rho_{\max} < 1$.
+For any $(x,y)$ with $\|\tilde y\|\le R_n$ and any Euclidean ball $B_Y(y,r_Y)$, a Gaussian density ratio comparison
+on the inner half-ball (using bounded eccentricity) shows $\operatorname{Vol}(B_Y(y,r_Y)) \le C_d'\,\PP(Y\in B_Y(y,r_Y))/p_Y(y)$
+whenever $r_Y \le c_3 / R_n$, while for $r_Y > c_3 / R_n$ one has $\PP(Y\in B_Y(y,r_Y)) \ge c_d' R_n^{-d} p_Y(y)$.
+On $D_n$, $n p_Y(y) R_n^{-d} \ge c_0 n^{\eta'/2}(\log n)^{-d/2}$ (and similarly for $p_X(x)$), so the event
+$\{\max(\alpha_n,\beta_n) > (\log n)^2\} \cup \{r_X > c_3/R_n\} \cup \{r_Y > c_3/R_n\}$ has super-polynomially small
+probability $O(e^{-(\log n)^2})$. On the complementary event $\{\alpha_n,\beta_n \le (\log n)^2,\, r_X, r_Y \le c_3/R_n\}$,
+the Euclidean radii satisfy $r_X^d \lesssim (\log n)^2/(n p_X(x)) \le C (\log n)^2 n^{-\eta'/2}$ (and likewise for $r_Y$),
+so $R_n(r_X + r_Y) \to 0$ uniformly on $D_n$. Since the quadratic Gaussian density satisfies
+$p(x',y') \le p(x,y) e^{C' R_n(r_X+r_Y)}$ for $x'\in B_X(x,r_X)$ and $y'\in B_Y(y,r_Y)$, we obtain on $D_n$
+\[
+  \frac{n}{k^2}\,\E\bigl[\,|N_k^{X,\mathrm{Euc}}(1)\cap N_k^{Y,\mathrm{Euc}}(1)| \mid x_1=x,\, y_1=y\,\bigr]
+  \le 3\,\frac{p(x,y)}{p_X(x)p_Y(y)} + o(1),
+\]
+which is integrable against $p(x,y)$ because $\chi^2(P_{X,Y}\|P_X\otimes P_Y) < \infty$.
+
+Third, on the thin shell $S_n = K_n \setminus D_n$:
+(i) on $\{\|\tilde x\| > R_n',\, \|\tilde y\| > R_n'\}$, non-degeneracy ($\rho_{\max} < 1$) gives
+$\PP(\|\tilde x\| > R_n',\, \|\tilde y\| > R_n') = O((\log n)^{d-1} n^{-(2-\eta')/(1+\rho_{\max})}) = o(1/n)$ once $\eta' < 1 - \rho_{\max}$;
+(ii) on the mixed region $S_n^{(1)} \coloneqq \{\|\tilde x\| > R_n',\, \|\tilde y\| \le R_n'\}$ (where $y\in D_n$),
+the uniform bound $p_{Y|X}\le M_0$ gives
+$\PP((x_2,y_2)\in B_X\times B_Y \mid B_X,B_Y) \le M_0 P_{(k)}^{(-2)} \operatorname{Vol}(B_Y)$, whose expectation
+is $O(\frac{k^2}{n^2 p_Y(y)}) + O(e^{-(\log n)^2})$. Integrating $\frac{k}{n p_Y(y)}$ against $p(x,y)$ over $S_n^{(1)}$ yields
+\[
+  \frac{k}{n}\iint_{S_n^{(1)}} \frac{p(x,y)}{p_Y(y)}\,\dd x\,\dd y
+  = \frac{k}{n}\int_{\{\|\tilde y\|\le R_n'\}} \PP\bigl(\|\tilde X\| > R_n' \mid Y = y\bigr)\,\dd y.
+\]
+Conditional on $Y = y$ with $\|\tilde y\| \le R_n'$, the conditional mean of $\tilde X$ has norm at most
+$\rho_{\max} R_n'$ and its conditional covariance has operator norm at most $1$, so Gaussian tail bounds give
+$\sup_{\|\tilde y\|\le R_n'} \PP(\|\tilde X\| > R_n' \mid Y = y) \le C_d \exp(-\frac{1}{4}(1-\rho_{\max})^2 (R_n')^2) = C_d\, n^{-c(\rho_{\max})}$
+with $c(\rho_{\max}) = \frac{1}{4}(1-\rho_{\max})^2(2-\eta') > 0$. Since
+$\operatorname{Vol}(\{y:\|\tilde y\|\le R_n'\}) = O((\log n)^{d/2})$, this integral is
+$O(\frac{k}{n}(\log n)^{d/2} n^{-c(\rho_{\max})}) = o(k/n)$. By symmetry, the same bound holds on
+$S_n^{(2)} \coloneqq \{\|\tilde x\|\le R_n',\, \|\tilde y\| > R_n'\}$. Combining $D_n$, $S_n$, and $K_n^c$ with
+dominated convergence on $D_n$ establishes \eqref{eq:sibuya-law-and-neighbor-alignment--fixed-dim-euc}.
+\end{proof}\uses{lem:sibuya-law-and-neighbor-alignment--loo-copula,thm:sibuya-law-and-neighbor-alignment--bvn-mknn,eq:sibuya-law-and-neighbor-alignment--fixed-dim-cos,eq:sibuya-law-and-neighbor-alignment--fixed-dim-euc-lb,eq:sibuya-law-and-neighbor-alignment--fixed-dim-euc}
+
+\begin{corollary}[Fixed-dimension Gaussian reversal]\label{cor:sibuya-law-and-neighbor-alignment--fixed-dim-gaussian}
+In the isotropic correlated Gaussian model $\Sigma_X = \Sigma_Y = I_d$, $\Sigma_{XY} = \rho I_d$ with fixed
+$d\ge 1$, $\rho\in(0,1)$, and $k\ge 1$,
+\begin{equation}\label{eq:sibuya-law-and-neighbor-alignment--fixed-dim-gaussian}
+  \E\bigl[\mkNN_k^{\mathrm{Euc}}(X,Y)\bigr] = \bigl(1+o(1)\bigr)\,(1-\rho^2)^{-d}\,\frac{k}{n},
+\end{equation}
+and for $d\ge 2$, $\E[\mkNN_k^{\mathrm{cos}}(X,Y)] = \Theta_d(k/n)$ with exact prefactor
+$1 + \chi^2(P_{\hat X,\hat Y}\|P_{\hat X}\otimes P_{\hat Y})$. In both cases the gallery-size decay exponent is
+$1 > (1-\rho^2)/(1+\rho^2)$, strictly faster than the high-effective-rank Sibuya--CKA regime of
+Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--sibuya-cka}.
+\uses{thm:sibuya-law-and-neighbor-alignment--fixed-dim-chi2,thm:sibuya-law-and-neighbor-alignment--sibuya-cka}\end{corollary}
+
+\begin{proof}
+For $d=1$, direct Gaussian integration yields
+\[
+\begin{aligned}
+  \iint_{\R^2} \frac{p(x,y)^2}{p_X(x)p_Y(y)}\,\dd x\,\dd y
+  &= \frac{1}{2\pi(1-\rho^2)} \iint_{\R^2} \exp\!\left(-\frac{(1+\rho^2)(x^2+y^2) - 4\rho xy}{2(1-\rho^2)}\right)\dd x\,\dd y \\
+  &= \frac{1}{1-\rho^2},
+\end{aligned}
+\]
+since $\det\bigl(\frac{1}{1-\rho^2}\begin{psmallmatrix}1+\rho^2 & -2\rho\\ -2\rho & 1+\rho^2\end{psmallmatrix}\bigr) = 1$.
+By independence of the $d$ coordinate pairs, $1 + \chi^2(P_{X,Y}\|P_X\otimes P_Y) = (1-\rho^2)^{-d}$, and
+Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--fixed-dim-chi2}(b) gives \eqref{eq:sibuya-law-and-neighbor-alignment--fixed-dim-gaussian}. For $d\ge 2$, the angular pair
+$(\hat x_1,\hat y_1)$ has a continuous strictly positive density on $S^{d-1}\times S^{d-1}$, so
+Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--fixed-dim-chi2}(a) applies.
+\end{proof}\uses{thm:sibuya-law-and-neighbor-alignment--fixed-dim-chi2,eq:sibuya-law-and-neighbor-alignment--fixed-dim-gaussian}
+
+\begin{proposition}[Non-reversal of fixed-$d$ inner product]\label{prop:sibuya-law-and-neighbor-alignment--fixed-dim-ip}\evidence{verify_sibuya_mknn}
+In the isotropic correlated Gaussian model with fixed $d\ge 2$, $\rho\in(0,1)$, and $k\ge 1$, inner-product
+mutual $k$-NN does \emph{not} reverse to $\Theta_d(k/n)$; instead, there exists a constant $c_{d,\rho,k}>0$ such that
+for all sufficiently large $n$,
+\begin{equation}\label{eq:sibuya-law-and-neighbor-alignment--fixed-dim-ip-lb}
+  \E\bigl[\mkNN_k^{\mathrm{IP}}(X,Y)\bigr]
+  \ge c_{d,\rho,k}\, (\log n)^{-\frac{d-1}{2} - \frac{\rho}{1+\rho}}\, n^{-\frac{1-\rho}{1+\rho}},
+\end{equation}
+which decays strictly slower than both $\Theta_d(k/n)$ and the high-effective-rank Sibuya--CKA rate
+$n^{-(1-\rho^2)/(1+\rho^2)}$.
+\uses{thm:sibuya-law-and-neighbor-alignment--bvn-mknn,lem:sibuya-law-and-neighbor-alignment--corr-conc}\end{proposition}
+
+\begin{proof}
+By Lemmas~\ref{lem:sibuya-law-and-neighbor-alignment--loo-copula} and~\ref{lem:sibuya-law-and-neighbor-alignment--corr-conc}, conditional on $(x_1,y_1)$ the per-query overlap satisfies
+$\frac{1}{k}\E[|N_k^{X,\mathrm{IP}}(1)\cap N_k^{Y,\mathrm{IP}}(1)|\mid x_1,y_1] = g_n(\rho T)$,
+where $T = \langle\hat x_1,\hat y_1\rangle \in [-1,1]$ and $g_n(\cdot) = \E[\mkNN_k^{\mathrm{BVN}}(n-1,\cdot)]$.
+Let $\theta = \arccos T \in [0,\pi]$ be the angle between $\hat x_1$ and $\hat y_1$. On the event
+$\mathcal{H}_n \coloneqq \{\theta \le (\log n)^{-1/2}\}$, we have
+$T = \cos\theta \ge 1 - \frac{1}{2\log n}$, so $\rho T \ge \rho - \frac{\rho}{2\log n}$.
+Because the angular density of $(\hat x_1,\hat y_1)$ is strictly positive and continuous at the diagonal
+$\hat x_1 = \hat y_1$, the spherical cap volume gives $\PP(\mathcal{H}_n) \ge c_{d,\rho} (\log n)^{-(d-1)/2}$.
+On $\mathcal{H}_n$, Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--bvn-mknn} gives
+$g_n(\rho T) \ge c'_{\rho,k} (2\log n)^{-\rho/(1+\rho)} n^{-(1-\rho)/(1+\rho)}$ (since shifting $\rho$ by
+$-O(1/\log n)$ changes $n^{-(1-\rho)/(1+\rho)}$ by only a constant factor). Taking expectations over $(x_1,y_1)$
+and restricting to $\mathcal{H}_n$ establishes \eqref{eq:sibuya-law-and-neighbor-alignment--fixed-dim-ip-lb}.
+\end{proof}\uses{lem:sibuya-law-and-neighbor-alignment--loo-copula,thm:sibuya-law-and-neighbor-alignment--bvn-mknn,lem:sibuya-law-and-neighbor-alignment--corr-conc,eq:sibuya-law-and-neighbor-alignment--fixed-dim-ip-lb}
+\section{Heavy-tail escape and \texorpdfstring{$L^2$}{L2}-normalization dichotomy}\label{sec:sibuya-law-and-neighbor-alignment--heavy-tail-escape}\ReaderFocus{thm:sibuya-law-and-neighbor-alignment--tail-copula-floor}
+
+When the conditional similarity pairs $(S_j^X, S_j^Y)$ exhibit positive upper tail dependence, mutual $k$-NN
+escapes Gaussian Sibuya decay and converges to a strictly positive asymptotic floor. For heavy-tailed embeddings,
+whether this escape occurs depends on both the tail geometry (elliptical radial versus coordinate-wise outlier
+dimensions) and whether $L^2$-normalization (cosine similarity) is applied.
+
+\begin{theorem}[General tail-copula floor]\label{thm:sibuya-law-and-neighbor-alignment--tail-copula-floor}
+Let $(S_j^X, S_j^Y)_{j=1}^m$ be i.i.d.\ bivariate random pairs with continuous marginal distribution functions
+$F_X, F_Y$ and survival copula $\bar C(u,v)$. Suppose $\bar C$ admits a finite upper tail dependence function
+(tail copula)
+\begin{equation}\label{eq:sibuya-law-and-neighbor-alignment--tail-copula}
+  R_{\mathrm{tail}}(u,v) \coloneqq \lim_{t\to 0^+} \frac{\bar C(tu, tv)}{t}, \qquad u,v\ge 0,
+\end{equation}
+with upper tail dependence coefficient $\lambda_U \coloneqq R_{\mathrm{tail}}(1,1) \in (0,1]$, stable tail
+dependence function $L(a,b) \coloneqq a + b - R_{\mathrm{tail}}(a,b)$, and spectral measure $\tilde H$ on $[0,1]$
+satisfying $R_{\mathrm{tail}}(a,b) = \int_0^1 \min(aw,\, b(1-w))\,\tilde H(\dd w)$ and
+$\int_0^1 w\,\tilde H(\dd w) = \int_0^1 (1-w)\,\tilde H(\dd w) = 1$. Then:
+\begin{enumerate}
+\item[(a)] For every fixed integer $k\ge 1$, as $m\to\infty$,
+\begin{equation}\label{eq:sibuya-law-and-neighbor-alignment--tail-floor-k}
+  \lim_{m\to\infty} \E\bigl[\mkNN_k\bigr] = \mu_k \coloneqq \frac{1}{k}\,\E\bigl[R_{\mathrm{tail}}(\alpha_k,\beta_k)\bigr] > 0,
+\end{equation}
+where $\alpha_k$ and $\beta_k$ are the $k$-th smallest first and second coordinates of a Poisson point process
+$\Pi_0$ on $[0,\infty]^2\setminus\{(\infty,\infty)\}$ with intensity $\mu([0,u]\times[0,v]) = R_{\mathrm{tail}}(u,v)$
+and marginals $\mu([0,u]\times[0,\infty])=u$, $\mu([0,\infty]\times[0,v])=v$.
+\item[(b)] For $k=1$, $\mu_1$ coincides with the extremal concurrence probability of \cite{sibuya-law-and-neighbor-alignment--dombry-ribatet-stoev2018}
+and satisfies the exact integral identity and universal bounds
+\begin{equation}\label{eq:sibuya-law-and-neighbor-alignment--mu1-integral}
+  \mu_1 = \int_0^1 \frac{\tilde H(\dd w)}{L\bigl(1/w,\, 1/(1-w)\bigr)}
+  \in \left[\frac{\lambda_U}{2},\; \lambda_U\right].
+\end{equation}
+\item[(c)] As $k\to\infty$ (after $m\to\infty$), $\lim_{k\to\infty} \mu_k = \lambda_U$.
+\end{enumerate}
+\uses{lem:sibuya-law-and-neighbor-alignment--loo-copula}\end{theorem}\ReaderCites{sibuya-law-and-neighbor-alignment--resnick1987,sibuya-law-and-neighbor-alignment--dombry-ribatet-stoev2018}
+
+\begin{proof}
+\emph{Part (a).} Set $N\coloneqq m-1$, $P_j \coloneqq 1-F_X(S_j^X)$, $Q_j \coloneqq 1-F_Y(S_j^Y)$,
+$\alpha_{m,k} \coloneqq N P_{(k)}^{(-1)}$, and $\beta_{m,k} \coloneqq N Q_{(k)}^{(-1)}$. By standard Poisson point
+process convergence of extremes \cite{sibuya-law-and-neighbor-alignment--resnick1987}, the empirical point process
+$\sum_{j=2}^m \delta_{(N P_j, N Q_j)}$ converges weakly on $[0,\infty]^2\setminus\{(\infty,\infty)\}$ to
+$\Pi_0$ (carrying boundary mass along $\{\infty\}\times(0,\infty)$ and $(0,\infty)\times\{\infty\}$ when $\tilde H$ has atoms
+at $0$ or $1$), whence $(\alpha_{m,k},\beta_{m,k}) \xrightarrow{d} (\alpha_k,\beta_k)$.
+By Lemma~\ref{lem:sibuya-law-and-neighbor-alignment--loo-copula}, $\E[\mkNN_k] = \frac{m}{kN}\E[N\bar C(\alpha_{m,k}/N, \beta_{m,k}/N)]$.
+Because $R_{\mathrm{tail}}$ is continuous and homogeneous of degree $1$, the convergence $N\bar C(u/N, v/N) \to R_{\mathrm{tail}}(u,v)$
+is uniform on compact subsets of $[0,\infty)^2$ (monotonicity in each coordinate). Furthermore,
+$N\bar C(\alpha_{m,k}/N, \beta_{m,k}/N) \le \min(\alpha_{m,k}, \beta_{m,k}) \le \alpha_{m,k}$, and
+$\sup_m \E[\alpha_{m,k}^2] < \infty$ since $\alpha_{m,k} \sim N\cdot\operatorname{Beta}(k, N-k+1)$.
+Uniform integrability therefore yields \eqref{eq:sibuya-law-and-neighbor-alignment--tail-floor-k}. Since $\lambda_U = R_{\mathrm{tail}}(1,1) > 0$
+and $R_{\mathrm{tail}}(\alpha_k,\beta_k) \ge \min(\alpha_k,\beta_k)\lambda_U$ (by homogeneity and monotonicity),
+$\mu_k \ge \frac{\lambda_U}{k}\E[\min(\alpha_k,\beta_k)] > 0$.
+
+\emph{Part (b).} Pass to Fr\'echet coordinates $(X_i,Y_i) \coloneqq (1/x_i, 1/y_i)$ for $(x_i,y_i)\in\Pi_0$.
+In polar coordinates $X=rw$, $Y=r(1-w)$ ($r>0$, $w\in[0,1]$), the transformed Poisson process has intensity
+$r^{-2}\,\dd r\,\tilde H(\dd w)$, and a point $(rw, r(1-w))$ simultaneously maximizes both coordinates if and only
+if no other point lies in $\{(u,v): u>rw \text{ or } v>r(1-w)\}$, whose intensity measure is
+$L(1/(rw), 1/(r(1-w))) = r^{-1} L(1/w, 1/(1-w))$. By the Mecke formula (cf.\ \cite[Theorem~2]{sibuya-law-and-neighbor-alignment--dombry-ribatet-stoev2018}),
+\[
+  \mu_1 = \int_0^1 \left(\int_0^\infty e^{-r^{-1} L(1/w, 1/(1-w))}\, r^{-2}\,\dd r\right)\tilde H(\dd w)
+  = \int_0^1 \frac{\tilde H(\dd w)}{L\bigl(1/w,\, 1/(1-w)\bigr)}.
+\]
+Since $\max(a,b) \le L(a,b) \le a+b$ for all $a,b>0$, setting $a=1/w$, $b=1/(1-w)$ yields
+$w(1-w) \le L(1/w, 1/(1-w))^{-1} \le \min(w,1-w)$. Because $w(1-w) \ge \frac{1}{2}\min(w,1-w)$ on $[0,1]$,
+integrating against $\tilde H$ gives $\frac{1}{2}\lambda_U \le \mu_1 \le \lambda_U$, proving \eqref{eq:sibuya-law-and-neighbor-alignment--mu1-integral}.
+
+\emph{Part (c).} Marginally, $\alpha_k \sim \operatorname{Gamma}(k,1)$ and $\beta_k \sim \operatorname{Gamma}(k,1)$,
+so $(\alpha_k/k, \beta_k/k) \xrightarrow{p} (1,1)$ as $k\to\infty$. By homogeneity of $R_{\mathrm{tail}}$,
+$\frac{1}{k} R_{\mathrm{tail}}(\alpha_k,\beta_k) = R_{\mathrm{tail}}(\alpha_k/k, \beta_k/k) \xrightarrow{p} R_{\mathrm{tail}}(1,1) = \lambda_U$.
+Since $0 \le R_{\mathrm{tail}}(\alpha_k/k, \beta_k/k) \le \alpha_k/k$ and $\sup_{k\ge 1}\E[(\alpha_k/k)^2] = \sup_{k\ge 1}(1 + 1/k) = 2 < \infty$,
+the sequence $R_{\mathrm{tail}}(\alpha_k/k, \beta_k/k)$ is uniformly integrable in $k$, so Vitali's convergence
+theorem gives $\mu_k \to \lambda_U$.
+\end{proof}\uses{lem:sibuya-law-and-neighbor-alignment--loo-copula,eq:sibuya-law-and-neighbor-alignment--tail-copula,eq:sibuya-law-and-neighbor-alignment--tail-floor-k,eq:sibuya-law-and-neighbor-alignment--mu1-integral}
+
+\begin{theorem}[Elliptical Student-$t_\nu$ dichotomy]\label{thm:sibuya-law-and-neighbor-alignment--elliptical-dichotomy}\evidence{verify_sibuya_mknn}
+Let $(g_i, h_i)_{i=1}^n$ be i.i.d.\ centered jointly Gaussian in $\R^{p_1}\times\R^{p_2}$ with covariance blocks
+$\Sigma_X, \Sigma_Y, \Sigma_{XY}$ and population CKA $r = \CKA_\infty(g,h) \in (0,1)$, and let
+$W_i \stackrel{\text{i.i.d.}}{\sim} \chi_\nu^2$ ($\nu > 0$) be independent of $(g_i,h_i)$. Define elliptical
+multivariate Student-$t_\nu$ embeddings $(x_i,y_i) \coloneqq \sqrt{\nu/W_i}\,(g_i, h_i)$. Then for every fixed $k\ge 1$:
+\begin{enumerate}
+\item[(a)] \emph{(Inner product: heavy-tail escape)} For any fixed covariance blocks with $\PP(R(g_1,h_1) > -1)=1$,
+conditional on $(x_1,y_1)$ the inner-product pairs $(\langle x_1,x_j\rangle, \langle y_1,y_j\rangle)_{j=2}^n$
+follow a bivariate Student-$t_\nu$ distribution with correlation $R(g_1,h_1)$ and upper tail dependence
+\begin{equation}\label{eq:sibuya-law-and-neighbor-alignment--t-tail-dep}
+  \lambda_U^{\mathrm{t}}(\rho,\nu) = 2\,\bar T_{\nu+1}\!\left(\sqrt{\frac{(\nu+1)(1-\rho)}{1+\rho}}\right) > 0,
+\end{equation}
+where $\bar T_{\nu+1}$ is the survival function of the univariate Student-$t_{\nu+1}$ law. Consequently,
+$\lim_{n\to\infty}\E[\mkNN_k^{\mathrm{IP}}(X,Y)] = \E[\mu_k^{\mathrm{t}}(R(g_1,h_1),\nu)] > 0$. Moreover, if
+$r_{4,\min}\to\infty$ and then $k\to\infty$, the floor converges to $\lambda_U^{\mathrm{t}}(r,\nu) > 0$.
+\item[(b)] \emph{(Cosine similarity: exact collapse to Gaussian)} The normalized embeddings satisfy
+$(x_i/\|x_i\|, y_i/\|y_i\|) = (g_i/\|g_i\|, h_i/\|h_i\|)$ identically for every $i$. Hence
+$\mkNN_k^{\mathrm{cos}}(X,Y)$ has the exact same distribution as for the Gaussian embeddings $(g_i,h_i)$: it
+collapses at the Sibuya--CKA rate \eqref{eq:sibuya-law-and-neighbor-alignment--sibuya-cka} under the high-effective-rank hypotheses of
+Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--sibuya-cka}(b), and at rate $\Theta_d(k/n)$ in fixed dimension $d\ge 2$ under the angular-density
+hypotheses of Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--fixed-dim-chi2}(a).
+\end{enumerate}
+\uses{thm:sibuya-law-and-neighbor-alignment--tail-copula-floor,thm:sibuya-law-and-neighbor-alignment--sibuya-cka,thm:sibuya-law-and-neighbor-alignment--fixed-dim-chi2}\end{theorem}\ReaderCites{sibuya-law-and-neighbor-alignment--demarta-mcneil2005}
+
+\begin{proof}
+\emph{Part (a).} Conditional on $(x_1,y_1)$, $\langle x_1,x_j\rangle = \sqrt{\nu/W_1}\sqrt{\nu/W_j}\langle g_1,g_j\rangle$
+and $\langle y_1,y_j\rangle = \sqrt{\nu/W_1}\sqrt{\nu/W_j}\langle h_1,h_j\rangle$. Since $\sqrt{\nu/W_1}>0$ is a
+common positive scalar factor independent of $j$, the ranking of $j\ge 2$ is identical to that of the bivariate
+Student-$t_\nu$ pairs $\sqrt{\nu/W_j}(\langle g_1,g_j\rangle, \langle h_1,h_j\rangle)$, which have correlation
+$R(g_1,h_1)$ and upper tail dependence \eqref{eq:sibuya-law-and-neighbor-alignment--t-tail-dep} by \cite{sibuya-law-and-neighbor-alignment--demarta-mcneil2005}. Applying
+Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--tail-copula-floor} conditionally on $(g_1,h_1)$ and using bounded convergence (since
+$\mkNN_k^{\mathrm{IP}}\in[0,1]$) yields $\lim_{n\to\infty}\E[\mkNN_k^{\mathrm{IP}}] = \E[\mu_k^{\mathrm{t}}(R(g_1,h_1),\nu)] > 0$.
+As $r_{4,\min}\to\infty$, $s_{\min} \ge \sqrt{r_{4,\min}} \to \infty$ so $R(g_1,h_1)\xrightarrow{p} r$ by
+Lemma~\ref{lem:sibuya-law-and-neighbor-alignment--corr-conc}. Because the bivariate Student-$t_\nu$ tail copula depends continuously on $\rho \in (-1,1)$,
+$\rho \mapsto \mu_k^{\mathrm{t}}(\rho,\nu) \in [0,1]$ is continuous at $\rho = r$, so bounded convergence gives
+$\E[\mu_k^{\mathrm{t}}(R(g_1,h_1),\nu)] \to \mu_k^{\mathrm{t}}(r,\nu)$; sending $k\to\infty$ then yields
+$\lambda_U^{\mathrm{t}}(r,\nu)$ by Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--tail-copula-floor}(c).
+
+\emph{Part (b).} Because $\sqrt{\nu/W_i} > 0$, it cancels identically in $x_i/\|x_i\|$ and $y_i/\|y_i\|$.
+\end{proof}\uses{thm:sibuya-law-and-neighbor-alignment--tail-copula-floor,lem:sibuya-law-and-neighbor-alignment--corr-conc,eq:sibuya-law-and-neighbor-alignment--t-tail-dep}
+
+We next analyze coordinate-wise heavy-tailed embeddings (modeling outlier dimensions in neural representations).
+
+\begin{lemma}[Single-big-jump tail copula]\label{lem:sibuya-law-and-neighbor-alignment--single-big-jump}
+Let $W_1,\dots,W_M$ be i.i.d.\ symmetric continuous regularly varying random variables of index $\alpha > 0$,
+meaning $\PP(W_1>t) = \PP(W_1<-t) = \frac{1}{2} L_0(t)\, t^{-\alpha}$ for a slowly varying function $L_0$. For
+deterministic real vectors $a,b\in\R^M$ with $\|a\|_\alpha, \|b\|_\alpha > 0$, set
+$S_1 \coloneqq \sum_{m=1}^M a_m W_m$ and $S_2 \coloneqq \sum_{m=1}^M b_m W_m$. Then as $t\to\infty$,
+\begin{equation}\label{eq:sibuya-law-and-neighbor-alignment--sbj-marginal}
+  \PP(S_1 > t) \sim \|a\|_\alpha^\alpha\,\PP(W_1 > t), \qquad
+  \PP(S_2 > t) \sim \|b\|_\alpha^\alpha\,\PP(W_1 > t),
+\end{equation}
+and $(S_1, S_2)$ has upper tail dependence function
+\begin{equation}\label{eq:sibuya-law-and-neighbor-alignment--sbj-copula}
+  R_{\mathrm{tail}}(u,v) = \sum_{m=1}^M \1\{a_m b_m > 0\}\,
+  \min\!\left(\frac{|a_m|^\alpha}{\|a\|_\alpha^\alpha}\, u,\; \frac{|b_m|^\alpha}{\|b\|_\alpha^\alpha}\, v\right),
+  \qquad u,v\ge 0.
+\end{equation}
+\uses{sec:sibuya-law-and-neighbor-alignment--heavy-tail-escape}\end{lemma}
+
+\begin{proof}
+Fix $u,v>0$ and let $c_1 \coloneqq (\|a\|_\alpha^\alpha / u)^{1/\alpha}$,
+$c_2 \coloneqq (\|b\|_\alpha^\alpha / v)^{1/\alpha}$. We compute
+$\lim_{t\to\infty} \PP(S_1 > c_1 t,\, S_2 > c_2 t) / \PP(W_1 > t)$; the marginal asymptotics \eqref{eq:sibuya-law-and-neighbor-alignment--sbj-marginal}
+follow identically by setting $b=0$ or $a=0$.
+Fix $\varepsilon \in (0,1/2)$ and set $\delta \coloneqq \varepsilon / \bigl(M\max_j(|a_j|/c_1 + |b_j|/c_2)\bigr)$.
+For the lower bound, consider the pairwise disjoint events
+\[
+  E_m(\varepsilon) \coloneqq \Bigl\{a_m W_m > (1+\varepsilon)c_1 t,\; b_m W_m > (1+\varepsilon)c_2 t,\;
+  \max_{j\ne m} |W_j| \le \delta t\Bigr\}, \qquad m=1,\dots,M.
+\]
+On $E_m(\varepsilon)$, we have $S_1 > (1+\varepsilon)c_1 t - \varepsilon c_1 t = c_1 t$ and similarly $S_2 > c_2 t$.
+Note that $a_m W_m > 0$ and $b_m W_m > 0$ can hold simultaneously only when $a_m b_m > 0$, in which case by
+symmetry and regular variation of $W_m$ and independence of $(W_j)_{j\ne m}$,
+\[
+  \frac{\PP(E_m(\varepsilon))}{\PP(W_1>t)}
+  \longrightarrow \1\{a_m b_m > 0\}\,(1+\varepsilon)^{-\alpha}\min\!\left(\frac{|a_m|^\alpha}{c_1^\alpha},\, \frac{|b_m|^\alpha}{c_2^\alpha}\right).
+\]
+For the upper bound, if $S_1 > c_1 t$ and $S_2 > c_2 t$, then either at least two indices $j\ne\ell$ satisfy
+$|W_j|>\delta t$ and $|W_\ell|>\delta t$ (an event of probability at most
+$\binom{M}{2}\PP(|W_1|>\delta t)^2 = o(\PP(W_1>t))$), or at most one index $m$ has $|W_m|>\delta t$, in which
+case that single index must satisfy $a_m W_m > (1-\varepsilon)c_1 t$ and $b_m W_m > (1-\varepsilon)c_2 t$.
+Summing over $m$ and letting $\varepsilon\to 0^+$ yields \eqref{eq:sibuya-law-and-neighbor-alignment--sbj-copula}.
+\end{proof}\uses{eq:sibuya-law-and-neighbor-alignment--sbj-marginal,eq:sibuya-law-and-neighbor-alignment--sbj-copula}
+
+\begin{theorem}[Coordinate-wise heavy-tailed dichotomy]\label{thm:sibuya-law-and-neighbor-alignment--coord-rv-dichotomy}\evidence{verify_sibuya_mknn}
+Fix integers $d\ge 1$, $k\ge 1$, and $\rho\in(0,1)$. Let $x_i = \sqrt{\rho}\,z_i + \sqrt{1-\rho}\,e_{1,i}$ and
+$y_i = \sqrt{\rho}\,z_i + \sqrt{1-\rho}\,e_{2,i}$ in $\R^d$ ($i=1,\dots,n$), where all $3dn$ coordinates of
+$(z_i, e_{1,i}, e_{2,i})$ are i.i.d.\ symmetric continuous regularly varying random variables of index $\alpha > 0$
+(e.g.\ Student-$t_\nu$ with $\alpha=\nu$).
+\begin{enumerate}
+\item[(a)] \emph{(Inner product: exact outlier-dimension floor)} Conditional on $(x_1,y_1)$, the inner-product
+pairs $(\langle x_1,x_j\rangle, \langle y_1,y_j\rangle)_{j=2}^n$ have upper tail dependence function
+\begin{equation}\label{eq:sibuya-law-and-neighbor-alignment--coord-tail-copula}
+  R_{\mathrm{tail}}^{\mathrm{coord}}(u,v \mid x_1,y_1)
+  = \frac{\rho^{\alpha/2}}{\rho^{\alpha/2} + (1-\rho)^{\alpha/2}}
+    \sum_{a=1}^d \1\{x_{1,a} y_{1,a} > 0\}\,\min(p_a u,\, q_a v),
+\end{equation}
+where $p_a \coloneqq |x_{1,a}|^\alpha / \|x_1\|_\alpha^\alpha$ and $q_a \coloneqq |y_{1,a}|^\alpha / \|y_1\|_\alpha^\alpha$.
+Consequently, for every fixed $k\ge 1$,
+\[
+  \lim_{n\to\infty} \E\bigl[\mkNN_k^{\mathrm{IP}}(X,Y)\bigr]
+  = \E\bigl[\mu_k^{\mathrm{coord}}(x_1,y_1)\bigr] > 0,
+\]
+and at $k=1$ the conditional floor admits the exact finite sum
+\begin{equation}\label{eq:sibuya-law-and-neighbor-alignment--coord-mu1}
+\begin{aligned}
+  \mu_1^{\mathrm{coord}}(x_1,y_1)
+  &= \frac{\rho^{\alpha/2}}{\rho^{\alpha/2} + (1-\rho)^{\alpha/2}} \\
+  &\quad\times \sum_{a:\, x_{1,a} y_{1,a} > 0}
+    \frac{p_a + q_a}{L^{\mathrm{coord}}\bigl((p_a+q_a)/p_a,\, (p_a+q_a)/q_a \mid x_1,y_1\bigr)},
+\end{aligned}
+\end{equation}
+where $L^{\mathrm{coord}}(u,v\mid x_1,y_1) \coloneqq u + v - R_{\mathrm{tail}}^{\mathrm{coord}}(u,v\mid x_1,y_1)$.
+\item[(b)] \emph{(Cosine similarity in fixed $d\ge 2$ for $\alpha > 2d - 2$)} Suppose $d \ge 2$, $\alpha > 2d - 2$,
+and the coordinate law admits a continuous, strictly positive density $g$ on $\R$ satisfying
+$g(t) = O((1+|t|)^{-1-\alpha})$ (such as Student-$t_\nu$ with $\nu = \alpha > 2d - 2$). Then the projected
+angular pair $(\hat x_1,\hat y_1)$ has a continuous strictly positive joint density on $S^{d-1}\times S^{d-1}$,
+and hence by Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--fixed-dim-chi2}(a),
+\[
+  \E\bigl[\mkNN_k^{\mathrm{cos}}(X,Y)\bigr]
+  = \bigl(1+o(1)\bigr)\,\frac{k}{n}\bigl(1 + \chi^2(P_{\hat X,\hat Y}\,\|\, P_{\hat X}\otimes P_{\hat Y})\bigr)
+  \longrightarrow 0.
+\]
+\end{enumerate}
+\uses{thm:sibuya-law-and-neighbor-alignment--tail-copula-floor,lem:sibuya-law-and-neighbor-alignment--single-big-jump,thm:sibuya-law-and-neighbor-alignment--fixed-dim-chi2}\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} Conditional on $(x_1,y_1)$, write
+\[
+\begin{aligned}
+  \langle x_1,x_j\rangle &= \sum_{a=1}^d \bigl(\sqrt{\rho}\,x_{1,a} z_{j,a} + \sqrt{1-\rho}\,x_{1,a} e_{1,j,a}\bigr), \\
+  \langle y_1,y_j\rangle &= \sum_{a=1}^d \bigl(\sqrt{\rho}\,y_{1,a} z_{j,a} + \sqrt{1-\rho}\,y_{1,a} e_{2,j,a}\bigr).
+\end{aligned}
+\]
+This is a pair of linear combinations of $M = 3d$ i.i.d.\ symmetric $\operatorname{RV}(\alpha)$ variables, whose
+coefficient vectors have $\alpha$-th powers of $\ell_\alpha$-norms equal to
+$(\rho^{\alpha/2}+(1-\rho)^{\alpha/2})\|x_1\|_\alpha^\alpha$ and
+$(\rho^{\alpha/2}+(1-\rho)^{\alpha/2})\|y_1\|_\alpha^\alpha$, where only the $d$ shared coordinates $z_{j,a}$
+have nonzero coefficients in both sums. Lemma~\ref{lem:sibuya-law-and-neighbor-alignment--single-big-jump} therefore yields \eqref{eq:sibuya-law-and-neighbor-alignment--coord-tail-copula}.
+In particular, $\lambda_U^{\mathrm{coord}}(x_1,y_1) = R_{\mathrm{tail}}^{\mathrm{coord}}(1,1\mid x_1,y_1) > 0$
+whenever $x_{1,a} y_{1,a} > 0$ for at least one $a\in\{1,\dots,d\}$, an event of strictly positive probability
+(at least $1 - 2^{-d}$ since $\rho>0$). Applying Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--tail-copula-floor} conditionally on $(x_1,y_1)$
+on this event---while on the complementary event $\{x_{1,a} y_{1,a} \le 0 \text{ for all } a\}$ we have
+$R_{\mathrm{tail}}^{\mathrm{coord}} \equiv 0$, so the same leave-one-out uniform-integrability argument gives
+conditional limit $\mu_k^{\mathrm{coord}}(x_1,y_1) = 0$---and taking expectations via bounded convergence gives
+$\lim_{n\to\infty}\E[\mkNN_k^{\mathrm{IP}}] = \E[\mu_k^{\mathrm{coord}}] > 0$.
+Reading off the discrete spectral measure $\tilde H^{\mathrm{coord}}$ from \eqref{eq:sibuya-law-and-neighbor-alignment--coord-tail-copula}---namely
+an atom at $w_a = p_a/(p_a+q_a)$ of mass $\frac{\rho^{\alpha/2}}{\rho^{\alpha/2}+(1-\rho)^{\alpha/2}}(p_a+q_a)$
+for each $a$ with $x_{1,a}y_{1,a}>0$ (plus boundary atoms at $0$ and $1$ where $1/L=0$)---and substituting into
+\eqref{eq:sibuya-law-and-neighbor-alignment--mu1-integral} gives \eqref{eq:sibuya-law-and-neighbor-alignment--coord-mu1}.
+
+\emph{Part (b).} Let $p(x,y) = \prod_{a=1}^d p_1(x_a,y_a)$ be the joint density of $(x_1,y_1)$ on $\R^d\times\R^d$,
+where
+\[
+  p_1(u,v) = \frac{1}{1-\rho}\int_\R g(z)\,g\!\left(\frac{u-\sqrt{\rho}\,z}{\sqrt{1-\rho}}\right)
+  g\!\left(\frac{v-\sqrt{\rho}\,z}{\sqrt{1-\rho}}\right)\dd z
+\]
+is continuous, strictly positive, and bounded on $\R^2$. Splitting the $z$-integral into
+$\{|\sqrt{\rho}\,z| \ge \frac{1}{2}\max(|u|,|v|)\}$ (where $\max(|u-\sqrt{\rho}\,z|, |v-\sqrt{\rho}\,z|) \ge \frac{1}{2}|u-v|$)
+and $\{|\sqrt{\rho}\,z| < \frac{1}{2}\max(|u|,|v|)\}$ (where the larger argument satisfies
+$|\cdot - \sqrt{\rho}\,z| \ge \frac{1}{2}\max(|u|,|v|)$ and the remaining convolution is the marginal density
+bounded by $C(1+\min(|u|,|v|))^{-1-\alpha}$), we obtain for a constant $C_1 > 0$ and all $(u,v)\in\R^2$,
+\[
+  p_1(u,v) \le C_1\,(1+\max(|u|,|v|))^{-1-\alpha}\Bigl[(1+|u-v|)^{-1-\alpha} + (1+\min(|u|,|v|))^{-1-\alpha}\Bigr].
+\]
+The joint angular density on $S^{d-1}\times S^{d-1}$ with respect to $\sigma_{d-1}\otimes\sigma_{d-1}$ is
+\[
+  f(\hat x, \hat y) = \omega_{d-1}^2 \iint_{(0,\infty)^2} p(r_1\hat x, r_2\hat y)\, r_1^{d-1} r_2^{d-1}\,\dd r_1\,\dd r_2,
+\]
+where $\omega_{d-1}$ is the surface area of $S^{d-1}$. Fix $(\hat x_0, \hat y_0) \in S^{d-1}\times S^{d-1}$ and choose
+indices $a^*, b^* \in \{1,\dots,d\}$ with $|\hat x_{0,a^*}| \ge d^{-1/2}$ and $|\hat y_{0,b^*}| \ge d^{-1/2}$, so that
+$|\hat x_{a^*}|, |\hat y_{b^*}| \ge (2\sqrt{d})^{-1}$ on a neighborhood $U \subset S^{d-1}\times S^{d-1}$ of
+$(\hat x_0,\hat y_0)$.
+If $a^* \ne b^*$, bounding $p_1$ on coordinates $a^*$ and $b^*$ gives
+$p(r_1\hat x, r_2\hat y) \le C_2 (1+r_1)^{-1-\alpha}(1+r_2)^{-1-\alpha}$ uniformly on $U$, which is integrable
+against $r_1^{d-1} r_2^{d-1}$ since $\alpha > 2d - 2 \ge d > d - 1$.
+If $a^* = b^*$, change variables to $s \coloneqq r_2 |\hat y_{a^*}|/|\hat x_{a^*}|$ (whose Jacobian is bounded above
+and below on $U$). When $\hat x_{a^*}\hat y_{a^*} < 0$ we have $|r_1\hat x_{a^*} - r_2\hat y_{a^*}| \ge (r_1+r_2)/(2\sqrt{d})$,
+and when $\hat x_{a^*}\hat y_{a^*} > 0$ we have $|r_1\hat x_{a^*} - r_2\hat y_{a^*}| = |\hat x_{a^*}|\,|r_1 - s| \ge (2\sqrt{d})^{-1}|r_1-s|$.
+In both cases, uniformly on $U$, the transformed integrand is dominated by
+\[
+  C_3\, (1+\max(r_1,s))^{-1-\alpha}\Bigl[(1+|r_1-s|)^{-1-\alpha} + (1+\min(r_1,s))^{-1-\alpha}\Bigr] r_1^{d-1} s^{d-1}.
+\]
+The second term is integrable on $(0,\infty)^2$ since $\alpha > d - 1$; for the first term, integrating
+$(1+|r_1-s|)^{-1-\alpha}$ over $s$ yields $O(1)$ while $s^{d-1} \le r_1^{d-1}$ on $\{s \le r_1\}$ (and symmetrically on
+$\{r_1 < s\}$), leaving $\int_0^\infty (1+r)^{-1-\alpha} r^{2d-2}\,\dd r < \infty$ precisely because $\alpha > 2d - 2$.
+By dominated convergence, $f(\hat x,\hat y)$ is continuous and strictly positive on $S^{d-1}\times S^{d-1}$.
+Likewise, the marginal angular densities $f_X, f_Y$ are continuous and strictly positive (as $\alpha > d - 1$).
+Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--fixed-dim-chi2}(a) therefore applies directly.
+\end{proof}\uses{thm:sibuya-law-and-neighbor-alignment--tail-copula-floor,lem:sibuya-law-and-neighbor-alignment--single-big-jump,thm:sibuya-law-and-neighbor-alignment--fixed-dim-chi2,eq:sibuya-law-and-neighbor-alignment--coord-tail-copula,eq:sibuya-law-and-neighbor-alignment--coord-mu1}
+
+\begin{remark}[Singular angular regimes for $\alpha \le 2d - 2$]\label{rem:sibuya-law-and-neighbor-alignment--coord-rv-singular}
+The threshold $\alpha > 2d - 2$ in Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--coord-rv-dichotomy}(b) is sharp for boundedness of the joint
+angular density. When $g$ satisfies a matching power-law lower bound $g(t) \ge c(1+|t|)^{-1-\alpha}$ (such as
+Student-$t_\nu$), restricting $r_1 \ge 2$ and $|r_2 - r_1| \le 1$ gives $p_1(r_1,r_2) \ge c_1 r_1^{-1-\alpha}$
+and hence $f(e_a, e_a) \ge c_2 \int_2^\infty r_1^{2d-3-\alpha}\,\dd r_1 = +\infty$ at all $2d$ diagonal
+coordinate-axis pairs $(\pm e_a, \pm e_a)$ whenever $\alpha \le 2d - 2$ (for example Student-$t_3$ in $d = 4$; for
+general regularly varying densities with slowly varying factor $L_0$, divergence is unconditional for
+$\alpha < 2d - 2$ and holds at $\alpha = 2d - 2$ whenever $\int_2^\infty L_0(r) r^{-1}\,\dd r = \infty$), so
+Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--fixed-dim-chi2}(a) does not apply. Moreover, when $\alpha < d - 1$,
+comparing marginal and joint probabilities on dyadic spherical annuli around $\pm e_a$ shows that
+$\chi^2(P_{\hat X,\hat Y}\,\|\, P_{\hat X}\otimes P_{\hat Y}) = +\infty$ and
+$\liminf_{n\to\infty}\frac{n}{k}\E[\mkNN_k^{\mathrm{cos}}(X,Y)] = +\infty$, so the $\Theta_d(k/n)$ cosine
+decay fails strictly in that regime.
+\uses{thm:sibuya-law-and-neighbor-alignment--coord-rv-dichotomy,thm:sibuya-law-and-neighbor-alignment--fixed-dim-chi2}\end{remark}
+
+\section{Limits}\label{sec:sibuya-law-and-neighbor-alignment--limits}
+
+The results in this chapter are subject to the following hypotheses and boundaries.
+\begin{itemize}
+  \item \emph{Fixed $k$ and Gaussianity in Section~\ref{sec:sibuya-law-and-neighbor-alignment--sibuya-cka}.} Theorems~\ref{thm:sibuya-law-and-neighbor-alignment--bvn-mknn}, \ref{thm:sibuya-law-and-neighbor-alignment--sibuya-cka}, and~\ref{thm:sibuya-law-and-neighbor-alignment--crossover} hold for fixed integer $k \ge 1$ as $n \to \infty$ with population linear CKA $r$ staying in a compact subset of $(0,1)$. Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--sibuya-cka}(b) establishes the cosine Sibuya--CKA law for $r_2, \sr_1 \gg (\log n)^3$ (in particular $d \gg (\log n)^3$ in the isotropic model); the intermediate cosine regime $(\log n)^2 \lesssim d \lesssim (\log n)^3$ and the large-deviation regime $d \asymp \log n$ are not treated here.
+  \item \emph{Angular regularity in Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--coord-rv-dichotomy}(b).} The smooth-density $\Theta_d(k/n)$ cosine decay in Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--coord-rv-dichotomy}(b) requires $\alpha > 2d - 2$ together with a continuous, strictly positive coordinate density satisfying $g(t) = O((1+|t|)^{-1-\alpha})$. As noted in Remark~\ref{rem:sibuya-law-and-neighbor-alignment--coord-rv-singular}, the joint angular density diverges along the coordinate axes for $\alpha \le 2d - 2$, and for $\alpha < d - 1$ one has $\chi^2(P_{\hat X,\hat Y}\|P_{\hat X}\otimes P_{\hat Y}) = +\infty$ and $\liminf_{n\to\infty}\frac{n}{k}\E[\mkNN_k^{\mathrm{cos}}] = +\infty$. High-dimensional ($d \to \infty$ jointly with $n$) coordinate-wise heavy-tailed cosine similarity is also outside our proofs.
+  \item \emph{Euclidean tails in Theorem~\ref{thm:sibuya-law-and-neighbor-alignment--fixed-dim-chi2}(b).} The lower bound \eqref{eq:sibuya-law-and-neighbor-alignment--fixed-dim-euc-lb} holds for any continuous joint density on $\R^d \times \R^d$ with positive marginals and finite $\chi^2$-divergence, whereas the matching upper bound \eqref{eq:sibuya-law-and-neighbor-alignment--fixed-dim-euc} is proved under either a bounded density ratio $p/(p_X p_Y)$ or a non-degenerate jointly Gaussian law.
+  \item \emph{Imported results and numerical cross-checks.} The bivariate Student-$t_\nu$ tail dependence formula \eqref{eq:sibuya-law-and-neighbor-alignment--t-tail-dep} (Demarta and McNeil \cite{sibuya-law-and-neighbor-alignment--demarta-mcneil2005}), Poisson point process convergence of extremes (Resnick \cite{sibuya-law-and-neighbor-alignment--resnick1987}), and the PSD Gaussian quadratic-form tail bound (Laurent and Massart \cite[Lemma~1]{sibuya-law-and-neighbor-alignment--laurent-massart2000}) are imported by citation from standard references and zbMATH summaries; Sibuya \cite{sibuya-law-and-neighbor-alignment--sibuya1960} and Ledford and Tawn \cite{sibuya-law-and-neighbor-alignment--ledford-tawn1996,sibuya-law-and-neighbor-alignment--ledford-tawn1997} are likewise cited from zbMATH and secondary accounts (the bivariate normal Mills ratio bounds in Lemma~\ref{lem:sibuya-law-and-neighbor-alignment--savage-mills} are proved directly and verified against \cite{sibuya-law-and-neighbor-alignment--savage1962}). All remaining results are proved in the text. The companion script \texttt{verification/\allowbreak verify\_\allowbreak sibuya\_\allowbreak mknn.py} provides numerical cross-checks of the five main regimes (no proof depends on it).
+\end{itemize}
+{\microtypesetup{protrusion=false}
+\begin{thebibliography}{10}
+
+\bibitem{sibuya-law-and-neighbor-alignment--demarta-mcneil2005}
+Stefano Demarta and Alexander~J. McNeil.
+\newblock The $t$ copula and related copulas.
+\newblock {\em International Statistical Review}, 73(1):111--129, 2005.
+
+\bibitem{sibuya-law-and-neighbor-alignment--dombry-ribatet-stoev2018}
+Cl{\'e}ment Dombry, Mathieu Ribatet, and Stilian Stoev.
+\newblock Probabilities of concurrent extremes.
+\newblock {\em Journal of the American Statistical Association},
+  113(524):1565--1582, 2018.
+\newblock Numbering of
+  \href{https://arxiv.org/abs/1503.05748v1}{\texttt{arXiv:1503.05748v1}}.
+
+\bibitem{sibuya-law-and-neighbor-alignment--groger2026aristotelian}
+Fabian Gr{\"o}ger, Shuo Wen, and Maria Brbi{\'c}.
+\newblock Revisiting the {P}latonic representation hypothesis: An
+  {A}ristotelian view.
+\newblock {\em arXiv preprint}, 2026.
+\newblock
+  \href{https://arxiv.org/abs/2602.14486v2}{\texttt{arXiv:2602.14486v2}}.
+
+\bibitem{sibuya-law-and-neighbor-alignment--huh2024prh}
+Minyoung Huh, Brian Cheung, Tongzhou Wang, and Phillip Isola.
+\newblock The {P}latonic representation hypothesis.
+\newblock {\em arXiv preprint}, 2024.
+\newblock ICML 2024,
+  \href{https://arxiv.org/abs/2405.07987v5}{\texttt{arXiv:2405.07987v5}}.
+
+\bibitem{sibuya-law-and-neighbor-alignment--koepke2026plato}
+A.~Sophia Koepke, Daniil Zverev, Shiry Ginosar, and Alexei~A. Efros.
+\newblock Back into {P}lato's cave: Examining cross-modal representational
+  convergence at scale.
+\newblock {\em arXiv preprint}, 2026.
+\newblock
+  \href{https://arxiv.org/abs/2604.18572v3}{\texttt{arXiv:2604.18572v3}}.
+
+\bibitem{sibuya-law-and-neighbor-alignment--laurent-massart2000}
+B{\'e}atrice Laurent and Pascal Massart.
+\newblock Adaptive estimation of a quadratic functional by model selection.
+\newblock {\em The Annals of Statistics}, 28(5):1302--1338, 2000.
+
+\bibitem{sibuya-law-and-neighbor-alignment--ledford-tawn1996}
+Anthony~W. Ledford and Jonathan~A. Tawn.
+\newblock Statistics for near independence in multivariate extreme values.
+\newblock {\em Biometrika}, 83(1):169--187, 1996.
+
+\bibitem{sibuya-law-and-neighbor-alignment--ledford-tawn1997}
+Anthony~W. Ledford and Jonathan~A. Tawn.
+\newblock Modelling dependence within joint tail regions.
+\newblock {\em Journal of the Royal Statistical Society: Series B},
+  59(2):475--499, 1997.
+
+\bibitem{sibuya-law-and-neighbor-alignment--resnick1987}
+Sidney~I. Resnick.
+\newblock {\em Extreme Values, Regular Variation, and Point Processes}.
+\newblock Springer-Verlag, New York, 1987.
+
+\bibitem{sibuya-law-and-neighbor-alignment--savage1962}
+I.~Richard Savage.
+\newblock Mill's ratio for multivariate normal distributions.
+\newblock {\em Journal of Research of the National Bureau of Standards, Section
+  B}, 66B(3):93--96, 1962.
+
+\bibitem{sibuya-law-and-neighbor-alignment--sibuya1960}
+Masaaki Sibuya.
+\newblock Bivariate extreme statistics, {I}.
+\newblock {\em Annals of the Institute of Statistical Mathematics},
+  11(2):195--210, 1960.
+
+\end{thebibliography}
+}
+\endgroup
