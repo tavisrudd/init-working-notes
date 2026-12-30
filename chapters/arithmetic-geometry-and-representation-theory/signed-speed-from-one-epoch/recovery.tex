@@ -1,0 +1,168 @@
+\section{Finding the scale}\label{sec:scale}\ReaderFocus{thm:bandwidth}
+
+Put $x=mt$ and $\rho(x)=(1+x^2)^{-1/2}$. Then $|a_m|=\rho(x)$ and
+\[
+ \Im(a_{2m}/a_m^2)=\frac{2x^3}{1+4x^2},\qquad
+ B(x)=\Im(a_{2m}\overline{a_m}^{\,2})
+     =\frac{2x^3}{(1+4x^2)(1+x^2)^2}.
+\]
+The first expression is strictly increasing. For the second we can
+control noise without dividing. Project every reply to the closed unit
+disk, which can only decrease its error by the cosine rule. Telescoping
+the three factors bounds the error in $B$ by $3\delta$. For $x\ne0$,
+\[
+ |B(x)|\ge \tfrac1{10}\min\{|x|^3,|x|^{-3}\}.
+\]
+Orientation matters. Conjugation takes $(z,t)$ to $(\bar z,-t)$.
+Magnitudes alone, observations modulo simultaneous conjugation, or a
+fresh arbitrary rotation at each power all lose the sign.
+
+\paragraph{Search rule.}
+On an increasing list of $J$ powers starting at one, call the speed
+high at $m$ if the observed modulus is at most $\rho(1)$, low otherwise.
+High implies $|x|\ge1/2$ and low implies $|x|\le2$ by the fixed gaps in
+$\rho$. Add a fictitious low before the list and a fictitious high
+after it. Bisect the index interval, replacing the endpoint with the
+same answer as the midpoint. In at most $\lceil\log_2(J+1)\rceil$
+queries the endpoints are adjacent. Choose the high endpoint if real
+and the last power otherwise. Noisy answers need not be monotone.
+Only the two endpoint inequalities enter the estimates.
+
+\begin{proof}[Proof of Theorem~\ref{thm:bandwidth}]
+Take powers of two through $D=\lfloor M/2\rfloor$, appending $D$ if
+missing. At the chosen $m$, $|x|\le4$ by the preceding low answer
+or $m=1$. Also $|x|\ge1/2$ unless the high endpoint was fictitious,
+in which case $m=D$. Clip the observed modulus to $[\rho(4),1]$.
+Applying $y\mapsto y^{-2}-1$ estimates $x^2$ within $O(\delta)$
+by bounded derivative. The square root costs $O(\sqrt\delta)$ in
+absolute error, improving to $O(\delta)$ for $|x|\ge1/2$.
+Use the observed sign of $B$ from $m,2m$, breaking ties arbitrarily.
+A wrong sign requires $|x|=O(\delta^{1/3})$ and hence $m=D$.
+Division by $m$ proves the upper bound.
+
+For the reverse bound take $t=\pm s$ and $z=e^{\pm is}$ with
+$s=\delta^{1/3}/M$. The two moments are conjugate with phase magnitude
+\[
+ ms-\arctan(ms)=\int_0^{ms}\frac{v^2}{1+v^2}\,dv
+ \le (ms)^3/3.
+\]
+Their midpoint is an admissible common answer at every allowed power.
+Even adaptive procedures incur error at least $s$.
+
+For $z=1$ the
+derivative in speed has modulus $m/(1+m^2t^2)\le1$ on $[1-\delta,1]$.
+Midpoints at the endpoints give the lower bound $\delta/2$ at any
+bandwidth. A single power admits identical replies at speeds $\pm1$
+by rotating each moment to the positive real axis. Returning zero
+attains error one.
+\proves{thm:bandwidth}
+\end{proof}\uses{sec:intro}
+
+\section{The cost of relative accuracy}\label{sec:relative}\ReaderFocus{thm:queries}
+
+\begin{theorem}[Query count]\label{thm:queries}\uses{sec:intro}
+Suppose $0<\lambda\le |t|\le1$, with unknown common rotation and
+complex error at most $\delta>0$. Put $L=\log(1/\lambda)/\log(1/\delta)$.
+To guarantee signed error at most $|t|/4$, the minimum worst-case query
+counts are
+\[
+ \Theta(1+L)\quad\text{for prescribed powers},\qquad
+ \log_2(1+L)+O(1)\quad\text{adaptively}.
+\]
+Both orders, including the additive adaptive bound, are attained at
+the optimal bandwidth order $1+\delta^{1/3}/\lambda$.
+\end{theorem}
+\begin{proof}
+Put $a=10\delta^{1/3}$, $b=\delta^{-1/4}$ and $T=\lceil a/\lambda\rceil$.
+List $\lceil b^j\rceil$ for integers $j\ge0$ satisfying
+$\lceil b^j\rceil<T$, then append $T$. This gives $J=O(1+L)$ powers
+since $T\le2/\lambda$. Adjacent ratios are at most $2b$.
+Use the search rule and take the selected power and its double,
+or prescribe the entire list and its doubles. This costs at most
+$\lceil\log_2(J+1)\rceil+2$ queries adaptively and $2J$ otherwise.
+At the selected power
+$a\le |x|\le4b$ by the endpoint inequalities and $T\lambda\ge a$.
+Here $\min(a^3,(4b)^{-3})/10>3\delta$ for small enough $\delta$,
+so the sign is correct. The observed modulus is at least $\rho(x)/2$.
+Applying the inverse for $x^2$ gives relative error at most
+\[
+ 16\delta(1+x^2)^{3/2}/x^2=O(\delta/a^2+\delta b)=o(1).
+\]
+Taking a square root and dividing by $m$ gives the required accuracy.
+The bandwidth $2T$ has optimal order by the opposite-speed midpoint
+argument at $s=\lambda$ when $M\lambda\le\delta^{1/3}$.
+
+For the query lower bounds, complex answers could in principle separate
+many speeds at once. Set $z=1$ and take positive candidates
+$(\delta^2/2)^j\ge\lambda$ for integers $j\ge0$. Their number
+$K=1+\lfloor\log(1/\lambda)/\log(2/\delta^2)\rfloor$ is comparable to
+$1+L$. Their acceptable estimate intervals are disjoint. At each power
+reply one for $mt\le\delta$ and zero for $mt\ge1/\delta$. The errors
+are $mt\rho(mt)$ and $\rho(mt)$ respectively. At most one candidate
+lies between these thresholds and gets its exact answer.
+
+For $q$ prescribed queries remove at most $q$ exceptional candidates.
+Ordering the rest by speed gives at most $q+1$ reply patterns since
+each binary coordinate changes at most once. Thus $K\le2q+1$.
+An adaptive tree of depth $q$ can distinguish at most $2^{q+1}-1$
+candidates by induction from one at depth zero, with two recursive
+branches and at most one exceptional candidate. Hence
+$q\ge\log_2(K+1)-1$. Even for $\lambda=1$ a single power fails by
+the opposite signs. This completes both bounds.
+\end{proof}\uses{sec:scale,thm:bandwidth}
+
+\section{Which powers distinguish the signs?}\label{sec:design}\ReaderFocus{prop:design}
+
+\begin{proposition}[Fixed powers]\label{prop:design}\uses{sec:intro}
+For a nonempty finite set $S$ of positive powers put $d=\gcd S$,
+$k_m=m/d$ and choose integers $b_m$ with $\sum_{m\in S} b_m k_m=1$.
+Write $\alpha_m(t)=\arctan(mt)$ and $A(t)=\sum_{m\in S}b_m\alpha_m(t)$.
+With unknown common rotation, exact moments on $S$ determine signed
+$t\in[-1,1]$ if and only if no $0<t\le1$ satisfies
+\[
+ k_m A(t)-\alpha_m(t)\in\pi\mathbb Z\qquad(m\in S).
+\]
+For every successful $S$, complex error at most $\delta>0$ gives
+minimax absolute error $\Theta_S(\delta^{1/3})$.
+\end{proposition}
+\begin{proof}
+The magnitudes determine $|t|$. With $u_m=a_m/|a_m|$ the quantities
+\[
+ u_m\Big(\prod_{j\in S} u_j^{b_j}\Big)^{-k_m}
+ =\exp\big(i(k_m A(t)-\alpha_m(t))\big)
+\]
+are conjugated by reversing speed. A collision forces them to be real.
+Conversely, at a simultaneous solution $z=\exp(iA(t)/d)$ makes all
+moments real, giving a collision by conjugation.
+
+For a successful set take any two parameters consistent with the replies.
+Their speed magnitudes differ by $O_S(\sqrt\delta)$ by the inverse
+modulus formula. The displayed invariants differ by $O_S(\delta)$
+since all magnitudes are bounded away from zero. Opposite speeds away
+from zero are excluded for small errors by compactness and exact
+identification. Near zero the imaginary parts are odd, with cubic
+coefficients $(m^3-k_m\sum_{j\in S}b_j j^3)/3$ and no linear term.
+One coefficient is nonzero since $m^3/k_m=dm^2$ varies on any
+successful set. Thus for opposite signs the sum of cubed magnitudes
+is $O_S(\delta)$. Returning any consistent speed gives the upper bound.
+The bandwidth lower bound applies at $M=\max S$.
+\end{proof}\uses{sec:scale,thm:bandwidth}
+
+For $S=\{m,n\}$ with $m<n$, put $G=n\alpha_m-m\alpha_n$.
+The two phase differences are $-b_n G/d$ and $b_m G/d$.
+Since $b_m,b_n$ are coprime and $G$ increases from zero with derivative
+$mn(n^2-m^2)t^2/((1+m^2t^2)(1+n^2t^2))$, the test reduces to
+$G(1)<\pi d$.
+
+\paragraph{Calibration.}
+Knowing $z$ gives error $O(\delta)$ by reciprocation at power one.
+Knowing a fixed time $h$ in $z=e^{iht}$ also gives error $O_h(\delta)$
+from powers one and two if $h\ne1$. Indeed their joint map is injective
+by the quotient in Section~\ref{sec:scale}. The first coordinate has
+derivative $i(h-1)$ at zero and nonzero modulus derivative elsewhere.
+The norm of the divided difference therefore extends continuously to
+a positive function on the compact parameter square. Its minimum
+bounds the inverse error. Near $t=1$ every power has derivative bounded
+by $2|h|+1$ for $t\ge1/2$, giving the matching order by midpoints.
+At $h=1$ the cubic examples persist. An unrestricted unknown $h\ge0$
+allows every rotation at nonzero speed.

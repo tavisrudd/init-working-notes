@@ -1,0 +1,559 @@
+\part{Signed Speed from One Epoch}\label{part:signed-speed-from-one-epoch}
+\begingroup
+\begin{abstract}
+We prove sharp deterministic bounds for signed speed from oriented moments of a wrapped exponential with a common unknown rotation. After the rotation cancels the linear term, the first phase difference that reveals the sign is cubic. Searching for a useful power reduces the cost of relative accuracy from linear to logarithmic in the number of distinguishable scales. For prime averages a local comparison preserves the orders of vanishing needed to recover arbitrarily small speeds. With positive measurement noise at a hidden prime cutoff, random powers recover the adaptive saving.
+\end{abstract}
+\section{Introduction}\label{sec:signed-speed-from-one-epoch--intro}\ReaderFocus{thm:signed-speed-from-one-epoch--bandwidth}
+
+A point moves around the unit circle at signed speed $t\in[-1,1]$.
+Its position at the observation epoch is an unknown complex number $z$
+of modulus one. Look back by an exponential time of mean one. The
+oriented moment of positive integral order $m$ is
+\[
+ a_m=\int_0^\infty (z e^{-itu})^m e^{-u}\,du
+     =\frac{z^m}{1+imt}.
+\]
+How accurately can we recover the direction and speed from these moments?
+
+A query specifies $m$ and returns any complex number within distance
+$\delta$ of $a_m$. All queries share $z$ and $t$. Errors may vary even
+on repetitions. Until Section~\ref{sec:signed-speed-from-one-epoch--search} we use deterministic procedures and take worst cases
+over parameters and replies. Bandwidth $M$ means that $m\le M$. We
+count queries, allowing each choice to depend on earlier replies unless
+the powers are prescribed in advance. All bounds below for positive
+$\delta$ hold for sufficiently small $\delta$ with absolute constants
+unless a dependence is indicated.
+
+\begin{theorem}[Bandwidth]\label{thm:signed-speed-from-one-epoch--bandwidth}\uses{sec:signed-speed-from-one-epoch--intro}
+For $|t|\le1$, unknown common rotation, complex error at most
+$\delta>0$ and integer $M\ge2$, the least worst-case absolute error
+in signed speed has order
+\[
+ \max\{\delta,\delta^{1/3}/M\}.
+\]
+At $M=1$ it is one.
+\end{theorem}
+
+The modulus of a moment gives the speed's magnitude. Its phase carries
+the direction, but the unknown position can cancel the phase to first
+order at every power at once. The remaining angle starts with a cubic.
+To read it reliably we can raise the power until the point has moved
+an appreciable angle on the new scale. Searching for that power also
+saves queries. Theorem~\ref{thm:signed-speed-from-one-epoch--queries} gives the precise saving for
+relative error. Theorem~\ref{thm:signed-speed-from-one-epoch--primes} treats a different source of
+error, the replacement of the exponential average by a sum over primes.
+Theorem~\ref{thm:signed-speed-from-one-epoch--random} recovers the adaptive saving for noisy prime
+sums by randomizing the power within each proposed scale.
+
+\subsection*{Related work}
+Jammalamadaka and Kozubowski give the centred trigonometric moments
+of the wrapped exponential for either sign of the rate
+\cite[p.~48, equations (34)--(37)]{signed-speed-from-one-epoch--JK}. At $x=mt\ne0$ use their rate
+$-1/x$ for the angle multiplied by $m$. Their centred second sine
+moment is $2x^3/((1+4x^2)(1+x^2))$. Multiplication by $|a_m|^2$ gives
+the statistic below. The cancellation of rotation is also the usual
+bispectral identity. Formally substituting $y[k]=a_k$ into the product
+at $(m,2m)$ of Bendory et al.~\cite[eq.~(II.5)]{signed-speed-from-one-epoch--BBMZS} gives
+$a_m^2\overline{a_{2m}}$, the conjugate of the product used here.
+These formulas already give signed identification. For prime sums we adapt the noisy search walk
+of Feige et al.~\cite[Sec.~3]{signed-speed-from-one-epoch--FRPU}. The comparison itself comes from
+cancellation between prime phases at a random power.
+
+\section{Finding the scale}\label{sec:signed-speed-from-one-epoch--scale}\ReaderFocus{thm:signed-speed-from-one-epoch--bandwidth}
+
+Put $x=mt$ and $\rho(x)=(1+x^2)^{-1/2}$. Then $|a_m|=\rho(x)$ and
+\[
+ \Im(a_{2m}/a_m^2)=\frac{2x^3}{1+4x^2},\qquad
+ B(x)=\Im(a_{2m}\overline{a_m}^{\,2})
+     =\frac{2x^3}{(1+4x^2)(1+x^2)^2}.
+\]
+The first expression is strictly increasing. For the second we can
+control noise without dividing. Project every reply to the closed unit
+disk, which can only decrease its error by the cosine rule. Telescoping
+the three factors bounds the error in $B$ by $3\delta$. For $x\ne0$,
+\[
+ |B(x)|\ge \tfrac1{10}\min\{|x|^3,|x|^{-3}\}.
+\]
+Orientation matters. Conjugation takes $(z,t)$ to $(\bar z,-t)$.
+Magnitudes alone, observations modulo simultaneous conjugation, or a
+fresh arbitrary rotation at each power all lose the sign.
+
+\paragraph{Search rule.}
+On an increasing list of $J$ powers starting at one, call the speed
+high at $m$ if the observed modulus is at most $\rho(1)$, low otherwise.
+High implies $|x|\ge1/2$ and low implies $|x|\le2$ by the fixed gaps in
+$\rho$. Add a fictitious low before the list and a fictitious high
+after it. Bisect the index interval, replacing the endpoint with the
+same answer as the midpoint. In at most $\lceil\log_2(J+1)\rceil$
+queries the endpoints are adjacent. Choose the high endpoint if real
+and the last power otherwise. Noisy answers need not be monotone.
+Only the two endpoint inequalities enter the estimates.
+
+\begin{proof}[Proof of Theorem~\ref{thm:signed-speed-from-one-epoch--bandwidth}]
+Take powers of two through $D=\lfloor M/2\rfloor$, appending $D$ if
+missing. At the chosen $m$, $|x|\le4$ by the preceding low answer
+or $m=1$. Also $|x|\ge1/2$ unless the high endpoint was fictitious,
+in which case $m=D$. Clip the observed modulus to $[\rho(4),1]$.
+Applying $y\mapsto y^{-2}-1$ estimates $x^2$ within $O(\delta)$
+by bounded derivative. The square root costs $O(\sqrt\delta)$ in
+absolute error, improving to $O(\delta)$ for $|x|\ge1/2$.
+Use the observed sign of $B$ from $m,2m$, breaking ties arbitrarily.
+A wrong sign requires $|x|=O(\delta^{1/3})$ and hence $m=D$.
+Division by $m$ proves the upper bound.
+
+For the reverse bound take $t=\pm s$ and $z=e^{\pm is}$ with
+$s=\delta^{1/3}/M$. The two moments are conjugate with phase magnitude
+\[
+ ms-\arctan(ms)=\int_0^{ms}\frac{v^2}{1+v^2}\,dv
+ \le (ms)^3/3.
+\]
+Their midpoint is an admissible common answer at every allowed power.
+Even adaptive procedures incur error at least $s$.
+
+For $z=1$ the
+derivative in speed has modulus $m/(1+m^2t^2)\le1$ on $[1-\delta,1]$.
+Midpoints at the endpoints give the lower bound $\delta/2$ at any
+bandwidth. A single power admits identical replies at speeds $\pm1$
+by rotating each moment to the positive real axis. Returning zero
+attains error one.
+\proves{thm:signed-speed-from-one-epoch--bandwidth}
+\end{proof}\uses{sec:signed-speed-from-one-epoch--intro}
+
+\section{The cost of relative accuracy}\label{sec:signed-speed-from-one-epoch--relative}\ReaderFocus{thm:signed-speed-from-one-epoch--queries}
+
+\begin{theorem}[Query count]\label{thm:signed-speed-from-one-epoch--queries}\uses{sec:signed-speed-from-one-epoch--intro}
+Suppose $0<\lambda\le |t|\le1$, with unknown common rotation and
+complex error at most $\delta>0$. Put $L=\log(1/\lambda)/\log(1/\delta)$.
+To guarantee signed error at most $|t|/4$, the minimum worst-case query
+counts are
+\[
+ \Theta(1+L)\quad\text{for prescribed powers},\qquad
+ \log_2(1+L)+O(1)\quad\text{adaptively}.
+\]
+Both orders, including the additive adaptive bound, are attained at
+the optimal bandwidth order $1+\delta^{1/3}/\lambda$.
+\end{theorem}
+\begin{proof}
+Put $a=10\delta^{1/3}$, $b=\delta^{-1/4}$ and $T=\lceil a/\lambda\rceil$.
+List $\lceil b^j\rceil$ for integers $j\ge0$ satisfying
+$\lceil b^j\rceil<T$, then append $T$. This gives $J=O(1+L)$ powers
+since $T\le2/\lambda$. Adjacent ratios are at most $2b$.
+Use the search rule and take the selected power and its double,
+or prescribe the entire list and its doubles. This costs at most
+$\lceil\log_2(J+1)\rceil+2$ queries adaptively and $2J$ otherwise.
+At the selected power
+$a\le |x|\le4b$ by the endpoint inequalities and $T\lambda\ge a$.
+Here $\min(a^3,(4b)^{-3})/10>3\delta$ for small enough $\delta$,
+so the sign is correct. The observed modulus is at least $\rho(x)/2$.
+Applying the inverse for $x^2$ gives relative error at most
+\[
+ 16\delta(1+x^2)^{3/2}/x^2=O(\delta/a^2+\delta b)=o(1).
+\]
+Taking a square root and dividing by $m$ gives the required accuracy.
+The bandwidth $2T$ has optimal order by the opposite-speed midpoint
+argument at $s=\lambda$ when $M\lambda\le\delta^{1/3}$.
+
+For the query lower bounds, complex answers could in principle separate
+many speeds at once. Set $z=1$ and take positive candidates
+$(\delta^2/2)^j\ge\lambda$ for integers $j\ge0$. Their number
+$K=1+\lfloor\log(1/\lambda)/\log(2/\delta^2)\rfloor$ is comparable to
+$1+L$. Their acceptable estimate intervals are disjoint. At each power
+reply one for $mt\le\delta$ and zero for $mt\ge1/\delta$. The errors
+are $mt\rho(mt)$ and $\rho(mt)$ respectively. At most one candidate
+lies between these thresholds and gets its exact answer.
+
+For $q$ prescribed queries remove at most $q$ exceptional candidates.
+Ordering the rest by speed gives at most $q+1$ reply patterns since
+each binary coordinate changes at most once. Thus $K\le2q+1$.
+An adaptive tree of depth $q$ can distinguish at most $2^{q+1}-1$
+candidates by induction from one at depth zero, with two recursive
+branches and at most one exceptional candidate. Hence
+$q\ge\log_2(K+1)-1$. Even for $\lambda=1$ a single power fails by
+the opposite signs. This completes both bounds.
+\end{proof}\uses{sec:signed-speed-from-one-epoch--scale,thm:signed-speed-from-one-epoch--bandwidth}
+
+\section{Which powers distinguish the signs?}\label{sec:signed-speed-from-one-epoch--design}\ReaderFocus{prop:signed-speed-from-one-epoch--design}
+
+\begin{proposition}[Fixed powers]\label{prop:signed-speed-from-one-epoch--design}\uses{sec:signed-speed-from-one-epoch--intro}
+For a nonempty finite set $S$ of positive powers put $d=\gcd S$,
+$k_m=m/d$ and choose integers $b_m$ with $\sum_{m\in S} b_m k_m=1$.
+Write $\alpha_m(t)=\arctan(mt)$ and $A(t)=\sum_{m\in S}b_m\alpha_m(t)$.
+With unknown common rotation, exact moments on $S$ determine signed
+$t\in[-1,1]$ if and only if no $0<t\le1$ satisfies
+\[
+ k_m A(t)-\alpha_m(t)\in\pi\mathbb Z\qquad(m\in S).
+\]
+For every successful $S$, complex error at most $\delta>0$ gives
+minimax absolute error $\Theta_S(\delta^{1/3})$.
+\end{proposition}
+\begin{proof}
+The magnitudes determine $|t|$. With $u_m=a_m/|a_m|$ the quantities
+\[
+ u_m\Big(\prod_{j\in S} u_j^{b_j}\Big)^{-k_m}
+ =\exp\big(i(k_m A(t)-\alpha_m(t))\big)
+\]
+are conjugated by reversing speed. A collision forces them to be real.
+Conversely, at a simultaneous solution $z=\exp(iA(t)/d)$ makes all
+moments real, giving a collision by conjugation.
+
+For a successful set take any two parameters consistent with the replies.
+Their speed magnitudes differ by $O_S(\sqrt\delta)$ by the inverse
+modulus formula. The displayed invariants differ by $O_S(\delta)$
+since all magnitudes are bounded away from zero. Opposite speeds away
+from zero are excluded for small errors by compactness and exact
+identification. Near zero the imaginary parts are odd, with cubic
+coefficients $(m^3-k_m\sum_{j\in S}b_j j^3)/3$ and no linear term.
+One coefficient is nonzero since $m^3/k_m=dm^2$ varies on any
+successful set. Thus for opposite signs the sum of cubed magnitudes
+is $O_S(\delta)$. Returning any consistent speed gives the upper bound.
+The bandwidth lower bound applies at $M=\max S$.
+\end{proof}\uses{sec:signed-speed-from-one-epoch--scale,thm:signed-speed-from-one-epoch--bandwidth}
+
+For $S=\{m,n\}$ with $m<n$, put $G=n\alpha_m-m\alpha_n$.
+The two phase differences are $-b_n G/d$ and $b_m G/d$.
+Since $b_m,b_n$ are coprime and $G$ increases from zero with derivative
+$mn(n^2-m^2)t^2/((1+m^2t^2)(1+n^2t^2))$, the test reduces to
+$G(1)<\pi d$.
+
+\paragraph{Calibration.}
+Knowing $z$ gives error $O(\delta)$ by reciprocation at power one.
+Knowing a fixed time $h$ in $z=e^{iht}$ also gives error $O_h(\delta)$
+from powers one and two if $h\ne1$. Indeed their joint map is injective
+by the quotient in Section~\ref{sec:signed-speed-from-one-epoch--scale}. The first coordinate has
+derivative $i(h-1)$ at zero and nonzero modulus derivative elsewhere.
+The norm of the divided difference therefore extends continuously to
+a positive function on the compact parameter square. Its minimum
+bounds the inverse error. Near $t=1$ every power has derivative bounded
+by $2|h|+1$ for $t\ge1/2$, giving the matching order by midpoints.
+At $h=1$ the cubic examples persist. An unrestricted unknown $h\ge0$
+allows every rotation at nonzero speed.
+\section{One cutoff for the prime sums}\label{sec:signed-speed-from-one-epoch--primes}\ReaderFocus{thm:signed-speed-from-one-epoch--primes}
+
+For rational primes $p$ write $\theta(v)=\sum_{p\le v}\log p$,
+$E(v)=\theta(v)-v$ and $r(v)=|E(v)|/v$ for $v>0$.
+Assume the prime number theorem in the form $r(v)\to0$. For $X\ge2$ put
+\[
+ \epsilon_X=r(X)+\int_0^\infty e^{-u}(1+u^3)r(Xe^{-u})\,du .
+\]
+This tends to zero since $r$ is bounded and the weight is integrable.
+We now measure actual prime averages. Their rotation depends on the
+cutoff, which the estimator need not know.
+
+\begin{theorem}[Prime averages]\label{thm:signed-speed-from-one-epoch--primes}\uses{sec:signed-speed-from-one-epoch--primes}
+Assume $\theta(v)/v\to1$. At one sufficiently large unknown $X$ let
+each positive integral query $m$ return
+\[
+ P_m=X^{-1}\sum_{p\le X}(\log p)p^{imt}
+\]
+with complex error at most $\eta\ge0$ sufficiently small. For $|t|\le1$
+and any integer $M\ge2$, a sequential procedure through power $M$
+uses $O(1+\log M)$ queries and achieves
+\[
+ |\widehat t-t|=O(\epsilon_X |t|+\eta+\eta^{1/3}/M).
+\]
+In particular, two exact replies at powers one and two give relative
+error tending uniformly to zero for $0<|t|\le1$. For $\eta>0$ and
+$0<\lambda\le |t|\le1$, relative error at most $1/4$ is possible with
+$O(1+\log(1/\lambda)/\log(1/\eta))$ prescribed queries through bandwidth
+$O(1+\eta^{1/3}/\lambda)$.
+\end{theorem}
+
+A uniform additive approximation to the moments alone would lose the
+sign near zero. Instead compare a ratio of squared moduli and the
+imaginary product. Their discrepancies vanish to orders two and three.
+
+\begin{proof}
+Define $F_X(x)=X^{-1}\sum_{p\le X}(\log p)(p/X)^{ix}$, so $P_m=e^{imt\log X}F_X(mt)$ and $F(x)=1/(1+ix)$ here and in the next section.
+Integrating $(v/X)^{ix}$ against $dE(v)/X$ on $(0,X]$ by parts gives
+\[
+ F_X(x)-F(x)=\frac{E(X)}X
+ -ix\int_0^\infty e^{-u}e^{-ixu}\frac{E(Xe^{-u})}{Xe^{-u}}\,du .
+\]
+The lower boundary vanishes since $E(v)=-v$ near zero. On $|x|\le4$
+this difference and its first three derivatives are $O(\epsilon_X)$.
+Indeed each derivative of $xe^{-ixu}$ through order three is bounded
+by a constant times $1+u^3$.
+
+For $|x|\le2$ set
+\[
+ R_X(x)=1-\frac{|F_X(2x)|^2}{|F_X(x)|^2},\qquad
+ B_X(x)=\Im(F_X(2x)\overline{F_X(x)}^{\,2}).
+\]
+The corresponding functions for $F$ are $R(x)=3x^2/(1+4x^2)$ and
+$B(x)$ of Section~\ref{sec:signed-speed-from-one-epoch--scale}. The moduli at both arguments exceed
+$1/(2\sqrt{17})$ for large $X$, so the product and quotient rules give
+the same derivative bounds for the differences. Both ratios $R_X,R$
+are even and vanish at zero. Both imaginary parts are odd and have
+zero derivative there, since the two contributions from differentiating
+the product cancel at a real value with imaginary derivative.
+Taylor's formula now gives
+\[
+ |R_X(x)-R(x)|=O(\epsilon_X x^2),\qquad
+ |B_X(x)-B(x)|=O(\epsilon_X |x|^3).
+\]
+Use the replies at $m,2m$ directly in these expressions at $x=mt$.
+The rotation cancels and the additional errors are $O(\eta)$.
+
+Start at one and double up to $D=\lfloor M/2\rfloor$, appending $D$
+if needed. Stop when the measured ratio statistic reaches $R(1/2)$
+or at $D$. While $|x|\le2$, a threshold stop implies $|x|\ge1/4$,
+and continuation implies $|x|<1$ by the fixed gaps in $R$. Thus every
+step remains in this range, independently of $M$. Clip the final
+statistic to $[0,R(2)]$ and invert by $y\mapsto y/(3-4y)$, whose
+derivative is bounded there. The error in $x^2$ is
+$O(\epsilon_X x^2+\eta)$. The square root costs
+$O(\epsilon_X |x|+\sqrt\eta)$, by first treating the relative perturbation
+and then the additive one. For $|x|\ge1/4$ the latter costs $O(\eta)$.
+Since $|B(x)|$ dominates a positive multiple of $|x|^3$ here, a wrong
+sign requires $|x|^3=O(\eta)$ and can occur only at $D$.
+Dividing by $m$ proves the absolute estimate. In particular, for
+$M=2$ and $\eta=0$ the error is $O(\epsilon_X |t|)$ all the way
+down to zero. The argument uses only the two powers one and two.
+
+For prescribed powers put $a=A_0\eta^{1/3}$ with $A_0$ a sufficiently
+large absolute constant and take $\eta$ small enough that $a<1/16$.
+Start at one, multiply by $\lfloor1/(2a)\rfloor$ and cap the list at
+$T=\lceil a/\lambda\rceil$, including $T$ once. Prescribe every base
+and its double. The logarithm of the multiplier is comparable to
+$\log(1/\eta)$, giving the stated count. Process bases in increasing
+order up to the first measured ratio at least $R(a)$ or up to $T$.
+While $|x|\le1$ a threshold stop implies $|x|\ge a/2$ and continuation
+implies $|x|<2a$. Indeed $R(a/2)/R(a)\to1/4$, $R(2a)/R(a)\to4$,
+and $R(x)\ge3x^2/5$ on this range, with $\eta=o(a^2)$.
+Thus every processed base has $|x|\le1$, and the final one has
+$|x|\ge a/2$ even at the cap since $T\lambda\ge a$. The relative
+error in the square is $O(\epsilon_X+\eta/a^2)$. The sign is correct
+since $\eta/|x|^3\le8/A_0^3$.
+\end{proof}\uses{sec:signed-speed-from-one-epoch--primes,sec:signed-speed-from-one-epoch--scale}
+
+\section{Searching with prime averages}\label{sec:signed-speed-from-one-epoch--search}\ReaderFocus{thm:signed-speed-from-one-epoch--random}
+
+The local estimate gives no assurance at a large argument $mt$.
+A single high power could bring many phases back together. Instead,
+to test a proposed power $m$, query a uniformly random power between
+one and $m$. Averaging over this choice separates most pairs of primes.
+
+\begin{theorem}[Randomized prime queries]\label{thm:signed-speed-from-one-epoch--random}\uses{sec:signed-speed-from-one-epoch--primes}
+Assume $\theta(v)/v\to1$. Fix one hidden real cutoff $X\ge X_0$ and
+$0<\lambda\le |t|\le1$. A query at any positive integer $j$ returns
+$P_j$ within complex distance $\eta$, where $0<\eta\le\eta_0$.
+Errors may depend on the history and current query. The procedure
+uses fresh private randomness. Neither $X$ nor $\theta(X)$ is given.
+Write $L_\eta=\log(1/\lambda)/\log(1/\eta)$.
+
+For sufficiently large $X_0$ and small $\eta_0$, independently of
+$\lambda$, the minimum worst-case query caps for signed error at most
+$|t|/4$ with probability at least $9/10$ are
+\[
+ \Theta(1+L_\eta)\quad\text{prescribed},\qquad
+ \Theta(1+\log(1+L_\eta))\quad\text{adaptive}.
+\]
+These guarantees are uniform over cutoffs, speeds and allowed errors.
+The optimal bandwidth order in both cases is $1+\eta^{1/3}/\lambda$.
+For failure probability $0<\alpha\le1/10$ the adaptive upper bound is
+$O(1+\log(1+L_\eta)+\log(1/\alpha))$ at the same bandwidth order.
+
+At failure $1/10$ the adaptive lower bound is $\log_2(1+L_\eta)-O(1)$.
+For any $\varepsilon>0$, allowing the thresholds $X_0,\eta_0$ to
+depend on $\varepsilon$, an upper bound is
+$(1+\varepsilon)\log_2(1+L_\eta)+O_\varepsilon(1)$.
+\end{theorem}
+
+\begin{proof}
+\noindent\textit{A comparison from one query.}
+Given any fixed $0<p_0<1/2$, we can distinguish
+$m|t|\le h_0=1/100$ from $m|t|\ge H$ with conditional error at most
+$p_0$, for a constant $H>2$ depending on $p_0$ and suitable thresholds.
+Draw $j$ uniformly from $\{1,\ldots,m\}$. Declare high if the reply
+has squared modulus below $3/4$ and low otherwise.
+
+For the analysis give primes through $X$ weights $w_p=\log p/\theta(X)$
+and put $Z_p=\log(p/X)$. The squared normalized modulus is
+\[
+ V_j=\left|\sum_{p\le X}w_p e^{ijtZ_p}\right|^2
+ =\sum_{p,q\le X}w_pw_q\cos(jt\log(p/q)),
+\]
+where both indices are prime. The measured squared modulus differs
+from $V_j$ by at most $\xi(2+\xi)$ for $\xi=\eta+|\theta(X)/X-1|$,
+where we take $\xi(2+\xi)<1/8$.
+By the second derivative at zero in the proof of
+Theorem~\ref{thm:signed-speed-from-one-epoch--primes}, $\sum w_pZ_p^2\to2$. Hence when
+$m|t|\le h_0$, the inequality $1-\cos y\le y^2/2$ and the pair
+variance identity give $1-V_j\le3h_0^2$. The reply always gives low.
+
+For the other direction discard pairs outside $[\gamma X,X]^2$ and
+pairs satisfying
+\[
+ \operatorname{dist}(t\log(p/q),2\pi\mathbb Z)<\kappa |t|.
+\]
+Their combined weight can be made less than $p_0/4$.
+Indeed choose $\gamma>0$ small for the tails. For each remaining $q$
+the excluded intervals in $\log(p/X)$ have length $2\kappa$ and
+centres spaced by $2\pi/|t|\ge2\pi$. Only $O_\gamma(1)$ intersect
+$[\log\gamma,0]$ when $0<\kappa<1$. Exponentiation on this interval
+does not increase length. The prime number theorem gives
+$\theta(vX)/\theta(X)=v+o(1)$ uniformly for $\gamma\le v\le1$,
+since the relative remainder is uniformly small above $\gamma X$.
+Each atom is at most $\log X/\theta(X)$. Thus the additional weight
+is $O_\gamma(\kappa)+o(1)$, small for $\kappa$ small and then $X_0$
+large. On retained pairs geometric summation bounds the absolute
+mean cosine by
+\[
+ \frac{1}{m|\sin(t\log(p/q)/2)|}\le\frac{\pi}{\kappa m|t|}.
+\]
+Take $H$ large enough that this is at most $p_0/4$ above the high
+threshold. Then the mean of $V_j$ is at most $p_0/2$. A miss requires
+$V_j>1/2$, of probability at most $p_0$. This event depends only on
+the random choice and fixed parameters, so the bound survives even
+errors chosen after seeing the queried power.
+
+\noindent\textit{Avoiding the uncertain interval.}
+Use $a=A_0\eta^{1/3}$ and $T=\lceil a/\lambda\rceil$ as in
+Theorem~\ref{thm:signed-speed-from-one-epoch--primes}. Its proof gives relative accuracy from a
+base $m$ and its double whenever $a/2\le m|t|\le1$. If $T=1$, use
+one as base. Otherwise assign artificial labels low at one and high
+at $T$. For $b=\lfloor a^{-1/3}\rfloor$ and a shift $0\le U<1$ insert
+all powers $\lceil b^{\ell+U}\rceil$ strictly between them for integers
+$\ell\ge0$. Take $\eta_0$ small enough that $b>4$, $4ab\le1$ and
+$\log b\ge\log(1/\eta)/12$. Adjacent ratios are at most $2b$,
+including at the ends by rounding and capping. The number of gaps
+is $O(1+L_\eta)$.
+
+An interior power in the uncertain interval requires
+$h_0/2<b^{\ell+U}|t|<H$. Modulo one the bad shifts therefore lie in an
+arc of length at most $\log(2H/h_0)/\log b$, which we take below
+$1/100$. On a good grid the correct labels are a low prefix and a
+high suffix. Given their transition gap, let $m$ be its lower endpoint.
+Then $m|t|\le1$ even at the artificial left endpoint. If the measured
+ratio statistic reaches $R(a)$, decode there. Otherwise $m|t|<2a$
+and the next argument is at most $4ab\le1$. This excludes an interior
+high, so the next power must be $T$, with $T|t|\ge a$. Decode there.
+At most four further queries suffice, all powers at most $2T$.
+
+\noindent\textit{Recovering from wrong comparisons.}
+We use the search walk of Feige, Raghavan, Peleg and Upfal
+\cite[Sec.~3, pp.~1010--1012]{signed-speed-from-one-epoch--FRPU}, giving the argument for
+conditional error bounds. Bisect the ordered gaps into a balanced
+binary tree. Each node represents consecutive gaps with two exterior
+endpoints. A leaf represents one gap. Continue below every leaf by a
+chain carrying that gap. Let $d$ be the ceiling of the base-two
+logarithm of the number of gaps.
+
+Start at the root. At every step check that the left and right
+endpoints are low and high respectively, using the artificial labels
+where applicable. If verification fails move to the parent, staying
+at the root if necessary. Otherwise test the dividing endpoint and
+descend towards the indicated gap, or follow the chain at and below
+a leaf. Use fresh draws throughout. At the step cap use the current
+gap. Return zero if still internal or if decoding is undefined.
+
+On a good grid, score the current node by the depth of its last
+ancestor on the true infinite path, including itself if applicable,
+minus the distance back to that ancestor. A correct step gains one.
+Indeed an interval missing the true gap has equal endpoint labels.
+Any step loses at most one. Score at least $d$ guarantees the correct
+gap, since every wrong turn occurs strictly above depth $d$.
+
+Take $p_0=1/100$. Each step has conditional probability at most $.03$
+of any wrong comparison. For $N$ steps with $W$ faulty steps,
+success follows from $N-2W\ge d$. Iterating conditional expectations
+gives $\mathbb E[2^W]\le1.03^N$, so
+$\Pr(W\ge N/4)\le1.03^N2^{-N/4}\le e^{-0.14N}$.
+Use $N=\lceil\max(2d,8\log(3/\alpha))\rceil$ separately for
+$U=0,1/3,2/3$. At least two grids are good. A union bound on good
+grids shows that the median succeeds with probability at least
+$1-\alpha$. This proves the adaptive upper order. The prescribed
+upper bound is Theorem~\ref{thm:signed-speed-from-one-epoch--primes}.
+
+\noindent\textit{Leading coefficient.}
+At fixed failure $1/10$ choose one shift uniformly from the hundred
+multiples of $1/100$ in $[0,1)$. At most one is bad. Group $k$ binary
+levels into one step, ending early at a leaf. Verify the exterior
+endpoints once per group, backtrack by one group on failure and use
+single chain edges below leaves. The score argument in grouped edges
+uses depth $D_*=\lceil d/k\rceil$. Each step costs at most $k+2$
+queries with conditional error at most $(k+2)p_0$ on a good grid.
+Take $N=\lceil(D_*+1)/(1-2\beta)\rceil$ for $0<\beta<1/2$.
+The probability of more than $\beta N$ faulty steps is at most
+$(k+2)p_0/\beta$ by the expectation bound. First take $k$ large
+and $\beta$ small so $(1+2/k)/(1-2\beta)\le1+\varepsilon$, then
+choose $p_0$ to make the failure bound at most $.05$. Choose $H$ and
+the thresholds accordingly. Since $d\le\log_2(1+L_\eta)+O(1)$, the
+cost including decoding gives the claimed coefficient.
+
+\noindent\textit{A common cutoff for arbitrary queries.}
+For the lower bounds set $C=\lceil4/\eta^2\rceil$ and take
+$K=1+\lfloor\log(1/\lambda)/\log C\rfloor$ speeds $C^{-s}$,
+$0\le s<K$ integral. Their acceptable estimate intervals are disjoint.
+Simulate replies one at $jt\le\eta/2$, zero at $jt\ge2/\eta$ and
+$F(jt)$ otherwise. Each differs from $F(jt)$ by at most $\eta/2$.
+The open middle interval contains at most one candidate per query.
+
+Fix a procedure with query cap $Q$, extending it arbitrarily to all
+histories with this cap. Simulate all $K$ speeds using the same private
+seed. Even without a bandwidth cap their joint maximum queried power
+is almost surely finite. Hence some finite $M_*$ bounds it except on
+a set of seeds of probability at most $.01$. This choice precedes
+the choice of $X$, which is hidden. Now take
+\[
+ \log X=2\pi C^{K-1}n
+\]
+with arbitrarily large positive integer $n$. All simulated rotations
+are one. The integral estimate in Theorem~\ref{thm:signed-speed-from-one-epoch--primes} gives
+uniform convergence $F_X\to F$ on the fixed interval $[-M_*,M_*]$
+by the same domination. Thus the simulated answers are legal through
+$M_*$ for all speeds at this one cutoff. Return them through $M_*$
+and exact answers thereafter. Except on the discarded seeds the
+actual paths agree with the simulations query by query.
+
+For each seed the counting argument of Theorem~\ref{thm:signed-speed-from-one-epoch--queries}
+permits success on at most $2^{Q+1}-1$ simulated speeds adaptively,
+or $2Q+1$ for a prescribed list. Averaging over seeds and uniform
+speeds forces the corresponding capacity to be at least $.89K$.
+Since $K$ is comparable to $1+L_\eta$, this gives both lower bounds.
+Opposite signs at magnitude one exclude zero queries even for bounded
+$K$.
+
+Finally, if $M\lambda\le\eta^{1/3}$, take $t=\pm\lambda$ and
+$\log X=1+2\pi n/\lambda$. The ideal phases through $M$ have magnitude
+$j\lambda-\arctan(j\lambda)\le\eta/3$. For large $n$ the prime
+remainder is below $\eta/2$ throughout that band. Thus the ideal
+conjugate midpoints give identical legal replies for both signs.
+Worst-case success is at most one half, proving the bandwidth bound.
+\end{proof}\uses{thm:signed-speed-from-one-epoch--primes,thm:signed-speed-from-one-epoch--queries,thm:signed-speed-from-one-epoch--bandwidth}\ReaderCites{signed-speed-from-one-epoch--FRPU}
+
+\section{Conclusion and limits}\label{sec:signed-speed-from-one-epoch--limits}\ReaderFocus{thm:signed-speed-from-one-epoch--random}
+
+A common rotation leaves a cubic signal for direction. The intrinsic
+error of the prime average vanishes to the same order, so two exact
+moments suffice for uniform relative accuracy at large cutoffs.
+Positive measurement noise changes the question. A random power can
+test a distant scale without approximating each prime moment there.
+The lower bounds use a common cutoff chosen against the procedure.
+They give no such obstruction at a specified cutoff or with exact data.
+The adaptive upper bound for noisy prime sums uses private randomness.
+{\microtypesetup{protrusion=false}
+\begin{thebibliography}{1}
+
+\bibitem{signed-speed-from-one-epoch--BBMZS}
+Tamir Bendory, Nicolas Boumal, Chao Ma, Zhizhen Zhao, and Amit Singer.
+\newblock Bispectrum inversion with application to multireference alignment,
+  2017.
+\newblock
+  \href{https://arxiv.org/abs/1705.00641v2}{\texttt{arXiv:1705.00641v2}}.
+
+\bibitem{signed-speed-from-one-epoch--FRPU}
+Uriel Feige, Prabhakar Raghavan, David Peleg, and Eli Upfal.
+\newblock Computing with noisy information.
+\newblock {\em SIAM Journal on Computing}, 23(5):1001--1018, 1994.
+\newblock \href {https://doi.org/10.1137/S0097539791195877}
+  {\path{doi:10.1137/S0097539791195877}}.
+
+\bibitem{signed-speed-from-one-epoch--JK}
+S.~Rao Jammalamadaka and Tomasz~J. Kozubowski.
+\newblock A wrapped exponential circular model.
+\newblock {\em Proceedings of the A.P. Akademi of Sciences}, 5(1):43--56, 2001.
+
+\end{thebibliography}
+}
+\endgroup

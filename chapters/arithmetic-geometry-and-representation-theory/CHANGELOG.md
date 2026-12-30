@@ -1,5 +1,9 @@
 # Arithmetic Geometry and Representation Theory: changes
 
+## v0.184.0
+
+- Added Signed Speed from One Epoch, including sharp bandwidth bounds, relative accuracy from two exact prime averages and adaptive randomized search with matching worst-case query orders at positive noise.
+
 ## v0.183.0
 
 Equal Radicals of Primitive Triples (equal-radicals-of-primitive-triples) improves the bound on ordered pairs of distinct primitive positive sums a + b = c ≤ X, up to interchange of summands, with the same prime divisors of abc outside a fixed finite set E, from O(X^(8/5+ε)) to O(X^(88/57+ε)) for every positive ε, with the constants depending on E and ε.
