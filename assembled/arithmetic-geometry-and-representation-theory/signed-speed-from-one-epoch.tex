@@ -1,7 +1,7 @@
 \part{Signed Speed from One Epoch}\label{part:signed-speed-from-one-epoch}
 \begingroup
 \begin{abstract}
-We prove sharp deterministic bounds for signed speed from oriented moments of a wrapped exponential with a common unknown rotation. After the rotation cancels the linear term, the first phase difference that reveals the sign is cubic. Searching for a useful power reduces the cost of relative accuracy from linear to logarithmic in the number of distinguishable scales. For prime averages a local comparison preserves the orders of vanishing needed to recover arbitrarily small speeds. With positive measurement noise at a hidden prime cutoff, random powers recover the adaptive saving.
+We prove sharp deterministic bounds for signed speed from oriented moments of a wrapped exponential with a common unknown rotation. After the rotation cancels the linear term, the first phase difference that reveals the sign is cubic. Searching for a useful power reduces the cost of relative accuracy from linear to logarithmic in the number of distinguishable scales. For prime averages a local comparison preserves the orders of vanishing needed to recover arbitrarily small speeds. Under the prime number theorem, for small positive measurement noise and a fixed sufficiently large lower bound on the hidden cutoff, we determine the adaptive query cost up to constants as a function of the speed range, noise, failure probability and number of private fair bits. For signed relative error at most one quarter and failure probability at most one tenth, a deterministic adaptive procedure still has the same query order as a prescribed list.
 \end{abstract}
 \section{Introduction}\label{sec:signed-speed-from-one-epoch--intro}\ReaderFocus{thm:signed-speed-from-one-epoch--bandwidth}
 
@@ -44,6 +44,10 @@ relative error. Theorem~\ref{thm:signed-speed-from-one-epoch--primes} treats a d
 error, the replacement of the exponential average by a sum over primes.
 Theorem~\ref{thm:signed-speed-from-one-epoch--random} recovers the adaptive saving for noisy prime
 sums by randomizing the power within each proposed scale.
+How much randomness does this require? At a fixed cutoff the prime
+phases can return together, defeating even an adaptive deterministic
+search. Theorem~\ref{thm:signed-speed-from-one-epoch--bits} gives the query cost for every budget
+of private fair bits and every failure probability up to one tenth.
 
 \subsection*{Related work}
 Jammalamadaka and Kozubowski give the centred trigonometric moments
@@ -58,6 +62,12 @@ $a_m^2\overline{a_{2m}}$, the conjugate of the product used here.
 These formulas already give signed identification. For prime sums we adapt the noisy search walk
 of Feige et al.~\cite[Sec.~3]{signed-speed-from-one-epoch--FRPU}. The comparison itself comes from
 cancellation between prime phases at a random power.
+For limited randomness we use the enumeration principle of Heinrich
+\cite[Lemma~2]{signed-speed-from-one-epoch--Heinrich}, the finite sampling idea of Newman
+\cite[Claim~1.1]{signed-speed-from-one-epoch--Newman} and a small-bias construction of Alon et
+al.~\cite[Construction~3]{signed-speed-from-one-epoch--AGHP}. The link to prime averages is that
+one pair of primes can witness many wrong comparisons on different
+search paths.
 
 \section{Finding the scale}\label{sec:signed-speed-from-one-epoch--scale}\ReaderFocus{thm:signed-speed-from-one-epoch--bandwidth}
 
@@ -521,19 +531,361 @@ remainder is below $\eta/2$ throughout that band. Thus the ideal
 conjugate midpoints give identical legal replies for both signs.
 Worst-case success is at most one half, proving the bandwidth bound.
 \end{proof}\uses{thm:signed-speed-from-one-epoch--primes,thm:signed-speed-from-one-epoch--queries,thm:signed-speed-from-one-epoch--bandwidth}\ReaderCites{signed-speed-from-one-epoch--FRPU}
+\section{How many private bits?}\label{sec:signed-speed-from-one-epoch--bits}\ReaderFocus{thm:signed-speed-from-one-epoch--bits}
 
-\section{Conclusion and limits}\label{sec:signed-speed-from-one-epoch--limits}\ReaderFocus{thm:signed-speed-from-one-epoch--random}
+For a fixed cutoff there are only finitely many prime phases. They
+can all return close to one, even at every power on a prescribed
+search path. Each additional fair bit doubles the number of possible
+seeds. To force failure we need simultaneous returns on enough of
+their search paths. We show how this cost
+competes with the search depth and the required confidence.
+
+\begin{theorem}[Private randomness]\label{thm:signed-speed-from-one-epoch--bits}\uses{thm:signed-speed-from-one-epoch--random}
+Assume $\theta(v)/v\to1$. Fix a sufficiently large lower bound $X_0$.
+At one hidden real $X\ge X_0$, let each positive integer query $j$
+return $P_j$ within complex distance $\eta$, with history-dependent
+errors allowed. Take $0<\lambda\le |t|\le1$, sufficiently small
+$\eta>0$, integer $b\ge0$ and $0<\alpha\le1/10$. Write
+\[
+ L_\eta=\frac{\log(1/\lambda)}{\log(1/\eta)},\qquad
+ C_\alpha=\frac{\log(1/\alpha)}{\log(1/\eta)}.
+\]
+The minimum worst-case adaptive query cap for signed error at most
+$|t|/4$ with probability at least $1-\alpha$ using at most $b$
+private fair bits has order, with constants depending only on $X_0$,
+\[
+ \log(2+L_\eta)+\min\{1+L_\eta,C_\alpha\}
+           +\frac{1+L_\eta}{1+\alpha 2^b}.
+\]
+The upper bound holds through power $2T$, where
+$T=\lceil A_0\eta^{1/3}/\lambda\rceil$ for a sufficiently large
+absolute constant $A_0$. At $\alpha=1/10$, for each $\varepsilon>0$
+and thresholds on $X_0,\eta$ allowed to depend on $\varepsilon$,
+an upper bound is
+\[
+ (1+\varepsilon)\log_2(1+L_\eta)
+       +O_\varepsilon\!\left(1+(1+L_\eta)2^{-b}\right).
+\]
+In both bounds the public table of comparison draws takes
+$O_\varepsilon(\log(2+T))$ bits and can be selected deterministically
+in time polynomial in $T$ for fixed $\varepsilon$, given the discrete
+search parameters specified below.
+\end{theorem}
+
+With unlimited private randomness the fraction in the order bound
+drops out. A deterministic adaptive procedure needs order $1+L_\eta$
+queries. At failure $1/10$ the private bit threshold for logarithmic
+query cost, up to an additive constant, is
+\[
+ \log_2(1+L_\eta)-\log_2\log(2+L_\eta).
+\]
+Indeed this is where the search and randomness costs balance. Even
+the leading coefficient $1+\varepsilon$ is attainable within a
+constant of this bit threshold.
+
+\begin{proof}
+\noindent\textit{Returns at a fixed cutoff.}
+The logarithmic lower bound is Theorem~\ref{thm:signed-speed-from-one-epoch--random}. For the
+other terms take $X=\lceil X_0\rceil$. Write $A=\theta(X)/X$ and
+let $J$ count the primes through $X$. Simulate the procedure on the
+constant reply $A$ for each of the $2^b$ padded seeds, extending it
+arbitrarily to impossible histories with the same query cap $Q$.
+Enumerating all seeds in this way is the hard-cap simulation
+principle of Heinrich \cite[Lemma~2, (15)--(16)]{signed-speed-from-one-epoch--Heinrich}.
+For each input return $A$ wherever legal and exact answers elsewhere.
+For the two remaining lower bounds this rule suffices even if the cutoff is disclosed.
+
+Set $B=1+\lfloor2\pi A/\eta\rfloor$. For any collection of $M'$
+distinct powers $j$, form the vector $(j\log p/(2\pi))_{j,p}$ over
+these powers and primes. Partition the unit cube into $B^{JM'}$
+half-open boxes of side $1/B$. If two scalar multiples of the vector
+lie modulo one in the same box and the scalars differ by $s>0$,
+then $|p^{\pm ijs}-1|\le2\pi/B$. Both speeds $\pm s$ therefore
+admit the reply $A$ throughout the collection, since $2\pi A/B<\eta$.
+If $\lambda\le s\le1$, every seed whose simulated powers belong to
+the collection must fail on at least one sign. The two target
+intervals are disjoint.
+
+Take the union of simulated powers for any
+$\lfloor 2\alpha 2^b\rfloor+1$ seeds. By Dirichlet's box argument
+two of the scalar multiples with scalars
+$0,\lambda,\ldots,B^{JM'}\lambda$ lie in the same box. Were
+$\lambda B^{JM'}\le1$, the sum of the two failure probabilities
+would exceed $2\alpha$. Hence
+\[
+ JQ(1+2\alpha 2^b)\log B>\log(1/\lambda).
+\]
+Since $\log B\asymp\log(1/\eta)$ and $Q\ge1$, this gives the
+last term.
+
+Now take each seed separately, with $M'\le Q$, and choose two
+independent uniform scalars in
+$\{0,\lambda,\ldots,\lfloor 1/\lambda\rfloor\lambda\}$. By
+Cauchy--Schwarz the probability of a common box is at least
+$B^{-JQ}$. The scalars coincide with probability at most $\lambda$.
+Every nonzero absolute difference is admissible. For each such pair
+the fraction of seeds with a collision is at most $2\alpha$ by the
+two-sign argument. Averaging gives $B^{-JQ}-\lambda\le2\alpha$.
+This also works with unlimited private randomness, averaging over
+the seed distribution. Taking logarithms gives
+\[
+ JQ\log B\ge\min\{\log(1/\alpha),\log(1/\lambda)\}-\log3.
+\]
+Together with $Q\ge1$ this gives the confidence term.
+
+\noindent\textit{One phase for many misses.}
+For the upper bound set $a=A_0\eta^{1/3}$. Write $y_j$ for a reply
+at $j$ and now take $A=\theta(X)/X$ at the actual hidden cutoff.
+Start with powers one and two. Decode as in
+Theorem~\ref{thm:signed-speed-from-one-epoch--primes} if $T=1$ or the measured ratio statistic
+reaches $R(a)$. Otherwise $|t|<2a$. By the pair variance estimate of
+Section~\ref{sec:signed-speed-from-one-epoch--search},
+\[
+ 1-V_j=\sum_{p,q\le X} w_pw_q(1-\cos(jt\log(p/q)))\le3(jt)^2.
+\]
+Thus $|y_1|=A+O(a^2+\eta)$ and, since $1/2\le A\le2$,
+\[
+ 1-|y_j/y_1|^2=1-V_j+O(a^2+\eta)
+\]
+uniformly in $j$. Keep the initial $y_1$ for all comparisons.
+
+Put $h=a^{1/200}$. Call a base $m$ low if $m|t|\le h$ and high
+if $m|t|\ge20$. For a draw $0\le u<1$ query $j=1+\lfloor mu\rfloor$.
+Report high if $1-|y_j/y_1|^2>5h^2$ and low otherwise. Lows are
+always correct. A miss at a high forces $1-V_j\le6h^2$.
+
+For analysis only, draw a pair of primes with weights $w_pw_q$,
+conditioned on $p/X\in[.8,1]$ and $q/X\in[.25,.35]$.
+The conditioning event has mass at least $.15\cdot .08$ by the
+prime number theorem. In turns, the phase
+$\nu=|t|\log(p/q)/(2\pi)$ satisfies $0<\nu\le a$ and $m\nu>2$
+at a high. Write $\|\cdot\|$ for distance to the nearest integer.
+Since $1-\cos(2\pi x)\ge8\|x\|^2$, each miss satisfies
+\[
+ \Pr(\|j\nu\|>1000h)\le
+ \frac{6}{8\cdot .15\cdot .08\cdot1000^2}<.01.
+\]
+The same law works for every miss on every path at this input.
+
+Set $D=\lfloor1/h\rfloor$. Since $aD\le1$, round $\nu$ down to a point
+$w=\ell/(DT)$, $0\le\ell\le T$. When $m\le T$ is high and
+$\|j\nu\|\le1000h$, we have a \emph{hit}, meaning
+\[
+ mw\ge1,\qquad \|jw\|\le1001/D.
+\]
+Indeed rounding changes both products by at most $1/D$.
+Only $1\le\ell\le T$ can give hits, and none are possible for $D>T$.
+
+\noindent\textit{The search.}
+Use the grids of Section~\ref{sec:signed-speed-from-one-epoch--search} with multiplier
+$f=\lfloor a^{-1/3}\rfloor$ and artificial endpoints one and $T$.
+Of the $32$ shifts $U$ at multiples of $1/32$ in $[0,1)$ at most
+one is bad. Indeed an uncertain interior base requires
+$h/2<f^{r_*+U}|t|<20$ at some integer $r_*\ge0$, giving an arc of
+length at most $\log(40/h)/\log f$, tending to $3/200<1/32$.
+On a good grid the transition gap still permits decoding in at most
+four queries, since adjacent ratios are at most $2f$ and $4af\le1$.
+
+Use the grouped search walk of Section~\ref{sec:signed-speed-from-one-epoch--search} with $k$
+levels per step. Choose $k$ and $0<\beta<1/2$ so that
+$(1+2/k)/(1-2\beta)\le1+\varepsilon$, using $\varepsilon=1$
+for the general order bound. Let $d_*$ be the largest binary depth
+among the grids. Each has at most $3+\log T/\log f$ gaps, so
+$d_*\le\log_2(1+L_\eta)+O(1)$. Put
+\[
+ N_0=\left\lceil\frac{\lceil d_*/k\rceil+1}{1-2\beta}\right\rceil.
+\]
+Since each grid has at least $\log T/\log(2f)$ gaps and this ratio
+is bounded below by a positive multiple of $L_\eta$ when $L_\eta\ge1$,
+we have $N_0\asymp_\varepsilon\log(2+L_\eta)$. By the score argument,
+on a good grid at most $\beta N$ faulty steps among $N\ge N_0$
+suffice for success. Each faulty step contains a miss. As before,
+return zero on an undefined decoding or unfinished search.
+
+\noindent\textit{Choosing the budget.}
+If $L_\eta<1$, $\alpha 2^b<32$ or $C_\alpha\ge1+L_\eta$, use the prescribed
+procedure of Theorem~\ref{thm:signed-speed-from-one-epoch--primes}. Its cost $O(1+L_\eta)$
+already has the required bound. Otherwise use a table with a power of two $R_*$
+rows and select one uniformly with $\log_2 R_*$ bits.
+A row supplies $k+2$ draws per step, one per possible comparison
+position, shared across all grids and nodes. Skip unused positions.
+For $\alpha<1/10$ use the median of the estimates for the three
+shifts $0,10/32,21/32$ on this row. For $\alpha=1/10$ use five more
+independent bits for one uniform shift among all $32$.
+
+Let $K$ be a sufficiently large constant depending on $\varepsilon$.
+Take
+\[
+ N_1=\max\{N_0,\lceil K C_\alpha\rceil\},
+\]
+\[
+ R_*=\min\left\{2^{b-5},
+  2^{\lceil\log_2(K(1+L_\eta)/(\alpha N_1))\rceil}\right\},
+\]
+\[
+ N=\max\{N_1,\lceil K(1+L_\eta)/(\alpha R_*)\rceil\}.
+\]
+Then $\alpha R_*\ge1/2$ and
+\[
+ K(1+L_\eta)\le\alpha R_*N=O(K(1+L_\eta)).
+\]
+Indeed $N_1\le2K(1+L_\eta)$ and the second row cap rounds up by
+a factor of at most two. Per grid the query cost including initial
+and final decoding is at most $(k+2)N+6$, giving the asserted order.
+At $\alpha=1/10$ we may take $\eta$ small enough that $N_1=N_0$.
+If the second row cap applies then $N=N_0$, giving cost at most
+$(1+\varepsilon)\log_2(1+L_\eta)+O_\varepsilon(1)$. This cap is
+available at the stated bit threshold plus a sufficiently large
+constant depending on $\varepsilon$. Otherwise the extra cost is
+$O_\varepsilon(1+(1+L_\eta)2^{-b})$.
+
+\noindent\textit{Ruling out many bad rows at once.}
+Fix an input and a good grid. In each row for which some legal
+history gives more than $\beta N$ faulty steps, choose one such
+history and one miss in each faulty step. Under our common prime
+pair law the expected fraction of these misses violating
+$\|j\nu\|\le1000h$ is below $.01$ in each chosen row. Thus with
+probability at least $.98$ at least half the chosen misses in that
+row give hits at the same rounded phase. By averaging, one mesh
+point works for at least $.98$ of the chosen rows.
+
+We will exclude every witness consisting of one grid, one mesh point,
+$s_*=\lceil\alpha R_*/10\rceil$ distinct rows and, in each row, a
+binary comparison path with $\lceil\beta N/2\rceil$ designated
+comparison slots all giving hits. The preceding argument then
+bounds the fraction of faulty rows on any good grid by
+$(s_*-1)/(.98R_*)<\alpha/(10\cdot .98)$. This suffices by a union
+bound for the median. For one random shift at failure $1/10$, add
+at most $1/32$ for a bad grid. We allowed every legal history in
+each row, so no independence of later replies from the seed is needed.
+
+Following the finite-list idea in Newman
+\cite[proof of Claim~1.1]{signed-speed-from-one-epoch--Newman}, we count the obstructions before
+choosing any draws. Given a grid, the comparison answers alone
+determine the bases tested. Fixing each answer string first avoids conditioning on the comparisons. Pad the answers and the mask of
+designated slots to $(k+2)N$ bits each per row, skipping unused
+positions. The number of possible witnesses is at most
+\[
+ W_* =32T(10e/\alpha)^{s_*}\,2^{2(k+2)Ns_*},
+\]
+by the binomial bound on row subsets. Each requires hits on
+$n_*=s_*\lceil\beta N/2\rceil$ distinct slots. For any fixed
+constant $c_1>0$ we can ensure
+\[
+ W_*(c_1/D)^{n_*}<1/2.
+\]
+Indeed $\log D\sim\log(1/\eta)/600$,
+$Ns_*\ge K(1+L_\eta)/10$, $N\ge K C_\alpha$, and
+$\log T\le\log2+L_\eta\log(1/\eta)$. Thus the terms $\log T$
+and $s_*\log(1/\alpha)$ in the logarithm are absorbed by taking
+$K$ large, and those of order $Ns_*$ by then taking $\eta$ small.
+
+\noindent\textit{Three integers for all draws.}
+If $D>T$ use $u=0$ throughout, since there are no hits.
+Otherwise number the $S=(k+2)NR_*$ slots from zero. For a prime
+$P\ge2T$ and residues $x_*,y_*$ modulo $P$, use
+\[
+ u_l=(y_* x_*^l\bmod P)/P,\qquad 0\le l<S,
+\]
+with least nonnegative representatives. This is the prime-field
+version of the small-bias construction of Alon, Goldreich,
+H{\aa}stad and Peralta \cite[Construction~3, Proposition~3 and
+Sec.~8]{signed-speed-from-one-epoch--AGHP}. We give the character estimate below.
+
+For a designated slot let $z_*=mw$. If $z_*<1$ the witness is
+impossible. Otherwise a hit implies $\|z_*u\|\le1002/D$ because
+$|j-mu|\le1$ and $w\le1/D$. Put $H=\lfloor D/5000\rfloor$,
+$e_*(x)=\exp(2\pi i x)$ and $\chi(u)=2\max(1-|u-1/2|,0)$.
+Periodize the following function over integer translates.
+\[
+ 4\chi(u)\left|H^{-1}\sum_{r=0}^{H-1}e_*(rz_*u)\right|^2.
+\]
+The resulting sum majorizes the hit indicator on $[0,1)$. Indeed
+$\chi\ge1$ there and the geometric average has modulus at least
+$2/\pi$ for $H\|z_*u\|\le1/2$ by the sine formula.
+
+Its Fourier coefficient at integer $n$ is
+\[
+ 4\sum_{|r|<H}\frac{H-|r|}{H^2}\widehat\chi(n-rz_*),
+ \qquad
+ \widehat\chi(\xi)=2e_*(-\xi/2)
+ \left(\frac{\sin(\pi\xi)}{\pi\xi}\right)^2,
+\]
+with the limiting value at zero, by convolving two unit intervals
+and translating. The coefficients have absolutely bounded sum of
+moduli since the weights sum to one and the sum of
+$(1+|n-x|^2)^{-1}$ over integers $n$ is uniformly bounded in $x$.
+Absolute convergence identifies the series with the continuous periodization.
+Indeed the averages of its symmetric partial sums convolve with
+$I^{-1}|\sum_{r=0}^{I-1}e_*(ru)|^2$ as $I$ tends to infinity.
+These kernels have integral one on a period and tend uniformly to
+zero away from integers, so the averages recover the function.
+The zero coefficient is $O(1/H)$ since $z_*\ge1$ and the weights
+are at most $1/H$. At nonzero multiples of $P$ the sum of moduli
+is $O(P^{-2})$, since $|rz_*|\le HT/D\le T\le P/2$.
+Grouping frequencies modulo $P$ therefore gives a Fourier expansion
+on the $P$-point grid with constant term at most $c_1/D$ and sum
+of absolute coefficients at most $c_2$, for absolute $c_1,c_2\ge1$.
+
+Choose $x_*,y_*$ independently uniformly modulo $P$. For any
+frequency vector $(n_l)$ on the designated slots, nonzero modulo
+$P$, the expectation of $e_*(\sum_l n_l u_l)$ is at most $S/P$.
+Averaging over $y_*$ first gives the fraction of roots of
+$\sum_l n_l x_*^l$ in the prime field. The polynomial is nonzero
+of degree less than $S$. Expanding the product of the majorants
+therefore bounds a witness probability by
+\[
+ (c_1/D)^{n_*}+c_2^{n_*} S/P.
+\]
+Choose $P>2W_*c_2^{n_*}S$. The sum of the two contributions
+over all witnesses is less than one, so some triple avoids them all.
+
+To see that a polynomial-size prime suffices, recall that
+$L_\eta\ge1$ and $C_\alpha<1+L_\eta$ on this branch. Thus
+$\log T\gg L_\eta\log(1/\eta)$ and $1/\alpha$ is polynomial in $T$.
+Hence $S=O_\varepsilon((1+L_\eta)/\alpha)$ is polynomial as well.
+Only the designated rows enter the exponential factors. In fact
+$Ns_*=O_\varepsilon(1+L_\eta)$ since $\alpha R_*\ge1/2$,
+and $s_*\log(1/\alpha)\le s_*N\log(1/\eta)/K$.
+Consequently $\log W_*+n_*=O_\varepsilon(\log(2+T))$.
+The prime number theorem gives a prime between any sufficiently
+large number and its double, as needed.
+
+Given the integer grids, $k,N,R_*$, $\min(D,T+1)$ and the integer
+thresholds $s_*,\lceil\beta N/2\rceil$, search primes from $2T$
+by trial division and test each residue pair until no witness
+occurs. Enumerate row subsets, paths and masks as counted above.
+The tests use only integer arithmetic, since the mesh and draws
+are rational. This takes polynomial time in $T$ and the draws are
+specified by the three integers $P,x_*,y_*$. The time bound excludes
+conversion of real parameters to the discrete inputs.
+\end{proof}\uses{thm:signed-speed-from-one-epoch--random,thm:signed-speed-from-one-epoch--primes,sec:signed-speed-from-one-epoch--search}\ReaderCites{signed-speed-from-one-epoch--Heinrich,signed-speed-from-one-epoch--Newman,signed-speed-from-one-epoch--AGHP}
+
+\section{Conclusion and limits}\label{sec:signed-speed-from-one-epoch--limits}\ReaderFocus{thm:signed-speed-from-one-epoch--bits}
 
 A common rotation leaves a cubic signal for direction. The intrinsic
 error of the prime average vanishes to the same order, so two exact
 moments suffice for uniform relative accuracy at large cutoffs.
 Positive measurement noise changes the question. A random power can
 test a distant scale without approximating each prime moment there.
-The lower bounds use a common cutoff chosen against the procedure.
-They give no such obstruction at a specified cutoff or with exact data.
-The adaptive upper bound for noisy prime sums uses private randomness.
+The logarithmic lower bound uses a large cutoff chosen against the
+procedure. The lower bounds from finite returns already hold at
+a single fixed cutoff. Their constants can depend on the cutoff,
+so the private bit tradeoff applies with a fixed lower bound on
+the unknown epoch. As the noise vanishes, the cost of additional
+confidence falls until the search depth or the available randomness
+determines the query count.
 {\microtypesetup{protrusion=false}
 \begin{thebibliography}{1}
+
+\bibitem{signed-speed-from-one-epoch--AGHP}
+Noga Alon, Oded Goldreich, Johan H{\aa}stad, and Ren{\'e} Peralta.
+\newblock Simple constructions of almost {$k$}-wise independent random
+  variables.
+\newblock {\em Random Structures \& Algorithms}, 3(3):289--304, 1992.
+\newblock Numbering follows the author manuscript dated September 25, 1997.
+\newblock \href {https://doi.org/10.1002/rsa.3240030308}
+  {\path{doi:10.1002/rsa.3240030308}}.
 
 \bibitem{signed-speed-from-one-epoch--BBMZS}
 Tamir Bendory, Nicolas Boumal, Chao Ma, Zhizhen Zhao, and Amit Singer.
@@ -549,10 +901,22 @@ Uriel Feige, Prabhakar Raghavan, David Peleg, and Eli Upfal.
 \newblock \href {https://doi.org/10.1137/S0097539791195877}
   {\path{doi:10.1137/S0097539791195877}}.
 
+\bibitem{signed-speed-from-one-epoch--Heinrich}
+Stefan Heinrich.
+\newblock Lower bounds for the number of random bits in {Monte Carlo}
+  algorithms, 2020.
+\newblock
+  \href{https://arxiv.org/abs/2012.12774v1}{\texttt{arXiv:2012.12774v1}}.
+
 \bibitem{signed-speed-from-one-epoch--JK}
 S.~Rao Jammalamadaka and Tomasz~J. Kozubowski.
 \newblock A wrapped exponential circular model.
 \newblock {\em Proceedings of the A.P. Akademi of Sciences}, 5(1):43--56, 2001.
+
+\bibitem{signed-speed-from-one-epoch--Newman}
+Ilan Newman.
+\newblock Private vs. common random bits in communication complexity, 1995.
+\newblock Manuscript dated November 8, 1995.
 
 \end{thebibliography}
 }

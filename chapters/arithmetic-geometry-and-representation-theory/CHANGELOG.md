@@ -1,5 +1,9 @@
 # Arithmetic Geometry and Representation Theory: changes
 
+## v0.186.0
+
+- Updated Signed Speed from One Epoch. Under the prime number theorem, for one hidden cutoff above a fixed sufficiently large floor and small positive bounded measurement noise, the adaptive query order for signed relative error at most one quarter now covers every private fair bit budget and every failure probability in (0, 1/10]. At failure 1/10 deterministic adaptation alone has the same query order as a prescribed list.
+
 ## v0.184.0
 
 - Added Signed Speed from One Epoch, including sharp bandwidth bounds, relative accuracy from two exact prime averages and adaptive randomized search with matching worst-case query orders at positive noise.
