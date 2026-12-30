@@ -18,11 +18,11 @@ Tavis Rudd · Working notes · December 2026
 - **[Part D. Positivity and Hidden Structure](#part-d-positivity-and-hidden-structure)** · 57 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/positivity-and-hidden-structure.pdf)
 - **[Part E. Categories, Logic and Discrete Structures](#part-e-categories-logic-and-discrete-structures)** · 28 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/categories-and-discrete-structures.pdf)
 - **[Part F. Harmonic Analysis and Interpolation](#part-f-harmonic-analysis-and-interpolation)** · 24 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf)
-- **[Part G. Arithmetic Geometry and Representation Theory](#part-g-arithmetic-geometry-and-representation-theory)** · 24 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
+- **[Part G. Arithmetic Geometry and Representation Theory](#part-g-arithmetic-geometry-and-representation-theory)** · 25 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
 - **[Part H. Observation, Inference and Dynamics](#part-h-observation-inference-and-dynamics)** · 26 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf)
 - **[Part Z. Syntheses and Compressions](#part-z-syntheses-and-compressions)** · 4 chapters
 
-334 chapters in all.
+335 chapters in all.
 <!-- end -->
 
 [TeX source](main.tex) · [Build](#build)
@@ -358,6 +358,7 @@ This volume collects theorems with complete proofs, one topic to a chapter. Each
 22. **[One Threshold for Element Orders in Galois Closures](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=159).** For a separable number field extension of degree n ≥ 3 and an elliptic pair with full joint multiplier kernel, we use qualitative Sato–Tate to recover the Galois closure group’s element order frequencies from separately calibrated prime densities of normalized trace-kernel Tate–Shafarevich orders strictly above 81/256 over residue extensions of each fixed degree, using one fixed elliptic probe.
 23. **[Independent Sunset Fibres](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=165).** Using a finite count at 13, we prove that for sunset masses 1, 2, 4, 8, 16 and squared momenta 8 and 21 the joint dyadic Galois image on third cohomology is open in the group of symplectic similitudes with common multiplier.
 24. **[Uncut Sunset Periods](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=176).** For masses 1, 2, 4, 8, 16, under joint pure transport and mixed comparison for every finite selection and every finite coefficient augmentation in the mixed hypothesis, the uncut integral and its first eleven derivatives are jointly algebraically independent over the specified period field on one density-one set of negative integers.
+25. **[Isogenies in the Equal-Mass Sunrise Family](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=189).** Among integers other than 0, 1 and 9, exactly 27 unordered pairs of distinct parameters give equal-mass sunrise cubics isogenous over the complex numbers.
 
 ### Part H. Observation, Inference and Dynamics
 
