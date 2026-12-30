@@ -20,11 +20,11 @@ Tavis Rudd · Working notes · December 2026
 - **[Part D. Positivity and Hidden Structure](#part-d-positivity-and-hidden-structure)** · 59 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/positivity-and-hidden-structure.pdf)
 - **[Part E. Categories, Logic and Discrete Structures](#part-e-categories-logic-and-discrete-structures)** · 28 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/categories-and-discrete-structures.pdf)
 - **[Part F. Harmonic Analysis and Interpolation](#part-f-harmonic-analysis-and-interpolation)** · 24 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf)
-- **[Part G. Arithmetic Geometry and Representation Theory](#part-g-arithmetic-geometry-and-representation-theory)** · 32 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
+- **[Part G. Arithmetic Geometry and Representation Theory](#part-g-arithmetic-geometry-and-representation-theory)** · 33 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
 - **[Part H. Observation, Inference and Dynamics](#part-h-observation-inference-and-dynamics)** · 26 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf)
 - **[Part Z. Syntheses and Compressions](#part-z-syntheses-and-compressions)** · 4 chapters
 
-353 chapters in all.
+354 chapters in all.
 <!-- end -->
 
 [TeX source](main.tex) · [Build](#build)
@@ -379,6 +379,7 @@ This volume collects theorems with complete proofs, one topic to a chapter. Each
 30. **[A Real Obstruction for the Sunset Pair](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=231).** For at least three positive masses and every complex squared momentum outside zero and the squared signed mass sums, the top class of the sunset torus has no lift to relative cohomology compatible with the real mixed Hodge structure.
 31. **[Labelled Character Probes for Reciprocal Spectra](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=237).** For monic degree g polynomials over a real subfield rooted in [−2,2], one exact squared evaluation at an interior cyclotomic trace identifies every polynomial exactly when the trace degree over that field exceeds g.
 32. **[Signed Speed from One Epoch](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=242).** We prove that for a wrapped exponential with signed speed in [−1,1] and one unknown rotation, the worst absolute error from oriented moments through power M ≥ 2 with small complex error δ has order max(δ, δ¹ᐟ³/M).
+33. **[Recognizing Infinite Families of Isogenous Integer Specializations](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf#page=255).** For a nonconstant rational function over ℚ, infinitely many pairs of distinct integers away from its poles give geometrically isogenous elliptic curves with the specified j-invariants exactly when one integral reflection gives such a family.
 
 ### Part H. Observation, Inference and Dynamics
 

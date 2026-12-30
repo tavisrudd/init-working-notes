@@ -1,5 +1,9 @@
 # Arithmetic Geometry and Representation Theory: changes
 
+## v0.188.0
+
+- Recognizing Infinite Families of Isogenous Integer Specializations (isogenous-integer-specializations) decides whether, for a nonconstant rational function over ℚ, infinitely many pairs of distinct integers away from its poles give geometrically isogenous elliptic curves with the specified j-invariants.
+
 ## v0.186.0
 
 - Updated Signed Speed from One Epoch. Under the prime number theorem, for one hidden cutoff above a fixed sufficiently large floor and small positive bounded measurement noise, the adaptive query order for signed relative error at most one quarter now covers every private fair bit budget and every failure probability in (0, 1/10]. At failure 1/10 deterministic adaptation alone has the same query order as a prescribed list.
