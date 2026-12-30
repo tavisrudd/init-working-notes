@@ -1,5 +1,9 @@
 # Arithmetic Geometry and Representation Theory: changes
 
+## v0.177.0
+
+Equal Radicals of Primitive Triples (equal-radicals-of-primitive-triples) bounds the number of ordered pairs of distinct primitive positive sums up to interchange, each of height at most X, with the same prime divisors of their products outside a fixed finite set E, by O(X^(8/5+ε)) for every positive ε, with the constant depending on E and ε.
+
 ## v0.175.0
 
 Added “One-Bit Recovery of Zeros and Prime-Square Poles from One Block”. For bounded power traces under local continuation and pole hypotheses, one bit per ordered prime encoding the first two traces in one sufficiently late block recovers fixed-height zero multiplicities and locates both spectra even under cancellation. For Euler products under these local hypotheses with reciprocal unit-circle roots and known determinants, degree four is minimal for identical first traces at all primes and different central orders. For unitary cuspidal GL₂ over ℚ with cuspidal adjoint and the stated local and standard rectangle hypotheses, one bit per retained prime from first traces alone in one sufficiently late block recovers fixed-height zeros with exact orders and detects a pure norm determinant in the doubled band without Ramanujan.
