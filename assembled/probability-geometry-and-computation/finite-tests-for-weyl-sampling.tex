@@ -1,7 +1,7 @@
 \part{Finite Tests for Weyl Sampling}\label{part:finite-tests-for-weyl-sampling}
 \begingroup
 \begin{abstract}
-A one-bit decoder identifies an ideal classical Weyl law from comparisons of counts at random radii. We prove that the same sample bounds hold for independent draws from a changed law when products of normalized cosine sums agree to specified precision through frequency $Cn^2$. Four factors suffice for uniform thresholds and six for programmable thresholds. The frequency and precision orders for controlling the second score bias are sharp at fixed arity. We also determine the precision needed at the highest arity to guarantee the variance bound.
+A one-bit decoder identifies an ideal classical Weyl law from comparisons of counts at random radii. We prove that the same sample bounds hold for independent draws from a changed law when products of normalized cosine sums agree to specified precision through frequency $Cn^2$. Four factors suffice for uniform thresholds and six for programmable thresholds. The frequency and precision orders for controlling the second score bias are sharp at fixed arity. With the lower-order tests in place, we determine the worst-case precision needed at four or six factors, respectively, to preserve the original variance bound. For programmable comparisons we give a different rank law that costs only a logarithmic factor in the sample bound when tests stop at four factors. We prove matching worst-case bounds on the second score variance as a function of message size, even allowing a small root-mean-square error in the conditional mean for the lower bound.
 \end{abstract}
 \section{Introduction}\label{sec:finite-tests-for-weyl-sampling--intro}\ReaderFocus{thm:finite-tests-for-weyl-sampling--transfer}
 
@@ -61,6 +61,14 @@ when two angles exchange order. Pair tests bound the probability of
 approaching this set. Away from it, cancelling a quadratic Taylor
 term cuts the required frequency from order $n^4$ to order $n^2$.
 
+What if only four factors are available and we can choose the
+rank? Theorem~\ref{thm:finite-tests-for-weyl-sampling--messages} gives a one-bit bound of
+$O(n^6\log(2+n)\log(1/\delta))$ under the same first two tests
+and accuracy $n^{-2}$ in arities three and four. The extra logarithm
+counts the scales at which rare large deviations can occur. We
+determine how many messages per tuple suffice to remove it from
+the score variance.
+
 \subsection*{Related work}
 The inversion, centered comparison score, knot tolerances and ideal
 sample bounds are those of \cite[Inversion and Upper bounds]{finite-tests-for-weyl-sampling--decoder}.
@@ -75,6 +83,18 @@ For fixed odd $k$, the maximal all-positive probability for unbiased
 $k$-wise independent signs has order $n^{-(k-1)/2}$ by
 \cite[(1.1) and Corollary 1.3(1)]{finite-tests-for-weyl-sampling--bits}, which attributes the
 odd-order reduction to Benjamini, Gurel-Gurevich and Peled.
+
+Luong et al.~\cite[Sec.~2.2]{finite-tests-for-weyl-sampling--luong} use a logarithmic threshold
+density to estimate a clipped mean. We use this allocation for
+the squared deviation and retain a tail beyond the main scales
+to estimate every count without bias. Lau and Scarlett
+\cite[Sec.~3]{finite-tests-for-weyl-sampling--lau} distribute variance over geometrically spaced
+points in a lower bound for mean estimation. We realize the
+scales by joint angular laws satisfying the finite tests.
+Jiang, Gao and Cai \cite[Theorem~1]{finite-tests-for-weyl-sampling--jiang} determine the optimal
+second moment for one-bit unbiased compression of a given scalar
+law. Their dual bound lets us treat multiple messages and a
+small error in the conditional mean.
 
 \section{The score requirements}\label{sec:finite-tests-for-weyl-sampling--scores}\ReaderFocus{lem:finite-tests-for-weyl-sampling--scores}
 
@@ -373,17 +393,306 @@ arity times cutoff hides this change completely. Taking $h=1$
 changes all products of fixed arity by $O(b)$ by telescoping.
 Thus forcing the $n^{-4}$ absolute test at fixed arity requires
 cutoff at least of order $n^4$ and precision $O(n^{-4})$.
+\section{How many messages does one tuple need?}\label{sec:finite-tests-for-weyl-sampling--messages}\ReaderFocus{thm:finite-tests-for-weyl-sampling--messages}
+
+The last example puts all the exceptional mass at one scale. A
+programmable rank can concentrate there too. To test every choice
+of rank at once, we spread the fourth moment over a geometric
+sequence of scales. We allow even an encoder that sees the whole tuple.
+
+Keep the model of Section~\ref{sec:finite-tests-for-weyl-sampling--intro}, except that a fresh tuple
+now gives one of $m\ge2$ messages. In this section $m$ denotes the
+alphabet size. The encoder sees the tuple and the radius. The decoder
+sees the message and the radius. They may share randomness independent
+of the tuple given the radius and have independent private coins.
+For the second stage take the correct ideal $\mu,W$ from
+Section~\ref{sec:finite-tests-for-weyl-sampling--scores}. Write
+\[
+ Y=(N(X)-\mu(X))^2,\qquad
+ U=\E[Z\mid X,Y],\qquad
+ Q_j=-2\pi^2j^2(Z-W(X))\cos(2jX),
+\]
+where $Z$ is a square-integrable real decoder output.
+We measure the squared error of this conditional mean by averaging
+over the random radius as well as the tuple.
+
+\begin{theorem}[Message size and score variance]\label{thm:finite-tests-for-weyl-sampling--messages}
+Take $n$ sufficiently large, $1\le A\le n$ and the finite tests of
+Theorem~\ref{thm:finite-tests-for-weyl-sampling--transfer} with $s=3$, allowing $A$ to vary with $n$.
+At $A=n$ the tests of arities five and six may be omitted.
+For every integer $m\ge2$ there is a rule in the above model with
+$U=Y$ such that for all passing laws and $1\le j<n$,
+\[
+ \operatorname{Var} Q_j=O(j^4n^2 L_m),\qquad
+ L_m=1+\frac{\log(2+A)}{m-1}.
+\]
+The rule uses $m-1$ programmable comparisons on the same tuple.
+With fresh independent tuples the decoder of \cite{finite-tests-for-weyl-sampling--decoder} using
+this rule at the second stage recovers the target with failure at
+most $0<\delta\le1/4$ in $O(n^6 L_m\log(1/\delta))$ tuples.
+
+Conversely, for each such $n,A$ there is one passing law for the
+ideal of $n$ independent $A_1$ angles, matching all tests through
+arity five exactly at every frequency, such that
+\[
+ \operatorname{Var} Q_j\ \ge\ c_* j^4 n^2 L_m
+\]
+for every $1\le j<n$, every integer $m\ge2$ and every rule with
+$\E[(U-Y)^2]\le\varepsilon^2 n^2$, even if the law is known.
+Here $c_*,\varepsilon>0$ are absolute.
+\uses{sec:finite-tests-for-weyl-sampling--messages,sec:finite-tests-for-weyl-sampling--scores,thm:finite-tests-for-weyl-sampling--transfer}
+\end{theorem}
+
+\begin{proof}
+\noindent\textit{A rank law for several scales.}
+The two bias bounds in Lemma~\ref{lem:finite-tests-for-weyl-sampling--scores} still hold because
+they use only the first two arities. For $V=1+|N(X)-\mu(X)|$,
+\[
+ \E V^4=O(n^2),\qquad \E V^6=O(An^3).
+\]
+Indeed, for $r=4,6$ the proof in Section~\ref{sec:finite-tests-for-weyl-sampling--tests} gives
+$|\langle u^{r-l}D_l\rangle|=O(A/n^3+n^{-4})$ for $1\le l\le r$
+whenever tested through $r$. The coefficient sums are bounded,
+the estimate near ties uses only pairs and the smoothing error
+is $O(n^{-4})$. Expanding the centered moment of order $r$ thus
+costs $O(An^{r-3})$ beyond the ideal $O(n^{r/2})$.
+Use $A\le n$ for the fourth moment. At $A=n$ use $V\le n+1$
+for the sixth.
+
+At radius $x$ take $b=\lfloor\mu(x)\rfloor$ and $w=\sqrt{An}$.
+Draw a rank independently of the tuple with probabilities
+\[
+ q_i\ \propto\ \frac{1}{(\sqrt n+|i-b|)(1+|i-b|/w)},
+ \qquad 1\le i\le n .
+\]
+Between $\sqrt n$ and $w$ this puts comparable mass on each
+doubling of the distance, as in the logarithmic threshold sampling
+of \cite[Sec.~2.2, Lemma~3]{finite-tests-for-weyl-sampling--luong}. The inverse-square tail keeps
+every rank available. The weights sum to $O(\log(2+A))$ by integral
+comparison through $w$ and summing $w/|i-b|^2$ beyond it.
+Let $Z_1$ be the estimate of Section~\ref{sec:finite-tests-for-weyl-sampling--scores} with these
+probabilities. On the crossed steps
+\[
+ 1/q_i=O\bigl(\log(2+A)(\sqrt n+2V+V^2/w)\bigr).
+\]
+There are at most $V$ such steps and $|d_i|\le3V$. The second
+moment identity in that section gives
+\[
+ \E Z_1^2=O\bigl(\E V^2+
+   \log(2+A)\E[\sqrt n V^3+V^4+V^5/w]\bigr)
+   =O(n^2\log(2+A)),
+\]
+since $\E V^5\le\sqrt{\E V^4\,\E V^6}$. Also
+$|Z_1|=O(n^{5/2}\log(2+A))$ by $V\le n+1$.
+
+Share $m-1$ independent such ranks. Send the number of comparisons
+that pass. Sorting the ranks recovers every answer, including ties.
+The batch costs $m-1$ comparisons. If sequential comparisons on
+the same tuple are allowed, binary search on the sorted ranks
+determines the prefix length in at most $\lceil\log_2 m\rceil$
+comparisons by halving the set of possible lengths each time.
+Average the resulting estimates to obtain $Z$. Conditional on $X,N(X)$
+they are independent with mean $Y$, so $U=Y$ and
+\[
+ \E Z^2\le\E Y^2+\E Z_1^2/(m-1)=O(n^2 L_m).
+\]
+Since $0\le W\le n$, this proves the score bound.
+
+Use the original uniform comparison in the first stage and fresh
+independent tuples and ranks in the second. With
+$\lceil L n^6 L_m\rceil$ second-stage draws, Bernstein's inequality
+at the margin $(1+d)/64$ of Lemma~\ref{lem:finite-tests-for-weyl-sampling--scores} gives a tail exponent
+at least a constant times
+\[
+ L\min\left\{(n/j)^4(1+d)^2,\,
+ \frac{n^{7/2} L_m(1+d)}{j^2\log(2+A)}\right\}.
+\]
+Here $L$ is a large constant and $d$ the distance to a nearest
+occupied size or endpoint as in that lemma. Both terms inside the
+minimum dominate $(n/j)^2(1+d)$ up to constants. The same sum over
+knots and independent majority therefore prove the tuple bound.
+
+\noindent\textit{A bound for any encoder.}
+Fix the radius $x$. In this paragraph all probabilities, expectations
+and variances are conditional on $X=x$. The conditional mean $U$
+has finite support since $Y$ does. Write $F$ for the distribution
+function of $U$ and set
+\[
+ \psi(z)=\sqrt{z(1-z)}\quad(0\le z\le1),\qquad
+ J=\int_{\mathbb R}\psi(F(v))\,dv .
+\]
+We claim that
+\[
+ (m-1)\operatorname{Var} Z\ge J^2 .
+\]
+For two messages this also follows from Jiang, Gao and Cai
+\cite[Theorem~1]{finite-tests-for-weyl-sampling--jiang}. Given a support value of $U$, the encoder
+can draw a tuple from its conditional law at that value and use
+the original rule. This preserves the joint law of $U,Z$ and is
+unbiased on the support since $\E[Z\mid U]=U$. For an input between
+adjacent support points, round randomly to one of them with the
+given input as mean. This extends unbiasedness to the convex hull
+without changing the second moment under the source law.
+We give the finite form of their argument
+\cite[Lemmas~15 and 16]{finite-tests-for-weyl-sampling--jiang} to see the dependence on $m$.
+
+Order the distinct values $y_1<\cdots<y_a$ of $U$ with masses
+$p_e>0$ and cumulative masses $u_e$, starting with $u_0=0$ and
+indexing by $1\le e\le a$.
+Define $G(y_e)=(\psi(u_{e-1})-\psi(u_e))/p_e$. These negative
+chord slopes increase by concavity. Telescoping gives $\E G(U)=0$
+and
+\[
+ \E[G(U)Z]=\E[G(U)U]
+   =\sum_{e<a}(y_{e+1}-y_e)\psi(u_e)=J .
+\]
+For any event of probability $p$, the expectation of $G(U)$
+times its indicator is at most $\psi(p)$. Indeed, moving the
+selected mass to the highest values first maximizes the sum.
+At each complete upper tail it equals $\psi(1-p)=\psi(p)$,
+and splitting one atom gives linear interpolation below the
+concave graph. Apply the same argument to the complement for
+the absolute bound.
+
+Fix the shared randomness. The law of $U$ is unchanged.
+Index messages by $1\le \ell\le m$. Let $a_{\ell}$ be their probabilities and $z_{\ell}$ the corresponding
+mean decoded values, with $\bar z=\sum_{\ell} a_{\ell} z_{\ell}$. Discard empty
+cells. Since the decoder's remaining coins are independent of
+the tuple and the encoder's coins, the absolute conditional
+expectation of $G(U)Z$ is at most
+\[
+ \sum_{\ell} |z_{\ell}-\bar z|\psi(a_{\ell})
+ \le \sqrt{(m-1)\sum_{\ell} a_{\ell}(z_{\ell}-\bar z)^2}
+\]
+by Cauchy--Schwarz and $\sum_{\ell}(1-a_{\ell})\le m-1$ on occupied cells.
+The weighted sum of squares is at most the variance of $Z$ at
+this fixed randomness. Averaging, then using Cauchy--Schwarz
+and total variance, proves the claim.
+
+\noindent\textit{One law for all message sizes.}
+We use the geometric allocation of variance from Lau and Scarlett
+\cite[Sec.~3, proof overview for Theorem~9]{finite-tests-for-weyl-sampling--lau}, here for the
+squared deviation. To realize the scales by angles we mix the
+sign constructions of Proposition~\ref{prop:finite-tests-for-weyl-sampling--limits} with $s=3$.
+For $A$ above a large absolute constant take the scales
+$16\cdot4^\nu$, $\nu=0,1,\ldots$, up to $c_0\sqrt A$ for small
+absolute $c_0>0$. Multiply each by $\sqrt n$ and round to the
+nearest integer $R$ of the parity of $n$. Write $H=R/\sqrt n$.
+There are $k\asymp\log(2+A)$ scales, $H\ge15$, $R\le n$,
+and successive ratios exceed two for large $n$.
+
+Choose one scale uniformly per tuple. Use a symmetric sign sum $T$
+and give $|T|/\sqrt n$ mass $p_H=1/(4H^4)$ at $H$.
+Solve for the remaining masses on the feasible nodes closest to
+$0,1,2$ so that total mass is one and the second and fourth
+moments are $1,3-2/n$. Before rounding these three nodes, the
+masses at $2,1,0$ are respectively
+\[
+ v_*=(2-2/n-p_H(H^4-H^2))/12,\qquad
+ 1-p_H H^2-4v_*,\qquad 3v_*+p_H(H^2-1).
+\]
+All exceed $1/10$ for large $n$. Each node moves at most $1/\sqrt n$.
+The coefficient matrix on their squares tends to the invertible
+Vandermonde matrix on $0,1,4$ and the right side is bounded uniformly
+in $H$. The masses therefore remain positive.
+
+As in Proposition~\ref{prop:finite-tests-for-weyl-sampling--limits}, take uniform configurations
+given the sum and sample angles independently in the indicated
+halves. The moments of $T$ through five match independent fair signs
+by symmetry and construction, so all marginals through five labels
+agree with the ideal. At six labels the coefficient of $T^6$ in
+each pattern probability is of modulus $1/(64(n)_6)$, with
+$(n)_6=n(n-1)\cdots(n-5)$. Since $\E T^6=O(n^3(1+H^2))$, summing
+the $64$ pattern errors gives $O((1+H^2)/n^3)$ for any function
+bounded by one in modulus. Choosing $c_0$ small and then the
+threshold for $A$ large makes this at most $A/n^3$. This covers
+repeated labels and every frequency, and averaging preserves the
+bounds. For bounded $A$ below the threshold take the ideal itself.
+
+\noindent\textit{What survives conditional error.}
+On $I=[\pi/2,5\pi/8]$ put $u=x/\pi$, so $\mu=nu$, and
+$t=u(1-u)$. At each $x\in I$ four-label agreement gives
+\[
+ \E[Y\mid X=x]=nt,\qquad
+ \operatorname{Var}(Y\mid X=x)=2n^2t^2+nt(1-6t).
+\]
+Indeed the centered fourth moment of the binomial count is
+$nt(1-3t)+3n(n-1)t^2$ by expanding over single indices and pairs.
+Restrict to radii where $\E[(U-Y)^2\mid X=x]\le\eta^2n^2$ for a
+small absolute $\eta>0$. There the conditional standard deviation
+of $Z$ is at least that of $U$, hence at least that of $Y$ minus
+$\eta n$. This gives a lower bound of order $n$ throughout the
+retained set and suffices for bounded $A$.
+
+For the mixture, given a scale and $T=R$, the count mean
+exceeds $\mu$ by $R(1-u)\ge3R/8$ and the variance is at most $n$.
+Thus $Y\ge R^2/16$ with probability at least $1-64/H^2$ by
+Chebyshev. Including selection of the scale and sign, these are
+disjoint events of probability at least $p_H/(4k)$ each.
+Call a scale lost if $\Pr(U\ge R^2/32\mid X=x)<p_H/(8k)$.
+On a subset of its event of probability at least $p_H/(8k)$
+the squared error is at least $R^4/1024$. Each lost scale thus
+costs at least $n^2/(32768k)$ in conditional mean square, so at
+least half survive for small $\eta$.
+
+For each surviving scale on $R^2/64\le v\le R^2/40$ we have
+$1-F(v)\ge p_H/(8k)$. Also $F(v)\ge1-(16+64\eta)/H^2\ge1/2$
+by $\E[|U|\mid X=x]\le(1/4+\eta)n$. The bands are disjoint.
+Each contributes at least a constant times
+$R^2\sqrt{p_H/k}=n/(2\sqrt k)$ to $J$. Summing before squaring
+gives $J^2\gg n^2 k$. Together with the standard deviation bound
+this gives $\operatorname{Var}(Z\mid X=x)\gg n^2 L_m$.
+
+Finally $\int_I\cos^2(2jx)\,dx/\pi$ is bounded below uniformly
+in $j$. For $j\ge2$ it is at least $1/16-1/(8\pi)$ by integration,
+and for $j=1$ it is larger. The excluded radii have normalized
+measure at most $\varepsilon^2/\eta^2$, smaller than half this
+lower bound for small enough $\varepsilon$. Integrating the
+conditional score variance over the retained radii proves the
+assertion by total variance.
+\end{proof}\uses{sec:finite-tests-for-weyl-sampling--messages,sec:finite-tests-for-weyl-sampling--scores,lem:finite-tests-for-weyl-sampling--scores,sec:finite-tests-for-weyl-sampling--tests,prop:finite-tests-for-weyl-sampling--limits}\ReaderCites{finite-tests-for-weyl-sampling--decoder,finite-tests-for-weyl-sampling--luong,finite-tests-for-weyl-sampling--jiang,finite-tests-for-weyl-sampling--lau}
+
+For one bit the variance factor has order $\log(2+A)$. It stays
+bounded with $\log_2\log(2+A)+O(1)$ fixed-length bits per tuple,
+and this many are necessary up to an additive constant for a fixed
+variance factor. The lower bound concerns the scores, even when
+the allowed conditional error would be too large for identification.
 
 \section{Conclusion and limits}\label{sec:finite-tests-for-weyl-sampling--limits}\ReaderFocus{prop:finite-tests-for-weyl-sampling--limits}
 A single pair of high harmonics can change the bias through their
 difference. A small mass of moderately imbalanced signs can change
-the variance while every lower marginal stays fixed. These examples
-concern the specified scores. They leave open what other decoders
-can achieve. For sampling with replacement from a finite pool the
-theorem gives sufficient tests on the empirical law. Verifying them
+the variance while every lower marginal stays fixed. A mixture
+over many scales forces a variance penalty even when the encoder
+sees all the angles. The restriction on the conditional mean
+matters. For that mixture the mean square at each radius equals
+the ideal one, so reproducing only this average takes no message.
+The variance bound gives no lower bound on the sample cost of
+unrestricted identification. For sampling with replacement from a finite pool the
+theorems give sufficient tests on the empirical law. Verifying them
 for any family of prime data is a separate problem.
 {\microtypesetup{protrusion=false}
 \begin{thebibliography}{1}
+
+\bibitem{finite-tests-for-weyl-sampling--jiang}
+Tao Jiang, Minbo Gao, and Shaowei Cai.
+\newblock Exact minimax one-bit unbiased compression: heavy-tail necessity and
+  finite-randomness approximation, 2026.
+\newblock
+  \href{https://arxiv.org/abs/2609.27860v1}{\texttt{arXiv:2609.27860v1}}.
+
+\bibitem{finite-tests-for-weyl-sampling--lau}
+Ivan Lau and Jonathan Scarlett.
+\newblock Order-optimal sequential 1-bit mean estimation in general tail
+  regimes, 2026.
+\newblock
+  \href{https://arxiv.org/abs/2604.07796v2}{\texttt{arXiv:2604.07796v2}}.
+
+\bibitem{finite-tests-for-weyl-sampling--luong}
+Khang Luong, Dinh~Thai Son, Hoang Ta, Hung~The Tran, and Tuan~Quang Dam.
+\newblock Nearly optimal fixed-confidence best-arm identification with 1-bit
+  feedback, 2026.
+\newblock
+  \href{https://arxiv.org/abs/2610.02771v2}{\texttt{arXiv:2610.02771v2}}.
 
 \bibitem{finite-tests-for-weyl-sampling--bits}
 Ron Peled, Ariel Yadin, and Amir Yehudayoff.

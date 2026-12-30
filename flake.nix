@@ -27,7 +27,7 @@
       devShells = forAllSystems (system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
-          base = with pkgs; [ python3 texlive.combined.scheme-full git coreutils ];
+          base = with pkgs; [ python3 pandoc poppler-utils texlive.combined.scheme-full git coreutils ];
         in {
           # Manuscript build and stdlib-only verification.
           default = pkgs.mkShell { packages = base; };
@@ -43,16 +43,16 @@
             packages = base ++ [ pkgs.singular pkgs.macaulay2 ];
           };
 
-          # Adds poppler-utils, for papers whose checks read the rendered PDF.
+          # Retain this selector for checks that read the rendered PDF.
           manuscript-pdf = pkgs.mkShell {
-            packages = base ++ [ pkgs.poppler-utils ];
+            packages = base;
           };
 
           # Adds sympy to the Python environment.
           manuscript-sympy = pkgs.mkShell {
             packages = with pkgs;
               [ (python3.withPackages (ps: [ ps.sympy ]))
-                texlive.combined.scheme-full git coreutils ];
+                pandoc poppler-utils texlive.combined.scheme-full git coreutils ];
           };
         });
     };

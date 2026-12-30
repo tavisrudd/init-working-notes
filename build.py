@@ -15,8 +15,8 @@ optionally macros.tex, further TeX files, figures/ and verification/. Labels,
 symbol scopes and citation keys are local to the chapter. Assembly adds the slug
 to each. A reference to a chapter of another part, by its number or its quoted title, becomes
 a link to the file of that part. Assembly writes everything in assembled/, the files PART.tex,
-notation/symbols.tex, .zenodo.json, parts.json, index.html and the marked blocks of README.md. Nobody edits these by hand. They are tracked, so the
-volume builds with LaTeX and BibTeX alone. Only the standard library is used.
+notation/symbols.tex, .zenodo.json, parts.json, index.html, theorems.html and the marked blocks of README.md. Nobody edits these by hand. They are tracked, so the
+volume builds with LaTeX and BibTeX alone. The HTML table uses Pandoc and pdfinfo from the flake.
 
 Reports on the whole volume name parts, chapters and kinds of problem, and never
 quote text. Build the part or the chapter alone for the details.
@@ -37,6 +37,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shutil
 import string
 import subprocess
@@ -526,7 +527,7 @@ def readme(volume, parts, text):
     # The short contents: each part with its number of chapters, a link to its full list below and its PDF.
     headings = {part.name: f'Part {letter(volume, part.name)}. {part.meta["title"]}' for part in parts}
     chapters_in = lambda n: f'{n} chapter' + ('' if n == 1 else 's')
-    blocks['files'] = ''.join(
+    blocks['files'] = f'**[Search the table of theorems]({PAGES}theorems.html)**\n\n' + ''.join(
         f'- **[{headings[part.name]}](#{anchor(headings[part.name])})** · {chapters_in(len(part.chapters))}'
         + ('\n' if part.name == SYNTHESIS else f' · [PDF]({PAGES}{part.name}.pdf)\n')
         for part in parts) + f'\n{chapters_in(sum(len(part.chapters) for part in parts))} in all.\n'
@@ -569,6 +570,7 @@ def index_page(volume, parts):
             'h1{line-height:1.2}h2{font-size:1.25rem;margin:1.6rem 0 .3rem}p{margin:.3rem 0}a{color:#1a4e8a}li{margin:.25rem 0}</style>\n'
             f'</head>\n<body>\n<h1>{say(volume["title"])}</h1>\n'
             f'<p>Tavis Rudd · {say(volume["date"])} · {volume["version"]}{doi}</p>\n<p>{say(volume["summary"])}</p>\n'
+            '<p><a href="theorems.html"><strong>Search the table of theorems</strong></a></p>\n'
             '<p><strong>More than 100 finished preprints are published separately.</strong> These working notes are in addition to them. '
             f'<a href="{PREPRINTS}"><strong>Browse the finished preprints</strong></a></p>\n'
             + ''.join(items) + '<p><a href="https://github.com/tavisrudd/init-working-notes">Source and build</a></p>\n</body>\n</html>\n')
@@ -759,6 +761,14 @@ def validate_receipts(receipts):
         raise Problem('use an absolute receipt directory outside the volume')
 
 
+class Assembly(dict):
+    """Keep the PDF table inputs until the final typeset numbers are available."""
+    def __init__(self, volume):
+        super().__init__()
+        self.volume = volume
+        self.tables = []
+
+
 def assembly(mode='draft', released=None, only=None, receipts=None):
     """The generated files of the volume, as a map from path to text."""
     validate_receipts(receipts)
@@ -802,7 +812,7 @@ def assembly(mode='draft', released=None, only=None, receipts=None):
                                      else [f'{key}: bibliography: {len(found)} problems'])
     if bib_problems:
         raise Problem('\n'.join(bib_problems))
-    files = {}
+    files = Assembly(volume)
     for part in parts:
         mark, title, front = letter(volume, part.name), part.meta['title'], f'assembled/front/{part.name}'
         cross = part_cross[part.name]
@@ -817,13 +827,19 @@ def assembly(mode='draft', released=None, only=None, receipts=None):
                 + bib_block + '\\endgroup\n')
             # The first chapter starts on the page of the part title.
             order.append('\\clearpage\n' * (chapter is not part.chapters[0]) + f'\\input{{assembled/{part.name}/{slug}}}\n')
-            rows = []
+            rows, records = [], []
             for item in chapter.listed_theorems():
                 entry = first.get((slug, item['label']), volume)
                 kind = re.match(r'\\begin\{(\w+)\}', chapter.statements[item['label']])[1].capitalize()
                 rows.append((f'{kind}~\\ref{{{chapter.local(item["label"])}}}',
                              cross(chapter.labelled(item['statement']), chapter.name_in_volume),
                              f'{entry["version"]}, {entry["date"]}'))
+                label = item['label'] if part.name == SYNTHESIS else chapter.local(item['label'])
+                statement = item['statement'] if part.name == SYNTHESIS else rows[-1][1]
+                records.append((kind, label, item['label'], statement, rows[-1][2]))
+            if only is None:
+                files.tables.append((mark, title, chapter_target(part, chapter).split('#')[0],
+                                     slug, chapter.meta['title'], records))
             table.append((f'\\emph{{Chapter~\\ref{{part:{slug}}}. {chapter.meta["title"]}}}', rows))
         files[f'{part.name}.tex'] = (f'% Part {mark} of the volume, written by build.py. The text is in main.tex and assembled/.\n'
                                      f'\\newcommand{{\\VolumeFront}}{{{front}}}\n\\input{{main}}\n')
@@ -1052,7 +1068,7 @@ def build_volume(files, details=False, receipts=None):
                 or (Path(folder) == ROOT and n.endswith('.pdf'))}
     validate_receipts(receipts)
     names = part_files(files)
-    preprints = {}
+    preprints, standalone_aux = {}, {}
     issues_by_chapter = []
     if SYNTHESIS in names:
         names.remove(SYNTHESIS)
@@ -1061,6 +1077,8 @@ def build_volume(files, details=False, receipts=None):
                 work = Path(directory) / 'work'
                 Chapter(SYNTHESIS, Path(stem).name).standalone(work)
                 preprints[stem], issues = compile_pdf(work, details)
+                if not issues:
+                    standalone_aux[stem] = (work / 'main.aux').read_text(errors='replace')
                 issues_by_chapter.extend(f'{stem}: {issue}' for issue in issues)
     keys = {name: receipt_key(files, name) if receipts else None for name in names}
     results = {name: hit for name in names
@@ -1090,6 +1108,10 @@ def build_volume(files, details=False, receipts=None):
     auxes = {name: results[name][2] for name in names}
     link_chapters(files, auxes)
     problems = [problem for name in names for problem in results[name][1]] + broken_links(files, auxes)
+    if not problems and not issues_by_chapter and getattr(files, 'tables', None):
+        render = runpy.run_path(str(ROOT / 'theorem_index.py'))['render']
+        pdfs = {name: results[name][0] for name in names} | preprints
+        files['theorems.html'] = render(files.volume, files.tables, auxes | standalone_aux, pdfs, receipts)
     if not problems:
         for name in jobs:
             if dependencies.get(name) is not None and keys[name] == receipt_key(files, name):

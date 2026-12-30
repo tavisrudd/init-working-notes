@@ -12,6 +12,8 @@ Tavis Rudd · Working notes · December 2026
 ## Parts
 
 <!-- generated: files -->
+**[Search the table of theorems](https://tavisrudd.github.io/init-working-notes/theorems.html)**
+
 - **[Part A. Statistics and Information](#part-a-statistics-and-information)** · 89 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/statistics-and-information.pdf)
 - **[Part B. Probability, Geometry, and Computation](#part-b-probability-geometry-and-computation)** · 62 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf)
 - **[Part C. Voting, Ranking and Games](#part-c-voting-ranking-and-games)** · 29 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/voting-ranking-and-games.pdf)

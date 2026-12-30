@@ -1,5 +1,9 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.187.0
+
+- Updated Finite Tests for Weyl Sampling. With fresh independent tuples and the stated finite cosine tests, programmable comparisons need at most a logarithmic factor more tuples in the one-bit upper bound when the tests stop at four factors. The chapter gives matching bounds on worst-case second score variance by message size under small root-mean-square conditional mean error.
+
 ## v0.185.0
 
 - Add Finite Tests for Weyl Sampling. For fresh independent draws, the one-bit decoder retains its sample bounds under explicit moment tests through frequency Cn², with four factors for uniform ranks and six for programmable ranks. The obstructions concern its bias and variance.
