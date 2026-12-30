@@ -1,5 +1,9 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.204.0
+
+- Extended Two Visits to a Hidden Spectral Law. The sharp two-size error bound now holds uniformly for arbitrarily many ranks. For a constant null law on at most fifteen points in any known finite dimension at least three, testing for a second moment of the order-one Wasserstein distance at least δ with a cut cap of at least δ^(−1/5) needs just two sizes per run at error one third and total cost O(δ^(−2)). For the larger error β the supremum of the limiting lower value of (1−3β) log log(1/δ) is 2 log 10. No fixed cost constant attains it.
+
 ## v0.203.0
 
 - Extended Two Visits to a Hidden Spectral Law. For the second moment of the order-one Wasserstein distance in dimension at least three, with a sufficiently high cap and each error bound fixed below one third, matching the order for exact draws in total cuts takes two distinct budgets per run for eight through fourteen atoms under the null and three for fifteen.
