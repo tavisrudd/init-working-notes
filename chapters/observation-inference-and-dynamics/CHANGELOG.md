@@ -1,5 +1,9 @@
 # Observation, Inference and Dynamics: changes
 
+## v0.197.0
+
+Chapter H26 now points to the signed lower bound for joint variation of the field and coupling in Chapter Z2.
+
 ## v0.150.1
 
 Chapter H26 relates joint compression to histogram reweighting, positive quadrature and attention, and explains how the order of limits in Tunguz’s cubic Ising result affects the interpretation of zero field. Two figures show where to match the log partitions and why a conditioned pair of spins retains two directions of fluctuation.

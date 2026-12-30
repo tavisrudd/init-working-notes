@@ -1,5 +1,9 @@
 # Syntheses and Compressions: changes
 
+## v0.197.0
+
+Extended the temperature comparison to common sampling in several dimensions, positive compression on polygons and products with bounded mixed difference, local spins and the cost of keeping the original slopes.
+
 ## v0.165.1
 
 Each synthesis now has its own PDF. The contents and the other parts link directly to these papers.

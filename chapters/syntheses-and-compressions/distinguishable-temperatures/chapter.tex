@@ -1,21 +1,66 @@
 \section{Introduction}\label{sec:intro}\ReaderFocus{thm:counts}
 
-Give a uniform angle $\theta$ on the circle the loss $K(\theta)=\sin^2\theta$. At inverse temperature $t$ the density
-relative to uniform measure is proportional to $e^{-tK}$. Cool from
-$1$ to $b>1$. If we can use the same randomness at all temperatures,
-how few changes can we expect in an exact sample? How many loss
-values must we keep to approximate the log normalizing constant
-throughout the run to fixed absolute accuracy?
+Put a spin at each vertex of a finite square grid with nearest-neighbour interactions. Vary the uniform field and coupling over a fixed compact rectangle of positive area. We want a random spin
+configuration at every point of the rectangle, each with exactly
+the right law. We may reuse a configuration as often as we like.
+How many different configurations must we expect to see?
 
-Both counts grow like $\log b$. Now square the loss. Neither order
-changes, yet the time needed to estimate the final normalizing
-constant by annealed importance sampling grows from order $(\log b)^2$
-to order $\sqrt b$. What does the equilibrium count miss?
-Section~\ref{sec:limits} specifies the dynamics and the accuracy
-required of the estimator.
+On a lattice with $V$ sites the answer has order $V$. On a fixed field
+interval of positive length at fixed coupling it has order $\sqrt V$. The same two
+numbers tell us how many terms we need to keep in the partition
+function at fixed absolute error in the total log partition,
+independent of $V$. This holds even if we can
+choose the exponents freely and use negative coefficients
+(Section~\ref{sec:fields} and Theorem~\ref{thm:spins}).
 
-\paragraph{The equilibrium measures.}
-Write $u=-K$ and let $\mu$ be the distribution of $u$ before tilting.
+For each configuration choose one parameter at which it is most
+likely. Count it if the sampler returns it there. Adding these
+maximal probabilities gives the \emph{envelope mass} $S$. For a Gibbs
+family with bounded statistics on a compact convex region in
+$\mathbb R^d$, Theorem~\ref{thm:winners} gives
+\[
+ S\le \inf_{\text{couplings}}\mathbb E[\text{distinct samples}]
+ \le \mathbb E[\text{distinct winners of one race}]\le(d+1)S.
+\]
+The race gives every configuration a random arrival time. Changing
+the parameter changes which arrival wins. To count the winners we
+ask how late each configuration could arrive and still win somewhere.
+At most $d+1$ competitors can individually affect that answer.
+
+When does the same $S$ count terms in the partition function?
+On a fixed convex polygon it does for positive reweighting at
+fixed accuracy (Theorem~\ref{thm:polygon}). The winning regions of a
+proposed approximation bound the envelope of the original family.
+To construct an approximation we match values on a different
+subdivision, cut out by affine minorants.
+On a disk even one term can suffice for arbitrarily large $S$
+(Proposition~\ref{prop:disk}). Even a box in three dimensions permits a
+quadratic separation (Proposition~\ref{prop:box}). Agreement returns
+if the change in the log partition is predicted to bounded error
+by adding the changes from varying one planar block at a time
+(Theorem~\ref{thm:blocks}).
+
+There is a second question even on a triangle. How many terms buy
+one more digit of accuracy when the sampling cost stays bounded?
+The answer depends on whether we can move the slopes.
+Theorem~\ref{thm:prices} gives both worst-case costs for log partitions
+bounded by one in absolute value. A single family at each accuracy
+attains both orders. The coordinates used to interpolate on a simplex
+will turn this question into one about counting points in rectangles.
+
+The interval gives the first example. After returning to the lattice,
+Sections~\ref{sec:circle} and~\ref{sec:limits} ask how much time
+the sample count predicts. Section~\ref{sec:prices} takes up the
+accuracy question using the vertex ratios of~\eqref{eq:vertex-grid}.
+
+\paragraph{One field.}
+Fix the coupling. The field tilts the law by the total spin.
+All configurations with the same total spin therefore change their
+probabilities in the same proportion. We can work with the
+distribution of this one statistic. The same reduction works for
+cooling, with the negative of the loss as statistic.
+
+For a bounded loss $K$, write $u=-K$ and let $\mu$ be the distribution of $u$ before tilting.
 More generally take any nonzero finite positive Borel measure $\mu$
 of compact support on the line. For $t$ in a compact interval
 $I=[a,b]$, $a<b$, put
@@ -76,7 +121,8 @@ $r\le 2N(\epsilon/2)+2$, all $v_j$ in the support of $\mu$,
 $c_j>0$ and $\sum_j c_j=\mu(\mathbb R)$. Thus the minimum term count
 in either class, $S$, $N$ and $P(t_0)$ agree up to factors depending
 only on the two tolerances.
-\end{theorem}\uses{sec:intro,eq:affinity}\ReaderCites{svv,convex,features,gridrank,moussa}
+\uses{sec:intro,eq:affinity}
+\end{theorem}\ReaderCites{svv,convex,features,gridrank,moussa}
 
 Choose each step as long as the overlap condition allows. A small
 midpoint gap controls the whole chord error, so matching $Z$ at the
@@ -86,42 +132,38 @@ The resulting matrix of affinities decays rapidly away from the diagonal.
 Approximating it requires high rank, yet each exponential contributes
 at most one to the rank, whatever its exponent or the sign of its coefficient.
 
-\paragraph{Why control affinity?}
-Huber's paired product estimator \cite[before Algorithm 2.2]{huber}
-approaches the midpoint from both ends. For a step $x<y$ put $h=y-x$.
-With independent equilibrium draws at $x$ and $y$, respectively, use
-the weights $e^{hu/2}$ and $e^{-hu/2}$. Their means are
-$Z((x+y)/2)$ divided by $Z(x)$ and $Z(y)$, respectively. The ratio
-of these means is $Z(y)/Z(x)$. Writing $\mathbb E_t$ for expectation
-at $t$, each factor has the same relative second moment,
-\[
- \frac{\mathbb E_x e^{hu}}{(\mathbb E_x e^{hu/2})^2}
- =\frac{\mathbb E_y e^{-hu}}{(\mathbb E_y e^{-hu/2})^2}
- =\frac{Z(x)Z(y)}{Z((x+y)/2)^2}=e^{2J(x,y)} .
-\]
-This is the reciprocal squared affinity
-\cite[Eq.~(8) and Fact 3.1]{arunachalam}. Thus $N(s)$ also counts
-the fewest steps keeping each factor's relative second moment at
-most $e^{2s}$. A single forward weight $e^{hu}$ at $x$ instead gives
-$Z(x)Z(2y-x)/Z(y)^2$, which can involve a temperature beyond the
-interval. Compact support makes $Z$ finite there too.
-Section~\ref{sec:limits} considers a whole run of such
-forward weights.
-
 \paragraph{How to choose the tests.}
 In their cooling argument {\v S}tefankovi{\v c}, Vempala and Vigoda
 \cite[Lemma 4.3]{svv} take the longest step allowed by a midpoint
 gap. In convex regression, Simchowitz and coauthors
 \cite[Lemma 2.1 and Section 5.3]{convex} use a midpoint to test
-the fit of a chord over an entire interval. Together these observations
-suggest matching $Z$ at each step's endpoints and midpoint. The same
-grid also tests how many terms are necessary, even with freely chosen
-exponents (Section~\ref{sec:compression}). The envelope mass $S$
-has a coding interpretation. If one density must serve at every temperature,
-the least possible worst-case excess log loss is $\log S$
-by normalization of the envelope.
+the fit of a chord over an entire interval.
 
+The envelope mass $S$ occurs in universal coding
+\cite{shtarkov,regret} and in sampling by sensitivity
+\cite{sensitivity}. To see its role in several parameters we follow
+the regions where a single random function attains a maximum, as in
+the max-stable tessellations of Dombry and Kabluchko
+\cite[Definition 1]{cells} and the extremal functions of Dombry,
+Engelke and Oesting \cite[Definition 1]{extremal}. Counting these
+regions takes us back to the sampling lemma of G\"artner and Welzl
+\cite[Lemma 1.1]{sampling}, which relates the effect of adding one
+constraint to the effect of deleting one. On a polygon the same
+regions let us compare two families whose log partitions are close
+even when their distributions live on different spaces.
+
+\input{family.tex}
 \input{changes.tex}
 \input{compression.tex}
 \input{examples.tex}
+\input{polygon.tex}
+\input{box.tex}
+\input{blocks.tex}
+\input{energy.tex}
+\input{square.tex}
+\input{spins.tex}
+\input{circle.tex}
 \input{clocks.tex}
+\input{prices.tex}
+\input{end.tex}
+\input{boxproofs.tex}
