@@ -1,5 +1,9 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.199.0
+
+- Extended Two Visits to a Hidden Spectral Law. For fresh counts the chapter determines the minimax sample size for testing a constant law on at most s points against arbitrary random laws for which the mean of the a-th power of the order-p Wasserstein distance between independent epochs is at least δ. For s ≥ 2 allowing unrestricted support under the alternative leaves the rates unchanged. For a point mass under the null the power of inverse separation becomes max(1, p/a) for moment a of the order-p Wasserstein distance.
+
 ## v0.198.0
 
 - Extended Two Visits to a Hidden Spectral Law. With fresh counts at the chapter's cut budget, the chapter gives the minimax sample size for testing constancy from independent pairs at every finite transport order and positive moment, including the confidence dependence for sufficiently small separation. For support bound s ≥ 2 the number of comparisons and arithmetic operations on the recorded data is linear in the number of pairs at fixed s.
