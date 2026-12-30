@@ -1,5 +1,9 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.203.0
+
+- Extended Two Visits to a Hidden Spectral Law. For the second moment of the order-one Wasserstein distance in dimension at least three, with a sufficiently high cap and each error bound fixed below one third, matching the order for exact draws in total cuts takes two distinct budgets per run for eight through fourteen atoms under the null and three for fifteen.
+
 ## v0.202.0
 
 - Extended Two Visits to a Hidden Spectral Law. The chapter determines the total cost of varying cut budgets under a cap and a fixed menu. For a null law on at most eight points in dimension at least four, consider separation in the second moment of the order-one Wasserstein distance. At fixed confidence with a sufficiently high cap, two sizes per run suffice to keep the total number of cuts of the same order as the number of exact draws needed. Even a randomized single size with adaptive stopping cannot attain this total cost.
