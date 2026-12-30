@@ -1,5 +1,9 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.202.0
+
+- Extended Two Visits to a Hidden Spectral Law. The chapter determines the total cost of varying cut budgets under a cap and a fixed menu. For a null law on at most eight points in dimension at least four, consider separation in the second moment of the order-one Wasserstein distance. At fixed confidence with a sufficiently high cap, two sizes per run suffice to keep the total number of cuts of the same order as the number of exact draws needed. Even a randomized single size with adaptive stopping cannot attain this total cost.
+
 ## v0.200.0
 
 - Extended Two Visits to a Hidden Spectral Law. For testing a constant law on at most s points against unrestricted alternatives separated in a transport moment, the chapter gives the sharp tradeoff between fresh cuts per draw and independent pairs. It identifies the minimum cut budget for testing at small separations and the budget that matches exact draws in sample order.
