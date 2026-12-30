@@ -1,0 +1,269 @@
+\part{The Exact Cost of Finite-State Rounding}\label{part:finite-state-rounding}
+\begingroup
+\begin{abstract}
+A deterministic encoder rounds each input immediately to one of finitely many levels spaced by $2D$. It knows the time and can retain one of $S_t$ states after step $t$, with no other access to the past. For arbitrary inputs between the extreme levels, we prove that the minimum worst absolute error in the final sum is $D(1+\sum_{t=1}^{N-1}1/S_t)$ over $N$ steps. The same cost controls every prefix. We give the exact integer correction when inputs lie on a uniform subdivision of the levels.
+\end{abstract}
+\section{Introduction}\label{sec:finite-state-rounding--intro}\ReaderFocus{thm:finite-state-rounding--cost}
+
+A machine must round each incoming number immediately. The evaluator
+adds the outputs, but the machine cannot read them back. On a full interval,
+each storage step costs half the output spacing divided by the number
+of available states. We determine the exact sum
+and the correction when inputs lie on a grid.
+
+\begin{definition}[The rounding experiment]\label{def:finite-state-rounding--machine}
+Fix integers $N\ge1$ and $M\ge2$, a real $D>0$ and positive integers
+$S_t$ for $1\le t<N$. Put $A=(M-1)D$. At time $t=1,\ldots,N$ the
+encoder reads $x_t$ and immediately writes
+\[
+ y_t\in\{-A+2Dj: j=0,\ldots,M-1\}.
+\]
+It starts in a fixed state. The output and next state are deterministic
+functions only of time, the current state and the current input.
+The encoder knows all parameters and may use any fixed public schedule.
+It retains one of at most $S_t$ states after step $t<N$.
+It has no other memory and cannot reread past inputs or outputs.
+
+The adversary may choose any stream in the specified input alphabet.
+With $e_0=0$, put
+\[
+ e_t=\sum_{j=1}^t(x_j-y_j).
+\]
+The terminal cost is the supremum of $|e_N|$ over streams. The prefix
+cost is the supremum of $\max_{1\le t\le N}|e_t|$ over streams.
+\uses{sec:finite-state-rounding--intro}
+\end{definition}
+
+In either experiment the two costs agree for every encoder.
+After any prefix, keep feeding $A$ if the accumulated input minus
+output is nonnegative and $-A$ otherwise. The absolute error cannot
+decrease. Thus the worst terminal error dominates every prefix error,
+and the reverse inequality follows by taking the last prefix.
+
+\begin{theorem}[Exact rounding costs]\label{thm:finite-state-rounding--cost}\uses{def:finite-state-rounding--machine}
+In Definition~\ref{def:finite-state-rounding--machine} the minimum terminal cost and the
+minimum prefix cost coincide in each of the following experiments.
+For inputs in $[-A,A]$ their common value is
+\begin{equation}\label{eq:finite-state-rounding--continuous}
+ D\left(1+\sum_{t=1}^{N-1}\frac1{S_t}\right).
+\end{equation}
+For an integer $K\ge1$, put $h=2D/K$. For inputs on the full grid
+$\{-A+h j: j=0,\ldots,(M-1)K\}$ their common value is
+\begin{equation}\label{eq:finite-state-rounding--grid}
+ h\left\lfloor\frac{K+\displaystyle\sum_{t=1}^{N-1}
+      \left\lfloor(K-1)/S_t\right\rfloor}{2}\right\rfloor .
+\end{equation}
+\end{theorem}
+
+For example, with two states after every step and the three inputs
+$-D,0,D$ rounded to $\pm D$, the cost stays at $D$ for every horizon.
+Allowing all inputs between $-D$ and $D$ raises it to $D(N+1)/2$.
+The difference comes from the residues of the inputs modulo the
+output spacing. Every possible output leaves the same residue for
+a given input. Some state must therefore collect a range of errors
+at each step. The last input exposes this accumulated uncertainty
+even if all previous errors go unscored.
+
+\subsection*{Related work}
+Wang \cite[\S2.2]{finite-state-rounding--wang} propagates interval hulls of attainable counts in
+a branching program for deterministic approximate counting. We track
+interval hulls of possible errors at a state. The evaluator here has the
+sum of all written symbols. For instance, one state suffices to copy
+binary inputs exactly when the two input and output levels agree,
+whereas a single final state by itself cannot distinguish two totals.
+
+The upper bound uses greedy first-order sigma-delta feedback, which
+adds the previous residual before rounding
+\cite[\S2, (8)]{finite-state-rounding--feedback}, \cite[(42)--(43)]{finite-state-rounding--quant}.
+We round the residual itself for storage. With grid inputs we choose
+the storage cells so that the clock determines the fractional part
+of the stored estimate.
+
+\section{What a state must forget}\label{sec:finite-state-rounding--width}\ReaderFocus{lem:finite-state-rounding--width}
+
+Translate inputs and outputs by $A$ and divide both by $2D$ in
+the interval experiment or by $h$ on the grid. This translation
+cancels from the error, which we now measure in the corresponding
+units. Denote the normalized spacing by $L$, equal to $1$ or $K$
+respectively. The output levels are
+\[
+ 0,L,\ldots,(M-1)L .
+\]
+The input can be any point of the interval between the extreme
+levels in the first case and any integer in it in the second.
+At any reachable state, take the closed interval hull of the
+normalized errors of all histories leading to that state.
+Call its length the width of the state.
+
+\begin{lemma}[Growth of width]\label{lem:finite-state-rounding--width}
+In the normalized experiment of Definition~\ref{def:finite-state-rounding--machine}, some
+reachable state just before the last input has width at least
+\[
+ \sum_{t=1}^{N-1}\frac1{S_t}
+ \quad\text{on the interval},\qquad
+ \sum_{t=1}^{N-1}\left\lfloor\frac{K-1}{S_t}\right\rfloor
+ \quad\text{on the grid}.
+\]
+\uses{sec:finite-state-rounding--width,def:finite-state-rounding--machine}
+\end{lemma}
+\begin{proof}
+Fix a reachable state before step $t<N$ with error set $E$ of
+diameter $w$. For each possible successor $j$, collect in $V_j$
+the increments $x-y$ from normalized inputs $x$ producing output
+$y$ and successor $j$. Every history at the given state admits every
+such input. The error set at $j$ therefore contains the sum set
+$E+V_j$. When $V_j$ is nonempty its contribution has diameter
+\[
+ \sup E+\sup V_j-\inf E-\inf V_j=w+\operatorname{diam} V_j .
+\]
+
+Since $y$ is a multiple of $L$, the increments together represent
+every input residue modulo $L$. On the interval the projections of
+the closed hulls of the nonempty $V_j$ cover a circle of length one.
+Each projected length is at most $\operatorname{diam}V_j$, so some
+diameter is at least $1/S_t$. Only intervals were measured, so this
+works for arbitrary transition functions. On the grid some $V_j$
+contains at least $\lceil K/S_t\rceil$ distinct integers. Its diameter
+is at least $\lceil K/S_t\rceil-1=\lfloor(K-1)/S_t\rfloor$.
+Starting from width zero, choose such a successor at each step.
+\end{proof}
+\uses{def:finite-state-rounding--machine,sec:finite-state-rounding--width}
+
+\begin{lemma}[The last input]\label{lem:finite-state-rounding--last}
+In the same normalized experiment, if a reachable state before step
+$N$ has width $w$, then the terminal cost in normalized units is at
+least $(w+1)/2$ on the interval and $\lfloor(w+K)/2\rfloor$ on the grid.
+\uses{sec:finite-state-rounding--width,def:finite-state-rounding--machine}
+\end{lemma}
+\begin{proof}
+Let $m$ be the midpoint of the error hull. Given a final input $x$
+and its output $y$, the supremum of the absolute final error over
+histories at this state is
+\[
+ w/2+|m+x-y|.
+\]
+Choose $z\in[0,L)$ such that $m+z$ is congruent to $L/2$ modulo
+$L$. This places $m+z$ at distance at least $L/2$ from every output.
+On the interval take $x=z$. On the grid take a nearest integer to
+$z$, allowing $K$ since $M\ge2$. The distance decreases by at most
+$1/2$. Grid errors and hence widths are integers, so the resulting
+bound rounds up to
+$\lceil(w+K-1)/2\rceil=\lfloor(w+K)/2\rfloor$.
+\end{proof}
+\uses{sec:finite-state-rounding--width,def:finite-state-rounding--machine}
+
+\section{Storing the residual}\label{sec:finite-state-rounding--storage}\ReaderFocus{thm:finite-state-rounding--cost}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite-state-rounding--cost}]
+Lemmas~\ref{lem:finite-state-rounding--width} and~\ref{lem:finite-state-rounding--last} give the terminal lower
+bounds after restoring the respective units. It suffices to attain
+each bound simultaneously on all prefixes.
+
+In normalized units start with estimate $q_0=0$. At step $t$ with
+normalized input $x_t$, emit the allowed level $y_t$ nearest to
+$x_t+q_{t-1}$, breaking ties upwards. Form
+\[
+ r_t=x_t+q_{t-1}-y_t.
+\]
+We maintain $q_{t-1}\in[-L/2,L/2)$. Then $r_t$ belongs to this
+same interval, even at the two extremes. Indeed $x_t+q_{t-1}$
+lies between $-L/2$ inclusive and $(M-1)L+L/2$ exclusive.
+For $t<N$ we store an index specifying $q_t$ as follows.
+
+\paragraph{Interval inputs.}
+Partition $[-1/2,1/2)$ into $S_t$ equal half-open intervals.
+Let $q_t$ be the midpoint of the interval containing $r_t$.
+Then $|r_t-q_t|\le1/(2S_t)$.
+
+\paragraph{Grid inputs.}
+At a fixed time all estimates have the same fractional part, starting
+with zero. Since the inputs and outputs are integral, $r_t$ belongs
+to the translate of the integers determined by the previous fractional
+part. Exactly $K$ points of this translate lie in $[-K/2,K/2)$.
+Index them in increasing order from $0$ to $K-1$. Put
+$b=\lceil K/S_t\rceil$ and take blocks of $b$ consecutive points
+starting at indices
+\[
+ \min(ib,K-b),\qquad 0\le i<\lceil K/b\rceil,\quad i\ \text{integral}.
+\]
+There are at most $S_t$ blocks. They cover the points because the
+last block slides left as needed to end exactly at the last point.
+Store the index of the first block containing $r_t$. Its midpoint
+$q_t$ lies in the required half-open interval and
+$|r_t-q_t|\le(b-1)/2$. All block midpoints have the same fractional
+part since the blocks have equal size. This proves the induction.
+The public clock and the state budgets determine the translate at every
+step, so no extra state is needed to record it.
+
+\paragraph{The accumulated error.}
+For each $1\le t\le N$, telescoping gives the normalized discrepancy
+\[
+ \sum_{j=1}^t(x_j-y_j)=r_t+\sum_{j=1}^{t-1}(r_j-q_j).
+\]
+There is no storage cost at the final step. Use $|r_t|\le L/2$
+and the bounds on the preceding storage errors. On the grid the
+left side is integral, so its absolute upper bound can be rounded
+down. Multiplication by $2D$ or $h$ now gives \eqref{eq:finite-state-rounding--continuous}
+or \eqref{eq:finite-state-rounding--grid} at every prefix.
+\end{proof}
+\proves{thm:finite-state-rounding--cost}
+\uses{def:finite-state-rounding--machine,sec:finite-state-rounding--width,lem:finite-state-rounding--width,lem:finite-state-rounding--last}
+
+For $N=1$ the two costs in the original units are $D$ and
+$h\lfloor K/2\rfloor$. On the grid, $K=1$ permits exact copying
+and $S_t\ge K$ eliminates the storage loss at step $t$. These
+conclusions require the grid promise. Rounding arbitrary real inputs
+onto the grid before encoding can add up to $Nh/2$ to the discrepancy
+bound by the triangle inequality.
+
+\section{Conclusion and limits}\label{sec:finite-state-rounding--limits}\ReaderFocus{thm:finite-state-rounding--cost}
+
+The last input can test the uncertainty at a state because every
+earlier history admits every last input. On the grid, one extra unit
+of uncertainty can disappear in the final rounding down. In either
+case an encoder that preserves the midpoint of each storage cell
+matches the terminal lower bound throughout the stream.
+
+Chapter~\href{https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf\#nameddest=part.G28}{G28} \cite[\S\S G28.3 and G28.5]{finite-state-rounding--wn-one-bit-zero-recovery}
+uses bounded prefix errors to control weighted sums on a public list
+of primes. The present lower bound concerns arbitrary scalar streams
+and the ordinary sum. It gives no memory lower bound for those
+arithmetic inputs or for a specified weighted statistic. Even a
+single state can follow a prescribed output sequence if the entire
+input stream is fixed in advance.
+{\microtypesetup{protrusion=false}
+\begin{thebibliography}{1}
+
+\bibitem{finite-state-rounding--quant}
+P.~T. Boufounos, L.~Jacques, F.~Krahmer, and R.~Saab.
+\newblock Quantization and compressive sensing.
+\newblock Technical Report TR2015-008, Mitsubishi Electric Research
+  Laboratories, 2015.
+\newblock
+  \href{https://www.merl.com/publications/docs/TR2015-008.pdf}{Institutional
+  copy}.
+
+\bibitem{finite-state-rounding--feedback}
+Ingrid Daubechies and Ron DeVore.
+\newblock Approximating a bandlimited function using very coarsely quantized
+  data. {A} family of stable sigma-delta modulators of arbitrary order.
+\newblock {\em Annals of Mathematics}, 158(2):679--710, 2003.
+\newblock \href {https://doi.org/10.4007/annals.2003.158.679}
+  {\path{doi:10.4007/annals.2003.158.679}}.
+
+\bibitem{finite-state-rounding--wn-one-bit-zero-recovery}
+Tavis Rudd.
+\newblock {One-Bit Recovery of Zeros and Prime-Square Poles from One Block}.
+\newblock In {\em {Working Notes in Mathematics and Statistics}}, chapter G28.
+  Zenodo, 2026.
+\newblock Volume v0.178.0, volume
+  \href{https://doi.org/10.5281/zenodo.25574602}{\path{doi:10.5281/zenodo.25574602}}.
+
+\bibitem{finite-state-rounding--wang}
+Yichuan Wang.
+\newblock Tight streaming lower bounds for deterministic approximate counting.
+\newblock \href{https://arxiv.org/abs/2406.12149v1}{arXiv:2406.12149v1}, 2024.
+
+\end{thebibliography}
+}
+\endgroup

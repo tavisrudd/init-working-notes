@@ -1,0 +1,93 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{thm:cost}
+
+A machine must round each incoming number immediately. The evaluator
+adds the outputs, but the machine cannot read them back. On a full interval,
+each storage step costs half the output spacing divided by the number
+of available states. We determine the exact sum
+and the correction when inputs lie on a grid.
+
+\begin{definition}[The rounding experiment]\label{def:machine}
+Fix integers $N\ge1$ and $M\ge2$, a real $D>0$ and positive integers
+$S_t$ for $1\le t<N$. Put $A=(M-1)D$. At time $t=1,\ldots,N$ the
+encoder reads $x_t$ and immediately writes
+\[
+ y_t\in\{-A+2Dj: j=0,\ldots,M-1\}.
+\]
+It starts in a fixed state. The output and next state are deterministic
+functions only of time, the current state and the current input.
+The encoder knows all parameters and may use any fixed public schedule.
+It retains one of at most $S_t$ states after step $t<N$.
+It has no other memory and cannot reread past inputs or outputs.
+
+The adversary may choose any stream in the specified input alphabet.
+With $e_0=0$, put
+\[
+ e_t=\sum_{j=1}^t(x_j-y_j).
+\]
+The terminal cost is the supremum of $|e_N|$ over streams. The prefix
+cost is the supremum of $\max_{1\le t\le N}|e_t|$ over streams.
+\uses{sec:intro}
+\end{definition}
+
+In either experiment the two costs agree for every encoder.
+After any prefix, keep feeding $A$ if the accumulated input minus
+output is nonnegative and $-A$ otherwise. The absolute error cannot
+decrease. Thus the worst terminal error dominates every prefix error,
+and the reverse inequality follows by taking the last prefix.
+
+\begin{theorem}[Exact rounding costs]\label{thm:cost}\uses{def:machine}
+In Definition~\ref{def:machine} the minimum terminal cost and the
+minimum prefix cost coincide in each of the following experiments.
+For inputs in $[-A,A]$ their common value is
+\begin{equation}\label{eq:continuous}
+ D\left(1+\sum_{t=1}^{N-1}\frac1{S_t}\right).
+\end{equation}
+For an integer $K\ge1$, put $h=2D/K$. For inputs on the full grid
+$\{-A+h j: j=0,\ldots,(M-1)K\}$ their common value is
+\begin{equation}\label{eq:grid}
+ h\left\lfloor\frac{K+\displaystyle\sum_{t=1}^{N-1}
+      \left\lfloor(K-1)/S_t\right\rfloor}{2}\right\rfloor .
+\end{equation}
+\end{theorem}
+
+For example, with two states after every step and the three inputs
+$-D,0,D$ rounded to $\pm D$, the cost stays at $D$ for every horizon.
+Allowing all inputs between $-D$ and $D$ raises it to $D(N+1)/2$.
+The difference comes from the residues of the inputs modulo the
+output spacing. Every possible output leaves the same residue for
+a given input. Some state must therefore collect a range of errors
+at each step. The last input exposes this accumulated uncertainty
+even if all previous errors go unscored.
+
+\subsection*{Related work}
+Wang \cite[\S2.2]{wang} propagates interval hulls of attainable counts in
+a branching program for deterministic approximate counting. We track
+interval hulls of possible errors at a state. The evaluator here has the
+sum of all written symbols. For instance, one state suffices to copy
+binary inputs exactly when the two input and output levels agree,
+whereas a single final state by itself cannot distinguish two totals.
+
+The upper bound uses greedy first-order sigma-delta feedback, which
+adds the previous residual before rounding
+\cite[\S2, (8)]{feedback}, \cite[(42)--(43)]{quant}.
+We round the residual itself for storage. With grid inputs we choose
+the storage cells so that the clock determines the fractional part
+of the stored estimate.
+
+\input{rounding}
+
+\section{Conclusion and limits}\label{sec:limits}\ReaderFocus{thm:cost}
+
+The last input can test the uncertainty at a state because every
+earlier history admits every last input. On the grid, one extra unit
+of uncertainty can disappear in the final rounding down. In either
+case an encoder that preserves the midpoint of each storage cell
+matches the terminal lower bound throughout the stream.
+
+Chapter~G28 \cite[\S\S G28.3 and G28.5]{wn-one-bit-zero-recovery}
+uses bounded prefix errors to control weighted sums on a public list
+of primes. The present lower bound concerns arbitrary scalar streams
+and the ordinary sum. It gives no memory lower bound for those
+arithmetic inputs or for a specified weighted statistic. Even a
+single state can follow a prescribed output sequence if the entire
+input stream is fixed in advance.

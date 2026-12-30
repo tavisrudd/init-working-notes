@@ -1,5 +1,9 @@
 # Arithmetic Geometry and Representation Theory: changes
 
+## v0.181.0
+
+- Added Labelled Character Probes for Reciprocal Spectra. For a known real coefficient field the chapter gives the exact partition criterion and separates exact identification from uniform continuity. It bounds the precision needed for rational coefficients with a common denominator and constructs two characters covering any finite prime range for fields of bounded degree.
+
 ## v0.179.0
 
 A Real Obstruction for the Sunset Pair (sunset-chamber) rules out a real mixed Hodge section of the top torus quotient for at least three positive masses and every complex squared momentum outside zero and the squared signed mass sums.

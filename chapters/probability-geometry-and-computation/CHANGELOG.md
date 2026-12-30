@@ -1,5 +1,11 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.181.0
+
+- Added “The Exact Cost of Finite-State Rounding”. For deterministic immediate rounding with a free clock and no history beyond the prescribed states, we give the common optimal worst error for the final sum and all prefixes on the full interval between equally spaced output levels and on uniform subdivisions.
+
+- Added Two Visits to a Hidden Spectral Law, with the sharp cut threshold for detecting variation between laws with bounded support size per epoch and separate transport bounds for fresh and synchronized designs.
+
 ## v0.178.0
 
 - Added Sparse Spectral Laws from Repeated Counts. For laws on at most s sorted n-tuples in the unit interval, the joint law of independent uniform cuts and counts on one draw gives a sharp exponent 1/k from total variation to Wasserstein distance of order k at the least sufficient cut count k. Comparisons at independent recorded uniform ranks give the same exponent with an extra factor n^k in the bound on the kth power of the distance.
