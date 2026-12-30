@@ -1,5 +1,9 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.190.0
+
+- Updated Fixed and Adaptive Samples of a Unitary Determinant. For the sharp matching exponent under bounded intensity errors, the minimum deterministic adaptive counts over fixed finite menus are 2, 3 and 5 in the first three dimensions and the integer part of three halves of the dimension thereafter.
+
 ## v0.187.0
 
 - Updated Finite Tests for Weyl Sampling. With fresh independent tuples and the stated finite cosine tests, programmable comparisons need at most a logarithmic factor more tuples in the one-bit upper bound when the tests stop at four factors. The chapter gives matching bounds on worst-case second score variance by message size under small root-mean-square conditional mean error.
