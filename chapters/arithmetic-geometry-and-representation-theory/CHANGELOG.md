@@ -1,5 +1,9 @@
 # Arithmetic Geometry and Representation Theory: changes
 
+## v0.175.0
+
+Added “One-Bit Recovery of Zeros and Prime-Square Poles from One Block”. For bounded power traces under local continuation and pole hypotheses, one bit per ordered prime encoding the first two traces in one sufficiently late block recovers fixed-height zero multiplicities and locates both spectra even under cancellation. For Euler products under these local hypotheses with reciprocal unit-circle roots and known determinants, degree four is minimal for identical first traces at all primes and different central orders. For unitary cuspidal GL₂ over ℚ with cuspidal adjoint and the stated local and standard rectangle hypotheses, one bit per retained prime from first traces alone in one sufficiently late block recovers fixed-height zeros with exact orders and detects a pure norm determinant in the doubled band without Ramanujan.
+
 ## v0.174.0
 
 Prime Supports of Rational Parameters (prime-supports-of-rational-parameters) bounds collisions between reduced nonzero fractions with matching prime supports of their coordinate products and, separately, of the nonzero values of a fixed integral binary form of positive degree nonvanishing on both axes, apart from scalings and scaled reciprocals preserving the set of distinct roots.
