@@ -13,7 +13,7 @@ Tavis Rudd · Working notes · December 2026
 
 <!-- generated: files -->
 - **[Part A. Statistics and Information](#part-a-statistics-and-information)** · 89 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/statistics-and-information.pdf)
-- **[Part B. Probability, Geometry, and Computation](#part-b-probability-geometry-and-computation)** · 61 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf)
+- **[Part B. Probability, Geometry, and Computation](#part-b-probability-geometry-and-computation)** · 62 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf)
 - **[Part C. Voting, Ranking and Games](#part-c-voting-ranking-and-games)** · 29 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/voting-ranking-and-games.pdf)
 - **[Part D. Positivity and Hidden Structure](#part-d-positivity-and-hidden-structure)** · 59 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/positivity-and-hidden-structure.pdf)
 - **[Part E. Categories, Logic and Discrete Structures](#part-e-categories-logic-and-discrete-structures)** · 28 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/categories-and-discrete-structures.pdf)
@@ -22,7 +22,7 @@ Tavis Rudd · Working notes · December 2026
 - **[Part H. Observation, Inference and Dynamics](#part-h-observation-inference-and-dynamics)** · 26 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf)
 - **[Part Z. Syntheses and Compressions](#part-z-syntheses-and-compressions)** · 4 chapters
 
-352 chapters in all.
+353 chapters in all.
 <!-- end -->
 
 [TeX source](main.tex) · [Build](#build)
@@ -189,6 +189,7 @@ This volume collects theorems with complete proofs, one topic to a chapter. Each
 59. **[Sparse Spectral Laws from Repeated Counts](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf#page=1087).** For laws on at most s ordered n-tuples in the unit interval, k = min(n, 1 + ⌊log₂ s⌋) recorded independent uniform cuts on one draw suffice to recover the law from the joint law of the cuts and counts. The inverse from total variation to Wasserstein distance of order k has sharp exponent 1/k.
 60. **[The Exact Cost of Finite-State Rounding](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf#page=1092).** For deterministic immediate rounding with a free clock and only private state as memory, we give the exact worst-case cost for final and prefix sums. On the full interval between equally spaced output levels, each storage step adds half the spacing divided by its state budget. We give the correction for uniform subdivisions.
 61. **[Two Visits to a Hidden Spectral Law](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf#page=1096).** For random laws on at most s sorted n-tuples in the unit interval, compare two conditionally independent draws from one law with draws from independent copies. With k = min(n, 1 + ⌊log₂ s⌋) fresh recorded uniform cuts per draw, the paired cut and count distributions agree exactly when the random law is almost surely constant.
+62. **[Finite Tests for Weyl Sampling](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf#page=1101).** For fresh independent draws from a changed law of n folded angles, tests of products of normalized cosine sums through frequency Cn² suffice to retain the classical Weyl decoder’s one-bit sample bounds under the stated accuracy conditions.
 
 ### Part C. Voting, Ranking and Games
 

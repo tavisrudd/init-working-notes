@@ -1,5 +1,9 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.185.0
+
+- Add Finite Tests for Weyl Sampling. For fresh independent draws, the one-bit decoder retains its sample bounds under explicit moment tests through frequency Cn², with four factors for uniform ranks and six for programmable ranks. The obstructions concern its bias and variance.
+
 ## v0.181.0
 
 - Added “The Exact Cost of Finite-State Rounding”. For deterministic immediate rounding with a free clock and no history beyond the prescribed states, we give the common optimal worst error for the final sum and all prefixes on the full interval between equally spaced output levels and on uniform subdivisions.
