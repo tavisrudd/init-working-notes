@@ -1,5 +1,9 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.176.0
+
+- Added Fixed and Adaptive Samples of a Unitary Determinant. For arbitrary unitary spectra of size n ≥ 1, exact squared determinant magnitudes on the circle require 2n fixed or n + 1 deterministic adaptive samples in the worst case. With known absolute error bound ε per squared magnitude, n + ⌈n/2⌉ adaptive samples suffice for bottleneck chord error O(ε^(1/n)). The exponent is sharp even with full-circle data.
+
 ## v0.172.0
 
 For a spanning circuit in real dimension n ≥ 3, the minimum switch support over choices of one further distinct direction is 3·2ⁿ − 4 over every nontrivial abelian group, with an exact correction depending on parity and 2-torsion for the prescribed sum of two normalized generators.

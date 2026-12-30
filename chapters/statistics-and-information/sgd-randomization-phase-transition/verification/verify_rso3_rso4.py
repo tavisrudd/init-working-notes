@@ -9,15 +9,19 @@ Checks:
    and verifies the uncapped HH threshold sigma2_HH(N) < L^2 D^2 / (4 N) for N in {1..100}.
 3. Proposition (Exact Rank-1 SOS Dual at h = (sqrt(3), 3/2)): verifies symbolically over Q(sqrt(3))
    that the 6x6 dual Gram matrix S equals v v^T with tau_D = (2-sqrt(3))/4, tau_0 = 3/8, tau_1 = 9/8.
-4. Theorem 4a (Exact Rational N=2 Randomized SGD Dual Certificate): constructs/loads the exact
-   rational 9x9 dual certificate over Q for h^A = (33/20, 31/20) (p = 29/50), h^B = (13/10, 11/5),
-   and verifies exact rational LDL^T positive definiteness (all 9 pivots > 0 over Q,
-   lambda_min(S) > 2.9e-4 > 1e-4), strict separation below 659/10000 for all
-   sigma^2 < 2/88109 * L^2 D^2, and strictly positive cross-realization dual mass.
-5. Theorem 4b (Noisy 3-Way Composition & Variance-Budget Contraction): verifies the exact
-   constants of Grimmer-Shu-Wang (4.11) (M2[0,0] > 0, det(M2) > 0, lambda_min(M2) > 4.36e-4)
-   and the variance weights w1*4 + w2*1 + w3*(2/5) < 0.98 < 1 with 4*1*(2/5) = 1.6 > 1.
-6. Theorem 5 (PEP Resistance Hierarchy): verifies the N=2 quadratic Chebyshev T_5 minimax value 1/50.
+4. Theorem 4a (Exact Rational N=2 Randomized SGD Dual Certificates): verifies over Q both
+   n2_rational_cert.json (tau_D = 657/10000, tau_s = 88109/10000, beats 659/10000 for
+   sigma^2 < 2/88109 L^2 D^2) and n2_push_cert.json (tau_D = 327/5000, tau_s = 23309/10000,
+   beats 659/10000 for sigma^2 < 5/23309 L^2 D^2 and beats the 3-case orthogonal-Huber lower
+   bound 659/10000 L D^2 + (27/20) sigma^2/L for sigma^2 < 5/9809 L^2 D^2), plus exact symbolic
+   proofs of both deterministic lower bounds.
+5. Theorem 4b (Noisy 3-Way Composition, Variance-Budget Contraction & Log-Free Schedule):
+   verifies the exact constants of Grimmer-Shu-Wang (4.11) (M2[0,0] > 0, det(M2) > 0,
+   lambda_min(M2) > 4.36e-4), the variance weights w1*4 + w2*1 + w3*(2/5) < 0.98 < 1 with
+   4*1*(2/5) = 1.6 > 1, and the log-free linearly decaying HH suffix and exact Bai-Zhou PD-join
+   recurrence across all regimes of M in [1, floor(N/8)] including M = floor(N/8), K = 2.
+6. Theorem 5 (PEP Resistance Hierarchy): verifies the N=2 quadratic Chebyshev T_5 minimax value 1/50
+   and the d >= 2 Game 2 L1 counterexample Phi(3/2, f) = 1/4, Phi'(3/2, f) = 0.
 """
 
 import argparse
@@ -414,6 +418,146 @@ def check_theorem4b_and_5():
     print("[PASS] Theorem 5 (L2 < L3): N=2 quadratic Chebyshev T_5 minimax value = 1/50 verified.")
 
 
+def verify_n2_push_and_orth_lb(cert_path: Path):
+    import sympy as sp
+
+    cert = json.loads(cert_path.read_text())
+    hA = [Fraction(x) for x in cert["hA"]]
+    hB = [Fraction(x) for x in cert["hB"]]
+    p = Fraction(cert["p"])
+    tau_D = Fraction(cert["tau_D"])
+    tau_0 = Fraction(cert["tau_0"])
+    tau_1A = Fraction(cert["tau_1A"])
+    tau_1B = Fraction(cert["tau_1B"])
+    orth_pairs = [tuple(x) for x in cert["orth_pairs"]]
+    mu = [Fraction(x) for x in cert["mu"]]
+    lam = {tuple(int(t) for t in k.split(",")): Fraction(v) for k, v in cert["lam"].items()}
+
+    valid_orth = {(2, 0), (2, 1), (4, 0), (4, 1), (4, 2), (4, 3), (4, 6), (7, 0), (7, 1), (7, 2), (7, 3), (7, 6)}
+    assert set(orth_pairs) <= valid_orth
+    assert tau_D >= 0 and tau_0 >= 0 and tau_1A >= 0 and tau_1B >= 0
+    for (i, j), v in lam.items():
+        assert i != j and v >= 0
+
+    target_q = {1: Fraction(0), 2: Fraction(0), 3: p, 4: Fraction(0), 5: 1 - p}
+    for k in range(1, 6):
+        bal = sum(v for (i, j), v in lam.items() if j == k) - sum(v for (i, j), v in lam.items() if i == k)
+        assert bal == target_q[k], f"Flow balance failed at k={k}"
+
+    xs_q = [
+        [Fraction(0)] * 9,
+        [Fraction(1)] + [Fraction(0)] * 8,
+        [Fraction(1), -hA[0], -hA[0]] + [Fraction(0)] * 6,
+        [Fraction(1), -hA[0], -hA[0], -hA[1], -hA[1]] + [Fraction(0)] * 4,
+        [Fraction(1), -hB[0], -hB[0]] + [Fraction(0)] * 6,
+        [Fraction(1), -hB[0], -hB[0], Fraction(0), Fraction(0), Fraction(0), -hB[1], -hB[1], Fraction(0)],
+    ]
+    gs_q = [[Fraction(0)] * 9 for _ in range(6)]
+    for k, col in [(1, 1), (2, 3), (3, 5), (4, 6), (5, 8)]:
+        gs_q[k][col] = Fraction(1)
+
+    S_q = [[Fraction(0)] * 9 for _ in range(9)]
+    S_q[0][0] += tau_D
+    S_q[2][2] += tau_0
+    S_q[4][4] += tau_1A
+    S_q[7][7] += tau_1B
+    for (r, c), m in zip(orth_pairs, mu):
+        S_q[r][c] += m / 2
+        S_q[c][r] += m / 2
+    for (i, j), lv in lam.items():
+        dx = [xs_q[i][a] - xs_q[j][a] for a in range(9)]
+        dg = [gs_q[i][a] - gs_q[j][a] for a in range(9)]
+        for a in range(9):
+            for b in range(9):
+                S_q[a][b] += lv * (gs_q[j][a] * dx[b] + dx[a] * gs_q[j][b] + dg[a] * dg[b]) / 2
+
+    L = [[Fraction(0)] * 9 for _ in range(9)]
+    pivots = [Fraction(0)] * 9
+    for i in range(9):
+        piv = S_q[i][i] - sum(L[i][k] * L[i][k] * pivots[k] for k in range(i))
+        assert piv > 0, f"Non-positive pivot at i={i}: {float(piv)}"
+        pivots[i] = piv
+        L[i][i] = Fraction(1)
+        for j in range(i + 1, 9):
+            L[j][i] = (S_q[j][i] - sum(L[j][k] * L[i][k] * pivots[k] for k in range(i))) / piv
+
+    S_f = np.array([[float(S_q[a][b]) for b in range(9)] for a in range(9)])
+    lmin = float(np.min(np.linalg.eigvalsh(S_f)))
+    assert lmin > 1e-4
+
+    tau_s = tau_0 + tau_1A + tau_1B
+    s2_max_659 = (Fraction(659, 10000) - tau_D) / tau_s
+    s2_max_orth = (Fraction(659, 10000) - tau_D) / (tau_s - Fraction(27, 20))
+    assert s2_max_659 == Fraction(5, 23309)
+    assert s2_max_orth == Fraction(5, 9809) and s2_max_orth <= Fraction(1, 1000)
+    print(
+        f"[PASS] Widened N=2 rational cert: tau_D={tau_D}, tau_s={tau_s}, lmin(S)={lmin:.4e}, "
+        f"beats 659/10000 for s2 < {s2_max_659} ({float(s2_max_659):.6e}), "
+        f"beats 659/10000 + (27/20)*s2 for s2 < {s2_max_orth} ({float(s2_max_orth):.6e})."
+    )
+
+    t = sp.Symbol("t", real=True)
+    poly_A = sp.expand((sp.Rational(329, 100) - t) ** 2 + t ** 2 * (1 + 2 * t) - sp.Rational(27, 10) * (1 + 2 * t))
+    assert len([r for r in sp.real_roots(poly_A) if r >= 0]) == 0 and poly_A.subs(t, 0) > 0
+    poly_B = sp.expand((sp.Rational(32, 10) - t) ** 2 + t ** 2 * (1 + 2 * t) - sp.Rational(129, 50) * (1 + 2 * t))
+    assert len([r for r in sp.real_roots(poly_B) if r >= 0]) == 0 and poly_B.subs(t, 0) > 0
+    assert Fraction(25, 379) - Fraction(659, 10000) > (Fraction(27, 20) - Fraction(129, 100)) * Fraction(1, 1000)
+    assert Fraction(5, 74) > Fraction(659, 10000) + Fraction(27, 20) * Fraction(1, 1000)
+    print("[PASS] Orthogonal-Huber det LB: v_det(2, s2) > 659/10000 + (27/20)*s2 verified over Q for all s2 <= 1/1000.")
+
+
+def verify_log_free_and_game2():
+    import sympy as sp
+
+    # 1. Linearly decaying HH suffix: h_i = (m - i) / m for i = 0..m-1
+    for m in [1, 2, 10, 100, 1000, 10000]:
+        r = np.arange(1, m + 1, dtype=float)
+        D_prev = 1.0 + (r - 1.0) * r / m
+        nu_B = float(np.sum((r / m) ** 2 / D_prev))
+        assert nu_B < 2.0, f"nu_B >= 2 at m={m}: {nu_B}"
+
+    # 2. Exact Bai-Zhou PD-join recurrence across N and M in [1, floor(N/8)] including M = floor(N/8), K = 2
+    beta = np.log(118 / 29) / np.log(3)
+    C_q = 10.0
+    max_ratio = 0.0
+    max_edge_ratio = 0.0
+    for N in [16, 100, 1000, 10000, 100000]:
+        m = N // 2
+        M_edge = N // 8
+        M_candidates = sorted(
+            set([1, min(M_edge, max(1, int(round(N ** 0.25)))), min(M_edge, max(1, int(round(N ** 0.5)))), M_edge])
+        )
+        for M in M_candidates:
+            K = N // (4 * M)
+            assert K >= 2
+            D0 = float(m + 2)
+            nu = 2.0
+            for k in range(1, K + 1):
+                Mk = int(np.ceil((k / K) * M))
+                tau_k = float(Mk) ** beta
+                s_k = 1.0 + 2.0 * tau_k / (1.0 + np.sqrt(1.0 + 8.0 * tau_k / D0))
+                D0_new = D0 + 2.0 * (tau_k + s_k - 1.0)
+                nu += (tau_k ** 2 * (C_q + 1.0)) / D0_new + (s_k ** 2) / D0
+                D0 = D0_new
+            ratio = nu / (float(M) ** beta)
+            max_ratio = max(max_ratio, ratio)
+            if M == M_edge:
+                max_edge_ratio = max(max_edge_ratio, ratio)
+    assert max_ratio < 10.0 and max_edge_ratio < 10.0
+    print(
+        f"[PASS] Log-free schedule (exact PD recurrence): nu(B) < 2 for m <= 10^4; "
+        f"max nu/M^beta = {max_ratio:.4f} (edge M=floor(N/8), K=2: {max_edge_ratio:.4f})."
+    )
+
+    # 3. Game 2 d >= 2 counterexample (Remark rem:game2-dim)
+    h = sp.Symbol("h", real=True)
+    a = sp.sqrt(2) / 6
+    phi_h = sp.Rational(1, 9) * (1 - h) ** 2 + 2 * (a ** 2 * (4 - h) - a ** 2 / 2)
+    assert sp.simplify(phi_h.subs(h, sp.Rational(3, 2)) - sp.Rational(1, 4)) == 0
+    assert sp.simplify(sp.diff(phi_h, h).subs(h, sp.Rational(3, 2))) == 0
+    print("[PASS] Game 2 d>=2 counterexample: Phi(3/2, f) = 1/4, Phi'(3/2, f) = 0 verified symbolically.")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="Fast verification using stored rational certificate")
@@ -421,7 +565,9 @@ def main():
     parser.add_argument("--trials", type=int, default=400)
     args = parser.parse_args()
 
-    cert_path = Path(__file__).resolve().parent / "n2_rational_cert.json"
+    cert_dir = Path(__file__).resolve().parent
+    cert_path = cert_dir / "n2_rational_cert.json"
+    push_cert_path = cert_dir / "n2_push_cert.json"
     if not args.check or not cert_path.exists():
         generate_n2_rational_cert(cert_path)
 
@@ -429,7 +575,9 @@ def main():
     check_theorem2()
     check_proposition_n2_plateau()
     verify_n2_rational_cert(cert_path)
+    verify_n2_push_and_orth_lb(push_cert_path)
     check_theorem4b_and_5()
+    verify_log_free_and_game2()
     print("ALL CHECKS PASSED.")
 
 

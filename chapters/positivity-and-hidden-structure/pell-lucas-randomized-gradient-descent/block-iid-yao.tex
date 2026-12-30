@@ -1,0 +1,105 @@
+\section{Yao Lower Bounds for \texorpdfstring{$B$}{B}-Block-I.I.D.\ Gradient Descent}\label{sec:block-iid-yao}\ReaderFocus{thm:block-iid-yao}
+
+We generalize Theorem~\ref{thm:iid-yao-lower-bound} in two directions: (1) to arbitrary \emph{$B$-block-i.i.d.} nonnegative randomized schedules (which include all $B$-periodic deterministic schedules and all i.i.d.\ block-randomized schedules), and (2) to \emph{simultaneous} lower bounds on both the normalized objective gap and the normalized squared gradient norm.
+The proof relies on an exact closed-form Jacobi-polynomial Riesz identity.
+
+Let $\mathcal{P}_B$ denote the space of real polynomials of degree at most $B$, and let $\dd\pi(\lambda) := 2\lambda\,\dd\lambda$ on $[0, 1]$ with inner product $\langle u, v\rangle_\pi := \int_0^1 2\lambda\, u(\lambda) v(\lambda)\,\dd\lambda$ and norm $\|u\|_{L^2(\pi)} := \langle u, u\rangle_\pi^{1/2}$.
+
+\begin{lemma}[Exact $L^2(2\lambda\,\dd\lambda)$ Riesz norm of endpoint differentiation]\label{lem:jacobi-riesz}\uses{sec:block-iid-yao}
+For every integer $B \ge 1$ and every polynomial $P \in \mathcal{P}_B$,
+\begin{equation}\label{eq:jacobi-riesz}
+  |P'(0)| \le \gamma_B\,\|P\|_{L^2(\pi)},
+  \qquad
+  \gamma_B := \frac{\sqrt{2}}{8}\, B(B+1)(B+2)(B+3) = 3\sqrt{2}\binom{B+3}{4},
+\end{equation}
+and the constant $\gamma_B$ is sharp.
+\end{lemma}
+
+\begin{proof}
+Let $P_n^{(0,1)}$ denote the Jacobi polynomials orthogonal on $[-1, 1]$ with weight $(1+t)\,\dd t$, normalized by $\int_{-1}^1 (1+t)P_n^{(0,1)}(t)^2\,\dd t = \frac{2}{n+1}$ and $P_n^{(0,1)}(-1) = (-1)^n (n+1)$.
+Setting $q_n(\lambda) := \sqrt{n+1}\, P_n^{(0,1)}(2\lambda - 1)$ for $n = 0, 1, \dots, B$, the substitution $t = 2\lambda - 1$ ($\dd\pi(\lambda) = \frac{1}{2}(1+t)\,\dd t$) shows that $\{q_0, \dots, q_B\}$ is an orthonormal basis of $(\mathcal{P}_B, \langle\cdot,\cdot\rangle_\pi)$.
+By the standard Jacobi derivative identity $\frac{\dd}{\dd t}P_n^{(0,1)}(t) = \frac{n+2}{2}P_{n-1}^{(1,2)}(t)$ and $P_{n-1}^{(1,2)}(-1) = (-1)^{n-1}\binom{n+1}{n-1} = (-1)^{n-1}\frac{n(n+1)}{2}$ for $n \ge 1$, we obtain $q_0'(0) = 0$ and
+\[
+  q_n'(0) = 2\sqrt{n+1}\cdot\frac{n+2}{2}\cdot(-1)^{n-1}\frac{n(n+1)}{2}
+  = (-1)^{n-1}\,\frac{n(n+1)^{3/2}(n+2)}{2} \qquad (n \ge 1).
+\]
+By Riesz representation in the orthonormal basis $\{q_n\}_{n=0}^B$, the exact squared norm of $P \mapsto P'(0)$ on $(\mathcal{P}_B, \|\cdot\|_{L^2(\pi)})$ is
+\[
+  \sum_{n=1}^B q_n'(0)^2
+  = \frac{1}{4}\sum_{n=1}^B n^2(n+1)^3(n+2)^2
+  = \frac{B^2(B+1)^2(B+2)^2(B+3)^2}{32}
+  = \gamma_B^2,
+\]
+where the telescoping identity
+\[
+  \frac{1}{32}\Bigl[n^2(n+1)^2(n+2)^2(n+3)^2 - (n-1)^2 n^2(n+1)^2(n+2)^2\Bigr]
+  = \frac{1}{4}n^2(n+1)^3(n+2)^2
+\]
+verifies the sum directly.
+\end{proof}\uses{sec:block-iid-yao,eq:jacobi-riesz}
+
+Recall the symmetric Huber function $H_\delta^{\mathrm{sym}} \in \mathcal{F}_1(\R)$ from \eqref{eq:sym-huber}.
+
+\begin{theorem}[Simultaneous $\Omega_B(N^{-1})$ Yao lower bound for $B$-block-i.i.d.\ GD]\label{thm:block-iid-yao}\uses{sec:block-iid-yao,lem:jacobi-riesz,eq:jacobi-riesz,eq:sym-huber}
+Fix integers $B \ge 1$, $M \ge 1$, $N := MB$, and $L > 0$.
+Let $\gamma_B := \frac{\sqrt{2}}{8}B(B+1)(B+2)(B+3)$ and $\delta_{N,B} := \frac{1}{4\gamma_B M}$.
+Define the Yao distribution $\nu_{N,B} := \frac{1}{2}\nu_{\mathrm{quad}} + \frac{1}{2}\delta_{f_2}$ on $\mathcal{F}_L(\R)$ with $x_0 = 1$, $x^\star = 0$, where $\nu_{\mathrm{quad}}$ draws $f_\lambda(x) := \frac{\lambda L}{2}x^2$ with $\lambda \sim \mathrm{Unif}(0, 1]$ and $f_2(x) := L\, H_{\delta_{N,B}}^{\mathrm{sym}}(x)$.
+Then for every probability distribution $\mu_B$ on $\R_{\ge 0}^B$ (with no moment restriction), gradient descent with $M$ i.i.d.\ blocks $H^{(1)}, \dots, H^{(M)} \stackrel{\mathrm{i.i.d.}}{\sim} \mu_B$ concatenated as $h = (H^{(1)}, \dots, H^{(M)}) \in \R_{\ge 0}^N$ satisfies simultaneously
+\[
+  \E_{f\sim\nu_{N,B},\, h\sim\mu_B^{\otimes M}}\!\left[\frac{f(x_N) - f^\star}{\frac{L}{2}|x_0 - x^\star|^2}\right]
+  \ge \frac{15\sqrt{2}}{64\,(B+1)(B+2)(B+3)\,N}
+\]
+and
+\[
+  \E_{f\sim\nu_{N,B},\, h\sim\mu_B^{\otimes M}}\!\left[\frac{\frac{1}{2L}|f'(x_N)|^2}{f(x_0) - f^\star}\right]
+  \ge \frac{\sqrt{2}}{8\,(B+1)(B+2)(B+3)\,N}.
+\]
+\end{theorem}
+
+\begin{proof}
+Scaling $f$ by $1/L$, assume $L = 1$ without loss of generality, and write
+\[
+  E_{\mathrm{obj}}(f, h) := 2f(x_N), \qquad
+  E_{\mathrm{grad}}(f, h) := \frac{\frac{1}{2}|f'(x_N)|^2}{f(x_0) - f^\star}.
+\]
+For a generic block $H = (h_0, \dots, h_{B-1}) \sim \mu_B$, define $p_H(\lambda) := \prod_{i=0}^{B-1}(1 - \lambda h_i) \in \mathcal{P}_B$.
+On $f_\lambda(x) = \frac{\lambda}{2}x^2$ ($\lambda \in (0, 1]$), we have $x_N = \prod_{j=1}^M p_{H^{(j)}}(\lambda)$, $f_\lambda(x_0) = \frac{\lambda}{2}$, and $f_\lambda'(x_N) = \lambda x_N$, so both criteria coincide identically:
+\[
+  E_{\mathrm{obj}}(f_\lambda, h) = E_{\mathrm{grad}}(f_\lambda, h) = \lambda \prod_{j=1}^M p_{H^{(j)}}(\lambda)^2.
+\]
+By Tonelli's theorem, independence of the $M$ blocks, and Jensen's inequality for the convex map $u \mapsto u^M$ ($M \ge 1$) on $[0, \infty]$ with respect to the probability measure $\dd\pi(\lambda) = 2\lambda\,\dd\lambda$,
+\begin{align*}
+  \E_{f\sim\nu_{\mathrm{quad}},\, h}\bigl[E_{\bullet}(f, h)\bigr]
+  &= \frac{1}{2}\int_0^1 \bigl(\E[p_H(\lambda)^2]\bigr)^M\,\dd\pi(\lambda) \\
+  &\ge \frac{1}{2}\left(\int_0^1 \E[p_H(\lambda)^2]\,\dd\pi(\lambda)\right)^M
+  = \frac{1}{2}\Bigl(\E\bigl[\|p_H\|_{L^2(\pi)}^2\bigr]\Bigr)^M.
+\end{align*}
+
+\emph{Case 1: $\E[\|p_H\|_{L^2(\pi)}^2] > 1$ (including $+\infty$).}
+Then $\E_{\nu_{\mathrm{quad}}, h}[E_{\bullet}(f, h)] > \frac{1}{2}$, so since $E_{\bullet}(f_2, h) \ge 0$, the $\nu_{N,B}$-expectation is at least $\frac{1}{4}$, which strictly exceeds both claimed bounds because $\gamma_B \ge 3\sqrt{2} > 4$ and $M \ge 1$.
+
+\emph{Case 2: $\E[\|p_H\|_{L^2(\pi)}^2] \le 1$.}
+Since $h_i \ge 0$, we have $\sum_{i=0}^{B-1} h_i = -p_H'(0) \le \gamma_B\|p_H\|_{L^2(\pi)}$ by Lemma~\ref{lem:jacobi-riesz}.
+Taking expectations and applying Cauchy--Schwarz yields $\E[\sum_{i=0}^{B-1} h_i] \le \gamma_B\sqrt{\E[\|p_H\|_{L^2(\pi)}^2]} \le \gamma_B$, whence $\E[\sum_{t=0}^{N-1} h_t] \le \gamma_B M$.
+By Markov's inequality, $\Prob(\sum_{t=0}^{N-1} h_t \le 2\gamma_B M) \ge \frac{1}{2}$.
+On $f_2 = H_{\delta_{N,B}}^{\mathrm{sym}}$, $|f_2'(x)| \le \delta_{N,B}$ everywhere, so on this event
+\[
+  x_N \ge 1 - \delta_{N,B}\sum_{t=0}^{N-1} h_t \ge 1 - \frac{2\gamma_B M}{4\gamma_B M} = \frac{1}{2} > \frac{1}{16} > \delta_{N,B}.
+\]
+Consequently, on this event $E_{\mathrm{obj}}(f_2, h) = 2\delta_{N,B} x_N - \delta_{N,B}^2 \ge \delta_{N,B}(1 - \delta_{N,B}) \ge \frac{15}{16}\delta_{N,B}$ and $E_{\mathrm{grad}}(f_2, h) = \frac{\delta_{N,B}^2/2}{\delta_{N,B} - \delta_{N,B}^2/2} \ge \frac{1}{2}\delta_{N,B}$.
+Multiplying by $\frac{1}{2}$ (probability of $f_2$) and $\frac{1}{2}$ (Markov event probability) and substituting $\delta_{N,B} = \frac{B}{4\gamma_B N} = \frac{\sqrt{2}}{(B+1)(B+2)(B+3)N}$ gives both bounds.
+\end{proof}\uses{sec:block-iid-yao,lem:jacobi-riesz,eq:jacobi-riesz,eq:sym-huber}
+
+\begin{corollary}[Signed i.i.d.\ gradient-norm $\Omega(N^{-1})$ Yao lower bound]\label{cor:iid-grad-yao}\uses{thm:iid-yao-lower-bound,sec:block-iid-yao,eq:sym-huber}
+For every integer $N \ge 1$ and $L > 0$, under the two-point Yao distribution $\nu_N = \frac{1}{2}\delta_{Lx^2/2} + \frac{1}{2}\delta_{L H_{1/(8N)}^{\mathrm{sym}}}$ ($x_0 = 1$, $x^\star = 0$) of Theorem~\ref{thm:iid-yao-lower-bound}, every i.i.d.\ stepsize law $\mu^{\otimes N}$ on $\R^N$ (allowing arbitrary signed stepsizes) satisfies
+\[
+  \E_{f\sim\nu_N,\, h\sim\mu^{\otimes N}}\!\left[\frac{\frac{1}{2L}|f'(x_N)|^2}{f(x_0) - f^\star}\right]
+  \ge \frac{1}{64\,N}.
+\]
+\end{corollary}
+
+\begin{proof}
+Scaling $L = 1$, on $f_1(x) = \frac{1}{2}x^2$ we have $E_{\mathrm{grad}}(f_1, h) = \prod_{t=0}^{N-1}(1 - h_t)^2$, so if $\E[(1-H)^2] > 1$ (including $+\infty$) then $\E_{\nu_N, h}[E_{\mathrm{grad}}] \ge \frac{1}{2} > \frac{1}{64N}$.
+If $\E[(1-H)^2] \le 1$, then $\E[|H|] \le 2$ as in the proof of Theorem~\ref{thm:iid-yao-lower-bound}, so with probability at least $\frac{1}{2}$ we have $\sum_{t=0}^{N-1}|h_t| \le 4N$, hence $x_N \ge \frac{1}{2} > \delta_N = \frac{1}{8N}$ on $f_2$, where $E_{\mathrm{grad}}(f_2, h) = \frac{\delta_N}{2 - \delta_N} \ge \frac{\delta_N}{2} = \frac{1}{16N}$.
+Multiplying by $\frac{1}{2}\cdot\frac{1}{2}$ gives $\frac{1}{64N}$.
+\end{proof}\uses{thm:iid-yao-lower-bound,sec:block-iid-yao,eq:sym-huber}

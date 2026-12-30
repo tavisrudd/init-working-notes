@@ -1,5 +1,9 @@
 # Positivity and Hidden Structure: changes
 
+## v0.176.0
+
+- D58 adds the Narayana schedule and lower bounds for independent blocks and independent steps.
+
 ## v0.173.0
 
 D58. Unequal-Weight Randomized s-Composition, Pell-Lucas Gradient Descent, and I.I.D. Yao Lower Bounds: for randomized predetermined gradient descent on L-smooth convex functions with a minimizer, proves a sharp k=2 impossibility theorem and equality characterization for harmonic randomized s-composability of two deterministic exact s-composable blocks alongside a k-way quadratic moment obstruction; generalizes Grimmer, Shu, and Wang's 3-way binary randomized s-composition to arbitrary positive block weights and instantiates it as a strictly deterministic-horizon Pell-Lucas schedule (three blocks, one coin flip per composition) achieving simultaneous objective-gap and gradient-norm exponent log(387/125)/log(1+sqrt(2)) = 1.28221559... > 32/25 = 1.280; and exhibits a two-point Yao distribution on 1D smooth convex functions showing that every i.i.d. randomized stepsize law (even signed) incurs expected normalized suboptimality at least 7/(256 N).

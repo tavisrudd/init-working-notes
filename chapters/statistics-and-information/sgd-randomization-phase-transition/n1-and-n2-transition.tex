@@ -58,7 +58,7 @@ For simultaneous tightness: on $f(x) = \frac{L}{2} x^2$ with $x_0 = D$ and indep
 
 \begin{theorem}[Two-phase SGD randomization transition at $N = 2$]
 \label{thm:n2-phase-transition}\evidence{verify_rso3_rso4}
-Let $N = 2$, $L, D > 0$, and $d \ge 4$. Let $v_{\mathrm{det}}(2, \sigma^2)$ and $v_{\mathrm{rand}}(2, \sigma^2)$ denote the minimax expected final objective gaps over deterministic and randomized schedules in $\R^2$, respectively.
+Let $N = 2$, $L, D > 0$, and $d \ge 3$. Let $v_{\mathrm{det}}(2, \sigma^2)$ and $v_{\mathrm{rand}}(2, \sigma^2)$ denote the minimax expected final objective gaps over deterministic and randomized schedules in $\R^2$, respectively.
 \begin{enumerate}
 \item \emph{Low-noise strict randomization gain:} Consider the single-coin-flip schedule $H$ taking $h^A = (\frac{33}{20}, \frac{31}{20})$ with probability $p = \frac{29}{50}$ and $h^B = (\frac{13}{10}, \frac{11}{5})$ with probability $1 - p = \frac{21}{50}$. Then for every $\sigma^2 \ge 0$ and every $p \in \mathcal{P}(L, D, \sigma^2)$,
 \begin{equation}
@@ -96,3 +96,44 @@ To verify $v_{\mathrm{det}}(2, 0) > \tau := \frac{659}{10000}$ directly (with $L
 If $h_0 \le 0$, then $H_a$ with $a = \frac{1}{1 + 2|h_1|}$ gives $x_1 = 1 + |h_0|a \ge 1$ and $H_a(x_2) \ge \frac{1}{2(1 + 2|h_1|)} \implies |h_1| \ge S_{\min} > 3.29$, contradicting $|1 - h_1| \le s < 0.37$ from~(ii). If $h_0 > 0$ and $h_1 \le 0$, then~(ii) gives $h_0 < 1 + s < 1.37$, (i) gives $|h_1| > 1.92$, and~(iv) gives $f_a^+(x_2) > \frac{2.42}{2.37^2} > 0.43 > \tau$, contradiction. Thus $h_0, h_1 > 0$. If $h_0 \le 1$, then $h_1 \ge S_{\min} - 1 > 2.29$ and~(iv) gives $\frac{(S_{\min} - 2)^2}{8} > 0.20 > \tau$; if $h_0 > 1$ and $h_1 \le 1$, then $h_0 \ge S_{\min} - 1$ and~(iii) gives $\frac{(S_{\min} - 2)^2}{6} > 0.27 > \tau$. Hence $h_0, h_1 > 1$. Combining~(i)--(iv) forces $L(h_0) \le h_1 \le U(h_0)$, where $L(x) := \max\{S_{\min} - x,\, \frac{(x - 1)^2/(2\tau) - 1}{2}\}$ and $U(x) := 1 + s\min\{1 + x,\, \frac{1}{x - 1}\}$. However, exact symbolic evaluation (checked in \texttt{verification/verify\_rso3\_rso4.py}) gives: on $(1, \sqrt{2}]$, $(S_{\min} - x) - (1 + s(1 + x))$ is decreasing with value $> 0.0029 > 0$ at $x = \sqrt{2}$; on $[\sqrt{2}, 7/4]$, $(S_{\min} - x) - (1 + \frac{s}{x - 1})$ is concave with values $> 0.0029 > 0$ at $\sqrt{2}$ and $> 0.059 > 0$ at $7/4$; and on $[7/4, \infty)$, $\frac{(x - 1)^2/(2\tau) - 1}{2} - (1 + \frac{s}{x - 1})$ is strictly increasing with value $> 0.149 > 0$ at $7/4$. Thus $L(x) > U(x)$ for all $x > 1$, contradiction. Therefore $v_{\mathrm{det}}(2, \sigma^2) \ge v_{\mathrm{det}}(2, 0) > \frac{659}{10000} L D^2$, which strictly exceeds~\eqref{eq:n2-rand-ub} whenever $\sigma^2 < \frac{2}{88109} L^2 D^2$.
 \end{proof}
 \uses{def:sgd-class,cor:hh-resistance,eq:n2-rand-ub}\ReaderCites{wang2026arcsine,taylor2017smooth}
+
+\begin{theorem}[Widened $N = 2$ randomized low-noise winning phase]
+\label{thm:n2-push}\evidence{verify_rso3_rso4}
+Let $N = 2$ and $L, D > 0$, and consider the single-coin-flip schedule $H$ taking $h^A = (\frac{9}{5}, \frac{3}{2})$ with probability $p = \frac{77}{100}$ and $h^B = (\frac{11}{10}, \frac{12}{5})$ with probability $1 - p = \frac{23}{100}$.
+\begin{enumerate}
+\item For every $\sigma^2 \ge 0$, every $d \ge 1$, and every $p \in \mathcal{P}(L, D, \sigma^2)$,
+\begin{equation}
+\label{eq:n2-push-ub}
+\E_{H, \epsilon}[f(x_2(H)) - f(x^\star)] \;\le\; \frac{327}{5000}\, L D^2 + \frac{23309}{10000}\, \frac{\sigma^2}{L}.
+\end{equation}
+Against $v_{\mathrm{det}}(2, 0) > \frac{659}{10000} L D^2$ alone (Theorem~\ref{thm:n2-phase-transition}), this certifies $v_{\mathrm{rand}}(2, \sigma^2) < v_{\mathrm{det}}(2, \sigma^2)$ for all $0 \le \sigma^2 < \frac{5}{23309}\, L^2 D^2 \approx 2.145 \times 10^{-4}\, L^2 D^2$ in every dimension $d \ge 1$.
+\item In every dimension $d \ge 3$ and for every $0 \le \sigma^2 \le \frac{1}{1000}\, L^2 D^2$,
+\begin{equation}
+\label{eq:n2-orth-lb}
+v_{\mathrm{det}}(2, \sigma^2) \;>\; \frac{659}{10000}\, L D^2 + \frac{27}{20}\, \frac{\sigma^2}{L}.
+\end{equation}
+Combining~\eqref{eq:n2-push-ub} and~\eqref{eq:n2-orth-lb} certifies $v_{\mathrm{rand}}(2, \sigma^2) < v_{\mathrm{det}}(2, \sigma^2)$ for all $0 \le \sigma^2 < \frac{5}{9809}\, L^2 D^2 \approx 5.097 \times 10^{-4}\, L^2 D^2$.
+\end{enumerate}
+\uses{def:sgd-class,thm:n2-phase-transition}\ReaderCites{taylor2017smooth,grimmer2026sgd}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (1).} Using the same coupled $9$-vector Gram formulation as in Theorem~\ref{thm:n2-phase-transition}, the exact rational certificate in \texttt{verification/n2\_push\_cert.json} (verified over $\Q$ by \texttt{verification/verify\_rso3\_rso4.py}) exhibits $\tau_D = \frac{327}{5000}$, $\tau_0 = \frac{7991}{10000}$, $\tau_{1A} = \frac{8673}{10000}$, $\tau_{1B} = \frac{1329}{2000}$ ($\tau_0 + \tau_{1A} + \tau_{1B} = \frac{23309}{10000}$), nonnegative interpolation multipliers $\lambda_{i,j}$ with exact flow balance, and orthogonality multipliers on the twelve valid pairs $\mathcal{O}_2$ such that $S \in \Q^{9 \times 9}$ admits an exact rational $LDL^\top$ factorization with all nine pivots strictly positive ($\lambda_{\min}(S) \approx 2.062 \times 10^{-4} > 10^{-4}$). Weak duality yields~\eqref{eq:n2-push-ub}. Comparing with $v_{\mathrm{det}}(2, \sigma^2) \ge v_{\mathrm{det}}(2, 0) > \frac{659}{10000} L D^2$ gives strict separation for $0 \le \sigma^2 < \frac{659/10000 - 327/5000}{23309/10000} L^2 D^2 = \frac{5}{23309} L^2 D^2$.
+
+\emph{Part (2).} Rescale to $L = D = 1$ and fix any $h = (h_0, h_1) \in \R^2$. Write $u_0 := |h_0|$, $u_1 := |h_1|$, and $S := u_0 + u_1$. For any $1$-smooth convex function $f_0 \colon \R \to \R$ with minimizer $0$, $f_0(0) = 0$, and $x_0^{(0)} \in [-1, 1]$, embed $f_0$ into $\R^d$ ($d \ge 3$) as
+\[
+f(x_1, y_1, y_2, \dots) := f_0(x_1) + H_{a_1}(y_1) + H_{a_2}(y_2), \qquad a_1 := \frac{\sigma u_0}{1 + 2 u_1}, \quad a_2 := \sigma u_1,
+\]
+with initial point $\tilde x_0 = (x_0^{(0)}, 0, 0, 0, \dots)$ ($\|\tilde x_0\| \le 1$) and independent Rademacher noise $\epsilon_0 = (0, s_1\sigma, 0, \dots)$, $\epsilon_1 = (0, 0, s_2\sigma, \dots)$. By~\eqref{eq:huber-props}, the two orthogonal Huber coordinates satisfy $|y_{1,2}| \ge \sigma u_0 - u_1 a_1$ and $|y_{2,2}| = \sigma u_1 = a_2$, contributing $H_{a_1}(y_{1,2}) + H_{a_2}(y_{2,2}) \ge \frac{\sigma^2}{2}\bigl(\frac{u_0^2}{1 + 2 u_1} + u_1^2\bigr)$ pathwise. Taking the supremum over $f_0 \in \mathcal{F}_1(\R)$ and applying the noiseless bounds $v_{\mathrm{det}}(2, h; 0) \ge \frac{1}{2(1 + 2S)}$ and $v_{\mathrm{det}}(2, h; 0) \ge v_{\mathrm{det}}(2, 0) > \frac{659}{10000}$ from Theorem~\ref{thm:n2-phase-transition} gives
+\[
+v_{\mathrm{det}}(2, h; \sigma^2) \;>\; \max\!\left\{\frac{1}{2(1 + 2S)},\; \frac{659}{10000}\right\} + \frac{\sigma^2}{2}\Bigl(\frac{u_0^2}{1 + 2 u_1} + u_1^2\Bigr).
+\]
+We split into three cases for $0 \le \sigma^2 \le \frac{1}{1000}$ (verified in exact arithmetic over $\Q$ in \texttt{verification/verify\_rso3\_rso4.py}):
+\begin{itemize}
+\item \emph{$S \ge \frac{329}{100}$:} Set $S_0 := \frac{329}{100}$. If $u_1 > S_0$, then $\frac{1}{2} u_1^2 > \frac{1}{2} S_0^2 > \frac{27}{20}$ trivially. If $0 \le u_1 \le S_0$, then $u_0 = S - u_1 \ge S_0 - u_1 \ge 0$, and the cubic $(S_0 - t)^2 + t^2(1 + 2t) - \frac{27}{10}(1 + 2t)$ has no nonnegative real roots and positive value at $t = 0$, so $\frac{1}{2}(\frac{u_0^2}{1 + 2u_1} + u_1^2) > \frac{27}{20}$.
+\item \emph{$\frac{32}{10} \le S < \frac{329}{100}$:} Set $S_0 := \frac{32}{10}$. Again $\frac{1}{2} u_1^2 > \frac{1}{2} S_0^2 > \frac{27}{20}$ if $u_1 > S_0$; for $0 \le u_1 \le S_0$, $(S_0 - t)^2 + t^2(1 + 2t) - \frac{129}{50}(1 + 2t) > 0$ for all $t \ge 0$, giving noise coefficient $> \frac{129}{100}$, while $\frac{1}{2(1 + 2S)} > \frac{25}{379}$ satisfies $\frac{25}{379} - \frac{659}{10000} > (\frac{27}{20} - \frac{129}{100})\frac{1}{1000}$.
+\item \emph{$S < \frac{32}{10}$:} $\frac{1}{2(1 + 2S)} > \frac{5}{74} > \frac{659}{10000} + \frac{27}{20} \cdot \frac{1}{1000}$.
+\end{itemize}
+Because all three cases have a uniform positive margin independent of $h \in \R^2$, taking $\inf_{h \in \R^2}$ yields~\eqref{eq:n2-orth-lb}. Comparing~\eqref{eq:n2-push-ub} and~\eqref{eq:n2-orth-lb} gives strict separation for all $0 \le \sigma^2 < \frac{659/10000 - 327/5000}{(23309 - 13500)/10000} L^2 D^2 = \frac{5}{9809} L^2 D^2 \le \frac{1}{1000} L^2 D^2$.
+\end{proof}
+\uses{def:sgd-class,thm:n2-phase-transition,eq:huber-props,eq:n2-push-ub,eq:n2-orth-lb}\ReaderCites{taylor2017smooth,grimmer2026sgd}

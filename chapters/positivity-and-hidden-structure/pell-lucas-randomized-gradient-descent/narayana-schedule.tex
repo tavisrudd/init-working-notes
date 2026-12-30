@@ -1,0 +1,90 @@
+\section{Asymmetric Supergolden (Narayana) Schedule}\label{sec:narayana}\ReaderFocus{thm:narayana-schedule}
+
+The symmetric Pell--Lucas instantiation of Theorem~\ref{thm:unequal-3way} in Section~\ref{sec:unequal-3way} locks $w_1 = w_3 = 1$ and reaches $\beta_{\mathrm{Pell}} = 1.28221559\ldots > 32/25 = 1.280$.
+Lifting the symmetry constraint $w_1 = w_3$ via a lagged \emph{asymmetric} $3$-way recursion governed by Narayana's cows sequence pushes the strictly deterministic-horizon exponent to $\beta_{\mathrm{Nar}} = 1.28347629\ldots$, while simultaneously reducing the leading constant from $C_{\mathrm{Pell}} < 1.322$ to $C_{\mathrm{Nar}} < 1.254$ and densifying the admissible horizons.
+
+Let $\psi = 1.465571231876\ldots$ denote the \emph{supergolden ratio}, the unique real root of $\psi^3 = \psi^2 + 1$.
+Define the shifted Narayana's cows sequence $(G_m)_{m\ge 0}$ by
+\begin{equation}\label{eq:narayana-seq}
+  G_0 = 2,\quad G_1 = 3,\quad G_2 = 4,\quad G_3 = 6,\qquad
+  G_m = G_{m-1} + G_{m-3} \quad (m \ge 3),
+\end{equation}
+so that $(G_m)_{m\ge 0} = (2, 3, 4, 6, 9, 13, 19, 28, 41, 60, \dots)$.
+For every $m \ge 4$, substituting $G_{m-1} = G_{m-2} + G_{m-4}$ yields the $3$-term asymmetric recurrence
+\begin{equation}\label{eq:narayana-3term}
+  G_m = G_{m-2} + G_{m-3} + G_{m-4} \qquad (m \ge 4),
+\end{equation}
+corresponding to the polynomial factorization $x^4 - x^2 - x - 1 = (x + 1)(x^3 - x^2 - 1)$.
+
+In this section, fix the exact rational growth factor and binary step parameters
+\begin{equation}\label{eq:narayana-params}
+  \rho := \frac{16333}{10000}, \qquad
+  a_1 := \frac{6543}{100000}, \qquad
+  b_2 := \frac{19425}{100000}, \qquad
+  p := \frac{2121}{10000},
+\end{equation}
+and set $s := \rho^2 - 1 - \rho^{-1} - \rho^{-2}$, $b_1 := s - a_1$, and $a_2 := s - b_2$.
+Define the recursive randomized schedules $r^{(m)}$ of deterministic length $N_m := G_m - 1$ and deterministic weight $\eta_m := 2\rho^m$ by:
+\begin{itemize}
+\item $s^{(1)} := \bigl[\frac{7}{5}\bigr]$ (deterministic auxiliary block of length $1$ and weight $\frac{12}{5}$);
+\item $r^{(0)} := [1]$ (length $1 = G_0 - 1$, weight $\eta_0 = 2$);
+\item $r^{(1)} := \bigl[r^{(0)},\; 1 + \alpha_1\bigr]$ with $\alpha_1 := 2\rho - 3 = \frac{1333}{5000}$ (length $2 = G_1 - 1$, weight $\eta_1 = 2\rho$);
+\item $r^{(2)} := \bigl[s^{(1)},\; 1 + \alpha_2,\; s^{(1)}\bigr]$ with $\alpha_2 := 2\rho^2 - \frac{24}{5}$ (length $3 = G_2 - 1$, weight $\eta_2 = 2\rho^2$);
+\item $r^{(3)} := \bigl[r^{(2)},\; 1 + \alpha_3,\; s^{(1)}\bigr]$ with $\alpha_3 := 2\rho^3 - 2\rho^2 - \frac{12}{5}$ (length $5 = G_3 - 1$, weight $\eta_3 = 2\rho^3$);
+\item for $m \ge 4$, let $h^{(1)}, h^{(2)}, h^{(3)}$ be independent copies of $r^{(m-2)}, r^{(m-4)}, r^{(m-3)}$, sample $(A_m, B_m)$ independently as $(a_1, b_1)$ with probability $p$ and $(a_2, b_2)$ with probability $1-p$, and set
+\begin{equation}\label{eq:narayana-rec}
+  r^{(m)} := \bigl[h^{(1)},\; 1 + A_m\eta_{m-2},\; h^{(2)},\; 1 + B_m\eta_{m-2},\; h^{(3)}\bigr].
+\end{equation}
+\end{itemize}
+
+\begin{theorem}[Supergolden Narayana deterministic-horizon randomized GD]\label{thm:narayana-schedule}\evidence{narayana-exact}\uses{thm:unequal-3way,lem:pairwise-gsw,eq:narayana-seq,eq:narayana-3term,eq:narayana-params,eq:narayana-rec}\ReaderCites{grimmer2026randomization,zhang2026breaking}
+For every integer $m \ge 0$, the schedule $r^{(m)}$ defined by \eqref{eq:narayana-params}--\eqref{eq:narayana-rec} has strictly deterministic length $N_m = G_m - 1$ (zero rejection sampling, one coin flip per composition) and is randomized $s$-composable of deterministic weight $\eta_m = 2(16333/10000)^m$.
+Consequently, setting
+\[
+  \beta_{\mathrm{Nar}} := \frac{\log(16333/10000)}{\log\psi} = 1.28347629\ldots > \beta_{\mathrm{Pell}} = 1.28221559\ldots > \frac{32}{25} = 1.280
+\]
+and $C_{\mathrm{Nar}} := \frac{1}{2}(3/\psi)^{\beta_{\mathrm{Nar}}} < 1.254$, for every $d \ge 1$, $L > 0$, $f \in \mathcal{F}_L(\R^d)$ with minimizer $x^\star$, $x_0 \in \R^d$, and $m \ge 0$, gradient descent with schedule $r^{(m)}$ satisfies
+\begin{align*}
+  \E\bigl[f(x_{N_m}) - f^\star\bigr]
+  &\le \frac{C_{\mathrm{Nar}}}{(N_m + 1)^{\beta_{\mathrm{Nar}}}} \cdot \frac{L}{2}\|x_0 - x^\star\|^2, \\
+  \E\!\left[\frac{1}{2L}\|\nabla f(x_{N_m})\|^2\right]
+  &\le \frac{C_{\mathrm{Nar}}}{(N_m + 1)^{\beta_{\mathrm{Nar}}}} \bigl(f(x_0) - f^\star\bigr).
+\end{align*}
+\end{theorem}
+
+\begin{proof}
+We induct on $m \ge 0$.
+First, $s^{(1)} = [\emptyset, 1 + \frac{2}{5}, \emptyset]$ has weight $\frac{12}{5}$ and satisfies $\frac{2}{5}\cdot\frac{12}{5} = \frac{24}{25} \le 1\cdot 1$, so by Lemma~\ref{lem:pairwise-gsw}(a) it is deterministic $s$-composable.
+For the four base cases:
+\begin{itemize}
+\item $r^{(0)} = [\emptyset, 1+0, \emptyset]$ has length $1 = G_0 - 1$ and weight $\eta_0 = 2$ ($0\cdot 2 \le 1\cdot 1$).
+\item $r^{(1)} = [r^{(0)}, 1+\alpha_1, \emptyset]$ has length $2 = G_1 - 1$, weight $2 + 1 + \alpha_1 = 2\rho = \eta_1$, and $\alpha_1\eta_1 \approx 0.871 < 2 = \eta_0\cdot 1$.
+\item $r^{(2)} = [s^{(1)}, 1+\alpha_2, s^{(1)}]$ has length $3 = G_2 - 1$, weight $\frac{24}{5} + \alpha_2 = 2\rho^2 = \eta_2$, and $\alpha_2\eta_2 \approx 2.856 < \frac{144}{25} = 5.76$.
+\item $r^{(3)} = [r^{(2)}, 1+\alpha_3, s^{(1)}]$ has length $5 = G_3 - 1$, weight $\eta_2 + \frac{12}{5} + \alpha_3 = 2\rho^3 = \eta_3$, and $\alpha_3\eta_3 \approx 8.530 < \frac{12}{5}\eta_2 \approx 12.805$.
+\end{itemize}
+Each base case is verified in exact rational arithmetic in the companion verification script, hence is deterministic (and thus randomized) $s$-composable by Lemma~\ref{lem:pairwise-gsw}(a).
+
+For $m \ge 4$, the length of $r^{(m)}$ is deterministically $N_{m-2} + 1 + N_{m-4} + 1 + N_{m-3} = G_{m-2} + G_{m-3} + G_{m-4} - 1 = G_m - 1$ by \eqref{eq:narayana-3term}.
+The block weights are $(\eta_{m-2}, \eta_{m-4}, \eta_{m-3}) = (1, \rho^{-2}, \rho^{-1})\eta_{m-2}$, and $A_m + B_m = s = \rho^2 - 1 - \rho^{-1} - \rho^{-2}$ deterministically, so the total weight is $\rho^2 \eta_{m-2} = \eta_m$.
+Exact rational arithmetic on $(w_1, w_2, w_3) = (1, \rho^{-2}, \rho^{-1})$ with \eqref{eq:narayana-params} verifies all positivity requirements and all seven inequalities in \eqref{eq:unequal-conds} of Theorem~\ref{thm:unequal-3way} strictly (recorded in the companion verification script):
+\begin{gather*}
+  a_2 > 0.4863, \qquad
+  b_1 > 0.6151, \qquad
+  \lambda > 4.1623, \\
+  w_2 w_3 - b_2 W_{23} > 2.98\times 10^{-5}, \qquad
+  C - 1 > 7.9593, \qquad
+  t - 1 > 0.4990, \\
+  \theta K - W_{23} > 0.6089, \qquad
+  W_{23}\!\left(1 - \frac{w_3+b_1}{q}\right) - \theta(w_3+b_1) > 0.2280, \\
+  \theta(C-1)(2-\theta-t) - (1-\theta)^2 > 2.82\times 10^{-4}.
+\end{gather*}
+Hence Theorem~\ref{thm:unequal-3way} implies that $r^{(m)}$ is randomized $s$-composable of deterministic weight $\eta_m$.
+
+Finally, we prove $G_m \le (3/\psi)\psi^m$ for all $m \ge 0$ by induction.
+Since $(4/3)^3 - (4/3)^2 - 1 = -11/27 < 0 < 1/8 = (3/2)^3 - (3/2)^2 - 1$, we have $\frac{4}{3} < \psi < \frac{3}{2}$, which gives $G_0 = 2 < 3/\psi$, $G_1 = 3 = (3/\psi)\psi^1$, and $G_2 = 4 < 3\psi$.
+For $m \ge 3$, \eqref{eq:narayana-seq} and $\psi^3 = \psi^2 + 1$ yield
+\[
+  G_m = G_{m-1} + G_{m-3} \le \frac{3}{\psi}\psi^{m-1} + \frac{3}{\psi}\psi^{m-3} = \frac{3}{\psi}\psi^{m-3}(\psi^2 + 1) = \frac{3}{\psi}\psi^m.
+\]
+Therefore $\eta_m = 2\rho^m = 2\psi^{\beta_{\mathrm{Nar}} m} \ge 2(\psi/3)^{\beta_{\mathrm{Nar}}}(N_m + 1)^{\beta_{\mathrm{Nar}}} = C_{\mathrm{Nar}}^{-1}(N_m + 1)^{\beta_{\mathrm{Nar}}}$, and applying \cite[Theorem~4.1]{grimmer2026randomization} completes the proof.
+\end{proof}\uses{thm:unequal-3way,lem:pairwise-gsw,eq:narayana-seq,eq:narayana-3term,eq:narayana-params,eq:narayana-rec}

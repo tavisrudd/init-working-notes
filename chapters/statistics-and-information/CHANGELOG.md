@@ -1,5 +1,10 @@
 # Statistics and Information: changes
 
+## v0.176.0
+
+- A87 adds the strongly convex mixed minimax results.
+- A88 extends the two-step transition to dimension three, widens the range where randomization helps and gives an asymptotic bound without the logarithmic factor.
+
 ## v0.173.0
 
 A87. Exact Randomized Minimax Stepsize Laws for Smooth Convex Optimization: for smooth convex functions on R^d (d >= 1), proves exact dimension-free one-step randomized minimax stepsize laws and matching one-dimensional Huber Yao duals across all mixed initial potentials theta*(f(x_0)-f(x*)) + (1-theta)*(L/2)*||x_0-x*||^2, certifying minimax optimality of the Grimmer-Shu-Wang exponential law at theta = 1 and beating deterministic Lemniscate by 12.65 percent at theta = 0; proves one-step randomization resistance at 1/4 for objective gap; extends the one-step suboptimality-to-gradient minimax law to all strongly convex smooth classes with a uniform continuous density at condition number 2; and certifies by an exact rational 5-by-5 LDL^T factorization that a single fair coin flip of two-step pure gradient descent achieves 71/1250 = 0.0568, strictly beating deterministic two-step Lemniscate (1/Omega_2^2 approx 0.057708).

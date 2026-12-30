@@ -3,7 +3,7 @@
 
 In this section we extend Grimmer, Shu, and Wang's randomized $s$-composability~\cite[Section~4]{grimmer2026randomization} to unbiased bounded-variance stochastic gradients and combine it with Bai and Zhou's variance-budget splitting and primitive--dominant (PD) composition~\cite[Section~3]{bai2026nearoptimal} to prove an exact exponent-level phase transition at $\alpha_c = 1/2$.
 
-Throughout this section we rescale so that $L = 1$, $x^\star = 0$, $f(0) = 0$, and $\bar\sigma := \sigma / L$, restoring $L$ and $D$ in Theorem~\ref{thm:asymptotic-phase-transition}, and we use the superscript $^*$ for the Fenchel conjugate. For a $1$-smooth convex function $f$, recall from~\cite[Section~4.1]{grimmer2026randomization} the convex function $\phi := (f^* - \frac{1}{2}\|\cdot\|^2)^*$, its Fenchel--Young gap $D_f(x, y) := \phi(x) + \phi^*(y) - \langle x, y \rangle \ge 0$, and $x^+ := x - \nabla f(x)$, which satisfies $\phi(x^+) = f(x) - \frac{1}{2}\|\nabla f(x)\|^2$ and $\nabla f(x) \in \partial \phi(x^+)$.
+Throughout this section we rescale so that $L = 1$, $x^\star = 0$, $f(0) = 0$, and $\bar\sigma := \sigma / L$, restoring $L$ and $D$ in Theorems~\ref{thm:asymptotic-phase-transition} and~\ref{thm:asymptotic-phase-transition-nolog}, and we use the superscript $^*$ for the Fenchel conjugate. For a $1$-smooth convex function $f$, recall from~\cite[Section~4.1]{grimmer2026randomization} the convex function $\phi := (f^* - \frac{1}{2}\|\cdot\|^2)^*$, its Fenchel--Young gap $D_f(x, y) := \phi(x) + \phi^*(y) - \langle x, y \rangle \ge 0$, and $x^+ := x - \nabla f(x)$, which satisfies $\phi(x^+) = f(x) - \frac{1}{2}\|\nabla f(x)\|^2$ and $\nabla f(x) \in \partial \phi(x^+)$.
 
 \begin{definition}[Noise-shifted $s$-composability potential]
 \label{def:shifted-potential}
@@ -83,7 +83,7 @@ Let $(A, B)$ be sampled according to Grimmer, Shu, and Wang's simple composition
 \label{eq:3way-var}
 q_h \;\le\; w_1 q_1 + w_2 q_2 + w_3 q_3 + C_{\mathrm{comp}},
 \end{equation}
-where $\lambda := (q - 1)(b_1 q - a_1 - 2)$, $w_1 = q^{-2} \approx 0.06040$, $w_2 = q^{-2}\bigl(p((2+a_1)^2 + \lambda(1+b_1)) + (1-p)\frac{q^2}{(2+b_2)^2}\bigr) \approx 0.33716$, $w_3 = 1$, and $C_{\mathrm{comp}} > 0$ is an explicit universal constant independent of $\eta, q_1, q_2, q_3, d, L, \sigma$.
+where $\lambda := (q - 1)(b_1 q - a_1 - 2)$, $w_1 = q^{-2} \approx 0.06040$, $w_2 = q^{-2}\bigl(p((2+a_1)^2 + \lambda(1+b_1)) + (1-p)\frac{q^2}{(2+b_2)^2}\bigr) \approx 0.33716$, $w_3 = 1$, and $C_{\mathrm{comp}} > 0$ is a universal constant (computable from $M_2$ and $C_W$) independent of $\eta, q_1, q_2, q_3, d, L, \sigma$.
 \uses{def:shifted-potential,lem:noisy-pairwise}\ReaderCites{grimmer2026randomization}
 \end{lemma}
 
@@ -179,3 +179,46 @@ Substituting $M = \Theta(N^{\frac{2\alpha - 1}{2\beta - 1}})$ balances both expo
 \end{itemize}
 \end{proof}
 \uses{cor:hh-resistance,thm:threshold-law,lem:bounded-var-rand-blocks,eq:rand-exponent}\ReaderCites{bai2026nearoptimal,ye2026silver,dambrosio2026sgd}
+
+\begin{theorem}[Log-free exponent-level SGD phase transition]
+\label{thm:asymptotic-phase-transition-nolog}\evidence{verify_rso3_rso4}
+Under the hypotheses of Theorem~\ref{thm:asymptotic-phase-transition} (and in fact for every dimension $d \ge 1$), for every $\alpha > 1/2$ and every $N \ge 1$, there exists a randomized stepsize schedule of length $N$ achieving
+\begin{equation}
+\label{eq:rand-exponent-nolog}
+\sup_{p \in \mathcal{P}(L, D, \sigma^2)} \E[f(x_N) - f(x^\star)] \;\le\; C\, L D^2\, N^{-\min\!\left\{\beta,\; \frac{\beta + (2\beta - 2)\alpha}{2\beta - 1}\right\}},
+\end{equation}
+for a constant $C > 0$ depending only on $c_0$ (uniform in $\alpha > 1/2$, $N \ge 1$, and $d \ge 1$, with no logarithmic factor).
+\uses{thm:asymptotic-phase-transition,lem:bounded-var-rand-blocks}\ReaderCites{bai2026nearoptimal,grimmer2026randomization}
+\end{theorem}
+
+\begin{proof}
+Set $M := \lfloor N^{\frac{2\alpha - 1}{2\beta - 1}} \rfloor$. Note that $C_L \ge 1$ by Lemma~\ref{lem:bounded-var-rand-blocks} at $\tau = 1$. If $\alpha \ge \beta$, or if $1/2 < \alpha < \beta$ and $M > N/8$: for bounded $N < \lceil C_L \rceil$, fall back to the linearly decaying HH suffix of length $N$ defined below (absorbed into $C$); otherwise choose $\tau = \Theta(N^\beta)$ so that $|R(\tau)| \le N$ and run a single block $R(\tau)$ (padded with zeros if needed). As in Theorem~\ref{thm:asymptotic-phase-transition}, this gives $O(L D^2 (N^{-\beta} + N^{\beta - 2\alpha}))$, which is $O(L D^2 N^{-\min\{\beta, \frac{\beta + (2\beta - 2)\alpha}{2\beta - 1}\}})$ uniformly in $\alpha$ because $M > N/8$ implies $N^{\frac{2\beta - 2\alpha}{2\beta - 1}} < 8$ and hence $N^{2\beta - 2\alpha} < 8^{2\beta - 1}$.
+
+Now assume $1/2 < \alpha < \beta$ and $1 \le M \le N/8$ (so $N \ge 8$). Set $m := \lfloor N/2 \rfloor \ge 4$ and $K := \lfloor N/(4M) \rfloor \ge 2$.
+\begin{enumerate}
+\item \emph{Linearly decaying HH suffix $B$ (length $m$):} Define $h_i := \frac{m - i}{m} \in (0, 1]$ for $i = 0, \dots, m - 1$. Since $\mathrm{cap}(D_{i+1}) \ge 3/2 > 1$, $B$ is a pure HH schedule. Writing $r := m - i \in \{1, \dots, m\}$, we have $D_{m - r} = 1 + 2\sum_{t=1}^r \frac{t}{m} = 1 + \frac{r(r + 1)}{m}$, so $D_0(B) = m + 2 > N/2$ and
+\[
+\nu(B) = \sum_{r=1}^m \frac{(r/m)^2}{1 + (r - 1)r/m} \le \frac{1}{m^2} + \frac{1}{m}\sum_{r=2}^m \frac{r}{r - 1} \le 2 - \frac{2}{m} + \frac{1}{m^2} < 2.
+\]
+\item \emph{Linearly growing PD block sizes:} For $k = 1, \dots, K$, set $M_k := \lceil \frac{k}{K} M \rceil$. Whenever $M_k < C_L$, set $R_k := \emptyset$ ($\tau_k := 1$, $|R_k| + 1 = 1 \le M_k$, $q_\emptyset = 0$, permitted by~\cite[Definition~3.3]{bai2026nearoptimal}); otherwise take $R_k := R(\tau_k)$ from Lemma~\ref{lem:bounded-var-rand-blocks} with $\tau_k := (M_k / C_L)^\beta \ge 1$ (so $|R_k| + 1 \le M_k$). Thus $C_L^{-\beta} M_k^\beta \le \tau_k \le M_k^\beta$ for every $k = 1, \dots, K$. Prepend $R_1, \dots, R_K$ sequentially onto $B$ via Bai--Zhou's PD join~\cite[Definition~3.3 and Theorem~3.4(iii)]{bai2026nearoptimal}. The total length is at most $m + \sum_{k=1}^K M_k \le \frac{N}{2} + \frac{K + 1}{2}M + K \le \frac{15}{16}N < N$; pad with zero steps to length $N$.
+\item \emph{Exact growth of $D_0$ and log-free bound on $\nu$:} Let $(D_0^{(k)}, \nu^{(k)})$ denote the parameters after $k$ PD joins, starting from $(D_0^{(0)}, \nu^{(0)}) = (m + 2, \nu(B))$. By Bai--Zhou's exact PD-join formulas~\cite[eqs.~(3.7)--(3.8)]{bai2026nearoptimal},
+\[
+s_k = 1 + \frac{2\tau_k}{1 + \sqrt{1 + 8\tau_k / D_0^{(k-1)}}} \le 1 + \min\!\Bigl(\tau_k,\; \sqrt{\tfrac{1}{2}\tau_k D_0^{(k-1)}}\Bigr),
+\qquad D_0^{(k)} > D_0^{(k-1)} + 2\tau_k.
+\]
+Hence $D_0^{(k-1)} \ge \frac{N}{2} + c_1'(\frac{M}{K})^\beta (k - 1)^{\beta + 1}$ for all $k \ge 1$ (with $c_1' := \frac{2 C_L^{-\beta}}{\beta + 1}$), and in particular $D_0^{(K)} \ge c_1' (\frac{M}{K})^\beta K^{\beta + 1} = \Omega(N M^{\beta - 1})$. Using $(a + b)^2 \le 2a^2 + 2b^2$ on $s_k^2$ and $D_0^{(k)} > \max\{D_0^{(k-1)}, 2\tau_k\}$, each PD join increases $\nu$ by
+\begin{align*}
+\nu^{(k)} - \nu^{(k-1)}
+&= \frac{\tau_k^2 (q_{R_k} + 1)}{D_0^{(k)}} + \frac{s_k^2}{D_0^{(k-1)}} \\
+&\le \frac{2}{D_0^{(k-1)}} + (C_q + 3)\min\!\left(\frac{\tau_k^2}{D_0^{(k-1)}},\; \tau_k\right).
+\end{align*}
+For $k = 1$, the second branch of the minimum gives $\nu^{(1)} - \nu^{(0)} \le \frac{4}{N} + (C_q + 3)M^\beta = O(M^\beta)$ uniformly for all $1 \le M \le N/8$. For $k \ge 2$, the first branch together with $M_k^{2\beta} \le 2^{2\beta}((\frac{k}{K}M)^{2\beta} + 1)$ and $\frac{k^{2\beta}}{(k-1)^{\beta+1}} \le 2^{\beta+1} k^{\beta-1}$ yields
+\begin{align*}
+\sum_{k=2}^K \bigl(\nu^{(k)} - \nu^{(k-1)}\bigr)
+&\le \frac{4 K}{N} + (C_q + 3)\Bigl(\frac{2^{2\beta} K}{N/2} + \frac{2^{3\beta+1}}{c_1'}\Bigl(\frac{M}{K}\Bigr)^\beta \sum_{k=2}^K k^{\beta - 1}\Bigr) \\
+&= O\!\left(1 + \Bigl(\frac{M}{K}\Bigr)^\beta (K + 1)^\beta\right) = O(M^\beta),
+\end{align*}
+since $\beta > 1$ and $K \ge 2$. Therefore $\nu(h) \le 2 + O(M^\beta) = O(M^\beta)$ with no logarithmic factor. Substituting $D_0(h) = \Omega(N M^{\beta - 1})$ and $\nu(h) = O(M^\beta)$ into~\cite[Theorem~3.4(iii)]{bai2026nearoptimal} with $M = \lfloor N^{\frac{2\alpha - 1}{2\beta - 1}} \rfloor$ gives~\eqref{eq:rand-exponent-nolog}.
+\end{enumerate}
+\end{proof}
+\uses{thm:asymptotic-phase-transition,lem:bounded-var-rand-blocks,eq:rand-exponent-nolog}\ReaderCites{bai2026nearoptimal}
