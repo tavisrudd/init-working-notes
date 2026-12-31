@@ -22,10 +22,10 @@ Tavis Rudd · Working notes · December 2026
 - **[Part F. Harmonic Analysis and Interpolation](#part-f-harmonic-analysis-and-interpolation)** · 24 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/harmonic-analysis-and-interpolation.pdf)
 - **[Part G. Arithmetic Geometry and Representation Theory](#part-g-arithmetic-geometry-and-representation-theory)** · 38 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
 - **[Part H. Observation, Inference and Dynamics](#part-h-observation-inference-and-dynamics)** · 26 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf)
-- **[Part I. Periods and Algebraic Geometry](#part-i-periods-and-algebraic-geometry)** · 4 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/periods-and-algebraic-geometry.pdf)
+- **[Part I. Periods and Algebraic Geometry](#part-i-periods-and-algebraic-geometry)** · 5 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/periods-and-algebraic-geometry.pdf)
 - **[Part Z. Syntheses and Compressions](#part-z-syntheses-and-compressions)** · 4 chapters
 
-367 chapters in all.
+368 chapters in all.
 <!-- end -->
 
 [TeX source](main.tex) · [Build](#build)
@@ -422,10 +422,11 @@ This volume collects theorems with complete proofs, one topic to a chapter. Each
 
 ### Part I. Periods and Algebraic Geometry
 
-1. **[A Unique Singleton Among the Orientation Fields of a K3 Pencil](https://tavisrudd.github.io/init-working-notes/periods-and-algebraic-geometry.pdf#page=6).** In the K3 pencil for five observations, the orientation field at zero occurs only there, and every other attained field occurs at infinitely many rational parameters.
-2. **[Counting Attractors in the Kurtosis Pencil](https://tavisrudd.github.io/init-working-notes/periods-and-algebraic-geometry.pdf#page=13).** We count primitive Hodge charges up to sign by norm, and study their possible collision spectrum in the kurtosis pencil.
-3. **[Seven Derivatives Determine the Scale of a Period Metric](https://tavisrudd.github.io/init-working-notes/periods-and-algebraic-geometry.pdf#page=19).** For a regular weight-three period curve with four one-dimensional Hodge components, derivatives through order seven recover the missing metric scale. Six can fail.
-4. **[Every p-Rank Occurs on Smooth Cubic Threefolds in Odd Characteristic](https://tavisrudd.github.io/init-working-notes/periods-and-algebraic-geometry.pdf#page=26).** Over any algebraically closed field of odd characteristic p, the smooth cubic threefolds whose intermediate Jacobian has p-rank f have a moduli component of dimension 5 + f for each f from 0 to 5.
+1. **[A Unique Singleton Among the Orientation Fields of a K3 Pencil](https://tavisrudd.github.io/init-working-notes/periods-and-algebraic-geometry.pdf#page=7).** In the K3 pencil for five observations, the orientation field at zero occurs only there, and every other attained field occurs at infinitely many rational parameters.
+2. **[Counting Attractors in the Kurtosis Pencil](https://tavisrudd.github.io/init-working-notes/periods-and-algebraic-geometry.pdf#page=14).** We count primitive Hodge charges up to sign by norm, and study their possible collision spectrum in the kurtosis pencil.
+3. **[Seven Derivatives Determine the Scale of a Period Metric](https://tavisrudd.github.io/init-working-notes/periods-and-algebraic-geometry.pdf#page=20).** For a regular weight-three period curve with four one-dimensional Hodge components, derivatives through order seven recover the missing metric scale. Six can fail.
+4. **[Every p-Rank Occurs on Smooth Cubic Threefolds in Odd Characteristic](https://tavisrudd.github.io/init-working-notes/periods-and-algebraic-geometry.pdf#page=27).** Over any algebraically closed field of odd characteristic p, the smooth cubic threefolds whose intermediate Jacobian has p-rank f have a moduli component of dimension 5 + f for each f from 0 to 5.
+5. **[Dimension of the p-Rank Strata of Cubic Threefolds](https://tavisrudd.github.io/init-working-notes/periods-and-algebraic-geometry.pdf#page=40).** Over an algebraically closed field of odd characteristic p, every component of the smooth cubic threefold locus of intermediate-Jacobian p-rank f has dimension 5 + f in moduli and generic a-number at most two for each f from 0 to 5.
 
 ### Part Z. Syntheses and Compressions
 
