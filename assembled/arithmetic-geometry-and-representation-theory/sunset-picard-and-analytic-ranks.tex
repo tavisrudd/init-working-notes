@@ -1,0 +1,357 @@
+\part{Odd-Convolution Tate-Pole Bounds, Sunset K3 Picard Ranks, and Five-Edge Calabi–Yau Analytic Ranks}\label{part:sunset-picard-and-analytic-ranks}
+\begingroup
+\newcommand{\F}{\mathbb F}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\GG}{\mathbb G}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Fr}{\operatorname{Fr}}
+\newcommand{\Frob}{\operatorname{Frob}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Spec}{\operatorname{Spec}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\begin{abstract}
+For the smooth projective equal-mass $n$-edge sunset Calabi--Yau $(n-2)$-fold $X_s/\mathbb{Q}$ ($n\in\{4,5\}$, $s\in\mathbb{Q}\setminus\Sigma_n$) obtained by compactifying $(1+\sum_{i=1}^{n-1}x_i)(1+\sum_{i=1}^{n-1}x_i^{-1})=s$ in the permutohedral toric variety $P_{n-1}$ (followed for $n=5$ by the Hulek--Verrill small resolution along thirty boundary double points), we prove unconditionally that the $S_n$-alternating projector $e_{n,\operatorname{sgn}}$ annihilates all boundary and non-middle cohomology and collapses the Frobenius traces of $M_s=e_{4,\operatorname{sgn}}H^2(X_s)$ and $W_s=e_{5,\operatorname{sgn}}H^3(X_s)$ into single $O(q)$ Chebyshev--Kloosterman moments. For $n=4$, we prove $(1-e_{4,\operatorname{sgn}})H^2(X_s)(1)\cong\mathbb{Q}_\ell^{\oplus 16}\oplus\mathbb{Q}_\ell(\chi_{s(s-4)})^{\oplus 3}$ and $\det(M_s)=\chi_{(s-4)(s-16)}\chi_{\mathrm{cyc}}^{-3}$ (forcing $\rho_{\mathrm{alt}}^{\mathbb{Q}}(X_s)=0$ unconditionally for $s<4$ or $s>16$), establish universal good reduction at $p=2$ for odd masses and odd $s$ (and at $p=3$ for $s\equiv 2\pmod 3$), and determine exact tame conductors $N(M_{-1})=85$, $N(M_5)=275$, and $N(M_{11})=4235$. Conditional on the pinned external Lean~4 development \texttt{constantterm/gln} (commit \texttt{2e2c0bfd\allowbreak d88ec0fd\allowbreak 0bc137d3\allowbreak b503558a\allowbreak eb2d7474}), we introduce an odd-convolution Weil--Mestre kernel $h=\phi*\phi$ with $\widehat{h}\le 0$ on $\mathbb{R}$ and $\widehat{h}(i/2)>0$ to bound Tate-pole multiplicities, certifying in $40$-digit outward-rounded interval arithmetic at $L=8.0$ the exact Picard ranks $\rho(X_{5,\mathbb{Q}})=\rho(X_{11,\mathbb{Q}})=16$ and $\rho(X_{-1,K})=16$ for $K\in\{\mathbb{Q}(\sqrt{-3}),\mathbb{Q}(\sqrt{-4}),\mathbb{Q}(\sqrt{-8})\}$ (plus a calibration check $\rho_{\mathrm{alt}}^K(X_1)<2$ on the singular K3 fibre $s=1$ over $K=\mathbb{Q}(\sqrt{-3})$, where $\rho(X_{1,K})=20$ already holds unconditionally). For $n=5$, the even Mestre explicit formula at $L=8.0$ (using $\mathbb{F}_p$ traces for $p\le 2980$ and $\mathbb{F}_{p^2}$ traces for $p\le 53$, computed via Chebyshev--Kloosterman moments in double precision with $<10^{-3}$ integrality checks and evaluated in $40$-digit outward-rounded interval arithmetic) certifies $r_{\mathrm{an}}(W_{-7})\le -0.0290+0.1069\,a_2(W_{-7})$, $r_{\mathrm{an}}(W_{17})\le 0.3209+0.1069\,a_2(W_{17})$, and $r_{\mathrm{an}}(W_5)\le 0.4339+0.1069\,a_2(W_5)$ under $W_s^{I_2}=0$ (and $a_5(W_5)\le 3$).
+\end{abstract}
+\section{Introduction}\label{sec:sunset-picard-and-analytic-ranks--intro}\ReaderFocus{thm:sunset-picard-and-analytic-ranks--sunset-k3-picard-ranks}
+The equal-mass $n$-edge sunset hypersurface $X_s^\circ \subset \GG_m^{n-1}$ defined by $(1+\sum_{i=1}^{n-1} x_i)(1+\sum_{i=1}^{n-1} x_i^{-1})=s$ compactifies in the permutohedral toric variety $P_{n-1}$ (followed for $n=5$ by the Hulek--Verrill small resolution along $30$ boundary double points) to a smooth projective Calabi--Yau $(n-2)$-fold $X_s/\Q$ for $s\in\Q\setminus\Sigma_n$, where $\Sigma_4=\{0,4,16\}$ and $\Sigma_5=\{0,1,9,25\}$. Because the holomorphic $(n-2)$-form transforms by the sign character of the coordinate permutation group $S_n$, the alternating projector $e_{n,\sgn} = \frac{1}{n!}\sum_{\sigma\in S_n}\sgn(\sigma)[\sigma]$ isolates the rank-$3$ weight-$2$ K3 motive $M_s = e_{4,\sgn} H^2(X_s)$ for $n=4$ and the rank-$4$ weight-$3$ Calabi--Yau threefold motive $W_s = e_{5,\sgn} H^3(X_s)$ for $n=5$.
+
+This chapter establishes unconditional geometric and finite-field trace foundations for $M_s$ and $W_s$, and then deduces certified exact Picard ranks for $4$-edge sunset K3 fibres and certified conductor-parametrized analytic-rank bounds for $5$-edge sunset Calabi--Yau threefolds conditional on the pinned external Lean~4 development \texttt{constantterm/gln} at commit \texttt{2e2c0bfd\allowbreak d88ec0fd\allowbreak 0bc137d3\allowbreak b503558a\allowbreak eb2d7474}~\cite{sunset-picard-and-analytic-ranks--ConstantTermGLN}:
+\begin{enumerate}
+\item \emph{Permutohedral boundary vanishing and Chebyshev--Kloosterman traces (unconditional).} For $n\in\{4,5\}$, the alternating projector annihilates all boundary cohomology $e_{n,\sgn} H^*_c(D_s)=0$ and all non-middle cohomology of $X_s$, with $\#D_s(\F_p)=20p-10$ for $n=4$ (Proposition~\ref{prop:sunset-picard-and-analytic-ranks--boundary-vanishing}). Combining Grothendieck--Lefschetz with Hasse--Davenport collapses $\Tr(\Frob_q\mid M_s)$ and $-\Tr(\Frob_q\mid W_s)$ into single $O(q)$ Chebyshev--Kloosterman moments (Theorem~\ref{thm:sunset-picard-and-analytic-ranks--chebyshev-kloosterman}).
+\item \emph{Non-alternating Picard decomposition, $F_\infty$-parity, and tame conductors (unconditional).} For $n=4$, the $19$-dimensional algebraic complement decomposes as $(1-e_{4,\sgn})H^2(X_s)(1)\cong \Q_\ell^{\oplus 16}\oplus \Q_\ell(\chi_{s(s-4)})^{\oplus 3}$, and $\det(M_s)=\chi_{(s-4)(s-16)}\chi_{\mathrm{cyc}}^{-3}$ forces $\rho_{\mathrm{alt}}^\Q(X_s)=0$ unconditionally whenever $s<4$ or $s>16$ (Theorem~\ref{thm:sunset-picard-and-analytic-ranks--non-alt-galois}). Every odd-mass $4$-edge sunset K3 at odd $s$ has good reduction at $p=2$, and equal-mass fibres with $s\equiv 2\pmod 3$ also have good reduction at $p=3$, yielding exact tame conductors $N(M_{-1})=85$, $N(M_5)=275$, and $N(M_{11})=4235$ (Proposition~\ref{prop:sunset-picard-and-analytic-ranks--tame-conductors}).
+\item \emph{Odd-convolution Tate-pole bound and certified K3 Picard ranks (conditional on pinned \texttt{constantterm/gln}).} Convolving the odd seed $\phi(y)=\sin(2\pi y/L)\mathbf{1}_{|y|\le L/2}$ with itself produces an even $C^2$ kernel $h=\phi*\phi$ with $\widehat{h}(\gamma)\le 0$ on $\R$ and $\widehat{h}(i/2)>0$, giving an explicit upper bound on the Tate-pole multiplicity $t=\dim_{\Q_\ell}(V(1))^{G_\Q}$ under GRH (Lemma~\ref{lem:sunset-picard-and-analytic-ranks--odd-convolution-tate}). Certified $40$-digit outward-rounded interval evaluation at $L=8.0$ yields exact Picard ranks $\rho(X_{5,\Q})=\rho(X_{11,\Q})=16$ and $\rho(X_{-1,K})=16$ for $K\in\{\Q(\sqrt{-3}),\Q(\sqrt{-4}),\Q(\sqrt{-8})\}$, together with the calibration check $\rho_{\mathrm{alt}}^K(X_1)<2$ on the singular K3 fibre $s=1$ over $K=\Q(\sqrt{-3})$ (where $\rho(X_{1,K})=20$ holds unconditionally) (Theorem~\ref{thm:sunset-picard-and-analytic-ranks--sunset-k3-picard-ranks}).
+\item \emph{Certified analytic-rank bounds for $5$-edge sunset CY3s (conditional on pinned \texttt{constantterm/gln}).} Evaluating Mestre's explicit formula at $L=8.0$ (with $\F_p$ traces for $p\le 2980$ and $\F_{p^2}$ traces for $p\le 53$, computed via Chebyshev--Kloosterman moments in double precision with $<10^{-3}$ integrality checks and evaluated in $40$-digit outward-rounded interval arithmetic) yields conductor-parametrized upper bounds on $r_{\mathrm{an}}(W_s)=\ord_{s=2} L(W_s,s)$ at $s\in\{-7,17,5\}$ under $W_s^{I_2}=0$ and (at $s=5$) $a_5(W_5)\le 3$ (Theorem~\ref{thm:sunset-picard-and-analytic-ranks--sunset-cy3-analytic-ranks}), giving $r_{\mathrm{an}}(W_{-7})=0$ for $a_2(W_{-7})\le 9$, $r_{\mathrm{an}}(W_{17})=0$ for $a_2(W_{17})\le 6$, and $r_{\mathrm{an}}(W_5)=0$ for $a_2(W_5)\le 5$.
+\end{enumerate}
+
+\subsection*{Related work}
+The permutohedral compactification and small resolution of equal-mass sunset varieties are due to Verrill~\cite{sunset-picard-and-analytic-ranks--Verrill96} and Hulek--Verrill~\cite{sunset-picard-and-analytic-ranks--HulekVerrill05} (see also~\cite{sunset-picard-and-analytic-ranks--RuddSunsetRational}). The $S_d$-alternating Frobenius trace method via toric boundary vanishing and Kloosterman moments was introduced for the Hulek--Verrill fourfold by Long~\cite{sunset-picard-and-analytic-ranks--Long261211296}; Theorem~\ref{thm:sunset-picard-and-analytic-ranks--chebyshev-kloosterman} gives the explicit $n=4,5$ Chebyshev--Kloosterman specialization for arbitrary $s\in\Q\setminus\Sigma_n$. Kloosterman moments at the singular fibre $s=1$ were studied by Broadhurst~\cite{sunset-picard-and-analytic-ranks--Broadhurst16}. The Tate conjecture for K3 surfaces over number fields is due to Andr\'e~\cite{sunset-picard-and-analytic-ranks--Andre96}, and the explicit-formula method for conductors and analytic ranks is due to Mestre~\cite{sunset-picard-and-analytic-ranks--Mestre86}. In a bounded search, no earlier source was located for the odd-convolution Tate-pole Picard-rank certificates of Theorem~\ref{thm:sunset-picard-and-analytic-ranks--sunset-k3-picard-ranks} or the conductor-parametrized $5$-edge sunset CY3 analytic-rank bounds of Theorem~\ref{thm:sunset-picard-and-analytic-ranks--sunset-cy3-analytic-ranks}.
+
+\section{Chebyshev--Kloosterman traces, Picard decomposition, and tame conductors}\label{sec:sunset-picard-and-analytic-ranks--kloosterman-traces}\ReaderFocus{thm:sunset-picard-and-analytic-ranks--chebyshev-kloosterman}
+
+For $n\in\{4,5\}$ and a parameter $s\in\Q\setminus\{0\}$, let $X_s^\circ\subset\GG_m^{n-1}$ be the affine equal-mass $n$-edge sunset hypersurface
+\begin{equation}\label{eq:sunset-picard-and-analytic-ranks--sunset-torus}
+  \Bigl(1 + \sum_{i=1}^{n-1} x_i\Bigr)\Bigl(1 + \sum_{i=1}^{n-1} x_i^{-1}\Bigr) = s,
+\end{equation}
+and let $X_s$ denote its compactification in the permutohedral toric $(n-1)$-fold $P_{n-1}$ (for $n=4$), or the Hulek--Verrill small resolution of that closure along the thirty boundary double points of type $(2,1,2)$ (for $n=5$)~\cite{sunset-picard-and-analytic-ranks--HulekVerrill05,sunset-picard-and-analytic-ranks--RuddSunsetRational}. Let $\Sigma_4=\{0,4,16\}$ and $\Sigma_5=\{0,1,9,25\}$ be the singular loci of~\eqref{eq:sunset-picard-and-analytic-ranks--sunset-torus}. For $s\in\Q\setminus\Sigma_n$, $X_s/\Q$ is a smooth projective Calabi--Yau $(n-2)$-fold (a K3 surface for $n=4$, a Calabi--Yau threefold for $n=5$) carrying a $\Q$-rational action of the symmetric group $S_n$ permuting the $n$ homogeneous coordinates $(x_0:x_1:\dots:x_{n-1})$ with $x_0=1$. Define the $S_n$-alternating projector
+\begin{equation}\label{eq:sunset-picard-and-analytic-ranks--alt-projector}
+  e_{n,\sgn} := \frac{1}{n!}\sum_{\sigma\in S_n} \sgn(\sigma)\,[\sigma] \in \Q[\End_\Q(X_s)],
+\end{equation}
+and set $M_s := e_{4,\sgn} H^2(X_{s,\bar\Q},\Q_\ell)$ (rank $3$, weight $2$) for $n=4$ and $W_s := e_{5,\sgn} H^3(X_{s,\bar\Q},\Q_\ell)$ (rank $4$, weight $3$) for $n=5$.
+
+\begin{proposition}[Permutohedral boundary vanishing]\label{prop:sunset-picard-and-analytic-ranks--boundary-vanishing}
+Let $n\in\{4,5\}$, let $s\in\Q\setminus\Sigma_n$, and let $D_s := X_s\setminus X_s^\circ$ be the boundary divisor. For every prime $p$ of good reduction of $X_s$ and every prime $\ell\neq p$:
+\begin{enumerate}
+\item $e_{n,\sgn} H^i_c(D_{s,\bar\F_p},\Q_\ell) = 0$ for all $i\ge 0$, and $e_{n,\sgn} H^i(X_{s,\bar\F_p},\Q_\ell) = 0$ for all $i\neq n-2$;
+\item for $n=4$, the total boundary point count over $\F_p$ is $\#D_s(\F_p) = 20p - 10$.
+\end{enumerate}
+\uses{eq:sunset-picard-and-analytic-ranks--sunset-torus,eq:sunset-picard-and-analytic-ranks--alt-projector}
+\ReaderCites{sunset-picard-and-analytic-ranks--HulekVerrill05,sunset-picard-and-analytic-ranks--Long261211296}
+\end{proposition}
+\begin{proof}
+The toric boundary of $P_{n-1}$ is stratified by ordered set partitions $\Pi=(B_1,\dots,B_r)$ of $\{1,\dots,n\}$ with $r\ge 2$. On the stratum $O_\Pi \cong \prod_{j=1}^r (\GG_m^{B_j}/\GG_m)$, the closure equation~\eqref{eq:sunset-picard-and-analytic-ranks--sunset-torus} reduces to $F_\Pi G_\Pi = 0$, where $F_\Pi = \sum_{i\in B_1} x_i$ and $G_\Pi = \sum_{i\in B_r} x_i^{-1}$. Write $D_\Pi = \{F_\Pi G_\Pi = 0\}\subset O_\Pi$.
+
+Whenever $|B_1|=1$ and $|B_r|=1$, both $F_\Pi$ and $G_\Pi$ are nonvanishing monomials, so $D_\Pi=\emptyset$. Whenever $|B_1|=2$, the zero locus $\{F_\Pi=0\}$ sets the ratio of the two coordinates in $B_1$ equal to $-1$, which is fixed pointwise by the transposition $\tau\in S_{B_1}$; hence $\tau^*$ acts as the identity on $H^*_c(\{F_\Pi=0\})$, while $e_{n,\sgn}\tau = -e_{n,\sgn}$, forcing $e_{n,\sgn} H^*_c(\{F_\Pi=0\})=0$. The symmetric argument applies whenever $|B_r|=2$ to $\{G_\Pi=0\}$, and also to $\{F_\Pi=G_\Pi=0\}$ whenever $|B_1|=2$ or $|B_r|=2$.
+
+For $n=4$, the remaining nonempty strata have $(|B_1|,|B_2|)\in\{(3,1),(1,3)\}$. On $(3,1)$, $G_\Pi\neq 0$ and $D_\Pi=\{x_1+x_2+x_3=0\}\subset \GG_m^3/\GG_m \cong \PP^1\setminus\{0,-1,\infty\}$, with $S_3$ permuting the three punctures. Thus $H^2_c(D_\Pi)$ is trivial and $H^1_c(D_\Pi)$ is the standard $2$-dimensional representation of $S_3$, neither containing $\sgn_{S_3}$; hence $e_{4,\sgn} H^*_c(D_\Pi)=0$. Summing point counts over all $n=4$ strata: $8$ strata of types $(3,1),(1,3)$ contribute $8(p-2)$; $6$ strata of type $(2,2)$ each give two copies of $\GG_m$ meeting at $(-1,-1)$, contributing $6(2p-3)$; and $24$ strata of types $(2,1,1),(1,1,2)$ each give a single point, contributing $24$. Thus $\#D_s(\F_p) = 8(p-2)+6(2p-3)+24 = 20p-10$.
+
+For $n=5$, the remaining nonempty strata have $|B_1|\in\{3,4\}$ or $|B_r|\in\{3,4\}$, together with the thirty exceptional $\PP^1$s of the small resolution over the $\frac{5!}{2!1!2!}=30$ boundary nodes of type $(2,1,2)$ (each locally $(1+u_1)(1+u_4)-su_2u_3=0$, resolved $S_5$-equivariantly by blowing up the $S_5$-invariant Weil divisor $\{F=0\}\cap\bigcup D_{(2,3)}$). On the strata of types $(3,2)$, $(2,3)$, $(3,1,1)$, and $(1,1,3)$, the $S_3$ argument already proved for $n=4$ applies directly to the $3$-element outer block (since $e_{5,\sgn}$ restricts on $S_3\times S_2$ to $e_{3,\sgn}\otimes e_{2,\sgn}$ and on the $3$-block of $(3,1,1),(1,1,3)$ to $e_{3,\sgn}$), annihilating $e_{5,\sgn} H^*_c(D_\Pi)$. On each of the thirty exceptional $\PP^1$s, every transposition in $S_{B_1}\times S_{B_3}$ stabilizes the $\PP^1$ and hence acts trivially on $H^*(\PP^1)=\Q_\ell\oplus\Q_\ell(-1)$, so $e_{5,\sgn}$ annihilates it. On $(4,1)$ (and symmetrically $(1,4)$), $D_\Pi = \{x_1+x_2+x_3+x_4=0\}\subset\GG_m^4/\GG_m \cong \PP^2\setminus\{4\text{ lines in general position}\}$. By Poincar\'e duality, $H^4_c(D_\Pi)\cong\Q_\ell(-2)$ is trivial, $H^3_c(D_\Pi)\cong H^1(D_\Pi)^\vee(-2)$ is the standard $3$-dimensional representation of $S_4$ (generated by $\dd\log(x_i/x_j)$), and $H^2_c(D_\Pi)\cong H^2(D_\Pi)^\vee(-2)$ is a quotient of $\bigwedge^2\mathrm{std}_3 \cong \mathrm{std}_3\otimes\sgn_{S_4}$; none contains $\sgn_{S_4}$. By excision on the stratification, $e_{n,\sgn} H^*_c(D_s)=0$. Finally, for $X_s$ a smooth projective K3 surface ($n=4$) or CY3 ($n=5$), $H^0(X_s)$ and $H^{2n-4}(X_s)$ are $S_n$-trivial, $H^1=H^{2n-5}=0$, and for $n=5$ every divisor class in $H^2(X_s)$ is supported on the boundary or toric ambient classes across the smooth family~\cite{sunset-picard-and-analytic-ranks--HulekVerrill05}, which carry no $\sgn_{S_5}$ summand; by Poincar\'e duality $e_{5,\sgn} H^4(X_s)=0$ as well.
+\end{proof}
+\uses{eq:sunset-picard-and-analytic-ranks--sunset-torus,eq:sunset-picard-and-analytic-ranks--alt-projector}
+
+\begin{theorem}[Chebyshev--Kloosterman alternating trace identities]\label{thm:sunset-picard-and-analytic-ranks--chebyshev-kloosterman}
+For every prime $p$, every finite extension $\F_q/\F_p$ ($q=p^r$), and every $c\in\F_q$, let $K_q(c) := \sum_{x\in\F_q^\times}\exp(2\pi i\Tr_{\F_q/\F_p}(cx+x^{-1})/p)$ be the Kloosterman sum. Let $s\in\Q\setminus\Sigma_n$ ($n\in\{4,5\}$) and let $p$ be a prime of good reduction of $X_s$. Then:
+\begin{align}
+  \Tr(\Frob_q\mid M_s) &= \frac{1}{q^2}\left[-(q+1) + \sum_{c\in\F_q^\times} \bigl(K_q(c)^4 - 3q\,K_q(c)^2 + q^2\bigr) K_q(cs)\right], \label{eq:sunset-picard-and-analytic-ranks--k3-kl-trace}\\
+  -\Tr(\Frob_q\mid W_s) &= \frac{1}{q^2}\left[(q+1) + \sum_{c\in\F_q^\times} \bigl(K_q(c)^5 - 4q\,K_q(c)^3 + 3q^2 K_q(c)\bigr) K_q(cs)\right]. \label{eq:sunset-picard-and-analytic-ranks--cy3-kl-trace}
+\end{align}
+\uses{prop:sunset-picard-and-analytic-ranks--boundary-vanishing}
+\ReaderCites{sunset-picard-and-analytic-ranks--Broadhurst16,sunset-picard-and-analytic-ranks--Long261211296}
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{prop:sunset-picard-and-analytic-ranks--boundary-vanishing}(1) and the Grothendieck--Lefschetz trace formula,
+\[
+  (-1)^{n-2}\Tr(\Frob_q\mid e_{n,\sgn} H^{n-2}(X_s))
+  = \frac{1}{n!}\sum_{\sigma\in S_n} \sgn(\sigma)\,\#\mathrm{Fix}(\sigma\circ\Frob_q\mid X_s^\circ(\bar\F_p)).
+\]
+Fix $\sigma\in S_n$ with cycle lengths $(d_1,\dots,d_k)$ ($\sum_{j=1}^k d_j = n$). Scaling homogeneous coordinates so that $\sum x_i = 1$ (which uniquely fixes the $\F_q^\times$-scaling on the torus), a fixed point of $\sigma\circ\Frob_q$ on $X_s^\circ(\bar\F_p)$ corresponds to $(y_1,\dots,y_k)\in\prod_{j=1}^k \F_{q^{d_j}}^\times$ satisfying $\sum_{j=1}^k \Tr_{\F_{q^{d_j}}/\F_q}(y_j) = 1$ and $\sum_{j=1}^k \Tr_{\F_{q^{d_j}}/\F_q}(y_j^{-1}) = s$. Expanding both conditions via additive characters $\psi_q(z) = \exp(2\pi i\Tr_{\F_q/\F_p}(z)/p)$ yields
+\[
+  \#\mathrm{Fix}(\sigma\circ\Frob_q\mid X_s^\circ)
+  = \frac{1}{q^2}\left[\prod_{j=1}^k (q^{d_j}-1) - 2(-1)^k + \sum_{c\in\F_q^\times}\Bigl(\prod_{j=1}^k K_{q^{d_j}}(c)\Bigr) K_q(cs)\right],
+\]
+where the $a=b=0$ term gives $\prod(q^{d_j}-1)$, the two axes $a=0,b\neq 0$ and $a\neq 0,b=0$ each give $-(-1)^k$ (since $s\not\equiv 0\pmod p$), and changing variables to $c=ab$ gives $\sum_{a\in\F_q^\times}\psi_q(-a-csa^{-1}) = K_q(cs)$.
+
+By the Hasse--Davenport relation for Kloosterman sums, writing $K_q(c)=-(\alpha_c+\beta_c)$ with $\alpha_c\beta_c=q$, we have $K_{q^d}(c) = -(\alpha_c^d+\beta_c^d)$. Forming the $S_n$-alternating average over cycle types via the exponential generating function
+\begin{align*}
+  \sum_{n\ge 0} \frac{t^n}{n!}\sum_{\sigma\in S_n}\sgn(\sigma)\prod_{j=1}^k \bigl(-(\alpha^{d_j}+\beta^{d_j})\bigr)
+  &= \exp\Bigl(\sum_{d\ge 1}\frac{(-1)^{d-1}(-(\alpha^d+\beta^d))}{d}\,t^d\Bigr) \\
+  &= \frac{1}{(1+\alpha t)(1+\beta t)}
+  = \sum_{n\ge 0} (-1)^n \frac{\alpha^{n+1}-\beta^{n+1}}{\alpha-\beta}\,t^n
+\end{align*}
+yields, upon substituting $K=-(\alpha+\beta)$ and $\alpha\beta=q$, the Chebyshev polynomials
+\begin{align*}
+  P_4(K,q) &= (-1)^4\frac{\alpha^5-\beta^5}{\alpha-\beta} = K^4-3qK^2+q^2, \\
+  P_5(K,q) &= (-1)^5\frac{\alpha^6-\beta^6}{\alpha-\beta} = K^5-4qK^3+3q^2 K.
+\end{align*}
+Likewise, the $S_n$-alternating averages of $\prod_j(q^{d_j}-1)$ and $(-1)^k$ equal $(-1)^{n-1}(q-1)$ and $(-1)^n$, respectively, combining with the factor $-2$ to give $(-1)^{n-1}(q+1)$. Substituting $n=4,5$ gives~\eqref{eq:sunset-picard-and-analytic-ranks--k3-kl-trace} and~\eqref{eq:sunset-picard-and-analytic-ranks--cy3-kl-trace}.
+\end{proof}
+\uses{prop:sunset-picard-and-analytic-ranks--boundary-vanishing}
+
+\begin{theorem}[Non-alternating Picard decomposition and unconditional $F_\infty$-parity]\label{thm:sunset-picard-and-analytic-ranks--non-alt-galois}
+Let $s\in\Q\setminus\{0,4,16\}$ and let $X_s/\Q$ be the smooth projective $4$-edge equal-mass sunset K3 surface. Write $\chi_D$ for the quadratic Dirichlet character associated to $\Q(\sqrt{D})$. Then:
+\begin{enumerate}
+\item As a $G_\Q$-representation, the $19$-dimensional algebraic complement of $M_s(1)$ decomposes as
+\begin{equation}\label{eq:sunset-picard-and-analytic-ranks--non-alt-decomp}
+  (1-e_{4,\sgn})H^2(X_{s,\bar\Q},\Q_\ell)(1) \;\cong\; \Q_\ell^{\oplus 16} \;\oplus\; \Q_\ell(\chi_{s(s-4)})^{\oplus 3}.
+\end{equation}
+Consequently, for every number field $K$, the $K$-Picard rank of $X_s$ satisfies
+\begin{equation}\label{eq:sunset-picard-and-analytic-ranks--picard-split}
+  \rho(X_{s,K}) = \begin{cases}
+    19 + \rho_{\mathrm{alt}}^K(X_s), & \text{if } s(s-4)\in (K^\times)^2,\\
+    16 + \rho_{\mathrm{alt}}^K(X_s), & \text{if } s(s-4)\notin (K^\times)^2,
+  \end{cases}
+\end{equation}
+where $\rho_{\mathrm{alt}}^K(X_s) := \dim_{\Q_\ell}\bigl(M_s(1)\bigr)^{G_K}\in\{0,1\}$.
+\item The determinant of $M_s$ is $\det(M_s) = \chi_{(s-4)(s-16)}\cdot\chi_{\mathrm{cyc}}^{-3}$. In particular, complex conjugation $F_\infty$ acts on the $1$-dimensional Hodge space $H^{1,1}(M_s)$ as $\sgn\bigl((s-4)(s-16)\bigr)$. Hence whenever $(s-4)(s-16)>0$ (i.e.\ $s<4$ or $s>16$), $\rho_{\mathrm{alt}}^\Q(X_s)=0$ holds unconditionally.
+\end{enumerate}
+\uses{prop:sunset-picard-and-analytic-ranks--boundary-vanishing,thm:sunset-picard-and-analytic-ranks--chebyshev-kloosterman}
+\ReaderCites{sunset-picard-and-analytic-ranks--Andre96,sunset-picard-and-analytic-ranks--Broadhurst16,sunset-picard-and-analytic-ranks--Verrill96}
+\end{theorem}
+\begin{proof}
+(1) Subtracting~\eqref{eq:sunset-picard-and-analytic-ranks--k3-kl-trace} (at $q=p$) from the full torus point count $\#X_s^\circ(\F_p) = \frac{1}{p^2}[(p-1)^4-2+\sum_{c=1}^{p-1} K_p(c)^4 K_p(cs)]$ and using $\sum_{c=1}^{p-1} K_p(cs)=1$ gives
+\[
+  \#X_s^\circ(\F_p) - \Tr(\Frob_p\mid M_s) = \frac{1}{p^2}\left[(p-1)^4 + p - 1 - p^2 + 3p\sum_{c=1}^{p-1} K_p(c)^2 K_p(cs)\right].
+\]
+By additive character orthogonality, $\sum_{c=0}^{p-1} K_p(c)^2 K_p(cs) = p\sum_{x,y,z\in\F_p^\times:\,x+y+sz=0}\psi_p(x^{-1}+y^{-1}+z^{-1})$. Scaling $z=1$ (factor $p-1$): the condition $x+y=-s$ and $x^{-1}+y^{-1}=-1$ is equivalent to $x,y$ being roots of $T^2+sT+s=0$ of discriminant $s(s-4)$, which has $1+\chi_{s(s-4)}(p)$ solutions in $(\F_p^\times)^2$. Evaluating the sum over $z\in\F_p^\times$ gives $p\bigl[p(1+\chi_{s(s-4)}(p)) - (p-2)\bigr] = p^2\chi_{s(s-4)}(p)+2p$; subtracting the $c=0$ term $(-1)^3=-1$ yields $\sum_{c=1}^{p-1} K_p(c)^2 K_p(cs) = p^2\chi_{s(s-4)}(p)+2p+1$. Substituting above simplifies identically to
+\[
+  \#X_s^\circ(\F_p) - \Tr(\Frob_p\mid M_s) = p^2 + \bigl(-4 + 3\chi_{s(s-4)}(p)\bigr)p + 11.
+\]
+Adding $\#D_s(\F_p) = 20p-10$ from Proposition~\ref{prop:sunset-picard-and-analytic-ranks--boundary-vanishing}(2) yields
+\[
+  \#X_s(\F_p) = 1 + p^2 + \bigl(16 + 3\chi_{s(s-4)}(p)\bigr)p + \Tr(\Frob_p\mid M_s)
+\]
+for every good prime $p$. Since $H^{2,0}(X_s)\subset M_s$, the $19$-dimensional orthogonal complement $(1-e_{4,\sgn})H^2(X_s)(1)$ lies in $H^{1,1}(X_s)$ and is algebraic over $\bar\Q$, hence is a semisimple Artin representation of $G_\Q$ whose Frobenius trace at every good prime $p$ equals $16+3\chi_{s(s-4)}(p)$. By Chebotarev density and Brauer--Nesbitt,~\eqref{eq:sunset-picard-and-analytic-ranks--non-alt-decomp} follows. By the Tate conjecture for K3 surfaces over number fields~\cite{sunset-picard-and-analytic-ranks--Andre96}, $\rho(X_{s,K}) = \dim_{\Q_\ell} H^2(X_{s,\bar\Q},\Q_\ell)(1)^{G_K}$, and taking $G_K$-invariants in~\eqref{eq:sunset-picard-and-analytic-ranks--non-alt-decomp} gives~\eqref{eq:sunset-picard-and-analytic-ranks--picard-split}.
+
+(2) Because $M_s$ is a $3$-dimensional orthogonal $G_\Q$-representation with pairing into $\Q_\ell(-2)$, $\det(M_s)=\chi\cdot\chi_{\mathrm{cyc}}^{-3}$ for a quadratic character $\chi$. Varying $s$ over $\PP^1\setminus\{0,4,16,\infty\}$, Picard--Lefschetz theory gives a single $S_4$-alternating vanishing $(-2)$-sphere at each of the two conifold loci $s=4$ and $s=16$, where local monodromy acts on $M_s$ as a reflection of determinant $-1$, whereas at $s=0$ and $s=\infty$ monodromy is unipotent (determinant $+1$). Hence $\chi = \chi_c \cdot \chi_{(s-4)(s-16)}$ for a constant quadratic character $\chi_c$ independent of $s$. Evaluating at the singular basepoint $s=1$, where $M_1 \cong \rho_{f_{15}} \oplus \Q_\ell(\chi_{-3})(-1)$ for the weight-$3$ CM newform $f_{15}$ of level $15$ and Nebentypus $\chi_{-15}$~\cite{sunset-picard-and-analytic-ranks--PTV92,sunset-picard-and-analytic-ranks--Verrill96,sunset-picard-and-analytic-ranks--Broadhurst16}, gives $\det(M_1) = \chi_{-15}\chi_{-3}\chi_{\mathrm{cyc}}^{-3} = \chi_{45}\chi_{\mathrm{cyc}}^{-3}$, matching $(1-4)(1-16)=45$ and pinning $\chi_c = 1$. Complex conjugation $F_\infty$ acts on $H^{2,0}\oplus H^{0,2}$ with determinant $-1$ and on $M_s$ with determinant $\chi_{(s-4)(s-16)}(-1)(-1)^3 = -\sgn((s-4)(s-16))$, forcing $F_\infty|_{H^{1,1}(M_s)} = \sgn((s-4)(s-16))$. Since $F_\infty$ acts as $-1$ on $\Q_\ell(-1)$, no nonzero $\Q$-rational cycle class can lie in $M_s$ when $(s-4)(s-16)>0$.
+\end{proof}
+\uses{prop:sunset-picard-and-analytic-ranks--boundary-vanishing,thm:sunset-picard-and-analytic-ranks--chebyshev-kloosterman}
+
+\begin{proposition}[Good reduction at $p=2,3$ and exact tame conductors]\label{prop:sunset-picard-and-analytic-ranks--tame-conductors}\evidence{sunset_gln_cert}
+Let $X_s$ be the permutohedral compactification of the $4$-edge equal-mass sunset K3 surface~\eqref{eq:sunset-picard-and-analytic-ranks--sunset-torus}.
+\begin{enumerate}
+\item For every odd integer $s$, $X_s$ has good reduction at $p=2$ (and the same holds for any four odd masses $(m_1,m_2,m_3,m_4)$). For every integer $s\equiv 2\pmod 3$, $X_s$ has good reduction at $p=3$.
+\item The global Artin conductors of $M_s = e_{4,\sgn} H^2(X_s)$ at $s\in\{-1,5,11\}$ are exactly
+\[
+  N(M_{-1}) = 5\cdot 17 = 85, \qquad N(M_5) = 5^2\cdot 11 = 275, \qquad N(M_{11}) = 5\cdot 7\cdot 11^2 = 4235.
+\]
+\end{enumerate}
+\uses{eq:sunset-picard-and-analytic-ranks--sunset-torus,thm:sunset-picard-and-analytic-ranks--non-alt-galois}
+\ReaderCites{sunset-picard-and-analytic-ranks--HulekVerrill05,sunset-picard-and-analytic-ranks--Verrill96}
+\end{proposition}
+\begin{proof}
+(1) All $24$ affine charts of $P_3$ are permuted transitively by $S_4$ and have the equation $FG = s u_1 u_2 u_3$ with $F = 1 + u_1 + u_1 u_2 + u_1 u_2 u_3$ and $G = 1 + u_3 + u_2 u_3 + u_1 u_2 u_3$. Over $\F_2$ with $s\equiv 1\pmod 2$ (and likewise for any four odd masses since $m_i^2\equiv 1\pmod 2$), the Jacobian ideal $(FG-u_1u_2u_3, \partial_{u_1}, \partial_{u_2}, \partial_{u_3})$ has Gr\"obner basis $\{1\}$ (verified in \texttt{certify\_sunset\_gln.py}). Over $\F_3$ with $s\equiv 2\pmod 3$, the Jacobian ideal has Gr\"obner basis $\{1\}$. Hence $X_s$ is smooth over $\Z_2$ (resp.\ $\Z_3$).
+
+(2) Each $s\in\{-1,5,11\}$ satisfies $s\equiv 5\pmod 6$, so $a_2(M_s)=a_3(M_s)=0$. Every remaining prime dividing $s(s-4)(s-16)$ is $\ge 5$ and divides exactly one factor to the first power:
+\begin{itemize}
+\item $s=-1$: $s-4=-5$, $s-16=-17$; both $p=5,17$ are isolated conifold primes (ordinary double points in $X_s\bmod p$). By Picard--Lefschetz, $I_p$ acts on $M_s$ as the tame reflection $\mathrm{diag}(-1,1,1)$, giving $a_5=a_{17}=1$ and $N(M_{-1})=85$.
+\item $s=5$: $s=5$ ($v_5(s)=1$, maximal unipotent monodromy $J_3(1)$ on $M_5$, tame at $p=5$, giving $\dim M_5^{I_5}=1$ and $a_5=3-1=2$) and $s-16=-11$ (isolated conifold, $a_{11}=1$), giving $N(M_5)=5^2\cdot 11=275$.
+\item $s=11$: $s-16=-5$ (isolated conifold, $a_5=1$), $s-4=7$ (isolated conifold, $a_7=1$), and $s=11$ (isolated MUM, $a_{11}=2$), giving $N(M_{11})=5\cdot 7\cdot 11^2=4235$. \qedhere
+\end{itemize}
+\end{proof}
+\uses{eq:sunset-picard-and-analytic-ranks--sunset-torus,thm:sunset-picard-and-analytic-ranks--non-alt-galois}
+
+\section{Pinned \texorpdfstring{\texttt{constantterm/gln}}{constantterm/gln} input and certified K3 Picard ranks}\label{sec:sunset-picard-and-analytic-ranks--tate-pole-picard}\ReaderFocus{thm:sunset-picard-and-analytic-ranks--sunset-k3-picard-ranks}
+
+\begin{theorem}[Pinned \texttt{constantterm/gln} Hasse--Weil and projector input]\label{thm:sunset-picard-and-analytic-ranks--gln-input}
+Assume the intended mathematical meaning of \texttt{Results.\allowbreak hasse\_weil\_\allowbreak smooth\_proper} (\texttt{Results/Main.lean}, lines~223--232) and \texttt{MainClauses.\allowbreak ArithmeticGeometry.\allowbreak Projector.\allowbreak Result} (\texttt{Challenge.lean}, lines~24384--24455) of~\cite{sunset-picard-and-analytic-ranks--ConstantTermGLN} at commit \texttt{2e2c0bfd\allowbreak d88ec0fd\allowbreak 0bc137d3\allowbreak b503558a\allowbreak eb2d7474}: for every number field $F$, smooth projective variety $X/F$, idempotent $p\in \Q[\End_F(X)]$, degree $i\ge 0$, and twist $m\in\Z$, the projector realization $V = p^* H^i(X_{\bar F},\Q_\ell)(m)$ of weight $w=i+2m$ admits a completed $L$-function $\Lambda(V,s)$ with exact local Euler factors $\det(1-\Fr_{\mathrm{geom}}(Nv)^{-s}\mid V^{I_v})$, Hodge--Tate $\Gamma$-factors, global Artin conductor $N(V)$, Tate pole multiplicity $t = \dim_{\Q_\ell}(V(w/2))^{G_F}$ at $s = w/2 + 1$ (for even $w$; $t=0$ for odd $w$), meromorphic continuation to $\C$ of order at most $1$ with functional equation $\Lambda(V,s)=\eta\overline{\Lambda(V,w+1-\bar s)}$ ($|\eta|=1$), and GRH on $\operatorname{Re}(s)=(w+1)/2$.
+\uses{sec:sunset-picard-and-analytic-ranks--tate-pole-picard}
+\ReaderCites{sunset-picard-and-analytic-ranks--ConstantTermGLN}
+\end{theorem}
+
+\begin{lemma}[Odd-convolution Weil--Mestre Tate-pole upper bound]\label{lem:sunset-picard-and-analytic-ranks--odd-convolution-tate}
+Assume Theorem~\ref{thm:sunset-picard-and-analytic-ranks--gln-input}. Let $V$ be a rank-$3$ weight-$2$ projector motive over $\Q$ with Hodge numbers $(1,1,1)$, $F_\infty|_{H^{1,1}}=-1$ (so $\Gamma$-factor $\Gamma_\C(z+1)\Gamma_\R(z)$ in $z=s-1$), global Artin conductor $N$, Tate pole multiplicity $t = \dim_{\Q_\ell}(V(1))^{G_\Q}$, and unitary local Dirichlet coefficients $c(p^m) = p^{-m}\Tr(\Frob_p^m\mid V^{I_p})$. For any $L>0$, let $\phi(y) = \sin(2\pi y/L)\mathbf{1}_{|y|\le L/2}$ and let $h = \phi*\phi$ be its even $C^2$ convolution:
+\[
+  h(x) = -\frac{1}{2}\left[(L-|x|)\cos\Bigl(\frac{2\pi |x|}{L}\Bigr) + \frac{L}{2\pi}\sin\Bigl(\frac{2\pi |x|}{L}\Bigr)\right]\mathbf{1}_{|x|\le L},
+  \qquad h(0) = -\frac{L}{2}.
+\]
+Then $\widehat{h}(\gamma) = -|\widehat{\phi}(\gamma)|^2 \le 0$ for all $\gamma\in\R$, $\widehat{h}(i/2) = \bigl(\frac{4\pi L \sinh(L/4)}{4\pi^2 + L^2/4}\bigr)^2 > 0$, and
+\begin{equation}\label{eq:sunset-picard-and-analytic-ranks--tate-pole-bound}
+  t \;\le\; \frac{-h(0)\log N - \mathcal{A}(L) + 2\sum_{p^m < e^L} \frac{c(p^m)\log p}{p^{m/2}} h(m\log p)}{2\,\widehat{h}(i/2)},
+\end{equation}
+where $\Gamma_\R(z)=\pi^{-z/2}\Gamma(z/2)$, $\Gamma_\C(z)=2(2\pi)^{-z}\Gamma(z)$, $\psi=\Gamma'/\Gamma$ is the digamma function, and $\mathcal{A}(L) = \mathcal{A}_\R(0,L) + \mathcal{A}_\R(1,L) + \mathcal{A}_\R(2,L)$ with
+\[
+  \mathcal{A}_\R(a,L) = h(0)\Bigl(-\log\pi + \psi\Bigl(\frac{a+1/2}{2}\Bigr)\Bigr) + \int_0^\infty \frac{2e^{-(a+1/2)x}}{1-e^{-2x}}\bigl(h(0)-h(x)\bigr)\,\dd x.
+\]
+\uses{thm:sunset-picard-and-analytic-ranks--gln-input}
+\ReaderCites{sunset-picard-and-analytic-ranks--Mestre86}
+\end{lemma}
+\begin{proof}
+Because $\phi$ is real-valued, odd, and supported on $[-L/2,L/2]$ with $\phi(\pm L/2)=0$, its convolution $h=\phi*\phi$ is even, $C^2$, supported on $[-L,L]$, and satisfies $\widehat{h}(t) = (\widehat{\phi}(t))^2$. For $t\in\R$, $\widehat{\phi}(t) = i\int_{-L/2}^{L/2}\phi(y)\sin(ty)\,\dd y \in i\R$, so $\widehat{h}(t) = -|\widehat{\phi}(t)|^2\le 0$. At $t=i/2$, $\widehat{\phi}(i/2) = -2\int_0^{L/2}\sin(2\pi y/L)\sinh(y/2)\,\dd y = -\frac{4\pi L\sinh(L/4)}{4\pi^2+L^2/4}\in\R\setminus\{0\}$, so $\widehat{h}(i/2)>0$.
+
+Applying the Weil explicit formula~\cite{sunset-picard-and-analytic-ranks--Mestre86} to $\Lambda(V,z+1)$ (whose poles at $z=1,0$ have order $t$, whose $\Gamma$-factor is $\Gamma_\C(z+1)\Gamma_\R(z) \propto \Gamma_\R(z)\Gamma_\R(z+1)\Gamma_\R(z+2)$, and whose zeros all lie on $\operatorname{Re}(z)=1/2$ by Theorem~\ref{thm:sunset-picard-and-analytic-ranks--gln-input}) uses $\frac{\Gamma_\R'(z+a)}{\Gamma_\R(z+a)} = -\frac{1}{2}\log\pi + \frac{1}{2}\psi(\frac{z+a}{2})$ and $\psi(\frac{a+1/2+it}{2}) = \psi(\frac{a+1/2}{2}) + \int_0^\infty\frac{2e^{-(a+1/2)x}}{1-e^{-2x}}(1-e^{-itx})\,\dd x$, which integrate against $\frac{1}{2\pi}\widehat{h}(t)\,\dd t$ to $\mathcal{A}_\R(a,L)$ above and yield
+\[
+  \sum_{\rho = 1/2+i\gamma} \widehat{h}(\gamma) = 2t\,\widehat{h}(i/2) + h(0)\log N + \mathcal{A}(L) - 2\sum_{p^m<e^L}\frac{c(p^m)\log p}{p^{m/2}}h(m\log p).
+\]
+Since every term on the left-hand side is $\le 0$, rearranging and dividing by $2\widehat{h}(i/2)>0$ gives~\eqref{eq:sunset-picard-and-analytic-ranks--tate-pole-bound}.
+\end{proof}
+\uses{thm:sunset-picard-and-analytic-ranks--gln-input}
+
+\begin{theorem}[Certified exact Picard ranks of $4$-edge equal-mass sunset K3 fibres]\label{thm:sunset-picard-and-analytic-ranks--sunset-k3-picard-ranks}\evidence{sunset_gln_cert}
+Assume Theorem~\ref{thm:sunset-picard-and-analytic-ranks--gln-input} (pinned \texttt{constantterm/gln} commit \texttt{2e2c0bfd\allowbreak d88ec0fd\allowbreak 0bc137d3\allowbreak b503558a\allowbreak eb2d7474}). For the smooth projective $4$-edge equal-mass sunset K3 surfaces $X_s$:
+\begin{enumerate}
+\item Over $\Q$, at $s=5$ and $s=11$ (where $F_\infty|_{H^{1,1}(M_s)}=-1$ does not obstruct a $\Q$-rational cycle), we have $\rho_{\mathrm{alt}}^\Q(X_5) = \rho_{\mathrm{alt}}^\Q(X_{11}) = 0$, and hence the exact $\Q$-Picard ranks
+\[
+  \rho(X_{5,\Q}) = 16, \qquad \rho(X_{11,\Q}) = 16.
+\]
+\item At $s=-1$, we have $\rho(X_{-1,\Q}) = 16$ unconditionally, and over each imaginary quadratic field $K\in\{\Q(\sqrt{-3}),\Q(\sqrt{-4}),\Q(\sqrt{-8})\}$ we have $\rho_{\mathrm{alt}}^K(X_{-1})=0$ and hence the exact $K$-Picard rank
+\[
+  \rho(X_{-1,K}) = 16.
+\]
+\item (Calibration check.) At the singular K3 fibre $s=1$ over $K=\Q(\sqrt{-3})$ (where $\rho_{\mathrm{alt}}^K(X_1)=1$ and $\rho(X_{1,K})=20$ already hold unconditionally from the splitting $M_1 \cong \rho_{f_{15}} \oplus \Q_\ell(\chi_{-3})(-1)$ and Theorem~\ref{thm:sunset-picard-and-analytic-ranks--non-alt-galois}), the odd-convolution explicit formula independently certifies $\rho_{\mathrm{alt}}^K(X_1) < 2$.
+\end{enumerate}
+\uses{thm:sunset-picard-and-analytic-ranks--chebyshev-kloosterman,thm:sunset-picard-and-analytic-ranks--non-alt-galois,prop:sunset-picard-and-analytic-ranks--tame-conductors,thm:sunset-picard-and-analytic-ranks--gln-input,lem:sunset-picard-and-analytic-ranks--odd-convolution-tate}
+\ReaderCites{sunset-picard-and-analytic-ranks--PTV92,sunset-picard-and-analytic-ranks--Broadhurst16,sunset-picard-and-analytic-ranks--ConstantTermGLN,sunset-picard-and-analytic-ranks--Verrill96}
+\end{theorem}
+\begin{proof}
+For an imaginary quadratic field $K = \Q(\sqrt{d})$ ($d < 0$) and $s \in \{-1, 1\}$ (where $\rho_{\mathrm{alt}}^\Q(X_s) = 0$ unconditionally by Theorem~\ref{thm:sunset-picard-and-analytic-ranks--non-alt-galois}(2)), Galois induction gives $\rho_{\mathrm{alt}}^K(X_s) = \dim_{\Q_\ell}(M_s(1))^{G_\Q} + \dim_{\Q_\ell}((M_s\otimes\chi_d)(1))^{G_\Q} = \dim_{\Q_\ell}((M_s\otimes\chi_d)(1))^{G_\Q}$. The twisted motive $M_s\otimes\chi_d$ is realized over $\Q$ inside $H^2((X_s\times_\Q \Spec K)_{\bar\Q}, \Q_\ell)$ by the $\Q$-rational projector $e_{4,\sgn}\otimes\frac{1-\sigma_K}{2}$ (where $\sigma_K$ is the nontrivial automorphism of $K/\Q$), so Theorem~\ref{thm:sunset-picard-and-analytic-ranks--gln-input} applies directly to $V = M_s\otimes\chi_d$, and $F_\infty|_{H^{1,1}(M_s\otimes\chi_d)} = (+1)\cdot\chi_d(-1) = -1$ matches the sign required by Lemma~\ref{lem:sunset-picard-and-analytic-ranks--odd-convolution-tate}.
+
+At every good prime $p$, Theorem~\ref{thm:sunset-picard-and-analytic-ranks--non-alt-galois}(2) shows that the Frobenius eigenvalues of $M_s$ are $\{\varepsilon_p p, p e^{i\theta_p}, p e^{-i\theta_p}\}$ with $\varepsilon_p = \chi_{(s-4)(s-16)}(p)$ and $2\cos\theta_p = p^{-1}\Tr(\Frob_p\mid M_s) - \varepsilon_p$, determined exactly by~\eqref{eq:sunset-picard-and-analytic-ranks--k3-kl-trace}. Thus $c(p^m) = \varepsilon_p^m + 2\cos(m\theta_p)$ at good primes $p$. At bad primes, we enclose $c(p^m)$ conservatively by $[-1,1]$ at MUM primes ($\dim M_s^{I_p}=1$, weight $0$), by $[-2,2]$ at conifold primes ($\dim M_s^{I_p}=2$), and by $0$ at primes where $M_s$ is unramified and the quadratic twist character $\chi_d$ is ramified. For $M_{-1}\otimes\chi_d$ with $\gcd(d,85)=1$, the conductor is $85\,|d|^3$. At $s=1$, the singular K3 splitting $M_1 \cong \rho_{f_{15}} \oplus \Q_\ell(\chi_{-3})(-1)$~\cite{sunset-picard-and-analytic-ranks--PTV92,sunset-picard-and-analytic-ranks--Verrill96,sunset-picard-and-analytic-ranks--Broadhurst16} gives $\rho_{\mathrm{alt}}^{\Q(\sqrt{-3})}(X_1) = 1$ unconditionally, $\dim (M_1\otimes\chi_{-3})^{I_3}\le 2$ (hence $|c(3^m)|\le 2$), and $N(M_1\otimes\chi_{-3}) = 15 \mid 45 \le 405$ (since $N(M_1) = 45$ and twisting by $\chi_{-3}$ cancels the ramified $\chi_{-3}$ factor while keeping $\rho_{f_{15}}\otimes\chi_{-3}$ of conductor $15$).
+
+Evaluating the right-hand side of~\eqref{eq:sunset-picard-and-analytic-ranks--tate-pole-bound} at $L=8.0$ ($p\le 2980$)—computing the integer Frobenius traces via Chebyshev--Kloosterman moments in IEEE-754 double precision with $<10^{-3}$ integrality checks (\texttt{compute\_traces.c}) and evaluating the explicit formula in $40$-digit outward-rounded interval arithmetic (\texttt{certify\_sunset\_gln.py}, certificate \texttt{sunset\_gln\_cert.json})—yields the following outward-rounded $4$-decimal enclosures:
+\begin{itemize}
+\item $s=5$ over $\Q$ ($N=275$): the upper bound~\eqref{eq:sunset-picard-and-analytic-ranks--tate-pole-bound} lies in $[-0.0843, 0.0627] < 1 \implies \rho_{\mathrm{alt}}^\Q(X_5)=0$;
+\item $s=11$ over $\Q$ ($N=4235$): the upper bound~\eqref{eq:sunset-picard-and-analytic-ranks--tate-pole-bound} lies in $[-0.0511, 0.2691] < 1 \implies \rho_{\mathrm{alt}}^\Q(X_{11})=0$;
+\item $s=-1$, $K=\Q(\sqrt{-3})$ ($N=2295$): the upper bound~\eqref{eq:sunset-picard-and-analytic-ranks--tate-pole-bound} lies in $[-0.1633, 0.1026] < 1$;
+\item $s=-1$, $K=\Q(\sqrt{-4})$ ($N=5440$): the upper bound~\eqref{eq:sunset-picard-and-analytic-ranks--tate-pole-bound} lies in $[-0.0915, 0.1743] < 1$;
+\item $s=-1$, $K=\Q(\sqrt{-8})$ ($N=43520$): the upper bound~\eqref{eq:sunset-picard-and-analytic-ranks--tate-pole-bound} lies in $[0.1646, 0.4304] < 1$;
+\item $s=1$, $K=\Q(\sqrt{-3})$ ($N\le 405$): the upper bound~\eqref{eq:sunset-picard-and-analytic-ranks--tate-pole-bound} lies in $[0.9740, 1.3864] < 2 \implies \rho_{\mathrm{alt}}^K(X_1)\le 1$ (matching the unconditional value $\rho_{\mathrm{alt}}^K(X_1)=1$).
+\end{itemize}
+Combining these with~\eqref{eq:sunset-picard-and-analytic-ranks--picard-split} (noting $s(s-4)\in\{5,77,5\}$ is nonsquare in $\Q$ and in $\Q(\sqrt{-3}),\Q(\sqrt{-4}),\Q(\sqrt{-8})$, while $1\cdot(-3)=-3$ is a square in $\Q(\sqrt{-3})$) yields all stated Picard ranks.
+\end{proof}
+\uses{thm:sunset-picard-and-analytic-ranks--chebyshev-kloosterman,thm:sunset-picard-and-analytic-ranks--non-alt-galois,prop:sunset-picard-and-analytic-ranks--tame-conductors,thm:sunset-picard-and-analytic-ranks--gln-input,lem:sunset-picard-and-analytic-ranks--odd-convolution-tate}
+
+\section{Certified analytic-rank bounds for the \texorpdfstring{$5$}{5}-edge sunset CY3 pencil}\label{sec:sunset-picard-and-analytic-ranks--cy3-analytic-ranks}\ReaderFocus{thm:sunset-picard-and-analytic-ranks--sunset-cy3-analytic-ranks}
+
+\begin{theorem}[Conductor-parametrized analytic-rank bounds for $5$-edge equal-mass sunset CY3s]\label{thm:sunset-picard-and-analytic-ranks--sunset-cy3-analytic-ranks}\evidence{sunset_gln_cert}
+Assume Theorem~\ref{thm:sunset-picard-and-analytic-ranks--gln-input} (pinned \texttt{constantterm/gln} commit \texttt{2e2c0bfd\allowbreak d88ec0fd\allowbreak 0bc137d3\allowbreak b503558a\allowbreak eb2d7474}). For $s\in\{-7,17,5\}$, let $W_s = e_{5,\sgn} H^3(X_{s,\bar\Q},\Q_\ell)$ be the $4$-dimensional weight-$3$ Calabi--Yau threefold motive of Hodge numbers $(1,1,1,1)$ on the $5$-edge equal-mass sunset threefold $X_s/\Q$, and assume $W_s^{I_2}=0$ (trivial $2$-adic inertia invariants) with $2$-adic Artin conductor exponent $a_2(W_s)$ (and $a_5(W_5)\le 3$ at $s=5$). Then the central analytic rank $r_{\mathrm{an}}(W_s) := \ord_{s=2} L(W_s, s)$ satisfies:
+\begin{enumerate}
+\item For $s=-7$ (bad primes $\{2,7\}$, isolated MUM at $p=7$ with $a_7(W_{-7})=3$):
+\[
+  r_{\mathrm{an}}(W_{-7}) \;\le\; -0.0290 + 0.1069\,a_2(W_{-7});
+\]
+in particular, $r_{\mathrm{an}}(W_{-7}) = 0$ whenever $a_2(W_{-7})\le 9$, and $r_{\mathrm{an}}(W_{-7})\le 1$ whenever $a_2(W_{-7})\le 18$.
+\item For $s=17$ (bad primes $\{2,17\}$, isolated MUM at $p=17$ with $a_{17}(W_{17})=3$):
+\[
+  r_{\mathrm{an}}(W_{17}) \;\le\; 0.3209 + 0.1069\,a_2(W_{17});
+\]
+in particular, $r_{\mathrm{an}}(W_{17}) = 0$ whenever $a_2(W_{17})\le 6$, and $r_{\mathrm{an}}(W_{17})\le 1$ whenever $a_2(W_{17})\le 15$.
+\item For $s=5$ (bad primes $\{2,5\}$):
+\[
+  r_{\mathrm{an}}(W_5) \;\le\; 0.4339 + 0.1069\,a_2(W_5);
+\]
+in particular, $r_{\mathrm{an}}(W_5) = 0$ whenever $a_2(W_5)\le 5$, and $r_{\mathrm{an}}(W_5)\le 1$ whenever $a_2(W_5)\le 14$.
+\end{enumerate}
+\uses{thm:sunset-picard-and-analytic-ranks--chebyshev-kloosterman,thm:sunset-picard-and-analytic-ranks--gln-input}
+\ReaderCites{sunset-picard-and-analytic-ranks--Broadhurst16,sunset-picard-and-analytic-ranks--ConstantTermGLN,sunset-picard-and-analytic-ranks--HulekVerrill05,sunset-picard-and-analytic-ranks--Mestre86}
+\end{theorem}
+\begin{proof}
+Applying Theorem~\ref{thm:sunset-picard-and-analytic-ranks--gln-input} to the smooth projective threefold $X_s/\Q$ with idempotent $e_{5,\sgn}$ at $i=3$, $m=0$ yields an entire completed $L$-function $\Lambda_{\mathrm{u}}(z) = N(W_s)^{z/2}\Gamma_\C(z+\frac{1}{2})\Gamma_\C(z+\frac{3}{2})L(W_s, z+\frac{3}{2})$ of order at most $1$ satisfying $\Lambda_{\mathrm{u}}(z)=\eta\Lambda_{\mathrm{u}}(1-z)$ and GRH on $\operatorname{Re}(z)=1/2$. Applying Mestre's explicit formula~\cite{sunset-picard-and-analytic-ranks--Mestre86} with the even $C^2$ kernel $f_L(x)=(1-|x|/L)\cos(\pi|x|/L)+\pi^{-1}\sin(\pi|x|/L)$ at $L=8.0$ gives
+\begin{align*}
+  r_{\mathrm{an}}(W_s) \le \frac{\pi^2}{8L}\Biggl[&\log N(W_s) - 4\log(2\pi)
+  + 2\sum_{a=1}^2\int_0^\infty\Bigl(\frac{e^{-x}}{x}-\frac{e^{-ax}}{1-e^{-x}}f_L(x)\Bigr)\dd x \\
+  &- 2\sum_{p^m<e^L}\frac{c(p^m)\log p}{p^{m/2}}f_L(m\log p)\Biggr].
+\end{align*}
+For every odd prime $p\nmid s(s-1)(s-9)(s-25)$, the closure of $X_s^\circ$ in $P_4$ is smooth outside the $30$ boundary nodes $(1+u_1)(1+u_4)-su_2u_3=0$, which remain nondegenerate ordinary double points modulo $p$ whenever $p\nmid s$, so the $S_5$-equivariant small resolution spreads out smoothly over $\Z_p$ and $X_s$ has good reduction at $p$. For $s=-7$ (resp.\ $s=17$), $s(s-1)(s-9)(s-25) = -7\cdot(-8)\cdot(-16)\cdot(-32)$ (resp.\ $17\cdot 16\cdot 8\cdot(-8)$), so the sole odd bad prime is $p=7$ (resp.\ $p=17$), where $v_p(s)=1$ and $s\not\equiv 1,9,25\pmod p$: this is an isolated MUM degeneration with $4\times 4$ unipotent Jordan block $J_4(1)$, giving $a_p(W_s)=3$, $\dim W_s^{I_p}=1$, and $|c(p^m)| = p^{-3m/2}$. At $s=5$, $p=5$ collides with $s\equiv 25\pmod 5$ and we assume $a_5(W_5)\le 3$ (bounding $|c(5^m)|\le 3$ conservatively for $a_5 \in \{1,2,3\}$; if $a_5(W_5)=0$, even the worst-case $|c(5^m)|\le 4$ gives a strictly smaller $5$-adic contribution $6.254 < 9.519$ than $a_5=3, |c(5^m)|\le 3$). At all good primes $p\le 2980$, we compute $a_p=\Tr(\Frob_p\mid W_s)$ via~\eqref{eq:sunset-picard-and-analytic-ranks--cy3-kl-trace} ($q=p$), and for all good primes $p\le 53$ ($p^2<e^8$) we compute $a_{p^2}=\Tr(\Frob_p^2\mid W_s)$ via~\eqref{eq:sunset-picard-and-analytic-ranks--cy3-kl-trace} ($q=p^2$), recovering $b_p=(a_p^2-a_{p^2})/2$ and all higher $c(p^m)$ ($m\ge 2$) via Chebyshev polynomials on the symplectic characteristic polynomial $1-a_p T+b_p T^2-p^3 a_p T^3+p^6 T^4$. Certified $40$-digit outward-rounded interval evaluation (\texttt{certify\_sunset\_gln.py}, using $\int_0^\infty(\frac{e^{-x}}{x}-\frac{e^{-ax}}{1-e^{-x}}f_L(x))\,\dd x = \psi(a) + \int_0^\infty\frac{e^{-ax}}{1-e^{-x}}(1-f_L(x))\,\dd x$) yields outward-rounded $4$-decimal enclosures $A_{-7}\in[-0.0633,-0.0290]$, $A_{17}\in[0.3021,0.3209]$, $A_5\in[-1.0281,0.4339]$, and slope $\frac{\pi^2}{64}\log 2 \in [0.1068,0.1069]$, giving all stated bounds and $a_2$-thresholds.
+\end{proof}
+\uses{thm:sunset-picard-and-analytic-ranks--chebyshev-kloosterman,thm:sunset-picard-and-analytic-ranks--gln-input}
+
+\section{Conclusion and limits}\label{sec:sunset-picard-and-analytic-ranks--limits}\ReaderFocus{thm:sunset-picard-and-analytic-ranks--sunset-k3-picard-ranks}
+Proposition~\ref{prop:sunset-picard-and-analytic-ranks--boundary-vanishing}, Theorem~\ref{thm:sunset-picard-and-analytic-ranks--chebyshev-kloosterman}, Theorem~\ref{thm:sunset-picard-and-analytic-ranks--non-alt-galois}, and Proposition~\ref{prop:sunset-picard-and-analytic-ranks--tame-conductors} are unconditional. Lemma~\ref{lem:sunset-picard-and-analytic-ranks--odd-convolution-tate}, Theorem~\ref{thm:sunset-picard-and-analytic-ranks--sunset-k3-picard-ranks}, and Theorem~\ref{thm:sunset-picard-and-analytic-ranks--sunset-cy3-analytic-ranks} depend explicitly on the pinned external Lean~4 development \texttt{constantterm/gln} at commit \texttt{2e2c0bfd\allowbreak d88ec0fd\allowbreak 0bc137d3\allowbreak b503558a\allowbreak eb2d7474}~\cite{sunset-picard-and-analytic-ranks--ConstantTermGLN}.
+
+Two concrete mathematical limits apply. First, in Theorem~\ref{thm:sunset-picard-and-analytic-ranks--sunset-cy3-analytic-ranks}, every $5$-edge equal-mass sunset threefold has singular reduction at $p=2$ because all five masses are odd; the theorem therefore assumes $W_s^{I_2}=0$ and leaves the $2$-adic conductor exponent $a_2(W_s)$ as an explicit parameter (together with $a_5(W_5)\le 3$ at $s=5$, where $0\equiv 25\pmod 5$). Second, Theorem~\ref{thm:sunset-picard-and-analytic-ranks--sunset-k3-picard-ranks} certifies exact Picard ranks for the six explicitly checked pairs $(s,K)$ at cutoff $L=8.0$ using the exact tame conductors of Proposition~\ref{prop:sunset-picard-and-analytic-ranks--tame-conductors} and the singular-K3 splitting at $s=1$; fibres with wild reduction at $p=2$ or $p=3$ require separate local conductor bounds.
+{\microtypesetup{protrusion=false}
+\begin{thebibliography}{1}
+
+\bibitem{sunset-picard-and-analytic-ranks--Andre96}
+Yves Andr\'e.
+\newblock On the {S}hafarevich and {T}ate conjectures for hyperk\"ahler
+  varieties.
+\newblock {\em Mathematische Annalen}, 305(2):205--248, 1996.
+\newblock \href {https://doi.org/10.1007/BF01444219}
+  {\path{doi:10.1007/BF01444219}}.
+
+\bibitem{sunset-picard-and-analytic-ranks--Broadhurst16}
+David Broadhurst.
+\newblock Feynman integrals, {$L$}-series and {K}loosterman moments.
+\newblock {\em Communications in Number Theory and Physics}, 10(3):527--569,
+  2016.
+\newblock \href{https://arxiv.org/abs/1604.03057}{\texttt{arXiv:1604.03057}}.
+\newblock \href {https://doi.org/10.4310/CNTP.2016.v10.n3.a3}
+  {\path{doi:10.4310/CNTP.2016.v10.n3.a3}}.
+
+\bibitem{sunset-picard-and-analytic-ranks--ConstantTermGLN}
+{constantterm}.
+\newblock gln: Formalized automorphy, hasse--weil, and grand riemann hypothesis
+  in lean 4.
+\newblock
+  \url{https://github.com/constantterm/gln/tree/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474},
+  2026.
+\newblock Pinned commit \texttt{2e2c0bfd\allowbreak d88ec0fd\allowbreak
+  0bc137d3\allowbreak b503558a\allowbreak eb2d7474}; \texttt{Results/Main.lean}
+  lines 223--232, \texttt{Challenge.lean} lines 24384--24455.
+
+\bibitem{sunset-picard-and-analytic-ranks--HulekVerrill05}
+Klaus Hulek and Helena Verrill.
+\newblock On modularity of rigid and nonrigid {C}alabi--{Y}au varieties
+  associated to the root lattice {$A_4$}.
+\newblock {\em Nagoya Mathematical Journal}, 179:103--146, 2005.
+\newblock
+  \href{https://arxiv.org/abs/math/0304169v5}{\texttt{arXiv:math/0304169v5}}.
+\newblock \href {https://doi.org/10.1017/S0027763000025617}
+  {\path{doi:10.1017/S0027763000025617}}.
+
+\bibitem{sunset-picard-and-analytic-ranks--Long261211296}
+C.~D. Long.
+\newblock Alternating projectors and {K}loosterman moments on the
+  {H}ulek--{V}errill fourfold.
+\newblock Preprint, \url{https://hexagonmath.org/2612.11296v1}, 2026.
+
+\bibitem{sunset-picard-and-analytic-ranks--Mestre86}
+Jean-Fran\c{c}ois Mestre.
+\newblock Formules explicites et minorations de conducteurs de vari\'et\'es
+  alg\'ebriques.
+\newblock {\em Compositio Mathematica}, 58(2):209--232, 1986.
+
+\bibitem{sunset-picard-and-analytic-ranks--PTV92}
+Chris Peters, Jaap Top, and Marcel van~der Vlugt.
+\newblock The {H}asse zeta function of a {K3} surface related to the number of
+  words of weight $5$ in the {M}elas codes.
+\newblock {\em Journal f\"ur die reine und angewandte Mathematik},
+  432:151--176, 1992.
+\newblock \href {https://doi.org/10.1515/crll.1992.432.151}
+  {\path{doi:10.1515/crll.1992.432.151}}.
+
+\bibitem{sunset-picard-and-analytic-ranks--RuddSunsetRational}
+Tavis Rudd.
+\newblock The rational exceptional fibres of the binary five-edge sunset
+  pencil.
+\newblock
+  \href{https://doi.org/10.5281/zenodo.25811287}{\path{doi:10.5281/zenodo.25811287}},
+  2026.
+\newblock \href {https://doi.org/10.5281/zenodo.25811287}
+  {\path{doi:10.5281/zenodo.25811287}}.
+
+\bibitem{sunset-picard-and-analytic-ranks--Verrill96}
+Helena~A. Verrill.
+\newblock Root lattices and pencils of varieties.
+\newblock {\em Journal of Mathematics of Kyoto University}, 36(2):423--446,
+  1996.
+\newblock \href {https://doi.org/10.1215/kjm/1250518557}
+  {\path{doi:10.1215/kjm/1250518557}}.
+
+\end{thebibliography}
+}
+\endgroup
