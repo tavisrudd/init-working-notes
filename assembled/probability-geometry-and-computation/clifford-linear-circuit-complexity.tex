@@ -1,0 +1,606 @@
+\part{Exact Linear-Circuit Complexity of Abelian Clifford Unitaries and Stabilizer Reshapings}\label{part:clifford-linear-circuit-complexity}
+\begingroup
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Cliff}{\mathrm{Cliff}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\GU}{\mathrm{GU}}
+\newcommand{\Sym}{\mathrm{Sym}}
+\newcommand{\End}{\mathrm{End}}
+\newcommand{\Gal}{\mathrm{Gal}}
+\newcommand{\Hom}{\mathrm{Hom}}
+\newcommand{\Cond}{\mathrm{Cond}}
+\newcommand{\AME}{\mathrm{AME}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\JEB}{\mathrm{JointErrorBorderAtMost}}
+\newcommand{\FAM}{\mathrm{FeedbackAtMost}}
+\newcommand{\ket}[1]{\lvert #1 \rangle}
+\newcommand{\bra}[1]{\langle #1 \rvert}
+\newcommand{\braket}[2]{\langle #1 \mid #2 \rangle}
+\begin{abstract}
+We determine the exact complex linear-circuit complexity $L_{\mathbb{C}}(U)$ of every Clifford unitary $U \in \mathrm{Cliff}(A)$ uniformly over all finite abelian groups $A$ of order $N = |A|$. Letting $B : \widehat{A} \to A$ be the $Z \to X$ block of the symplectic automorphism induced by $U$ and $M_B = |\operatorname{im}(B)|$, Pontryagin duality yields a direct factorization $U = P_1 D_1 (I_{N/M_B} \otimes F_{\operatorname{im}(B)}) D_2 P_2$ with permutation matrices $P_1, P_2$, diagonal unitaries $D_1, D_2$, and the finite abelian Fourier transform $F_{\operatorname{im}(B)}$, without parity or $2$-torsion restrictions. Combined with monomial invariance of the joint error border, the batched abelian Fourier lower bound of OpenAI (2026), and the abelian Fourier upper bound of Alman (2026), this gives universal constants $c_0, C_1, \beta_0, \eta_0 > 0$ independent of $A$ and $U$ such that $U$ is monomial when $M_B = 1$ ($L_{\mathbb{C}}(U) = 0$ in the scaled-output model, $\le N$ with scalar multiplications counted), while for $M_B \ge 2$ and $\ell = \sqrt{\log_2 M_B}$ one has $c_0 N \ell \le L_{\mathbb{C}}(U) \le C_1 N \ell$ together with joint rank-$\beta_0 N$ and support-$\eta_0 N \cdot 2^{\ell/8}$ border robustness. Specializing gives the prime-power law for $\mathrm{Cliff}_n(\mathbb{F}_q)$ ($q = p^e$, $M_B = p^r$) and the composite-modulus Smith-normal-form law for $\mathrm{Cliff}_n(\mathbb{Z}/d\mathbb{Z})$. As applications, we prove an MDS--CSS conductor and Galois-type complexity dichotomy for every linear $[2m, m, m+1]_q$ MDS code ($m \ge 2$), switching maximal physical transversal complexity between $O(q^{2m})$ in Zero type and $\Theta(q^{2m}\sqrt{2m\log_2 q})$ in Euclidean or Hermitian type (with physical ranks in $2mf\{0, \dots, d\}$, where $K_C \subseteq \mathbb{F}_q$ is the cross-ratio subfield, $d = [\mathbb{F}_q : K_C]$, and $f = [K_C : \mathbb{F}_p]$); an additive entropy-and-complexity law $S_A(|\psi\rangle) = (d_0 + r_{\mathrm{phase}})\log_2 p$ (shared support dimension $d_0$, cross-phase rank $r_{\mathrm{phase}}$) for bipartite reshapings of arbitrary $(m_A + m_B)$-qudit stabilizer states over $\mathbb{F}_q$; and a cut-independent support-dimension law $r_{\mathrm{phase}} = k - me$ across all $\binom{2m}{m}$ balanced cuts of any stabilizer $\mathrm{AME}(2m, q)$ state of computational-basis support dimension $k$, showing that a monomial balanced reshaping exists in the local-Clifford orbit if and only if the state is locally Clifford equivalent to an additive $(2m, q^m, m+1)_q$ MDS-code state, and yielding an unavoidable $r_{\mathrm{phase}} \ge 1$ barrier for all qubit stabilizer $\mathrm{AME}(2m, 2)$ states ($m \ge 2$, with exact spectrum $\{1, 2, 3\}$ across all $729$ local-Clifford cosets of $\mathrm{AME}(6, 2)$).
+\end{abstract}
+\section{Introduction}\label{sec:clifford-linear-circuit-complexity--intro}\ReaderFocus{thm:clifford-linear-circuit-complexity--abelian-clifford-complexity}
+
+Every finite abelian group $A$ of order $N = |A|$ carries a Weyl--Heisenberg group $\mathcal{P}(A)$ acting on $\C[A]$ by shifts $X(a)$ and characters $Z(\chi)$, together with its normalizer, the Clifford group $\Cliff(A) \subset U(\C[A])$. Conjugation by $U \in \Cliff(A)$ induces a symplectic automorphism $M(U) = \begin{pmatrix} A_{\mathrm{op}} & B \\ C & D \end{pmatrix} \in \Sp(A \oplus \widehat{A})$ whose upper-right block $B : \widehat{A} \to A$ governs the mixing from clock operators $Z(\chi)$ into shift operators $X(a)$. How many binary complex linear gates are required to compute the $N \times N$ linear map $x \mapsto Ux$?
+
+We determine the exact complex linear-circuit complexity $L_{\C}(U)$ of every Clifford unitary $U \in \Cliff(A)$ uniformly across all finite abelian groups $A$, with matching joint rank-and-sparse error border robustness, and apply this law to transversal symmetry groups of quantum MDS--CSS codes and bipartite reshapings of stabilizer and absolutely maximally entangled (AME) states.
+
+\begin{enumerate}
+\item \emph{Exact linear-circuit complexity of $\Cliff(A)$ and $\Cliff_n(\F_q)$ (Lemmas~\ref{lem:clifford-linear-circuit-complexity--monomial-invariance}, \ref{lem:clifford-linear-circuit-complexity--symplectic-bruhat}, \ref{lem:clifford-linear-circuit-complexity--pontryagin-bruhat}, Proposition~\ref{prop:clifford-linear-circuit-complexity--measurement-entropy}, Theorems~\ref{thm:clifford-linear-circuit-complexity--prime-power-clifford}, \ref{thm:clifford-linear-circuit-complexity--abelian-clifford-complexity}, Corollary~\ref{cor:clifford-linear-circuit-complexity--smith-normal-form}).}
+For every finite abelian group $A$ of order $N = |A|$ and every $U \in \Cliff(A)$ with $Z \to X$ block $B : \widehat{A} \to A$, image $G = \im(B) \le A$, and $M_B = |G|$, Pontryagin duality produces a direct factorization $U = P_1 D_1 (I_{N/M_B} \otimes F_G) D_2 P_2$ with permutation matrices $P_1, P_2$ and diagonal unitaries $D_1, D_2$, without parity restrictions or $2$-torsion obstructions. Consequently, $|\supp(U\ket{x})| = M_B$, $\|U\|_{\max} = M_B^{-1/2}$, and every computational-basis R\'enyi-$\alpha$ measurement entropy equals $\log_2 M_B$. Combined with monomial invariance of the joint error border, the batched abelian Fourier lower bound of~\cite{clifford-linear-circuit-complexity--openai2026}, and the abelian Fourier upper bound of~\cite{clifford-linear-circuit-complexity--alman2026}, there exist universal constants $c_0, C_1, \beta_0, \eta_0 > 0$ independent of $A$ and $U$ such that $U$ is monomial when $M_B = 1$ ($L_{\C}(U) = 0$ in the scaled-output model, $L_{\C}(U) \le N$ with scalar multiplications counted), while for $M_B \ge 2$ and $\ell = \sqrt{\log_2 M_B} \ge 1$,
+\[
+c_0 N \ell \le L_{\C}(U) \le C_1 N \ell,
+\]
+with joint rank-$\beta_0 N$ and support-$\eta_0 N \cdot 2^{\ell/8}$ border robustness. For prime-power qudits $A = \F_q^n$ ($q = p^e$), $M_B = p^r$ where $r = \rk_{\F_p}(B)$, and for composite-modulus qudits $A = (\Z/d\Z)^n$, $M_B = \prod_{i=1}^n (d / \gcd(d_i, d))$ in terms of the Smith normal form invariant factors $d_1 \mid \cdots \mid d_n$ of $B$.
+
+\item \emph{MDS--CSS conductor and Galois-type complexity dichotomy (Theorem~\ref{thm:clifford-linear-circuit-complexity--mds-css-dichotomy}).}
+For any prime power $q = p^e$, $m \ge 2$, and linear $[2m, m, m+1]_q$ MDS code $C \le \F_q^{2m}$ with cross-ratio field $K_C \subseteq \F_q$ ($d = [\F_q : K_C]$, $f = [K_C : \F_p]$), the additive transversal group classification of~\cite{clifford-linear-circuit-complexity--rudd2026mds} (combined with local-unitary Clifford rigidity~\cite{clifford-linear-circuit-complexity--rudd2026ame}) induces a sharp complexity dichotomy on the physical transversal group $G_{\mathrm{phys}} \subset \Cliff_1(\F_q)^{\otimes 2m}$ and logical group $G_{\mathrm{log}} \subset \Cliff_1(\F_q)$: in Zero type ($\GL_d(K_C)$, equivalently $\dim \Cond(C, C^\perp) = \dim(C^{\star 2})^\perp = 0$ for odd prime $q$), every $U \in G_{\mathrm{phys}}$ is monomial ($r = 0$, $O(q^{2m})$ physically and $O(q)$ logically); in Euclidean ($\Sp_{2d}(K_C)$) or Hermitian ($\GU_{2d}(K_0)$) type, the maximal Fourier rank is full ($r = 2me$), giving $\Theta(q^{2m}\sqrt{2m\log_2 q})$ on the $2m$-qudit state, $\Theta(q^{2m-1}\sqrt{(2m-1)\log_2 q})$ on the $[[2m-1,1,m]]_q$ encoder outputs, and $\Theta(q\sqrt{\log_2 q})$ logically, with every physical rank confined to the lattice $2mf \cdot \{0, 1, \dots, d\}$. Over $\F_4$, the $[6,3,4]_4$ hexacode separates $\F_4$-linear complexity ($r = 0$) from full additive Hermitian complexity ($r = 12$).
+
+\item \emph{Bipartition complexity of stabilizer states and cut-invariant AME obstructions (Theorems~\ref{thm:clifford-linear-circuit-complexity--stabilizer-reshaping}, \ref{thm:clifford-linear-circuit-complexity--ame-cut-invariance}, Corollaries~\ref{cor:clifford-linear-circuit-complexity--graph-state-ame}, \ref{cor:clifford-linear-circuit-complexity--qubit-ame-barrier}).}
+For any $(m_A + m_B)$-qudit stabilizer state $\ket{\psi}$ over $\F_q$ ($q = p^e$), decomposing its computational-basis support $v_0 + W$ into local and shared subspaces $W = (W_A \oplus 0) \oplus (0 \oplus W_B) \oplus W_0$ ($d_0 = \dim W_0$) and cross-phase form $Q_{BA}$ of rank $r_{\mathrm{phase}}$ splits entanglement entropy additively as $S_A(\ket{\psi}) = (d_0 + r_{\mathrm{phase}})\log_2 p$ and pins the reshaping complexity $L_{\C}(T_{A \to B})$ to $p^{d_0 + r_{\mathrm{phase}}}\sqrt{r_{\mathrm{phase}}\log_2 p}$ up to $O(p^{d_0 + d_A} + p^{d_0 + d_B})$. Classical correlation ($d_0$) produces only batching, whereas quadratic phase coupling ($r_{\mathrm{phase}}$) drives the Fourier barrier. For a $2m$-qudit stabilizer $\AME(2m, q)$ state of support dimension $k = \dim_{\F_p}(W)$, every one of the $\binom{2m}{m}$ balanced cuts has identical phase rank $r_{\mathrm{phase}} = k - me$ and reshaping $T_{A \to B} \sim_{\mathrm{mon}} q^{-m/2}(I_{p^{2me-k}} \otimes F_{\F_p^{k-me}})$. Across the local-Clifford orbit, the maximal rank $me$ is always attained by an LC-equivalent graph state, whereas $0$ is attained if and only if $\ket{\psi}$ is LC-equivalent to an additive $(2m, q^m, m+1)_q$ MDS-code state. By the binary Plotkin bound, no qubit stabilizer $\AME(2m, 2)$ state ($m \ge 2$) admits a monomial balanced reshaping in any local-Clifford basis ($r_{\mathrm{phase}} \ge 1$ everywhere); for the $6$-qubit $\AME(6, 2)$ state, exhaustive enumeration of all $3^6 = 729$ local-Clifford cosets yields the exact rank spectrum $\{1, 2, 3\}$ with multiplicities $(45, 288, 396)$.
+\end{enumerate}
+
+\paragraph{Context and related work.}\ReaderCites{clifford-linear-circuit-complexity--openai2026,clifford-linear-circuit-complexity--alman2026,clifford-linear-circuit-complexity--maslov2018,clifford-linear-circuit-complexity--bravyi2021,clifford-linear-circuit-complexity--hostens2005,clifford-linear-circuit-complexity--gross2006,clifford-linear-circuit-complexity--appleby2005,clifford-linear-circuit-complexity--aaronson2004,clifford-linear-circuit-complexity--helwig2013,clifford-linear-circuit-complexity--goyeneche2015,clifford-linear-circuit-complexity--scott2004,clifford-linear-circuit-complexity--vandennest2004,clifford-linear-circuit-complexity--bahramgiri2007,clifford-linear-circuit-complexity--rudd2026mds,clifford-linear-circuit-complexity--rudd2026ame}
+The complexity bounds rest on two recent results for finite abelian Fourier transforms: OpenAI~\cite[Theorems~1.1--1.2]{clifford-linear-circuit-complexity--openai2026} proved the $\Omega(JM\sqrt{\log M})$ linear-circuit lower bound and joint rank-and-sparse border robustness for $J$-fold batched abelian Fourier transforms of common order $M \ge 2$, and Alman~\cite[Theorem~1.1]{clifford-linear-circuit-complexity--alman2026} proved the matching $O(M\sqrt{\log M})$ upper bound uniformly over all finite abelian groups $G$ of order $M \ge 2$ (with the companion Lean formalization in PR~\#454 covering cyclic DFTs and the Walsh--Hadamard sub-construction).
+
+On the Clifford side, Bruhat factorizations of the form $U = L (I_{2^{n-r}} \otimes H^{\otimes r}) R$ with Hadamard-free monomial factors $L, R$ are established for qubits in Maslov and Roetteler~\cite[Lemma~12, Theorem~13]{clifford-linear-circuit-complexity--maslov2018} and Bravyi and Maslov~\cite[Eq.~(47), Lemma~17]{clifford-linear-circuit-complexity--bravyi2021}, while odd-dimension Weil representations and modular Clifford decompositions are developed in Gross~\cite[Theorem~3, Lemma~4]{clifford-linear-circuit-complexity--gross2006}, Hostens, Dehaene, and De Moor~\cite{clifford-linear-circuit-complexity--hostens2005}, and Appleby~\cite{clifford-linear-circuit-complexity--appleby2005}. Those works study quantum gate counts (such as the $O(n^2/\log n)$ quantum stabilizer circuit bound of Aaronson and Gottesman~\cite[Corollary~9]{clifford-linear-circuit-complexity--aaronson2004}) rather than classical $N \times N$ linear-circuit complexity. For stabilizer AME states, Helwig~\cite[Theorem~7]{clifford-linear-circuit-complexity--helwig2013} characterized graph-state AMEs via invertibility of all balanced off-diagonal adjacency blocks, Goyeneche et al.~\cite[Section~IV.B]{clifford-linear-circuit-complexity--goyeneche2015} established the equivalence between minimal-support $\AME(2m, q)$ states and classical $(2m, q^m, m+1)_q$ MDS codes (together with the non-existence of minimal-support qubit $\AME(2m, 2)$ states for $m \ge 2$), Scott~\cite[Eq.~(44)]{clifford-linear-circuit-complexity--scott2004} bounded the number of parties of qubit AME states, Van den Nest, Dehaene, and De Moor~\cite{clifford-linear-circuit-complexity--vandennest2004} (binary) and Bahramgiri and Beigi~\cite{clifford-linear-circuit-complexity--bahramgiri2007} (non-binary) established local-Clifford equivalence of stabilizer states to graph states, and our companion papers~\cite{clifford-linear-circuit-complexity--rudd2026mds,clifford-linear-circuit-complexity--rudd2026ame} established the MDS--CSS transversal group dichotomy and local-unitary Clifford rigidity.
+
+Within a bounded literature search (covering~\cite{clifford-linear-circuit-complexity--openai2026,clifford-linear-circuit-complexity--alman2026}, arXiv, Hexagon Math, and web search, but not MathSciNet, Google Scholar, or zbMATH), no earlier source was located for the exact classical linear-circuit complexity law of $\Cliff(A)$ and $\Cliff_n(\F_q)$, the MDS--CSS conductor complexity dichotomy, the additive entropy-and-complexity decomposition for general stabilizer-state reshapings, or the cut-independent support-dimension law and local-Clifford minimal-rank complexity barrier for stabilizer AME states.
+
+\section{Setup, Linear Circuits, and Monomial Invariance}\label{sec:clifford-linear-circuit-complexity--setup}\ReaderFocus{lem:clifford-linear-circuit-complexity--monomial-invariance}
+
+All logarithms in this chapter are base $2$. Let $A$ be a finite abelian group of order $N = |A|$ written additively, with Pontryagin dual $\widehat{A} = \Hom(A, U(1))$. On the Hilbert space $\mathcal{H}_A = \C[A]$ with computational basis $\{\ket{x} : x \in A\}$, define the shift and clock operators
+\[
+X(a)\ket{x} = \ket{x+a} \quad (a \in A), \qquad Z(\chi)\ket{x} = \chi(x)\ket{x} \quad (\chi \in \widehat{A}).
+\]
+They obey the Weyl--Heisenberg commutation relation $Z(\chi)X(a) = \chi(a)X(a)Z(\chi)$, hence
+\[
+[Z(\chi_1)X(a_1),\, Z(\chi_2)X(a_2)] = \omega\bigl((a_1,\chi_1),(a_2,\chi_2)\bigr)\, I,
+\]
+where $\omega((a_1,\chi_1),(a_2,\chi_2)) = \chi_2(a_1)\chi_1(a_2)^{-1}$ is the canonical alternating bicharacter on $A \oplus \widehat{A}$. The \emph{Weyl--Heisenberg group} is $\mathcal{P}(A) = \langle U(1)I,\, X(a),\, Z(\chi) : a \in A,\, \chi \in \widehat{A}\rangle$, and the \emph{Clifford group} $\Cliff(A) \subset U(\mathcal{H}_A)$ is its normalizer in $U(\mathcal{H}_A)$.
+
+Because conjugation by $U \in \Cliff(A)$ fixes $U(1)I$ pointwise, it induces a unique symplectic automorphism
+\[
+M(U) = \begin{pmatrix} A_{\mathrm{op}} & B \\ C & D \end{pmatrix} \in \Sp(A \oplus \widehat{A})
+\]
+preserving $\omega$, defined in column-vector convention by
+\begin{equation}\label{eq:clifford-linear-circuit-complexity--symplectic-action}
+U\, Z(\chi) X(a)\, U^\dagger \propto Z(Ca + D\chi)\, X(A_{\mathrm{op}}a + B\chi) \qquad \forall\, a \in A,\ \chi \in \widehat{A}.
+\end{equation}
+Here $A_{\mathrm{op}} : A \to A$ is the $X \to X$ block, $B : \widehat{A} \to A$ is the $Z \to X$ block, $C : A \to \widehat{A}$ is the $X \to Z$ block, and $D : \widehat{A} \to \widehat{A}$ is the $Z \to Z$ block. For any finite abelian group $G$ of order $M = |G|$, we denote by $F_G \in U(\C[G])$ the unitary finite abelian Fourier transform with entries $(F_G)_{g,\psi} = M^{-1/2}\psi(g)$ ($g \in G$, $\psi \in \widehat{G}$).
+
+For a prime $p$ (odd or $p = 2$) and integer $m \ge 1$, setting $A = \F_p^m$ and identifying $\widehat{A} \cong \F_p^m$ via $b \mapsto (x \mapsto \omega_p^{b^T x})$ with $\omega_p = e^{2\pi \ii / p}$ recovers the $m$-qudit space $\mathcal{H}_m(p) = (\C^p)^{\otimes m}$, Pauli group $\mathcal{P}_m(p) = \langle \mu_p I, X(a), Z(b)\rangle$ ($\mu_p = \omega_p$ for odd $p$, $\mu_2 = \ii$), and Clifford group $\Cliff_m(p) = \Cliff(\F_p^m)$ with symplectic representation $M(U) = \begin{pmatrix} A & B \\ C & D \end{pmatrix} \in \Sp(2m, \F_p)$ satisfying $M(U)^T \Omega M(U) = \Omega$, where $\Omega = \begin{pmatrix} 0 & -I_m \\ I_m & 0 \end{pmatrix}$. For a prime power $q = p^e$ ($e \ge 1$) and $n \ge 1$, fixing a trace-dual pair of $\F_p$-bases $(e_1,\dots,e_e)$ and $(f_1,\dots,f_e)$ of $\F_q$ with $\Tr_{\F_q/\F_p}(e_i f_j) = \delta_{ij}$ identifies the additive Weyl--Heisenberg group on $(\C^q)^{\otimes n}$ ($X(a)\ket{x} = \ket{x+a}$, $Z(b)\ket{x} = \omega_p^{\Tr(bx)}\ket{x}$) identically with $\mathcal{P}_{ne}(p)$, and hence $\Cliff_n(\F_q) = \Cliff_{ne}(p)$ with $Z \to X$ block $B \in \F_p^{ne \times ne}$ whose $\F_p$-rank $r = \rk_{\F_p}(B)$ is independent of the choice of trace-dual bases.
+
+For a matrix $T \in \C^{M_1 \times M_2}$, $L_{\C}(T)$ denotes the minimum number of binary linear gates $(u,v) \mapsto \alpha u + \beta v$ ($\alpha, \beta \in \C$ unrestricted) in an acyclic linear circuit computing $x \mapsto Tx$. In the scaled-output convention of~\cite{clifford-linear-circuit-complexity--openai2026,clifford-linear-circuit-complexity--alman2026}, output scaling is free so monomial matrices have $L_{\C}(M) = 0$; in the scalar-multiplication-counted convention, an $N \times N$ monomial matrix costs at most $N$ gates. We state both bounds wherever $r = 0$ (or $M_B = 1$) occurs, and note that our $\Theta$-bounds for nontrivial Fourier rank hold identically in both conventions. Two matrices $T, T' \in \C^{M_1 \times M_2}$ are \emph{monomially equivalent}, written $T \sim_{\mathrm{mon}} T'$, if $T' = M_L T M_R$ for invertible monomial matrices $M_L \in \GL_{M_1}(\C)$ and $M_R \in \GL_{M_2}(\C)$ (each a product of a permutation matrix and an invertible diagonal matrix).
+
+We import two external results on finite abelian Fourier transforms:
+\begin{itemize}
+\item \emph{Batched Fourier lower bound and robustness~\cite[Theorems~1.1--1.2]{clifford-linear-circuit-complexity--openai2026}:} In the feedback model of~\cite{clifford-linear-circuit-complexity--openai2026} (Lean modules \texttt{Feedback.lean} and \texttt{Batched.lean}), a matrix $F \in \C^{h \times h}$ satisfies $\FAM(F, S)$ if it is realized as $F = R_{\mathrm{in}} + R_{\mathrm{st}}(I_S - A_{\mathrm{st}})^{-1} B_{\mathrm{in}}$ by a regular $S$-state binary linear feedback system ($\det(I_S - A_{\mathrm{st}}) \neq 0$, each row of the concatenated readout matrix $[R_{\mathrm{in}} \mid R_{\mathrm{st}}]$ has at most $1$ nonzero entry, and each row of the concatenated state-update matrix $[B_{\mathrm{in}} \mid A_{\mathrm{st}}]$ has at most $2$ nonzero entries). A matrix $T \in \C^{h \times h}$ satisfies $\JEB(T, S, \rho, \tau)$ if $T$ lies in the affine Zariski closure over $\C$ of
+\[
+\{F + E_1 + E_2 : \FAM(F, S),\ \rk(E_1) \le \rho,\ |\supp(E_2)| \le \tau\}.
+\]
+There exist universal constants $c_0, \beta_0, \eta_0 > 0$ (independent of $J \ge 1$, $M \ge 2$, and finite abelian groups $G_1, \dots, G_J$ of common order $M$, as formalized in \texttt{BatchedTheorem.lean}) such that for $h = JM$, $\ell = \sqrt{\log_2 M}$, and $T = \bigoplus_{j=1}^J F_{G_j}$,
+\begin{equation}\label{eq:clifford-linear-circuit-complexity--openai-lower}
+\JEB\bigl(T, S, \beta_0 h, \eta_0 h \cdot 2^{\ell/8}\bigr) \implies S \ge c_0 h \ell.
+\end{equation}
+In particular, specializing to $E_1 = E_2 = 0$ and acyclic circuits gives $L_{\C}(T) \ge c_0 h \ell$.
+\item \emph{Abelian Fourier upper bound~\cite[Theorem~1.1]{clifford-linear-circuit-complexity--alman2026}:} There exists a universal constant $C_0 > 0$ such that for every finite abelian group $G$ of order $M \ge 2$,
+\begin{equation}\label{eq:clifford-linear-circuit-complexity--alman-upper}
+L_{\C}(F_G) \le C_0 M \sqrt{\log_2 M}.
+\end{equation}
+The companion Lean formalization of~\cite{clifford-linear-circuit-complexity--alman2026} (PR~\#454) verifies~\eqref{eq:clifford-linear-circuit-complexity--alman-upper} for cyclic groups (and its Walsh--Hadamard sub-construction covers $G = \F_2^r$); the general finite abelian case used in Theorems~\ref{thm:clifford-linear-circuit-complexity--prime-power-clifford} and~\ref{thm:clifford-linear-circuit-complexity--abelian-clifford-complexity} is imported from the preprint~\cite[Theorem~1.1]{clifford-linear-circuit-complexity--alman2026}.
+\end{itemize}
+
+\begin{lemma}[Monomial invariance of the joint error border]\label{lem:clifford-linear-circuit-complexity--monomial-invariance}
+Let $N \ge 1$, let $M_L, M_R \in \GL_N(\C)$ be invertible monomial matrices, let $T \in \C^{N \times N}$, let $S \ge 0$ be an integer, and let $\rho, \tau \ge 0$ be real numbers. Then
+\[
+\JEB(M_L T M_R, S, \rho, \tau) \iff \JEB(T, S, \rho, \tau).
+\]
+\uses{sec:clifford-linear-circuit-complexity--setup}
+\end{lemma}\ReaderCites{clifford-linear-circuit-complexity--openai2026}
+
+\begin{proof}
+By symmetry it suffices to prove $(\Rightarrow)$. The linear map $\Phi(X) = M_L^{-1} X M_R^{-1}$ is a polynomial automorphism of $\C^{N \times N}$, hence a homeomorphism in the affine Zariski topology, so $\Phi$ commutes with affine Zariski closure. Let $X = F + E_1 + E_2$ with $\FAM(F, S)$, $\rk(E_1) \le \rho$, and $|\supp(E_2)| \le \tau$.
+\begin{enumerate}
+\item Since $M_L^{-1}, M_R^{-1}$ are invertible, $\rk(M_L^{-1} E_1 M_R^{-1}) = \rk(E_1) \le \rho$.
+\item Since $M_L^{-1}, M_R^{-1}$ are monomial, they permute coordinates and scale each entry by a nonzero scalar, so $|\supp(M_L^{-1} E_2 M_R^{-1})| = |\supp(E_2)| \le \tau$.
+\item Let $F = R_{\mathrm{in}} + R_{\mathrm{st}}(I_S - A_{\mathrm{st}})^{-1} B_{\mathrm{in}}$ be an $S$-state regular feedback realization in the sense of~\cite{clifford-linear-circuit-complexity--openai2026} (\texttt{Feedback.lean}, \texttt{Batched.lean}). Replacing $(R_{\mathrm{in}}, R_{\mathrm{st}}, B_{\mathrm{in}}, A_{\mathrm{st}})$ by
+\[
+(M_L^{-1} R_{\mathrm{in}} M_R^{-1},\; M_L^{-1} R_{\mathrm{st}},\; B_{\mathrm{in}} M_R^{-1},\; A_{\mathrm{st}})
+\]
+realizes $M_L^{-1} F M_R^{-1}$ with the same state matrix $A_{\mathrm{st}}$ (hence $\det(I_S - A_{\mathrm{st}}) \neq 0$ and the exact same state count $S$). Left multiplication by the monomial matrix $M_L^{-1}$ permutes and rescales the rows of $[R_{\mathrm{in}} \mid R_{\mathrm{st}}]$, while right multiplication by $M_R^{-1}$ permutes and rescales the columns of $R_{\mathrm{in}}$ and $B_{\mathrm{in}}$. Thus the concatenated readout matrix $[M_L^{-1} R_{\mathrm{in}} M_R^{-1} \mid M_L^{-1} R_{\mathrm{st}}]$ remains at most $1$-sparse in every row, and the concatenated state-update matrix $[B_{\mathrm{in}} M_R^{-1} \mid A_{\mathrm{st}}]$ remains at most $2$-sparse in every row.
+\end{enumerate}
+Hence $\Phi$ maps the $(S, \rho, \tau)$ error locus into itself and preserves its affine Zariski closure.
+\end{proof}\uses{sec:clifford-linear-circuit-complexity--setup}
+\section{Symplectic Bruhat Normal Form and Prime-Power Clifford Complexity}\label{sec:clifford-linear-circuit-complexity--prime-power}\ReaderFocus{thm:clifford-linear-circuit-complexity--prime-power-clifford}
+
+We first record the explicit symplectic Bruhat normal form for $\Cliff_m(p)$ valid for every prime $p$ (including $p = 2$), its measurement-entropy identity, and the resulting uniform complexity law for $\Cliff_n(\F_q)$.
+
+\begin{lemma}[Symplectic Bruhat normal form for $\Cliff_m(p)$]\label{lem:clifford-linear-circuit-complexity--symplectic-bruhat}\evidence{verify_clifford_mds_ame}
+Let $p$ be any prime (odd or $p = 2$), let $m \ge 1$, and let $U \in \Cliff_m(p)$ have symplectic matrix $M(U) = \begin{pmatrix} A & B \\ C & D \end{pmatrix} \in \Sp(2m, \F_p)$ with $r = \rk_{\F_p}(B) \in \{0, \dots, m\}$. Then there exist invertible affine-linear coordinate permutations $P_1, P_2$ on $\mathcal{H}_m(p)$ and diagonal quadratic-phase unitaries $D_1, D_2$ on $\mathcal{H}_m(p)$ such that
+\[
+U = P_1 D_1 \bigl(I_{p^{m-r}} \otimes F_{\F_p^r}\bigr) D_2 P_2,
+\]
+where $(F_{\F_p^r})_{y,x} = p^{-r/2}\omega_p^{y^T x}$. In particular, $U$ is monomial if and only if $B = 0$.
+\uses{sec:clifford-linear-circuit-complexity--setup}
+\end{lemma}\ReaderCites{clifford-linear-circuit-complexity--maslov2018,clifford-linear-circuit-complexity--bravyi2021,clifford-linear-circuit-complexity--gross2006}
+
+\begin{proof}
+We compute the symplectic images of three elementary families in $\Cliff_m(p)$:
+\begin{enumerate}
+\item \emph{Linear permutations:} For $G \in \GL_m(\F_p)$, define $P_G\ket{x} = \ket{Gx}$. Then $P_G X(a) P_G^\dagger = X(Ga)$ and $P_G Z(b) P_G^\dagger = Z(G^{-T}b)$, so $M(P_G) = \diag(G, G^{-T})$.
+\item \emph{Diagonal quadratic-phase unitaries:} For any symmetric matrix $Q = Q^T \in \Sym_m(\F_p)$, define $\Delta_Q$ on $\mathcal{H}_m(p)$ by $\Delta_Q\ket{x} = \omega_p^{2^{-1} x^T Q x}\ket{x}$ when $p$ is odd, and by $\Delta_Q\ket{x} = \ii^{x^T \widetilde{Q} x}\ket{x}$ ($x \in \{0,1\}^m \subset \Z^m$) for a symmetric integer lift $\widetilde{Q} \in \Sym_m(\{0,1\})$ of $Q$ when $p = 2$. In both cases $\Delta_Q Z(b) \Delta_Q^\dagger = Z(b)$. For odd $p$, $\Delta_Q X(a) \Delta_Q^\dagger \ket{x} = \omega_p^{2^{-1}a^TQa}\omega_p^{(Qa)^T x}\ket{x+a} = \omega_p^{-2^{-1}a^TQa} Z(Qa)X(a)\ket{x}$. For $p = 2$, writing $x \oplus a = x + a - 2(x \odot a)$ in $\Z^m$ (where $\odot$ is entrywise product) and using $\widetilde{Q} = \widetilde{Q}^T$ gives
+\begin{align*}
+(x \oplus a)^T \widetilde{Q} (x \oplus a) - x^T \widetilde{Q} x
+&= 2a^T \widetilde{Q} x + a^T \widetilde{Q} a - 4(x \odot a)^T \widetilde{Q}(x + a - x \odot a) \\
+&\equiv 2(Qa)^T x + a^T \widetilde{Q} a \pmod{4},
+\end{align*}
+so again $\Delta_Q X(a) \Delta_Q^\dagger \propto Z(Qa)X(a)$. Hence $M(\Delta_Q) = \begin{pmatrix} I_m & 0 \\ Q & I_m \end{pmatrix}$ for every prime $p$.
+\item \emph{Partial Fourier transform:} Set $H_r = I_{p^{m-r}} \otimes F_{\F_p^r}$, $K_r = I_{m-r} \oplus 0_r$, and $J_r = 0_{m-r} \oplus I_r$. Since $F_{\F_p^r} X(a) F_{\F_p^r}^\dagger = Z(a)$ and $F_{\F_p^r} Z(b) F_{\F_p^r}^\dagger = X(-b)$, we have $M(H_r) = \begin{pmatrix} K_r & -J_r \\ J_r & K_r \end{pmatrix}$.
+\end{enumerate}
+
+Let $k = m - r$. Since $\rk_{\F_p}(B) = r$, choose $G_1, G_2 \in \GL_m(\F_p)$ such that $G_1^{-1} B G_2^T = -J_r$, and set $U_1 = P_{G_1}^{-1} U P_{G_2}^{-1}$, so $M(U_1) = \begin{pmatrix} A_1 & -J_r \\ C_1 & D_1 \end{pmatrix}$. Partitioning each block into $(k + r) \times (k + r)$ form, the symplectic identities $M(U_1)^T \Omega M(U_1) = \Omega$ and $M(U_1) \Omega M(U_1)^T = \Omega$ yield
+\begin{align*}
+(-J_r)^T D_1 &= D_1^T(-J_r) \implies D_{21} = 0,\; D_{22} = D_{22}^T, \\
+A_1(-J_r)^T &= (-J_r)A_1^T \implies A_{12} = 0,\; A_{22} = A_{22}^T,
+\end{align*}
+and the $(1,1)$-block of $A_1^T D_1 + C_1^T J_r = I_m$ gives $A_{11}^T D_{11} = I_k$, so $A_{11} \in \GL_k(\F_p)$. Replacing $G_1$ by $G_1 \diag(A_{11}, I_r)$ leaves $G_1^{-1} B G_2^T = -J_r$ unchanged and normalizes $A_{11} = D_{11} = I_k$. Form the symmetric matrices
+\[
+Q_1^{(0)} = \begin{pmatrix} 0 & D_{12} \\ D_{12}^T & D_{22} \end{pmatrix}, \qquad
+Q_2 = \begin{pmatrix} 0 & A_{21}^T \\ A_{21} & A_{22} \end{pmatrix} \in \Sym_m(\F_p),
+\]
+and set $U_2^{(0)} = \Delta_{Q_1^{(0)}} U_1 \Delta_{Q_2}$. Direct block multiplication gives $M(U_2^{(0)}) = \begin{pmatrix} K_r & -J_r \\ C_2 & K_r \end{pmatrix}$ for some $C_2 \in \F_p^{m \times m}$. Since $M(U_2^{(0)}) \in \Sp(2m, \F_p)$, the equations $K_r + C_2^T J_r = I_m$, $K_r + J_r C_2^T = I_m$, and $K_r^T C_2 = C_2^T K_r$ force $(C_2)_{21} = 0$, $(C_2)_{12} = 0$, $(C_2)_{22} = I_r$, and $(C_2)_{11} = (C_2)_{11}^T$. Updating $Q_1 = Q_1^{(0)} + \diag(-(C_2)_{11}, 0_r) \in \Sym_m(\F_p)$ leaves the $D$-block equal to $K_r$ and sets the $C$-block to $J_r$, so $M(\Delta_{Q_1} U_1 \Delta_{Q_2}) = M(H_r)$.
+
+Therefore $V = \Delta_{Q_1} U_1 \Delta_{Q_2} H_r^\dagger \in \Cliff_m(p)$ has $M(V) = I_{2m}$. Conjugation by $V$ multiplies each $X(a)$ by $\omega_p^{b_0^T a}$ and each $Z(b)$ by $\omega_p^{-a_0^T b}$ for unique $a_0, b_0 \in \F_p^m$, so $(Z(b_0)X(a_0))^\dagger V$ commutes with $\mathcal{P}_m(p)$. Because $\mathcal{P}_m(p)$ acts irreducibly on $\mathcal{H}_m(p)$, Schur's lemma gives $V = e^{\ii \theta} Z(b_0) X(a_0)$ for some $\theta \in \R$. Hence
+\begin{align*}
+U &= P_{G_1} \Delta_{Q_1}^\dagger e^{\ii \theta} Z(b_0) X(a_0) H_r \Delta_{Q_2}^\dagger P_{G_2} \\
+  &= \underbrace{(P_{G_1} X(a_0))}_{P_1} \underbrace{\bigl(X(a_0)^\dagger \Delta_{Q_1}^\dagger e^{\ii \theta} Z(b_0) X(a_0)\bigr)}_{D_1} H_r \underbrace{\Delta_{Q_2}^\dagger}_{D_2} \underbrace{P_{G_2}}_{P_2},
+\end{align*}
+where $P_1, P_2$ are invertible affine-linear permutations and $D_1, D_2$ are diagonal quadratic-phase unitaries. Finally, $r = 0 \iff H_0 = I_{p^m} \iff U = P_1 D_1 D_2 P_2$ is monomial.
+\end{proof}\uses{sec:clifford-linear-circuit-complexity--setup}
+
+\begin{proposition}[Measurement-entropy identity]\label{prop:clifford-linear-circuit-complexity--measurement-entropy}\evidence{verify_clifford_mds_ame}
+Under the hypotheses of Lemma~\ref{lem:clifford-linear-circuit-complexity--symplectic-bruhat}, for every computational basis vector $\ket{x}$ ($x \in \F_p^m$) and every R\'enyi order $\alpha \in [0, \infty]$,
+\[
+r \log_2 p = H_\alpha\bigl(\{|\bra{y}U\ket{x}|^2\}_{y \in \F_p^m}\bigr) = \log_2 |\supp(U\ket{x})| = -2\log_2 \|U\|_{\max}.
+\]
+\uses{sec:clifford-linear-circuit-complexity--setup,lem:clifford-linear-circuit-complexity--symplectic-bruhat}
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:clifford-linear-circuit-complexity--symplectic-bruhat}, $D_2 P_2 \ket{x}$ is a single unit-modulus scaled computational basis vector, $I_{p^{m-r}} \otimes F_{\F_p^r}$ maps it to a uniform superposition over $p^r$ basis states each of amplitude modulus $p^{-r/2}$, and $P_1 D_1$ permutes and rephases those amplitudes. Hence $\{|\bra{y}U\ket{x}|^2\}_{y \in \F_p^m}$ is uniform on a support of size $p^r$ with every nonzero entry of $U$ having modulus $p^{-r/2}$, so all R\'enyi-$\alpha$ entropies, $\log_2|\supp(U\ket{x})|$, and $-2\log_2\|U\|_{\max}$ equal $r \log_2 p$.
+\end{proof}\uses{lem:clifford-linear-circuit-complexity--symplectic-bruhat}
+
+\begin{theorem}[Exact uniform linear-circuit complexity of $\Cliff_n(\F_q)$]\label{thm:clifford-linear-circuit-complexity--prime-power-clifford}
+There exist universal constants $c_0, C_1, \beta_0, \eta_0 > 0$ such that for every prime power $q = p^e$ ($p$ prime, $e \ge 1$), every $n \ge 1$ ($N = q^n = p^{ne}$), and every $U \in \Cliff_n(\F_q) = \Cliff_{ne}(p)$ with $Z \to X$ block $B \in \F_p^{ne \times ne}$ of rank $r = \rk_{\F_p}(B)$:
+\begin{enumerate}
+\item If $r = 0$, then $U$ is monomial, so $L_{\C}(U) = 0$ in the scaled-output model and $L_{\C}(U) \le N$ when scalar multiplications are counted.
+\item If $r \ge 1$, set $\ell = \sqrt{r \log_2 p} \ge 1$. Then
+\[
+c_0 N \ell \le L_{\C}(U) \le C_1 N \ell,
+\]
+and for every integer $S \ge 0$,
+\[
+\JEB\bigl(U, S, \beta_0 N, \eta_0 N \cdot 2^{\ell/8}\bigr) \implies S \ge c_0 N \ell.
+\]
+\end{enumerate}
+\uses{sec:clifford-linear-circuit-complexity--setup,lem:clifford-linear-circuit-complexity--monomial-invariance,lem:clifford-linear-circuit-complexity--symplectic-bruhat}
+\end{theorem}\ReaderCites{clifford-linear-circuit-complexity--openai2026,clifford-linear-circuit-complexity--alman2026}
+
+\begin{proof}
+By Lemma~\ref{lem:clifford-linear-circuit-complexity--symplectic-bruhat} applied to $m = ne$, $U = M_L (I_{p^{ne-r}} \otimes F_{\F_p^r}) M_R$ with invertible monomial matrices $M_L = P_1 D_1$ and $M_R = D_2 P_2$. If $r = 0$, then $U = M_L M_R$ is monomial, yielding~(1). If $r \ge 1$, set $J = p^{ne-r} \ge 1$ and $M = p^r \ge 2$, so $h = JM = N$ and $\sqrt{\log_2 M} = \sqrt{r\log_2 p} = \ell \ge 1$.
+
+For the lower bound and robustness, absorbing the normalization factor $p^{r/2}$ into $M_L$, Lemma~\ref{lem:clifford-linear-circuit-complexity--monomial-invariance} shows that
+\begin{align*}
+&\JEB\bigl(U, S, \beta_0 N, \eta_0 N \cdot 2^{\ell/8}\bigr) \\
+&\qquad \iff \JEB\bigl(I_J \otimes F_{\F_p^r}, S, \beta_0 N, \eta_0 N \cdot 2^{\ell/8}\bigr).
+\end{align*}
+Applying~\eqref{eq:clifford-linear-circuit-complexity--openai-lower} from~\cite[Theorems~1.1--1.2]{clifford-linear-circuit-complexity--openai2026} with $J$ identical blocks $G = \F_p^r$ over $\C$ yields $S \ge c_0 N \ell$, and specializing to zero error gives $L_{\C}(U) \ge c_0 N \ell$.
+
+For the upper bound,~\eqref{eq:clifford-linear-circuit-complexity--alman-upper} from~\cite[Theorem~1.1]{clifford-linear-circuit-complexity--alman2026} gives $L_{\C}(F_{\F_p^r}) \le C_0 p^r \ell$. Applying this circuit independently on each of the $J = p^{ne-r}$ blocks uses at most $C_0 N \ell$ gates, and pre- and post-multiplying by $M_R$ and $M_L$ uses $0$ gates in the scaled-output model or at most $2N \le 2N\ell$ gates when scalar multiplications are counted (since $\ell \ge 1$). Taking $C_1 = C_0 + 2$ completes the proof with all constants independent of $p, e, n, r, U$.
+\end{proof}\uses{lem:clifford-linear-circuit-complexity--monomial-invariance,lem:clifford-linear-circuit-complexity--symplectic-bruhat}
+\section{General Finite Abelian Clifford Complexity}\label{sec:clifford-linear-circuit-complexity--abelian}\ReaderFocus{thm:clifford-linear-circuit-complexity--abelian-clifford-complexity}
+
+The prime-power proof of Lemma~\ref{lem:clifford-linear-circuit-complexity--symplectic-bruhat} relies on field linear algebra to put $B$ into rank normal form. Over an arbitrary finite abelian group $A$---including composite-modulus qudits $(\Z/d\Z)^n$ and mixed-dimension registers $\bigoplus_{j=1}^n \Z/d_j\Z$---Pontryagin duality bypasses matrix normal forms and $2$-torsion case splits altogether, yielding a direct factorization of every $U \in \Cliff(A)$.
+
+Recall from Section~\ref{sec:clifford-linear-circuit-complexity--setup} that $U \in \Cliff(A)$ satisfies $U Z(\chi) U^\dagger = \zeta(\chi) Z(D\chi) X(B\chi)$ for a unique phase $\zeta(\chi) \in U(1)$ and homomorphisms $B : \widehat{A} \to A$, $D : \widehat{A} \to \widehat{A}$. Define the dual homomorphism $B^\vee : \widehat{A} \to A$ by $\chi_1(B^\vee \chi_2) = \chi_2(B\chi_1)$ for all $\chi_1, \chi_2 \in \widehat{A}$. For any subgroup $K \le A$, write $K^\perp = \{\chi \in \widehat{A} : \chi(k) = 1 \ \forall\, k \in K\}$, and for $L \le \widehat{A}$, write $L^\perp = \{a \in A : \chi(a) = 1 \ \forall\, \chi \in L\}$.
+
+\begin{lemma}[Pontryagin--Bruhat normal form for $\Cliff(A)$]\label{lem:clifford-linear-circuit-complexity--pontryagin-bruhat}\evidence{verify_push_r3}
+Let $A$ be any finite abelian group of order $N = |A|$, let $U \in \Cliff(A)$ have $Z \to X$ block $B : \widehat{A} \to A$, and set $G = \im(B) \le A$ and $M_B = |G|$. Then there exist permutation matrices $P_1, P_2$ and diagonal unitary matrices $D_1, D_2$ on $\mathcal{H}_A$ such that
+\[
+U = P_1 D_1 \bigl(I_{N/M_B} \otimes F_G\bigr) D_2 P_2,
+\]
+where $(F_G)_{g,\psi} = M_B^{-1/2}\psi(g)$ ($g \in G$, $\psi \in \widehat{G}$). In particular, $|\supp(U\ket{x})| = M_B$, $\|U\|_{\max} = M_B^{-1/2}$, and $H_\alpha(\{|\bra{y}U\ket{x}|^2\}_{y \in A}) = \log_2 M_B$ for every $x \in A$ and $\alpha \in [0,\infty]$, and $U$ is monomial if and only if $B = 0$.
+\uses{sec:clifford-linear-circuit-complexity--setup}
+\end{lemma}
+
+\begin{proof}
+Applying $U Z(\chi) = \zeta(\chi) Z(D\chi) X(B\chi) U$ to $\ket{x}$ and pairing with $\bra{y}$ gives $\chi(x) U_{y,x} = \zeta(\chi)(D\chi)(y) U_{y - B\chi, x}$, hence
+\begin{equation}\label{eq:clifford-linear-circuit-complexity--pontryagin-shift}
+U_{y - B\chi,\, x} = \zeta(\chi)^{-1} \chi(x) (D\chi)(y)^{-1} U_{y,x} \qquad \forall\, x, y \in A,\ \chi \in \widehat{A}.
+\end{equation}
+
+\emph{Step 1: Single-coset column support.}
+Taking moduli in~\eqref{eq:clifford-linear-circuit-complexity--pontryagin-shift} shows that $\supp(U\ket{x})$ is a union of cosets of $G = \im(B)$ on each of which $|U_{y,x}|$ is constant. For $\chi \in \ker(B)$,~\eqref{eq:clifford-linear-circuit-complexity--pontryagin-shift} gives $(D\chi)(y) = \zeta(\chi)^{-1}\chi(x)$ whenever $U_{y,x} \neq 0$, so $U_{y_1,x}, U_{y_2,x} \neq 0$ implies $(D\chi)(y_1 - y_2) = 1$ for all $\chi \in \ker(B)$, i.e., $y_1 - y_2 \in D(\ker(B))^\perp$. Symplecticity $\omega(M(0,\chi_1), M(0,\chi_2)) = \omega((0,\chi_1),(0,\chi_2)) = 1$ yields $(D\chi_2)(B\chi_1) = (D\chi_1)(B\chi_2)$; taking $\chi_2 \in \ker(B)$ shows $G = \im(B) \subseteq D(\ker(B))^\perp$. Because $M(U)$ is invertible, $B\chi = D\chi = 0 \implies \chi = 0$, so $D|_{\ker(B)}$ is injective. By Pontryagin duality,
+\[
+|D(\ker(B))^\perp| = \frac{|A|}{|D(\ker(B))|} = \frac{|A|}{|\ker(B)|} = |\im(B)| = |G|.
+\]
+Therefore $D(\ker(B))^\perp = G$, so $\supp(U\ket{x})$ is a single coset of $G$, and unitarity forces $|U_{y,x}| = M_B^{-1/2}$ on its support.
+
+\emph{Step 2: Block-diagonal decomposition.}
+Writing $M(U)^{-1}(0, \chi_2) = (\widetilde{B}\chi_2, \widetilde{D}\chi_2)$, symplecticity $\omega(M(0,\chi_1),(0,\chi_2)) = \omega((0,\chi_1), M^{-1}(0,\chi_2))$ gives $\chi_2(B\chi_1) = \chi_1(-\widetilde{B}\chi_2)$, so $M(U^\dagger) = M(U)^{-1}$ has $Z \to X$ block $-B^\vee : \widehat{A} \to A$. Applying Step~1 to $U^\dagger$ shows that $\supp(U^\dagger\ket{y})$ is a single coset of $\im(B^\vee)$. Since $\ker(B^\vee) = \im(B)^\perp$, we have $|\im(B^\vee)| = |\widehat{A}|/|\im(B)^\perp| = |G| = |A|/|\ker(B)| = |\ker(B)^\perp|$; combined with the inclusion $\im(B^\vee) \subseteq \ker(B)^\perp$, this yields $\im(B^\vee) = \ker(B)^\perp$ and $|\im(B^\vee)| = M_B$. Moreover, for any $x_1, x_2 \in A$ sharing a nonzero row $y$,~\eqref{eq:clifford-linear-circuit-complexity--pontryagin-shift} for $\chi \in \ker(B)$ forces $\chi(x_1 - x_2) = 1$, so $x_1 - x_2 \in \ker(B)^\perp = \im(B^\vee)$. Thus $U$ decomposes as a direct sum of $N/M_B$ disjoint $M_B \times M_B$ blocks supported on cosets $(y_0 - G) \times (x_0 + \im(B^\vee))$.
+
+\emph{Step 3: Fourier identification on each block.}
+Fix a block with representative $(y_0, x_0)$ satisfying $U_{y_0, x_0} \neq 0$, and parameterize its rows by $y = y_0 - B\chi$ ($g = B\chi \in G$) and its columns by $x = x_0 + B^\vee\psi$ ($h = B^\vee\psi \in \im(B^\vee)$). Substituting into~\eqref{eq:clifford-linear-circuit-complexity--pontryagin-shift} yields
+\[
+U_{y_0 - B\chi,\, x_0 + B^\vee\psi}
+= \underbrace{\bigl(\zeta(\chi)^{-1}\chi(x_0)(D\chi)(y_0)^{-1}\bigr)}_{d_L(g) \in U(1)}
+\cdot \chi(B^\vee\psi) \cdot
+\underbrace{U_{y_0,\, x_0 + B^\vee\psi}}_{M_B^{-1/2} d_R(h),\; d_R(h) \in U(1)}.
+\]
+Evaluating~\eqref{eq:clifford-linear-circuit-complexity--pontryagin-shift} at $(y_0, x_0)$ (i.e., $\psi = 0$) gives $d_L(g) = U_{y_0 - g, x_0} / U_{y_0, x_0}$, which manifestly depends only on $g = B\chi$ and lies in $U(1)$ (even when $\zeta$ is a nontrivial $2$-cocycle in the presence of $2$-torsion). The pairing $\langle g, h \rangle = \chi(B^\vee\psi) = \psi(B\chi)$ is well-defined on $G \times \im(B^\vee)$ (vanishing on $\ker(B)$ and $\ker(B^\vee)$) and nondegenerate ($\psi(B\chi) = 1 \ \forall \psi \implies B\chi = 0$, and $\chi(B^\vee\psi) = 1 \ \forall \chi \implies B^\vee\psi = 0$), hence identifies $\im(B^\vee) \xrightarrow{\sim} \widehat{G}$ and turns $(\langle g, h \rangle)_{g,h}$ into $M_B^{1/2} F_G$. Assembling all $N/M_B$ blocks gives $U = P_1 D_1 (I_{N/M_B} \otimes F_G) D_2 P_2$, from which the support, max-entry, entropy, and monomiality assertions follow immediately.
+\end{proof}\uses{sec:clifford-linear-circuit-complexity--setup}
+
+\begin{theorem}[Uniform exact linear-circuit complexity of $\Cliff(A)$]\label{thm:clifford-linear-circuit-complexity--abelian-clifford-complexity}
+Let $c_0, C_1, \beta_0, \eta_0 > 0$ be the universal constants of Theorem~\ref{thm:clifford-linear-circuit-complexity--prime-power-clifford}. For every finite abelian group $A$ of order $N = |A|$ and every $U \in \Cliff(A)$ with $Z \to X$ block $B : \widehat{A} \to A$ and $M_B = |\im(B)|$:
+\begin{enumerate}
+\item If $M_B = 1$ ($B = 0$), then $U$ is monomial, so $L_{\C}(U) = 0$ in the scaled-output model and $L_{\C}(U) \le N$ when scalar multiplications are counted.
+\item If $M_B \ge 2$, set $\ell = \sqrt{\log_2 M_B} \ge 1$. Then
+\[
+c_0 N \ell \le L_{\C}(U) \le C_1 N \ell,
+\]
+and for every integer $S \ge 0$,
+\[
+\JEB\bigl(U, S, \beta_0 N, \eta_0 N \cdot 2^{\ell/8}\bigr) \implies S \ge c_0 N \ell.
+\]
+\end{enumerate}
+\uses{sec:clifford-linear-circuit-complexity--setup,lem:clifford-linear-circuit-complexity--monomial-invariance,lem:clifford-linear-circuit-complexity--pontryagin-bruhat,thm:clifford-linear-circuit-complexity--prime-power-clifford}
+\end{theorem}\ReaderCites{clifford-linear-circuit-complexity--openai2026,clifford-linear-circuit-complexity--alman2026}
+
+\begin{proof}
+By Lemma~\ref{lem:clifford-linear-circuit-complexity--pontryagin-bruhat}, $U = P_1 D_1 (I_{N/M_B} \otimes F_G) D_2 P_2$ with $G = \im(B)$ of order $M_B$. If $M_B = 1$, $U$ is monomial. If $M_B \ge 2$, set $J = N/M_B \ge 1$, $M = M_B \ge 2$, and $\ell = \sqrt{\log_2 M_B} \ge 1$. Every finite abelian group $G$ is admissible over $\C$, so Lemma~\ref{lem:clifford-linear-circuit-complexity--monomial-invariance} together with~\eqref{eq:clifford-linear-circuit-complexity--openai-lower} from~\cite[Theorems~1.1--1.2]{clifford-linear-circuit-complexity--openai2026} gives the lower bound $S \ge c_0 N \ell$ (and $L_{\C}(U) \ge c_0 N \ell$), while~\eqref{eq:clifford-linear-circuit-complexity--alman-upper} from~\cite[Theorem~1.1]{clifford-linear-circuit-complexity--alman2026} on each of the $J$ blocks plus at most $2N \le 2N\ell$ diagonal scalings gives $L_{\C}(U) \le (C_0 + 2)N\ell = C_1 N\ell$.
+\end{proof}\uses{lem:clifford-linear-circuit-complexity--monomial-invariance,lem:clifford-linear-circuit-complexity--pontryagin-bruhat}
+
+\begin{corollary}[Composite-modulus Smith-normal-form law]\label{cor:clifford-linear-circuit-complexity--smith-normal-form}\evidence{verify_push_r3}
+Let $d \ge 2$ and $n \ge 1$ be integers, and let $U \in \Cliff_n(\Z/d\Z) = \Cliff((\Z/d\Z)^n)$ have $Z \to X$ block $B \in M_n(\Z/d\Z)$ with Smith normal form invariant factors $d_1 \mid d_2 \mid \cdots \mid d_n$. Then
+\[
+\im(B) \cong \bigoplus_{i=1}^n \Z / \bigl(d / \gcd(d_i, d)\bigr)\Z, \qquad M_B = \prod_{i=1}^n \frac{d}{\gcd(d_i, d)},
+\]
+and whenever $M_B \ge 2$,
+\[
+L_{\C}(U) = \Theta\bigl(d^n \sqrt{\log_2 M_B}\bigr)
+\]
+with universal constants independent of $d, n, U$ and joint-error border robustness as in Theorem~\ref{thm:clifford-linear-circuit-complexity--abelian-clifford-complexity}.
+\uses{sec:clifford-linear-circuit-complexity--setup,thm:clifford-linear-circuit-complexity--abelian-clifford-complexity}
+\end{corollary}\ReaderCites{clifford-linear-circuit-complexity--hostens2005}
+
+\begin{proof}
+Since $\Z/d\Z \cong \prod_{p^a \| d} \Z/p^a\Z$ is a finite product of local principal ideal rings, there exist $P, Q \in \GL_n(\Z/d\Z)$ such that $PBQ = \diag(d_1, \dots, d_n)$ with $d_1 \mid \cdots \mid d_n$. Multiplication by $d_i$ on $\Z/d\Z$ has kernel of order $\gcd(d_i, d)$ and image isomorphic to $\Z / (d/\gcd(d_i, d))\Z$ (with the convention $\gcd(0, d) = d$), giving the stated decomposition of $\im(B)$ and order $M_B$. Applying Theorem~\ref{thm:clifford-linear-circuit-complexity--abelian-clifford-complexity} to $A = (\Z/d\Z)^n$ yields the complexity and robustness bounds.
+\end{proof}\uses{thm:clifford-linear-circuit-complexity--abelian-clifford-complexity}
+\section{MDS--CSS Conductor and Galois-Type Complexity Dichotomy}\label{sec:clifford-linear-circuit-complexity--mds-css}\ReaderFocus{thm:clifford-linear-circuit-complexity--mds-css-dichotomy}
+
+Let $q = p^e$ be a prime power, let $m \ge 2$, and let $C \le \F_q^{2m}$ be a linear $[2m, m, m+1]_q$ maximum distance separable (MDS) code. Its equal-phase CSS stabilizer state
+\[
+\ket{\Psi_C} = q^{-m/2} \sum_{c \in C} \ket{c} \in (\C^q)^{\otimes 2m}
+\]
+is an $\AME(2m, q)$ state; viewing one designated coordinate as a logical input gives a $[[2m-1, 1, m]]_q$ quantum encoder from one logical qudit $\C^q$ to $2m - 1$ physical output qudits $(\C^q)^{\otimes(2m-1)}$. Let $K_C \subseteq \F_q$ be the cross-ratio subfield of $C$, with degrees $d = [\F_q : K_C]$ and $f = [K_C : \F_p]$ (so $e = df$), and let $\Cond(C, C^\perp) = (C^{\star 2})^\perp$ be the code-to-dual conductor (where $C^{\star 2}$ is the Schur square of $C$).
+
+By~\cite{clifford-linear-circuit-complexity--rudd2026ame}, every fixed-coordinate product-unitary symmetry $U = \bigotimes_{i=1}^{2m} U_i \in U(q)^{\otimes 2m}$ of $\ket{\Psi_C}$ is automatically Clifford at every site. By the additive label-group classification and prime-power transversal group theorem of~\cite{clifford-linear-circuit-complexity--rudd2026mds}, the projective fixed-coordinate transversal symmetry group $G_{\mathrm{phys}} \subset \Cliff_1(\F_q)^{\otimes 2m}$ is determined by an additive label group $G_C^{\mathrm{add}}$ of one of three types: Zero type $\GL_d(K_C)$, Euclidean type $\Sp_{2d}(K_C)$ ($\sigma = \mathrm{id}_{K_C}$), or Hermitian type $\GU_{2d}(K_0)$ (where $\sigma \in \Gal(K_C/\F_p)$ has order $2$ and fixed field $K_0 = K_C^\sigma$).
+
+\begin{theorem}[MDS--CSS conductor and Galois-type complexity dichotomy]\label{thm:clifford-linear-circuit-complexity--mds-css-dichotomy}\evidence{verify_clifford_mds_ame}
+Let $q = p^e$ be a prime power ($p$ prime, $e \ge 1$), let $m \ge 2$, and let $C \le \F_q^{2m}$ be a linear $[2m, m, m+1]_q$ MDS code with cross-ratio field $K_C \subseteq \F_q$, $d = [\F_q : K_C]$, and $f = [K_C : \F_p]$ ($e = df$). Let $G_{\mathrm{phys}} \subset \Cliff_1(\F_q)^{\otimes 2m}$ be the group of fixed-coordinate transversal symmetries of $\ket{\Psi_C}$ (up to global phase), and let $G_{\mathrm{log}} \subset \Cliff_1(\F_q)$ be the induced projective logical group on $\C^q$.
+\begin{enumerate}
+\item \emph{Zero type ($G_C^{\mathrm{add}} \cong \GL_d(K_C)$; for odd prime $q$, equivalently $\dim \Cond(C, C^\perp) = \dim(C^{\star 2})^\perp = 0$ and $G_{\mathrm{log}} = \F_q^2 \rtimes T$, where $T = \{\diag(a, a^{-1}) : a \in \F_q^\times\}$):}
+Every $U \in G_{\mathrm{phys}}$ has $Z \to X$ block $B = 0$ ($r = 0$), so
+\[
+\max_{U \in G_{\mathrm{phys}}} L_{\C}(U) \le q^{2m}, \qquad \max_{U_{\mathrm{log}} \in G_{\mathrm{log}}} L_{\C}(U_{\mathrm{log}}) \le q
+\]
+(and both maxima equal $0$ in the scaled-output model).
+\item \emph{Euclidean type ($\Sp_{2d}(K_C)$) or Hermitian type ($\GU_{2d}(K_0)$); for odd prime $q$, equivalently $\dim \Cond(C, C^\perp) = 1$ and $G_{\mathrm{log}} = \F_q^2 \rtimes \SL_2(q)$:}
+The maximal $\F_p$-Fourier rank is full ($r = 2me$ physically, $r = (2m-1)e$ on the $2m-1$ encoder outputs, and $r = e$ logically), so
+\[
+\max_{U \in G_{\mathrm{phys}}} L_{\C}(U) = \Theta\bigl(q^{2m}\sqrt{2m\log_2 q}\bigr), \qquad
+\max_{U_{\mathrm{log}} \in G_{\mathrm{log}}} L_{\C}(U_{\mathrm{log}}) = \Theta\bigl(q\sqrt{\log_2 q}\bigr),
+\]
+and $\Theta(q^{2m-1}\sqrt{(2m-1)\log_2 q})$ on the $2m - 1$ physical output qudits of the $[[2m-1,1,m]]_q$ encoder. Moreover, the $\F_p$-Fourier rank of every $U \in G_{\mathrm{phys}}$ belongs to the discrete lattice $2mf \cdot \{0, 1, \dots, d\}$; in particular, for prime $q$ ($d = f = 1$), physical transversal symmetries are strictly all-or-nothing, with $r \in \{0, 2m\}$.
+\end{enumerate}
+\uses{sec:clifford-linear-circuit-complexity--setup,thm:clifford-linear-circuit-complexity--prime-power-clifford}
+\end{theorem}\ReaderCites{clifford-linear-circuit-complexity--rudd2026mds,clifford-linear-circuit-complexity--rudd2026ame}
+
+\begin{proof}
+By~\cite{clifford-linear-circuit-complexity--rudd2026mds} (relying on the product-Clifford rigidity of~\cite{clifford-linear-circuit-complexity--rudd2026ame}), after diagonal reduction $C = D(C_0 \otimes_{K_C} \F_q)$---which conjugates site-$i$ label maps by $(x, z) \mapsto (D_i^{-1} x, D_i z)$ with $D_i \in \F_q^\times$ and hence preserves $\rk_{\F_p}(B_i)$---every $U = \bigotimes_{i=1}^{2m} U_i \in G_{\mathrm{phys}}$ has block-diagonal symplectic matrix $M(U) \in \Sp(4me, \F_p)$ with site-$i$ label map $\Delta_i h \Delta_i^{-1}$, where $\Delta_i(x, z) = (x, r_i z)$ ($r_i \in K_0^\times$ nonzero at every site $i$ by MDS full support) and $h = \begin{pmatrix} \mu & \nu \\ \nu' & \mu' \end{pmatrix} \in G_C^{\mathrm{add}}$ is independent of $i$.
+
+In Zero type, both off-diagonal blocks $\nu, \nu'$ vanish identically by~\cite{clifford-linear-circuit-complexity--rudd2026mds}, so $B_i = 0$ at every site $i$ and $B = \bigoplus_{i=1}^{2m} B_i = 0$ ($r = 0$). Theorem~\ref{thm:clifford-linear-circuit-complexity--prime-power-clifford}(1) gives part~(1).
+
+In Euclidean ($\sigma = \mathrm{id}_{K_C}$) and Hermitian ($\sigma \in \Gal(K_C/\F_p)$ of order $2$) types, the site-$i$ $Z \to X$ block is $z \mapsto r_i^{-1}\nu(z)$ with $\nu \in \End_{K_C}^\sigma(\F_q)$ a $K_C$-semilinear endomorphism. Its image is a $K_C$-subspace of $\F_q$, so $\rk_{\F_p}(\nu) = f \cdot \rk_{K_C}(\nu) \in f \cdot \{0, 1, \dots, d\}$. Since $r_i \neq 0$ for all $i = 1, \dots, 2m$, the total $Z \to X$ rank is
+\[
+r = \sum_{i=1}^{2m} \rk_{\F_p}(r_i^{-1}\nu) = 2mf \cdot \rk_{K_C}(\nu) \in 2mf \cdot \{0, 1, \dots, d\}.
+\]
+To see that the maximum $r = 2me$ ($\rk_{K_C}(\nu) = d$) is attained, choose an extension $\tilde{\sigma} \in \Gal(\F_q/\F_p)$ of $\sigma \in \Gal(K_C/\F_p)$ (which exists because restriction $\Gal(\F_q/\F_p) \to \Gal(K_C/\F_p)$ is surjective). Because $\Gal(\F_q/\F_p)$ is abelian, the trace $T_{K_C} = \Tr_{\F_q/K_C}$ satisfies $T_{K_C}(\tilde{\sigma}(u)) = \sigma(T_{K_C}(u))$ for all $u \in \F_q$. Define $h_*(x, z) = (\tilde{\sigma}(z), -\tilde{\sigma}(x))$ on $\F_q \oplus \F_q$. Since $\tilde{\sigma}(\sigma(\lambda)) = \sigma^2(\lambda) = \lambda$ for all $\lambda \in K_C$, $h_*$ is $K_C$-linear on the twisted $K_C$-space $(\F_q, \sigma$-twisted $\F_q)$, and preserves the sesquilinear form $H((x,z),(x',z')) = T_{K_C}(xz') - \sigma(T_{K_C}(x'z))$ of~\cite{clifford-linear-circuit-complexity--rudd2026mds}:
+\begin{align*}
+H\bigl(h_*(x,z),\, h_*(x',z')\bigr)
+&= T_{K_C}\bigl(-\tilde{\sigma}(z)\tilde{\sigma}(x')\bigr) - \sigma\bigl(T_{K_C}(-\tilde{\sigma}(z')\tilde{\sigma}(x))\bigr) \\
+&= -\sigma\bigl(T_{K_C}(zx')\bigr) + \sigma^2\bigl(T_{K_C}(z'x)\bigr) = H\bigl((x,z),(x',z')\bigr).
+\end{align*}
+Thus $h_* \in G_C^{\mathrm{add}}$ has bijective $Z \to X$ block $\nu = \tilde{\sigma}$ of $\F_p$-rank $e$. Lifting $h_*$ to $U_* \in G_{\mathrm{phys}}$ via~\cite{clifford-linear-circuit-complexity--rudd2026mds} attains $r = 2me$ on $\C^{q^{2m}}$, $r = (2m-1)e$ on the $2m-1$ encoder outputs, and $r = e$ logically. Applying Theorem~\ref{thm:clifford-linear-circuit-complexity--prime-power-clifford}(2) with $\ell = \sqrt{2me\log_2 p} = \sqrt{2m\log_2 q}$ (and analogously for $2m-1$ and $1$) yields the stated $\Theta$-bounds. For odd prime $q$, $K_C = \F_q$ ($d = f = 1$, $\sigma = \mathrm{id}$), so Hermitian type does not occur and Zero versus Euclidean type coincides with $\dim \Cond(C, C^\perp) \in \{0, 1\}$.
+\end{proof}\uses{thm:clifford-linear-circuit-complexity--prime-power-clifford}
+
+\begin{example}[Hexacode separation of $\F_4$-linear and additive complexity]\label{ex:clifford-linear-circuit-complexity--hexacode}\evidence{verify_clifford_mds_ame}
+The $[6, 3, 4]_4$ hexacode $C \le \F_4^6$ is Hermitian self-dual with $K_C = \F_4$, $K_0 = \F_2$, $d = 1$, $f = 2$, and $\dim_{\F_4}(C^{\star 2})^\perp = 0$. Its $\F_4$-linear label group has order $3$ and lifts exclusively to monomial unitaries ($r = 0$, complexity at most $4^6$), whereas its full additive label group $\GU_2(2)$ of order $18$ contains the involution $h_*(x, z) = (z^2, x^2)$ with maximal $\F_2$-Fourier rank $r = 12$ and linear-circuit complexity $\Theta(4^6 \sqrt{12})$.
+\end{example}
+\section{Bipartition Complexity of Arbitrary Stabilizer States}\label{sec:clifford-linear-circuit-complexity--stabilizer}\ReaderFocus{thm:clifford-linear-circuit-complexity--stabilizer-reshaping}
+
+Given a bipartite state $\ket{\psi} \in (\C^q)^{\otimes m_A} \otimes (\C^q)^{\otimes m_B}$ ($q = p^e$), its \emph{reshaping} across the cut $A \mid B$ is the $q^{m_B} \times q^{m_A}$ matrix $T_{A \to B}$ with entries $(T_{A \to B})_{y,x} = \braket{y_B, x_A}{\psi}$. Linear-circuit complexity of $T_{A \to B}$ is not invariant under local Clifford transformations: for any linear $[2m, m, m+1]_q$ MDS code $C \le \F_q^{2m}$, every balanced bipartition $A \sqcup B = \{1, \dots, 2m\}$ ($|A| = |B| = m$) is an information set of $C$, so $C = \{(x, M_{A \to B} x) : x \in \F_q^m\}$ for an invertible $M_{A \to B} \in \GL_m(\F_q)$, and the CSS stabilizer $\AME(2m, q)$ state $\ket{\Psi_C} = q^{-m/2}\sum_{c \in C} \ket{c}$ has scaled-permutation reshaping $(T_{A \to B})_{y,x} = q^{-m/2}\mathbf{1}_{y = M_{A \to B} x}$ ($r = 0$, $L_{\C}(T_{A \to B}) \le q^m$ or $0$) across all $\binom{2m}{m}$ balanced cuts simultaneously. By contrast, an LC-equivalent graph state can attain maximal Fourier rank on every cut. Theorem~\ref{thm:clifford-linear-circuit-complexity--stabilizer-reshaping} gives the exact law governing every stabilizer state across every bipartition.
+
+\begin{theorem}[Exact bipartition complexity of arbitrary stabilizer states]\label{thm:clifford-linear-circuit-complexity--stabilizer-reshaping}\evidence{verify_clifford_mds_ame}
+Let $q = p^e$ ($p$ prime, $e \ge 1$), let $m_A, m_B \ge 1$, and let $\ket{\psi} \in (\C^q)^{\otimes(m_A + m_B)} = (\C^p)^{\otimes(m_A + m_B)e}$ be any stabilizer state. Write its computational-basis normal form~\cite{clifford-linear-circuit-complexity--hostens2005} as
+\[
+\ket{\psi} = |W|^{-1/2} \sum_{w \in W} \phi(w)\,\ket{v_0 + w},
+\]
+where $v_0 \in \F_p^{(m_A + m_B)e}$, $W \le \F_p^{m_A e} \oplus \F_p^{m_B e}$ is an $\F_p$-subspace, and $\phi$ is a quadratic phase on $W$ with associated symmetric bilinear form $Q$ on $W$ modulo $p$ (and symmetric integer lift $\widetilde{Q}$ at $p = 2$). Define the local-support subspaces
+\[
+W_A = \{a \in \F_p^{m_A e} : (a, 0) \in W\}, \qquad W_B = \{b \in \F_p^{m_B e} : (0, b) \in W\},
+\]
+and choose a complementary subspace $W_0 \le W$ such that $W = (W_A \oplus 0) \oplus (0 \oplus W_B) \oplus W_0$. Set $d_0 = \dim_{\F_p} W_0$, $d_A = \dim_{\F_p} W_A$, $d_B = \dim_{\F_p} W_B$, and let $Q_{BA} : W_A \times W_B \to \F_p$ be the cross-block of $Q$ between $W_A$ and $W_B$, with $r_{\mathrm{phase}} = \rk_{\F_p}(Q_{BA})$. Then:
+\begin{enumerate}
+\item \emph{Additive entanglement-entropy split:} The R\'enyi-$\alpha$ entanglement entropy of $\ket{\psi}$ across $A \mid B$ is independent of $\alpha \in [0, \infty]$ and satisfies
+\[
+S_A(\ket{\psi}) = (d_0 + r_{\mathrm{phase}})\log_2 p, \qquad \rk_{\C}(T_{A \to B}) = p^{d_0 + r_{\mathrm{phase}}}.
+\]
+\item \emph{Exact reshaping complexity:} If $r_{\mathrm{phase}} = 0$, then $L_{\C}(T_{A \to B}) = O(p^{d_0 + d_A} + p^{d_0 + d_B})$. If $r_{\mathrm{phase}} \ge 1$, then with the universal constants $c_0, C_1 > 0$ of Theorem~\ref{thm:clifford-linear-circuit-complexity--prime-power-clifford},
+\begin{align*}
+c_0\, p^{d_0 + r_{\mathrm{phase}}}\sqrt{r_{\mathrm{phase}}\log_2 p}
+&\le L_{\C}(T_{A \to B}) \\
+&\le C_1\, p^{d_0 + r_{\mathrm{phase}}}\sqrt{r_{\mathrm{phase}}\log_2 p}
++ O\bigl(p^{d_0 + d_A} + p^{d_0 + d_B}\bigr).
+\end{align*}
+In particular, whenever $d_A = d_B = r_{\mathrm{phase}}$, one has
+\[
+L_{\C}(T_{A \to B}) = \Theta\bigl(\rk_{\C}(T_{A \to B})\sqrt{r_{\mathrm{phase}}\log_2 p}\bigr).
+\]
+\end{enumerate}
+\uses{sec:clifford-linear-circuit-complexity--setup,lem:clifford-linear-circuit-complexity--monomial-invariance,thm:clifford-linear-circuit-complexity--prime-power-clifford}
+\end{theorem}\ReaderCites{clifford-linear-circuit-complexity--openai2026,clifford-linear-circuit-complexity--alman2026,clifford-linear-circuit-complexity--hostens2005}
+
+\begin{proof}
+Translating by $v_0$ permutes rows and columns of $T_{A \to B}$ without changing singular values or $L_{\C}$, so assume $v_0 = 0$. Write each $w \in W$ uniquely as $w = (a + \pi_A(c),\, b + \pi_B(c))$ with $a \in W_A$, $b \in W_B$, and $c \in W_0$, where $\pi_A, \pi_B$ are the coordinate projections of $W_0$. By definition of $W_A$ and $W_B$, the induced maps $\pi_A : W_0 \to \F_p^{m_A e}/W_A$ and $\pi_B : W_0 \to \F_p^{m_B e}/W_B$ are both injective. Consequently, the nonzero rows of $T_{A \to B}$ are indexed bijectively by $W_0 \times W_B$ (size $p^{d_0 + d_B}$), the nonzero columns by $W_0 \times W_A$ (size $p^{d_0 + d_A}$), and $T_{A \to B}$ is block-diagonal across $c \in W_0$.
+
+Choose an $\F_p$-basis of $W$ adapted to the direct sum $(W_A \oplus 0) \oplus (0 \oplus W_B) \oplus W_0$ (eliminating any carry interaction between $a, b, c$ when $p = 2$). For each fixed $c \in W_0$, expanding the quadratic phase $\phi(a + \pi_A(c), b + \pi_B(c))$ absorbs all terms depending only on $(c, a)$ or $(c, b)$ into invertible diagonal unitary matrices $D_A^{(c)}$ and $D_B^{(c)}$; for $p = 2$, the cross-term $\ii^{2 b^T \widetilde{Q}_{BA} a} = (-1)^{b^T Q_{BA} a}$ is purely bilinear modulo $2$. Thus the $c$-th block is
+\[
+T^{(c)} = |W|^{-1/2}\, D_B^{(c)}\,\bigl(\omega_p^{b^T Q_{BA} a}\bigr)_{b \in W_B,\, a \in W_A}\, D_A^{(c)}.
+\]
+Choosing bases of $W_A$ and $W_B$ putting $Q_{BA}$ into $\begin{pmatrix} I_{r_{\mathrm{phase}}} & 0 \\ 0 & 0 \end{pmatrix}$ form yields the monomial normal form
+\begin{equation}\label{eq:clifford-linear-circuit-complexity--stabilizer-monomial}
+T_{A \to B} \sim_{\mathrm{mon}} \bigoplus_{c \in W_0} \Bigl(F_{\F_p^{r_{\mathrm{phase}}}} \otimes \mathbf{1}_{p^{d_B - r_{\mathrm{phase}}}} \mathbf{1}_{p^{d_A - r_{\mathrm{phase}}}}^T\Bigr) \oplus 0.
+\end{equation}
+Part~(1) follows immediately: each of the $p^{d_0}$ blocks has rank $p^{r_{\mathrm{phase}}}$, and by normalization of $\ket{\psi}$ all $p^{d_0 + r_{\mathrm{phase}}}$ nonzero singular values equal $p^{-(d_0 + r_{\mathrm{phase}})/2}$.
+
+For part~(2), the upper bound computes each of the $p^{d_0}$ blocks by summing over the $p^{d_A - r_{\mathrm{phase}}}$ kernel coordinates ($O(p^{d_A})$ gates), applying $F_{\F_p^{r_{\mathrm{phase}}}}$ via~\eqref{eq:clifford-linear-circuit-complexity--alman-upper} ($C_1 p^{r_{\mathrm{phase}}}\sqrt{r_{\mathrm{phase}}\log_2 p}$ gates when $r_{\mathrm{phase}} \ge 1$), and fanning out across the $p^{d_B - r_{\mathrm{phase}}}$ cokernel coordinates ($O(p^{d_B})$ gates). For the lower bound when $r_{\mathrm{phase}} \ge 1$, restricting inputs to one coset representative of $\ker Q_{BA}$ and outputs to one representative of $\ker Q_{BA}^T$ (which never increases linear-circuit complexity) extracts a submatrix monomially equivalent to $I_{p^{d_0}} \otimes F_{\F_p^{r_{\mathrm{phase}}}}$. Applying Lemma~\ref{lem:clifford-linear-circuit-complexity--monomial-invariance} and~\eqref{eq:clifford-linear-circuit-complexity--openai-lower} ($J = p^{d_0}$, $M = p^{r_{\mathrm{phase}}}$) gives $L_{\C}(T_{A \to B}) \ge c_0\, p^{d_0 + r_{\mathrm{phase}}}\sqrt{r_{\mathrm{phase}}\log_2 p}$.
+\end{proof}\uses{lem:clifford-linear-circuit-complexity--monomial-invariance,thm:clifford-linear-circuit-complexity--prime-power-clifford}
+
+\begin{corollary}[Graph-state AME complexity, cut-deficit transition, and LC-maximal phase rank]\label{cor:clifford-linear-circuit-complexity--graph-state-ame}\evidence{verify_clifford_mds_ame}
+Let $q = p^e$ ($p$ prime, $e \ge 1$).
+\begin{enumerate}
+\item A $2m$-qudit graph state $\ket{\Gamma}$ over $\F_q$ (symmetric adjacency matrix $\Gamma \in \Sym_{2me}(\F_p)$) is $\AME(2m, q)$ if and only if every balanced off-diagonal block $\Gamma_{BA} \in \F_p^{me \times me}$ is invertible; in that case all $\binom{2m}{m}$ balanced reshapings $T_{A \to B}$ attain maximal complexity $\Theta(q^m \sqrt{m \log_2 q})$.
+\item More generally, for any $2m$-qudit graph state $\ket{\Gamma}$ and balanced cut $A \sqcup B$ with $r = \rk_{\F_p}(\Gamma_{BA}) = me - \delta$,
+\[
+L_{\C}(T_{A \to B}) = O\bigl(q^m + q^m p^{-\delta}\sqrt{(me - \delta)\log_2 p}\bigr),
+\]
+which drops from $\Theta(q^m\sqrt{m\log_2 q})$ at $\delta = 0$ to $O(q^m)$ once the cut-entanglement deficit satisfies $\delta \ge \frac{1}{2}\log_p(me\log_2 p)$.
+\item For any $n$-qudit stabilizer state $\ket{\psi}$ over $\F_q$ and any bipartition $A \sqcup B$,
+\[
+\max_{V \in \Cliff_1(\F_q)^{\otimes n}} r_{\mathrm{phase}}\bigl((V\ket{\psi})_{A \to B}\bigr) = \frac{S_A(\ket{\psi})}{\log_2 p},
+\]
+attained simultaneously across all $2^n$ bipartitions by any single local-Clifford frame $V$ mapping $\ket{\psi}$ to a graph state. Consequently, a $2m$-qudit stabilizer state $\ket{\psi}$ is $\AME(2m, q)$ if and only if this LC-maximal Fourier rank equals $me$ on all $\binom{2m}{m}$ balanced cuts (in which case $\ket{\psi}$ admits a single local-Clifford frame in which every balanced reshaping attains $\Theta(q^m\sqrt{m\log_2 q})$).
+\end{enumerate}
+\uses{sec:clifford-linear-circuit-complexity--setup,thm:clifford-linear-circuit-complexity--stabilizer-reshaping}
+\end{corollary}\ReaderCites{clifford-linear-circuit-complexity--helwig2013,clifford-linear-circuit-complexity--vandennest2004,clifford-linear-circuit-complexity--bahramgiri2007,clifford-linear-circuit-complexity--rudd2026ame}
+
+\begin{proof}
+For a graph state $\ket{\Gamma}$, the support is $W = \F_p^{2me}$, so $d_0 = 0$, $d_A = d_B = me$, and $Q_{BA} = \Gamma_{BA}$. By Theorem~\ref{thm:clifford-linear-circuit-complexity--stabilizer-reshaping}(1) (recovering~\cite[Theorem~7]{clifford-linear-circuit-complexity--helwig2013}), $\ket{\Gamma}$ is maximally entangled across $A \mid B$ if and only if $r_{\mathrm{phase}} = \rk_{\F_p}(\Gamma_{BA}) = me$, and Theorem~\ref{thm:clifford-linear-circuit-complexity--stabilizer-reshaping}(2) yields parts~(1) and~(2).
+
+For part~(3), local Cliffords preserve $S_A(\ket{\psi})$, so Theorem~\ref{thm:clifford-linear-circuit-complexity--stabilizer-reshaping}(1) implies
+\[
+r_{\mathrm{phase}}\bigl((V\ket{\psi})_{A \to B}\bigr) \le d_0 + r_{\mathrm{phase}} = \frac{S_A(\ket{\psi})}{\log_2 p}
+\]
+for every $V \in \Cliff_1(\F_q)^{\otimes n}$. Conversely, every stabilizer state on $\mathcal{H}_{ne}(p)$ is locally Clifford equivalent via some $V \in \Cliff_1(p)^{\otimes ne} \subseteq \Cliff_1(\F_q)^{\otimes n}$ to a graph state $\ket{\Gamma}$~\cite{clifford-linear-circuit-complexity--vandennest2004,clifford-linear-circuit-complexity--bahramgiri2007}: writing its $ne \times 2ne$ stabilizer check matrix as $[X \mid Z]$ of full row rank $ne$, applying single-qudit Fourier transforms $F_{\F_p}$ on a subset of coordinates of size $ne - \rk(X)$ swaps selected $X$- and $Z$-columns to make the $X$-block invertible, yielding a full-support graph state (for AME states this also follows from~\cite{clifford-linear-circuit-complexity--rudd2026ame} by applying local Fourier transforms on any half-set). For $\ket{\Gamma}$, $d_0 = 0$ on every bipartition $A \sqcup B$, so $r_{\mathrm{phase}}(\ket{\Gamma}_{A \to B}) = S_A(\ket{\psi})/\log_2 p$ simultaneously across all $2^n$ cuts. If this equals $me$ on every balanced cut, then $\ket{\Gamma}$ is $\AME(2m, q)$ and part~(1) gives $\Theta(q^m\sqrt{m\log_2 q})$ on every balanced reshaping.
+\end{proof}\uses{thm:clifford-linear-circuit-complexity--stabilizer-reshaping}
+\section{Cut-Independent Support-Dimension Law for Stabilizer AME States}\label{sec:clifford-linear-circuit-complexity--ame-cut}\ReaderFocus{thm:clifford-linear-circuit-complexity--ame-cut-invariance}
+
+For an arbitrary stabilizer $\AME(2m, q)$ state, the balancing condition across all $\binom{2m}{m}$ cuts forces the reshaping complexity to be completely independent of the cut and determined solely by the computational-basis support dimension $k$. Minimizing $k$ over the local-Clifford orbit then yields an exact coding-theoretic obstruction.
+
+\begin{theorem}[Cut-invariance and minimal-LC obstruction for stabilizer $\AME(2m, q)$ states]\label{thm:clifford-linear-circuit-complexity--ame-cut-invariance}\evidence{verify_push_r3}
+Let $q = p^e$ ($p$ prime, $e \ge 1$), let $m \ge 2$, and let $\ket{\psi} \in (\C^q)^{\otimes 2m} = (\C^p)^{\otimes 2me}$ be any stabilizer $\AME(2m, q)$ state with computational-basis support $v_0 + W \subseteq \F_p^{2me}$ of dimension $k = \dim_{\F_p}(W)$. Then:
+\begin{enumerate}
+\item \emph{Exact cut-independence:} One has $me \le k \le 2me$, and for every balanced bipartition $A \sqcup B = \{1, \dots, 2m\}$ ($|A| = |B| = m$), the parameters of Theorem~\ref{thm:clifford-linear-circuit-complexity--stabilizer-reshaping} satisfy $d_A = d_B = r_{\mathrm{phase}} = k - me$ and $d_0 = 2me - k$. Consequently, every balanced reshaping satisfies
+\[
+T_{A \to B} \sim_{\mathrm{mon}} q^{-m/2}\bigl(I_{p^{2me - k}} \otimes F_{\F_p^{k - me}}\bigr),
+\]
+so $L_{\C}(T_{A \to B}) = \Theta(q^m\sqrt{(k - me)\log_2 p})$ when $k > me$ (with joint-error border robustness as in Theorem~\ref{thm:clifford-linear-circuit-complexity--prime-power-clifford}), and $L_{\C}(T_{A \to B}) \le q^m$ ($= 0$ in the scaled-output model) when $k = me$, uniformly across all $\binom{2m}{m}$ balanced cuts.
+\item \emph{Minimal-LC and non-MDS obstruction:} Define the LC-orbit Fourier-rank spectrum
+\[
+\mathcal{R}(\ket{\psi}) = \bigl\{k(V\ket{\psi}) - me : V \in \Cliff_1(\F_q)^{\otimes 2m}\bigr\} \subseteq \{0, 1, \dots, me\}.
+\]
+Then $me \in \mathcal{R}(\ket{\psi})$ always, whereas $0 \in \mathcal{R}(\ket{\psi})$ if and only if $\ket{\psi}$ is locally Clifford equivalent to an additive $(2m, q^m, m+1)_q$ MDS-code state (with some quadratic phase on the code).
+\end{enumerate}
+\uses{sec:clifford-linear-circuit-complexity--setup,thm:clifford-linear-circuit-complexity--prime-power-clifford,thm:clifford-linear-circuit-complexity--stabilizer-reshaping,cor:clifford-linear-circuit-complexity--graph-state-ame}
+\end{theorem}
+
+\begin{proof}
+For part~(1), since $\ket{\psi}$ is $\AME(2m, q)$, the matrix $q^{m/2} T_{A \to B}$ is unitary on $\C^{q^m}$ for every balanced cut $A \sqcup B$, so $T_{A \to B}$ has no zero columns and no zero rows. Hence the coordinate projections $\pi_A : W \to \F_p^{me}$ and $\pi_B : W \to \F_p^{me}$ are both surjective. It follows that $k \ge me$, $d_B = \dim \ker(\pi_A) = k - me$, $d_A = \dim \ker(\pi_B) = k - me$, and $d_0 = k - d_A - d_B = 2me - k$. By maximal entanglement across $A \mid B$, Theorem~\ref{thm:clifford-linear-circuit-complexity--stabilizer-reshaping}(1) gives $d_0 + r_{\mathrm{phase}} = me$, so $r_{\mathrm{phase}} = me - d_0 = k - me = d_A = d_B$. In~\eqref{eq:clifford-linear-circuit-complexity--stabilizer-monomial}, there is therefore no zero block and no $\mathbf{1}\mathbf{1}^T$ degeneracy; each nonzero entry of $T_{A \to B}$ has modulus $|W|^{-1/2} = p^{-k/2}$ while $F_{\F_p^{k-me}}$ has entry modulus $p^{-(k-me)/2}$, leaving the exact prefactor $p^{-me/2} = q^{-m/2}$. Applying Theorem~\ref{thm:clifford-linear-circuit-complexity--prime-power-clifford} to $q^{m/2} T_{A \to B}$ yields the uniform complexity and border-robustness bounds across all $\binom{2m}{m}$ cuts.
+
+For part~(2), local Cliffords $V \in \Cliff_1(\F_q)^{\otimes 2m}$ preserve both the stabilizer and $\AME(2m, q)$ properties, so $\mathcal{R}(\ket{\psi}) \subseteq \{0, 1, \dots, me\}$, and Corollary~\ref{cor:clifford-linear-circuit-complexity--graph-state-ame}(3) supplies an LC-equivalent graph state with $k = 2me$, giving $me \in \mathcal{R}(\ket{\psi})$. If $0 \in \mathcal{R}(\ket{\psi})$, then some $V\ket{\psi}$ has support $v_0 + W$ of dimension $k = me$. By part~(1), every $m$-qudit projection $\pi_A : W \to (\F_p^e)^m$ is surjective and hence bijective (since $|W| = p^{me} = q^m$). Therefore no nonzero $w \in W$ vanishes on $m$ qudit coordinates, meaning every nonzero $w \in W$ has qudit Hamming weight at least $m + 1$; applying the local Pauli shift $X(-v_0) \in \Cliff_1(\F_q)^{\otimes 2m}$ removes $v_0$ and exhibits $X(-v_0) V \ket{\psi}$ as a quadratic-phase state supported on the additive $(2m, q^m, m+1)_q$ MDS code $W$. Conversely, any such state has $k = \dim_{\F_p}(W) = me$, so $0 \in \mathcal{R}(\ket{\psi})$.
+\end{proof}\uses{thm:clifford-linear-circuit-complexity--prime-power-clifford,thm:clifford-linear-circuit-complexity--stabilizer-reshaping,cor:clifford-linear-circuit-complexity--graph-state-ame}
+
+\begin{corollary}[Unavoidable Fourier barrier for qubit stabilizer $\AME(2m, 2)$ states]\label{cor:clifford-linear-circuit-complexity--qubit-ame-barrier}\evidence{verify_push_r3}
+For every integer $m \ge 2$ and every qubit stabilizer $\AME(2m, 2)$ state $\ket{\psi}$, one has $0 \notin \mathcal{R}(\ket{\psi})$; hence in every local-Clifford basis $V \in \Cliff_1(2)^{\otimes 2m}$ and across every balanced cut $A \sqcup B$,
+\[
+r_{\mathrm{phase}}\bigl((V\ket{\psi})_{A \to B}\bigr) \ge 1, \qquad L_{\C}\bigl((V\ket{\psi})_{A \to B}\bigr) \ge c_0 2^m.
+\]
+In particular, for the $6$-qubit $\AME(6, 2)$ graph state $\ket{\psi_6}$ of the $5$-wheel graph $W_5$, exhaustive enumeration of all $3^6 = 729$ local-Clifford cosets yields the exact spectrum $\mathcal{R}(\ket{\psi_6}) = \{1, 2, 3\}$ with multiplicities $45$ at $r = 1$, $288$ at $r = 2$, and $396$ at $r = 3$.
+\uses{sec:clifford-linear-circuit-complexity--setup,thm:clifford-linear-circuit-complexity--ame-cut-invariance}
+\end{corollary}
+
+\begin{proof}
+For a binary code $C \subseteq \F_2^{2m}$ of length $n = 2m$ and minimum distance $d = m + 1$, we have $2d - n = 2 > 0$. By the binary Plotkin bound, double-counting $\sum_{x, y \in C} d_H(x, y)$ gives $|C| \le 2\lfloor(m+1)/2\rfloor \le m + 1 < 2^m$ for all $m \ge 2$. Hence no $(2m, 2^m, m+1)_2$ code exists, and Theorem~\ref{thm:clifford-linear-circuit-complexity--ame-cut-invariance}(2) forces $0 \notin \mathcal{R}(\ket{\psi})$, giving $r_{\mathrm{phase}} \ge 1$ and $L_{\C}((V\ket{\psi})_{A \to B}) \ge c_0 2^m \sqrt{r_{\mathrm{phase}}} \ge c_0 2^m$ by Theorem~\ref{thm:clifford-linear-circuit-complexity--ame-cut-invariance}(1). For $\ket{\psi_6}$, the $3$ single-qubit operators $\{I, H, HS\}$ form a complete set of right coset representatives of $\mathrm{Mon}_1(2) \backslash \Cliff_1(2)$ (order $24/8 = 3$); exhaustive evaluation of all $3^6 = 729$ cosets across all $20$ balanced cuts by \texttt{verify\_push\_r3.py} in \texttt{verification/} confirms cut-independence and yields the exact histogram $(45, 288, 396)$ on $\{1, 2, 3\}$.
+\end{proof}\uses{thm:clifford-linear-circuit-complexity--ame-cut-invariance}
+
+\begin{remark}[Prior minimal-support equivalence and scope]\label{rem:clifford-linear-circuit-complexity--non-mds-scope}\ReaderCites{clifford-linear-circuit-complexity--goyeneche2015,clifford-linear-circuit-complexity--scott2004}
+The general equivalence between minimal-support $\AME(2m, q)$ states and classical $(2m, q^m, m+1)_q$ MDS codes (together with the non-existence of minimal-support qubit $\AME(2m, 2)$ states for $m \ge 2$) is due to Goyeneche et al.~\cite[Section~IV.B]{clifford-linear-circuit-complexity--goyeneche2015}; Theorem~\ref{thm:clifford-linear-circuit-complexity--ame-cut-invariance}(2) specializes this correspondence to stabilizer states under local-Clifford equivalence and links it to the linear-circuit barrier of Corollary~\ref{cor:clifford-linear-circuit-complexity--qubit-ame-barrier}. Because qubit $\AME(2m, 2)$ states exist for $m \ge 2$ only at $m = 3$ (ruling out $m \ge 4$ by Scott~\cite[Eq.~(44)]{clifford-linear-circuit-complexity--scott2004} and $m = 2$ as reviewed in~\cite{clifford-linear-circuit-complexity--goyeneche2015}), Corollary~\ref{cor:clifford-linear-circuit-complexity--qubit-ame-barrier} is non-vacuous at $m = 3$ and vacuous for $m \neq 3$. Theorem~\ref{thm:clifford-linear-circuit-complexity--ame-cut-invariance}(2) yields the same $0 \notin \mathcal{R}(\ket{\psi})$ obstruction in non-binary settings whenever a stabilizer $\AME(2m, q)$ state exists but no additive $(2m, q^m, m+1)_q$ MDS code exists, such as $\AME(6, 3)$.
+\end{remark}
+\section{Conclusion and Limits}\label{sec:clifford-linear-circuit-complexity--limits}\ReaderFocus{thm:clifford-linear-circuit-complexity--abelian-clifford-complexity}
+
+Pontryagin duality reduces every finite abelian Clifford unitary $U \in \Cliff(A)$ to a uniform batch $I_{N/M_B} \otimes F_{\im(B)}$ up to monomial equivalence, transferring the $\Theta(N\sqrt{\log_2 M_B})$ complexity and joint-error border robustness of finite abelian Fourier transforms directly to $\Cliff(A)$, to transversal symmetry groups of quantum MDS--CSS codes, and to bipartite reshapings of stabilizer and AME states. In the bipartite setting, computational-basis support separates classical correlation ($d_0$, which contributes only batching) from quadratic phase coupling ($r_{\mathrm{phase}}$, which drives the Fourier barrier), and for stabilizer AME states forces cut-independent complexity whose local-Clifford minimum detects additive MDS-code equivalence.
+
+\paragraph{Limits.}
+\begin{enumerate}
+\item \emph{Imported Fourier bounds:} The lower bound~\eqref{eq:clifford-linear-circuit-complexity--openai-lower} and the general finite abelian upper bound~\eqref{eq:clifford-linear-circuit-complexity--alman-upper} are imported from~\cite[Theorems~1.1--1.2]{clifford-linear-circuit-complexity--openai2026} and~\cite[Theorem~1.1]{clifford-linear-circuit-complexity--alman2026} respectively; the companion Lean formalization of~\cite{clifford-linear-circuit-complexity--alman2026} (PR~\#454) covers cyclic groups and Walsh--Hadamard transforms rather than arbitrary finite abelian groups.
+\item \emph{Clifford and exact-symmetry scope:} The complexity laws in Sections~\ref{sec:clifford-linear-circuit-complexity--prime-power}--\ref{sec:clifford-linear-circuit-complexity--ame-cut} apply to abelian Clifford unitaries, exact product-unitary symmetries of MDS--CSS states, and stabilizer-state reshapings; this chapter establishes no bounds for non-Clifford unitaries (such as Fourier transforms interleaved with non-Clifford diagonal layers) or for approximate product-unitary symmetries.
+\item \emph{Constants:} Theorems~\ref{thm:clifford-linear-circuit-complexity--prime-power-clifford} and~\ref{thm:clifford-linear-circuit-complexity--abelian-clifford-complexity} determine $L_{\C}(U)$ up to universal constant factors $c_0, C_1 > 0$ inherited from~\cite{clifford-linear-circuit-complexity--openai2026,clifford-linear-circuit-complexity--alman2026}, without determining sharp leading constants.
+\end{enumerate}
+
+\paragraph{Computational verification.}
+All finite checks cited in this chapter are reproduced by two standalone Python scripts in \texttt{verification/}: \texttt{verify\_clifford\_mds\_ame.py} (testing $119$ prime-power Clifford unitaries across $(p, m) \in \{(2,1),(2,2),(2,3),(3,1),(3,2),(5,1),(5,2)\}$, the $[6,3,4]_7$ GRS and non-GRS codes, the $[6,3,4]_4$ hexacode, the CSS and graph-state $\AME(4,3)$ cuts, and a mixed $4$-qutrit stabilizer state) and \texttt{verify\_push\_r3.py} (testing $81$ Clifford unitaries on $\Z/4\Z, \Z/6\Z, \Z/9\Z, \Z/2\Z \times \Z/4\Z, (\Z/4\Z)^2$ and exhaustively enumerating all $3^6 = 729$ local-Clifford cosets across all $20$ balanced cuts of the $5$-wheel $\AME(6,2)$ graph state).
+{\microtypesetup{protrusion=false}
+\begin{thebibliography}{10}
+
+\bibitem{clifford-linear-circuit-complexity--aaronson2004}
+Scott Aaronson and Daniel Gottesman.
+\newblock Improved simulation of stabilizer circuits.
+\newblock {\em Physical Review A}, 70(5):052328, 2004.
+\newblock \href {https://arxiv.org/abs/quant-ph/0406196}
+  {\path{arXiv:quant-ph/0406196}}, \href
+  {https://doi.org/10.1103/PhysRevA.70.052328}
+  {\path{doi:10.1103/PhysRevA.70.052328}}.
+
+\bibitem{clifford-linear-circuit-complexity--alman2026}
+Josh Alman.
+\newblock Optimal-size linear circuits for the {Walsh--Hadamard} transform and
+  all finite abelian {Fourier} transforms.
+\newblock Preprint, \url{https://hexagonmath.org/abs/2612.12732v1}, December
+  2026.
+\newblock Companion {Lean} formalization of cyclic {DFT}s in
+  \texttt{bigospeedrun/verifier} PR~\#454, commit \texttt{76cb19c486}.
+
+\bibitem{clifford-linear-circuit-complexity--appleby2005}
+D.~M. Appleby.
+\newblock Symmetric informationally complete-positive operator valued measures
+  and the extended {Clifford} group.
+\newblock {\em Journal of Mathematical Physics}, 46(5):052107, 2005.
+\newblock \href {https://arxiv.org/abs/quant-ph/0412001}
+  {\path{arXiv:quant-ph/0412001}}, \href {https://doi.org/10.1063/1.1896384}
+  {\path{doi:10.1063/1.1896384}}.
+
+\bibitem{clifford-linear-circuit-complexity--bahramgiri2007}
+Mohsen Bahramgiri and Salman Beigi.
+\newblock Graph states under the action of local {Clifford} group in non-binary
+  case, 2007.
+\newblock \href {https://arxiv.org/abs/quant-ph/0610267}
+  {\path{arXiv:quant-ph/0610267}}.
+
+\bibitem{clifford-linear-circuit-complexity--bravyi2021}
+Sergey Bravyi and Dmitri Maslov.
+\newblock Hadamard-free circuits expose the structure of the {Clifford} group.
+\newblock {\em IEEE Transactions on Information Theory}, 67(7):4546--4563,
+  2021.
+\newblock \href {https://arxiv.org/abs/2003.09412} {\path{arXiv:2003.09412}},
+  \href {https://doi.org/10.1109/TIT.2021.3081415}
+  {\path{doi:10.1109/TIT.2021.3081415}}.
+
+\bibitem{clifford-linear-circuit-complexity--goyeneche2015}
+Dardo Goyeneche, Daniel Alsina, Jos{\'e}~I. Latorre, Arnau Riera, and Karol
+  {\.Z}yczkowski.
+\newblock Absolutely maximally entangled states, combinatorial designs, and
+  multiunitary matrices.
+\newblock {\em Physical Review A}, 92(3):032316, 2015.
+\newblock \href {https://arxiv.org/abs/1506.08857} {\path{arXiv:1506.08857}},
+  \href {https://doi.org/10.1103/PhysRevA.92.032316}
+  {\path{doi:10.1103/PhysRevA.92.032316}}.
+
+\bibitem{clifford-linear-circuit-complexity--gross2006}
+David Gross.
+\newblock Hudson's theorem for finite-dimensional quantum systems.
+\newblock {\em Journal of Mathematical Physics}, 47(12):122107, 2006.
+\newblock \href {https://arxiv.org/abs/quant-ph/0602001}
+  {\path{arXiv:quant-ph/0602001}}, \href {https://doi.org/10.1063/1.2393152}
+  {\path{doi:10.1063/1.2393152}}.
+
+\bibitem{clifford-linear-circuit-complexity--helwig2013}
+Wolfram Helwig.
+\newblock Absolutely maximally entangled qudit graph states, 2013.
+\newblock \href {https://arxiv.org/abs/1306.2879} {\path{arXiv:1306.2879}}.
+
+\bibitem{clifford-linear-circuit-complexity--hostens2005}
+Erik Hostens, Jeroen Dehaene, and Bart De~Moor.
+\newblock Stabilizer states and {Clifford} operations for systems of arbitrary
+  dimensions, and modular arithmetic.
+\newblock {\em Physical Review A}, 71(4):042315, 2005.
+\newblock \href {https://arxiv.org/abs/quant-ph/0408190}
+  {\path{arXiv:quant-ph/0408190}}, \href
+  {https://doi.org/10.1103/PhysRevA.71.042315}
+  {\path{doi:10.1103/PhysRevA.71.042315}}.
+
+\bibitem{clifford-linear-circuit-complexity--maslov2018}
+Dmitri Maslov and Martin Roetteler.
+\newblock Shorter stabilizer circuits via {Bruhat} decomposition and quantum
+  circuit transformations.
+\newblock {\em IEEE Transactions on Information Theory}, 64(7):4729--4738,
+  2018.
+\newblock \href {https://arxiv.org/abs/1705.09176} {\path{arXiv:1705.09176}},
+  \href {https://doi.org/10.1109/TIT.2018.2825602}
+  {\path{doi:10.1109/TIT.2018.2825602}}.
+
+\bibitem{clifford-linear-circuit-complexity--openai2026}
+{OpenAI}.
+\newblock The logarithmic exponent of finite {Fourier} transforms.
+\newblock Preprint and {Lean} formalization,
+  \url{https://github.com/openai/math}, November 2026.
+\newblock Commit \texttt{92b516ef8e}, November 24, 2026.
+
+\bibitem{clifford-linear-circuit-complexity--rudd2026mds}
+Tavis Ru{\relax dd}.
+\newblock Exact transversal logical groups of quantum {MDS--CSS} codes.
+\newblock
+  \href{https://doi.org/10.5281/zenodo.21766797}{\path{doi:10.5281/zenodo.21766797}},
+  2026.
+\newblock \href {https://doi.org/10.5281/zenodo.21766797}
+  {\path{doi:10.5281/zenodo.21766797}}.
+
+\bibitem{clifford-linear-circuit-complexity--rudd2026ame}
+Tavis Ru{\relax dd}.
+\newblock Robust local-unitary rigidity of stabilizer {AME} states.
+\newblock
+  \href{https://doi.org/10.5281/zenodo.21681856}{\path{doi:10.5281/zenodo.21681856}},
+  2026.
+\newblock \href {https://doi.org/10.5281/zenodo.21681856}
+  {\path{doi:10.5281/zenodo.21681856}}.
+
+\bibitem{clifford-linear-circuit-complexity--scott2004}
+A.~J. Scott.
+\newblock Multipartite entanglement, quantum-error-correcting codes, and
+  entangling power of quantum evolutions.
+\newblock {\em Physical Review A}, 69(5):052330, 2004.
+\newblock \href {https://arxiv.org/abs/quant-ph/0310137}
+  {\path{arXiv:quant-ph/0310137}}, \href
+  {https://doi.org/10.1103/PhysRevA.69.052330}
+  {\path{doi:10.1103/PhysRevA.69.052330}}.
+
+\bibitem{clifford-linear-circuit-complexity--vandennest2004}
+Maarten Van~den Nest, Jeroen Dehaene, and Bart De~Moor.
+\newblock Graphical description of the action of local {Clifford}
+  transformations on graph states.
+\newblock {\em Physical Review A}, 69(2):022316, 2004.
+\newblock \href {https://arxiv.org/abs/quant-ph/0308151}
+  {\path{arXiv:quant-ph/0308151}}, \href
+  {https://doi.org/10.1103/PhysRevA.69.022316}
+  {\path{doi:10.1103/PhysRevA.69.022316}}.
+
+\end{thebibliography}
+}
+\endgroup

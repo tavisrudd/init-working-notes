@@ -1,0 +1,65 @@
+\section{Setup, Linear Circuits, and Monomial Invariance}\label{sec:setup}\ReaderFocus{lem:monomial-invariance}
+
+All logarithms in this chapter are base $2$. Let $A$ be a finite abelian group of order $N = |A|$ written additively, with Pontryagin dual $\widehat{A} = \Hom(A, U(1))$. On the Hilbert space $\mathcal{H}_A = \C[A]$ with computational basis $\{\ket{x} : x \in A\}$, define the shift and clock operators
+\[
+X(a)\ket{x} = \ket{x+a} \quad (a \in A), \qquad Z(\chi)\ket{x} = \chi(x)\ket{x} \quad (\chi \in \widehat{A}).
+\]
+They obey the Weyl--Heisenberg commutation relation $Z(\chi)X(a) = \chi(a)X(a)Z(\chi)$, hence
+\[
+[Z(\chi_1)X(a_1),\, Z(\chi_2)X(a_2)] = \omega\bigl((a_1,\chi_1),(a_2,\chi_2)\bigr)\, I,
+\]
+where $\omega((a_1,\chi_1),(a_2,\chi_2)) = \chi_2(a_1)\chi_1(a_2)^{-1}$ is the canonical alternating bicharacter on $A \oplus \widehat{A}$. The \emph{Weyl--Heisenberg group} is $\mathcal{P}(A) = \langle U(1)I,\, X(a),\, Z(\chi) : a \in A,\, \chi \in \widehat{A}\rangle$, and the \emph{Clifford group} $\Cliff(A) \subset U(\mathcal{H}_A)$ is its normalizer in $U(\mathcal{H}_A)$.
+
+Because conjugation by $U \in \Cliff(A)$ fixes $U(1)I$ pointwise, it induces a unique symplectic automorphism
+\[
+M(U) = \begin{pmatrix} A_{\mathrm{op}} & B \\ C & D \end{pmatrix} \in \Sp(A \oplus \widehat{A})
+\]
+preserving $\omega$, defined in column-vector convention by
+\begin{equation}\label{eq:symplectic-action}
+U\, Z(\chi) X(a)\, U^\dagger \propto Z(Ca + D\chi)\, X(A_{\mathrm{op}}a + B\chi) \qquad \forall\, a \in A,\ \chi \in \widehat{A}.
+\end{equation}
+Here $A_{\mathrm{op}} : A \to A$ is the $X \to X$ block, $B : \widehat{A} \to A$ is the $Z \to X$ block, $C : A \to \widehat{A}$ is the $X \to Z$ block, and $D : \widehat{A} \to \widehat{A}$ is the $Z \to Z$ block. For any finite abelian group $G$ of order $M = |G|$, we denote by $F_G \in U(\C[G])$ the unitary finite abelian Fourier transform with entries $(F_G)_{g,\psi} = M^{-1/2}\psi(g)$ ($g \in G$, $\psi \in \widehat{G}$).
+
+For a prime $p$ (odd or $p = 2$) and integer $m \ge 1$, setting $A = \F_p^m$ and identifying $\widehat{A} \cong \F_p^m$ via $b \mapsto (x \mapsto \omega_p^{b^T x})$ with $\omega_p = e^{2\pi \ii / p}$ recovers the $m$-qudit space $\mathcal{H}_m(p) = (\C^p)^{\otimes m}$, Pauli group $\mathcal{P}_m(p) = \langle \mu_p I, X(a), Z(b)\rangle$ ($\mu_p = \omega_p$ for odd $p$, $\mu_2 = \ii$), and Clifford group $\Cliff_m(p) = \Cliff(\F_p^m)$ with symplectic representation $M(U) = \begin{pmatrix} A & B \\ C & D \end{pmatrix} \in \Sp(2m, \F_p)$ satisfying $M(U)^T \Omega M(U) = \Omega$, where $\Omega = \begin{pmatrix} 0 & -I_m \\ I_m & 0 \end{pmatrix}$. For a prime power $q = p^e$ ($e \ge 1$) and $n \ge 1$, fixing a trace-dual pair of $\F_p$-bases $(e_1,\dots,e_e)$ and $(f_1,\dots,f_e)$ of $\F_q$ with $\Tr_{\F_q/\F_p}(e_i f_j) = \delta_{ij}$ identifies the additive Weyl--Heisenberg group on $(\C^q)^{\otimes n}$ ($X(a)\ket{x} = \ket{x+a}$, $Z(b)\ket{x} = \omega_p^{\Tr(bx)}\ket{x}$) identically with $\mathcal{P}_{ne}(p)$, and hence $\Cliff_n(\F_q) = \Cliff_{ne}(p)$ with $Z \to X$ block $B \in \F_p^{ne \times ne}$ whose $\F_p$-rank $r = \rk_{\F_p}(B)$ is independent of the choice of trace-dual bases.
+
+For a matrix $T \in \C^{M_1 \times M_2}$, $L_{\C}(T)$ denotes the minimum number of binary linear gates $(u,v) \mapsto \alpha u + \beta v$ ($\alpha, \beta \in \C$ unrestricted) in an acyclic linear circuit computing $x \mapsto Tx$. In the scaled-output convention of~\cite{openai2026,alman2026}, output scaling is free so monomial matrices have $L_{\C}(M) = 0$; in the scalar-multiplication-counted convention, an $N \times N$ monomial matrix costs at most $N$ gates. We state both bounds wherever $r = 0$ (or $M_B = 1$) occurs, and note that our $\Theta$-bounds for nontrivial Fourier rank hold identically in both conventions. Two matrices $T, T' \in \C^{M_1 \times M_2}$ are \emph{monomially equivalent}, written $T \sim_{\mathrm{mon}} T'$, if $T' = M_L T M_R$ for invertible monomial matrices $M_L \in \GL_{M_1}(\C)$ and $M_R \in \GL_{M_2}(\C)$ (each a product of a permutation matrix and an invertible diagonal matrix).
+
+We import two external results on finite abelian Fourier transforms:
+\begin{itemize}
+\item \emph{Batched Fourier lower bound and robustness~\cite[Theorems~1.1--1.2]{openai2026}:} In the feedback model of~\cite{openai2026} (Lean modules \texttt{Feedback.lean} and \texttt{Batched.lean}), a matrix $F \in \C^{h \times h}$ satisfies $\FAM(F, S)$ if it is realized as $F = R_{\mathrm{in}} + R_{\mathrm{st}}(I_S - A_{\mathrm{st}})^{-1} B_{\mathrm{in}}$ by a regular $S$-state binary linear feedback system ($\det(I_S - A_{\mathrm{st}}) \neq 0$, each row of the concatenated readout matrix $[R_{\mathrm{in}} \mid R_{\mathrm{st}}]$ has at most $1$ nonzero entry, and each row of the concatenated state-update matrix $[B_{\mathrm{in}} \mid A_{\mathrm{st}}]$ has at most $2$ nonzero entries). A matrix $T \in \C^{h \times h}$ satisfies $\JEB(T, S, \rho, \tau)$ if $T$ lies in the affine Zariski closure over $\C$ of
+\[
+\{F + E_1 + E_2 : \FAM(F, S),\ \rk(E_1) \le \rho,\ |\supp(E_2)| \le \tau\}.
+\]
+There exist universal constants $c_0, \beta_0, \eta_0 > 0$ (independent of $J \ge 1$, $M \ge 2$, and finite abelian groups $G_1, \dots, G_J$ of common order $M$, as formalized in \texttt{BatchedTheorem.lean}) such that for $h = JM$, $\ell = \sqrt{\log_2 M}$, and $T = \bigoplus_{j=1}^J F_{G_j}$,
+\begin{equation}\label{eq:openai-lower}
+\JEB\bigl(T, S, \beta_0 h, \eta_0 h \cdot 2^{\ell/8}\bigr) \implies S \ge c_0 h \ell.
+\end{equation}
+In particular, specializing to $E_1 = E_2 = 0$ and acyclic circuits gives $L_{\C}(T) \ge c_0 h \ell$.
+\item \emph{Abelian Fourier upper bound~\cite[Theorem~1.1]{alman2026}:} There exists a universal constant $C_0 > 0$ such that for every finite abelian group $G$ of order $M \ge 2$,
+\begin{equation}\label{eq:alman-upper}
+L_{\C}(F_G) \le C_0 M \sqrt{\log_2 M}.
+\end{equation}
+The companion Lean formalization of~\cite{alman2026} (PR~\#454) verifies~\eqref{eq:alman-upper} for cyclic groups (and its Walsh--Hadamard sub-construction covers $G = \F_2^r$); the general finite abelian case used in Theorems~\ref{thm:prime-power-clifford} and~\ref{thm:abelian-clifford-complexity} is imported from the preprint~\cite[Theorem~1.1]{alman2026}.
+\end{itemize}
+
+\begin{lemma}[Monomial invariance of the joint error border]\label{lem:monomial-invariance}
+Let $N \ge 1$, let $M_L, M_R \in \GL_N(\C)$ be invertible monomial matrices, let $T \in \C^{N \times N}$, let $S \ge 0$ be an integer, and let $\rho, \tau \ge 0$ be real numbers. Then
+\[
+\JEB(M_L T M_R, S, \rho, \tau) \iff \JEB(T, S, \rho, \tau).
+\]
+\uses{sec:setup}
+\end{lemma}\ReaderCites{openai2026}
+
+\begin{proof}
+By symmetry it suffices to prove $(\Rightarrow)$. The linear map $\Phi(X) = M_L^{-1} X M_R^{-1}$ is a polynomial automorphism of $\C^{N \times N}$, hence a homeomorphism in the affine Zariski topology, so $\Phi$ commutes with affine Zariski closure. Let $X = F + E_1 + E_2$ with $\FAM(F, S)$, $\rk(E_1) \le \rho$, and $|\supp(E_2)| \le \tau$.
+\begin{enumerate}
+\item Since $M_L^{-1}, M_R^{-1}$ are invertible, $\rk(M_L^{-1} E_1 M_R^{-1}) = \rk(E_1) \le \rho$.
+\item Since $M_L^{-1}, M_R^{-1}$ are monomial, they permute coordinates and scale each entry by a nonzero scalar, so $|\supp(M_L^{-1} E_2 M_R^{-1})| = |\supp(E_2)| \le \tau$.
+\item Let $F = R_{\mathrm{in}} + R_{\mathrm{st}}(I_S - A_{\mathrm{st}})^{-1} B_{\mathrm{in}}$ be an $S$-state regular feedback realization in the sense of~\cite{openai2026} (\texttt{Feedback.lean}, \texttt{Batched.lean}). Replacing $(R_{\mathrm{in}}, R_{\mathrm{st}}, B_{\mathrm{in}}, A_{\mathrm{st}})$ by
+\[
+(M_L^{-1} R_{\mathrm{in}} M_R^{-1},\; M_L^{-1} R_{\mathrm{st}},\; B_{\mathrm{in}} M_R^{-1},\; A_{\mathrm{st}})
+\]
+realizes $M_L^{-1} F M_R^{-1}$ with the same state matrix $A_{\mathrm{st}}$ (hence $\det(I_S - A_{\mathrm{st}}) \neq 0$ and the exact same state count $S$). Left multiplication by the monomial matrix $M_L^{-1}$ permutes and rescales the rows of $[R_{\mathrm{in}} \mid R_{\mathrm{st}}]$, while right multiplication by $M_R^{-1}$ permutes and rescales the columns of $R_{\mathrm{in}}$ and $B_{\mathrm{in}}$. Thus the concatenated readout matrix $[M_L^{-1} R_{\mathrm{in}} M_R^{-1} \mid M_L^{-1} R_{\mathrm{st}}]$ remains at most $1$-sparse in every row, and the concatenated state-update matrix $[B_{\mathrm{in}} M_R^{-1} \mid A_{\mathrm{st}}]$ remains at most $2$-sparse in every row.
+\end{enumerate}
+Hence $\Phi$ maps the $(S, \rho, \tau)$ error locus into itself and preserves its affine Zariski closure.
+\end{proof}\uses{sec:setup}
