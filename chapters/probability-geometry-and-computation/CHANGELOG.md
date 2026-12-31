@@ -1,5 +1,9 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.205.0
+
+- Extended Two Visits to a Hidden Spectral Law. For three ranks, at most fifteen points under the null and two sizes per run, the chapter gives the exponential rate at which the optimal gain approaches its supremum. The cap is the ceiling of δ^(−1/5) for squared order-one Wasserstein separation δ. The expected cut bound under every null is Cδ^(−2), with the small-separation limit taken before C grows.
+
 ## v0.204.0
 
 - Extended Two Visits to a Hidden Spectral Law. The sharp two-size error bound now holds uniformly for arbitrarily many ranks. For a constant null law on at most fifteen points in any known finite dimension at least three, testing for a second moment of the order-one Wasserstein distance at least δ with a cut cap of at least δ^(−1/5) needs just two sizes per run at error one third and total cost O(δ^(−2)). For the larger error β the supremum of the limiting lower value of (1−3β) log log(1/δ) is 2 log 10. No fixed cost constant attains it.
