@@ -35,6 +35,37 @@ function renderMath(el) {
   }
 }
 
+/* The address in the reader of a chapter, from the link to its PDF. */
+function readerAddress(pdf, slug) {
+  const part = pdf.startsWith('preprints/') ? 'syntheses-and-compressions' : /^([\w-]+)\.pdf/.exec(pdf)?.[1];
+  return part && slug ? `read.html?c=${part}/${slug}` : '';
+}
+function readerLink(href, text) {
+  const a = document.createElement('a');
+  a.className = 'read-link';
+  a.href = href;
+  a.textContent = text;
+  return a;
+}
+function setupReaderLinks() {
+  for (const row of document.querySelectorAll('.entry > a.row')) {
+    const href = readerAddress(row.getAttribute('href'), row.dataset.slug);
+    if (href) row.after(readerLink(href, 'Read →'));
+  }
+  for (const body of document.querySelectorAll('.theorem-table tbody')) {
+    for (const row of body.querySelectorAll('tr[data-kind]')) {
+      const page = row.querySelector('.page');
+      const href = readerAddress(page.getAttribute('href'), body.id);
+      if (href) page.after(readerLink(`${href}#${row.id.slice(body.id.length + 2)}`, 'Read'));
+    }
+  }
+}
+
+/* The abstracts are TeX. Set the dashes of the text, not of the formulas. */
+function setDashes(text) {
+  return text.split(/(\$[^$]*\$)/).map((s, i) => i % 2 ? s : s.replace(/---/g, '—').replace(/--/g, '–')).join('');
+}
+
 addEventListener('DOMContentLoaded', () => {
   applyTheme();
   const themeBtn = document.querySelector('#theme');
@@ -44,6 +75,7 @@ addEventListener('DOMContentLoaded', () => {
       applyTheme();
     };
   }
+  setupReaderLinks();
   setupHoverPreviews();
   setupChapterFilter();
   setupBoundsFilter();
@@ -97,7 +129,7 @@ function setupHoverPreviews() {
     for (const para of abstractText.split(/\n\s*\n/)) {
       if (!para.trim()) continue;
       const p = document.createElement('p');
-      p.textContent = para.trim();
+      p.textContent = setDashes(para.trim());
       absBox.append(p);
     }
     renderMath(absBox);
@@ -109,6 +141,13 @@ function setupHoverPreviews() {
     const linksBox = tip.querySelector('.preview-links');
     linksBox.replaceChildren();
     const pdfHref = link.getAttribute('href');
+    const readHref = readerAddress(pdfHref || '', link.dataset.slug);
+    if (readHref) {
+      const r = document.createElement('a');
+      r.href = readHref;
+      r.textContent = 'Read here →';
+      linksBox.append(r);
+    }
     if (pdfHref) {
       const a = document.createElement('a');
       a.href = pdfHref;
