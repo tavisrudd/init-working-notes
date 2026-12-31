@@ -1,5 +1,9 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.208.0
+
+- Extended Finite Tests for Weyl Sampling. For a known finite input law with positive atom masses p on a distinct ordered values, 2 <= m < a messages, normalized minimum adjacent input gap delta_gap > 0, and smallest contact level spacing Delta_ct > 0, proves that h >= C(p) max(1, Delta_ct / delta_gap) equiprobable public seeds (and unconditionally h >= C'(p) / delta_gap) suffice for attainment of the uniform-seed minimum variance V_h and almost-sure elimination of private encoder and decoder randomness at every optimizer, with a sharp 1 / delta_gap threshold order for every m >= 2 and positive masses on a = m + 1 atoms.
+
 ## v0.207.0
 
 - Extended The Exact Cost of Finite-State Rounding. Adds Sections 4--7 on weighted deterministic finite-state rounding: exact continuous minimax cost under bounded weight decay, the exact three-step two-state phase diagram, general-S scale contention and multi-scale bottleneck lower bounds, strict output-alphabet dependence at N=3, S_1=S_2=3, exact K-grid payoff and odd-K stateless formulas with an O(1/K)-tight sandwich and product-grid obstruction, and an exponential deterministic--randomized state separation on the prime-profile weights of Chapter G28.

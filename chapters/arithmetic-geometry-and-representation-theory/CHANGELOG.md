@@ -1,5 +1,9 @@
 # Arithmetic Geometry and Representation Theory: changes
 
+## v0.208.0
+
+- Updated One-Bit Recovery of Zeros and Prime-Square Poles from One Block. Under the prime number theorem alone, Section 8 establishes the sharp (1+o(1)) phase diagram of the confidence functional D_*(u) from the moving left cut through the central sqrt(T) Gaussian window, the unified tilted moderate- and large-deviation regime, the exact Gaussian CDF crossover at tilt parameter theta = 1/2, and early asymptotic saturation. Delayed unbiased block rounding replaces the pathwise feedback floor by a capped l^1-l^2 block-variation functional D_h(v), raising the unconditional feedback exponent from lambda(1/2) ≈ 0.6849 to lambda(59/80) ≈ 1.0084 > 1 via the prime-gap theorem of Baker, Harman, and Pintz, and establishing a saturation matching ceiling M ≤ c_H T^(-2) e^(3T) invariant across symmetric kernels satisfying the stated regularity and envelope-scaling hypotheses.
+
 ## v0.207.0
 
 - Updated One-Bit Recovery of Zeros and Prime-Square Poles from One Block. For arbitrary unbounded complex streams satisfying a weighted L^q moment bound (q > 2) on the block, a private-coin one-bit-per-prime encoder using a doubly-exponential floating-point outlier grid recovers the first profile uniformly in O(log log T) persistent bits at polynomial confidence and polylogarithmic accuracy. For unitary cuspidal GL_2 over Q under the stated local and adjoint hypotheses without Ramanujan, first traces alone recover exact fixed-height zero orders and detect norm shifts in the doubled band in O(log log T) persistent bits at polynomial confidence. An Orlicz L^2 (log L)^alpha boundary gives subpolynomial persistent bits for pointwise growth exponent theta < 1/2, while uniform block-sampling outlier schemes incur Omega(1) error at theta = 1/2 in pure L^2.
