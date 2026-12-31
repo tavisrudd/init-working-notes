@@ -1,5 +1,9 @@
 # Arithmetic Geometry and Representation Theory: changes
 
+## v0.212.0
+
+- Added Wild Local Conductor Laws, Multi-Term Convolution Kernels, and Symmetric-Power Analytic Ranks (sym-power-rank-factory): Unconditional all-degree local conductor laws for symmetric powers of elliptic curves over finite extensions of the p-adic numbers (covering potentially multiplicative reduction at all primes and wild ramification at 2 and 3), a multi-term nonnegative bandlimited convolution-kernel explicit formula yielding central-order upper bounds and lowest non-central zero-height lower bounds, and 34 certified 40-digit interval-arithmetic enclosures for 14 rational elliptic curves including 24 exact central analytic ranks and zero-height bounds, conditional on the pinned Lean 4 development constantterm/gln (commit 2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474).
+
 ## v0.211.0
 
 - Added Alternating Cohomology, Polynomial Möbius Sums, and Tate-Pole Bounds on the Seven-Observation Skewness Fourfold (x7-skewness-fourfold): proves good reduction for all p ≥ 11 and computes all S_7-alternating Betti and Hodge numbers of the central seven-observation sample-skewness fourfold, its boundary threefold, and its quotient diagonal cubic fourfold Y_4, establishing exact polynomial Möbius-sum formulas for p ≥ 11 (with the weight-3 CM newform g_35 for ℚ(√−35) and Mazur p-divisibility), an exact mod-2 parity law for all odd p ≥ 3 and c ≠ 0, and conditional Hasse–Weil, GRH, and Tate-pole prime-averaged asymptotics under pinned constantterm/gln (commit 2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474).
