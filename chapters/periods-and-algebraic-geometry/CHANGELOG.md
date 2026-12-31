@@ -1,5 +1,9 @@
 # Periods and Algebraic Geometry: changes
 
+## v0.214.0
+
+- Over every algebraically closed field of odd characteristic, the locus of smooth cubic threefolds whose intermediate Jacobian has p-rank f has a moduli component of dimension 5 + f for every f from zero to five.
+
 ## v0.213.0
 
 - Seven derivatives recover the scale of the top-line metric of a regular polarized weight-three period curve with four one-dimensional Hodge components. Two local examples show sharpness. In the kurtosis pencil the complex and real counting densities determine the index of the sum of the conjugation eigensublattices.
