@@ -1,14 +1,50 @@
 {
  "slug": "finite-state-rounding",
  "title": "The Exact Cost of Finite-State Rounding",
- "summary": "For deterministic immediate rounding with a free clock and only private state as memory, we give the exact worst-case cost for final and prefix sums. On the full interval between equally spaced output levels, each storage step adds half the spacing divided by its state budget. We give the correction for uniform subdivisions.",
+ "summary": "For deterministic immediate rounding with a free clock and only private state as memory, we give the exact worst-case terminal and prefix costs on the interval and uniform grid, extend exact continuous minimax costs to public weights under bounded decay, establish the exact three-step two-state phase diagram and strict alphabet-size dependence at three states, give exact grid payoff and odd-subdivision stateless formulas, and prove an exponential deterministic–randomized state separation on the prime-profile weights of Chapter G28.",
  "subject": "Online algorithms",
  "keywords": ["online rounding", "finite-state encoders", "discrepancy", "quantization"],
- "abstract": "A deterministic encoder rounds each input immediately to one of finitely many levels spaced by $2D$. It knows the time and can retain one of $S_t$ states after step $t$, with no other access to the past. For arbitrary inputs between the extreme levels, we prove that the minimum worst absolute error in the final sum is $D(1+\\sum_{t=1}^{N-1}1/S_t)$ over $N$ steps. The same cost controls every prefix. We give the exact integer correction when inputs lie on a uniform subdivision of the levels.",
+ "abstract": "A deterministic encoder rounds each input immediately to one of $M\\ge2$ levels spaced by $2D$. It knows the time and can retain one of $S_t$ states after step $t$, with no other access to the past. For unweighted inputs in $[-A,A]$, we prove that the minimum worst absolute error in the final sum and every prefix is $D(1+\\sum_{t=1}^{N-1}1/S_t)$, and give the exact integer correction on a uniform $K$-subdivision of mesh $h=2D/K$. For public real weights $w_1,\\ldots,w_N$, we prove that the continuous minimax cost equals $D\\max_{1\\le k\\le N}(|w_k|+\\sum_{t=1}^{k-1}|w_t|/S_t)$ throughout the bounded-decay regime $|w_t|\\ge(1-1/S_{t-1})|w_{t-1}|$. Faster decay creates scale contention: we determine the exact three-regime phase diagram for $N=3, S_1=S_2=2$, prove a general-$S$ contention bound and multi-scale bottleneck lower bound, and refute $M$-independence at $N=3, S_1=S_2=3$ by exhibiting an encoder that strictly beats the $M=2$ optimum for sufficiently large $M$ (e.g., $M\\ge9$ at $w=(12,1,12)$). On the $K$-grid we obtain the exact last-input payoff, the exact odd-$K$ stateless cost $h\\frac{K-1}{2}\\sum_{t=1}^N|w_t|$, an $O(1/K)$-tight sandwich under bounded decay, and a product-grid obstruction at $N=3, K=2$. Finally, on the zero-frequency prime-profile weights of Chapter~G28 at logarithmic scale $T$, deterministic binary finite-state rounding of arbitrary real streams in $[-d,d]$ requires $\\Omega(T)$ bits of memory for $O(d)$ error, separating it exponentially from randomized rounding.",
  "theorems": [
   {
    "label": "thm:cost",
    "statement": "For deterministic immediate rounding with a free clock, no history beyond the $S_t$ states after step $t$, and arbitrary inputs between the extreme levels of spacing $2D$, the optimal worst terminal and prefix sum errors are $D(1+\\sum_{t=1}^{N-1}1/S_t)$. On the full subdivision of mesh $h=2D/K$ they are $h\\lfloor(K+\\sum_{t=1}^{N-1}\\lfloor(K-1)/S_t\\rfloor)/2\\rfloor$."
+  },
+  {
+   "label": "thm:weighted-lb",
+   "statement": "For arbitrary public weights $w=(w_1,\\ldots,w_N)\\in\\mathbb{R}^N$, $M\\ge2$, and state budgets $S_t\\ge1$, the continuous weighted minimax cost satisfies $C_{\\mathrm{cont}}^{(w)}\\ge D\\max_{1\\le k\\le N}(|w_k|+\\sum_{t=1}^{k-1}|w_t|/S_t)$."
+  },
+  {
+   "label": "thm:bounded-decay",
+   "statement": "If public weights $w\\in\\mathbb{R}^N$ satisfy $|w_t|\\ge(1-1/S_{t-1})|w_{t-1}|$ for all $2\\le t\\le N$, then for every $M\\ge2$ the exact continuous weighted minimax terminal and prefix cost is $C_{\\mathrm{cont}}^{(w)}=D\\max_{1\\le k\\le N}(|w_k|+\\sum_{t=1}^{k-1}|w_t|/S_t)$."
+  },
+  {
+   "label": "thm:phase-diagram",
+   "statement": "For $N=3$, $S_1=S_2=2$, $M\\ge2$, and any $w\\in\\mathbb{R}^3$, $C_{\\mathrm{cont}}^{(w)}=D\\max(|w_1|, |w_2|+|w_1|/2, |w_3|+W^*(|w_1|,|w_2|))$, where $W^*(u,v)=\\max((u+v)/2, \\min(3u/4, u/2+v))$."
+  },
+  {
+   "label": "thm:general-s",
+   "statement": "For $N=3$, $M\\ge2$, $S_1=S_2=S\\ge2$, and $w_1,w_2,w_3>0$, every encoder has a step-2 state of normalized width at least $\\min(w_1/S+w_2, (w_1-(2M-3+2/S)w_2)/(S-1))$, giving exact cost $D(w_3+w_1/S+w_2)$ when $w_2\\le w_1/(S^2+(2M-4)S+2)$ and $w_3\\ge(1-1/S)w_1-w_2$."
+  },
+  {
+   "label": "thm:m-dependence",
+   "statement": "For $N=3$, $S_1=S_2=3$, and $w_1,w_2,w_3>0$ with $w_2<w_1/11$ and $w_3\\ge\\frac{2}{3}w_1-\\frac{5}{6}w_2$, $C_{\\mathrm{cont}}^{(w)}(2)=D(w_3+w_1/3+w_2)$ whereas $C_{\\mathrm{cont}}^{(w)}(M)\\le D(w_3+w_1/3+\\frac{5}{6}w_2)<C_{\\mathrm{cont}}^{(w)}(2)$ for all $M\\ge1+\\lceil 2w_1/(3w_2)-5/6\\rceil$."
+  },
+  {
+   "label": "thm:bottleneck",
+   "statement": "For any $1\\le k_1\\le t^*<k_2\\le N$, $C_{\\mathrm{cont}}^{(w)}\\ge D(|w_{k_2}|+\\max(0,|w_{k_1}|/S_{t^*}-(M-1)\\sum_{t=k_1+1}^{t^*}|w_t|)+\\sum_{t=t^*+1}^{k_2-1}|w_t|/S_t)$."
+  },
+  {
+   "label": "thm:odd-stateless",
+   "statement": "For $M\\ge2$, odd $K\\ge1$, $S_t=1$ for all $1\\le t<N$, and arbitrary $w\\in\\mathbb{R}^N$, $C_{\\mathrm{grid}}^{(w)}=h\\frac{K-1}{2}\\sum_{t=1}^N|w_t|$."
+  },
+  {
+   "label": "thm:grid-sandwich",
+   "statement": "For all $w\\in\\mathbb{R}^N$, $C_{\\mathrm{grid}}^{(w)}\\ge\\frac{h}{2}\\max_{1\\le k\\le N}(|w_k|(K-1)+\\sum_{t=1}^{k-1}|w_t|\\lfloor(K-1)/S_t\\rfloor)$, and under bounded decay $|w_t|\\ge(1-1/S_{t-1})|w_{t-1}|$ this lower bound and $C_{\\mathrm{cont}}^{(w)}$ differ by at most $\\frac{h}{2}\\sum_{t=1}^N|w_t|$."
+  },
+  {
+   "label": "thm:g28-separation",
+   "statement": "For the zero-frequency prime-profile weights $w_0(p)$ of Chapter~G28 on $\\log p\\in[9T/8,15T/8]$, deterministic binary finite-state rounding of arbitrary $[-d,d]$ streams with constant state budget $S$ satisfies $C_{\\mathrm{det}}^{(w_0)}(S)\\gg_\\varepsilon (d/S)e^{(13/16-\\varepsilon)T}$, forcing $\\Omega(T)$ bits of memory for $O(d)$ error."
   }
  ],
  "related_dois": [],

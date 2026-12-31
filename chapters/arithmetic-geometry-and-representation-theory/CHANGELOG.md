@@ -1,5 +1,9 @@
 # Arithmetic Geometry and Representation Theory: changes
 
+## v0.207.0
+
+- Updated One-Bit Recovery of Zeros and Prime-Square Poles from One Block. For arbitrary unbounded complex streams satisfying a weighted L^q moment bound (q > 2) on the block, a private-coin one-bit-per-prime encoder using a doubly-exponential floating-point outlier grid recovers the first profile uniformly in O(log log T) persistent bits at polynomial confidence and polylogarithmic accuracy. For unitary cuspidal GL_2 over Q under the stated local and adjoint hypotheses without Ramanujan, first traces alone recover exact fixed-height zero orders and detect norm shifts in the doubled band in O(log log T) persistent bits at polynomial confidence. An Orlicz L^2 (log L)^alpha boundary gives subpolynomial persistent bits for pointwise growth exponent theta < 1/2, while uniform block-sampling outlier schemes incur Omega(1) error at theta = 1/2 in pure L^2.
+
 ## v0.189.0
 
 - Updated One-Bit Recovery of Zeros and Prime-Square Poles from One Block. For arbitrary bounded first traces the chapter bounds uniform profile error in terms of encoder states and failure probability. Under the bounded joint hypotheses it recovers exact zero orders with O(log log T) persistent bits at block scale T and polynomially small failure probability.

@@ -1,5 +1,10 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.207.0
+
+- Extended The Exact Cost of Finite-State Rounding. Adds Sections 4--7 on weighted deterministic finite-state rounding: exact continuous minimax cost under bounded weight decay, the exact three-step two-state phase diagram, general-S scale contention and multi-scale bottleneck lower bounds, strict output-alphabet dependence at N=3, S_1=S_2=3, exact K-grid payoff and odd-K stateless formulas with an O(1/K)-tight sandwich and product-grid obstruction, and an exponential deterministic--randomized state separation on the prime-profile weights of Chapter G28.
+- Extended Finite Tests for Weyl Sampling. When the sixth-moment allowance A in [1, n] is unknown with m >= 2 messages per tuple and L >= 0 past independent tuples, the chapter characterizes the exact variance profiles achievable across dyadic scales A_s = min(16^s, n) under small marginal conditional mean error, determines the optimal competitive ratio Theta(1 + log_+((m + log n)/(m + 1 + log(1 + L)))), and proves that one-bit threshold probes and a horizon-free doubling-epoch online bandit rule match the full-history upper bound and eliminate the adaptation factor in multi-tuple estimation for T >= n rounds.
+
 ## v0.206.0
 
 - Added Lipschitz Data on Finitely Many Points at Critical Smoothness. In even dimension d, 1-Lipschitz data on j points for the sup distance extend with derivatives of order 1 + d/2 of L² norm at most a dimensional constant times √j, whatever the distances between the points, and the growth √j is sharp.

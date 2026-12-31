@@ -1,0 +1,937 @@
+\section{Adapting to an unknown sixth-moment allowance}\label{sec:adaptation}\ReaderFocus{thm:profiles}
+
+Theorem~\ref{thm:messages} designs its rank law using the sixth-moment
+allowance $A$. When $A\in[1,n]$ is unknown, one fixed rule must serve
+all nested passing classes simultaneously. We determine the exact
+variance profiles achievable across the dyadic scales
+$A_s=\min(16^s,n)$, both without history and with $L\ge0$ past
+independent tuples from the same unknown law, and then show that
+one-bit probes and an anytime online bandit rule match the full-history
+upper bound without horizon knowledge.
+
+Keep the second-stage message model of Section~\ref{sec:messages}, with
+$n\ge16$, message alphabet size $m\ge2$, sixth-moment scale
+$1\le A\le n$, and tested harmonic $1\le j<n$. Write
+\[
+ K=\lceil\log_{16} n\rceil\ge1,\qquad
+ H_r=4^r\quad(0\le r\le K),\qquad
+ A_s=\min(16^s,n)\quad(0\le s\le K).
+\]
+For $L\ge0$ past independent tuples, define the history threshold
+\[
+ s_0=\min\!\left(K,\,\left\lceil\tfrac12\log_{16}(1+L)\right\rceil\right).
+\]
+Thus $s_0=0$ when $L=0$ and $1\le s_0\le K$ when $L\ge1$. Under a
+passing law $P$ at scale $A\in[1,n]$ (meeting the finite tests of
+Theorem~\ref{thm:transfer} with $s=3$, with arities five and six
+omitted at $A=n$), let $X\sim\operatorname{Unif}([0,\pi])$ be
+independent of the angle tuple $\Theta\sim P$, and recall
+$V=1+|N(X)-\mu(X)|\in[1,n+1]$ and $Y=(N(X)-\mu(X))^2$. By the first
+paragraph of the proof of Theorem~\ref{thm:messages}, there exist
+absolute constants $C_4,C_6>0$ such that
+\begin{equation}\label{eq:adapt-moments}
+ \E[V^4]\le C_4 n^2,\qquad \E[V^6]\le C_6 A n^3.
+\end{equation}
+Before the fresh pair $(X,\Theta)$, the encoder and decoder observe a
+history $\mathcal{H}_L$ consisting of $L$ independent tuples
+$\Theta_1,\ldots,\Theta_L\sim P$, independent of $(X,\Theta)$. Using
+shared randomness, draw i.i.d.\ radii $X_1,\ldots,X_L$ uniform on
+$[0,\pi]$ and independent of $(\Theta_1,\ldots,\Theta_L,X,\Theta)$,
+and set $V_\ell=1+|N_\ell(X_\ell)-\mu(X_\ell)|$ for
+$1\le\ell\le L$. For any square-integrable decoder output $Z$, set
+$U=\E[Z\mid X,Y]$ and $Q_j=-2\pi^2 j^2(Z-W(X))\cos(2jX)$. Since
+$0\le W(X)\le n$,
+\begin{equation}\label{eq:score-to-z}
+ \operatorname{Var}(Q_j)\le\E[Q_j^2]
+ \le 8\pi^4 j^4\bigl(\E[Z^2]+n^2\bigr).
+\end{equation}
+
+Partition $[1,n+1]$ into disjoint shells $J_0,\ldots,J_K$ and
+$\{0,1,\ldots,\lfloor H_K\sqrt n\rfloor\}\supseteq\{0,\ldots,n\}$ into
+disjoint distance shells $I_0,\ldots,I_K$:
+\begin{gather*}
+ J_0=[1,\sqrt n],\qquad
+ J_r=(H_{r-1}\sqrt n,\,H_r\sqrt n]\quad(1\le r\le K-1),\qquad
+ J_K=(H_{K-1}\sqrt n,\,n+1], \\
+ I_0=\{0,1,\ldots,\lfloor\sqrt n\rfloor\},\qquad
+ I_r=\{d\in\Z: H_{r-1}\sqrt n<d\le H_r\sqrt n\}\quad(1\le r\le K).
+\end{gather*}
+Write $p_r=\Pr(V\in J_r)$ and $a_r=p_r H_r^4$ for $0\le r\le K$.
+
+\subsection*{Shell moments and rank-comparison variance}
+
+\begin{lemma}[Shell moments and crossed-rank variance]\label{lem:shell-variance}
+Let $n\ge16$, $m\ge2$, $L\ge0$, and $1\le A\le n$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item Under any passing law at scale $A$,
+\begin{gather*}
+ \sum_{r=0}^K a_r\le C_a,\qquad
+ \sum_{r=0}^K a_r H_r^2\le C'_a A, \\
+ \sum_{r=0}^K \sqrt{a_r}\le C_{\mathrm{cs}}\sqrt{1+\log(2+A)},
+\end{gather*}
+where $C_a=1+256 C_4$, $C'_a=1+4096 C_6$, and
+$C_{\mathrm{cs}}=\sqrt{2 C_a}+\sqrt{C'_a/15}$.
+\item Given any $\mathcal{H}_L$-measurable positive base shell masses
+$\widetilde M_0,\ldots,\widetilde M_K>0$, define downward geometric
+copies
+\[
+ M_{r'}=\sum_{r=r'}^K 2^{r'-r}\widetilde M_r\qquad(0\le r'\le K),
+\]
+and distance weights $w(d)=M_{r'}/(2 H_{r'}\sqrt n)$ for $d\in I_{r'}$.
+At radius $x\in[0,\pi]$ with $b=\lfloor\mu(x)\rfloor$, define the rank
+probabilities $q_i(x)=w(|i-b|)/Z_{\mathrm{norm}}(x)$ ($1\le i\le n$),
+where $Z_{\mathrm{norm}}(x)=\sum_{i=1}^n w(|i-b|)$. Draw $m-1$
+independent ranks $K_1,\ldots,K_{m-1}\sim q(X)$ using shared
+randomness, transmit $M=\sum_{t=1}^{m-1}\mathbf1_{\{N(X)\ge K_t\}}\in
+\{0,\ldots,m-1\}$, recover each indicator by sorting the ranks, and
+output $Z=\frac1{m-1}\sum_{t=1}^{m-1} Z^{(t)}$, where
+\begin{gather*}
+ Z^{(t)}=f(b)+\frac{d_{K_t}}{q_{K_t}(X)}
+  \bigl(\mathbf1_{\{N(X)\ge K_t\}}-\mathbf1_{\{b\ge K_t\}}\bigr), \\
+ f(i)=(i-\mu(X))^2,\qquad d_i=2i-1-2\mu(X).
+\end{gather*}
+Then $\E[Z\mid X,N(X),\mathcal{H}_L]=Y$ (so $U=Y$), and
+\[
+ \E[Z^2\mid\mathcal{H}_L]
+ \le C_4 n^2+\frac{220\,n^2}{m-1}
+  \left(\sum_{r=0}^K \widetilde M_r\right)
+  \left(\sum_{r=0}^K \frac{a_r}{\widetilde M_r}\right).
+\]
+\end{enumerate}
+\uses{sec:adaptation,sec:scores,thm:messages}
+\end{lemma}
+
+\begin{proof}
+For (1), $r=0$ gives $a_0=p_0\le1$ and $a_0 H_0^2\le1\le A$. For
+$1\le r\le K$ and $v\in J_r$, we have $v>H_{r-1}\sqrt n=\frac14 H_r\sqrt n$,
+so $H_r^4<256 v^4/n^2$ and $H_r^6<4096 v^6/n^3$. Summing over
+$1\le r\le K$ and applying \eqref{eq:adapt-moments} gives
+\[
+ \sum_{r=0}^K a_r\le 1+\frac{256}{n^2}\E[V^4]\le C_a,\qquad
+ \sum_{r=0}^K a_r H_r^2\le 1+\frac{4096}{n^3}\E[V^6]\le C'_a A.
+\]
+For the square-root sum, put $r_A=\lceil\log_{16}(2+A)\rceil\ge1$.
+Since $16^{r_A}\ge 2+A>A$, Cauchy--Schwarz on $0\le r\le\min(r_A,K)$
+and on $r>r_A$ yields
+\begin{align*}
+ \sum_{r=0}^K\sqrt{a_r}
+ &\le \sqrt{r_A+1}\left(\sum_{r=0}^K a_r\right)^{1/2}
+  +\left(\sum_{r=0}^K a_r H_r^2\right)^{1/2}
+   \left(\sum_{r=r_A+1}^\infty 16^{-r}\right)^{1/2} \\
+ &\le \sqrt{C_a(r_A+1)}+\sqrt{\frac{C'_a}{15}}.
+\end{align*}
+Since $r_A+1<2+\log(2+A)/\log 16\le 2(1+\log(2+A))$, part (1) follows.
+
+For (2), sorting $K_{\pi(1)}\le\cdots\le K_{\pi(m-1)}$ gives
+$\mathbf1_{\{N(X)\ge K_{\pi(u)}\}}=\mathbf1_{\{u\le M\}}$ for all
+$1\le u\le m-1$, including ties because tied ranks share identical
+indicators. Conditional on $(X,N(X),\mathcal{H}_L)$, the summands
+$Z^{(1)},\ldots,Z^{(m-1)}$ are i.i.d.\ with mean $f(N(X))=Y$ by
+telescoping $d_i=f(i)-f(i-1)$, so $\E[Z\mid X,N(X),\mathcal{H}_L]=Y$.
+By the second-moment identity of Section~\ref{sec:scores},
+\[
+ \operatorname{Var}(Z^{(1)}\mid X,N(X),\mathcal{H}_L)
+ =-(Y-f(b))^2+\sum_{\min(b,N)<i\le\max(b,N)}\frac{d_i^2}{q_i(X)},
+\]
+so averaging $m-1$ independent copies yields
+\begin{equation}\label{eq:avg-crossed}
+ \E[Z^2\mid X,N(X),\mathcal{H}_L]
+ \le Y^2+\frac1{m-1}\sum_{\min(b,N)<i\le\max(b,N)}\frac{d_i^2}{q_i(X)}.
+\end{equation}
+
+We bound $Z_{\mathrm{norm}}(x)$ uniformly in $x\in[0,\pi]$. For
+$r'=0$, at most $1+2\lfloor\sqrt n\rfloor\le 3 H_0\sqrt n$ ranks
+satisfy $|i-b|\in I_0$. For $r'\ge1$, $|I_{r'}|\le\frac34 H_{r'}\sqrt n+1
+\le H_{r'}\sqrt n$ (since $n\ge16$), so at most $2 H_{r'}\sqrt n$ ranks
+satisfy $|i-b|\in I_{r'}$. With $M_{\mathrm{tot}}=\sum_{r'=0}^K M_{r'}$,
+\[
+ Z_{\mathrm{norm}}(x)
+ \le \sum_{r'=0}^K (3 H_{r'}\sqrt n)\frac{M_{r'}}{2 H_{r'}\sqrt n}
+ =\frac32 M_{\mathrm{tot}}.
+\]
+Now fix $(x,N)$ with $V\in J_r$, and inspect any crossed rank $i$
+($\min(b,N)<i\le\max(b,N)$). Since $0\le\mu-b<1$: if $N>b$, then
+$1\le i-b\le N-b<V$ and $-1<d_i<2V$; if $N<b$, then
+$0\le b-i\le b-N-1<\mu-N<V$ and $-2V<d_i\le-1$. Hence every crossed
+rank satisfies $|i-b|<V$ and $|d_i|\le2V$. Because $V\in J_r$ implies
+$V\le H_r\sqrt n$ for $r<K$ and $V\le n+1\le 2 H_K\sqrt n$ for $r=K$,
+we have $|i-b|\in\bigcup_{r'=0}^r I_{r'}$ and $d_i^2\le 4V^2\le
+16 H_r^2 n$. All crossed ranks lie on one side of $b$, so
+$i\mapsto|i-b|$ is injective on crossed ranks and at most
+$|I_{r'}|\le 2 H_{r'}\sqrt n$ crossed ranks lie in $I_{r'}$. Thus
+\begin{align*}
+ \sum_{\min(b,N)<i\le\max(b,N)}\frac{d_i^2}{q_i(x)}
+ &\le \frac32 M_{\mathrm{tot}}\cdot 16 H_r^2 n
+  \sum_{r'=0}^r (2 H_{r'}\sqrt n)\frac{2 H_{r'}\sqrt n}{M_{r'}} \\
+ &=96\,n^2 M_{\mathrm{tot}} H_r^2\sum_{r'=0}^r\frac{H_{r'}^2}{M_{r'}}.
+\end{align*}
+By downward geometric copying,
+$M_{\mathrm{tot}}=\sum_{r=0}^K\widetilde M_r\sum_{r'=0}^r 2^{r'-r}
+<2\sum_{r=0}^K\widetilde M_r=2\widetilde M_{\mathrm{tot}}$, and for
+every $0\le r'\le r$, $M_{r'}\ge 2^{r'-r}\widetilde M_r$, so
+\[
+ \sum_{r'=0}^r\frac{H_{r'}^2}{M_{r'}}
+ \le \frac{H_r^2}{\widetilde M_r}\sum_{r'=0}^r 8^{r'-r}
+ <\frac87\frac{H_r^2}{\widetilde M_r}.
+\]
+Since $96\cdot 2\cdot\frac87=\frac{1536}{7}<220$, every realization
+with $V\in J_r$ satisfies
+\[
+ \sum_{\min(b,N)<i\le\max(b,N)}\frac{d_i^2}{q_i(x)}
+ \le 220\,n^2\widetilde M_{\mathrm{tot}}\frac{H_r^4}{\widetilde M_r}.
+\]
+Taking expectation over $(X,\Theta)$ conditional on $\mathcal{H}_L$ in
+\eqref{eq:avg-crossed} and using $\E[Y^2]\le\E[V^4]\le C_4 n^2$ gives
+part (2).
+\end{proof}\uses{sec:adaptation,sec:scores,thm:messages}
+
+\begin{lemma}[Empirical square-root shell weights]\label{lem:empirical-weights}
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item For every integer $L\ge1$, every $p\in(0,1]$, and
+$N_{\mathrm{bin}}\sim\operatorname{Bin}(L,p)$,
+\[
+ \E\!\left[\frac1{(\sqrt{N_{\mathrm{bin}}}+1)^2}\right]
+ \le \E\!\left[\frac1{N_{\mathrm{bin}}+1}\right]
+ =\frac{1-(1-p)^{L+1}}{(L+1)p}\le\frac1{Lp}.
+\]
+\item Let $n\ge16$, $L\ge1$, and $1\le A\le n$. From the $L$ past
+independent tuples, set $N_r=\sum_{\ell=1}^L\mathbf1_{\{V_\ell\in J_r\}}$
+($0\le r\le s_0$), and define
+\[
+ \widehat M_r=\frac{H_r^2}{\sqrt L}\bigl(\sqrt{N_r}+1\bigr),
+ \qquad \widehat Z=\sum_{r=0}^{s_0}\widehat M_r.
+\]
+Then under any passing law at scale $A$,
+\[
+ \E_{\mathcal{H}_L}\!\left[\widehat Z\sum_{r=0}^{s_0}\frac{a_r}{\widehat M_r}\right]
+ \le \left(\sum_{r=0}^{s_0}\sqrt{a_r}+25\right)
+  \left(\sum_{r=0}^{s_0}\sqrt{a_r}\right)
+ \le C_{\mathrm{lo}}\bigl(1+\log(2+A)\bigr),
+\]
+where $C_{\mathrm{lo}}=C_{\mathrm{cs}}(C_{\mathrm{cs}}+25)$ is absolute.
+\end{enumerate}
+\uses{sec:adaptation,lem:shell-variance}
+\end{lemma}
+
+\begin{proof}
+For (1), $(\sqrt{N_{\mathrm{bin}}}+1)^2=N_{\mathrm{bin}}+2\sqrt{N_{\mathrm{bin}}}+1
+\ge N_{\mathrm{bin}}+1$. Using $\frac1{k+1}\binom{L}{k}=\frac1{L+1}\binom{L+1}{k+1}$,
+\[
+ \E\!\left[\frac1{N_{\mathrm{bin}}+1}\right]
+ =\frac1{(L+1)p}\sum_{k=0}^L\binom{L+1}{k+1}p^{k+1}(1-p)^{L-k}
+ =\frac{1-(1-p)^{L+1}}{(L+1)p}\le\frac1{Lp}.
+\]
+
+For (2), since $s_0<\frac12\log_{16}(1+L)+1$ and $L\ge1$, we have
+$16^{s_0}<16\sqrt{1+L}\le 16\sqrt2\,\sqrt L$, so
+\[
+ \frac1{\sqrt L}\sum_{r=0}^{s_0} H_r^2
+ =\frac{16^{s_0+1}-1}{15\sqrt L}
+ <\frac{256\sqrt2}{15}<25.
+\]
+Because $N_r\sim\operatorname{Bin}(L,p_r)$ has $\E[N_r/L]=p_r$,
+Minkowski's inequality in $L^2(\mathcal{H}_L)$ gives
+\[
+ \bigl(\E[\widehat Z^2]\bigr)^{1/2}
+ \le \sum_{r=0}^{s_0}\left(\E\!\left[\frac{N_r}{L}H_r^4\right]\right)^{1/2}
+  +\frac1{\sqrt L}\sum_{r=0}^{s_0} H_r^2
+ \le \sum_{r=0}^{s_0}\sqrt{a_r}+25.
+\]
+For each $0\le r\le s_0$, if $p_r=0$ then $a_r=0$, while if $p_r>0$
+then part (1) yields
+\[
+ \E\!\left[\left(\frac{a_r}{\widehat M_r}\right)^2\right]
+ =p_r^2 H_r^4 L\,\E\!\left[\frac1{(\sqrt{N_r}+1)^2}\right]
+ \le p_r^2 H_r^4 L\cdot\frac1{L p_r}=a_r.
+\]
+Applying Cauchy--Schwarz and Minkowski's inequality in
+$L^2(\mathcal{H}_L)$, then Lemma~\ref{lem:shell-variance}(1), gives
+\[
+ \E_{\mathcal{H}_L}\!\left[\widehat Z\sum_{r=0}^{s_0}\frac{a_r}{\widehat M_r}\right]
+ \le \bigl(\E[\widehat Z^2]\bigr)^{1/2}
+  \sum_{r=0}^{s_0}\left(\E\!\left[\left(\frac{a_r}{\widehat M_r}\right)^2\right]\right)^{1/2}
+ \le C_{\mathrm{lo}}\bigl(1+\log(2+A)\bigr).
+ \qedhere
+\]
+\end{proof}\uses{lem:shell-variance}
+
+\subsection*{Exact variance-profile characterization and competitive ratio}
+
+\begin{theorem}[Achievable variance profiles with $L$ past draws]\label{thm:profiles}\uses{sec:adaptation,thm:messages,lem:shell-variance,lem:empirical-weights}
+Let $n\ge16$ (sufficiently large for the converse), $m\ge2$, $L\ge0$,
+$K=\lceil\log_{16} n\rceil$, $A_s=\min(16^s,n)$ ($0\le s\le K$), and
+$s_0=\min(K,\lceil\frac12\log_{16}(1+L)\rceil)$. Let $B_0,\ldots,B_K\ge1$
+be finite budgets with nondecreasing suffix minimum
+$b_s=\min_{r\ge s} B_r\ge1$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \textup{(Sufficiency.)} Suppose there exist $C_1,C_2>0$ such that
+\begin{equation}\label{eq:profile-conds}
+ \max_{0\le s\le s_0}\frac{1+s/(m-1)}{b_s}\le C_1,
+ \qquad
+ \sum_{s=s_0}^K\frac1{b_s}\le C_2(m-1).
+\end{equation}
+Then there is a single $m$-symbol rule using $L$ past independent
+tuples and $m-1$ independent rank comparisons on the fresh tuple, with
+exact conditional mean $U=Y$, such that for every $0\le s\le K$, every
+passing law at scale $A_s$, and every $1\le j<n$,
+\[
+ \operatorname{Var}(Q_j)\le C\,j^4 n^2 B_s,
+\]
+where $C$ depends only on $C_1,C_2,C_4,C_6$.
+\item \textup{(Necessity.)} Conversely, fix a harmonic $1\le j<n$ and
+$C_0\ge1$. There exists an absolute constant $\varepsilon>0$ such that
+if a single $m$-symbol rule with $L$ past independent tuples
+(independent of the fresh tuple, allowing randomized preprocessing)
+satisfies $\operatorname{Var}(Q_j)\le C_0 j^4 n^2 B_s$ and marginal
+conditional mean error $\E[(U-Y)^2]\le\varepsilon^2 n^2$ for every
+$0\le s\le K$ and every passing law at scale $A_s$, then
+\eqref{eq:profile-conds} holds with constants $C_1,C_2$ depending only
+on $C_0$.
+\end{enumerate}
+In particular, at $L=0$ ($s_0=0$) the second condition
+$\sum_{s=0}^K 1/b_s=O(m)$ implies the first and characterizes
+achievable profiles by itself.
+\end{theorem}
+
+\begin{proof}
+\textit{Sufficiency.}
+First note that \eqref{eq:profile-conds} implies
+$1+\frac{s}{m-1}\le(C_1+C_2)b_s$ for every $0\le s\le K$. For
+$s\le s_0$ this is the first inequality in \eqref{eq:profile-conds}.
+For $s>s_0$, monotonicity of $b$ gives
+$b_s\ge b_{s_0}\ge\frac1{C_1}(1+\frac{s_0}{m-1})$ and the second
+inequality gives $\frac{s-s_0+1}{b_s}\le\sum_{u=s_0}^s\frac1{b_u}\le
+C_2(m-1)$, so $(C_1+C_2)b_s\ge 1+\frac{s_0}{m-1}+\frac{s-s_0+1}{m-1}
+>1+\frac{s}{m-1}$. (At $L=0$, $s_0=0$ and $b_0\ge1$, so the second
+inequality alone yields the first.)
+
+We specify $\mathcal{H}_L$-measurable base shell masses
+$(\widetilde M_r)_{r=0}^K$ in three cases and invoke
+Lemma~\ref{lem:shell-variance}(2).
+
+\emph{Case 1: $L=0$ ($s_0=0$).} Set
+$\widetilde M_r=\sum_{u=0}^r 4^{u-r}/b_u$ ($0\le r\le K$). Then
+$\widetilde M_{\mathrm{tot}}\le\frac43\sum_{u=0}^K 1/b_u\le\frac43 C_2(m-1)$.
+Under any passing law at scale $A_s=\min(16^s,n)$: for $0\le r\le s$,
+$\widetilde M_r\ge 1/b_r\ge 1/b_s$, so
+$\sum_{r=0}^s a_r/\widetilde M_r\le C_a b_s$; for $r>s$ (possible only
+when $s<K$, so $A_s=16^s$), $\widetilde M_r\ge 4^{s-r}/b_s$, so
+Lemma~\ref{lem:shell-variance}(1) gives
+\[
+ \sum_{r=s+1}^K\frac{a_r}{\widetilde M_r}
+ \le b_s\sum_{r=s+1}^K a_r 4^{r-s}
+ =b_s\sum_{r=s+1}^K\frac{a_r H_r^2}{16^s}4^{s-r}
+ \le\frac{C'_a}{4}b_s.
+\]
+Lemma~\ref{lem:shell-variance}(2) yields
+$\E[Z^2]\le C_4 n^2+220 n^2\cdot\frac43 C_2(C_a+C'_a)b_s=O(n^2 b_s)$.
+
+\emph{Case 2: $L\ge1$ and $s_0=K$.} Set
+$\widetilde M_r=\widehat M_r/\widehat Z$ ($0\le r\le K$), where
+$\widehat M_r,\widehat Z$ are defined in Lemma~\ref{lem:empirical-weights}.
+Then $\widetilde M_{\mathrm{tot}}=1$. By Lemma~\ref{lem:shell-variance}(2)
+and Lemma~\ref{lem:empirical-weights}(2),
+\[
+ \E[Z^2]\le C_4 n^2+\frac{220\,C_{\mathrm{lo}}\,n^2}{m-1}\bigl(1+\log(2+A_s)\bigr).
+\]
+Since $1+\log(2+A_s)\le 1+\log(2+16^s)\le 3(1+s)$, we obtain
+$\frac{1+\log(2+A_s)}{m-1}\le 3(1+\frac{s}{m-1})\le 3(C_1+C_2)b_s$, so
+$\E[Z^2]=O(n^2 b_s)$.
+
+\emph{Case 3: $L\ge1$ and $s_0<K$.} Define deterministic tail weights
+for $s_0<r\le K$,
+\[
+ T_r=4^{s_0-r}+\sum_{u=s_0}^r\frac{4^{u-r}}{b_u},\qquad
+ Z_T=\sum_{r=s_0+1}^K T_r,
+\]
+and form the separately normalized mixture
+\[
+ \widetilde M_r=\begin{cases}
+  \dfrac12\dfrac{\widehat M_r}{\widehat Z} & (0\le r\le s_0),\\[2ex]
+  \dfrac12\dfrac{T_r}{Z_T} & (s_0<r\le K).
+ \end{cases}
+\]
+Then $\widetilde M_{\mathrm{tot}}=1$ deterministically and
+\[
+ \sum_{r=0}^K\frac{a_r}{\widetilde M_r}
+ =2\widehat Z\sum_{r=0}^{s_0}\frac{a_r}{\widehat M_r}
+ +2 Z_T\sum_{r=s_0+1}^K\frac{a_r}{T_r}.
+\]
+By Lemma~\ref{lem:empirical-weights}(2), the first term has expectation
+at most $2 C_{\mathrm{lo}}(1+\log(2+A_s))$, which after dividing by
+$m-1$ is $O(b_s)$ as in Case~2. For the second term,
+\[
+ Z_T=\sum_{r=s_0+1}^K 4^{s_0-r}
+  +\sum_{u=s_0}^K\frac1{b_u}\sum_{r=\max(u,s_0+1)}^K 4^{u-r}
+ \le\frac13+\frac43\sum_{u=s_0}^K\frac1{b_u}
+ \le\left(\frac13+\frac43 C_2\right)(m-1).
+\]
+Under a passing law at scale $A_s=\min(16^s,n)$: if $s<s_0$ (so
+$A_s=16^s$), the hedge term $T_r\ge 4^{s_0-r}$ gives
+\[
+ \sum_{r=s_0+1}^K\frac{a_r}{T_r}
+ \le \sum_{r=s_0+1}^K a_r 4^{r-s_0}
+ =16^{s-s_0}\sum_{r=s_0+1}^K\frac{a_r H_r^2}{16^s}4^{s_0-r}
+ \le\frac{C'_a}{64}\le C'_a b_s.
+\]
+If $s\ge s_0$, then $T_r\ge 1/b_r\ge 1/b_s$ for $s_0<r\le s$ gives
+$\sum_{r=s_0+1}^s a_r/T_r\le C_a b_s$, while $T_r\ge 4^{s-r}/b_s$ for
+$r>s$ (when $s<K$, so $A_s=16^s$) gives
+$\sum_{r=s+1}^K a_r/T_r\le\frac{C'_a}{4}b_s$. Hence
+$\frac1{m-1}Z_T\sum_{r=s_0+1}^K a_r/T_r=O(b_s)$ in both subcases.
+
+In all three cases $\E[Z^2]=O(n^2 b_s)$. Since $1\le b_s\le B_s$,
+\eqref{eq:score-to-z} gives $\operatorname{Var}(Q_j)=O(j^4 n^2 B_s)$.
+
+\medskip
+\noindent\textit{Necessity.}
+Because the passing classes are nested ($A_s\le A_r$ for $r\ge s$),
+every passing law at scale $A_s$ satisfies
+$\operatorname{Var}(Q_j)\le C_0 j^4 n^2 b_s$.
+
+For the first inequality in \eqref{eq:profile-conds}, fix any
+$0\le s\le s_0$. Theorem~\ref{thm:messages} yields a single passing law
+$P$ at scale $A_s$ such that, even when $P$ is known (so the $L$ past
+independent draws from $P$ can be generated from shared randomness
+independent of $(X,\Theta)$), every $m$-symbol rule with
+$\E[(U-Y)^2]\le\varepsilon^2 n^2$ obeys
+$\operatorname{Var}(Q_j)\ge c_* j^4 n^2(1+\log(2+A_s)/(m-1))$. Since
+$1+\log(2+A_s)/(m-1)\asymp 1+s/(m-1)$ uniformly in $0\le s\le K$, this
+forces $b_s\ge c'(1+s/(m-1))$ for a constant $c'>0$ depending
+only on $C_0$.
+
+For the second inequality in \eqref{eq:profile-conds}, construct one
+single-scale passing law $P_s$ for each $s\in\{s_{\min},\ldots,K-1\}$
+as in the proof of Theorem~\ref{thm:messages}, where $s_{\min}\ge1$ is
+a fixed absolute integer. Specifically, for a small absolute constant
+$c_0>0$, let $R_s$ be the nearest integer of the parity of $n$ to
+$c_0 4^s\sqrt n$, and set $H_s=R_s/\sqrt n\asymp 4^s$. Choosing
+$s_{\min}$ large and $c_0$ small ensures $H_s\ge15$, $R_s\le n$,
+successive ratios $H_{s+1}/H_s>2$, and sixth-moment discrepancy at most
+$A_s/n^3$. Give $|T|/\sqrt n$ mass $p_{H_s}=1/(4 H_s^4)$ at $H_s$, and
+solve the $3\times3$ moment system on the three feasible parity-lattice
+nodes closest to $0,1,2$ so that total mass is $1$ and the second and
+fourth moments of $|T|/\sqrt n$ are $1$ and $3-2/n$. Given $|T|$ and a
+symmetric sign, choose uniform sign configurations and independent
+angles in $[0,\pi/2]$ or $(\pi/2,\pi]$. Then $P_s$ passes all tests at
+scale $A_s$, matching arities one through five identically.
+
+Define the bulk limit law $P_*$ at this $n$ by dropping the outlier
+node and solving the same $3\times3$ system on the same three rounded
+bulk nodes with limiting right-hand side $(1,\,1,\,11/4-2/n)$, using
+the same conditional angle law given each bulk node. Because
+$p_{H_s}H_s^4=1/4$ is independent of $H_s$ while
+$p_{H_s}=O(H_s^{-4})$ and $p_{H_s}H_s^2=O(H_s^{-2})$, and the
+Vandermonde matrix on the squared rounded nodes has uniformly bounded
+inverse for large $n$, the three bulk probabilities $w_{s,0},w_{s,1},w_{s,2}$
+of $P_s$ and $w_{*,0},w_{*,1},w_{*,2}$ of $P_*$ all exceed $1/10$ and
+satisfy $|w_{s,k}-w_{*,k}|=O(H_s^{-2})$. Since conditional angle laws
+on each bulk node coincide, the squared Hellinger distance is
+\[
+ h^2(P_s,P_*)
+ =\frac12\sum_{k=0}^2\bigl(\sqrt{w_{s,k}}-\sqrt{w_{*,k}}\bigr)^2
+  +\frac12 p_{H_s}
+ =O(H_s^{-4}).
+\]
+For $L$ independent tuples, product affinity gives
+$1-h^2(P_s^{\otimes L},P_*^{\otimes L})=(1-h^2(P_s,P_*))^L\ge
+1-C_{\mathrm{h}}L H_s^{-4}$, so Cauchy--Schwarz yields the total
+variation bound
+\[
+ \delta_s:=\mathrm{TV}\bigl(P_s^{\otimes L},P_*^{\otimes L}\bigr)
+ \le \sqrt2\,h\bigl(P_s^{\otimes L},P_*^{\otimes L}\bigr)
+ \le C_{\mathrm{tv}}\frac{\sqrt L}{H_s^2}
+ \asymp\frac{\sqrt L}{16^s},
+\]
+with $\delta_s=0$ at $L=0$.
+
+Write $w_{\mathrm{cos}}(x)=\cos^2(2jx)$ and let $\E_s$ denote expectation under $P_s$
+(with $L$ past draws from $P_s^{\otimes L}$). Under $P_s$, four-label
+agreement gives $\E_s[Y\mid X=x]=n u(1-u)\le n/4$, where $u=x/\pi$.
+Hence $|\E_s[Q_j]|\le 2\pi^2 j^2(\E_s|U-Y|+\E_s[Y]+n)=O(j^2 n)$, so
+$\E_s[Q_j^2]=\operatorname{Var}_s(Q_j)+(\E_s[Q_j])^2=O(j^4 n^2 b_s)$.
+Dividing by $4\pi^4 j^4$ and using $(Z-W)^2\ge\frac12 Z^2-n^2$ gives
+\begin{equation}\label{eq:weighted-second-moment}
+ \E_s[w_{\mathrm{cos}}(X) Z^2]\le C_3 n^2 b_s
+\end{equation}
+for a constant $C_3$ depending only on $C_0$.
+
+Now form a modified $(m+1)$-symbol rule for a fresh pair $(X,\Theta)$
+with auxiliary scale label $s$ visible to the encoder but hidden from
+the decoder. Let $\tau_s$ be the overlap submeasure
+$d\tau_s=\min(dP_s^{\otimes L},dP_*^{\otimes L})$, of total mass
+$1-\delta_s$. Using shared randomness independent of $(X,s,\Theta)$,
+draw a reference history $\mathcal{H}^*\sim P_*^{\otimes L}$ together
+with the original shared coins. Given $s$, the encoder accepts
+$\mathcal{H}^*$ with probability $(d\tau_s/dP_*^{\otimes L})(\mathcal{H}^*)$.
+On acceptance it simulates the original $m$-symbol rule on
+$(\mathcal{H}^*,X,\Theta)$ and sends its symbol in $\{1,\ldots,m\}$; on
+rejection it sends the extra symbol $m+1$, which the decoder maps to
+$0$. Write $\widetilde Z$ for the resulting output and
+$T_s=\E_s[\widetilde Z\mid X,Y]$. Under $P_s$, the accepted law is
+$\tau_s\otimes(\operatorname{Unif}[0,\pi]\times P_s)\le
+P_s^{\otimes L}\otimes(\operatorname{Unif}[0,\pi]\times P_s)$, so
+$\E_s[\widetilde Z^2\mid X,Y]\le\E_s[Z^2\mid X,Y]$ and hence
+$\E_s[w_{\mathrm{cos}}(X)\widetilde Z^2]\le C_3 n^2 b_s$ by
+\eqref{eq:weighted-second-moment}. Moreover, $U-T_s$ is the integral of
+$\E[Z\mid\mathcal{H},X,Y]$ over the rejected submeasure
+$\nu_s=P_s^{\otimes L}-\tau_s$ of mass $\delta_s$. By Cauchy--Schwarz with
+respect to $\nu_s\le P_s^{\otimes L}$,
+\[
+ (U-T_s)^2\le\delta_s\E_s[Z^2\mid X,Y],
+\]
+and therefore
+\begin{align}\label{eq:coupled-rms}
+ \E_s\bigl[w_{\mathrm{cos}}(X)(T_s-Y)^2\bigr]
+ &\le 2\E_s\bigl[w_{\mathrm{cos}}(X)(U-Y)^2\bigr]+2\delta_s\E_s[w_{\mathrm{cos}}(X)Z^2] \notag\\
+ &\le 2\varepsilon^2 n^2+2 C_3\delta_s n^2 b_s.
+\end{align}
+
+Let $I=[\pi/2,5\pi/8]$. As in the proof of Theorem~\ref{thm:messages},
+$\int_I w_{\mathrm{cos}}(x)\,dx/\pi\ge h_*:=1/16-1/(8\pi)>0$ uniformly in $j\ge1$.
+Fix $\eta>0$ small enough that on any $x\in I$ with
+$\E_s[(T_s-Y)^2\mid X=x]\le\eta^2 n^2$, the single-scale outlier event
+forces $\Pr_s(T_s\ge R_s^2/32\mid X=x)\ge p_{H_s}/8$ (the
+same Chebyshev calculation as in Section~\ref{sec:messages}, without
+the $1/k$ mixture factor). Choose an absolute constant $\varepsilon>0$
+small enough that $2\varepsilon^2/\eta^2<h_*/8$ and
+$\frac{32}{9}\varepsilon^2<h_*/8$, and then choose $\kappa>0$ depending
+on $C_3$ (hence $C_0$) small enough that
+\[
+ \frac{2\varepsilon^2+2 C_3\kappa}{\eta^2}<\frac{h_*}{4},
+ \qquad
+ \frac{16}{9}\bigl(2\varepsilon^2+2 C_3\kappa\bigr)<\frac{h_*}{4}.
+\]
+If $s_0=K$, then $\sum_{s=s_0}^K 1/b_s=1/b_K\le1$ immediately. Assume
+$s_0<K$, so $16^{s_0}\ge\sqrt{1+L}\ge\sqrt L$, and set
+$\mathcal{S}=\{s\in\{s_{\min},\ldots,K-1\}: s\ge s_0\text{ and }
+\delta_s b_s\le\kappa\}$. The terms $s\ge s_0$ omitted from
+$\mathcal{S}$ contribute at most $O(1)$ for $s<s_{\min}$ or $s=K$ (as
+$b_s\ge1$), plus
+\[
+ \sum_{\substack{s\in\{s_{\min},\ldots,K-1\}\\ s\ge s_0,\,\delta_s b_s>\kappa}}\frac1{b_s}
+ \le\frac1{\kappa}\sum_{s=\max(s_0,s_{\min})}^{K-1}\delta_s
+ \le\frac{C_{\mathrm{tv}}}{\kappa}\sum_{s=\max(s_0,s_{\min})}^{K-1}\frac{\sqrt L}{H_s^2}=O(1).
+\]
+If $\mathcal{S}=\emptyset$,
+then $\sum_{s=s_0}^K 1/b_s=O(1)=O(m)$.
+
+Otherwise, put $D=\sum_{s\in\mathcal{S}} b_s^{-2}$ and
+$q_s=b_s^{-2}/D$ ($s\in\mathcal{S}$). Draw $S\in\mathcal{S}$ with
+probability $q_s$ independently of $X$ and the shared randomness, then
+draw $\Theta\sim P_S$, and set $T=T_S(X,Y)=\E[\widetilde Z\mid X,S,Y]$.
+Since the encoder can regenerate $\Theta$ conditionally from $(X,S,Y)$
+and the decoder sees only $(X,\mathcal{H}^*$, shared coins, message
+in $\{1,\ldots,m+1\})$, the alphabet bound of Section~\ref{sec:messages}
+with $m+1$ symbols yields
+\begin{equation}\label{eq:mix-alphabet}
+ m\operatorname{Var}_{\mathrm{mix}}(\widetilde Z\mid X=x)
+ \ge J(T\mid X=x)^2.
+\end{equation}
+For each $s\in\mathcal{S}$, let
+$\mathcal{B}_s=\{x\in I:\E_s[(T_s-Y)^2\mid X=x]>\eta^2 n^2\}$, and let
+$\mathcal{B}_{\mathrm{mix}}=\{x\in I:\E_{\mathrm{mix}}[|T|\mid X=x]>n\}$.
+By \eqref{eq:coupled-rms} and Markov's inequality under $w_{\mathrm{cos}}(x)\,dx/\pi$,
+$\int_{\mathcal{B}_s} w_{\mathrm{cos}}(x)\,dx/\pi\le(2\varepsilon^2+2 C_3\kappa)/\eta^2<h_*/4$.
+Moreover, $\E_{\mathrm{mix}}[Y\mid X=x]\le n/4$ implies that on
+$\mathcal{B}_{\mathrm{mix}}$ we have $\E_{\mathrm{mix}}[|T-Y|\mid X=x]>3n/4$, so
+$\E_{\mathrm{mix}}[(T-Y)^2\mid X=x]>9n^2/16$ by Jensen's inequality;
+Markov's inequality then gives
+$\int_{\mathcal{B}_{\mathrm{mix}}} w_{\mathrm{cos}}(x)\,dx/\pi\le\frac{16}{9}(2\varepsilon^2+
+2 C_3\kappa)<h_*/4$. Thus $G_s:=I\setminus(\mathcal{B}_s\cup\mathcal{B}_{\mathrm{mix}})$
+satisfies $\int_{G_s} w_{\mathrm{cos}}(x)\,dx/\pi\ge h_*/2$ for every
+$s\in\mathcal{S}$.
+
+At any $x\in G_s$ and $v\in[R_s^2/64,\,R_s^2/40]$, we have
+$1-F_{\mathrm{mix}}(v\mid x)\ge q_s\Pr_s(T_s\ge R_s^2/32\mid X=x)\ge
+q_s p_{H_s}/8$ and
+$F_{\mathrm{mix}}(v\mid x)\ge 1-\E_{\mathrm{mix}}[|T|\mid X=x]/v\ge
+1-64/H_s^2\ge 1/2$ (as $H_s\ge15$). Because successive ratios
+$H_{s+1}/H_s>2$, the intervals $[R_s^2/64,\,R_s^2/40]$ are pairwise
+disjoint, so for an absolute constant $c_2>0$ every $x\in I$ obeys
+\[
+ J(T\mid X=x)
+ \ge \sum_{s\in\mathcal{S}}\mathbf1_{G_s}(x)
+  \left(\frac{R_s^2}{40}-\frac{R_s^2}{64}\right)
+  \sqrt{\frac{q_s p_{H_s}}{16}}
+ =c_2 n\sum_{s\in\mathcal{S}}\mathbf1_{G_s}(x)\sqrt{q_s}.
+\]
+Integrating against $w_{\mathrm{cos}}(x)\,dx/\pi$ over $I$ (of total weight at most
+$1$) and applying Cauchy--Schwarz, then \eqref{eq:mix-alphabet} and
+$\operatorname{Var}_{\mathrm{mix}}(\widetilde Z\mid X)\le
+\E_{\mathrm{mix}}[\widetilde Z^2\mid X]$, we obtain
+\[
+ \left(\frac{c_2 h_*}{2}n\sum_{s\in\mathcal{S}}\sqrt{q_s}\right)^2
+ \le \E_{\mathrm{mix}}\bigl[w_{\mathrm{cos}}(X) J(T\mid X)^2\bigr]
+ \le m\sum_{s\in\mathcal{S}} q_s\E_s[w_{\mathrm{cos}}(X)\widetilde Z^2]
+ \le m C_3 n^2\sum_{s\in\mathcal{S}} q_s b_s.
+\]
+Substituting $q_s=b_s^{-2}/D$ yields
+$(\sum_{s\in\mathcal{S}} 1/b_s)^2\le\frac{4 C_3}{c_2^2 h_*^2}m
+\sum_{s\in\mathcal{S}} 1/b_s$. Dividing by $\sum_{s\in\mathcal{S}}1/b_s>0$
+and adding the $O(1)$ omitted terms establishes the second inequality
+in \eqref{eq:profile-conds}.
+\end{proof}\uses{thm:messages,lem:shell-variance,lem:empirical-weights}
+
+Write $\log_+ x=\max(0,\log x)$ for $x>0$.
+
+\begin{corollary}[Uniform unknown-$A$ competitive ratio]\label{cor:competitive}
+Let $n\ge16$ (sufficiently large for the lower bound), $m\ge2$, and
+$L\ge0$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item There is a single exact-mean ($U=Y$) $m$-symbol rule using $L$
+past independent tuples and $m-1$ independent rank comparisons on the
+fresh tuple such that for every $1\le A\le n$, every passing law at
+scale $A$, and every $1\le j<n$,
+\[
+ \operatorname{Var}(Q_j)
+ =O\!\left(j^4 n^2\left(1+\frac{\log(2+A)}{m-1}\right)
+  \left(1+\log_+\frac{m+\log n}{m+1+\log(1+L)}\right)\right),
+\]
+with an absolute implied constant.
+\item Conversely, if a single $m$-symbol rule with $L$ past independent
+tuples satisfies $\E[(U-Y)^2]\le\varepsilon^2 n^2$ (for the absolute
+$\varepsilon>0$ of Theorem~\ref{thm:profiles}) and
+$\operatorname{Var}(Q_j)\le\rho\,j^4 n^2(1+\log(2+A)/(m-1))$ across all
+$1\le A\le n$ and passing laws at a fixed $1\le j<n$, then
+\[
+ \rho=\Omega\!\left(1+\log_+\frac{m+\log n}{m+1+\log(1+L)}\right).
+\]
+\end{enumerate}
+In particular, without history ($L=0$) the optimal competitive ratio
+relative to the known-$A$ variance order is
+$\Theta(1+\log(1+(1+\log n)/m))$.
+\uses{sec:adaptation,thm:profiles}
+\end{corollary}
+
+\begin{proof}
+For (1), set $\rho_0=1+\log\frac{m+K}{m+s_0}\ge1$ and
+$B_s=b_s=\rho_0(1+\frac{s}{m-1})$ ($0\le s\le K$). Then the first
+condition of \eqref{eq:profile-conds} holds with $C_1=1$, and by
+integral comparison with $m-1\ge m/2$,
+\[
+ \sum_{s=s_0}^K\frac1{b_s}
+ =\frac{m-1}{\rho_0}\sum_{s=s_0}^K\frac1{m-1+s}
+ \le\frac{m-1}{\rho_0}\left(1+\log 2+\log\frac{m+K}{m+s_0}\right)
+ \le 2(m-1),
+\]
+so \eqref{eq:profile-conds} holds with $C_2=2$. For any $1\le A\le n$,
+take $s=\lceil\log_{16} A\rceil\in\{0,\ldots,K\}$; then $A\le A_s$ and
+$1+\frac{s}{m-1}=O(1+\frac{\log(2+A)}{m-1})$. Since $K\asymp 1+\log n$
+and $s_0=\min(K,\lceil\frac12\log_{16}(1+L)\rceil)$, we have
+$\rho_0=\Theta(1+\log_+\frac{m+\log n}{m+1+\log(1+L)})$ uniformly in
+$n\ge16$, $m\ge2$, $L\ge0$ (both when $s_0<K$ and when $s_0=K$, where
+both sides are $\Theta(1)$). Theorem~\ref{thm:profiles}(1) gives (1).
+
+For (2), Theorem~\ref{thm:messages} forces $\rho\ge c_1>0$ for an
+absolute constant $c_1$. Set $\rho'=\max(\rho,1)$ and
+$B_s=b_s=\rho'(1+\frac{s}{m-1})\ge1$. Since $1+\log(2+A_s)/(m-1)
+\le 3(1+s/(m-1))$, Theorem~\ref{thm:profiles}(2) yields
+\[
+ \frac{m-1}{\rho'}\log\frac{m+K}{m+s_0}
+ \le\frac{m-1}{\rho'}\sum_{s=s_0}^K\frac1{m-1+s}
+ =\sum_{s=s_0}^K\frac1{b_s}\le C_2(m-1),
+\]
+so $\rho'\ge C_2^{-1}\log\frac{m+K}{m+s_0}$. Combining with
+$\rho\ge c_1$ gives $\rho=\Omega(\rho_0)$, proving (2).
+\end{proof}\uses{thm:profiles,thm:messages}
+
+For arbitrary variance profiles, the exponent $1/2$ in
+$s_0=\min(K,\lceil\frac12\log_{16}(1+L)\rceil)$ is not sharp on its
+own; the exact equivalence invariant is $m+s_0$ up to constant factors.
+
+\begin{proposition}[Equivalence class of the history threshold]\label{prop:threshold}
+For $s_1\in\{0,\ldots,K\}$, let $\mathcal{P}(s_1)$ be the class of
+nondecreasing profiles $(b_s)_{s=0}^K$ ($b_s\ge1$) satisfying
+$\max_{0\le s\le s_1}(1+s/(m-1))/b_s=O(1)$ and
+$\sum_{s=s_1}^K 1/b_s=O(m)$ uniformly in $n,m,L$. Then
+$\mathcal{P}(s_1)=\mathcal{P}(s_0)$ if and only if
+$m+s_1\asymp m+s_0$.
+\uses{sec:adaptation,thm:profiles}
+\end{proposition}
+
+\begin{proof}
+Suppose $s_0\le s_1\le K$ with $(m+s_1)/(m+s_0)\le C$. If
+$(b_s)\in\mathcal{P}(s_1)$, then $b_s\ge c(1+\frac{s}{m-1})$ for all
+$s\le s_1$, so
+\[
+ \sum_{s=s_0}^{s_1-1}\frac1{b_s}
+ \le\frac{m-1}{c}\sum_{s=s_0}^{s_1-1}\frac1{m-1+s}
+ \le\frac{m-1}{c}\left(1+\log\frac{m-1+s_1}{m-1+s_0}\right)=O(m),
+\]
+whence $(b_s)\in\mathcal{P}(s_0)$. Conversely, if
+$(b_s)\in\mathcal{P}(s_0)$, the opening paragraph of the proof of
+Theorem~\ref{thm:profiles}(1) gives $b_s\ge c'(1+\frac{s}{m-1})$ for
+all $0\le s\le K$, and $\sum_{s=s_1}^K 1/b_s\le\sum_{s=s_0}^K 1/b_s
+=O(m)$, so $(b_s)\in\mathcal{P}(s_1)$. The case $s_1\le s_0$ is
+symmetric.
+
+Conversely, if $s_1\le K$ satisfies $(m+s_1)/(m+s_0)\to\infty$, the
+nondecreasing profile $b_s=1+\frac{s}{m-1}$ ($0\le s\le s_1$),
+$b_s=K$ ($s>s_1$) lies in $\mathcal{P}(s_1)$ (as
+$\sum_{s=s_1}^K 1/b_s\le 2$), whereas
+$\sum_{s=s_0}^K 1/b_s\ge(m-1)\log\frac{m+s_1}{m+s_0}\gg m$, so
+$(b_s)\notin\mathcal{P}(s_0)$. The case $(m+s_0)/(m+s_1)\to\infty$ is
+symmetric.
+\end{proof}\uses{thm:profiles}
+
+\subsection*{One-bit compressed history and anytime online bandit adaptation}
+
+Full past tuples are not needed to attain Theorem~\ref{thm:profiles}(1).
+A single one-bit rank comparison per past tuple, allocated across
+shells with the H\"older-optimal weights $\pi_r\propto 16^{2r/3}$,
+achieves the same variance bounds, and doubling epochs make the rule
+horizon-free and simultaneously optimal on every round.
+
+\begin{theorem}[One-bit compressed and online bandit history]\label{thm:compressed}
+Assume the hypotheses of Theorem~\ref{thm:profiles}\textup{(1)} with
+$L\ge1$ and $n\ge16$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \textup{(One-bit threshold-only history.)} Suppose each past
+tuple $\Theta_\ell$ ($1\le\ell\le L$) is observed only through a single
+rank comparison $B_\ell=\mathbf1_{\{N_\ell(X_\ell)\ge K_\ell^{\mathrm{probe}}\}}
+\in\{0,1\}$, where $K_\ell^{\mathrm{probe}}\in\{1,\ldots,n\}$ is drawn
+from shared randomness given $X_\ell$. Then the exact same variance
+bounds as Theorem~\ref{thm:profiles}\textup{(1)} and
+Corollary~\ref{cor:competitive}\textup{(1)} hold on the fresh tuple
+(with $U=Y$ and $m-1$ rank comparisons), up to absolute constant
+factors.
+\item \textup{(Fixed-horizon online bandit history.)} Suppose every
+past round $1\le\ell\le L$ must simultaneously output an exact-mean
+($U=Y$) $m$-symbol score estimator $Z^{(\ell)}$ using $m-1$ independent
+rank comparisons on $\Theta_\ell$, and round $L+1$ sees only the past
+$m$-symbol messages $M_1,\ldots,M_L$, past radii, and shared
+randomness. Let $Q_j^{\mathrm{det}}$ denote the deterministic $L=0$
+score of Corollary~\ref{cor:competitive}\textup{(1)}. Then there is a rule
+achieving
+\[
+ \operatorname{Var}(Q_j^{(\ell)})
+ \le 2\operatorname{Var}(Q_j^{\mathrm{det}})
+  +\frac{4\pi^4 C_4}{m-1}j^4 n^2
+ \qquad(1\le\ell\le L),
+\]
+preserving the $L=0$ variance order on every past round, together with
+the variance bounds of Theorem~\ref{thm:profiles}\textup{(1)} and
+Corollary~\ref{cor:competitive}\textup{(1)} on round $L+1$.
+\end{enumerate}
+\uses{sec:adaptation,thm:profiles,cor:competitive}
+\end{theorem}
+
+\begin{proof}
+For (1), define shell-probe probabilities on $\{1,\ldots,s_0\}$ by
+\[
+ \pi_r=\frac{16^{2r/3}}{Z_\pi},\qquad
+ Z_\pi=\sum_{u=1}^{s_0} 16^{2u/3}\le 2\cdot 16^{2s_0/3}
+\]
+(since $16^{2/3}/(16^{2/3}-1)<2$). Set threshold distances
+$d_r^{\mathrm{thr}}=\lfloor\frac12 H_{r-1}\sqrt n\rfloor\ge2$ for
+$1\le r\le s_0$ (as $n\ge16$). On each past round $\ell$, draw
+$R_\ell\in\{1,\ldots,s_0\}$ from $\pi$ and a fair sign
+$S_\ell\in\{-1,+1\}$ from shared randomness, independent of
+$(X_\ell,\Theta_\ell)$, and put $b_\ell=\lfloor\mu(X_\ell)\rfloor$:
+\begin{itemize}
+\item if $S_\ell=+1$, define $E_\ell=\{N_\ell(X_\ell)\ge b_\ell+d_{R_\ell}^{\mathrm{thr}}\}$;
+query $K_\ell^{\mathrm{probe}}=b_\ell+d_{R_\ell}^{\mathrm{thr}}$ when
+this is at most $n$ (so $\mathbf1_{E_\ell}=B_\ell$), and otherwise
+$E_\ell=\emptyset$ (query $K_\ell^{\mathrm{probe}}=1$ and record
+$\mathbf1_{E_\ell}=0$);
+\item if $S_\ell=-1$, define $E_\ell=\{N_\ell(X_\ell)\le b_\ell-d_{R_\ell}^{\mathrm{thr}}\}$;
+query $K_\ell^{\mathrm{probe}}=b_\ell-d_{R_\ell}^{\mathrm{thr}}+1\in\{1,\ldots,n\}$
+when $b_\ell-d_{R_\ell}^{\mathrm{thr}}\ge0$ (so
+$\mathbf1_{E_\ell}=1-B_\ell$), and otherwise $E_\ell=\emptyset$ (query
+$K_\ell^{\mathrm{probe}}=1$ and record $\mathbf1_{E_\ell}=0$).
+\end{itemize}
+Let $q_r^{\mathrm{hit}}=\Pr(E_\ell\mid R_\ell=r)=\frac12\Pr(N\ge b+d_r^{\mathrm{thr}})
++\frac12\Pr(N\le b-d_r^{\mathrm{thr}})$. If $V\in J_r$ ($r\ge1$),
+then $|N-b|>H_{r-1}\sqrt n-2\ge\frac12 H_{r-1}\sqrt n\ge d_r^{\mathrm{thr}}$
+(since $H_{r-1}\sqrt n\ge4$), so $q_r^{\mathrm{hit}}\ge\frac12 p_r$.
+Conversely, if $|N-b|\ge d_r^{\mathrm{thr}}$, then
+$V=1+|N-\mu|>d_r^{\mathrm{thr}}>\frac14 H_{r-1}\sqrt n=H_{r-2}\sqrt n$
+for $r\ge2$ (and $V\ge1$ for $r=1$), so
+$q_r^{\mathrm{hit}}\le\frac12\sum_{u=r-1}^K p_u$.
+
+Put $\widetilde N_r=\sum_{\ell=1}^L\mathbf1_{\{R_\ell=r\}}\mathbf1_{E_\ell}
+\sim\operatorname{Bin}(L,\pi_r q_r^{\mathrm{hit}})$ ($1\le r\le s_0$)
+and define
+\[
+ \widehat M_0^{\mathrm{1bit}}=1,\qquad
+ \widehat M_r^{\mathrm{1bit}}=\frac{H_r^2}{\sqrt{L\pi_r}}\bigl(\sqrt{\widetilde N_r}+1\bigr)
+ \quad(1\le r\le s_0),\qquad
+ \widehat Z^{\mathrm{1bit}}=\sum_{r=0}^{s_0}\widehat M_r^{\mathrm{1bit}}.
+\]
+First, the deterministic hedge sum obeys
+\[
+ 1+\sum_{r=1}^{s_0}\frac{H_r^2}{\sqrt{L\pi_r}}
+ =1+\frac{\sqrt{Z_\pi}}{\sqrt L}\sum_{r=1}^{s_0} 16^{2r/3}
+ =1+\frac{Z_\pi^{3/2}}{\sqrt L}
+ \le 1+2\sqrt2\,\frac{16^{s_0}}{\sqrt L}
+ \le 65.
+\]
+Second, since $\E[\widetilde N_r/(L\pi_r)]=q_r^{\mathrm{hit}}
+\le\frac12\sum_{u=r-1}^K p_u$, Minkowski's inequality and subadditivity
+of the square root yield
+\begin{align*}
+ \bigl(\E[(\widehat Z^{\mathrm{1bit}})^2]\bigr)^{1/2}
+ &\le 65+\sum_{r=1}^{s_0}\sum_{u=r-1}^K\sqrt{a_u}\,16^{r-u} \\
+ &\le 65+\left(16+\frac{16}{15}\right)\sum_{u=0}^K\sqrt{a_u}
+  \le 65+18 C_{\mathrm{cs}}\sqrt{1+\log(2+A)}.
+\end{align*}
+Third, $a_0/\widehat M_0^{\mathrm{1bit}}=p_0\le\sqrt{a_0}$, and for
+$1\le r\le s_0$ with $p_r>0$ (so $q_r^{\mathrm{hit}}\ge\frac12 p_r>0$),
+Lemma~\ref{lem:empirical-weights}(1) gives
+\[
+ \E\!\left[\left(\frac{a_r}{\widehat M_r^{\mathrm{1bit}}}\right)^2\right]
+ =p_r^2 H_r^4 L\pi_r\,\E\!\left[\frac1{(\sqrt{\widetilde N_r}+1)^2}\right]
+ \le\frac{p_r}{q_r^{\mathrm{hit}}}a_r\le 2 a_r.
+\]
+Cauchy--Schwarz and Minkowski give
+$\E[\widehat Z^{\mathrm{1bit}}\sum_{r=0}^{s_0} a_r/\widehat M_r^{\mathrm{1bit}}]
+=O(1+\log(2+A))$. Substituting $\widehat M^{\mathrm{1bit}}$ for
+$\widehat M$ in the proof of Theorem~\ref{thm:profiles}(1) proves (1).
+
+For (2), let $q^{\mathrm{det}}(x)$ be the deterministic $L=0$ rank law
+of Corollary~\ref{cor:competitive}(1) and $q^{\mathrm{probe}}(x)$ the law of
+$K_\ell^{\mathrm{probe}}$ in part (1). On each past round
+$1\le\ell\le L$, draw independent fair coins
+$F_{\ell,1},\ldots,F_{\ell,m-1}\in\{0,1\}$ from shared randomness and
+sample $K_{\ell,t}\sim q^{\mathrm{probe}}(X_\ell)$ if $F_{\ell,t}=1$
+and $K_{\ell,t}\sim q^{\mathrm{det}}(X_\ell)$ if $F_{\ell,t}=0$. Thus
+$K_{\ell,1},\ldots,K_{\ell,m-1}$ are i.i.d.\ from
+$q^{(\ell)}=\frac12 q^{\mathrm{det}}+\frac12 q^{\mathrm{probe}}$.
+Since $q_i^{(\ell)}\ge\frac12 q_i^{\mathrm{det}}$ for every $i$, the
+second-moment identity in Lemma~\ref{lem:shell-variance}(2) gives
+\[
+ \operatorname{Var}(Z^{(\ell)}\mid X_\ell,N_\ell)
+ \le 2\operatorname{Var}(Z^{\mathrm{det}}\mid X_\ell,N_\ell)
+  +\frac1{m-1}\bigl(Y_\ell-f(b_\ell)\bigr)^2.
+\]
+Because $0\le f(b_\ell)<1$ and $Y_\ell\ge0$, we have
+$|Y_\ell-f(b_\ell)|\le\max(Y_\ell,1)\le V_\ell^2$, so
+$\E[(Y_\ell-f(b_\ell))^2]\le\E[V_\ell^4]\le C_4 n^2$. Since
+$\E[Z^{(\ell)}\mid X_\ell,N_\ell]=Y_\ell=\E[Z^{\mathrm{det}}\mid X_\ell,N_\ell]$,
+the law of total variance gives
+\[
+ \operatorname{Var}(Q_j^{(\ell)})
+ \le 2\operatorname{Var}(Q_j^{\mathrm{det}})
+  +\frac{4\pi^4 C_4}{m-1}j^4 n^2.
+\]
+Simultaneously, sorting $K_{\ell,1},\ldots,K_{\ell,m-1}$ recovers
+$\mathbf1_{\{N_\ell(X_\ell)\ge K_{\ell,1}\}}$ from $M_\ell$ alone;
+restricting to rounds with $F_{\ell,1}=1$ yields probe counts
+$\widetilde N'_r\sim\operatorname{Bin}(L,\frac12\pi_r q_r^{\mathrm{hit}})$,
+halving the effective sample size $L$ and preserving the exact same
+$O(\cdot)$ bound on round $L+1$.
+\end{proof}\uses{thm:profiles,cor:competitive,lem:shell-variance,lem:empirical-weights}
+
+\begin{theorem}[Anytime online bandit adaptation]\label{thm:anytime}
+For all $n\ge16$ and $m\ge2$, there is a single horizon-free online
+$m$-symbol rule using $m-1$ independent rank comparisons per tuple
+(seeing only past $m$-symbol messages $M_1,\ldots,M_{t-1}$, past radii,
+and shared randomness on round $t$) such that for every round $t\ge1$,
+every $1\le A\le n$, every passing law at scale $A$, and every
+$1\le j<n$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item $\E[Z^{(t)}\mid X_t,N_t,\mathcal{F}_{t-1}]=Y_t$ (so $U_t=Y_t$),
+where $\mathcal{F}_{t-1}$ is the $\sigma$-algebra generated by rounds
+$1,\ldots,t-1$;
+\item the per-round score variance satisfies
+\[
+ \operatorname{Var}(Q_j^{(t)})
+ =O\!\left(j^4 n^2\left(1+\frac{\log(2+A)}{m-1}\right)
+  \left(1+\log_+\frac{m+\log n}{m+1+\log t}\right)\right),
+\]
+with an absolute implied constant independent of $t,n,m,A,j$.
+\end{enumerate}
+\uses{sec:adaptation,thm:compressed,cor:competitive}
+\end{theorem}
+
+\begin{proof}
+Partition rounds $t\ge1$ into doubling epochs $E_0=\{1\}$ (length
+$L_0=1$) and $E_k=\{2^{k-1}+1,\ldots,2^k\}$ (length $L_k=2^{k-1}$) for
+$k\ge1$. For each $k\ge0$, let $q^{\mathrm{probe},k}(x)$ be the
+deterministic one-bit probe rank law of Theorem~\ref{thm:compressed}(1)
+targeting $s_0(L_k)=\min(K,\lceil\frac12\log_{16}(1+L_k)\rceil)$.
+
+In epoch $E_0$ ($t=1$), let $q^{\mathrm{adapt},0}$ be the $L=0$ rank
+law of Corollary~\ref{cor:competitive}(1) and run the $1/2$--$1/2$
+mixture $q^{(1)}=\frac12 q^{\mathrm{adapt},0}+\frac12 q^{\mathrm{probe},0}$
+via independent fair coins $F_{1,u}\in\{0,1\}$. In epoch $E_k$
+($k\ge1$, $t\in E_k$), extract from the $L_{k-1}$ rounds of epoch
+$E_{k-1}$ alone the one-bit probe counts
+\[
+ \widetilde N_r^{(k-1)}
+ =\sum_{\ell\in E_{k-1}}\mathbf1_{\{F_{\ell,1}=1,\,R_\ell=r\}}\mathbf1_{E_\ell}
+ \qquad\bigl(1\le r\le s_0(L_{k-1})\bigr)
+\]
+from $(M_\ell)_{\ell\in E_{k-1}}$ by sorting ranks. Because
+$q^{\mathrm{probe},k-1}$ is deterministic throughout $E_{k-1}$, these
+counts are exact binomials
+$\operatorname{Bin}(L_{k-1},\frac12\pi_r^{(k-1)}q_r^{\mathrm{hit}})$,
+independent of $(X_t,\Theta_t)$ for every $t\in E_k$. Let
+$q^{\mathrm{adapt},k}$ be the Theorem~\ref{thm:compressed}(1) adaptive
+rank law (for the uniform profile of Corollary~\ref{cor:competitive}(1)
+with $L_{k-1}/2$ effective probes) built from $\widetilde N^{(k-1)}$,
+and run $q^{(t)}=\frac12 q^{\mathrm{adapt},k}+\frac12 q^{\mathrm{probe},k}$
+on every round $t\in E_k$.
+
+Part (1) holds by Lemma~\ref{lem:shell-variance}(2). Since
+$q_i^{(t)}\ge\frac12 q_i^{\mathrm{adapt},k}$ at most doubles the
+crossed-rank sum of $q^{\mathrm{adapt},k}$, Theorem~\ref{thm:compressed}(1)
+and Corollary~\ref{cor:competitive}(1) give
+\[
+ \operatorname{Var}(Q_j^{(t)})
+ =O\!\left(j^4 n^2\left(1+\frac{\log(2+A)}{m-1}\right)
+  \left(1+\log_+\frac{m+\log n}{m+1+\log(1+L_{k-1})}\right)\right)
+\]
+for every $t\in E_k$ ($k\ge1$), and the $L=0$ bound for $t=1$. Since
+$L_{k-1}\ge t/4$ for all $k\ge1$ and $t\in E_k$, we have
+$1+\log(1+L_{k-1})\asymp 1+\log t$ uniformly in $t\ge1$, giving (2).
+\end{proof}\uses{lem:shell-variance,thm:compressed,cor:competitive}
+
+\begin{corollary}[Zero-overhead multi-tuple estimation]\label{cor:zero-overhead}
+Under the anytime online bandit rule of Theorem~\ref{thm:anytime}, for
+every $T\ge1$, the empirical score average
+$\bar Q_{j,T}=\frac1T\sum_{t=1}^T Q_j^{(t)}$ is unbiased for
+$\E[-2\pi^2 j^2(Y-W(X))\cos(2jX)]$ and satisfies
+\[
+ \operatorname{Var}(\bar Q_{j,T})
+ =\frac1{T^2}\sum_{t=1}^T\operatorname{Var}(Q_j^{(t)})
+ =O\!\left(\frac{j^4 n^2}{T}\left(1+\frac{\log(2+A)}{m-1}\right)
+  \left(1+\log_+\frac{m+\log n}{m+1+\log T}\right)\right).
+\]
+In particular, whenever $T\ge n$ (and hence throughout the
+$O(n^6 L_m\log(1/\delta))$ recovery regime of Theorem~\ref{thm:messages}),
+the adaptation factor vanishes and $\bar Q_{j,T}$ matches the known-$A$
+variance order:
+\[
+ \operatorname{Var}(\bar Q_{j,T})
+ =O\!\left(\frac{j^4 n^2}{T}\left(1+\frac{\log(2+A)}{m-1}\right)\right).
+\]
+\uses{sec:adaptation,thm:anytime,thm:messages}
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:anytime}(1),
+$\E[Q_j^{(t)}\mid\mathcal{F}_{t-1}]=\E[-2\pi^2 j^2(Y-W(X))\cos(2jX)]$
+is constant in $t$, so the centered scores form a martingale difference
+sequence. Cross terms vanish and
+$\operatorname{Var}(\bar Q_{j,T})=\frac1{T^2}\sum_{t=1}^T\operatorname{Var}(Q_j^{(t)})$.
+
+Write $g(x)=\log_+\frac{m+\log n}{m+1+\log x}$ for $x\ge1$. Since $g$
+is nonincreasing and nonnegative,
+$\sum_{t=1}^T g(t)\le g(1)+\int_1^T g(x)\,dx$. Let $x_*\ge1$ be the
+point where $m+1+\log x_*=m+\log n$ (or $x_*=1$ if $m+\log n\le m+1$),
+and put $T_1=\min(T,x_*)$. Integrating by parts on $[1,T_1]$,
+\begin{align*}
+ \int_1^T g(x)\,dx
+ &=\int_1^{T_1}\log\frac{m+\log n}{m+1+\log x}\,dx \\
+ &=\left[x\log\frac{m+\log n}{m+1+\log x}\right]_1^{T_1}
+  +\int_1^{T_1}\frac{dx}{m+1+\log x}
+ \le T g(T)+T.
+\end{align*}
+Furthermore, $g(1)-g(T)\le\log\frac{m+1+\log T}{m+1}\le\log(1+\log T)\le T$,
+so $g(1)\le T(1+g(T))$. Hence
+$\sum_{t=1}^T(1+g(t))\le 3T+2T g(T)=O(T(1+g(T)))$. Substituting
+Theorem~\ref{thm:anytime}(2) yields the first display. When $T\ge n$,
+$m+1+\log T>m+\log n$ gives $g(T)=0$, yielding the second display.
+\end{proof}\uses{thm:anytime}

@@ -1,7 +1,7 @@
 \part{One-Bit Recovery of Zeros and Prime-Square Poles from One Block}\label{part:one-bit-zero-recovery}
 \begingroup
 \begin{abstract}
-We prove that one bit per ordered prime in one sufficiently late logarithmic block suffices to recover two spectra from first and second power traces. We assume a uniform bound on all power traces and local meromorphic continuation of the two series. We restrict the poles of the standard logarithmic derivative in a fixed rectangle. For fixed data the decoder finds exact zero multiplicities and locates both zeros and prime-square poles to exponential accuracy in the block scale, even under cancellation. For Euler products under these local hypotheses with reciprocal unit-circle roots and known determinants, degree four is the least degree in which all first traces can agree while central orders differ. For unitary cuspidal $\mathrm{GL}_2$ over $\mathbf Q$ with cuspidal adjoint and the stated local and standard rectangle hypotheses, one bit per retained prime from first traces alone recovers fixed-height zeros with exact orders and detects a pure norm determinant in the doubled band, without Ramanujan. On arbitrary bounded complex first traces, for polynomially bounded state count $M$ and confidence parameter $u\ge1$ of at most polynomial growth, the optimal uniform profile error at failure probability $e^{-u}$ is of order $\sqrt{(u+\log T)/M}$. For bounded joint data under the local hypotheses, $O(\log\log T)$ persistent bits suffice for exact zero orders with polynomially small failure probability.
+We prove that one bit per ordered prime in one sufficiently late logarithmic block suffices to recover two spectra from first and second power traces. We assume a uniform bound on all power traces and local meromorphic continuation of the two series. We restrict the poles of the standard logarithmic derivative in a fixed rectangle. For fixed data the decoder finds exact zero multiplicities and locates both zeros and prime-square poles to exponential accuracy in the block scale, even under cancellation. For Euler products under these local hypotheses with reciprocal unit-circle roots and known determinants, degree four is the least degree in which all first traces can agree while central orders differ. For unitary cuspidal $\mathrm{GL}_2$ over $\mathbf Q$ with cuspidal adjoint and the stated local and standard rectangle hypotheses, one bit per retained prime from first traces alone recovers fixed-height zeros with exact orders and detects a pure norm determinant in the doubled band, without Ramanujan. On arbitrary bounded complex first traces, for polynomially bounded state count $M$ and confidence parameter $u\ge1$ of at most polynomial growth, the optimal uniform profile error at failure probability $e^{-u}$ is of order $\sqrt{(u+\log T)/M}$. For bounded joint data under the local hypotheses, $O(\log\log T)$ persistent bits suffice for exact zero orders with polynomially small failure probability. For arbitrary unbounded complex streams satisfying a weighted $L^q$ moment bound ($q>2$) on the block, a private-coin one-bit encoder using a doubly-exponential floating-point outlier grid and deterministic nearest-multiple bulk feedback recovers the first profile uniformly in $O(\log\log T)$ persistent bits at polynomial confidence and polylogarithmic accuracy; for unitary cuspidal $\mathrm{GL}_2$ over $\mathbf Q$ under the stated local and adjoint hypotheses without Ramanujan, this recovers exact zero orders and detects norm shifts in $O(\log\log T)$ persistent bits.
 \end{abstract}
 \section{Introduction}\label{sec:one-bit-zero-recovery--intro}\ReaderFocus{thm:one-bit-zero-recovery--recovery}
 
@@ -78,6 +78,14 @@ counts for estimating the whole first profile on arbitrary bounded
 streams. Corollary~\ref{cor:one-bit-zero-recovery--finite} returns to the joint experiment.
 For polynomially small failure probability, even $O(\log\log T)$
 persistent bits suffice for exact orders and $o(1/T)$ zero errors.
+Section~\ref{sec:one-bit-zero-recovery--unbounded} removes the uniform stream bound:
+Theorem~\ref{thm:one-bit-zero-recovery--unbounded-lq} shows that an $L^q$ moment bound
+($q>2$) alone suffices for private-coin one-bit profile recovery in
+$O(\log\log T)$ persistent bits at polynomial confidence and
+polylogarithmic accuracy via a doubly-exponential floating-point
+outlier grid, and Corollary~\ref{cor:one-bit-zero-recovery--unbounded-gl2} applies this to
+unbounded cuspidal $\mathrm{GL}_2$ first traces without the Ramanujan
+bound.
 
 \subsection*{Related work}
 Chen's criterion for central order uses both powers from residue-field
@@ -864,6 +872,489 @@ For example $u=b\log T$ and
 $K_0=\lceil(\log T)^{1/2+\epsilon}\rceil$ for fixed $b,\epsilon>0$
 give failure at most $T^{-b}$ and zero location error
 $O(1/(T(\log T)^\epsilon))$ with $O(\log\log T)$ persistent bits.
+\section{Unbounded streams with \texorpdfstring{$L^q$}{Lq} moments}\label{sec:one-bit-zero-recovery--unbounded}\ReaderFocus{thm:one-bit-zero-recovery--unbounded-lq}
+
+Section~\ref{sec:one-bit-zero-recovery--memory} assumes a uniform bound $|b_1(p)|\le d$ on the
+input stream. For a unitary cuspidal representation of $\mathrm{GL}_2$
+over $\mathbf Q$ without the Ramanujan bound, the first traces $t_1(p)$
+grow up to $O(p^{1/4})$ while satisfying a fourth-moment bound on the
+block $I=[9T/8,15T/8]$. We now extend finite-memory one-bit profile
+recovery to arbitrary complex streams satisfying an $L^q$ moment bound
+with $q>2$, using private coins only and $O(\log\log T)$ persistent
+bits at polynomial confidence and polylogarithmic accuracy.
+
+Fix $H>0$ and a finite set $S$ of omitted primes (possibly empty). By
+convention, sums over $p\in I$ omit $S$. Write $y(x)=Y(x)/(1+4x^2)
+=\sum_{p\in I} w_x(p)b_1(p)$ for the normalized first profile with
+weights $w_x(p)$ and envelopes $a_p=\sup_{|x|\le H}|w_x(p)|$ from
+\eqref{eq:one-bit-zero-recovery--column}. The encoder model is that of
+Section~\ref{sec:one-bit-zero-recovery--memory}, except that the stream is unbounded and no
+shared random tape is used: all random draws are private to the encoder
+and independent of the input.
+
+\begin{theorem}[Private-coin recovery for $L^q$ streams]\label{thm:one-bit-zero-recovery--unbounded-lq}
+\uses{sec:one-bit-zero-recovery--memory,eq:one-bit-zero-recovery--column,eq:one-bit-zero-recovery--confidence,eq:one-bit-zero-recovery--profiles}
+Fix $H>0$, $q>2$, $C_q>0$, a finite set $S$ of omitted primes, an
+exponent $\kappa$ with $1<\kappa<q/2$, and a positive constant
+$c<\frac{q-2}{2}\lambda_*$, where $\lambda_*$ is given by
+\eqref{eq:one-bit-zero-recovery--confidence}. Suppose a complex stream $(b_1(p))_{p\in I}$
+satisfies
+\begin{equation}\label{eq:one-bit-zero-recovery--lq-moment}
+ \sum_{p\in I}\frac{|b_1(p)|^q}{p}\le C_q .
+\end{equation}
+Let $1\le u=O(T)$ and $\eta=\eta(T)\in(0,1)$ satisfy $\eta\ge e^{-cT}$.
+Then for all sufficiently large $T$ there is a private-coin one-bit-per-prime
+encoder with
+\[
+ M\ll_{q,\kappa,C_q}
+ (\log T)^2(\log\log T)^{4+\frac{2}{q-2}}
+ \left(\frac{u+\log T}{\eta^2}\right)^{\frac{q}{q-2}}
+\]
+persistent states and an offline decoder such that, with probability at
+least $1-e^{-u}$,
+\[
+ \sup_{|x|\le H}|\widehat Y(x)-Y(x)|\ll_{H,q,\kappa,C_q}\eta+e^{-a_0T}
+\]
+for a positive constant $a_0$ depending only on $q,\kappa,c$.
+In particular, for $u=c_0\log T$ and $\eta=(\log T)^{-\varepsilon}$
+with fixed $c_0,\varepsilon>0$, the encoder uses
+\[
+ \left(2+\frac{q(1+2\varepsilon)}{q-2}\right)\log_2\log T
+ +O(\log\log\log T)=O(\log\log T)
+\]
+persistent bits.
+\end{theorem}
+
+\begin{proof}
+No separate pointwise hypothesis is needed: every single term of
+\eqref{eq:one-bit-zero-recovery--lq-moment} satisfies $|b_1(p)|^q/p\le C_q$, whence
+$|b_1(p)|\le C_q^{1/q}p^{1/q}$ for all $p\in I$. Since $q>2$, the
+condition $1<\kappa<q/2$ ensures both $\kappa+1<q$ and $\kappa/q<1/2$.
+From the proof of Theorem~\ref{thm:one-bit-zero-recovery--memory}, there exist constants
+$C_1,C_2,C_2'>0$ depending only on $H$ such that $a_p\le C_2p^{-1/2}$,
+$\sum_{p\in I}a_p^2\le C_2'$, $|\partial_x w_x(p)|\le C_1Ta_p$ for
+$|x|\le H$, and $|\partial_t w_x(t)|\le E(t)$ where $w_x(15T/8)=0$ and
+$\int_{\mathbf R}E(t)\,dt\ll_H T^{-1}e^{-\lambda_*T}$.
+
+\paragraph{Grid, block schedule, and packing.}
+Set
+\[
+ k_{\max}=\left\lceil\log_\kappa\!\left(
+ \frac{15}{8q\ln 2}T+\log_2\max(C_q^{1/q},1)+1\right)\right\rceil,
+ \qquad L_{\mathrm{out}}=2k_{\max}+3,
+\]
+and $A=36L_{\mathrm{out}}$. For $T\ge 16$ we have $k_{\max}\ge 1$,
+$L_{\mathrm{out}}\ge 5$, and $A\ge 180$. Define the block size
+$b=\lceil\log_2(A\lceil\log_2 A\rceil)\rceil$. Writing $x_A=\log_2 A
+\ge\log_2 180>7.49$, the strictly increasing function
+$x_A-\log_2(x_A+1)-1$ is positive, so $b<2\log_2 A$ and hence
+\[
+ 18bL_{\mathrm{out}}=\frac12 Ab<A\log_2 A\le A\lceil\log_2 A\rceil\le 2^b .
+\]
+Choose integer bulk threshold and resolution
+\[
+ B=\left\lceil\left(\frac{\sqrt{b(u+\log T)}}{\eta}\right)^{\frac{2}{q-2}}
+ \right\rceil,\qquad
+ K_0=\left\lceil\frac{B\sqrt{u+\log T}}{\eta}\right\rceil,
+\]
+and define the doubly-exponential outlier grid
+\begin{equation}\label{eq:one-bit-zero-recovery--de-grid}
+ g_k=B\cdot 2^{\kappa^k-1}\qquad(0\le k\le k_{\max}),
+\end{equation}
+which satisfies $g_0=B$, $g_k=2^{\kappa-1}B^{1-\kappa}g_{k-1}^\kappa$
+for every $k\ge 1$, and
+\[
+ g_{k_{\max}}\ge\max(C_q^{1/q},1)e^{15T/(8q)}\ge\max_{p\in I}|b_1(p)|.
+\]
+
+By the prime number theorem, the number $N$ of retained primes in $I$
+satisfies $N\ge 2b$ for large $T$. Partition the ordered primes
+$p_1<\dots<p_N$ into $m+1=\lfloor N/b\rfloor\ge 2$ consecutive blocks
+$\mathcal B_1,\dots,\mathcal B_{m+1}$ of size $b$, leaving
+$r=N-(m+1)b<b$ trailing primes. Let $\mathcal E=\bigcup_{i=1}^m\mathcal B_i$
+be the encoded primes and $\mathcal D=I\setminus\mathcal E$ the
+discarded primes, so $|\mathcal D|=b+r<2b$. Split the input stream as
+$b_1(p)=\tilde b_1(p)+b_1^{\mathrm{out}}(p)$, where
+$\tilde b_1(p)=b_1(p)\mathbf 1_{|b_1(p)|\le B}$ and
+$b_1^{\mathrm{out}}(p)=b_1(p)\mathbf 1_{|b_1(p)|>B}$.
+
+\paragraph{Bulk and outlier channels.}
+For the bulk channel, put $z_p=\tilde b_1(p)/B$, so $|z_p|\le 1$. At
+each $p\in\mathcal B_i$, independently round $\Re z_p$ and $\Im z_p$
+to adjacent multiples of $1/K_0$ with exact mean, retaining exact grid
+points; this gives $Z_p\in(\frac{1}{K_0}\mathbf Z)^2$ with
+$|Z_p|_\infty\le 1$. Maintain a signed grid register
+$R\in(\frac{1}{K_0}\mathbf Z)^2$, initialized to $R_0=(0,0)$. During
+$\mathcal B_i$, add $Z_p$ to $R$ at each prime. Assuming inductively
+that $|R_{i-1}|_\infty\le b/2$, the running register satisfies
+$|R|_\infty\le 3b/2$ throughout $\mathcal B_i$ and takes at most
+$(3bK_0+1)^2$ values. At the final prime of $\mathcal B_i$, write
+$S_i=R_{i-1}+\sum_{p\in\mathcal B_i}Z_p$ and round each coordinate
+deterministically to the nearest multiple of $b$ (breaking ties toward
+zero): set $Q_{i,\alpha}=b$ if $S_{i,\alpha}>b/2$, $0$ if
+$|S_{i,\alpha}|\le b/2$, and $-b$ if $S_{i,\alpha}<-b/2$, for
+$\alpha\in\{1,2\}$. Then $Q_i\in\{-b,0,b\}^2$ has $9$ possible values
+and $R_i=S_i-Q_i\in(\frac{1}{K_0}\mathbf Z)^2$ satisfies
+$|R_i|_\infty\le b/2$.
+
+For the outlier channel, at the first prime of each block $\mathcal B_i$
+the encoder uses private independent coins to draw a uniform prime
+$P_i^{\mathrm{out}}\in\mathcal B_i$ and a fair coordinate choice
+$c_i\in\{\Re,\Im\}$, and initializes $O_i=\mathtt{ZERO}$. At
+$p=P_i^{\mathrm{out}}$, if $|b_1(p)|>B$, let $\xi$ be $\Re b_1(p)$ if
+$c_i=\Re$ and $\Im b_1(p)$ if $c_i=\Im$. If $\xi\ne 0$, set $k=0$ when
+$|\xi|\le B$ and otherwise take the unique $k\in\{1,\dots,k_{\max}\}$
+with $g_{k-1}<|\xi|\le g_k$; draw a private sign
+$S_i^{\mathrm{out}}\in\{0,\operatorname{sgn}(\xi)\}$ with
+$\Pr(S_i^{\mathrm{out}}=\operatorname{sgn}(\xi))=|\xi|/g_k\in(0,1]$.
+If $S_i^{\mathrm{out}}\ne 0$, set $O_i=(S_i^{\mathrm{out}},k)$;
+otherwise keep $O_i=\mathtt{ZERO}$. Thus $O_i$ takes
+$L_{\mathrm{out}}=2k_{\max}+3$ values.
+
+During $\mathcal B_1$ and the $r$ trailing primes, the encoder emits
+zero bits. During $\mathcal B_{i+1}$ ($1\le i\le m$), it emits the
+$b$-bit encoding of the block-$i$ message
+$(Q_i,O_i,P_i^{\mathrm{out}},c_i)$, which has $9L_{\mathrm{out}}\cdot
+2b=18bL_{\mathrm{out}}\le 2^b$ possible values. Between transitions the
+persistent state holds the pending message ($18bL_{\mathrm{out}}$
+states), the current-block outlier triple
+$(O_{i+1},P_{i+1}^{\mathrm{out}},c_{i+1})$ ($2bL_{\mathrm{out}}$
+states), and the bulk register $R$ (at most $(3bK_0+1)^2$ states),
+giving at most
+\[
+ M=36b^2L_{\mathrm{out}}^2(3bK_0+1)^2
+ \ll_{q,\kappa,C_q}
+ (\log T)^2(\log\log T)^{4+\frac{2}{q-2}}
+ \left(\frac{u+\log T}{\eta^2}\right)^{\frac{q}{q-2}}
+\]
+persistent states.
+
+\paragraph{Decoding and error decomposition.}
+From $(Q_i,O_i,P_i^{\mathrm{out}},c_i)$ the decoder sets
+$\widehat X_i=0$ when $O_i=\mathtt{ZERO}$ and
+$\widehat X_i=2S_i^{\mathrm{out}}g_k\iota(c_i)$ when
+$O_i=(S_i^{\mathrm{out}},k)$, where $\iota(\Re)=1$ and
+$\iota(\Im)=i$. Let $W_i=w_x(p_{(i-1)b+1})$ for $1\le i\le m$ and
+$W_{m+1}=0=w_x(15T/8)$, and define
+\[
+ \widehat y(x)=\sum_{i=1}^m W_iBQ_i
+ +\sum_{i=1}^m b\,w_x(P_i^{\mathrm{out}})\widehat X_i,
+ \qquad \widehat Y(x)=(1+4x^2)\widehat y(x).
+\]
+Put $\delta_p=B(Z_p-z_p)$ and
+$\Xi_i(x)=b\,w_x(P_i^{\mathrm{out}})\widehat X_i
+-\sum_{p\in\mathcal B_i}w_x(p)b_1^{\mathrm{out}}(p)$. Using
+$Q_i=\sum_{p\in\mathcal B_i}Z_p+R_{i-1}-R_i$, $R_0=0$, and
+$W_{m+1}=0$, summation by parts yields
+\begin{equation}\label{eq:one-bit-zero-recovery--unbounded-decomp}
+ \widehat y(x)-y(x)=E_{\mathrm{bulk}}(x)+E_{\mathrm{out}}(x)
+ +E_{\mathrm{det}}(x),
+\end{equation}
+where $E_{\mathrm{bulk}}(x)=\sum_{p\in\mathcal E}w_x(p)\delta_p$,
+$E_{\mathrm{out}}(x)=\sum_{i=1}^m\Xi_i(x)$, and
+\[
+ E_{\mathrm{det}}(x)
+ =\sum_{i=1}^m\sum_{p\in\mathcal B_i}(W_i-w_x(p))BZ_p
+ +\sum_{i=1}^m(W_{i+1}-W_i)BR_i
+ -\sum_{p\in\mathcal D}w_x(p)b_1(p).
+\]
+
+\paragraph{Deterministic and bulk errors.}
+Partition $[\log p_1,15T/8]$ into the $m$ intervals
+$I_i=[\log p_{(i-1)b+1},\log p_{ib+1}]$ for $1\le i\le m-1$ and
+$I_m=[\log p_{(m-1)b+1},15T/8]$, and set $h_i=\int_{I_i}E(t)\,dt$.
+Then $|W_i-w_x(p)|\le h_i$ for every $p\in\mathcal B_i$,
+$|W_{i+1}-W_i|\le h_i$, and $|w_x(p)|\le h_m$ for every
+$p\in\mathcal D$. Since $|Z_p|\le\sqrt 2$, $|R_i|\le\frac{\sqrt 2}{2}b$,
+$|\tilde b_1(p)|\le B$, and $|\mathcal D|<2b$, the bulk part of
+$E_{\mathrm{det}}$ has modulus at most
+\[
+ \left(\frac{3\sqrt 2}{2}+2\right)bB\sum_{i=1}^m h_i
+ \le 5bB\int_{\mathbf R}E(t)\,dt
+ \ll_H \frac{bB}{T}e^{-\lambda_*T}.
+\]
+For the discarded outlier terms, $|w_x(p)b_1^{\mathrm{out}}(p)|\le
+C_2C_q^{1/q}p^{1/q-1/2}$, so their sum is
+$O_{H,C_q}(be^{-\frac{9}{8}(\frac12-\frac1q)T})$. Since
+$\eta\ge e^{-cT}$ with $\frac{2c}{q-2}<\lambda_*$, we obtain
+$\sup_{|x|\le H}|E_{\mathrm{det}}(x)|\ll_{H,q,\kappa,C_q}e^{-a_1T}$
+for any $a_1<\min(\lambda_*-\frac{2c}{q-2},\frac{9}{8}(\frac12-\frac1q))$.
+
+The variables $\delta_p$ ($p\in\mathcal E$) are independent with mean
+zero and $|\Re\delta_p|,|\Im\delta_p|\le B/K_0$. The dyadic
+Hoeffding chaining of Theorem~\ref{thm:one-bit-zero-recovery--memory} (with no clipping,
+$\sum_{p\in I}a_p^2\le C_2'$, and $u$ replaced by $u+\log 2$) yields
+\[
+ \sup_{|x|\le H}|E_{\mathrm{bulk}}(x)|
+ \ll_H\frac{B\sqrt{u+\log T}}{K_0}\le\eta
+\]
+with probability at least $1-\frac12 e^{-u}$.
+
+\paragraph{Outlier error by Bernstein chaining.}
+The random functions $\Xi_1,\dots,\Xi_m$ are independent. For any
+$p\in\mathcal B_i$ with $|b_1(p)|>B$ and $\xi=c_i(b_1(p))$,
+$\E[\widehat X_i\mid P_i^{\mathrm{out}}=p,c_i]=2\xi\iota(c_i)$.
+Averaging over $c_i$ and uniform $P_i^{\mathrm{out}}\in\mathcal B_i$
+gives $\E[\Xi_i(x)]=0$.
+
+For the variance, suppose $|b_1(p)|>B$. If $0<|\xi|\le B$ ($k=0$), then
+$\E[|\widehat X_i|^2\mid p,c_i]=4B|\xi|\le 4B^2
+<\frac{2^{\kappa+1}}{B^{q-2}}|b_1(p)|^q$. If $|\xi|>B$ ($k\ge 1$,
+$g_{k-1}<|\xi|\le g_k$), then \eqref{eq:one-bit-zero-recovery--de-grid}, $\kappa+1<q$, and
+$|\xi|>B$ give
+\[
+ \E[|\widehat X_i|^2\mid p,c_i]=4g_k|\xi|
+ =2^{\kappa+1}B^{1-\kappa}g_{k-1}^\kappa|\xi|
+ <2^{\kappa+1}B^{1-\kappa}|\xi|^{\kappa+1}
+ <\frac{2^{\kappa+1}}{B^{q-2}}|b_1(p)|^q .
+\]
+Averaging over $c_i$ and summing over $i=1,\dots,m$ yields
+\[
+ \sum_{i=1}^m\E[|\Xi_i(x)|^2]
+ \le\sum_{i=1}^m\E\bigl[|b\,w_x(P_i^{\mathrm{out}})\widehat X_i|^2\bigr]
+ \le\frac{2^{\kappa+1}C_2^2b}{B^{q-2}}\sum_{p\in I}\frac{|b_1(p)|^q}{p}
+ \le\frac{2^{\kappa+1}C_2^2C_qb}{B^{q-2}}=:V_0 .
+\]
+
+For the pointwise envelope, when $|b_1(p)|>B$ we have
+$|\widehat X_i|\le 2B<2C_q^{1/q}p^{1/q}$ if $|\xi|\le B$, and
+$|\widehat X_i|\le 2g_k=2^\kappa B^{1-\kappa}g_{k-1}^\kappa
+<(2C_q^{1/q})^\kappa p^{\kappa/q}$ if $|\xi|>B$ (using $B\ge 1$ and
+$\kappa>1$). Putting $\alpha_{\mathrm{env}}=\frac{9}{8}(\frac12-\frac{\kappa}{q})>0$
+and
+\[
+ M_0=C_2b\bigl(2^\kappa\max(C_q^{1/q},1)^\kappa+C_q^{1/q}\bigr)
+ e^{-\alpha_{\mathrm{env}}T},
+\]
+we have $|\Xi_i(x)|\le M_0$ for all $x\in[-H,H]$. By $|\partial_x w_x(p)|\le C_1Ta_p$, any
+$x,y\in[-H,H]$ with $|x-y|\le r$ satisfy
+$|\Xi_i(x)-\Xi_i(y)|\le C_1TrM_0$ and
+$\sum_{i=1}^m\E[|\Xi_i(x)-\Xi_i(y)|^2]\le (C_1Tr)^2V_0$.
+
+For independent centered real variables $Z_1,\dots,Z_m$ with
+$|Z_i|\le\mathcal M$ and $\sum_{i=1}^m\E[Z_i^2]\le\mathcal V$,
+Bernstein's inequality gives
+$\Pr\bigl(|\sum_{i=1}^m Z_i|\ge s(\tau)\bigr)\le 2e^{-\tau}$ for
+every $\tau>0$ with $s(\tau)=\sqrt{2\mathcal V\tau}+\frac23\mathcal M\tau$,
+since $s(\tau)^2-2\tau(\mathcal V+\frac13\mathcal Ms(\tau))
+=\frac23\mathcal M\tau\sqrt{2\mathcal V\tau}\ge 0$.
+Partition $[-H,H]$ at level $j=0$ into $N_0=\lceil 2HT\rceil$ equal
+subintervals of length $r_0=2H/N_0\le 1/T$, forming a grid $G_0$ of
+$N_0+1$ points, and bisect repeatedly to form $G_j$ ($j\ge 1$), so
+each $x\in G_j\setminus G_{j-1}$ ($2^{j-1}N_0$ points) has left parent
+$\pi(x)\in G_{j-1}$ at distance $r_j=r_02^{-j}\le 2^{-j}/T$. Apply
+Bernstein's inequality to the real and imaginary parts of
+$E_{\mathrm{out}}(x)$ at $x\in G_0$ with $\mathcal V=V_0$,
+$\mathcal M=M_0$, and $\tau_0=u+\log(16(N_0+1))$, and to
+$E_{\mathrm{out}}(x)-E_{\mathrm{out}}(\pi(x))$ at
+$x\in G_j\setminus G_{j-1}$ with $\mathcal V_j=C_1^2 4^{-j}V_0$,
+$\mathcal M_j=C_1 2^{-j}M_0$, and $\tau_j=u+\log(16\cdot 2^{2j}N_0)$.
+The total failure probability over all levels $j\ge 0$ is at most
+$\frac14 e^{-u}+\sum_{j\ge 1}\frac{2^{-j}}{8}e^{-u}=\frac38 e^{-u}$.
+By continuity of $E_{\mathrm{out}}$ on $[-H,H]$, on the complementary
+event
+\begin{align*}
+ \sup_{|x|\le H}|E_{\mathrm{out}}(x)|
+ &\ll_H\sqrt{V_0(u+\log T)}+M_0(u+\log T)\\
+ &\ll_{H,q,\kappa,C_q}\frac{\sqrt{b(u+\log T)}}{B^{(q-2)/2}}
+ +b(u+\log T)e^{-\alpha_{\mathrm{env}}T}.
+\end{align*}
+By our choice of $B$, the first term is $O(\eta)$. Combining the bulk,
+outlier, and deterministic bounds via \eqref{eq:one-bit-zero-recovery--unbounded-decomp} and
+a union bound (total failure probability at most
+$\frac12 e^{-u}+\frac38 e^{-u}<e^{-u}$) completes the proof.
+\end{proof}
+\uses{thm:one-bit-zero-recovery--memory,eq:one-bit-zero-recovery--lq-moment,eq:one-bit-zero-recovery--de-grid,eq:one-bit-zero-recovery--unbounded-decomp,eq:one-bit-zero-recovery--column,eq:one-bit-zero-recovery--confidence}
+
+\begin{corollary}[Finite memory for unbounded $\mathrm{GL}_2$ first traces]\label{cor:one-bit-zero-recovery--unbounded-gl2}
+Under the hypotheses of Theorem~\ref{thm:one-bit-zero-recovery--first-trace} (with no uniform
+trace bound or Ramanujan hypothesis), let $1\le u=O(T)$ and let
+$\eta=\eta(T)\in(0,1)$ satisfy $\eta\to 0$ with $\eta\ge e^{-cT}$ for
+a fixed $c\in(0,\lambda_*)$. For fixed data and all sufficiently large
+$T$, there is a private-coin one-bit-per-prime encoder reading only
+$t_1(p)$ with
+\[
+ M\ll (\log T)^2(\log\log T)^5\left(\frac{u+\log T}{\eta^2}\right)^2
+\]
+persistent states such that, with probability at least $1-e^{-u}$, an
+offline decoder using $O(T)$ profile evaluations returns exactly one
+estimate for each zero ordinate $|\gamma|\le H$ of the incomplete
+standard function with exact multiplicities and no spurious estimates,
+and detects whether $\omega=|\cdot|^{-i\beta}$ for some real $\beta$
+with $|\beta|\le 2H$, locating $\beta$ when present. All location
+errors are $O((\eta+e^{-a'T})/T)$ for some $a'>0$.
+In particular, for $u=c_0\log T$ and $\eta=(\log T)^{-\varepsilon}$
+($c_0,\varepsilon>0$), $M\ll(\log T)^{4+4\varepsilon}(\log\log T)^5$,
+which is $(4+4\varepsilon)\log_2\log T+O(\log\log\log T)=O(\log\log T)$
+persistent bits.
+\uses{thm:one-bit-zero-recovery--first-trace,thm:one-bit-zero-recovery--unbounded-lq,eq:one-bit-zero-recovery--confidence}
+\end{corollary}
+
+\begin{proof}
+From the proof of Theorem~\ref{thm:one-bit-zero-recovery--first-trace}, the adjoint traces
+$a_1(p)=|t_1(p)|^2-1\in\mathbf R$ satisfy
+$\sum_{p\le X,\,p\notin S}a_1(p)^2\log p\ll X$ (dropping higher prime
+powers $j\ge 2$ from the Harcos--Thorner estimate for $(U,U)$). Since
+$|t_1(p)|^4=(a_1(p)+1)^2\le 2a_1(p)^2+2$ and $\vartheta(X)\ll X$, the
+partial sum $S_4(X)=\sum_{p\le X,\,p\notin S}|t_1(p)|^4\log p$ obeys
+$S_4(X)\le C_4X$ for all $X\ge 2$. By partial summation on
+$I=[9T/8,15T/8]$,
+\[
+ \sum_{p\in I}\frac{|t_1(p)|^4}{p}
+ \le\frac{8}{9T}\left(\left[\frac{S_4(X)}{X}\right]_{e^{9T/8}-}^{e^{15T/8}}
+ +\int_{e^{9T/8}}^{e^{15T/8}}\frac{S_4(X)}{X^2}\,dX\right)
+ \le\frac{8C_4}{9T}\left(1+\frac{3T}{4}\right)\le C_4
+\]
+for all $T\ge 16$. Apply Theorem~\ref{thm:one-bit-zero-recovery--unbounded-lq} with $q=4$
+and $\kappa=3/2\in(1,2)$ to obtain the claimed state bound and, with
+probability at least $1-e^{-u}$,
+\[
+ \sup_{|x|\le H}\left|\widehat Y(x)
+ -\sum_{\lambda\in\Lambda}w_\lambda J_x(i\lambda)\right|
+ =O(\eta'),\qquad \eta'=\eta+e^{-a'T}\to 0,
+\]
+where $\Lambda\subset[-H,H]$ is the finite union of the zero ordinates
+and $\{\beta/2\}$ (when $\omega=|\cdot|^{-i\beta}$ with $|\beta|\le 2H$),
+and each amplitude $w_\lambda$ is real with $|w_\lambda|\ge 1/2$ by
+the parity formula in the proof of Theorem~\ref{thm:one-bit-zero-recovery--first-trace}.
+
+Apply the grid-and-linkage decoder of Corollary~\ref{cor:one-bit-zero-recovery--finite} on
+$[-H,H]$ with mesh at most $1/(100T)$, linkage step $T^{-1/3}$, and
+retention threshold $1/8$. Since $|w_\lambda|\ge 1/2$ and at the
+nearest node $|w_\lambda|F(\lambda-x)\ge\frac12(1-(3/800)^2/2)>0.499>1/8$,
+the surviving classes correspond bijectively to $\Lambda$ for large $T$.
+At a class maximum $x$ of $|\widehat Y|$, nearest-node comparison
+gives $F(\lambda-x)>0.9999$ eventually, whence $|T(\lambda-x)|<1/2$
+and $|\tau(\lambda-x)|<3/4$. Because $w_\lambda$ may be negative
+(when $m_{\beta/2}=0$), note that
+\[
+ \Re\bigl(w_\lambda F(\lambda-x)e^{i\tau(\lambda-x)}\bigr)
+ =w_\lambda F(\lambda-x)\cos(\tau(\lambda-x))
+\]
+has the sign of $w_\lambda$ and modulus exceeding
+$\frac12\cdot 0.9999\cdot\cos(3/4)>0.36$. Thus
+$\sigma_x=\operatorname{sgn}(\Re\widehat Y(x))$ equals
+$\operatorname{sgn}(w_\lambda)$ eventually, and
+$\hat\lambda=\operatorname{proj}_{[-H,H]}(x+\arg(\sigma_x\widehat Y(x))/\tau)$
+(principal argument in $(-\pi,\pi]$) satisfies
+$|\hat\lambda-\lambda|=O(\eta'/T)$. Re-evaluating $\widehat Y(\hat\lambda)$
+and rounding $2\Re\widehat Y(\hat\lambda)/(1+4\hat\lambda^2)$ to the
+nearest integer recovers $2w_\lambda/(1+4\lambda^2)$ exactly for large
+$T$; parity identifies the norm shift and locates $\beta$ via
+$2\hat\lambda$, and adding $1$ to any odd result before halving returns
+all zero ordinates with exact multiplicities in $O(T)$ evaluations.
+\end{proof}
+\uses{thm:one-bit-zero-recovery--first-trace,thm:one-bit-zero-recovery--unbounded-lq,cor:one-bit-zero-recovery--finite,lem:one-bit-zero-recovery--peak}
+\ReaderCites{one-bit-zero-recovery--ht}
+
+By Theorem~\ref{thm:one-bit-zero-recovery--memory}, even for bounded streams $|b_1(p)|\le d$,
+uniform profile recovery to accuracy $\eta$ at failure probability
+$e^{-u}$ forces $M\gg (u+\log T)/\eta^2$, i.e.\ $\Omega(\log\log T)$
+persistent bits for $u=c_0\log T$ and $\Omega(\log T)$ bits for
+$u=\Theta(T)$. Theorem~\ref{thm:one-bit-zero-recovery--unbounded-lq} and
+Corollary~\ref{cor:one-bit-zero-recovery--unbounded-gl2} match these bit-complexity lower
+bounds up to a constant factor in both regimes. The next proposition
+records the Orlicz boundary between $q>2$ and pure $L^2$.
+
+\begin{proposition}[Orlicz $L^2(\log L)^\alpha$ boundary and $\theta=1/2$ obstruction]\label{prop:one-bit-zero-recovery--orlicz-boundary}
+Fix $H>0$, $\alpha>0$, $\theta\in[0,1/2)$, $C_0,C_\alpha>0$, and a
+finite set $S$ of omitted primes.
+\begin{enumerate}
+\item Suppose $(b_1(p))_{p\in I}$ satisfies
+$\sum_{p\in I}|b_1(p)|^2(\log_+|b_1(p)|)^\alpha/p\le C_\alpha$ (where
+$\log_+ t=\max(\log t,0)$) and $|b_1(p)|\le C_0p^\theta$ for all
+$p\in I$. Set
+\[
+ j_{\max}=\left\lceil\frac{15\theta}{8\ln 2}T
+ +\log_2\max(C_0,1)\right\rceil+1,\qquad
+ L_{\mathrm{out}}=2j_{\max}+3,
+\]
+and $b=\lceil\log_2(36L_{\mathrm{out}}\lceil\log_2(36L_{\mathrm{out}})\rceil)\rceil$.
+For $1\le u=O(T)$ and $\eta=\eta(T)\in(0,1]$ obeying the admissibility
+condition
+\[
+ \left(\frac{b(u+\log T)}{\eta^2}\right)^{1/\alpha}\le(\lambda_*-c)T
+\]
+for a fixed $c\in(0,\lambda_*)$, replacing \eqref{eq:one-bit-zero-recovery--de-grid} in
+Theorem~\ref{thm:one-bit-zero-recovery--unbounded-lq} by the base-$2$ grid $2^jB$
+($0\le j\le j_{\max}$) with integer cutoff
+\[
+ B=\left\lceil\exp\!\left(\left(\frac{b(u+\log T)}{\eta^2}\right)^{1/\alpha}
+ \right)\right\rceil\in\mathbf Z_{\ge 3}
+\]
+gives uniform profile error $O(\eta+e^{-a''T})$ with probability at
+least $1-e^{-u}$ (for any $a''<\min(c,\frac{9}{8}(\frac12-\theta))$)
+using
+\[
+ O\!\left(\log T+\left(\frac{b(u+\log T)}{\eta^2}\right)^{1/\alpha}
+ +\log\frac{1}{\eta}\right)
+\]
+persistent bits and private coins only. For $u=c_0\log T$ and
+$\eta=(\log T)^{-\varepsilon}$ ($c_0>0$, $\varepsilon\ge 0$), this is
+$O(\log T+(\log T)^{(2+2\varepsilon)/\alpha})$ bits: $O(\log T)$ bits
+when $\alpha>2$ and $0\le\varepsilon\le(\alpha-2)/2$ (or $\alpha=2$ and
+$\varepsilon=0$), and subpolynomial in $T$ for every $\alpha>0$.
+\item In the pure $L^2$ class $\sum_{p\in I}|b_1(p)|^2/p\le 1$ with
+$\theta=1/2$, a stream supported on a single prime $p_0$ with
+$\log p_0\in J=[lT,r_0T]$ ($11/8<l<r_0<13/8$) and $b_1(p_0)=p_0^{1/2}$
+contributes $|w_x(p_0)b_1(p_0)|\asymp 1$ to $y(x)$. Any uniform
+block-sampling outlier scheme with block size $b\ge 2$ misses $p_0$
+with probability $1-1/b$ and incurs $\Omega(1)$ profile error.
+\end{enumerate}
+\uses{thm:one-bit-zero-recovery--unbounded-lq,thm:one-bit-zero-recovery--memory,eq:one-bit-zero-recovery--de-grid,eq:one-bit-zero-recovery--confidence}
+\end{proposition}
+
+\begin{proof}
+For (1), the base-$2$ grid covers $|b_1(p)|\le C_0p^\theta$ with
+$L_{\mathrm{out}}=O(T)$ (and $O(1)$ if $\theta=0$). When
+$|b_1(p)|>B$ with $b_1(p)=x_1+ix_2$, each coordinate $x_r$ contributes
+at most $4(2^jB)|x_r|<8x_r^2$ if $|x_r|>B$ and at most $4B|x_r|\le 4B^2$
+if $|x_r|\le B$. Averaging over $c_i\in\{\Re,\Im\}$ yields
+$\E[|\widehat X_i|^2\mid P_i^{\mathrm{out}}=p]\le 6|b_1(p)|^2$ in all
+three cases (both coordinates above $B$: $4(x_1^2+x_2^2)=4|b_1(p)|^2$;
+one above $B$: $4x_r^2+2B^2<6|b_1(p)|^2$; neither above $B$:
+$4B^2<4|b_1(p)|^2$). Since $|b_1(p)|>B\ge 3$,
+\[
+ V_0\le\frac{6C_2^2C_\alpha b}{(\log B)^\alpha},
+ \qquad \sqrt{V_0(u+\log T)}\ll\eta .
+\]
+The outlier envelope satisfies $M_0\ll b e^{-\frac{9}{8}(\frac12-\theta)T}$,
+and the admissibility condition keeps the bulk deterministic error
+$bBT^{-1}e^{-\lambda_*T}\ll bT^{-1}e^{-cT}$ exponentially small.
+Bernstein and Hoeffding chaining finish the bound, and taking $\log_2$
+of $M=36b^2L_{\mathrm{out}}^2(3bK_0+1)^2$ gives the stated bit count.
+Part (2) follows directly from the lower bound $|w_x(p_0)|\asymp p_0^{-1/2}$
+on the interior subinterval $J$ in the proof of Theorem~\ref{thm:one-bit-zero-recovery--memory}.
+\end{proof}
+\uses{thm:one-bit-zero-recovery--unbounded-lq,thm:one-bit-zero-recovery--memory,eq:one-bit-zero-recovery--de-grid}
+
+\paragraph{Related quantization and streaming work.}
+The bulk channel uses independent adjacent-level stochastic rounding
+\cite[(4)]{one-bit-zero-recovery--QSGD} with deterministic nearest-multiple block feedback,
+while the base-$2$ outlier channel in Proposition~\ref{prop:one-bit-zero-recovery--orlicz-boundary}
+uses unbiased power-of-two floating-point rounding in the spirit of
+Natural Compression \cite[Definition~1, Theorem~3]{one-bit-zero-recovery--Horvath} and
+logarithmic unbiased quantization \cite{one-bit-zero-recovery--NUQSGD,one-bit-zero-recovery--Chmiel}. The upgrade
+from $O(\log T)$ to $O(\log\log T)$ persistent bits in
+Theorem~\ref{thm:one-bit-zero-recovery--unbounded-lq} adapts the tail-matched dynamic-range
+principle of Mayekar and Tyagi \cite[\S\S3.2, 4.2]{one-bit-zero-recovery--MayekarTyagi}, who
+use tetration grids for subgaussian coordinates (ATUQ) and geometric
+grids for mean-square bounded gains (AGUQ); here the $L^q$ moment
+surplus ($q>2$) permits an intermediate doubly-exponential grid
+\eqref{eq:one-bit-zero-recovery--de-grid} that compresses an exponential dynamic range into
+$O(\log T)$ levels while keeping the Bernstein envelope exponentially
+small. The separation between $q>2$ and $q=2$ parallels minimax
+thresholds in one-bit heavy-tailed mean estimation
+\cite[Theorem~1]{one-bit-zero-recovery--LauScarlett}, and the doubly-logarithmic persistent-bit scale parallels finite-state
+streaming Gaussian mean estimation under exponential baseline protection
+\cite[Theorem~6.1 and Corollary~6.2]{one-bit-zero-recovery--WuWangDeng}, though both treat
+i.i.d.\ mean models rather than non-i.i.d.\ one-bit finite-state profile
+recovery. In a bounded
+literature search, no earlier source was located for doubly-exponential
+$L^q$-moment stochastic rounding or for $O(\log\log T)$-bit
+one-bit-per-prime recovery of automorphic $L$-function zeros and norm
+shifts without the Ramanujan bound.
+\ReaderCites{one-bit-zero-recovery--QSGD,one-bit-zero-recovery--Horvath,one-bit-zero-recovery--NUQSGD,one-bit-zero-recovery--Chmiel,one-bit-zero-recovery--MayekarTyagi,one-bit-zero-recovery--LauScarlett,one-bit-zero-recovery--WuWangDeng}
 
 \section{Conclusion and limits}\label{sec:one-bit-zero-recovery--limits}\ReaderFocus{thm:one-bit-zero-recovery--rank}
 The second trace measures separately what can cancel in the first
@@ -888,7 +1379,13 @@ The lower bound in Theorem~\ref{thm:one-bit-zero-recovery--memory} concerns unif
 error on arbitrary bounded streams. It gives no lower bound for
 automorphic inputs or for recovering zero locations. The state count
 in Corollary~\ref{cor:one-bit-zero-recovery--finite} excludes the cost of exact random draws
-and applies only to bounded joint inputs.
+and applies only to bounded joint inputs. Theorem~\ref{thm:one-bit-zero-recovery--unbounded-lq}
+and Corollary~\ref{cor:one-bit-zero-recovery--unbounded-gl2} extend finite-memory recovery to
+unbounded $L^q$ ($q>2$) and cuspidal $\mathrm{GL}_2$ first-trace
+streams with private coins only, still excluding the cost of exact
+private random draws; the bounds here do not establish $o(T)$ persistent
+bits for pure $L^2$ streams ($q=2$) with pointwise growth $O(p^\theta)$,
+$\theta<1/2$.
 {\microtypesetup{protrusion=false}
 \begin{thebibliography}{10}
 
@@ -932,6 +1429,12 @@ Victor Chernozhukov, Denis Chetverikov, and Kengo Kato.
   of high-dimensional random vectors, 2018.
 \newblock \href{https://arxiv.org/abs/1212.6906v6}{arXiv:1212.6906v6}.
 
+\bibitem{one-bit-zero-recovery--Chmiel}
+Brian Chmiel, Ron Banner, Elad Hoffer, Hilla~Ben Yaacov, and Daniel Soudry.
+\newblock Accurate neural training with 4-bit matrix multiplications at
+  standard formats, 2024.
+\newblock \href{https://arxiv.org/abs/2112.10769v4}{arXiv:2112.10769v4}.
+
 \bibitem{one-bit-zero-recovery--DD}
 Ingrid Daubechies and Ron DeVore.
 \newblock Approximating a bandlimited function using very coarsely quantized
@@ -970,6 +1473,13 @@ Gergely Harcos and Jesse Thorner.
 \newblock A new zero-free region for {Rankin--Selberg} {$L$}-functions.
 \newblock \href{https://arxiv.org/abs/2303.16889v6}{arXiv:2303.16889v6}, 2025.
 
+\bibitem{one-bit-zero-recovery--Horvath}
+Samuel Horv\'ath, Chen-Yu Ho, L'udov\'it Horv\'ath, Atal~Narayan Sahu, Marco
+  Canini, and Peter Richt\'arik.
+\newblock Natural compression for distributed deep learning, 2022.
+\newblock \href{https://arxiv.org/abs/1905.10988v3}{arXiv:1905.10988v3}, PMLR
+  vol.~145.
+
 \bibitem{one-bit-zero-recovery--KR}
 Apoorva Khare and Bala Rajaratnam.
 \newblock The {Khinchin--Kahane} and {L\'evy} inequalities for abelian metric
@@ -977,11 +1487,26 @@ Apoorva Khare and Bala Rajaratnam.
   2023.
 \newblock \href{https://arxiv.org/abs/1610.03037v2}{arXiv:1610.03037v2}.
 
+\bibitem{one-bit-zero-recovery--LauScarlett}
+Ivan Lau and Jonathan Scarlett.
+\newblock Non-adaptive 1-bit mean estimation: Minimax rates and the
+  sample--interval tradeoff, 2026.
+\newblock \href{https://arxiv.org/abs/2609.08564v1}{arXiv:2609.08564v1}.
+
 \bibitem{one-bit-zero-recovery--Lin}
 Kung-Ching Lin.
 \newblock Analysis of decimation on finite frames with sigma-delta
   quantization, 2019.
 \newblock \href{https://arxiv.org/abs/1803.02921v3}{arXiv:1803.02921v3}.
+
+\bibitem{one-bit-zero-recovery--MayekarTyagi}
+Prathamesh Mayekar and Himanshu Tyagi.
+\newblock {RATQ}: A universal fixed-length quantizer for stochastic
+  optimization, 2021.
+\newblock \href{https://arxiv.org/abs/1908.08200v3}{arXiv:1908.08200v3},
+  published in IEEE Trans. Inform. Theory (2021).
+\newblock \href {https://doi.org/10.1109/tit.2021.3058663}
+  {\path{doi:10.1109/tit.2021.3058663}}.
 
 \bibitem{one-bit-zero-recovery--MS}
 S.~J. Montgomery-Smith.
@@ -990,6 +1515,13 @@ S.~J. Montgomery-Smith.
   1990.
 \newblock \href {https://doi.org/10.1090/S0002-9939-1990-1013975-0}
   {\path{doi:10.1090/S0002-9939-1990-1013975-0}}.
+
+\bibitem{one-bit-zero-recovery--NUQSGD}
+Ali Ramezani-Kebrya, Fartash Faghri, Ilya Markov, Vitalii Aksenov, Dan
+  Alistarh, and Daniel~M. Roy.
+\newblock {NUQSGD}: Provably communication-efficient data-parallel {SGD} via
+  nonuniform quantization, 2021.
+\newblock \href{https://arxiv.org/abs/1908.06077v2}{arXiv:1908.06077v2}.
 
 \bibitem{one-bit-zero-recovery--Roughgarden}
 Tim Roughgarden.
@@ -1013,6 +1545,11 @@ Tavis Rudd.
   Zenodo, 2026.
 \newblock Volume v0.172.0, volume
   \href{https://doi.org/10.5281/zenodo.25574602}{\path{doi:10.5281/zenodo.25574602}}.
+
+\bibitem{one-bit-zero-recovery--WuWangDeng}
+Zeyu Wu, Zihao Wang, and Minghua Deng.
+\newblock The cost of working memory in streaming mean estimation, 2026.
+\newblock \href{https://arxiv.org/abs/2610.39540v1}{arXiv:2610.39540v1}.
 
 \end{thebibliography}
 }

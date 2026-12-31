@@ -1,10 +1,17 @@
 \section{Introduction}\label{sec:intro}\ReaderFocus{thm:cost}
 
 A machine must round each incoming number immediately. The evaluator
-adds the outputs, but the machine cannot read them back. On a full interval,
-each storage step costs half the output spacing divided by the number
-of available states. We determine the exact sum
-and the correction when inputs lie on a grid.
+adds the outputs, possibly with public step weights, but the machine
+cannot read them back. In the unweighted interval experiment, each
+storage step costs half the output spacing divided by the number of
+available states. We determine the exact unweighted costs on both the
+interval and the uniform grid, and then extend the analysis to weighted
+discrepancies: an exact continuous minimax theorem under bounded weight
+decay, a complete three-regime phase diagram at $N=3$ with two states,
+strict dependence on the output alphabet size $M$ at $N=3$ with three
+states, exact $K$-grid last-input and stateless formulas, and an
+exponential deterministic--randomized state separation on the
+prime-profile weights of Chapter~G28.
 
 \begin{definition}[The rounding experiment]\label{def:machine}
 Fix integers $N\ge1$ and $M\ge2$, a real $D>0$ and positive integers
@@ -60,34 +67,62 @@ at each step. The last input exposes this accumulated uncertainty
 even if all previous errors go unscored.
 
 \subsection*{Related work}
-Wang \cite[\S2.2]{wang} propagates interval hulls of attainable counts in
-a branching program for deterministic approximate counting. We track
-interval hulls of possible errors at a state. The evaluator here has the
-sum of all written symbols. For instance, one state suffices to copy
-binary inputs exactly when the two input and output levels agree,
-whereas a single final state by itself cannot distinguish two totals.
+Ajtai et al.~\cite[\S3.2]{abj22} used interval labeling for
+deterministic approximate counting in read-once branching programs, and
+Wang \cite[\S\S2.2, 4]{wang} developed interval-hull and rectangle
+propagation via a potential function for single- and $k$-counter
+read-once branching programs. We track interval hulls of possible unweighted or weighted
+discrepancies at a state. The evaluator here observes the sum of all
+written symbols. For instance, one state suffices to copy binary inputs
+exactly when the two input and output levels agree, whereas a single
+final state by itself cannot distinguish two totals.
 
-The upper bound uses greedy first-order sigma-delta feedback, which
+The upper bounds adapt greedy first-order sigma--delta feedback, which
 adds the previous residual before rounding
-\cite[\S2, (8)]{feedback}, \cite[(42)--(43)]{quant}.
-We round the residual itself for storage. With grid inputs we choose
-the storage cells so that the clock determines the fractional part
-of the stored estimate.
+\cite[\S2, (8)]{feedback}, \cite[\S4.1, (42)--(43)]{quant}, by storing
+a quantized residual midpoint in $S_t$ states rather than an unquantized
+real state variable. With unweighted grid inputs we choose the storage
+cells so that the clock determines the fractional part of the stored
+estimate. Weighted combinations of one-dimensional sigma--delta schemes
+have also been studied in two-dimensional digital halftoning with
+real-valued state~\cite{kv23}; our model instead fixes a finite state
+budget $S_t$ and determines exact worst-case minimax discrepancy. In a
+bounded search of the literature, no earlier source was located for
+deterministic finite-state weighted rounding minimax discrepancy, scale
+contention under fast weight decay, or alphabet-size dependence.
 
 \input{rounding}
+\input{weighted}
 
 \section{Conclusion and limits}\label{sec:limits}\ReaderFocus{thm:cost}
 
 The last input can test the uncertainty at a state because every
-earlier history admits every last input. On the grid, one extra unit
-of uncertainty can disappear in the final rounding down. In either
-case an encoder that preserves the midpoint of each storage cell
-matches the terminal lower bound throughout the stream.
+earlier history admits every last input. In the unweighted experiment,
+one extra unit of grid uncertainty can disappear in the final rounding
+down, and an encoder that preserves the midpoint of each storage cell
+matches the terminal lower bound throughout the stream. With public
+weights, the same weighted sigma--delta midpoint encoder remains minimax
+optimal throughout the bounded-decay regime
+$|w_t|\ge(1-1/S_{t-1})|w_{t-1}|$ (Theorem~\ref{thm:bounded-decay}),
+which is sharp already at $N=3$, $S_1=S_2=2$
+(Theorem~\ref{thm:phase-diagram} and
+Corollary~\ref{cor:decreasing-contention}). Faster weight decay creates
+multi-scale state contention and, starting at $N=3$, $S_1=S_2=3$,
+genuine dependence on the output alphabet size $M$
+(Theorem~\ref{thm:m-dependence}). Outside the bounded-decay regime for general $N\ge4$ and for general
+incommensurate weights on the $K$-grid, we give no closed-form minimax
+formulas beyond the dynamic program of Proposition~\ref{prop:hull-dp}
+and the bottleneck bound of Theorem~\ref{thm:bottleneck}.
 
-Chapter~G28 \cite[\S\S G28.3 and G28.5]{wn-one-bit-zero-recovery}
+Chapter~G28 \cite[\S\S G28.3, G28.5, and Theorem~G28.6.1]{wn-one-bit-zero-recovery}
 uses bounded prefix errors to control weighted sums on a public list
-of primes. The present lower bound concerns arbitrary scalar streams
-and the ordinary sum. It gives no memory lower bound for those
-arithmetic inputs or for a specified weighted statistic. Even a
-single state can follow a prescribed output sequence if the entire
-input stream is fixed in advance.
+of primes. Theorem~\ref{thm:g28-separation} shows that for arbitrary
+bounded real streams weighted by the zero-frequency prime-profile
+weights of Chapter~G28, deterministic finite-state rounding requires
+exponentially many states ($\Omega(T)$ bits of memory) to achieve $O(d)$
+error, separating deterministic finite-state rounding from the
+randomized $O(\log\log T)$-bit algorithm of Theorem~G28.6.1. That lower
+bound still concerns arbitrary bounded streams; it gives no memory lower
+bound for fixed arithmetic inputs, since even a single state can follow
+a prescribed output sequence if the entire input stream is fixed in
+advance.

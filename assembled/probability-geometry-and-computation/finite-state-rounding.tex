@@ -1,15 +1,22 @@
 \part{The Exact Cost of Finite-State Rounding}\label{part:finite-state-rounding}
 \begingroup
 \begin{abstract}
-A deterministic encoder rounds each input immediately to one of finitely many levels spaced by $2D$. It knows the time and can retain one of $S_t$ states after step $t$, with no other access to the past. For arbitrary inputs between the extreme levels, we prove that the minimum worst absolute error in the final sum is $D(1+\sum_{t=1}^{N-1}1/S_t)$ over $N$ steps. The same cost controls every prefix. We give the exact integer correction when inputs lie on a uniform subdivision of the levels.
+A deterministic encoder rounds each input immediately to one of $M\ge2$ levels spaced by $2D$. It knows the time and can retain one of $S_t$ states after step $t$, with no other access to the past. For unweighted inputs in $[-A,A]$, we prove that the minimum worst absolute error in the final sum and every prefix is $D(1+\sum_{t=1}^{N-1}1/S_t)$, and give the exact integer correction on a uniform $K$-subdivision of mesh $h=2D/K$. For public real weights $w_1,\ldots,w_N$, we prove that the continuous minimax cost equals $D\max_{1\le k\le N}(|w_k|+\sum_{t=1}^{k-1}|w_t|/S_t)$ throughout the bounded-decay regime $|w_t|\ge(1-1/S_{t-1})|w_{t-1}|$. Faster decay creates scale contention: we determine the exact three-regime phase diagram for $N=3, S_1=S_2=2$, prove a general-$S$ contention bound and multi-scale bottleneck lower bound, and refute $M$-independence at $N=3, S_1=S_2=3$ by exhibiting an encoder that strictly beats the $M=2$ optimum for sufficiently large $M$ (e.g., $M\ge9$ at $w=(12,1,12)$). On the $K$-grid we obtain the exact last-input payoff, the exact odd-$K$ stateless cost $h\frac{K-1}{2}\sum_{t=1}^N|w_t|$, an $O(1/K)$-tight sandwich under bounded decay, and a product-grid obstruction at $N=3, K=2$. Finally, on the zero-frequency prime-profile weights of Chapter~\href{https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf\#nameddest=part.G28}{G28} at logarithmic scale $T$, deterministic binary finite-state rounding of arbitrary real streams in $[-d,d]$ requires $\Omega(T)$ bits of memory for $O(d)$ error, separating it exponentially from randomized rounding.
 \end{abstract}
 \section{Introduction}\label{sec:finite-state-rounding--intro}\ReaderFocus{thm:finite-state-rounding--cost}
 
 A machine must round each incoming number immediately. The evaluator
-adds the outputs, but the machine cannot read them back. On a full interval,
-each storage step costs half the output spacing divided by the number
-of available states. We determine the exact sum
-and the correction when inputs lie on a grid.
+adds the outputs, possibly with public step weights, but the machine
+cannot read them back. In the unweighted interval experiment, each
+storage step costs half the output spacing divided by the number of
+available states. We determine the exact unweighted costs on both the
+interval and the uniform grid, and then extend the analysis to weighted
+discrepancies: an exact continuous minimax theorem under bounded weight
+decay, a complete three-regime phase diagram at $N=3$ with two states,
+strict dependence on the output alphabet size $M$ at $N=3$ with three
+states, exact $K$-grid last-input and stateless formulas, and an
+exponential deterministic--randomized state separation on the
+prime-profile weights of Chapter~\href{https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf\#nameddest=part.G28}{G28}.
 
 \begin{definition}[The rounding experiment]\label{def:finite-state-rounding--machine}
 Fix integers $N\ge1$ and $M\ge2$, a real $D>0$ and positive integers
@@ -65,19 +72,29 @@ at each step. The last input exposes this accumulated uncertainty
 even if all previous errors go unscored.
 
 \subsection*{Related work}
-Wang \cite[\S2.2]{finite-state-rounding--wang} propagates interval hulls of attainable counts in
-a branching program for deterministic approximate counting. We track
-interval hulls of possible errors at a state. The evaluator here has the
-sum of all written symbols. For instance, one state suffices to copy
-binary inputs exactly when the two input and output levels agree,
-whereas a single final state by itself cannot distinguish two totals.
+Ajtai et al.~\cite[\S3.2]{finite-state-rounding--abj22} used interval labeling for
+deterministic approximate counting in read-once branching programs, and
+Wang \cite[\S\S2.2, 4]{finite-state-rounding--wang} developed interval-hull and rectangle
+propagation via a potential function for single- and $k$-counter
+read-once branching programs. We track interval hulls of possible unweighted or weighted
+discrepancies at a state. The evaluator here observes the sum of all
+written symbols. For instance, one state suffices to copy binary inputs
+exactly when the two input and output levels agree, whereas a single
+final state by itself cannot distinguish two totals.
 
-The upper bound uses greedy first-order sigma-delta feedback, which
+The upper bounds adapt greedy first-order sigma--delta feedback, which
 adds the previous residual before rounding
-\cite[\S2, (8)]{finite-state-rounding--feedback}, \cite[(42)--(43)]{finite-state-rounding--quant}.
-We round the residual itself for storage. With grid inputs we choose
-the storage cells so that the clock determines the fractional part
-of the stored estimate.
+\cite[\S2, (8)]{finite-state-rounding--feedback}, \cite[\S4.1, (42)--(43)]{finite-state-rounding--quant}, by storing
+a quantized residual midpoint in $S_t$ states rather than an unquantized
+real state variable. With unweighted grid inputs we choose the storage
+cells so that the clock determines the fractional part of the stored
+estimate. Weighted combinations of one-dimensional sigma--delta schemes
+have also been studied in two-dimensional digital halftoning with
+real-valued state~\cite{finite-state-rounding--kv23}; our model instead fixes a finite state
+budget $S_t$ and determines exact worst-case minimax discrepancy. In a
+bounded search of the literature, no earlier source was located for
+deterministic finite-state weighted rounding minimax discrepancy, scale
+contention under fast weight decay, or alphabet-size dependence.
 
 \section{What a state must forget}\label{sec:finite-state-rounding--width}\ReaderFocus{lem:finite-state-rounding--width}
 
@@ -215,24 +232,958 @@ and $S_t\ge K$ eliminates the storage loss at step $t$. These
 conclusions require the grid promise. Rounding arbitrary real inputs
 onto the grid before encoding can add up to $Nh/2$ to the discrepancy
 bound by the triangle inequality.
+\section{Weighted finite-state rounding}\label{sec:finite-state-rounding--weighted}\ReaderFocus{thm:finite-state-rounding--bounded-decay}
+
+We now extend Definition~\ref{def:finite-state-rounding--machine} to weighted discrepancies.
+Each step carries a public real weight, and the evaluator forms the
+weighted sum of all written symbols.
+
+\begin{definition}[Weighted rounding experiment]\label{def:finite-state-rounding--weighted}
+In the setting of Definition~\ref{def:finite-state-rounding--machine}, fix a public weight vector
+$w=(w_1,\ldots,w_N)\in\R^N$. With $e_0^{(w)}=0$, define the weighted
+discrepancy after step $t\in\{1,\ldots,N\}$ by
+\[
+ e_t^{(w)}=\sum_{j=1}^t w_j(x_j-y_j).
+\]
+The terminal cost of an encoder is $\sup_x |e_N^{(w)}|$ and its prefix
+cost is $\sup_x \max_{1\le t\le N}|e_t^{(w)}|$, where the supremum runs
+over all input streams in the specified alphabet. Denote the infimum of
+the terminal cost over all valid deterministic encoders by
+$C_{\mathrm{cont}}^{(w)}$ for interval inputs $x_t\in[-A,A]$ and by
+$C_{\mathrm{grid}}^{(w)}$ for grid inputs
+$x_t\in\{-A+hj: j=0,\ldots,(M-1)K\}$ with $h=2D/K$.
+
+In normalized units, translate $x_t$ and $y_t$ by $+A$ and divide by
+$2D$ (interval, $L=1$) or by $h$ (grid, $L=K$). Output levels become
+$\{0,L,\ldots,(M-1)L\}$, inputs lie in $[0,(M-1)L]$ or
+$\{0,1,\ldots,(M-1)K\}$, and original costs equal $2D$ times normalized
+interval cost or $h$ times normalized grid cost.
+\uses{def:finite-state-rounding--machine,sec:finite-state-rounding--width}
+\end{definition}
+
+\begin{proposition}[Sign invariance and prefix--terminal equality]\label{prop:finite-state-rounding--sign-prefix}
+For all $N\ge1$, $M\ge2$, $D>0$, $S_t\ge1$, and $w\in\R^N$, on both the
+interval and $K$-grid alphabets:
+\begin{enumerate}
+\item Every encoder has equal worst-case prefix cost and worst-case
+terminal cost.
+\item The minimax costs $C_{\mathrm{cont}}^{(w)}$ and
+$C_{\mathrm{grid}}^{(w)}$ depend only on $(|w_1|,\ldots,|w_N|)$.
+\end{enumerate}
+\uses{def:finite-state-rounding--weighted}
+\end{proposition}
+\begin{proof}
+For~(1), $\sup_x |e_N^{(w)}|\le\sup_x\max_{1\le t\le N}|e_t^{(w)}|$ is
+immediate. Conversely, fix an encoder and a prefix $(x_1,\ldots,x_t)$,
+and put $e=e_t^{(w)}$. If $e=0$, then $|e_N^{(w)}|\ge0=|e|$ for any
+continuation. If $e\ne0$, feed for each $j=t+1,\ldots,N$ the extreme
+input $x_j=\sigma_j A$, where $\sigma_j=+1$ if $e w_j\ge0$ and
+$\sigma_j=-1$ if $e w_j<0$. Both $\pm A$ belong to $[-A,A]$ and to the
+$K$-grid. For every allowed output $y_j\in[-A,A]$, the difference
+$x_j-y_j$ is zero or has sign $\sigma_j$, so $w_j(x_j-y_j)$ is zero or
+has the same sign as $e$. By induction on $j=t+1,\ldots,N$,
+$|e_j^{(w)}|=|e_{j-1}^{(w)}|+|w_j(x_j-y_j)|\ge|e|$, hence
+$|e_N^{(w)}|\ge|e_t^{(w)}|$. Taking suprema yields equality.
+
+For~(2), given any $\varepsilon=(\varepsilon_1,\ldots,\varepsilon_N)\in\{\pm1\}^N$,
+conjugating an encoder by $(x_t,y_t)\mapsto(\varepsilon_t x_t,\varepsilon_t y_t)$
+preserves both symmetric input and output alphabets and maps
+$w_t(x_t-y_t)$ to $(\varepsilon_t w_t)(x_t-y_t)$. Thus the minimax cost
+for $w$ equals that for $(|w_1|,\ldots,|w_N|)$.
+\end{proof}
+\uses{def:finite-state-rounding--weighted}
+
+By Proposition~\ref{prop:finite-state-rounding--sign-prefix} we may assume $w_t\ge0$ without
+loss of generality. A zero weight $w_t=0$ contributes nothing to the
+discrepancy, but cannot be discarded in general unless $S_t\ge S_{t-1}$,
+since a smaller budget $S_t<S_{t-1}$ still acts as a state bottleneck.
+
+\begin{theorem}[General continuous weighted lower bound]\label{thm:finite-state-rounding--weighted-lb}
+For all $N\ge1$, $M\ge2$, $D>0$, $S_t\ge1$, and $w\in\R^N$,
+\begin{equation}\label{eq:finite-state-rounding--weighted-lb}
+ C_{\mathrm{cont}}^{(w)}
+ \ge D\max_{1\le k\le N}\left(|w_k|+\sum_{t=1}^{k-1}\frac{|w_t|}{S_t}\right).
+\end{equation}
+\uses{def:finite-state-rounding--weighted}
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{prop:finite-state-rounding--sign-prefix} assume $w_t\ge0$ and work in
+normalized interval units ($L=1$, original factor $2D$). Fix
+$k\in\{1,\ldots,N\}$. We prove by induction on $t=0,1,\ldots,k-1$ that
+some reachable state after step $t$ has error set of width at least
+$\sum_{j=1}^t w_j/S_j$. The base $t=0$ holds with width $0$. Given a
+reachable state before step $t\ge1$ with error set $E$ of diameter $W$,
+if $w_t=0$ then every reachable successor has width at least $W$. If
+$w_t>0$, let
+$V_j=\{w_t(x-y): x\in[0,M-1]\text{ maps to }(y,j)\}$ for each successor
+$j\in\{1,\ldots,S_t\}$. Every history in $E$ admits every
+$x\in[0,M-1]$, so the error set at $j$ contains $E+V_j$, of diameter
+$W+\operatorname{diam}(V_j)$ when $V_j\ne\emptyset$. Since $y\in\Z$, as
+$x$ ranges over $[0,1)$ the values $w_t(x-y)$ cover $\R/w_t\Z$. The
+projections of the closed hulls of the nonempty $V_j$ onto $\R/w_t\Z$
+cover a circle of circumference $w_t$ and each has projected length at
+most $\operatorname{diam}(V_j)$, so $\sum_j\operatorname{diam}(V_j)\ge w_t$.
+Hence some nonempty $V_j$ satisfies $\operatorname{diam}(V_j)\ge w_t/S_t$,
+completing the induction.
+
+Now take a reachable state before step $k$ with error set $E$, closed
+hull $[\alpha,\beta]$, width $W=\beta-\alpha\ge\sum_{t=1}^{k-1}w_t/S_t$,
+and midpoint $m=(\alpha+\beta)/2$. If $w_k=0$, then
+$\sup_{e\in E}|e|\ge W/2$. If $w_k>0$, pick $x_k\in[0,1)\subseteq[0,M-1]$
+such that $m+w_k x_k\equiv w_k/2\pmod{w_k}$. For every output
+$y_k\in\{0,\ldots,M-1\}$ we have $|m+w_k(x_k-y_k)|\ge w_k/2$, whence
+\[
+ \sup_{e\in E}|e+w_k(x_k-y_k)|
+ =\frac{W}{2}+|m+w_k(x_k-y_k)|
+ \ge\frac{W+w_k}{2}
+ \ge\frac{1}{2}\left(w_k+\sum_{t=1}^{k-1}\frac{w_t}{S_t}\right).
+\]
+Multiplying by $2D$, taking $\max_{1\le k\le N}$, and applying
+Proposition~\ref{prop:finite-state-rounding--sign-prefix}(1) gives~\eqref{eq:finite-state-rounding--weighted-lb}.
+\end{proof}
+\uses{def:finite-state-rounding--weighted,prop:finite-state-rounding--sign-prefix}
+
+For exact continuous analysis at the final step, we also record the
+exact minimax payoff of a single reachable state before step $N$.
+
+\begin{lemma}[Exact step-$N$ continuous payoff]\label{lem:finite-state-rounding--step-n-cont}
+In the normalized continuous experiment ($L=1$) with $M\ge2$ and
+$w_N\ge0$, let a reachable state before step $N$ have error set $E$,
+closed hull $[\alpha,\beta]$, width $W=\beta-\alpha$, and midpoint
+$m=(\alpha+\beta)/2$. Then
+\begin{align*}
+ \sup_{x_N\in[0,M-1]}\min_{y_N\in\{0,\ldots,M-1\}}\sup_{e\in E}|e+w_N(x_N-y_N)|
+ &=\frac{W}{2}+\max\!\left(\frac{w_N}{2},|m|\right)\\
+ &=\max\!\left(\frac{W+w_N}{2},\,|\alpha|,\,|\beta|\right).
+\end{align*}
+\uses{def:finite-state-rounding--weighted}
+\end{lemma}
+\begin{proof}
+For every $x_N$ and $y_N$,
+$\sup_{e\in E}|e+w_N(x_N-y_N)|=W/2+|m+w_N(x_N-y_N)|$, and
+$W/2+|m|=\max(|\alpha|,|\beta|)$. If $w_N=0$ the identity is immediate.
+Assume $w_N>0$. If $|m|\le w_N/2$, then
+$m+w_N x_N\in[-w_N/2,w_N(M-1)+w_N/2]$ always lies within $w_N/2$ of
+$\{0,w_N,\ldots,(M-1)w_N\}$, while choosing $x_N\in[0,1)$ with
+$m+w_N x_N\equiv w_N/2\pmod{w_N}$ attains $w_N/2$. If $m>w_N/2$, then
+at $x_N=M-1$ every $y_N\le M-1$ gives $m+w_N(M-1-y_N)\ge m$, whereas
+for every $x_N\in[0,M-1]$ the nearest $y_N\in\{0,\ldots,M-1\}$ to
+$x_N+m/w_N$ gives $|m+w_N(x_N-y_N)|\le\max(w_N/2,m)=m$. The case
+$m<-w_N/2$ is symmetric at $x_N=0$.
+\end{proof}
+\uses{def:finite-state-rounding--weighted}
+
+The lower bound~\eqref{eq:finite-state-rounding--weighted-lb} is exact whenever consecutive
+weights never drop faster than the state-compression factor
+$1-1/S_{t-1}$. This strictly generalizes nondecreasing weights
+$0\le|w_1|\le\cdots\le|w_N|$ to slowly decreasing weight sequences.
+
+\begin{theorem}[Bounded-decay exact continuous minimax theorem]\label{thm:finite-state-rounding--bounded-decay}
+Fix $N\ge1$, $M\ge2$, $D>0$, $S_t\ge1$, and $w\in\R^N$. If
+\begin{equation}\label{eq:finite-state-rounding--bounded-decay}
+ |w_t|\ge\left(1-\frac{1}{S_{t-1}}\right)|w_{t-1}|
+ \qquad\text{for all }2\le t\le N,
+\end{equation}
+then the exact continuous minimax terminal and prefix cost is
+\[
+ C_{\mathrm{cont}}^{(w)}
+ =D\max_{1\le k\le N}\left(|w_k|+\sum_{t=1}^{k-1}\frac{|w_t|}{S_t}\right).
+\]
+In particular, for nondecreasing weights $|w_1|\le\cdots\le|w_N|$,
+$C_{\mathrm{cont}}^{(w)}=D\bigl(|w_N|+\sum_{t=1}^{N-1}|w_t|/S_t\bigr)$.
+\uses{def:finite-state-rounding--weighted,thm:finite-state-rounding--weighted-lb}
+\end{theorem}
+\begin{proof}
+The lower bound is Theorem~\ref{thm:finite-state-rounding--weighted-lb}. For the upper bound,
+assume $w_t\ge0$ by Proposition~\ref{prop:finite-state-rounding--sign-prefix} and work in
+normalized interval units ($L=1$, original factor $2D$). Define weighted
+sigma--delta recursively from $q_0=0$:
+\begin{itemize}
+\item At step $t\in\{1,\ldots,N\}$, if $w_t=0$ then~\eqref{eq:finite-state-rounding--bounded-decay}
+forces $w_{t-1}=0$ or $S_{t-1}=1$ (when $t\ge2$), so $q_{t-1}=0$; emit
+$y_t=0$, set $r_t=0$, and for $t<N$ store $q_t=0$.
+\item If $w_t>0$, we maintain inductively that $|q_{t-1}|\le w_t/2$.
+This holds at $t=1$ since $q_0=0$. For $t\ge2$, by induction $q_{t-1}$
+is the midpoint of one of $S_{t-1}$ equal cells of
+$[-w_{t-1}/2,w_{t-1}/2]$, so
+\[
+ |q_{t-1}|\le\frac{w_{t-1}}{2}\left(1-\frac{1}{S_{t-1}}\right)\le\frac{w_t}{2}.
+\]
+Hence $x_t+q_{t-1}/w_t\in[-1/2,M-1+1/2]$. Emit $y_t\in\{0,\ldots,M-1\}$
+nearest to $x_t+q_{t-1}/w_t$ (breaking ties upwards below $M-1/2$ and
+downwards at $M-1/2$). Then
+$r_t:=q_{t-1}+w_t(x_t-y_t)\in[-w_t/2,w_t/2]$.
+\item For $t<N$, partition $[-w_t/2,w_t/2]$ into $S_t$ equal cells of
+length $w_t/S_t$ (closing the final cell at $+w_t/2$) and store the
+index of the cell containing $r_t$, with midpoint $q_t$. Then
+$|r_t-q_t|\le w_t/(2S_t)$ and $|q_t|\le\frac{w_t}{2}(1-1/S_t)$.
+\end{itemize}
+Telescoping yields $e_k=r_k+\sum_{t=1}^{k-1}(r_t-q_t)$ for every
+$1\le k\le N$, so
+\[
+ |e_k|\le\frac{w_k}{2}+\frac{1}{2}\sum_{t=1}^{k-1}\frac{w_t}{S_t}.
+\]
+Taking $\max_{1\le k\le N}$ and multiplying by $2D$ matches
+Theorem~\ref{thm:finite-state-rounding--weighted-lb}.
+\end{proof}
+\uses{def:finite-state-rounding--weighted,prop:finite-state-rounding--sign-prefix,thm:finite-state-rounding--weighted-lb}
+
+
+\section{Scale contention and alphabet dependence}\label{sec:finite-state-rounding--contention}\ReaderFocus{thm:finite-state-rounding--phase-diagram}
+
+When consecutive weights violate the bounded-decay
+condition~\eqref{eq:finite-state-rounding--bounded-decay}, the stored residual from a large
+early weight exceeds the range that a smaller subsequent weight can
+cancel. Even at $N=3$ with two states per step, this creates strict
+scale contention above~\eqref{eq:finite-state-rounding--weighted-lb}, and at $N=3$ with three
+states per step it breaks independence from the output alphabet size~$M$.
+
+\begin{theorem}[Exact $N=3$, $S_1=S_2=2$ continuous phase diagram]\label{thm:finite-state-rounding--phase-diagram}
+Let $N=3$, $S_1=S_2=2$, $M\ge2$, $D>0$, and $w=(w_1,w_2,w_3)\in\R^3$.
+For $u,v\ge0$, define
+\[
+ W^*(u,v)
+ :=\max\!\left(\frac{u+v}{2},\;\min\!\left(\frac{3}{4}u,\;\frac{u}{2}+v\right)\right)
+ =\begin{cases}
+  \frac{u}{2}+v & \text{if }0\le v\le\frac{u}{4},\\
+  \frac{3}{4}u  & \text{if }\frac{u}{4}\le v\le\frac{u}{2},\\
+  \frac{u+v}{2} & \text{if }v\ge\frac{u}{2}.
+ \end{cases}
+\]
+Then the exact continuous minimax terminal and prefix cost is
+\[
+ C_{\mathrm{cont}}^{(w)}
+ =D\max\!\left(|w_1|,\;\;|w_2|+\frac{|w_1|}{2},\;\;|w_3|+W^*(|w_1|,|w_2|)\right).
+\]
+\uses{def:finite-state-rounding--weighted,thm:finite-state-rounding--weighted-lb,lem:finite-state-rounding--step-n-cont}
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{prop:finite-state-rounding--sign-prefix} assume $w_1,w_2,w_3\ge0$ and work
+in normalized interval units ($L=1$, factor $2D$). Put $u=w_1$, $v=w_2$,
+and $c=w_3$. If $u=0$ or $v=0$, then since $S_1=S_2=2$ the zero-weight
+step forwards its two states unchanged and the problem reduces to $N=2$,
+$S_1=2$ with the remaining two weights $(\tilde u,\tilde v)$, whose
+exact continuous cost is $D\max(\tilde u,\tilde v+\tilde u/2)$ (attained
+by weighted sigma--delta if $\tilde v\ge\tilde u/2$ and by pushing
+opposite sign to the step-1 state if $\tilde v<\tilde u/2$), matching
+the stated formula. Assume now that $u,v>0$.
+
+\paragraph{Lower bound.}
+By Theorem~\ref{thm:finite-state-rounding--weighted-lb} and Lemma~\ref{lem:finite-state-rounding--step-n-cont}, it
+suffices to show that every encoder has a reachable state after step~2
+of width $W\ge\min(\frac{3}{4}u,\frac{u}{2}+v)$.
+
+If only one state is reachable after step~1, its width is at least $u$,
+so after step~2 some state has width at least $u+v/2\ge\frac{3}{4}u$.
+Otherwise two states $s_a,s_b$ are reachable after step~1 with closed
+hulls $I_a=[\alpha_1,\alpha_2]$ (width $w_a$, midpoint $m_a$) and
+$I_b=[\beta_1,\beta_2]$ (width $w_b$, midpoint $m_b$), with $m_a\ge m_b$
+without loss of generality. Since $I_a\cup I_b$ projects onto $\R/u\Z$,
+we have $w_a+w_b\ge u$ and $\operatorname{diam}(I_a\cup I_b)\ge u$. If
+$\max(w_a,w_b)\ge u$, then after step~2 some state has width at least
+$u+v/2\ge\frac{3}{4}u$. Otherwise $\max(w_a,w_b)<u$, so neither hull
+contains the other and $m_a\ge m_b$ forces
+\[
+ \alpha_2-\beta_1=\operatorname{diam}(I_a\cup I_b)\ge u.
+\]
+At step~2 (states $\{1,2\}$), restrict inputs from $s_a$ to
+$x_2\in[M-2,M-1]$ and from $s_b$ to $x_2\in[0,1]$. Define
+$V_a=\{v(x_2-y_2(s_a,x_2)): x_2\in[M-2,M-1]\}$ and
+$V_b=\{v(x_2-y_2(s_b,x_2)): x_2\in[0,1]\}$, partitioned by successor as
+$V_a=V_{a,1}\cup V_{a,2}$ and $V_b=V_{b,1}\cup V_{b,2}$. Because
+$y_2\in\{0,\ldots,M-1\}$:
+\begin{itemize}
+\item every element of $V_a$ is at least $-v$, $\sup V_a\ge0$ (at
+$x_2=M-1$), and $V_a$ covers $\R/v\Z$;
+\item every element of $V_b$ is at most $v$, $\inf V_b\le0$ (at
+$x_2=0$), and $V_b$ covers $\R/v\Z$.
+\end{itemize}
+Write $p_{\cdot,\cdot}=\inf V_{\cdot,\cdot}$,
+$q_{\cdot,\cdot}=\sup V_{\cdot,\cdot}$, and
+$\ell_{\cdot,\cdot}=\operatorname{diam}(V_{\cdot,\cdot})$ ($0$ if
+empty). Then $\ell_{a,1}+\ell_{a,2}\ge v$ and
+$\ell_{b,1}+\ell_{b,2}\ge v$. Let $W_1,W_2$ be the widths of the two
+step-2 states and $W=\max(W_1,W_2)$. Whenever $V_{a,j}$ and $V_{b,j}$
+are both nonempty,
+\[
+ W_j\ge(\alpha_2+q_{a,j})-(\beta_1+p_{b,j})\ge u+q_{a,j}-p_{b,j}.
+\]
+Three cases cover all transitions:
+\begin{enumerate}
+\item \emph{Neither $s_a$ nor $s_b$ splits:} then
+$W\ge\max(w_a,w_b)+v\ge\frac{u}{2}+v$.
+\item \emph{Both $s_a$ and $s_b$ split (all four sets nonempty):}
+without loss of generality $q_{a,2}=\max(q_{a,1},q_{a,2})\ge0$. Since
+$\min(p_{b,1},p_{b,2})\le0$, if $p_{b,2}\le0$ then
+$W_2\ge u+q_{a,2}-p_{b,2}\ge u\ge\frac{3}{4}u$. If instead $p_{b,1}\le0$,
+then $q_{a,1}=p_{a,1}+\ell_{a,1}\ge-v+\ell_{a,1}$ and
+$p_{b,2}=q_{b,2}-\ell_{b,2}\le v-\ell_{b,2}$ give
+\[
+ W_1\ge u-v+\ell_{a,1},\quad
+ W_2\ge u-v+\ell_{b,2},\quad
+ W_2\ge w_a+\ell_{a,2},\quad
+ W_1\ge w_b+\ell_{b,1}.
+\]
+Summing all four inequalities gives
+\[
+ 4W\ge2(W_1+W_2)\ge2u-2v+(w_a+w_b)+(\ell_{a,1}+\ell_{a,2})+(\ell_{b,1}+\ell_{b,2})\ge3u,
+\]
+so $W\ge\frac{3}{4}u$.
+\item \emph{Exactly one splits:} without loss of generality $s_a$ sends
+all of $V_a$ to state~$1$ ($\ell_{a,1}\ge v$, $q_{a,1}\ge0$,
+$W\ge W_1\ge w_a+v$) and $s_b$ splits. If $p_{b,1}\le0$, then
+$W_1\ge u+q_{a,1}-p_{b,1}\ge u$. If $p_{b,1}>0$, then
+$p_{b,1}\le v-\ell_{b,1}$, so $W_1\ge u-v+\ell_{b,1}$ and
+$W_2\ge w_b+\ell_{b,2}$, giving $2W\ge u+w_b$. Adding $W\ge w_a+v$
+yields $3W\ge u+(w_a+w_b)+v\ge2u+v$, hence
+$W\ge\frac{2}{3}u+\frac{1}{3}v\ge\min(\frac{3}{4}u,\frac{u}{2}+v)$.
+The symmetric subcase where $s_b$ does not split gives the same bound.
+\end{enumerate}
+Hence $W\ge W^*(u,v)$ in every case.
+
+\paragraph{Upper bound.}
+For $x\in[0,M-1]$, note that $\lceil x\rceil,\lfloor x\rfloor\in\{0,\ldots,M-1\}$
+satisfy $x-\lceil x\rceil\in[-1,0]$ and $x-\lfloor x\rfloor\in[0,1]$. At
+step~1, emit the nearest $y_1$ to $x_1$ so $e_1\in[-u/2,u/2]$, and store
+$s_1=\operatorname{sgn}(e_1)\in\{\pm1\}$ (taking $0$ positive), with
+midpoint $q_1=\frac{u}{4}s_1$ and $|e_1-q_1|\le u/4$.
+\begin{itemize}
+\item \emph{Regime~I ($v\ge u/2$):} At step~2, $|q_1|=u/4\le v/2$, so
+weighted sigma--delta gives $r_2=q_1+v(x_2-y_2)\in[-v/2,v/2]$, stored as
+$q_2=\pm v/4$ ($|r_2-q_2|\le v/4$, $|e_2|\le v/2+u/4$). At step~3, if
+$c\ge v/2$, weighted sigma--delta gives $|e_3|\le c/2+(u+v)/4$; if
+$c<v/2$, pushing opposite sign to $q_2$ gives
+$|q_2+c(x_3-y_3)|\le v/4$, hence $|e_3|\le v/2+u/4$.
+\item \emph{Regime~II ($u/4\le v<u/2$):} At step~2, push opposite sign
+to $s_1$ ($y_2=\lceil x_2\rceil$ if $s_1=+1$, $\lfloor x_2\rfloor$ if
+$s_1=-1$). Then $r_2=q_1+v(x_2-y_2)\in[-u/4,u/4]$. Partition
+$[-u/4,u/4]$ into two halves with midpoints $q_2=\pm u/8$
+($|r_2-q_2|\le u/8$, $|e_2|\le u/2$). At step~3, if $c\ge u/4$,
+$|q_2|=u/8\le c/2$, so weighted sigma--delta gives
+$|e_3|\le c/2+3u/8$; if $c<u/4$, pushing opposite sign to $q_2$ gives
+$|q_2+c(x_3-y_3)|\le u/8$, hence $|e_3|\le u/2$.
+\item \emph{Regime~III ($0<v<u/4$):} At step~2, push opposite sign to
+$s_1$ and forward $s_2=s_1$. For $s_1=+1$, $e_2\in[-v,u/2]$ has
+midpoint $q_2=u/4-v/2>0$ and radius $u/4+v/2$, with $|e_2|\le u/2$
+(symmetric for $s_1=-1$). At step~3, if $c\ge u/2-v$, $|q_2|\le c/2$, so
+weighted sigma--delta gives $|e_3|\le(c+W^*(u,v))/2$; if $c<u/2-v$,
+pushing opposite sign to $s_2$ gives $e_3\in[-v-c,u/2]$ for $s_2=+1$, so
+$|e_3|\le\max(v+c,u/2)=u/2$.\qedhere
+\end{itemize}
+\end{proof}
+\uses{def:finite-state-rounding--weighted,prop:finite-state-rounding--sign-prefix,thm:finite-state-rounding--weighted-lb,lem:finite-state-rounding--step-n-cont}
+
+\begin{corollary}[Sharpness of bounded decay and decreasing-weight contention]\label{cor:finite-state-rounding--decreasing-contention}
+At $N=3$, $S_1=S_2=2$, and every $M\ge2$, the bounded-decay threshold
+$|w_2|\ge\frac{1}{2}|w_1|$ is sharp:
+\begin{enumerate}
+\item Every decreasing triple $(u,v,v)$ with $u/4<v<u/2$ strictly
+exceeds~\eqref{eq:finite-state-rounding--weighted-lb}, with exact cost
+$D(\frac{3}{4}u+v)>D\max(u,\frac{u}{2}+\frac{3}{2}v)$. In particular,
+$w=(10,4,4)$ has exact cost $11.5D>11D$, whereas $w=(10,5,4)$ satisfies
+bounded decay and matches~\eqref{eq:finite-state-rounding--weighted-lb} at $11.5D$.
+\item The non-monotone triple $w=(10,1,10)$ lies in Regime~III
+($1\le 10/4$) and has exact cost $16D>15.5D$.
+\end{enumerate}
+\uses{thm:finite-state-rounding--phase-diagram,thm:finite-state-rounding--weighted-lb,thm:finite-state-rounding--bounded-decay}
+\end{corollary}
+\begin{proof}
+Substitute each triple into Theorem~\ref{thm:finite-state-rounding--phase-diagram} and compare
+with~\eqref{eq:finite-state-rounding--weighted-lb}.
+\end{proof}
+\uses{thm:finite-state-rounding--phase-diagram,thm:finite-state-rounding--weighted-lb}
+
+For $S_1=S_2=S\ge2$, scale contention persists whenever $w_2$ is
+sufficiently small relative to $w_1$, forcing the encoder to forward its
+step-1 partition across step~2.
+
+\begin{theorem}[General-$S$ scale contention at $N=3$]\label{thm:finite-state-rounding--general-s}
+Let $N=3$, $M\ge2$, $S_1=S_2=S\ge2$, and $w_1,w_2,w_3>0$. In normalized
+continuous units ($L=1$), every encoder has a reachable state after
+step~2 of width $W$ satisfying
+\begin{equation}\label{eq:finite-state-rounding--general-s-width}
+ W\ge\min\!\left(\frac{w_1}{S}+w_2,\;\;
+  \frac{w_1}{S-1}-\left(2M-3+\frac{2}{S}\right)\frac{w_2}{S-1}\right).
+\end{equation}
+In particular, whenever
+\[
+ w_2\le\frac{w_1}{S^2+(2M-4)S+2}
+ \qquad\text{and}\qquad
+ w_3\ge\left(1-\frac{1}{S}\right)w_1-w_2,
+\]
+the exact continuous minimax cost is
+\[
+ C_{\mathrm{cont}}^{(w)}
+ =D\left(w_3+\frac{w_1}{S}+w_2\right)
+ >D\left(w_3+\frac{w_1}{S}+\frac{w_2}{S}\right),
+\]
+attained by forwarding the $S$ step-1 states unchanged across step~2.
+\uses{def:finite-state-rounding--weighted,lem:finite-state-rounding--step-n-cont}
+\end{theorem}
+\begin{proof}
+Let $r\le S$ be the number of reachable step-1 states, with closed hulls
+$I_1,\ldots,I_r$, widths $w^{(i)}$, midpoints $m^{(i)}$, and
+$W_1=\max_i w^{(i)}$. If $r\le S-1$, then $W_1\ge w_1/(S-1)$ and the
+width growth step in Theorem~\ref{thm:finite-state-rounding--weighted-lb} gives
+$W\ge W_1+w_2/S\ge w_1/(S-1)+w_2/S$, exceeding the second branch
+of~\eqref{eq:finite-state-rounding--general-s-width}. Assume $r=S$, and form the bipartite
+graph from $\{1,\ldots,S\}$ to the $S$ step-2 states with edge $i\to s$
+whenever some $x_2\in[0,M-1]$ transitions $i$ to $s$.
+\begin{itemize}
+\item If every $i$ has out-degree $1$, pick $i^*$ with
+$w^{(i^*)}\ge w_1/S$; its unique successor has width at least
+$w^{(i^*)}+w_2\ge w_1/S+w_2$.
+\item Otherwise the total number of edges is at least $S+1$, so some
+step-2 state $s$ has two distinct predecessors $i\ne i'$, say with
+$m^{(i)}\ge m^{(i')}$. Since
+$\operatorname{conv}(I_i\cup I_{i'})\cup\bigcup_{j\ne i,i'}I_j$ covers
+$\R/w_1\Z$, we have $\operatorname{diam}(I_i\cup I_{i'})+(S-2)W_1\ge w_1$.
+If $\max(w^{(i)},w^{(i')})\ge w_1-(S-2)W_1$, then $(S-1)W_1\ge w_1$ and
+$W\ge W_1+w_2/S\ge w_1/(S-1)+w_2/S$. Otherwise
+$\sup I_i-\inf I_{i'}=\operatorname{diam}(I_i\cup I_{i'})\ge w_1-(S-2)W_1$.
+Because $w_2(x_2-y_2)\in[-(M-1)w_2,(M-1)w_2]$ for all $x_2\in[0,M-1]$,
+\[
+ W\ge W_s\ge(\sup I_i-(M-1)w_2)-(\inf I_{i'}+(M-1)w_2)
+ \ge w_1-(S-2)W_1-2(M-1)w_2.
+\]
+Combining with $W_1\le W-w_2/S$ yields
+$(S-1)W\ge w_1-(2M-3+2/S)w_2$, proving~\eqref{eq:finite-state-rounding--general-s-width}.
+\end{itemize}
+
+When $w_2\le w_1/(S^2+(2M-4)S+2)$, the first branch
+of~\eqref{eq:finite-state-rounding--general-s-width} is the smaller, so $W\ge w_1/S+w_2$ and
+Lemma~\ref{lem:finite-state-rounding--step-n-cont} gives
+$C_{\mathrm{cont}}^{(w)}\ge D(w_3+w_1/S+w_2)$. For attainment, partition
+$[-w_1/2,w_1/2]$ at step~1 into $S$ equal cells (midpoints $q_1$ with
+$|q_1|\le\frac{w_1}{2}(1-1/S)$, radius $w_1/(2S)$). At step~2 push
+opposite sign to $q_1$ ($w_2(x_2-y_2)\in[-w_2,0]$ if $q_1\ge0$,
+$[0,w_2]$ if $q_1<0$) and forward $s_2=s_1$. Each cell shifts to
+midpoint $q_2$ satisfying
+$|q_2|=\bigl||q_1|-w_2/2\bigr|\le\max(|q_1|-w_2/2,\,w_2/2)$ and radius
+$w_1/(2S)+w_2/2$. Since $S^2+(2M-4)S+2\ge S^2+2>2S/(S-1)$ for all
+$S\ge2$ and $M\ge2$, we have $2w_2\le(1-1/S)w_1$, whence
+$|q_2|\le\frac{1}{2}\bigl((1-1/S)w_1-w_2\bigr)\le w_3/2$. Weighted
+sigma--delta at step~3 absorbs $q_2$ with
+$|e_3|\le(w_3+w_1/S+w_2)/2$, while
+$|e_1|,|e_2|\le w_1/2\le(w_3+w_1/S+w_2)/2$.
+\end{proof}
+\uses{def:finite-state-rounding--weighted,thm:finite-state-rounding--weighted-lb,lem:finite-state-rounding--step-n-cont}
+
+In Theorem~\ref{thm:finite-state-rounding--cost}, Theorem~\ref{thm:finite-state-rounding--bounded-decay}, and
+Theorem~\ref{thm:finite-state-rounding--phase-diagram}, the continuous minimax cost is
+independent of the output alphabet size $M\ge2$. The next theorem shows
+that the $(M-1)$ factor in Theorem~\ref{thm:finite-state-rounding--general-s} reflects a
+genuine phenomenon: already at $N=3$, $S_1=S_2=3$, larger $M$ strictly
+lowers the minimax cost by allowing a middle step-1 cell to shift across
+several output levels into the outer step-2 states, freeing one state to
+split an outer step-1 cell.
+
+\begin{theorem}[Strict $M$-dependence at $N=3$, $S_1=S_2=3$]\label{thm:finite-state-rounding--m-dependence}
+Let $N=3$, $S_1=S_2=3$, $D>0$, and $w_1,w_2,w_3>0$ satisfy
+\[
+ w_2<\frac{w_1}{11}
+ \qquad\text{and}\qquad
+ w_3\ge\frac{2}{3}w_1-\frac{5}{6}w_2.
+\]
+Writing $C_{\mathrm{cont}}^{(w)}(M)$ to display the dependence on $M$:
+\begin{enumerate}
+\item At $M=2$,
+\[
+ C_{\mathrm{cont}}^{(w)}(2)=D\!\left(w_3+\frac{w_1}{3}+w_2\right).
+\]
+\item For every integer
+$M\ge1+\left\lceil\frac{2w_1}{3w_2}-\frac{5}{6}\right\rceil$,
+\[
+ C_{\mathrm{cont}}^{(w)}(M)
+ \le D\!\left(w_3+\frac{w_1}{3}+\frac{5}{6}w_2\right)
+ <C_{\mathrm{cont}}^{(w)}(2).
+\]
+\end{enumerate}
+In particular, for $w=(12,1,12)$ we have
+$C_{\mathrm{cont}}^{(w)}(2)=17D$, whereas
+$C_{\mathrm{cont}}^{(w)}(M)\le\frac{101}{6}D<17D$ for all $M\ge9$.
+\uses{def:finite-state-rounding--weighted,thm:finite-state-rounding--general-s}
+\end{theorem}
+\begin{proof}
+Part~(1) is Theorem~\ref{thm:finite-state-rounding--general-s} with $S=3$ and $M=2$, since
+$S^2+(2M-4)S+2=11$ and $w_3\ge\frac{2}{3}w_1-\frac{5}{6}w_2>\frac{2}{3}w_1-w_2$.
+
+For~(2), work in normalized interval units ($L=1$, factor $2D$). Put
+$W:=\frac{w_1}{3}+\frac{5}{6}w_2$,
+$\alpha:=W-w_2=\frac{w_1}{3}-\frac{w_2}{6}>0$, and
+$\beta:=W-\frac{w_2}{2}=\frac{w_1}{3}+\frac{w_2}{3}>0$. Since
+$w_2<w_1/11$, we have $\alpha+\beta=\frac{2}{3}w_1+\frac{w_2}{6}<w_1$.
+\begin{itemize}
+\item \emph{Step~1:} Emit $y_1\in\{0,\ldots,M-1\}$ nearest to $x_1$ so
+$e_1\in[-w_1/2,w_1/2]$, and partition $[-w_1/2,w_1/2]$ into three states
+\[
+ I_1=\left[-\frac{w_1}{2},\,-\frac{w_1}{2}+\beta\right],\quad
+ I_2=\left(-\frac{w_1}{2}+\beta,\,\frac{w_1}{2}-\alpha\right),\quad
+ I_3=\left[\frac{w_1}{2}-\alpha,\,\frac{w_1}{2}\right].
+\]
+Note that $I_2$ has width $w_1-\alpha-\beta=\alpha=W-w_2$.
+\item \emph{Step~2:} Define three target intervals of width $W$ inside
+$[-w_1/2,w_1/2]$:
+\begin{align*}
+ u_1&=\left[-\frac{w_1}{2},\,-\frac{w_1}{2}+\beta+\frac{w_2}{2}\right],\\
+ u_2&=\left[-\frac{w_1}{2}+\frac{w_2}{2},\,-\frac{w_1}{2}+\beta+w_2\right],\\
+ u_3&=\left[\frac{w_1}{2}-\alpha-w_2,\,\frac{w_1}{2}\right].
+\end{align*}
+From $I_1$, emit $y_2=\lfloor x_2\rfloor\in\{0,\ldots,M-1\}$ so
+$x_2-y_2\in[0,1]$; send $x_2-y_2\in[0,1/2]$ to state~$1$ ($e_2\in u_1$)
+and $x_2-y_2\in(1/2,1]$ to state~$2$ ($e_2\in u_2$). From $I_3$, emit
+$y_2=\lceil x_2\rceil\in\{0,\ldots,M-1\}$ so $x_2-y_2\in[-1,0]$ and send
+to state~$3$ ($e_2\in u_3$). From $I_2$, put
+$d_1:=\frac{w_1}{3w_2}-\frac{2}{3}>0$ and
+$d_2:=\frac{w_1}{3w_2}-\frac{1}{6}>1$:
+\begin{itemize}
+\item if $x_2\in[0,d_2]$, emit $y_2=\lceil x_2+d_1\rceil$ and send to
+state~$1$. Then $1\le y_2\le\lceil d_1+d_2\rceil
+=\lceil\frac{2w_1}{3w_2}-\frac{5}{6}\rceil\le M-1$, and
+$-(d_1+1)<x_2-y_2\le-d_1$, mapping $I_2$ into
+\[
+ \left[-\frac{w_1}{2}+\beta-w_2(d_1+1),\;\frac{w_1}{2}-\alpha-w_2 d_1\right]
+ =\left[-\frac{w_1}{2},\;-\frac{w_1}{2}+\beta+\frac{w_2}{2}\right]=u_1;
+\]
+\item if $x_2\in(d_2,M-1]$, emit $y_2=\lfloor x_2-(d_2-1)\rfloor$ and
+send to state~$3$. Then $1\le y_2\le M-1$ and $d_2-1\le x_2-y_2<d_2$,
+mapping $I_2$ into
+\[
+ \left[-\frac{w_1}{2}+\beta+w_2(d_2-1),\;\frac{w_1}{2}-\alpha+w_2 d_2\right]
+ =\left[\frac{w_1}{2}-\alpha-w_2,\;\frac{w_1}{2}\right]=u_3.
+\]
+\end{itemize}
+\item \emph{Step~3:} Every $u_j\subseteq[-w_1/2,w_1/2]$ has width $W$,
+so its midpoint $q_2$ satisfies
+$|q_2|\le(w_1-W)/2=\frac{w_1}{3}-\frac{5}{12}w_2\le w_3/2$. Weighted
+sigma--delta at step~3 gives
+$|e_3|\le(w_3+W)/2=\frac{1}{2}(w_3+\frac{w_1}{3}+\frac{5}{6}w_2)$, and
+$|e_1|,|e_2|\le w_1/2\le(w_3+W)/2$. Multiplying by $2D$ proves~(2).
+\end{itemize}
+\end{proof}
+\uses{def:finite-state-rounding--weighted,thm:finite-state-rounding--general-s}
+
+For general horizons $N$ and variable state budgets $S_t$, a narrow
+state bottleneck $S_{t^*}$ after a large early weight $w_{k_1}$ forces a
+direct lower bound even when intermediate weights are small.
+
+\begin{theorem}[Multi-scale bottleneck lower bound]\label{thm:finite-state-rounding--bottleneck}
+For all $N\ge2$, $M\ge2$, $D>0$, $w\in\R^N$, state budgets
+$S_1,\ldots,S_{N-1}\ge1$, and indices $1\le k_1\le t^*<k_2\le N$,
+\[
+ C_{\mathrm{cont}}^{(w)}
+ \ge D\left(|w_{k_2}|+\max\!\left(0,\;
+  \frac{|w_{k_1}|}{S_{t^*}}-(M-1)\sum_{t=k_1+1}^{t^*}|w_t|\right)
+  +\sum_{t=t^*+1}^{k_2-1}\frac{|w_t|}{S_t}\right).
+\]
+\uses{def:finite-state-rounding--weighted,thm:finite-state-rounding--weighted-lb}
+\end{theorem}
+\begin{proof}
+Assume $w_t\ge0$ by Proposition~\ref{prop:finite-state-rounding--sign-prefix} and work in
+normalized interval units ($L=1$). Fix $x_t=0$ for all
+$t\notin\{k_1,t^*+1,\ldots,k_2\}$. Before step $k_1$ the encoder is in a
+single deterministic state with error $e_{k_1-1}$. For each
+$x_{k_1}\in[0,1)$, the deterministic trajectory from step $k_1$ through
+step $t^*$ reaches some state $s(x_{k_1})\in\{1,\ldots,S_{t^*}\}$ with
+error
+\[
+ e_{t^*}(x_{k_1})=e_{k_1-1}+w_{k_1}(x_{k_1}-y_{k_1}(x_{k_1}))
+ -\sum_{t=k_1+1}^{t^*}w_t y_t(x_{k_1}).
+\]
+Since $y_t(x_{k_1})\in\{0,\ldots,M-1\}$, the shift
+$\Delta(x_{k_1}):=\sum_{t=k_1+1}^{t^*}w_t y_t(x_{k_1})$ lies in
+$[0,\Sigma]$ where $\Sigma:=(M-1)\sum_{t=k_1+1}^{t^*}w_t$. Thus for
+every state $s$ after step $t^*$ with error set $E_s$, every
+$x_{k_1}\in[0,1)$ with $s(x_{k_1})=s$ satisfies
+\[
+ e_{k_1-1}+w_{k_1}(x_{k_1}-y_{k_1}(x_{k_1}))
+ =e_{t^*}(x_{k_1})+\Delta(x_{k_1})
+ \in[\inf E_s,\,\sup E_s+\Sigma].
+\]
+If $w_{k_1}=0$, the bound reduces directly to the step-$k_2$ lower bound
+from Theorem~\ref{thm:finite-state-rounding--weighted-lb}. Assume $w_{k_1}>0$. As $x_{k_1}$
+ranges over $[0,1)$, the left side covers $\R/w_{k_1}\Z$, so summing
+over reachable states ($E_s\ne\emptyset$) gives
+$\sum_{s:E_s\ne\emptyset}(\operatorname{diam}(E_s)+\Sigma)\ge w_{k_1}$.
+Since at most $S_{t^*}$ states are reachable, some state at step $t^*$
+has width at least $\max(0,w_{k_1}/S_{t^*}-\Sigma)$. Applying the width
+growth induction of
+Theorem~\ref{thm:finite-state-rounding--weighted-lb} over steps $t^*+1,\ldots,k_2-1$ and the
+step-$k_2$ last-input bound completes the proof.
+\end{proof}
+\uses{def:finite-state-rounding--weighted,prop:finite-state-rounding--sign-prefix,thm:finite-state-rounding--weighted-lb}
+
+More generally, the exact continuous weighted minimax cost for arbitrary
+weights is characterized by propagating closed interval hulls.
+
+\begin{proposition}[Exact interval-hull dynamic program]\label{prop:finite-state-rounding--hull-dp}
+For all $N\ge1$, $M\ge2$, $S_t\ge1$, and $w_1,\ldots,w_N\ge0$, the exact
+normalized continuous minimax cost $C_{\mathrm{cont}}^{(w)}/(2D)$ equals
+the value of the finite-horizon minimax game over families
+$\mathcal{F}_t=\{I_1,\ldots,I_{r_t}\}$ of $r_t\le S_t$ closed intervals:
+\begin{itemize}
+\item Start with $\mathcal{F}_0=\{[0,0]\}$.
+\item At step $t\in\{1,\ldots,N-1\}$, for each $I_i\in\mathcal{F}_{t-1}$,
+choose a map $(y_{i,t},s_{i,t}):[0,M-1]\to\{0,\ldots,M-1\}\times\{1,\ldots,S_t\}$,
+set $V_{i,j}=\{w_t(x-y_{i,t}(x)): s_{i,t}(x)=j\}$, and form
+$I'_j=\overline{\operatorname{conv}}\bigl(\bigcup_{i:V_{i,j}\ne\emptyset}(I_i+V_{i,j})\bigr)$.
+\item Terminal payoff of $\mathcal{F}_{N-1}=\{[\alpha_j,\beta_j]\}$:
+$\max_j\max\bigl((\beta_j-\alpha_j+w_N)/2,\,|\alpha_j|,\,|\beta_j|\bigr)$.
+\end{itemize}
+\uses{def:finite-state-rounding--weighted,prop:finite-state-rounding--sign-prefix,lem:finite-state-rounding--step-n-cont}
+\end{proposition}
+\begin{proof}
+Every encoder induces a valid sequence of closed interval hulls
+$\mathcal{F}_t$ whose terminal payoff equals its worst-case terminal
+(and hence prefix) cost by Proposition~\ref{prop:finite-state-rounding--sign-prefix}(1) and
+Lemma~\ref{lem:finite-state-rounding--step-n-cont}. Conversely, any valid sequence of
+interval-hull transitions defines a deterministic encoder whose
+reachable error sets satisfy $E_j\subseteq I_j$, achieving terminal cost
+at most the game payoff.
+\end{proof}
+\uses{def:finite-state-rounding--weighted,prop:finite-state-rounding--sign-prefix,lem:finite-state-rounding--step-n-cont}
+
+
+\section{Weighted rounding on the uniform grid}\label{sec:finite-state-rounding--weighted-grid}\ReaderFocus{thm:finite-state-rounding--odd-stateless}
+
+On the $K$-grid, incommensurate weights break the uniform congruence
+modulo $K$ that gave~\eqref{eq:finite-state-rounding--grid} in Theorem~\ref{thm:finite-state-rounding--cost}. The
+exact last-input payoff depends on both the parity of $K$ and the
+residue of the state midpoint modulo $|w_N|$.
+
+\begin{lemma}[Exact $K$-grid last-input payoff]\label{lem:finite-state-rounding--grid-payoff}
+In the normalized $K$-grid experiment ($L=K$, units of $h=2D/K$) with
+$M\ge2$ and $w_N>0$, suppose a reachable state before step $N$ has error
+set $E$, closed hull $[\alpha,\beta]$, width $W=\beta-\alpha$, and
+midpoint $m=(\alpha+\beta)/2$. Define
+\[
+ \Phi_{K,w_N}(W,m)
+ :=\frac{W}{2}+\frac{w_N K}{2}
+  -\operatorname{dist}\!\left(m-\frac{w_N K}{2},\;w_N\Z\right).
+\]
+Then the worst-case normalized terminal cost from this state is at least
+$\Phi_{K,w_N}(W,m)$, with equality whenever $|m|\le w_N K/2$ (under an
+optimal choice of $y_N$). In particular,
+\[
+ \Phi_{K,w_N}(W,m)\ge\frac{W+w_N(K-1)}{2},
+\]
+with equality if and only if $m\equiv0\pmod{w_N}$ (for odd $K$) or
+$m\equiv w_N/2\pmod{w_N}$ (for even $K$).
+\uses{def:finite-state-rounding--weighted}
+\end{lemma}
+\begin{proof}
+For $x_N\in\{0,1,\ldots,(M-1)K\}$ and $y_N\in\{0,K,\ldots,(M-1)K\}$,
+$\sup_{e\in E}|e+w_N(x_N-y_N)|=W/2+|m+w_N x_N-w_N y_N|$. Since
+$w_N y_N\in w_N K\Z$,
+\[
+ \min_{y_N}|m+w_N(x_N-y_N)|
+ \ge\operatorname{dist}(m+w_N x_N,\,w_N K\Z)
+ =w_N\operatorname{dist}\!\left(\frac{m}{w_N}+x_N,\,K\Z\right),
+\]
+with equality for all $x_N\in\{0,\ldots,(M-1)K\}$ whenever
+$|m|\le w_N K/2$, because then
+$m+w_N x_N\in[-w_N K/2,\,w_N(M-1)K+w_N K/2]$. Put $\theta=m/w_N$. As
+$x_N$ ranges over $\{0,\ldots,K-1\}\subseteq\{0,\ldots,(M-1)K\}$,
+$\theta+x_N\pmod K$ visits all $K$ translates $\theta+j\pmod K$
+($0\le j<K$). The point of $\theta+\Z$ closest to $K/2$ lies at distance
+$\operatorname{dist}(\theta-K/2,\Z)\in[0,1/2]$ from $K/2$, so its
+distance to $K\Z$ is $\frac{K}{2}-\operatorname{dist}(\theta-K/2,\Z)$,
+and no other $j$ can lie farther from $K\Z$. Multiplying by $w_N$ gives
+$\Phi_{K,w_N}(W,m)$. Finally, $\operatorname{dist}(\cdot,w_N\Z)\le w_N/2$
+yields the universal lower bound and equality conditions.
+\end{proof}
+\uses{def:finite-state-rounding--weighted}
+
+\begin{proposition}[Parity collapse and even-$K$ congruence gap]\label{prop:finite-state-rounding--grid-examples}
+In normalized $K$-grid units ($L=K$, units of $h=2D/K$):
+\begin{enumerate}
+\item For $N=2$, $M\ge2$, $K=3$, and $w=(1,10)$, the exact minimax cost
+is $11$ for every state budget $S_1\ge1$.
+\item For $N=2$, $M=2$, $K=2$, $S_1=2$, and $w=(1,10)$, the universal
+minimum-over-$m$ lower bound of Lemma~\ref{lem:finite-state-rounding--grid-payoff} is $5$,
+whereas the exact minimax cost is $9$.
+\end{enumerate}
+\uses{def:finite-state-rounding--weighted,lem:finite-state-rounding--grid-payoff}
+\end{proposition}
+\begin{proof}
+For~(1), since $K=3$ is odd, $\operatorname{dist}(m-15,10\Z)
+=5-\operatorname{dist}(m,10\Z)$, so
+$\Phi_{3,10}(W,m)=W/2+10+\operatorname{dist}(m,10\Z)$. For the upper
+bound, even with $S_1=1$, rounding $x_1$ to the nearest multiple of $3$
+gives $e_1\in\{-1,0,1\}$ ($W=2,m=0$) and $\Phi_{3,10}(2,0)=11$. For the
+lower bound, consider the state receiving $x_1=1$, where
+$e_1(1)=1-y_1\le1$ and $e_1(1)\equiv1\pmod3$.
+\begin{itemize}
+\item If $W=0$, then $m=e_1(1)$. Either $e_1(1)\notin10\Z$, giving
+$\operatorname{dist}(m,10\Z)\ge1$ and $\Phi_{3,10}(0,m)\ge11$, or
+$e_1(1)\in10\Z$, in which case $e_1(1)\equiv1\pmod3$ and $e_1(1)\le1$
+force $e_1(1)\le-20$, so the prefix error satisfies
+$|e_1(1)|\ge20>11$.
+\item If $W=1$, the hull has integer endpoints $[\alpha,\alpha+1]$, so
+$m=\alpha+1/2$ and $\operatorname{dist}(m,10\Z)\ge1/2$, giving
+$\Phi_{3,10}(1,m)\ge1/2+10+1/2=11$.
+\item If $W\ge2$, then $\Phi_{3,10}(W,m)\ge2/2+10=11$.
+\end{itemize}
+
+For~(2), $K=2$ is even, so $\Phi_{2,10}(W,m)=W/2+10-\operatorname{dist}(m,10\Z)$.
+The universal bound $\frac{W+10(2-1)}{2}$ at $W=0$ equals $5$. For any
+encoder, $x_1\in\{0,1,2\}$ and $y_1\in\{0,2\}$ force
+$e_1\in\{-2,-1,0,1,2\}$ and $e_1(1)\in\{-1,1\}$. In the state receiving
+$x_1=1$: if $W=0$, then $m=\pm1$ and $\Phi_{2,10}(0,\pm1)=10-1=9$; if
+$W\ge1$, then $[\alpha,\beta]\subseteq[-2,2]$ implies
+$|m|\le2-W/2$, so $\operatorname{dist}(m,10\Z)=|m|\le2-W/2$ and
+$\Phi_{2,10}(W,m)\ge W/2+10-(2-W/2)=8+W\ge9$. Equality at $9$ is
+attained by sending $x_1=0\mapsto(y_1=2,s_1=1)$ ($E_1=\{-2\}$,
+$\Phi_{2,10}(0,-2)=8$) and $x_1\in\{1,2\}\mapsto(y_1=0,s_1=2)$
+($E_2=\{1,2\}$, $W=1,m=3/2$, $\Phi_{2,10}(1,3/2)=9$).
+\end{proof}
+\uses{def:finite-state-rounding--weighted,prop:finite-state-rounding--sign-prefix,lem:finite-state-rounding--grid-payoff}
+
+\begin{theorem}[Exact odd-$K$ stateless $K$-grid theorem]\label{thm:finite-state-rounding--odd-stateless}
+Let $N\ge1$, $M\ge2$, $K\ge1$ odd, $S_t=1$ for all $1\le t<N$, and
+$w\in\R^N$ arbitrary. Then
+\[
+ C_{\mathrm{grid}}^{(w)}=h\cdot\frac{K-1}{2}\sum_{t=1}^N|w_t|.
+\]
+\uses{def:finite-state-rounding--weighted,lem:finite-state-rounding--grid-payoff}
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{prop:finite-state-rounding--sign-prefix} assume $w_t\ge0$ and work in
+normalized $K$-grid units ($L=K$, factor $h$). For the lower bound, at
+each step $t<N$ the $K$ residues $w_t x_t\pmod{w_t K}$
+($x_t\in\{0,\ldots,K-1\}$) all enter the unique state, adding width at
+least $w_t(K-1)$ (Lemma~\ref{lem:finite-state-rounding--width} scaled by $w_t$). Hence before
+step $N$ the unique state has width $W\ge(K-1)\sum_{t=1}^{N-1}w_t$. If
+$w_N=0$, $\sup_{e\in E}|e|\ge W/2\ge\frac{K-1}{2}\sum_{t=1}^N w_t$; if
+$w_N>0$, Lemma~\ref{lem:finite-state-rounding--grid-payoff} gives normalized cost at least
+$\frac{W+w_N(K-1)}{2}\ge\frac{K-1}{2}\sum_{t=1}^N w_t$. For the upper
+bound, round every $x_t$ to the nearest $y_t\in\{0,K,\ldots,(M-1)K\}$;
+since $K$ is odd, $|x_t-y_t|\le(K-1)/2$, giving
+$|e_t|\le\frac{K-1}{2}\sum_{j=1}^t w_j$.
+\end{proof}
+\uses{def:finite-state-rounding--weighted,prop:finite-state-rounding--sign-prefix,lem:finite-state-rounding--width,lem:finite-state-rounding--grid-payoff}
+
+\begin{theorem}[Tight $K$-grid sandwich for bounded-decay weights]\label{thm:finite-state-rounding--grid-sandwich}
+For all $N\ge1$, $M\ge2$, $K\ge1$, $S_t\ge1$, and $w\in\R^N$,
+\[
+ C_{\mathrm{grid}}^{(w)}
+ \ge\frac{h}{2}\max_{1\le k\le N}\left(|w_k|(K-1)
+  +\sum_{t=1}^{k-1}|w_t|\left\lfloor\frac{K-1}{S_t}\right\rfloor\right).
+\]
+Moreover, if $w$ satisfies the bounded-decay
+condition~\eqref{eq:finite-state-rounding--bounded-decay} (in particular, if
+$|w_1|\le\cdots\le|w_N|$), then
+\[
+ C_{\mathrm{grid}}^{(w)}
+ \le C_{\mathrm{cont}}^{(w)}
+ =\frac{h}{2}\max_{1\le k\le N}\left(|w_k|K
+  +\sum_{t=1}^{k-1}|w_t|\frac{K}{S_t}\right),
+\]
+and the upper and lower bounds differ by at most
+$\frac{h}{2}\sum_{t=1}^N|w_t|$, which is at most a fraction
+$\frac{\min(N,\,\max(1,\max_{t<N}S_t))}{K}$ of $C_{\mathrm{cont}}^{(w)}$
+(hence $O(1/K)$ relative error for fixed $S_t$ or fixed $N$).
+\uses{def:finite-state-rounding--weighted,thm:finite-state-rounding--bounded-decay,lem:finite-state-rounding--grid-payoff}
+\end{theorem}
+\begin{proof}
+For the lower bound, assume $w_t\ge0$. At each step $t<k$, by pigeonhole
+some successor receives at least $\lceil K/S_t\rceil$ distinct residues
+in $w_t\Z/w_t K\Z$, adding diameter at least
+$w_t(\lceil K/S_t\rceil-1)=w_t\lfloor(K-1)/S_t\rfloor$. Combining with
+Lemma~\ref{lem:finite-state-rounding--grid-payoff} (or $W/2$ if $w_k=0$) and
+Proposition~\ref{prop:finite-state-rounding--sign-prefix}(1) gives the lower bound. For the
+upper bound, the $K$-grid is a subset of $[-A,A]$, so
+Theorem~\ref{thm:finite-state-rounding--bounded-decay} applies with $2D=hK$. Writing
+$K-1=q S_t+r$ with $0\le r<S_t$ gives
+$\frac{K}{S_t}-\lfloor\frac{K-1}{S_t}\rfloor=\frac{r+1}{S_t}\le1$, so
+the additive gap for each $k$ is at most
+$\frac{h}{2}(|w_k|+\sum_{t=1}^{k-1}|w_t|)\le\frac{h}{2}\sum_{t=1}^N|w_t|$.
+Finally, $C_{\mathrm{cont}}^{(w)}\ge\frac{hK}{2}|w_k|$ for every $k$
+gives $\frac{h}{2}\sum_{t=1}^N|w_t|\le\frac{N}{K}C_{\mathrm{cont}}^{(w)}$,
+and taking $k=N$ in $C_{\mathrm{cont}}^{(w)}$ gives
+$\frac{h}{2}\sum_{t=1}^N|w_t|\le\frac{\max(1,\max_{t<N}S_t)}{K}C_{\mathrm{cont}}^{(w)}$.
+\end{proof}
+\uses{def:finite-state-rounding--weighted,prop:finite-state-rounding--sign-prefix,thm:finite-state-rounding--bounded-decay,lem:finite-state-rounding--grid-payoff}
+
+The grid lower bound of Theorem~\ref{thm:finite-state-rounding--grid-sandwich} is not exact in
+general even for nondecreasing weights, because multi-step weighted
+residues can separate more inputs than the single-step pigeonhole bound
+detects.
+
+\begin{proposition}[$N=3$ product-grid obstruction]\label{prop:finite-state-rounding--product-grid}
+At $N=3$, $M=2$, $K=2$, $S_1=S_2=2$, and nondecreasing weights
+$w=(1,10,100)$, the grid width lower bound
+$\sum_{t=1}^2 w_t\lfloor(K-1)/S_t\rfloor$ vanishes, yet every encoder
+has a reachable state after step~2 of normalized width at least~$1$.
+\uses{def:finite-state-rounding--weighted}
+\end{proposition}
+\begin{proof}
+For $(x_1,x_2)\in\{0,1\}^2$ and $y_1,y_2\in\{0,2\}$, the four sets of
+attainable values of $e_2=(x_1-y_1)+10(x_2-y_2)$ are:
+\begin{align*}
+ (0,0)&:\;\{0,-2,-20,-22\}, &
+ (1,0)&:\;\{1,-1,-19,-21\},\\
+ (0,1)&:\;\{10,8,-10,-12\}, &
+ (1,1)&:\;\{11,9,-9,-11\}.
+\end{align*}
+These four sets are pairwise disjoint. Because $S_2=2<4$, by pigeonhole
+some state after step~2 receives at least two of the four input pairs
+$(x_1,x_2)$, hence contains two distinct integers and has width at
+least~$1$.
+\end{proof}
+\uses{def:finite-state-rounding--weighted}
+
+
+\section{Deterministic separation on prime-profile weights}\label{sec:finite-state-rounding--g28-separation}\ReaderFocus{thm:finite-state-rounding--g28-separation}
+
+We apply Theorem~\ref{thm:finite-state-rounding--weighted-lb} to the prime-profile weights of
+Chapter~\href{https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf\#nameddest=part.G28}{G28} \cite{finite-state-rounding--wn-one-bit-zero-recovery}, where primes $p$ are
+ordered increasingly on $\log p\in I=[9T/8,15T/8]$ with $\tau=3T/2$,
+$n=2\lfloor T/2\rfloor$, kernel $K_T=U_{T/16}^{*2}*U_{1/4}^{*n}$ (denoted
+$K$ in Chapter~\href{https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf\#nameddest=part.G28}{G28}, where $U_b$ is the uniform density on $[-b,b]$), and
+weights
+\[
+ w_x(p)=-t e^{-t/2-\ii xt}
+ \left(K_T(t-\tau)+\frac{8\ii x K_T'(t-\tau)-4K_T''(t-\tau)}{1+4x^2}\right),
+ \qquad t=\log p,
+\]
+with leading amplitude $A_p=t e^{-t/2}K_T(t-\tau)$.
+
+\begin{theorem}[Prime-profile regime and exponential deterministic--randomized separation]\label{thm:finite-state-rounding--g28-separation}
+Let $T>0$ be sufficiently large, and let $w_x(p)$ and $A_p$ be the
+prime-profile weights of Chapter~\href{https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf\#nameddest=part.G28}{G28} on $\log p\in I=[9T/8,15T/8]$.
+\begin{enumerate}
+\item The leading amplitude $A_p$ is strictly unimodal in $p$ on $I$:
+log-concave in $t=\log p$, rising from $0$ at $9T/8$ to a unique peak
+$t_*\in(9T/8,\tau)$, and strictly decreasing on every compact
+subinterval $J=[lT,r_0 T]$ with $11/8<l<r_0<13/8$. For any fixed state
+budget $S\ge2$, consecutive primes on any compact subinterval of the
+interior of $\operatorname{supp}(K_T(\cdot-\tau))$ satisfy
+$A_{p_{k+1}}/A_{p_k}=1-o(1)\ge1-1/S$. At frequencies $x\ne0$,
+$|\Re w_x(p)|$ oscillates repeatedly through~$0$.
+\item For real streams in $[-d,d]$, binary outputs $\pm d$ ($M=2$,
+$D=d$), and constant state budget $S\ge1$, the deterministic minimax
+cost $C_{\mathrm{det}}^{(w_0)}(S)$ for the zero-frequency weights
+$w_0(p)$ satisfies
+\[
+ C_{\mathrm{det}}^{(w_0)}(S)\ge\frac{d}{S}\sum_{\log p\in I}|w_0(p)|,
+\]
+where for every $\varepsilon>0$ and all sufficiently large $T$,
+\[
+ e^{(13/16-\varepsilon)T}
+ \ll_\varepsilon\sum_{\log p\in I}|w_0(p)|
+ \ll T^{-2}e^{\mu_* T},
+ \qquad
+ \mu_*:=\frac{13}{16}+\log\frac{\sinh(1/8)}{1/8}\approx 0.8151.
+\]
+Hence achieving $C_{\mathrm{det}}^{(w_0)}(S)=O(d)$ deterministically on
+arbitrary bounded real streams requires
+$S\gg_\varepsilon e^{(13/16-\varepsilon)T}$ states ($\Omega(T)$ bits of
+memory), whereas for fixed $d,H>0$ and failure parameter $u\ge1$ with
+$u=O(\log T)$, Theorem~\href{https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf\#nameddest=part.G28}{G28.6.1} of Chapter~\href{https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf\#nameddest=part.G28}{G28} achieves randomized
+uniform error $O_{d,H}(\sqrt{(u+\log T)/S})$ on the normalized profile
+over $[-H,H]$ with failure probability at most $e^{-u}$ using
+$S=\operatorname{poly}(\log T)$ states ($O(\log\log T)$ bits).
+\end{enumerate}
+\uses{def:finite-state-rounding--weighted,thm:finite-state-rounding--weighted-lb}
+\end{theorem}
+\begin{proof}
+For~(1), each uniform density $U_b$ is log-concave, so by the
+Pr\'ekopa--Leindler inequality their convolution $K_T$ is log-concave on
+the interior of its support. Hence
+$(\log A_p)''(t)=-t^{-2}+(\log K_T)''(t-\tau)<0$, proving strict
+unimodality. By symmetry $K_T'(0)=0$, so
+$(\log A_p)'(\tau)=\tau^{-1}-1/2<0$ for $T>4/3$, forcing $t_*<\tau$. On
+$J=[lT,r_0 T]$ ($11/8<l<r_0<13/8$), Chapter~\href{https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf\#nameddest=part.G28}{G28} gives
+$K_T(t-\tau)\gg1/T$ and $|K_T'(t-\tau)|=O(T^{-2})$, whence
+$(\log A_p)'(t)=t^{-1}-1/2+K_T'(t-\tau)/K_T(t-\tau)=-1/2+O(1/T)<0$ for
+all sufficiently large $T$; thus $t_*<lT$ and $A_p$ is strictly
+decreasing on $J$. By the Prime Number Theorem, consecutive primes on
+$I$ satisfy $\log(p_{k+1}/p_k)=o(1)$, so on any compact subinterval of
+the interior of $\operatorname{supp}(K_T(\cdot-\tau))$ where
+$|K_T'/K_T|=O(1)$, $A_{p_{k+1}}/A_{p_k}=1-o(1)\ge1-1/S$. For $x\ne0$,
+$\cos(x\log p)$ changes sign with period $\pi/|x|\ll T$, driving
+$|\Re w_x(p)|$ repeatedly near~$0$.
+
+For~(2), applying Theorem~\ref{thm:finite-state-rounding--weighted-lb} with $k$ equal to the
+last prime index and using $|w_0(p_{\max})|\ge|w_0(p_{\max})|/S$ gives
+$C_{\mathrm{det}}^{(w_0)}(S)\ge\frac{d}{S}\sum_{\log p\in I}|w_0(p)|$.
+On $J=[lT,r_0 T]$ ($11/8<l<r_0<13/8$), Chapter~\href{https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf\#nameddest=part.G28}{G28} gives
+$K_T(t-\tau)\gg1/T$ and $|K_T''(t-\tau)|=O(T^{-2})=o(K_T(t-\tau))$, so
+$|w_0(p)|\gg t e^{-t/2}/T=(\log p)/(T\sqrt{p})$. By the Prime Number
+Theorem ($\vartheta(X)=\sum_{p\le X}\log p\sim X$),
+\[
+ \sum_{\log p\in I}|w_0(p)|
+ \ge\sum_{\log p\in J}|w_0(p)|
+ \gg\frac{1}{T}\int_{lT}^{r_0 T}e^{-t/2}e^t\,\dd t
+ \asymp\frac{e^{r_0 T/2}}{T}.
+\]
+Letting $r_0\to13/8$ yields
+$\sum_{\log p\in I}|w_0(p)|\gg_\varepsilon e^{(13/16-\varepsilon)T}$.
+For the upper bound,
+$|w_0(p)|\le t e^{-t/2}(K_T(t-\tau)+4|K_T''(t-\tau)|)$. By the Laplace
+transform of $K_T$ from Chapter~\href{https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf\#nameddest=part.G28}{G28},
+\[
+ \int_{\R}e^{t/2}K_T(t-\tau)\,\dd t
+ =e^{3T/4}\!\left(\frac{\sinh(T/32)}{T/32}\right)^2
+  \!\left(\frac{\sinh(1/8)}{1/8}\right)^n
+ \asymp T^{-2}e^{\mu_* T}.
+\]
+Majorizing $|K_T''|$ by the nonnegative convolution
+$U_{T/16}^{*2}*U_{1/4}^{*(n-2)}*|U_{1/4}'|^{*2}$ (whose derivative is
+bounded by $U_{T/16}^{*2}*U_{1/4}^{*(n-3)}*|U_{1/4}'|^{*3}$, also
+$\asymp T^{-2}e^{\mu_* T}$) and applying partial summation against
+$\vartheta(e^t)\ll e^t$ gives
+$\sum_{\log p\in I}|w_0(p)|\ll T^{-2}e^{\mu_* T}$. Comparing with
+Theorem~\href{https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf\#nameddest=part.G28}{G28.6.1} of Chapter~\href{https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf\#nameddest=part.G28}{G28} completes the proof.
+\end{proof}
+\uses{def:finite-state-rounding--weighted,thm:finite-state-rounding--weighted-lb}
 
 \section{Conclusion and limits}\label{sec:finite-state-rounding--limits}\ReaderFocus{thm:finite-state-rounding--cost}
 
 The last input can test the uncertainty at a state because every
-earlier history admits every last input. On the grid, one extra unit
-of uncertainty can disappear in the final rounding down. In either
-case an encoder that preserves the midpoint of each storage cell
-matches the terminal lower bound throughout the stream.
+earlier history admits every last input. In the unweighted experiment,
+one extra unit of grid uncertainty can disappear in the final rounding
+down, and an encoder that preserves the midpoint of each storage cell
+matches the terminal lower bound throughout the stream. With public
+weights, the same weighted sigma--delta midpoint encoder remains minimax
+optimal throughout the bounded-decay regime
+$|w_t|\ge(1-1/S_{t-1})|w_{t-1}|$ (Theorem~\ref{thm:finite-state-rounding--bounded-decay}),
+which is sharp already at $N=3$, $S_1=S_2=2$
+(Theorem~\ref{thm:finite-state-rounding--phase-diagram} and
+Corollary~\ref{cor:finite-state-rounding--decreasing-contention}). Faster weight decay creates
+multi-scale state contention and, starting at $N=3$, $S_1=S_2=3$,
+genuine dependence on the output alphabet size $M$
+(Theorem~\ref{thm:finite-state-rounding--m-dependence}). Outside the bounded-decay regime for general $N\ge4$ and for general
+incommensurate weights on the $K$-grid, we give no closed-form minimax
+formulas beyond the dynamic program of Proposition~\ref{prop:finite-state-rounding--hull-dp}
+and the bottleneck bound of Theorem~\ref{thm:finite-state-rounding--bottleneck}.
 
-Chapter~\href{https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf\#nameddest=part.G28}{G28} \cite[\S\S G28.3 and G28.5]{finite-state-rounding--wn-one-bit-zero-recovery}
+Chapter~\href{https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf\#nameddest=part.G28}{G28} \cite[\S\S G28.3, G28.5, and Theorem~\href{https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf\#nameddest=part.G28}{G28.6.1}]{finite-state-rounding--wn-one-bit-zero-recovery}
 uses bounded prefix errors to control weighted sums on a public list
-of primes. The present lower bound concerns arbitrary scalar streams
-and the ordinary sum. It gives no memory lower bound for those
-arithmetic inputs or for a specified weighted statistic. Even a
-single state can follow a prescribed output sequence if the entire
-input stream is fixed in advance.
+of primes. Theorem~\ref{thm:finite-state-rounding--g28-separation} shows that for arbitrary
+bounded real streams weighted by the zero-frequency prime-profile
+weights of Chapter~\href{https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf\#nameddest=part.G28}{G28}, deterministic finite-state rounding requires
+exponentially many states ($\Omega(T)$ bits of memory) to achieve $O(d)$
+error, separating deterministic finite-state rounding from the
+randomized $O(\log\log T)$-bit algorithm of Theorem~\href{https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf\#nameddest=part.G28}{G28.6.1}. That lower
+bound still concerns arbitrary bounded streams; it gives no memory lower
+bound for fixed arithmetic inputs, since even a single state can follow
+a prescribed output sequence if the entire input stream is fixed in
+advance.
 {\microtypesetup{protrusion=false}
 \begin{thebibliography}{1}
+
+\bibitem{finite-state-rounding--abj22}
+Mikl{\'o}s Ajtai, Vladimir Braverman, T.~S. Jayram, Sandeep Silwal, Alec Sun,
+  David~P. Woodruff, and Samson Zhou.
+\newblock The white-box adversarial data stream model.
+\newblock In {\em PODS '22: International Conference on Management of Data},
+  pages 15--27. ACM, 2022.
+\newblock Numbering of
+  \href{https://arxiv.org/abs/2204.09136}{arXiv:2204.09136}.
+\newblock \href {https://doi.org/10.1145/3517804.3526228}
+  {\path{doi:10.1145/3517804.3526228}}.
 
 \bibitem{finite-state-rounding--quant}
 P.~T. Boufounos, L.~Jacques, F.~Krahmer, and R.~Saab.
@@ -251,6 +1202,13 @@ Ingrid Daubechies and Ron DeVore.
 \newblock \href {https://doi.org/10.4007/annals.2003.158.679}
   {\path{doi:10.4007/annals.2003.158.679}}.
 
+\bibitem{finite-state-rounding--kv23}
+Felix Krahmer and Anna Veselovska.
+\newblock Enhanced digital halftoning via weighted sigma-delta modulation.
+\newblock {\em SIAM Journal on Imaging Sciences}, 16(3):1727--1761, 2023.
+\newblock \href {https://doi.org/10.1137/22m151786x}
+  {\path{doi:10.1137/22m151786x}}.
+
 \bibitem{finite-state-rounding--wn-one-bit-zero-recovery}
 Tavis Rudd.
 \newblock {One-Bit Recovery of Zeros and Prime-Square Poles from One Block}.
@@ -262,7 +1220,13 @@ Tavis Rudd.
 \bibitem{finite-state-rounding--wang}
 Yichuan Wang.
 \newblock Tight streaming lower bounds for deterministic approximate counting.
-\newblock \href{https://arxiv.org/abs/2406.12149v1}{arXiv:2406.12149v1}, 2024.
+\newblock In {\em Proceedings of the 2025 Annual ACM-SIAM Symposium on Discrete
+  Algorithms (SODA)}, pages 2076--2094, 2025.
+\newblock Numbering of preprint
+  \href{https://arxiv.org/abs/2406.12149v1}{arXiv:2406.12149v1}; journal
+  version in \emph{ACM Trans. Algorithms} (2026), doi:10.1145/3821634.
+\newblock \href {https://doi.org/10.1137/1.9781611978322.66}
+  {\path{doi:10.1137/1.9781611978322.66}}.
 
 \end{thebibliography}
 }
