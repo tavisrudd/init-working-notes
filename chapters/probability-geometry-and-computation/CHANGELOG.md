@@ -1,5 +1,9 @@
 # Probability, Geometry, and Computation: changes
 
+## v0.206.0
+
+- Added Lipschitz Data on Finitely Many Points at Critical Smoothness. In even dimension d, 1-Lipschitz data on j points for the sup distance extend with derivatives of order 1 + d/2 of L² norm at most a dimensional constant times √j, whatever the distances between the points, and the growth √j is sharp.
+
 ## v0.205.0
 
 - Extended Two Visits to a Hidden Spectral Law. For three ranks, at most fifteen points under the null and two sizes per run, the chapter gives the exponential rate at which the optimal gain approaches its supremum. The cap is the ceiling of δ^(−1/5) for squared order-one Wasserstein separation δ. The expected cut bound under every null is Cδ^(−2), with the small-separation limit taken before C grows.

@@ -15,7 +15,7 @@ Tavis Rudd · Working notes · December 2026
 **[Search the table of theorems](https://tavisrudd.github.io/init-working-notes/theorems.html)**
 
 - **[Part A. Statistics and Information](#part-a-statistics-and-information)** · 89 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/statistics-and-information.pdf)
-- **[Part B. Probability, Geometry, and Computation](#part-b-probability-geometry-and-computation)** · 62 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf)
+- **[Part B. Probability, Geometry, and Computation](#part-b-probability-geometry-and-computation)** · 63 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf)
 - **[Part C. Voting, Ranking and Games](#part-c-voting-ranking-and-games)** · 29 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/voting-ranking-and-games.pdf)
 - **[Part D. Positivity and Hidden Structure](#part-d-positivity-and-hidden-structure)** · 59 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/positivity-and-hidden-structure.pdf)
 - **[Part E. Categories, Logic and Discrete Structures](#part-e-categories-logic-and-discrete-structures)** · 28 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/categories-and-discrete-structures.pdf)
@@ -24,7 +24,7 @@ Tavis Rudd · Working notes · December 2026
 - **[Part H. Observation, Inference and Dynamics](#part-h-observation-inference-and-dynamics)** · 26 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf)
 - **[Part Z. Syntheses and Compressions](#part-z-syntheses-and-compressions)** · 4 chapters
 
-354 chapters in all.
+355 chapters in all.
 <!-- end -->
 
 [TeX source](main.tex) · [Build](#build)
@@ -192,6 +192,7 @@ This volume collects theorems with complete proofs, one topic to a chapter. Each
 60. **[The Exact Cost of Finite-State Rounding](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf#page=1115).** For deterministic immediate rounding with a free clock and only private state as memory, we give the exact worst-case cost for final and prefix sums. On the full interval between equally spaced output levels, each storage step adds half the spacing divided by its state budget. We give the correction for uniform subdivisions.
 61. **[Two Visits to a Hidden Spectral Law](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf#page=1119).** For conditionally independent draws from a random law on at most s sorted n-tuples in the unit interval, the total variation distance from drawing under independent copies, measured using counts at k = min(n, 1 + ⌊log₂ s⌋) fresh recorded independent uniform cuts per draw, bounds the expected 2kth power of the order-k Wasserstein distance between independent copies in the sup metric up to a factor depending only on s.
 62. **[Finite Tests for Weyl Sampling](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf#page=1188).** For fresh independent draws from a changed law of n folded angles, tests of products of normalized cosine sums through frequency Cn² suffice to retain the classical Weyl decoder’s one-bit sample bounds under the stated accuracy conditions.
+63. **[Lipschitz Data on Finitely Many Points at Critical Smoothness](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf#page=1207).** In even dimension d, every function on j points of ℝᵈ that is 1-Lipschitz for the sup distance has a smooth extension whose derivatives of order 1 + d/2 have L² norm at most a dimensional constant times √j, whatever the distances between the points, and the growth √j is sharp.
 
 ### Part C. Voting, Ranking and Games
 
