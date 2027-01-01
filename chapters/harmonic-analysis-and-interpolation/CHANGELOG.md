@@ -1,5 +1,12 @@
 # Harmonic Analysis and Interpolation: changes
 
+## v0.223.0
+
+- Added Single Layers Detect Green Kernel Order. For bounded measurable nonnegative densities on the unit string with free left and fixed right ends, the chapter characterizes pointwise Green dominance over all common bounded measurable nonnegative backgrounds and positive scales on jointly subcritical pairs by subcriticality preservation over all positive scales and single rectangular backgrounds of arbitrary positive height and width below any fixed positive ceiling.
+- Added Sharp Width for Finite Differences. For each positive integer m and finite sequences of real Hilbert space vectors paired with unit directions, dimension m suffices for the directions without increasing any Hilbert–Schmidt norm of the order m forward differences of the outer products. A common upper bound can force dimension m.
+- Added Continuous Families of Factors at a Zero. For integers d ≥ 1 and 0 ≤ k ≤ m−1, a continuous Cᵏ family of ℝᵈ-valued factors of x²ᵐ on [−1,1] indexed by a nonempty compact metric space admits uniform Cᵏ approximation by continuous C∞ families of factors exactly when the endpoint maps of the quotient by xᵐ are homotopic in the unit sphere.
+- Added Stability of the Narrow Layer Test. For fixed positive exponent and sufficiently small width, the chapter gives the least loss in the difference of maximal means over normalized free column powers (including the uniform limit) and normalized critical layer powers through the last radius of linearity. The radius is a lower bound on the L¹ distance of measurable [0,1]-valued tests on the unit interval from the optimal upper tail.
+
 ## v0.220.0
 
 - Added Two Smooth Squares on a Line or Circle. Every smooth nonnegative function on an open real interval or a circle is a sum of two squares of smooth real functions.

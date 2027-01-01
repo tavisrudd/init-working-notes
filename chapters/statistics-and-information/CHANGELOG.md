@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.223.0
+
+- Added stability estimates for squared block norms on real unit lines in dimension $r\ge3$ under independent Haar rotations with at least one nonsingleton block per setting.
+
 ## v0.222.0
 
 - Added Deletion Costs Under Rare Scan Conditioning. For M independent uniform points on a circle of integer length n → ∞, let S be the minimum open unit arc count and B the fewest deletions leaving nonempty survivors with gaps at most one but no nonnegative uniform quadrature through trigonometric degree n−1 (∞ if impossible) and take a nonnegative integer k below λ = M/n with δ = 1−k/λ, v = Mδ exp(−λ)λᵏ/k!, λ/(log n)² → a ∈ (0,∞), λδ² → ∞, v → ∞ and δv^(1/5) log log n → 0, so that given S above k the scaled cost δ(av/960)^(1/5)(B−S) tends to the unit Weibull law of shape five.
