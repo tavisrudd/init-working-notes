@@ -47,12 +47,22 @@ function readerLink(href, text) {
   a.textContent = text;
   return a;
 }
+/* The pages are written with links to the PDF. Send the title of a chapter to its entry page, and keep the PDF for its preview. */
+function toEntryPage(link, slug) {
+  link.dataset.pdf = link.getAttribute('href');
+  link.href = `chapter/${slug}/`;
+}
 function setupReaderLinks() {
   for (const row of document.querySelectorAll('.entry > a.row')) {
     const href = readerAddress(row.getAttribute('href'), row.dataset.slug);
-    if (href) row.after(readerLink(href, 'Read →'));
+    if (!href) continue;
+    row.after(readerLink(href, 'Read →'));
+    toEntryPage(row, row.dataset.slug);
   }
+  for (const badge of document.querySelectorAll('a.ch-badge[data-slug]')) toEntryPage(badge, badge.dataset.slug);
   for (const body of document.querySelectorAll('.theorem-table tbody')) {
+    const title = body.querySelector('th a');
+    if (title) toEntryPage(title, body.id);
     for (const row of body.querySelectorAll('tr[data-kind]')) {
       const page = row.querySelector('.page');
       const href = readerAddress(page.getAttribute('href'), body.id);
@@ -153,8 +163,14 @@ function setupHoverPreviews() {
 
     const linksBox = tip.querySelector('.preview-links');
     linksBox.replaceChildren();
-    const pdfHref = link.getAttribute('href');
+    const pdfHref = link.dataset.pdf || link.getAttribute('href');
     const readHref = readerAddress(pdfHref || '', link.dataset.slug);
+    if (link.dataset.pdf) {
+      const c = document.createElement('a');
+      c.href = link.getAttribute('href');
+      c.textContent = 'Chapter page →';
+      linksBox.append(c);
+    }
     if (readHref) {
       const r = document.createElement('a');
       r.href = readHref;
@@ -310,8 +326,19 @@ function setupChapterFilter() {
     };
   }
   for (const g of items) g.details.addEventListener('toggle', updateToggle);
+  // An entry page links its keywords here, as in ./?q=word.
+  input.value = new URLSearchParams(location.search).get('q') || input.value;
   input.addEventListener('input', filter);
   filter();
+  // The README links to a part, as in ./#part-a.
+  const openPart = () => {
+    const row = /^#part-[a-z]$/.test(location.hash) && document.querySelector(location.hash);
+    if (!row) return;
+    row.querySelector('details').open = true;
+    row.scrollIntoView();
+  };
+  openPart();
+  addEventListener('hashchange', openPart);
 }
 
 /* The table of theorems. A page made before this function has its own filter, and its form is already shown. */

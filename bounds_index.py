@@ -412,7 +412,7 @@ def render(old=''):
     doi = f' · <a href="https://doi.org/{volume["doi"]}">doi:{volume["doi"]}</a>' if volume.get('doi') else ''
     return (
         '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
-        # The same policy and hashes stand in read.html, build.py and theorem_index.html.in.
+        # The same policy and hashes stand in read.html, pages.py, chapter_pages.py and theorem_index.html.in.
         f'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\' {SITE}assets/; '
         f'style-src \'self\' {SITE}assets/ \'unsafe-inline\'; font-src \'self\' {SITE}assets/; img-src \'self\' data:; '
         'connect-src \'self\'; base-uri \'none\'; form-action \'none\'">\n'

@@ -27,17 +27,16 @@ const SWITCHES = {em: 'em', it: 'em', itshape: 'em', bf: 'strong', bfseries: 'st
 // Commands that print nothing here, with the number of arguments to drop.
 const SILENT = {noindent: 0, centering: 0, raggedright: 0, smallskip: 0, medskip: 0, bigskip: 0, leavevmode: 0, allowbreak: 0,
   nopagebreak: 0, newpage: 0, clearpage: 0, pagebreak: 0, linebreak: 0, hfill: 0, arraybackslash: 0, relax: 0, qedhere: 0, qed: 0,
-  begingroup: 0, endgroup: 0, newblock: 0, microtypesetup: 1, setlength: 2, hspace: 1, vspace: 1, evidence: 1, uses: 1,
-  proves: 1, ReaderPartOf: 1, ReaderCites: 1, ReaderFocus: 1, ReaderPlate: 1, ReaderInteractive: 1, ReaderFormerly: 1,
+  begingroup: 0, endgroup: 0, newblock: 0, microtypesetup: 1, setlength: 2, hspace: 1, vspace: 1, evidence: 1, ReaderPlate: 1, ReaderInteractive: 1, ReaderFormerly: 1,
   ReaderScope: 2, ReaderScopeEnd: 0};
 const BASE_MACROS = {'\\Q': '\\mathbb Q', '\\R': '\\mathbb R', '\\C': '\\mathbb C', '\\Z': '\\mathbb Z', '\\E': '\\mathbb E',
   '\\dd': '\\mathrm d', '\\ii': '\\mathrm i', '\\ensuremath': '#1'};
 const PAR = {par: true};
 
 const escapeHtml = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-// A % in a web address is no comment.
 // Only web addresses become links.
 const webLink = (url, text, cls = '') => /^https?:\/\//i.test(url) ? `<a${cls} href="${escapeHtml(url)}">${text}</a>` : text;
+// A % in a web address is no comment.
 const stripComments = s => s.replace(/\\(?:url|path|href\s*)\{[^}\n]*\}|(^|[^\\])%[^\n]*(?:\n[ \t]*|$)/gm,
   (all, before) => before === undefined ? all : before);
 const roman = n => ['', 'i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x', 'xi', 'xii', 'xiii', 'xiv', 'xv', 'xvi'][n] || String(n);
@@ -176,8 +175,25 @@ function convert(source, chapter, katex, symbolSource = '') {
     if (labels[label]) problem('label twice: ' + label);
     labels[label] = {...current};
     chain[chain.length - 1].names.push(label);
+    if (!inProof) owner = {label, proof: false};
     return `<a class="anchor" id="${escapeHtml(label)}"></a>`;
   };
+  // The links of the results, from the macros of reader-annotations.tex. Each belongs to the last label before it,
+  // or to the proof that it stands in or after. What a statement names is its context, and what a proof names it uses.
+  const links = {}, titles = {};
+  let owner = null, inProof = false;
+  function annotate(macro, raw) {
+    const keys = raw.split(',').map(key => local(key.trim())).filter(Boolean);
+    if (macro === 'proves') { owner = {label: keys[0], proof: true}; return; }
+    if (!owner?.label || !keys.length) return;
+    const node = links[owner.label] ??= {uses: [], context: [], sources: [], partOf: '', focus: ''};
+    if (macro === 'ReaderPartOf') node.partOf = keys[0];
+    else if (macro === 'ReaderFocus') node.focus = keys[0];
+    else {
+      const list = macro === 'ReaderCites' ? node.sources : THEOREMS[labels[owner.label]?.kind] && !owner.proof ? node.context : node.uses;
+      for (const key of keys) if (key !== owner.label && !list.includes(key)) list.push(key);
+    }
+  }
 
   /* Displays. A number is given to each row that LaTeX would number. */
   function display(env, body) {
@@ -343,7 +359,9 @@ function convert(source, chapter, katex, symbolSource = '') {
       const text = block(body);
       leave();
       statement = place;
-      const head = `<span class="head"><b>${THEOREMS[name]} ${num}</b>${note ? ` (${inline(note)})` : ''}.</span>`;
+      if (!inProof) owner = place.names.length ? {label: place.names[0], proof: false} : null;
+      if (note) titles[id] = inline(note);
+      const head =`<span class="head"><b>${place.names.length ? `<a class="self" href="#${escapeHtml(place.names[0])}">${THEOREMS[name]} ${num}</a>` : `${THEOREMS[name]} ${num}`}</b>${note ? ` (${inline(note)})` : ''}.</span>`;
       current = saved;
       if (name === 'theorem') toc.push({level: 3, num: `Theorem ${num}`, html: note ? inline(note) : '', id});
       return {html: `<div class="theorem ${name}${UPRIGHT.has(name) ? ' upright' : ''}" id="${id}" data-dest="theorem.${num}">${runIn(head, text)}</div>`};
@@ -353,9 +371,13 @@ function convert(source, chapter, katex, symbolSource = '') {
         const note = takeOption(), symbol = macros['\\qedsymbol'];
         const named = [...(note + ' ' + (/\\proves\s*\{[^}]*\}/.exec(body)?.[0] ?? '')).matchAll(/\\(?:ref|proves)\s*\{([^}]*)\}/g)].map(m => local(m[1].trim()));
         const leave = within({names: [], proofOf: named.length ? named : statement ? [statement] : []});
+        const outer = inProof, proved = named[0] ?? statement?.names[0];
+        owner = proved ? {label: proved, proof: true} : null;
+        inProof = true;
         const text = block(body), sign = macros['\\qedsymbol'] !== symbol ? inline(macros['\\qedsymbol']) : '∎';
         if (symbol === undefined) delete macros['\\qedsymbol']; else macros['\\qedsymbol'] = symbol;
         leave();
+        inProof = outer;
         const html = runIn(`<em class="head">${note ? inline(note) : 'Proof'}.</em>`, text).trimEnd();
         const end = `<span class="qed" title="End of proof">${sign}</span>`;
         return {html: `<div class="proof">${html.endsWith('</p>') ? html.slice(0, -4) + end + '</p>' : html + end}</div>`};
@@ -506,6 +528,7 @@ function convert(source, chapter, katex, symbolSource = '') {
           break;
         }
         case 'label': out.push(setLabel(arg())); break;
+        case 'uses': case 'proves': case 'ReaderCites': case 'ReaderFocus': case 'ReaderPartOf': annotate(name, arg()); break;
         case 'ref': out.push(reference(arg(), false)); break;
         case 'eqref': out.push(reference(arg(), true)); break;
         case 'cite': {
@@ -577,6 +600,8 @@ function convert(source, chapter, katex, symbolSource = '') {
     if (level === 1) { chain = [place]; firstSection ??= place; } else if (level === 2) chain = [chain[0], place];
     const html = inline(raw);
     toc.push({level, num, html, id});
+    titles[id] = html;
+    owner = null;
     out.push({html: `<h${level + 1} id="${id}">${num ? `<span class="num">${num}</span> ` : ''}${html}</h${level + 1}>`});
   }
 
@@ -674,7 +699,7 @@ function convert(source, chapter, katex, symbolSource = '') {
   const isFormula = s => /\\[a-zA-Z]/.test(s) && !/\$|\\\(/.test(s) && !/[a-zA-Z]{3}/.test(s.replace(/\\[a-zA-Z]+(?:\{[a-zA-Z]*\})?/g, ''));
   const phrase = s => settle(inline(isFormula(s) ? `$${s}$` : s));
   const meaning = (entry, k) => ({title: entry.title, kind: phrase(entry.kind), meaning: phrase(entry.meaning), limits: phrase(entry.limits),
-    form: typeset(entry.forms[0], false), source: entry.source, origin: originOf(entry.source), section: sectionOf[entry.scope] ?? null, scope: entry.scope, id: k});
+    form: typeset(entry.forms[0], false), source: entry.source, origin: originOf(entry.source), frame: originOf(entry.scope).replace(/^./, c => c.toUpperCase()), section: sectionOf[entry.scope] ?? null, scope: entry.scope, id: k});
   function originOf(label) {
     const l = labels[label.replace(/^proof-/, '')];
     if (!l) return '';
@@ -682,7 +707,15 @@ function convert(source, chapter, katex, symbolSource = '') {
   }
   const lost = [...places.keys()].filter(name => !(name in sectionOf));
   chain = [];
-  return {title: settle(title), html, toc: toc.map(t => ({...t, html: settle(t.html)})), labels, bib, errors, formulas: cache.size, drawings, unmarked, lost,
+  for (const id of Object.keys(titles)) titles[id] = settle(titles[id]);
+  // Keep the links whose two ends are here.
+  for (const [from, node] of Object.entries(links)) {
+    if (!labels[from]) { problem('links of ' + from); delete links[from]; continue; }
+    for (const key of [...node.uses, ...node.context, node.partOf, node.focus]) if (key && !labels[key]) problem(`link from ${from} to ${key}`);
+    // The bibliography holds only the sources that the text cites, so a source named in an annotation can be missing.
+    node.uses = node.uses.filter(key => labels[key]); node.context = node.context.filter(key => labels[key]); node.sources = node.sources.filter(key => bib[key]);
+  }
+  return {links, titles, title: settle(title), html, toc: toc.map(t => ({...t, html: settle(t.html)})), labels, bib, errors, formulas: cache.size, drawings, unmarked, lost,
     symbols, define: k => meaning(symbols[k], k), sectionOf, inline: tex => settle(inline(tex))};
 }
 
@@ -730,13 +763,26 @@ async function show() {
   document.title = `${chapter.code} · ${plain.textContent}`;
   $('#part').textContent = `Part ${volume.letter}. ${volume.title} · Chapter ${chapter.code}`;
   $('#title').innerHTML = $('#running-title').innerHTML = result.title;
+  // As in the main Reader, the title in the head leads to the entry page.
+  Object.assign($('.overview'), {href: `chapter/${slug}/`, title: 'The page of this chapter'});
   $('#pdf').href = dest(part === SYNTHESIS ? '' : `part.${chapter.code}`);
   $('#tex').href = `assembled/${part}/${slug}.tex`;
   $('#table').href = `theorems.html#${slug}`;
   $('#actions').hidden = false;
   article.innerHTML = result.html;
-  $('#contents-links').innerHTML = `<a class="level-1" href="#title">Title and abstract</a>` + result.toc.map(t =>
-    `<a class="level-${t.level}" href="#${t.id}">${t.num ? `<span class="num">${t.num}</span> ` : ''}${t.html}</a>`).join('');
+  // An address names a label, which stays when the chapter changes. A heading without one has only its place.
+  const labelOf = Object.fromEntries(Object.entries(result.labels).reverse().map(([label, l]) => [l.box, label]));
+  for (const heading of article.querySelectorAll('h2[id], h3[id], h4[id]')) {
+    const a = document.createElement('a');
+    a.className = 'permalink';
+    a.href = '#' + (labelOf[heading.id] ?? heading.id);
+    a.title = 'Permalink to ' + heading.textContent;
+    a.setAttribute('aria-label', a.title);
+    a.textContent = '#';
+    heading.prepend(a);
+  }
+  $('#contents-links').innerHTML = `<a class="level-1" href="#title" data-id="title">Title and abstract</a>` + result.toc.map(t =>
+    `<a class="level-${t.level}" href="#${escapeHtml(labelOf[t.id] ?? t.id)}" data-id="${t.id}">${t.num ? `<span class="num">${t.num}</span> ` : ''}${t.html}</a>`).join('');
   $('#bar').hidden = false;
   // Links stop below the head, which stays on the screen.
   const measure = () => document.documentElement.style.setProperty('--head', $('#head').offsetHeight + 'px');
@@ -748,11 +794,9 @@ async function show() {
   const at = volume.slugs.indexOf(slug), near = [[at - 1, '← '], [at + 1, '']];
   $('#near').innerHTML = near.map(([k, arrow]) => volume.slugs[k]
     ? `<a href="read.html?c=${part}/${volume.slugs[k]}">${arrow}Chapter ${volume.letter}${k + 1}${arrow ? '' : ' →'}</a>` : '<span></span>').join('');
-  drawAll(result, dest);
+  reading.pane = companion(result);
   previews(result);
-  notation(result);
-  jump();
-  addEventListener('hashchange', jump);
+  navigation(drawAll(result, dest));
   follow();
   otherChapters();
   disclosure();
@@ -768,18 +812,89 @@ function headingOf(mark) {
   return before && /^H[2-4]$/.test(before.tagName) ? before : mark.parentElement.tagName === 'P' && mark.parentElement.firstElementChild === mark
     && /^H[2-4]$/.test(mark.parentElement.previousElementSibling?.tagName ?? '') ? mark.parentElement.previousElementSibling : mark;
 }
-function jump() {
-  document.querySelector('.reached')?.classList.remove('reached');
-  const found = location.hash.length > 1 && target(location.hash);
+
+/* ---- Navigation. Links do here what they do in the main Reader (papers/site/readers/desk.js). ---- */
+
+// held: the place that was opened. The pane stays on it until the reader moves the text.
+const reading = {pane: null, held: null, destination: null, hidePreview() {}};
+
+function jumpTo(id) {
+  const found = target('#' + id);
   if (!found) return;
-  found.scrollIntoView();
-  found.classList.add('reached');
+  scrollTo(0, found.id === 'title' ? 0 : Math.max(0, found.getBoundingClientRect().top + scrollY - $('#head').offsetHeight - 20));
+  reading.destination = id;
+  hold(id);
+}
+function hold(id) {
+  const el = id && target('#' + id), label = el && reading.pane.labelAt(el);
+  reading.held = label ? {id, el, label} : null;
+  reading.pane.follow();
+}
+const snapshot = () => ({reader: true, y: Math.round(scrollY), held: reading.held?.id ?? '', pane: reading.pane.save()});
+/* Each step can be undone with the Back button: the place in the text and what the pane shows. */
+function visit(action) {
+  const before = snapshot();
+  reading.destination = null;
+  action();
+  const address = new URL(location.href);
+  if (reading.destination !== null) address.hash = reading.destination === 'title' ? '' : reading.destination;
+  const after = snapshot();
+  if (address.href === location.href && JSON.stringify(before) === JSON.stringify(after)) return;
+  history.replaceState(before, '', location.href);
+  history.pushState(after, '', address);
+}
+function restore(state) {
+  reading.hidePreview();
+  scrollTo(0, state.y);
+  reading.pane.restore(state.pane);
+  hold(state.held);
+}
+function navigation(drawn) {
+  history.scrollRestoration = 'manual';
+  const first = history.state;
+  const start = () => { if (first?.reader) restore(first); else if (location.hash.length > 1) jumpTo(decodeURIComponent(location.hash.slice(1))); };
+  start();
+  // Fonts and drawings move the text when they arrive. Take the place again, unless the reader has moved on.
+  let moved = false;
+  for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown', 'popstate']) addEventListener(type, () => { moved = true; }, {capture: true, once: true, passive: true});
+  Promise.all([drawn, document.fonts.ready]).then(() => { if (!moved) start(); });
+  addEventListener('popstate', event => { if (event.state?.reader) restore(event.state); });
+  addEventListener('hashchange', () => { if (!history.state?.reader && location.hash.length > 1) jumpTo(decodeURIComponent(location.hash.slice(1))); });
+  addEventListener('pagehide', () => history.replaceState(snapshot(), '', location.href));
+
+  const release = () => { reading.held = null; };
+  addEventListener('wheel', event => { if (event.deltaY && !event.ctrlKey && !event.target.closest?.('#companion')) release(); }, {passive: true});
+  addEventListener('touchmove', event => { if (!event.target.closest?.('#companion')) release(); }, {passive: true});
+  addEventListener('pointerdown', event => { if (event.target === document.documentElement) release(); });
+  addEventListener('keydown', event => {
+    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key) && !event.target.closest?.('#companion,.contents-menu,input,select,button')) release();
+  });
+
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const a = event.target.closest('a'), symbol = !a && event.target.closest('#chapter [data-symbol]');
+    if (symbol && !getSelection().toString()) { reading.hidePreview(); visit(() => reading.pane.symbol(Number(symbol.dataset.symbol))); return; }
+    if (!a) return;
+    reading.hidePreview();
+    const href = a.getAttribute('href') ?? '';
+    if (href[0] !== '#' || href.length < 2) return;
+    const id = decodeURIComponent(href.slice(1));
+    if (!target('#' + id)) return;
+    event.preventDefault();
+    if (a.closest('#contents-links')) $('#contents').focus({preventScroll: true});
+    // The number of a statement opens its connections. Other references in the text open beside it, and the text stays.
+    // Links in a display, in the pane and in the menus go to the place itself.
+    const inText = a.closest('#chapter') && !a.closest('.display') && !a.matches('.permalink,.note,[href^="#noteref-"]');
+    if (!inText) visit(() => jumpTo(id));
+    else if (a.matches('.self')) visit(() => { jumpTo(id); reading.pane.tab('links'); });
+    else visit(() => reading.pane.reference(id));
+  });
 }
 
 /* The section that is on the screen, for the bar and the list of the notation. */
 const follower = {id: '', call: []};
 function follow() {
-  const links = new Map([...document.querySelectorAll('#contents-list a')].map(a => [a.getAttribute('href').slice(1), a]));
+  const links = new Map([...document.querySelectorAll('#contents-list a')].map(a => [a.dataset.id, a]));
   const places = [...links.keys()].map(id => document.getElementById(id)).filter(e => e && /^H[1-3]$/.test(e.tagName));
   let waiting = false;
   const update = () => {
@@ -880,23 +995,234 @@ function card(entry, full = true) {
   return box;
 }
 
-/* The notation of the section on the screen. */
-function notation(result) {
-  const pane = $('#notation'), button = $('#notation-button'), body = $('#notation-list');
-  if (!result.symbols.length) { button.hidden = true; return; }
-  const entries = result.symbols.map((s, k) => ({k, section: result.sectionOf[s.scope] ?? null, title: s.title}));
+/* The pane beside the text, or over it on a small screen, with the tabs of the main Reader. */
+function companion(result) {
+  const pane = $('#companion'), button = $('#companion-button'), scroller = $('#companion-scroll'), tabs = [...pane.querySelectorAll('[data-tab]')];
   const wide = matchMedia('(min-width: 1200px)');
-  let wanted = null;
-  try { wanted = localStorage.getItem('working-notes:notation'); } catch {}
+  const store = (key, value) => { try { if (value === undefined) return localStorage.getItem('working-notes:' + key); localStorage.setItem('working-notes:' + key, value); } catch {} return null; };
   const set = (open, save) => {
     pane.hidden = !open;
-    document.querySelector('.reader').classList.toggle('with-notation', open);
+    document.querySelector('.reader').classList.toggle('with-companion', open);
     button.setAttribute('aria-expanded', String(open));
-    if (save) try { localStorage.setItem('working-notes:notation', open ? 'on' : 'off'); } catch {}
+    if (save) store('companion', open ? 'on' : 'off');
   };
+  // mode: the open tab. back: the tab to which a reference returns.
+  let mode = 'links', back = 'links';
+  const tab = name => {
+    mode = name;
+    if (name !== 'reference') back = name;
+    for (const b of tabs) { b.setAttribute('aria-pressed', String(b.dataset.tab === name)); $('#' + b.dataset.tab).hidden = b.dataset.tab !== name; }
+    scroller.scrollTop = 0;
+  };
+  const reveal = name => { if (pane.hidden) set(true, false); tab(name); };
+  const list = notation(result), web = connections(result, {
+    reveal, back: () => ({words: `← Back to ${back === 'links' ? 'Connections' : 'Notation'}`, tab: () => tab(back), run: () => visit(() => { tab(back); web.follow(); })}),
+  });
+  for (const b of tabs) b.onclick = () => visit(() => {
+    if (b.dataset.tab === 'reference') web.again(); else { tab(b.dataset.tab); store('tab', b.dataset.tab); web.follow(); }
+  });
+  button.onclick = () => set(pane.hidden, true);
+  $('#companion-close').onclick = () => { set(false, true); button.focus(); };
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !event.defaultPrevented && !wide.matches && !pane.hidden) set(false, false); });
+  tab(store('tab') === 'notation' ? 'notation' : 'links');
+  set(wide.matches && store('companion') !== 'off', false);
+  return {
+    ...web, tab: reveal,
+    // A symbol opens in the list of the notation if that is on the screen, and by itself otherwise.
+    symbol(k) { if (pane.hidden || mode !== 'notation' || !list.reveal(k, scroller)) web.symbol(k); },
+    save: () => ({open: !pane.hidden, mode, back, top: scroller.scrollTop, ...web.save()}),
+    restore(state) { web.restore(state); set(state.open, false); tab(state.back); tab(state.mode); scroller.scrollTop = state.top; },
+  };
+}
+
+const KINDS = {equation: 'Equation', figure: 'Figure', table: 'Table', item: 'Item', part: 'Chapter'};
+/* What a link names: its number, its title and a copy of what stands there. */
+function describe(id, result) {
+  const found = target('#' + id);
+  if (!found) return null;
+  const clone = e => {
+    const copy = e.cloneNode(true);
+    for (const x of copy.querySelectorAll('.permalink')) x.remove();
+    for (const x of [copy, ...copy.querySelectorAll('[id]')]) x.removeAttribute('id');
+    return copy;
+  };
+  const own = Object.values(result.labels).find(l => l.box === (found.closest('.theorem,.display,figure') ?? found).id) ?? result.labels[id];
+  let label = '', title = result.titles[found.id] ?? '', copy = [clone(found)];
+  if (/^H[2-4]$/.test(found.tagName)) {
+    const num = found.querySelector(':scope > .num')?.textContent;
+    label = num ? 'Section ' + num : '';
+    // A section opens with its first paragraph.
+    let next = found.nextElementSibling;
+    while (next?.matches('h2,h3,h4,.anchor')) next = next.nextElementSibling;
+    copy = next ? [clone(next)] : [];
+  } else if (found.matches('.theorem')) {
+    label = found.querySelector('.head b').textContent;
+    copy[0].querySelector('.head').remove();
+  } else if (id.startsWith('bib-')) {
+    label = `[${result.bib[id.slice(4)]}]`;
+    copy = [...copy[0].querySelector(':scope > div').childNodes];
+  } else if (found.matches('.display')) label = own ? `Equation (${own.num})` : 'From the chapter';
+  else if (found.matches('figure')) label = own ? `${KINDS[own.kind]} ${own.num}` : 'From the chapter';
+  else if (/^note-/.test(id)) label = 'Note ' + id.slice(5);
+  else label = own && own.kind in KINDS ? `${KINDS[own.kind]} ${own.num}` : 'From the chapter';
+  const box = document.createElement('div');
+  box.className = 'citation-copy';
+  box.append(...copy);
+  return {found, label, title, copy: box};
+}
+
+/* What each result uses and what uses it, and where each place is cited. */
+function connections(result, {reveal, back}) {
+  const {labels, links, titles} = result;
+  const isResult = label => label in labels && labels[label].kind in THEOREMS;
+  const wordOf = label => THEOREMS[labels[label].kind] ?? KINDS[labels[label].kind] ?? 'Section';
+  // The places of the text in their order: each result or heading, by the first label that names it.
+  const places = [], byBox = new Map(), cited = new Map();
+  for (const [label, l] of Object.entries(labels)) if (!byBox.has(l.box) && (isResult(label) || /section$/.test(l.kind))) byBox.set(l.box, label);
+  let here = null;
+  for (const e of article.querySelectorAll('.theorem, h2, h3, h4, a.ref')) {
+    if (!e.matches('a.ref')) { here = byBox.get(e.id) ?? null; if (here) places.push({label: here, el: e}); continue; }
+    const id = decodeURIComponent(e.getAttribute('href').slice(1));
+    if (!cited.has(id)) cited.set(id, []);
+    if (here && here !== id && !cited.get(id).includes(here)) cited.get(id).push(here);
+  }
+  const from = (label, kind) => Object.keys(links).filter(key => links[key][kind].includes(label));
+
+  const element = (tag, className, html = '') => { const e = document.createElement(tag); e.className = className; e.innerHTML = html; return e; };
+  const name = label => {
+    const l = labels[label], title = titles[l.box] ?? '';
+    return isResult(label) || !/section$/.test(l.kind) ? `<b>${wordOf(label)} ${l.num}</b>${title ? ' ' + title : ''}` : `<b>${l.num}</b> ${title}`;
+  };
+  const place = label => element('a', '', name(label));
+  const link = label => { const a = place(label); a.href = '#' + label; return a; };
+  // A source by its number and the start of its entry.
+  const source = key => {
+    const entry = document.getElementById('bib-' + key).querySelector('div').cloneNode(true), a = element('a', 'source', `<b>[${result.bib[key]}]</b> `);
+    entry.querySelectorAll('.katex-mathml').forEach(e => e.remove());
+    const words = entry.textContent.trim().replace(/\s+/g, ' ');
+    a.append(words.length > 110 ? words.slice(0, 108).replace(/\s\S*$/, '') + ' …' : words);
+    a.href = '#bib-' + key;
+    return a;
+  };
+  const relations = rows => {
+    const list = element('dl', 'relations');
+    for (const [word, about, items] of rows) {
+      if (!items.length) continue;
+      const dt = element('dt', ''), dd = element('dd', '');
+      dt.textContent = word; dt.title = about;
+      dd.append(...items);
+      list.append(dt, dd);
+    }
+    return list;
+  };
+  const head = (html, ...actions) => {
+    const box = element('div', 'pane-head', `<h2>${html}</h2>`);
+    if (actions.length) { const row = element('div', 'pane-actions'); row.append(...actions); box.append(row); }
+    return box;
+  };
+  const action = (words, run) => { const b = element('button', ''); b.textContent = words; b.onclick = run; return b; };
+  const backAction = () => { const {words, run} = back(); return action(words, run); };
+  // The number in a heading of the pane leads to the place in the text.
+  const linked = (id, label, title) => `${label ? `<a href="#${escapeHtml(id)}" title="Find this in the chapter">${escapeHtml(label)}</a> ` : ''}${title}`;
+  const sectionName = label => isResult(label) ? `${wordOf(label)} ${labels[label].num}` : labels[label].num;
+  const resultsIn = label => {
+    const at = places.findIndex(p => p.label === label), level = Number(places[at]?.el.tagName[1]), found = [];
+    for (const p of places.slice(at + 1)) { if (/^H\d$/.test(p.el.tagName)) { if (Number(p.el.tagName[1]) <= level) break; } else found.push(p.label); }
+    return found;
+  };
+
+  let shown;
+  function show(label) {
+    if (label === shown) return;
+    shown = label;
+    const box = $('#links');
+    if (!label) {
+      const main = Object.keys(labels).filter(key => labels[key].kind === 'theorem' && byBox.get(labels[key].box) === key);
+      box.replaceChildren(head('Overview'), relations([['Main results', 'The theorems of this chapter', main.map(link)],
+        ['Sections', 'The sections of this chapter', places.filter(p => p.el.tagName === 'H2').map(p => link(p.label))]]));
+      return;
+    }
+    const node = links[label] ?? {uses: [], context: [], sources: [], partOf: '', focus: ''};
+    const passed = action('Where it is cited →', () => visit(() => reference(label)));
+    const rows = isResult(label)
+      ? [['Uses', 'What the proof uses', node.uses.map(link)], ['Used by', 'What uses this', from(label, 'uses').map(link)],
+        ['Context', 'What the statement refers to', node.context.map(link)], ['Context for', 'Results whose statements refer to this', from(label, 'context').map(link)],
+        ['Proved in', 'Sections that are part of the proof', Object.keys(links).filter(key => links[key].partOf === label).map(link)],
+        ['Sources', 'Works that this relies on', node.sources.map(source)]]
+      : [['Main result', 'The result to read beside this section', node.focus in labels ? [link(node.focus)] : []], ['Part of', 'The result that this section helps to prove', node.partOf in labels ? [link(node.partOf)] : []],
+        ['Results', 'Results stated there', resultsIn(label).map(link)], ['Uses', 'What this section uses', node.uses.map(link)],
+        ['Used by', 'What uses this section', [...new Set([...from(label, 'uses'), ...from(label, 'context')])].map(link)], ['Sources', 'Works that this relies on', node.sources.map(source)]];
+    const list = relations(rows);
+    box.replaceChildren(head(linked(label, sectionName(label), titles[labels[label].box] ?? ''), ...cited.get(label)?.length ? [passed] : []), list.childElementCount ? list : element('p', 'notation-note', 'No connections are recorded here.'));
+  }
+
+  // What the Reference tab shows: the id of a place, or the number of a symbol.
+  let current = null;
+  function symbol(k) {
+    current = k;
+    const entry = result.define(k), body = card(entry, false), source = entry.source.replace(/^proof-/, '');
+    body.querySelector('.origin')?.remove();
+    const origin = entry.origin ? element('a', '', escapeHtml(entry.origin[0].toUpperCase() + entry.origin.slice(1))) : null;
+    if (origin) origin.href = '#' + source;
+    const heading = head(`${entry.form} <span></span>`, backAction(), ...origin ? [action(`Go to ${entry.origin} →`, () => visit(() => { tabBack(); jumpTo(source); }))] : []);
+    heading.querySelector('h2 > span:last-child').textContent = entry.title;
+    const frame = element('span', '', escapeHtml(entry.frame));
+    $('#reference').replaceChildren(heading, body, relations([['Defined in', 'Where the chapter introduces it', origin ? [origin] : []],
+      ['Scope', 'Where it has this meaning', entry.frame ? [frame] : []]]));
+    reveal('reference');
+  }
+  const tabBack = () => back().tab();
+  function reference(id) {
+    const what = describe(id, result);
+    if (!what) return;
+    current = id;
+    const {found, label, title, copy} = what;
+    const isSource = id.startsWith('bib-'), key = id.slice(4), labelled = labelAt(found);
+    const actions = [backAction(), action(isSource ? 'Go to bibliography →' : 'Go to passage →', () => visit(() => { tabBack(); jumpTo(id); }))];
+    if (labelled) actions.push(action('See connections →', () => visit(() => { reading.held = {id, el: found, label: labelled}; follow(); reveal('links'); })));
+    let section = null;
+    for (const p of places) { if (!(p.el.compareDocumentPosition(found) & Node.DOCUMENT_POSITION_FOLLOWING)) break; if (p.el.tagName === 'H2') section = p.label; }
+    const relying = isSource ? from(key, 'sources') : [], others = (cited.get(id) ?? []).filter(label => !relying.includes(label));
+    $('#reference').replaceChildren(head(linked(id, label, title), ...actions), copy,
+      relations([['In', 'Where it stands', !isSource && section && section !== id ? [link(section)] : []], ['Cited by', 'What relies on this source', relying.map(link)],
+        [relying.length ? 'Also in' : 'Cited in', 'Places that refer to it', others.map(link)]]));
+    reveal('reference');
+  }
+  // The result or the section that a place belongs to.
+  function labelAt(el) {
+    const box = el.closest('.theorem') ?? (/^H[2-4]$/.test(el.tagName) ? el : null);
+    return (box && byBox.get(box.id)) ?? null;
+  }
+
+  // The result or section at the top of the text, or the one that was opened while it is in view.
+  const follow = () => {
+    const edge = $('#head').offsetHeight;
+    if (reading.held) { const r = reading.held.el.getBoundingClientRect(); if (r.bottom < edge || r.top > innerHeight) reading.held = null; }
+    let now = reading.held?.label ?? null;
+    if (!now) for (const p of places) { if (p.el.getBoundingClientRect().top > edge + 60) break; now = p.label; }
+    show(now);
+  };
+  let waiting = false;
+  addEventListener('scroll', () => { if (!waiting) { waiting = true; requestAnimationFrame(() => { waiting = false; follow(); }); } }, {passive: true});
+  follow();
+  const open = what => { if (typeof what === 'number') symbol(what); else if (what) reference(what); };
+  return {
+    follow, labelAt, reference, symbol,
+    // The Reference tab shows its last subject, or else what the connections are about.
+    again() { if (current ?? shown) open(current ?? shown); else reveal('reference'); },
+    save: () => ({current}),
+    restore(state) { current = null; open(state.current); },
+  };
+}
+
+/* The notation of the section on the screen. */
+function notation(result) {
+  const body = $('#notation-list');
+  const entries = result.symbols.map((s, k) => ({k, section: result.sectionOf[s.scope] ?? null, title: s.title}));
   const mark = k => { for (const e of article.querySelectorAll('.matching')) e.classList.remove('matching'); if (k !== null) for (const e of article.querySelectorAll(`[data-symbol="${k}"]`)) e.classList.add('matching'); };
   function fill(section) {
-    const heading = section && document.getElementById(section);
+    const heading = section ? document.getElementById(section).cloneNode(true) : null;
+    heading?.querySelector('.permalink')?.remove();
     $('#notation-title').innerHTML = heading ? heading.innerHTML : 'Abstract';
     // The abstract uses the notation of the first section.
     const first = section || document.querySelector('#chapter h2')?.id;
@@ -904,6 +1230,7 @@ function notation(result) {
       const row = document.createElement('details'), head = document.createElement('summary'), entry = result.define(e.k);
       head.innerHTML = `<span class="form">${entry.form}</span><span></span>`;
       head.lastChild.textContent = entry.title;
+      row.dataset.entry = e.k;
       row.append(head);
       row.ontoggle = () => { if (row.open && row.children.length < 2) row.append(card(entry, false)); };
       row.onpointerenter = () => mark(e.k);
@@ -912,12 +1239,18 @@ function notation(result) {
     }));
     if (!body.childElementCount) body.textContent = 'No notation is listed for this section.';
   }
-  button.onclick = () => set(pane.hidden, true);
-  $('#notation-close').onclick = () => { set(false, true); button.focus(); };
-  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !wide.matches && !pane.hidden) set(false, false); });
   follower.call.push(fill);
   fill('');
-  set(wide.matches && wanted !== 'off', false);
+  return {
+    /* Open the entry of a symbol in the list, if the list of this section has it. */
+    reveal(k, scroller) {
+      const row = body.querySelector(`[data-entry="${k}"]`);
+      if (!row) return false;
+      row.open = true;
+      scroller.scrollTop += row.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 20;
+      return true;
+    },
+  };
 }
 
 /* Draw the figures. One that tikz.js does not know links to the PDF. */
@@ -942,7 +1275,6 @@ async function drawAll(result, dest) {
       host.innerHTML = `<a href="${escapeHtml(dest(drawing.dest))}">Drawing: open this section in the PDF ↗</a>${drawing.text ? `<p>${result.inline(drawing.text)}</p>` : ''}`;
     }
   }
-  if (location.hash.length > 1 && scrollY > 0) jump();
 }
 
 /* The TeX links chapters of other parts to their PDF. Send these to the reader. */
@@ -964,7 +1296,7 @@ async function disclosure() {
   if (source) $('#disclosure').innerHTML = convert(source, {code: '', part: '', slug: ''}, window.katex).html.replace(/ id="[^"]*"/g, '');
 }
 
-/* Rest on a reference or a symbol to see what it names. A touch shows the meaning of a symbol. */
+/* Rest on a reference or a symbol to see what it names, or reach it with the keyboard. */
 function previews(result) {
   const desktop = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 800px)');
   const tip = document.createElement('aside');
@@ -973,16 +1305,18 @@ function previews(result) {
   document.body.append(tip);
   let timer, current;
   const close = () => { clearTimeout(timer); current = null; tip.hidden = true; };
+  reading.hidePreview = close;
   const open = link => {
+    if (!$('#contents-list').hidden) return;
     if (link.dataset.symbol) tip.replaceChildren(card(result.define(Number(link.dataset.symbol))));
     else {
-      const found = target(link.getAttribute('href'));
-      if (!found) return;
-      const copy = found.cloneNode(true);
-      copy.classList.remove('reached');
-      copy.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
-      copy.removeAttribute('id');
-      tip.replaceChildren(copy);
+      const what = describe(decodeURIComponent(link.getAttribute('href').slice(1)), result);
+      // A link to the statement that it stands in shows nothing new.
+      if (!what || what.found.contains(link)) return;
+      const heading = document.createElement('small');
+      heading.innerHTML = [escapeHtml(what.label), what.title].filter(Boolean).join(' · ');
+      what.copy.inert = true;
+      tip.replaceChildren(heading, what.copy);
     }
     tip.classList.toggle('symbol-card', !!link.dataset.symbol);
     tip.style.maxHeight = ''; tip.hidden = false;
@@ -995,7 +1329,7 @@ function previews(result) {
   document.addEventListener('mouseover', event => {
     if (!desktop.matches) return;
     if (tip.contains(event.target)) { clearTimeout(timer); return; }
-    const link = event.target.closest?.('#chapter a[href^="#"], #chapter [data-symbol]');
+    const link = event.target.closest?.(':is(#chapter, #companion) :is(a[href^="#"]:not(.permalink, .self), [data-symbol])');
     if (link && link === current) { clearTimeout(timer); return; }
     clearTimeout(timer);
     if (link) timer = setTimeout(() => { current = link; open(link); }, 180);
@@ -1003,12 +1337,9 @@ function previews(result) {
   });
   addEventListener('scroll', close, {passive: true});
   addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
-  document.addEventListener('click', event => {
-    if (desktop.matches || tip.contains(event.target)) return;
-    const symbol = !event.target.closest?.('a') && event.target.closest?.('#chapter [data-symbol]');
-    if (symbol) { current = symbol; open(symbol); } else close();
-  });
-  tip.addEventListener('click', event => { if (event.target.closest('a')) close(); });
+  document.addEventListener('pointerdown', event => { if (!tip.contains(event.target)) close(); });
+  article.addEventListener('focusin', event => { if (desktop.matches && event.target.matches('a[href^="#"]:focus-visible')) { current = event.target; open(event.target); } });
+  article.addEventListener('focusout', close);
 }
 
 addEventListener('DOMContentLoaded', () => show().catch(error => {
