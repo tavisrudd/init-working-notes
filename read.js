@@ -720,7 +720,9 @@ function convert(source, chapter, katex, symbolSource = '', lazy = false) {
     // The bibliography holds only the sources that the text cites, so a source named in an annotation can be missing.
     node.uses = node.uses.filter(key => labels[key]); node.context = node.context.filter(key => labels[key]); node.sources = node.sources.filter(key => bib[key]);
   }
-  return {formula, links, titles, title: settle(title), html, toc: toc.map(t => ({...t, html: settle(t.html)})), labels, bib, errors, formulas: cache.size, drawings, unmarked, lost,
+  // A title in the contents stands in a link, which cannot hold another link.
+  const entries = toc.map(t => ({...t, html: settle(t.html).replace(/<\/?a(?=[\s>])[^>]*>/gi, '')}));
+  return {formula, links, titles, title: settle(title), html, toc: entries, labels, bib, errors, formulas: cache.size, drawings, unmarked, lost,
     symbols, define: k => meaning(symbols[k], k), sectionOf, inline: tex => settle(inline(tex))};
 }
 
@@ -924,25 +926,48 @@ function panes() {
 }
 
 /* ---- Formulas. A long chapter has many thousands, so each block is typeset when it comes near the screen, as in the
-   main Reader (typeset() in papers/site/readers/desk.js). ---- */
+   main Reader (typeset() in papers/site/readers/desk.js). A block far from the screen gets its TeX back, at the same
+   height, so that the page stays small and its end scrolls as fast as its start. ---- */
 const formulas = {
-  units: [], waiting: new Set(), observer: null, result: null,
+  units: [], waiting: new Set(), sources: new WeakMap(), observer: null, far: null, result: null, printing: false,
   unitOf: tex => tex.closest('p,.display,tr,figcaption,h2,h3,h4,li') ?? tex.parentElement,
   start(result) {
     this.result = result;
     this.units = [...new Set([...article.querySelectorAll('.tex')].map(this.unitOf))];
     this.waiting = new Set(this.units);
+    const paper = $('#paper'), watch = (margin, call) => new IntersectionObserver(call, {root: paper, rootMargin: margin + 'px 0px'});
+    this.far = watch(5000, entries => this.park(entries.filter(e => !e.isIntersecting).map(e => e.target)));
+    this.observer = watch(900, entries => this.set(entries.filter(e => e.isIntersecting).map(e => e.target)));
     this.set(this.units.slice(0, 30));
-    this.observer = new IntersectionObserver(entries => this.set(entries.filter(e => e.isIntersecting).map(e => e.target)), {root: $('#paper'), rootMargin: '900px 0px'});
     for (const unit of this.waiting) this.observer.observe(unit);
-    addEventListener('beforeprint', () => this.set(this.units));
-    // The fonts and the width of the pane decide which displays are too wide.
+    addEventListener('beforeprint', () => { this.printing = true; this.set(this.units); });
+    addEventListener('afterprint', () => { this.printing = false; for (const unit of this.units) if (this.parks(unit)) { this.far.unobserve(unit); this.far.observe(unit); } });
+    // The fonts and the width of the pane decide which displays are too wide, and the width decides the heights.
     const all = () => this.fit([...article.querySelectorAll('.display')]);
-    let width = $('#paper').clientWidth;
+    let width = paper.clientWidth;
     new ResizeObserver(() => {
-      const now = $('#paper').clientWidth;
-      if (now && now !== width) { width = now; requestAnimationFrame(all); }
-    }).observe($('#paper'));
+      const now = paper.clientWidth;
+      if (now && now !== width) { width = now; requestAnimationFrame(() => turn()); }
+    }).observe(paper);
+    // Turning a phone breaks all lines anew. Go back to the block that was at the top when the scrolling last stopped.
+    let place = null, timer = 0;
+    const offset = unit => unit.getBoundingClientRect().top - paper.getBoundingClientRect().top;
+    paper.addEventListener('scroll', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const edge = paper.getBoundingClientRect().top, unit = paper.scrollTop ? this.units.find(unit => unit.getBoundingClientRect().bottom > edge) : null;
+        place = unit ? {unit, delta: offset(unit)} : null;
+      }, 150);
+    }, {passive: true});
+    const turn = () => {
+      for (const unit of article.querySelectorAll('.parked')) unit.style.height = '';
+      all();
+      if (!place || !paper.clientHeight) return;
+      const {unit, delta} = place, hold = () => { paper.scrollTop += offset(unit) - Math.max(delta, 40 - unit.getBoundingClientRect().height); };
+      hold();
+      this.around(unit);
+      hold();
+    };
     // WebKit does not say when a font of a later formula has arrived, so the usual ones come now.
     Promise.all(['KaTeX_Main', 'bold 16px KaTeX_Main', 'italic 16px KaTeX_Math', 'KaTeX_AMS', 'KaTeX_Size1', 'KaTeX_Size2', 'KaTeX_Size3', 'KaTeX_Size4']
       .map(font => document.fonts.load(font.includes('px') ? font : '16px ' + font).catch(() => {}))).then(() => requestAnimationFrame(all));
@@ -950,26 +975,50 @@ const formulas = {
   },
   /* Let a display scroll sideways only if it is wider than the text. Read all widths before the first change. */
   fit(displays) {
-    const wide = displays.map(display => display.scrollWidth > display.clientWidth + 1);
-    displays.forEach((display, k) => { if (display.classList.contains('wide') !== wide[k]) display.classList.toggle('wide', wide[k]); });
+    const set = displays.filter(display => !display.closest('.parked')), wide = set.map(display => display.scrollWidth > display.clientWidth + 1);
+    set.forEach((display, k) => { if (display.classList.contains('wide') !== wide[k]) display.classList.toggle('wide', wide[k]); });
+  },
+  /* When blocks above the screen change height, keep the first visible block where it is. */
+  steady(change, above = true) {
+    const paper = $('#paper'), edge = paper.getBoundingClientRect().top;
+    const anchor = paper.scrollTop && above ? this.units.find(unit => unit.getBoundingClientRect().bottom > edge) : null, offset = anchor?.getBoundingClientRect().top;
+    change();
+    if (anchor) paper.scrollTop += anchor.getBoundingClientRect().top - offset;
   },
   set(units) {
     const batch = units.filter(unit => this.waiting.has(unit));
     if (!batch.length) return;
-    // When formulas above the screen change height, keep the first visible block where it is.
-    const paper = $('#paper'), edge = paper.getBoundingClientRect().top;
-    let anchor = null, offset = 0;
-    if (paper.scrollTop && batch.some(unit => unit.getBoundingClientRect().top < edge)) {
-      anchor = this.units.find(unit => unit.getBoundingClientRect().bottom > edge);
-      offset = anchor?.getBoundingClientRect().top;
-    }
-    for (const unit of batch) {
-      this.observer?.unobserve(unit);
-      this.waiting.delete(unit);
-      for (const tex of unit.querySelectorAll('.tex')) tex.outerHTML = this.result.formula(tex.dataset.formula);
-    }
-    this.fit(batch.flatMap(unit => unit.matches('.display') ? [unit] : [...unit.querySelectorAll('.display')]));
-    if (anchor) paper.scrollTop += anchor.getBoundingClientRect().top - offset;
+    const edge = $('#paper').getBoundingClientRect().top;
+    this.steady(() => {
+      for (const unit of batch) {
+        this.observer.unobserve(unit);
+        this.waiting.delete(unit);
+        for (const tex of unit.querySelectorAll('.tex')) {
+          this.sources.set(tex, tex.textContent);
+          tex.innerHTML = this.result.formula(tex.dataset.formula);
+          tex.className = 'set';
+        }
+        if (unit.classList.contains('parked')) { unit.classList.remove('parked'); unit.style.height = ''; }
+      }
+      this.fit(batch.flatMap(unit => unit.matches('.display') ? [unit] : [...unit.querySelectorAll('.display')]));
+    }, batch.some(unit => unit.getBoundingClientRect().top < edge));
+    for (const unit of batch) if (this.parks(unit)) this.far.observe(unit);
+  },
+  /* A cell shares its height and width with others, and a block around others changes with them. These stay typeset. */
+  parks: unit => unit.matches('p,.display,li') && !unit.closest('table') && !unit.querySelector('p,.display,li,table,figure,.tikz'),
+  park(units) {
+    const selection = getSelection(), batch = this.printing || !$('#paper').clientHeight ? []
+      : units.filter(unit => !this.waiting.has(unit) && !unit.contains(document.activeElement) && (selection.isCollapsed || !selection.containsNode(unit, true)));
+    // Read all heights before the first change.
+    const heights = batch.map(unit => unit.getBoundingClientRect().height);
+    batch.forEach((unit, k) => {
+      this.far.unobserve(unit);
+      unit.style.height = heights[k] + 'px';
+      unit.classList.add('parked');
+      for (const set of unit.querySelectorAll('.set')) { set.textContent = this.sources.get(set); set.className = 'tex'; }
+      this.waiting.add(unit);
+      this.observer.observe(unit);
+    });
   },
   /* Everything in an element, before it is copied. */
   inside(element) { this.set([...new Set([...element.querySelectorAll('.tex')].map(this.unitOf))]); },
