@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.231.0
+
+- Testing Hidden Markov Laws adds nested spectral bounds along multiples of the block length for finitely many finite hidden Markov laws on one finite alphabet with positive initial distributions and a cycle in the product graph. The width for the limiting normalized log overlap is at most the log of the largest cyclic component size divided by block length, uniformly in the exponential weight rates.
+
 ## v0.230.0
 
 - Extended Packing Laws of Bounded Hankel Rank to nonnegative hidden presentations with uniformly bounded state count and disjoint block length, including all stationary rank-two laws on a fixed finite alphabet.
