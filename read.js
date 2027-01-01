@@ -722,7 +722,7 @@ function convert(source, chapter, katex, symbolSource = '', lazy = false) {
   }
   // A title in the contents stands in a link, which cannot hold another link.
   const entries = toc.map(t => ({...t, html: settle(t.html).replace(/<\/?a(?=[\s>])[^>]*>/gi, '')}));
-  return {formula, links, titles, title: settle(title), html, toc: entries, labels, bib, errors, formulas: cache.size, drawings, unmarked, lost,
+  return {formula, macros, links, titles, title: settle(title), html, toc: entries, labels, bib, errors, formulas: cache.size, drawings, unmarked, lost,
     symbols, define: k => meaning(symbols[k], k), sectionOf, inline: tex => settle(inline(tex))};
 }
 
@@ -927,39 +927,51 @@ function panes() {
 
 /* ---- Formulas. A long chapter has many thousands, so each block is typeset when it comes near the screen, as in the
    main Reader (typeset() in papers/site/readers/desk.js). A block far from the screen gets its TeX back, at the same
-   height, so that the page stays small and its end scrolls as fast as its start. ---- */
+   height, so that the page stays small and its end scrolls as fast as its start.
+   Each change of the page costs a layout, however small it is. So the page changes seldom and by many blocks at a time,
+   if possible while nothing scrolls. KaTeX does not touch the page, and runs ahead in short slices. ---- */
 const formulas = {
-  units: [], waiting: new Set(), sources: new WeakMap(), observer: null, far: null, result: null, printing: false,
+  units: [], waiting: new Set(), sources: new WeakMap(), observer: null, result: null, printing: false,
+  index: new Map(), typeset: new Map(), at: 0, warming: false,
   unitOf: tex => tex.closest('p,.display,tr,figcaption,h2,h3,h4,li') ?? tex.parentElement,
   start(result) {
     this.result = result;
     this.units = [...new Set([...article.querySelectorAll('.tex')].map(this.unitOf))];
     this.waiting = new Set(this.units);
-    const paper = $('#paper'), watch = (margin, call) => new IntersectionObserver(call, {root: paper, rootMargin: margin + 'px 0px'});
-    this.far = watch(5000, entries => this.park(entries.filter(e => !e.isIntersecting).map(e => e.target)));
-    this.observer = watch(900, entries => this.set(entries.filter(e => e.isIntersecting).map(e => e.target)));
+    this.units.forEach((unit, k) => this.index.set(unit, k));
+    this.order = this.units.flatMap((unit, at) => [...unit.querySelectorAll('.tex')].map(tex => ({at, k: tex.dataset.formula})));
+    const paper = $('#paper');
+    this.observer = new IntersectionObserver(entries => this.set(this.reach(entries.filter(e => e.isIntersecting).map(e => e.target), 3200)), {root: paper, rootMargin: '2000px 0px'});
     this.set(this.units.slice(0, 30));
     for (const unit of this.waiting) this.observer.observe(unit);
     addEventListener('beforeprint', () => { this.printing = true; this.set(this.units); });
-    addEventListener('afterprint', () => { this.printing = false; for (const unit of this.units) if (this.parks(unit)) { this.far.unobserve(unit); this.far.observe(unit); } });
+    addEventListener('afterprint', () => { this.printing = false; this.park(); });
     // The fonts and the width of the pane decide which displays are too wide, and the width decides the heights.
     const all = () => this.fit([...article.querySelectorAll('.display')]);
     let width = paper.clientWidth;
     new ResizeObserver(() => {
       const now = paper.clientWidth;
-      if (now && now !== width) { width = now; requestAnimationFrame(() => turn()); }
+      if (now && now !== width) { width = now; turning = true; requestAnimationFrame(() => turn()); }
     }).observe(paper);
     // Turning a phone breaks all lines anew. Go back to the block that was at the top when the scrolling last stopped.
-    let place = null, timer = 0;
+    let place = null, timer = 0, turning = false;
     const offset = unit => unit.getBoundingClientRect().top - paper.getBoundingClientRect().top;
     paper.addEventListener('scroll', () => {
+      // Between a turn and its correction the text stands elsewhere.
+      if (turning || paper.clientWidth !== width) return;
+      place = null;
+      this.scrolled = performance.now();
       clearTimeout(timer);
       timer = setTimeout(() => {
+        if (turning || paper.clientWidth !== width) return;
         const edge = paper.getBoundingClientRect().top, unit = paper.scrollTop ? this.units.find(unit => unit.getBoundingClientRect().bottom > edge) : null;
         place = unit ? {unit, delta: offset(unit)} : null;
+        this.rest();
       }, 150);
     }, {passive: true});
     const turn = () => {
+      turning = false;
+      clearTimeout(timer);
       for (const unit of article.querySelectorAll('.parked')) unit.style.height = '';
       all();
       if (!place || !paper.clientHeight) return;
@@ -968,10 +980,92 @@ const formulas = {
       this.around(unit);
       hold();
     };
-    // WebKit does not say when a font of a later formula has arrived, so the usual ones come now.
-    Promise.all(['KaTeX_Main', 'bold 16px KaTeX_Main', 'italic 16px KaTeX_Math', 'KaTeX_AMS', 'KaTeX_Size1', 'KaTeX_Size2', 'KaTeX_Size3', 'KaTeX_Size4']
-      .map(font => document.fonts.load(font.includes('px') ? font : '16px ' + font).catch(() => {}))).then(() => requestAnimationFrame(all));
+    // A font that comes with its first formula moves the text around it. So every font of the chapter comes now. WebKit
+    // does not say when a font has arrived, either.
+    const used = [...article.querySelectorAll('.tex')].map(tex => tex.textContent).join(' ') + Object.values(result.macros).join(' ');
+    const fonts = ['16px KaTeX_Main', 'bold 16px KaTeX_Main', 'italic 16px KaTeX_Math', '16px KaTeX_AMS', ...[1, 2, 3, 4].map(n => `16px KaTeX_Size${n}`)];
+    for (const [command, ...names] of [[/\\(mathcal|cal)\b/, '16px KaTeX_Caligraphic', 'bold 16px KaTeX_Caligraphic'], [/\\(mathfrak|frak)\b/, '16px KaTeX_Fraktur', 'bold 16px KaTeX_Fraktur'],
+      [/\\mathscr\b/, '16px KaTeX_Script'], [/\\(mathsf|textsf|sf)\b/, '16px KaTeX_SansSerif', 'bold 16px KaTeX_SansSerif', 'italic 16px KaTeX_SansSerif'],
+      [/\\(mathtt|texttt|tt)\b/, '16px KaTeX_Typewriter'], [/\\(boldsymbol|bm|pmb)\b/, 'italic bold 16px KaTeX_Math'], [/\\(mathit|textit|it|emph)\b/, 'italic 16px KaTeX_Main']]) if (command.test(used)) fonts.push(...names);
+    Promise.all(fonts.map(font => document.fonts.load(font).catch(() => {}))).then(() => requestAnimationFrame(all));
     document.fonts.ready.then(all);
+    // The first screens below are ready before the reader starts to scroll.
+    setTimeout(() => this.rest(), 500);
+  },
+  /* These blocks, and the waiting ones before and after them that are less than so many pixels from the screen. */
+  reach(units, pixels) {
+    if (!units.length) return units;
+    const box = $('#paper').getBoundingClientRect(), numbers = units.map(unit => this.index.get(unit)), found = new Set(units);
+    for (const [from, step] of [[Math.max(...numbers), 1], [Math.min(...numbers), -1]]) {
+      for (let k = from + step; this.units[k]; k += step) {
+        const r = this.units[k].getBoundingClientRect();
+        if (r.top > box.bottom + pixels || r.bottom < box.top - pixels) break;
+        found.add(this.units[k]);
+      }
+    }
+    return [...found];
+  },
+  /* Nothing scrolls: typeset the next screens, give the TeX back far away, and add the MathML. The steps are short, and stop
+     when the scrolling goes on, so that no flick waits for them. */
+  rest() {
+    const paper = $('#paper'), ticket = this.ticket = {};
+    const near = pixels => {
+      const edge = paper.getBoundingClientRect().top, first = this.units.find(unit => unit.getBoundingClientRect().bottom > edge);
+      if (first) { this.at = this.index.get(first); this.set(this.reach([first], pixels)); }
+    };
+    const whole = () => {
+      const box = paper.getBoundingClientRect();
+      for (const unit of this.units.filter(unit => { const r = unit.getBoundingClientRect(); return !this.waiting.has(unit) && r.bottom > box.top - 800 && r.top < box.bottom + 800; })) this.complete(unit);
+    };
+    const steps = [() => near(1500), whole, () => near(2500), () => near(3500), () => near(5000), () => this.park(), () => this.warm()];
+    const next = () => {
+      if (ticket !== this.ticket || !steps.length || !paper.clientHeight) return;
+      const wait = this.scrolled + 400 - performance.now();
+      if (this.scrolled && wait > 0) { setTimeout(next, wait); return; }
+      steps.shift()();
+      setTimeout(next, 40);
+    };
+    next();
+  },
+  /* Let KaTeX make the formulas of the chapter, the next ones first, a few milliseconds at a time. formula() keeps them, so
+     that setting a block is only a change of the page. */
+  warm() {
+    if (this.warming) return;
+    this.warming = true;
+    const slice = () => {
+      const start = performance.now(), calm = start - this.scrolled > 200;
+      while (performance.now() - start < (calm ? 8 : 4)) {
+        const k = this.unmade();
+        if (k === undefined) { this.warming = false; return; }
+        this.make(k);
+      }
+      setTimeout(slice, calm ? 8 : 24);
+    };
+    setTimeout(slice);
+  },
+  /* The next formula after the place of the reader, then the ones before it. */
+  unmade() {
+    const n = this.order.length;
+    if (this.cursorAt !== this.at) { this.cursorAt = this.at; this.cursor = 0; this.from = Math.max(0, this.order.findIndex(x => x.at >= this.at)); }
+    for (; this.cursor < n; this.cursor++) { const {k} = this.order[(this.from + this.cursor) % n]; if (!this.made.has(k)) return k; }
+  },
+  order: [], cursor: 0, cursorAt: -1, from: 0, scrolled: 0,
+  /* A formula in two halves: what one sees, and the MathML that screen readers read. */
+  make(k) {
+    if (!this.made.has(k)) {
+      const html = this.result.formula(k), read = /<span class="katex-mathml">[\s\S]*?<\/math><\/span>/g;
+      this.made.set(k, {seen: html.replace(read, ''), read: html.match(read) ?? []});
+    }
+    return this.made.get(k);
+  },
+  made: new Map(),
+  /* Add the MathML, which takes no room. It doubles the work of a layout, so it waits until nothing scrolls. */
+  complete(element) {
+    for (const set of element.matches('.set') ? [element] : element.querySelectorAll('.set:not(.whole)')) {
+      const {read} = this.make(set.dataset.formula);
+      set.querySelectorAll('.katex').forEach((katex, n) => { if (read[n]) katex.insertAdjacentHTML('afterbegin', read[n]); });
+      set.classList.add('whole');
+    }
   },
   /* Let a display scroll sideways only if it is wider than the text. Read all widths before the first change. */
   fit(displays) {
@@ -983,11 +1077,17 @@ const formulas = {
     const paper = $('#paper'), edge = paper.getBoundingClientRect().top;
     const anchor = paper.scrollTop && above ? this.units.find(unit => unit.getBoundingClientRect().bottom > edge) : null, offset = anchor?.getBoundingClientRect().top;
     change();
-    if (anchor) paper.scrollTop += anchor.getBoundingClientRect().top - offset;
+    // On iOS even the same value would stop a scroll that runs on by itself.
+    const moved = anchor ? anchor.getBoundingClientRect().top - offset : 0;
+    if (Math.abs(moved) >= 1) paper.scrollTop += moved;
   },
   set(units) {
     const batch = units.filter(unit => this.waiting.has(unit));
     if (!batch.length) return;
+    // Someone who never stops scrolling must not fill the page either. Both changes share one layout.
+    let size = 0;
+    for (const n of this.typeset.values()) size += n;
+    if (size > 800) this.park(5000);
     const edge = $('#paper').getBoundingClientRect().top;
     this.steady(() => {
       for (const unit of batch) {
@@ -995,33 +1095,40 @@ const formulas = {
         this.waiting.delete(unit);
         for (const tex of unit.querySelectorAll('.tex')) {
           this.sources.set(tex, tex.textContent);
-          tex.innerHTML = this.result.formula(tex.dataset.formula);
+          tex.innerHTML = this.make(tex.dataset.formula).seen;
           tex.className = 'set';
         }
         if (unit.classList.contains('parked')) { unit.classList.remove('parked'); unit.style.height = ''; }
       }
       this.fit(batch.flatMap(unit => unit.matches('.display') ? [unit] : [...unit.querySelectorAll('.display')]));
     }, batch.some(unit => unit.getBoundingClientRect().top < edge));
-    for (const unit of batch) if (this.parks(unit)) this.far.observe(unit);
+    for (const unit of batch) if (this.parks(unit)) this.typeset.set(unit, unit.querySelectorAll('.set').length);
+    this.at = Math.max(...batch.map(unit => this.index.get(unit)));
+    this.warm();
   },
   /* A cell shares its height and width with others, and a block around others changes with them. These stay typeset. */
   parks: unit => unit.matches('p,.display,li') && !unit.closest('table') && !unit.querySelector('p,.display,li,table,figure,.tikz'),
-  park(units) {
-    const selection = getSelection(), batch = this.printing || !$('#paper').clientHeight ? []
-      : units.filter(unit => !this.waiting.has(unit) && !unit.contains(document.activeElement) && (selection.isCollapsed || !selection.containsNode(unit, true)));
+  park(pixels = 8000) {
+    const paper = $('#paper'), box = paper.getBoundingClientRect(), selection = getSelection();
+    if (this.printing || !paper.clientHeight) return;
+    const batch = [...this.typeset.keys()].filter(unit => {
+      const r = unit.getBoundingClientRect();
+      return (r.top > box.bottom + pixels || r.bottom < box.top - pixels) && !unit.contains(document.activeElement) && (selection.isCollapsed || !selection.containsNode(unit, true));
+    });
     // Read all heights before the first change.
     const heights = batch.map(unit => unit.getBoundingClientRect().height);
     batch.forEach((unit, k) => {
-      this.far.unobserve(unit);
+      this.typeset.delete(unit);
       unit.style.height = heights[k] + 'px';
       unit.classList.add('parked');
       for (const set of unit.querySelectorAll('.set')) { set.textContent = this.sources.get(set); set.className = 'tex'; }
       this.waiting.add(unit);
       this.observer.observe(unit);
+
     });
   },
   /* Everything in an element, before it is copied. */
-  inside(element) { this.set([...new Set([...element.querySelectorAll('.tex')].map(this.unitOf))]); },
+  inside(element) { this.set([...new Set([...element.querySelectorAll('.tex')].map(this.unitOf))]); this.complete(element); },
   /* What will be on the screen when an element stands at the top. */
   around(element) {
     const at = this.units.findIndex(unit => unit === element || element.contains(unit) || element.compareDocumentPosition(unit) & Node.DOCUMENT_POSITION_FOLLOWING);
