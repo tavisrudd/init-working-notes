@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.229.0
+
+- Added Testing Exponents at Finite Rank. For finitely many stationary laws of finite real Hankel rank on a common finite alphabet with a shared positive word at every length, the log overlap has a logarithmic remainder uniform in exponential weights.
+
 ## v0.228.0
 
 - Testing Hidden Markov Laws gives a chain formula with logarithmic error for weighted log overlap when finitely many finite hidden Markov laws on one finite alphabet have positive initial distributions and a cycle in the product graph. Without a cycle the overlap eventually vanishes. For stationary irreducible finite machines with positive emissions at every state for every letter and permutation updates, six states are necessary and sufficient for a strict gap between overlap and affinity exponents against ordinary reversal.
