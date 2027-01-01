@@ -1,0 +1,581 @@
+\part{Simulation and Prediction from a Prefix}\label{part:prefix-simulation-rates}
+\begingroup
+\begin{abstract}
+From a prefix we simulate an infinite record, either retaining the prefix or allowing it to change. For any nonempty family of laws on a common finite alphabet we prove that the respective lower exponential rates $P,D$ of minimax total variation and the lower rate $C$ of the supremum over finite priors of next-letter parameter information given the prefix satisfy $P\le D\le C\le 2P$. Two laws realize every triple with limits on some finite alphabet. Interpolating between posterior values can double the rate. For finite nonempty stationary families with $0<P<\infty$, we bound the gap in terms of the growth of the number of possible words and exclude $D=2P$. Every remaining triple at these $P$ occurs with limits for a stationary pair on some finite alphabet with almost surely periodic records. For finite nonempty families of stationary ergodic laws all three lower rates coincide.
+\end{abstract}
+\section{Introduction}\label{sec:prefix-simulation-rates--intro}\ReaderFocus{thm:prefix-simulation-rates--cone}
+A simulator sees the first few letters of a random sequence. It must
+produce a whole sequence with nearly the right law, whichever member
+of a given family generated the input. What does it gain by being
+allowed to change letters it has already seen?
+
+Consider two laws under which a record gives the binary digits of a
+number in the unit interval. With equal prior probabilities, let the
+number itself be the posterior probability of the first law and let
+it be uniform. A prefix tells us just the midpoint of an interval
+containing that probability. Keeping the prefix incurs an error of
+the order of the interval width. A simulator free to change the prefix
+can interpolate between adjacent midpoints. Only the two ends of the
+unit interval contribute error, now of the order of the width squared.
+
+Theorem~\ref{thm:prefix-simulation-rates--cone} shows that this doubling of the exponential
+rate is the largest possible gain on a finite alphabet. It also
+locates the rate at which the next letter loses information about
+the parameter. For a stationary pair the full posterior is invariant
+under shifts. Two adjacent blocks can therefore estimate the same
+quantity. Theorem~\ref{thm:prefix-simulation-rates--support} counts the words required for
+both estimates to be accurate at several scales and rules out
+doubling at positive finite rates. Periodic records suffice to attain
+the remaining rates in Theorem~\ref{thm:prefix-simulation-rates--station}. If both laws are
+ergodic, all three lower rates coincide by Corollary~\ref{cor:prefix-simulation-rates--ergodic}.
+Both the word-count bound and the ergodic equality extend to finite
+stationary families by Corollary~\ref{cor:prefix-simulation-rates--finite}.
+
+\paragraph{Comparison of experiments.}
+Unrestricted simulation is a problem of approximate sufficiency.
+Banerjee \cite[Section~4.1, Definition~12]{prefix-simulation-rates--banerjee} attributes
+channel deficiency to Le Cam \cite{prefix-simulation-rates--lecam}. For a finite parameter set
+and finite output horizon our minimax total variation criterion is
+this deficiency, with the prefix as the channel output available
+for randomization.
+Here the output horizon is infinite and prefix preservation imposes
+a second constraint on the randomization. A bounded search located
+no earlier source for the joint rate region, its stationary two-law
+classification at positive finite preserving rate or the quantitative
+word-count bound.
+
+\section{The cost of preserving an observed prefix}\label{sec:prefix-simulation-rates--gap}\ReaderFocus{thm:prefix-simulation-rates--cone}
+
+\begin{definition}\label{def:prefix-simulation-rates--risks}
+For a nonempty family of probability laws indexed by $\theta$ on infinite
+sequences from a common finite alphabet of size $a\ge2$, write $X$ for the
+first $n$ letters and $Y$ for the next one. Let $d_n$ be the infimum over
+randomized kernels from $X$ to the whole record of the supremum over
+$\theta$ of total variation distance between the output law and the true law (supremum over events). Define $p_n$
+by restricting to kernels whose output starts with the actual $X$.
+The kernel may depend on the family and on $n$ but must work for every
+parameter. Let
+$C_n=\sup_\pi I_\pi(\theta;Y\mid X)$ over finite priors, using natural logs.
+In the order preservation, rewriting, information, put
+\[
+ P=\liminf_{n\to\infty}\frac{-\log p_n}{n},\qquad
+ D=\liminf_{n\to\infty}\frac{-\log d_n}{n},\qquad
+ C=\liminf_{n\to\infty}\frac{-\log C_n}{n},
+\]
+with $-\log 0=+\infty$. These are nonnegative since $C_n\le\log a$
+and total variation is at most one. The prior may vary with $n$.
+\uses{sec:prefix-simulation-rates--gap}
+\end{definition}
+
+\begin{lemma}\label{lem:prefix-simulation-rates--digits}
+Choose $U$ uniformly in $[0,1]$ and then $\theta$ Bernoulli with success
+probability $U$. The two laws are those of the binary digits of $U$
+conditional on $\theta$. Choose either expansion at dyadic points,
+a null set. Take expectations under the original uniform law.
+For $h=2^{-n}$ and $M$ the midpoint of the
+observed dyadic interval,
+\[
+ d_n=h^2/4,\qquad p_n=(h/8)\E[1/\max(M,1-M)],\qquad
+ C_n\sim h^2\log(1/h)/16.
+\]
+\uses{def:prefix-simulation-rates--risks}
+\end{lemma}
+\begin{proof}
+The conditional densities are $2u,2(1-u)$ relative to Lebesgue measure.
+For a cell of mass $h$ and midpoint $m$, the conditional laws of $U$
+within the cell have densities $u/m,(1-u)/(1-m)$ relative to uniform
+there. For equal prior weights the two conditional total variation costs have
+weights $m,1-m$ times cell mass. Their minimum weighted sum per unit
+mass equals the smaller weight times the distance of the two laws,
+by the triangle inequality and choosing the heavier law.
+The distance is half the integral of $|u-m|/[m(1-m)]$
+against the uniform cell law. The minimum is therefore
+$\E[|U-m|\mid M=m]/(2\max(m,1-m))$. Reflection exchanges parameters,
+so the symmetric rule equalizes risks (mix on ties), giving minimax cost since the conditional mean absolute displacement
+is $h/4$.
+
+For rewriting, at each target $u$ interpolate linearly between the two
+neighboring midpoints, clamping outside their range. The weights integrate
+to $h$ each by triangular area including the constant end pieces. Thus
+each weight divided by $h$ gives an output density for its input cell.
+The simulated densities replace $u$ with its clamped value, at total variation cost
+$2\int_0^{h/2}(h/2-u)\,\dd u=h^2/4$.
+Conversely take a prior of success probability $1-t$ with $t$ any midpoint. The error decrease
+is twice the difference between expectations of $(U-t)_+$ and
+$(M-t)_+$ since the pointwise smaller weighted density is
+$2[(1-t)u-(u-t)_+]$. This gives $h^2/4$ from the single straddling
+cell. A test on simulated output uses only the prefix. Its risk exceeds the optimal full-record risk by at
+most the simulation error when it applies the optimal record test.
+
+Write $H$ for binary entropy in nats.
+Conditional information is concave in the prior since conditional
+entropy of the next symbol is concave (condition also on the mixing
+index to see this), and its parameter-conditioned term is linear.
+Symmetry thus selects the fair prior. With $s=h/4$ the next bit
+changes each posterior $m$ to $m\pm s$ equally often. Its entropy drop
+is the central difference
+$\frac12\int_{-s}^s(s-|v|)[1/(m+v)+1/(1-m-v)]\,\dd v$.
+Averaging, the two reciprocal terms contribute equally. Uniformly
+for $|v|\le s$, the mean of $1/(M+v)$ is
+$\sum_{j=0}^{1/h-1}1/(j+1/2+v/h)=\log(1/h)+O(1)$ by integral comparison.
+The triangle integrates to $s^2$, giving the asserted equivalent.
+\end{proof}\uses{def:prefix-simulation-rates--risks}
+
+\begin{theorem}\label{thm:prefix-simulation-rates--cone}
+For arbitrary families as in Definition~\ref{def:prefix-simulation-rates--risks},
+$P\le D\le C\le 2P$. Every such triple in the extended nonnegative
+reals is attained with limits by two laws on a finite alphabet, without
+a stationarity requirement.
+\uses{def:prefix-simulation-rates--risks}
+\end{theorem}
+
+\begin{proof}
+Since $d_n\le p_n$, the first inequality follows. For a finite prior,
+truncate a simulated record to $n+1$ letters. Its parameter information
+is at most that of $X$ by the information chain rule, since conditional on $X$ the simulated word is independent of the parameter. Conditional on each parameter
+couple this word to a true word by matching the common mass. For any
+error bound $d_n<\varepsilon\le1/2$, a suitable simulator thus gives
+mismatch probability at most $\varepsilon$. Either word given the other
+has entropy at most $H(\varepsilon)+\varepsilon(n+1)\log a$, by first
+revealing the mismatch flag, where $H$ is binary entropy. This holds
+also given the parameter. Subtracting marginal and conditional entropies
+gives $C_n\le 2[H(\varepsilon)+\varepsilon(n+1)\log a]$, whence
+$D\le C$ by taking $\varepsilon=\exp(-bn)$ for each $0<b<D$.
+
+For any finite parameter subset and prior, the posterior predictive
+law has average conditional relative entropy risk equal to the
+conditional information by expansion. Thus its mean total variation
+risk is at most $\sqrt{C_n/2}$ by convexity and the following divergence estimate.
+Relative entropy dominates twice squared total variation by grouping the positive excess set against its
+complement via convexity of $x\log x$, then using binary divergence's
+second derivative $1/[x(1-x)]\ge4$ in its first probability and
+continuity at finite endpoints. Predict arbitrarily on null prefixes. A single predictor meets this bound
+for every parameter. Indeed attainable vectors of expected conditional
+variation risks on a finite subset plus the nonnegative orthant form a
+closed convex set by compactness of the predictor simplices and convexity
+of risks. Strict separation of the constant bound vector if outside
+would give a nonnegative normal by upward closure, hence a prior after
+normalization contradicting the average bound. Compactness and finite
+intersection extend to all parameters. Append predictions sequentially,
+coupling each step maximally while prefixes agree. The matched
+subprobability is dominated by the true prefix law, so a union bound
+gives $p_n\le\sum_{j\ge n}\sqrt{C_j/2}$, proving $C\le2P$ by geometric
+summation.
+
+\medskip
+\noindent\emph{Realizing the rates.}
+
+For $0<P<\infty$ use three tracks selected with equal probabilities
+independent of the binary parameter, marked by the first symbol.
+On the first, emit $\lfloor Pj/\log 2\rfloor$ digits cumulatively
+after $j$ further letters, padding batches to size $\lceil P/\log 2\rceil$.
+The schedule is deterministic and the observer can remove the padding.
+Lemma~\ref{lem:prefix-simulation-rates--digits} gives preserving and rewriting rates $P,2P$.
+The next batch may be empty. Its information is at most
+$O((j+1)e^{-2Pj})$, by the chain rule and summing the lemma's
+single-bit bounds over all remaining digits.
+
+On the second choose an independent positive integer $K$ with
+probabilities $1/[k(k+1)]$ at $k\ge1$. Emit blanks until position
+$K$ within the track, then a single bit with success probability
+$1/2+(2\theta-1)e^{-DK}/4$, then blanks forever. On the third use
+the same scheme with an exact copy of the parameter and
+$\Pr(K>j)=e^{-Cj}$. All tracks are symmetric under exchanging
+parameters by a permutation preserving prefixes. For either delay
+track the fair-prior testing improvement from the observed prefix
+to the whole record is the sum of the unseen biases weighted by their
+delay probabilities, since the revealed bit is the only evidence.
+Sampling the remaining delay conditionally and generating unseen bits fairly attains precisely this total variation (TV) bound under
+both parameters. These sums have exponents $D,C$ respectively by
+bounding below by the first omitted term and above by the maximum
+omitted bias times the tail mass. The one-step information is the
+next delay mass times $\log 2-H(1/2+\text{bias})$ by symmetry.
+This gives rates $2D,C$ since the entropy deficit is asymptotic to twice the squared bias
+at zero bias and equals $\log 2$ at exact revelation.
+
+Simulation upper bounds average across marked tracks. Testing lower
+bounds add for a common prior because the track is observed. For $d_n$
+use the first track's midpoint prior or the second track's fair prior,
+as other improvements are nonnegative. For $p_n$ every track must be
+retained so the first track alone gives its weighted lower bound.
+The track is observed, so conditional information adds with track weights at the common maximizing fair prior.
+The third track contributes $(1-e^{-C})e^{-Cj}\log 2$ before
+weighting at every $j=n-1$, and $2D\ge2P\ge C$.
+Thus all three limits exist and give $(P,D,C)$. For all rates zero use
+polynomial delay with exact reveal, and for all infinite reveal
+immediately.
+\end{proof}\uses{lem:prefix-simulation-rates--digits,def:prefix-simulation-rates--risks}
+\section{Support entropy bounds the simulation gap}\label{sec:prefix-simulation-rates--support}\ReaderFocus{thm:prefix-simulation-rates--support}
+
+\begin{theorem}\label{thm:prefix-simulation-rates--support}
+For two stationary laws on one-sided sequences over a common finite alphabet
+of size $a$, let $d_n$ be the infimum over randomized kernels from the
+first $n$ letters to the entire sequence of the larger of the two
+total variation errors (supremum over events). Define $p_n$ by requiring
+the actual prefix to be retained. Let $D,P$ be the respective lower
+limits of negative natural log divided by $n$, with zero errors giving
+infinite rates. Let $W_n$ count words of length $n$ having positive
+probability under at least one law and $h=\limsup_n n^{-1}\log W_n$.
+If $0<P<\infty$ then $P\le D<2P$ and, with $\delta=2P-D$,
+\[
+ \log a\ge h\ge \frac{D}{2P}
+ \left[D-P+\frac12\sum_{i=1}^\infty (P-2^i\delta)_+\right].
+\]
+Here the positive part is the maximum with zero.
+\uses{def:prefix-simulation-rates--risks}
+\end{theorem}
+
+In particular, subexponential growth of the word count forces $D=P$
+when $0<P<\infty$, since every term in the sum is nonnegative.
+The count concerns support, irrespective of the probabilities of the
+words. The proof changes those probabilities to make the posterior
+spread visible to two neighboring blocks.
+
+\begin{proof}
+Under the equal mixture $\mu$ write $U$ for the posterior probability
+of parameter one given the sequence and $M_n$ for its conditional mean
+given the prefix. Since $2U$ is the first law's density, stationarity
+gives $\E_\mu[U(U\circ T)]=\E_\mu U^2$ for the shift $T$.
+The two factors have equal second moment, so $U$ is invariant almost
+surely. Simulating from the mixture given the prefix replaces $U$ by
+$M_n$ in both densities $2U,2(1-U)$. Thus
+$p_n\le\E_\mu|U-M_n|$.
+
+For a prior giving probability $1-t$ to parameter one, $0\le t\le1$,
+the testing risk decrease from prefix to record is
+$2\E_\mu[(U-t)_+-(M_n-t)_+]$, by integrating the smaller weighted
+density. Running the record test after simulation bounds this by $d_n$.
+Subtract $\mathbf1_{M_n>t}(U-M_n)$ inside the expectation at zero
+mean cost. The remaining integrand equals $|U-t|$ between $U$ and
+$M_n$ and zero outside, ignoring endpoints. Integrating over $t$ gives
+$\E_\mu|U-M_n|^2\le d_n$. Hence $p_n^2\le d_n\le p_n$ and $P\le D\le2P$.
+
+Halving a block length increases the entropy per letter by the mutual
+information of the halves divided by the original length. To accumulate
+these increases we need a single stationary law under which adjacent
+blocks share information at several scales.
+
+Pass to a subsequence where $p_n=\exp(-Pn+o(n))$. The deviations
+$|U-M_n|\ge p_n/2$ contribute at least $p_n/2$ to the first moment.
+Group them in $O(n)$ intervals $[r,2r)$ starting at $p_n/2$ and
+doubling. Choose a group $A$ contributing at least $p_n/O(n)$.
+After passing to a further subsequence write
+$r=\exp(-\beta n+o(n))$ and $\mu(A)=\exp(-\alpha n+o(n))$.
+Such finite limits exist along a subsequence since both factors are
+bounded by one and their product is at least $p_n/O(n)$.
+Thus $\alpha+\beta\le P$ and $\alpha+2\beta\ge D$ by the second moment
+bound. In particular $0\le\alpha\le\delta$.
+
+Conditioning the whole record on $A$ could destroy stationarity.
+Instead change only the distribution of the invariant posterior.
+Use the stationary law $\nu$ with density $\mu(A\mid U)/\mu(A)$
+relative to $\mu$, varying with $n$. For any interval $J$ of length $w$,
+integrate the testing bound over $J$ enlarged by $r$ at both ends,
+intersected with $[0,1]$. On $A$ with $U\in J$ the segment of length
+$r$ next to $U$ contributes $r^2$ including the factor two. Thus
+\[
+ \nu(U\in J)=\frac{\mu(A,\ U\in J)}{\mu(A)}
+ \le (w+2r)\frac{d_n}{r^2\mu(A)}
+ \le(w+2r)\exp((2\beta+\alpha-D)n+o(n)).
+\]
+
+Fix an integer $i\ge0$, put $s=P/2^i$ and $L=\lfloor 2sn/D\rfloor$.
+Write $H_L$ for length-$L$ block entropy under $\nu$. We claim
+\[
+ H_L\ge (s-\delta)_+n-o(n),\qquad
+ 2H_L-H_{2L}\ge (s-\delta)_+n-o(n).
+\]
+Both left sides are nonnegative by stationarity and subadditivity,
+so take $s>\delta$. Estimate $U$ separately from each of two adjacent
+length-$L$ blocks by the original $M_L$. Invariance and the density
+bound give mean squared error under $\nu$ at most
+$d_L/\mu(A)\le\exp(-(2s-\alpha)n+o(n))$ for either estimate.
+For fixed $0<\varepsilon<s-\delta$ partition $[0,1]$ into bins
+of width $w=\exp(-(s-\alpha/2-\varepsilon)n)$, clipping the last
+bin and including one there. By the interval bound the negative log
+of each positive bin probability is at least
+\[
+ n\left[\min(s-\alpha/2-\varepsilon,\beta)
+       -2\beta-\alpha+D\right]-o(n)
+ \ge n(s-\delta-\varepsilon)-o(n).
+\]
+Indeed the first branch uses $2\beta+3\alpha/2\le2P$ and the second uses
+$\alpha+\beta\le P$ and $s\le P$.
+Thus bin entropy satisfies the same bound. Conditional on either block
+the bin entropy is $o(n)$, since squared error gives probability $o(1)$
+of error exceeding $w$, and after recording this flag one needs at most
+three choices on success or $\lceil1/w\rceil$ on failure. The block
+entropy and the mutual information of the blocks both dominate bin
+entropy minus the sum of those two conditional entropies, by the chain
+rule applied after adjoining the bin to the first block.
+Letting $\varepsilon$ tend to zero after taking lower limits proves
+the claims.
+
+At $i=0$ use the first claim divided by $L$. For each successive $i$
+use the second divided by $2L$ as a lower bound on the increase in
+entropy per letter from length $2L$ to length $L$. The previous length
+differs from $2L$ by at most one, costing $o(1)$ in normalized entropy
+since one symbol adds at most $\log a$. For any fixed number of scales
+these estimates telescope in the same $\nu$. At the shortest length
+the entropy is at most $\log W_L$ by absolute continuity. Passing to
+the limit gives $D(D-P)/(2P)$ from the initial scale and
+$D(P-2^i\delta)_+/(4P)$ from each further scale, hence the
+stated bound for every partial sum. Since
+$W_L\le a^L$, the sum cannot diverge, excluding $\delta=0$.
+\end{proof}\uses{def:prefix-simulation-rates--risks}
+
+\begin{corollary}\label{cor:prefix-simulation-rates--ergodic}
+For two stationary ergodic laws on a common finite alphabet the lower
+rates of Definition~\ref{def:prefix-simulation-rates--risks} satisfy $P=D=C$, including zero
+and infinity.
+\uses{def:prefix-simulation-rates--risks}
+\end{corollary}
+\begin{proof}
+If the laws coincide, both errors and the information vanish.
+Otherwise the invariant posterior $U$ in the proof of
+Theorem~\ref{thm:prefix-simulation-rates--support} is constant almost surely under each law by
+ergodicity. The constants differ, since a common constant would be
+$1/2$ under the equal mixture $\mu$ and both densities would be one.
+Thus the record identifies the parameter and $U$ equals its binary
+value. Given the prefix, $U$ is Bernoulli with mean $M_n$, so
+\[
+ p_n\le \E_\mu |U-M_n|
+ =2\E_\mu (U-M_n)^2\le 2d_n
+\]
+by the finite-length estimates in that proof.
+
+For any prior the minimum error probability of a prefix test is at
+most $d_n$, by simulating the record before applying the perfect test.
+Given the prefix, the error indicator of a deterministic optimal guess
+determines the parameter. Hence the conditional entropy of the parameter given the prefix,
+and thus the next-letter information, are bounded above by
+$H(\min(d_n,1/2))$, where $H$ is binary entropy in nats.
+
+For the reverse rate bound use the fair prior. Its conditional
+parameter entropy $\E_\mu H(M_n)$ tends to zero. Indeed the perfect
+test event can be approximated in $\mu$-probability by prefix events,
+so the minimum testing error tends to zero. Such approximable events
+form a sigma algebra containing all cylinders, since complements
+preserve approximation and countable unions can first be truncated
+to finite unions. As $H(x)\ge 2x(1-x)$ by the logarithm inequality,
+\[
+ p_n\le 2\E_\mu[M_n(1-M_n)]\le \E_\mu H(M_n)
+ \le \sum_{j\ge n} C_j .
+\]
+The last inequality telescopes the entropy drops, each bounded by
+the supremum over priors. For every $0<b<C$ this sum is eventually
+$O(e^{-bn})$, giving $P\ge C$. Theorem~\ref{thm:prefix-simulation-rates--cone} gives the
+remaining inequalities.
+\end{proof}\uses{thm:prefix-simulation-rates--support,thm:prefix-simulation-rates--cone,def:prefix-simulation-rates--risks}
+\section{Finite stationary families}\label{sec:prefix-simulation-rates--finite}\ReaderFocus{cor:prefix-simulation-rates--finite}
+
+\begin{corollary}\label{cor:prefix-simulation-rates--finite}
+Consider a finite nonempty family of stationary laws on a common finite
+alphabet with the rates of Definition~\ref{def:prefix-simulation-rates--risks}. If $0<P<\infty$,
+then $P\le D<2P$ and the word-count bound of
+Theorem~\ref{thm:prefix-simulation-rates--support} holds with words counted in the union of
+the supports. If every law is ergodic, then $P=D=C$ without any
+restriction on $P$.
+\uses{def:prefix-simulation-rates--risks,thm:prefix-simulation-rates--support}
+\end{corollary}
+\begin{proof}
+Let $m$ be the family size. For one law both simulation errors and
+the information vanish, so assume $m\ge2$. Write $P_i(w)$ for the
+probability of prefix $w$ under law $i$ and $T_i^w$ for its conditional
+continuation law, arbitrary on null cells. Denote pairwise costs by
+$p_{n,ij},d_{n,ij}$ and lower rates by $P_{ij},D_{ij},C_{ij}$ in the
+order preservation, rewriting, information. Restriction gives
+$p_{n,ij}\le p_n$ and $d_{n,ij}\le d_n$.
+
+Append a continuation from the uniform family mixture given the actual
+prefix. Its conditional law is a mixture of the $T_j^w$ with weights
+proportional to $P_j(w)$. By convexity the error under law $i$ is at most
+\[
+\begin{aligned}
+ &\sum_{j\ne i}\sum_w\frac{P_i(w)P_j(w)}{\sum_k P_k(w)}
+      \|T_i^w-T_j^w\|_{\rm TV}\\
+ &\qquad\le\sum_{j\ne i}\sum_w\min(P_i(w),P_j(w))
+      \|T_i^w-T_j^w\|_{\rm TV}
+ \le 2\sum_{j\ne i}p_{n,ij},
+\end{aligned}
+\]
+omitting zero denominators. Indeed for each pair any prefix-retaining
+kernel incurs at least half the corresponding inner sum under the fair
+prior by the triangle inequality on each prefix. Thus
+\[
+ \max_{i<j}p_{n,ij}\le p_n\le 2(m-1)\max_{i<j}p_{n,ij}.
+\]
+These comparisons require no stationarity. In particular
+$P=\min_{i<j}P_{ij}$ since finite minima commute with lower limits.
+
+Suppose $0<P<\infty$ and choose a minimizing pair. Then
+$P=P_{ij}\le D\le D_{ij}<2P$ by Theorems~\ref{thm:prefix-simulation-rates--cone}
+and~\ref{thm:prefix-simulation-rates--support} and restriction. At fixed $P$ the right side of
+the support lower bound is nondecreasing in $D$ on this interval,
+since every factor and summand is nonnegative and nondecreasing.
+The bound at $D$ therefore holds even for the pair's own word count,
+which is at most the family's.
+
+Finally suppose every law is ergodic. Restricting priors to any pair
+can only decrease the supremum of the next-letter information, so
+$C\le C_{ij}$. Corollary~\ref{cor:prefix-simulation-rates--ergodic} now gives
+\[
+ P\le D\le C\le\min_{i<j}C_{ij}=\min_{i<j}P_{ij}=P
+\]
+also at zero and infinity.
+\end{proof}\uses{thm:prefix-simulation-rates--cone,thm:prefix-simulation-rates--support,cor:prefix-simulation-rates--ergodic}
+\section{Stationary realizations by periodic records}\label{sec:prefix-simulation-rates--station}\ReaderFocus{thm:prefix-simulation-rates--station}
+
+\begin{theorem}\label{thm:prefix-simulation-rates--station}
+For two stationary laws on a common finite alphabet with
+$0<P<\infty$, the rates of Definition~\ref{def:prefix-simulation-rates--risks} satisfy
+$D<2P$. Conversely every $0<P\le D\le C\le2P$ with $D<2P$ occurs
+with limits for a stationary pair on some finite alphabet, even with
+both laws almost surely periodic.
+\uses{def:prefix-simulation-rates--risks,thm:prefix-simulation-rates--cone}
+\end{theorem}
+
+\begin{proof}
+Theorem~\ref{thm:prefix-simulation-rates--support} gives the strict inequality. For the converse,
+the idea is to show a grid of posterior values early in a period
+and to conceal the final displacement from a grid center until the
+whole period is seen. The parity of a random word supplies this delay.
+
+Use two equally likely visible tracks marked at every time, independent
+of the parameter. The following recipe is under the fair prior.
+Choose a positive integer $B$ with $B(2P-D)/2>2P$.
+Choose a positive integer $K$ with probability $1/[k(k+1)]$ at
+$k$ on track one and $\Pr(K>j)=e^{-Cj}$ for nonnegative integers
+$j$ on track two. Set $l=\lceil K/B\rceil$. Include $K$ modulo $B$
+as a permanent mark.
+Transmit three synchronized sequences using a uniform phase for the first two together and an independent uniform phase for the third.
+\begin{itemize}
+\item a marker once every $l$ letters,
+\item a repeated length $l$ word coding a uniform index in
+$\{0,\dots,N-1\}$, aligned to the marker,
+\item a repeated length $K$ word uniform given its parity bit, that
+bit fair and independent of the index.
+\end{itemize}
+
+Use $N=\lceil e^{(D-P)K}\rceil$ on track one and $N=1$ on track two.
+A fixed digit alphabet of size greater than $e^{(D-P)B}$ suffices
+using padded base expansions. Let $V$ be the midpoint of the indexed
+equal cell of $[0,1]$ (index zero first) and $S$ the parity sign
+$+1$ for even parity and $-1$ for odd parity. Given these data choose the binary parameter with probability
+of one
+\[
+ U=1/2+R(V-1/2+S/(4N)),\qquad R=e^{-bK}/2.
+\]
+Here $b=2P-D$ on track one and $b=0$ on track two.
+Write $q=0,C$ for the two respective delay exponents.
+The two parameter laws
+are the conditional record laws. Averaging over the index and parity
+gives mean $1/2$ at each fixed track, length and marker phase, so these
+three variables have the same joint law under either parameter. The conditional record laws are stationary by phase
+invariance. The full record determines all variables in $U$.
+
+
+Call $l$ decoded when two markers occur in the prefix. This determines
+$l$ by consecutive spacing, hence $K$ by the residue, and the index by reading a period. It
+is guaranteed at $n\ge2l$. Before $K$ letters the parity track is
+uniform independent of parity since there are $2^{K-n-1}$ completions of each parity,
+even for fixed phase. At $K$ letters the parity is known. Thus decoded lengths with
+$n\ge K$ can be copied periodically. At decoded lengths with $n<K$
+the posterior is the grid center $1/2+R(V-1/2)$. Appending from the
+fair mixture costs at most $R/(4N)$ in TV per such length under each
+parameter by integrating the absolute posterior change. Rewriting
+costs at most $R/(4N^2)$: in the interpolation of Lemma~\ref{lem:prefix-simulation-rates--digits}
+use the two quarter points per cell as targets, assigning each mass
+$1/(2N)$. The two outer points clamp, and each interior quarter point
+assigns weights $3/4,1/4$ to its nearest and next centers. At each center the
+weights sum to two over the targets. At an endpoint the clamped
+weight one replaces a pair $3/4,1/4$, and for $N=1$ both targets
+clamp. Thus the mass per center is $1/N$. Each outer quarter point
+is displaced by $R/(4N)$ and all others interpolate exactly.
+The mean absolute posterior discrepancy is $R/(4N^2)$.
+Thus half the weight of a center at each target gives the probability
+of sending that center to that target. Ignore the observed parity bits.
+After choosing a target sample the fair record given that target and
+length with the observed marker phase, which is independent of the
+index and parity. This preserves the decoded event and gives the
+claimed error since the parameter densities are twice the posterior
+and its complement.
+
+If decoding fails then $K>B(n/2-1)$. Failure events depend only on
+length and marker phase. In the fair mixture the conditional mean
+of $U$ there is $1/2$, so simulating the mixture given this event
+costs at most the supremum of $R$ there times its mass. This applies also
+to preserving the prefix by using the mixture given that prefix,
+since both posteriors stay within half the maximum $R$ of $1/2$.
+
+In this construction the full fair posterior $U$ stays in $[1/4,3/4]$.
+On any prefix event where it also lies within $z\le1/4$
+of a prefix-measurable center, parameter information from any further
+observations conditional on that prefix is $O(z^2)$ uniformly in the
+prior. Indeed changing
+the prior to success probability $t$ transforms any such posterior
+$x$ to $tx/[tx+(1-t)(1-x)]$. Its derivative is at most
+$16t(1-t)$, and both transformed probabilities have product at least
+$t(1-t)/16$. Taylor's formula for entropy therefore gives the bound
+since the linear term averages to zero under the changed prior, with degenerate priors immediate. Use this
+with $z=R/(4N)$ for decoded pending parity, zero for complete
+records and half the supremum of the remaining values of $R$ for undecoded lengths.
+Marker events have prior-independent probabilities. Consequently
+the undecoded terms are exponentially negligible by choice of $B$. They cost $O(e^{-bBn/2})$ on track one and $O(e^{-CBn/2})$ on track two by its tail mass.
+Summing over $K>n$ gives lower bounds on the rates for $(p_n,d_n,C_n)$
+on each track of
+\[
+ (q+b+g,\ q+b+2g,\ q+2b+2g),\qquad
+ g=D-P\text{ on track one and }0\text{ on track two}.
+\]
+Indeed $N\ge e^{gK}$ and length masses are bounded by a constant
+times $e^{-qK}$. The two triples of bounds are $(P,D,2P)$ and $(C,C,C)$, respectively.
+
+For matching bounds take $K=n+1$, so decoding is guaranteed for
+large $n$. On track one the equal-prior prefix-preserving cost is at
+least the joint track and length mass times $R/(8N)$ by the weighted
+triangle calculation of Lemma~\ref{lem:prefix-simulation-rates--digits}. Indeed the split
+deviation is $R/(4N)$ and the divisor is twice the larger posterior weight, at most two. For rewriting, choose the testing threshold at one
+grid center as in that lemma. The contribution to the error decrease
+from that single cell is its mass times $R/(4N)$ by the symmetric
+split. Every other prefix cell contributes nonnegatively by convexity.
+The chosen cell has conditional mass $1/N$ given the length and track.
+These prove rates $P,D$ since track two has first two bounds at least $D$.
+On track two the next bit reveals parity with length and track mass
+$e^{-Cn+O(1)}$. Under the fair prior the posterior there jumps from
+$1/2$ to $1/2\pm1/8$ giving constant positive information on this
+event. This proves rate $C$ since track one's information rate is
+at least $2P$.
+\end{proof}\uses{thm:prefix-simulation-rates--support,def:prefix-simulation-rates--risks,lem:prefix-simulation-rates--digits}
+
+\section{Limits}\label{sec:prefix-simulation-rates--limits}
+The information rate concerns a single further letter. The sequential
+estimate of Theorem~\ref{thm:prefix-simulation-rates--cone} uses the bounds at all later
+lengths to control the whole continuation. A single letter can carry
+zero information just before an exact revelation.
+Stationarity restricts the gain from rewriting through the number of
+possible words, even when almost every record is periodic. A period
+may depend on the record, and arbitrarily long periods can contribute
+to the word count. The realizations allow the finite alphabet to vary.
+These constructions do not determine the full region for a prescribed alphabet.
+{\microtypesetup{protrusion=false}
+\begin{thebibliography}{1}
+
+\bibitem{prefix-simulation-rates--banerjee}
+Pradeep~Kr. Banerjee.
+\newblock Unique information through the lens of channel ordering: An
+  introduction and review.
+\newblock {\em Entropy}, 27(1):29, 2025.
+\newblock \href {https://doi.org/10.3390/e27010029}
+  {\path{doi:10.3390/e27010029}}.
+
+\bibitem{prefix-simulation-rates--lecam}
+Lucien Le~Cam.
+\newblock Sufficiency and approximate sufficiency.
+\newblock {\em The Annals of Mathematical Statistics}, 35(4):1419--1455, 1964.
+\newblock \href {https://doi.org/10.1214/aoms/1177700372}
+  {\path{doi:10.1214/aoms/1177700372}}.
+
+\end{thebibliography}
+}
+\endgroup

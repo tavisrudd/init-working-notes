@@ -1,0 +1,161 @@
+\section{The cost of preserving an observed prefix}\label{sec:gap}\ReaderFocus{thm:cone}
+
+\begin{definition}\label{def:risks}
+For a nonempty family of probability laws indexed by $\theta$ on infinite
+sequences from a common finite alphabet of size $a\ge2$, write $X$ for the
+first $n$ letters and $Y$ for the next one. Let $d_n$ be the infimum over
+randomized kernels from $X$ to the whole record of the supremum over
+$\theta$ of total variation distance between the output law and the true law (supremum over events). Define $p_n$
+by restricting to kernels whose output starts with the actual $X$.
+The kernel may depend on the family and on $n$ but must work for every
+parameter. Let
+$C_n=\sup_\pi I_\pi(\theta;Y\mid X)$ over finite priors, using natural logs.
+In the order preservation, rewriting, information, put
+\[
+ P=\liminf_{n\to\infty}\frac{-\log p_n}{n},\qquad
+ D=\liminf_{n\to\infty}\frac{-\log d_n}{n},\qquad
+ C=\liminf_{n\to\infty}\frac{-\log C_n}{n},
+\]
+with $-\log 0=+\infty$. These are nonnegative since $C_n\le\log a$
+and total variation is at most one. The prior may vary with $n$.
+\uses{sec:gap}
+\end{definition}
+
+\begin{lemma}\label{lem:digits}
+Choose $U$ uniformly in $[0,1]$ and then $\theta$ Bernoulli with success
+probability $U$. The two laws are those of the binary digits of $U$
+conditional on $\theta$. Choose either expansion at dyadic points,
+a null set. Take expectations under the original uniform law.
+For $h=2^{-n}$ and $M$ the midpoint of the
+observed dyadic interval,
+\[
+ d_n=h^2/4,\qquad p_n=(h/8)\E[1/\max(M,1-M)],\qquad
+ C_n\sim h^2\log(1/h)/16.
+\]
+\uses{def:risks}
+\end{lemma}
+\begin{proof}
+The conditional densities are $2u,2(1-u)$ relative to Lebesgue measure.
+For a cell of mass $h$ and midpoint $m$, the conditional laws of $U$
+within the cell have densities $u/m,(1-u)/(1-m)$ relative to uniform
+there. For equal prior weights the two conditional total variation costs have
+weights $m,1-m$ times cell mass. Their minimum weighted sum per unit
+mass equals the smaller weight times the distance of the two laws,
+by the triangle inequality and choosing the heavier law.
+The distance is half the integral of $|u-m|/[m(1-m)]$
+against the uniform cell law. The minimum is therefore
+$\E[|U-m|\mid M=m]/(2\max(m,1-m))$. Reflection exchanges parameters,
+so the symmetric rule equalizes risks (mix on ties), giving minimax cost since the conditional mean absolute displacement
+is $h/4$.
+
+For rewriting, at each target $u$ interpolate linearly between the two
+neighboring midpoints, clamping outside their range. The weights integrate
+to $h$ each by triangular area including the constant end pieces. Thus
+each weight divided by $h$ gives an output density for its input cell.
+The simulated densities replace $u$ with its clamped value, at total variation cost
+$2\int_0^{h/2}(h/2-u)\,\dd u=h^2/4$.
+Conversely take a prior of success probability $1-t$ with $t$ any midpoint. The error decrease
+is twice the difference between expectations of $(U-t)_+$ and
+$(M-t)_+$ since the pointwise smaller weighted density is
+$2[(1-t)u-(u-t)_+]$. This gives $h^2/4$ from the single straddling
+cell. A test on simulated output uses only the prefix. Its risk exceeds the optimal full-record risk by at
+most the simulation error when it applies the optimal record test.
+
+Write $H$ for binary entropy in nats.
+Conditional information is concave in the prior since conditional
+entropy of the next symbol is concave (condition also on the mixing
+index to see this), and its parameter-conditioned term is linear.
+Symmetry thus selects the fair prior. With $s=h/4$ the next bit
+changes each posterior $m$ to $m\pm s$ equally often. Its entropy drop
+is the central difference
+$\frac12\int_{-s}^s(s-|v|)[1/(m+v)+1/(1-m-v)]\,\dd v$.
+Averaging, the two reciprocal terms contribute equally. Uniformly
+for $|v|\le s$, the mean of $1/(M+v)$ is
+$\sum_{j=0}^{1/h-1}1/(j+1/2+v/h)=\log(1/h)+O(1)$ by integral comparison.
+The triangle integrates to $s^2$, giving the asserted equivalent.
+\end{proof}\uses{def:risks}
+
+\begin{theorem}\label{thm:cone}
+For arbitrary families as in Definition~\ref{def:risks},
+$P\le D\le C\le 2P$. Every such triple in the extended nonnegative
+reals is attained with limits by two laws on a finite alphabet, without
+a stationarity requirement.
+\uses{def:risks}
+\end{theorem}
+
+\begin{proof}
+Since $d_n\le p_n$, the first inequality follows. For a finite prior,
+truncate a simulated record to $n+1$ letters. Its parameter information
+is at most that of $X$ by the information chain rule, since conditional on $X$ the simulated word is independent of the parameter. Conditional on each parameter
+couple this word to a true word by matching the common mass. For any
+error bound $d_n<\varepsilon\le1/2$, a suitable simulator thus gives
+mismatch probability at most $\varepsilon$. Either word given the other
+has entropy at most $H(\varepsilon)+\varepsilon(n+1)\log a$, by first
+revealing the mismatch flag, where $H$ is binary entropy. This holds
+also given the parameter. Subtracting marginal and conditional entropies
+gives $C_n\le 2[H(\varepsilon)+\varepsilon(n+1)\log a]$, whence
+$D\le C$ by taking $\varepsilon=\exp(-bn)$ for each $0<b<D$.
+
+For any finite parameter subset and prior, the posterior predictive
+law has average conditional relative entropy risk equal to the
+conditional information by expansion. Thus its mean total variation
+risk is at most $\sqrt{C_n/2}$ by convexity and the following divergence estimate.
+Relative entropy dominates twice squared total variation by grouping the positive excess set against its
+complement via convexity of $x\log x$, then using binary divergence's
+second derivative $1/[x(1-x)]\ge4$ in its first probability and
+continuity at finite endpoints. Predict arbitrarily on null prefixes. A single predictor meets this bound
+for every parameter. Indeed attainable vectors of expected conditional
+variation risks on a finite subset plus the nonnegative orthant form a
+closed convex set by compactness of the predictor simplices and convexity
+of risks. Strict separation of the constant bound vector if outside
+would give a nonnegative normal by upward closure, hence a prior after
+normalization contradicting the average bound. Compactness and finite
+intersection extend to all parameters. Append predictions sequentially,
+coupling each step maximally while prefixes agree. The matched
+subprobability is dominated by the true prefix law, so a union bound
+gives $p_n\le\sum_{j\ge n}\sqrt{C_j/2}$, proving $C\le2P$ by geometric
+summation.
+
+\medskip
+\noindent\emph{Realizing the rates.}
+
+For $0<P<\infty$ use three tracks selected with equal probabilities
+independent of the binary parameter, marked by the first symbol.
+On the first, emit $\lfloor Pj/\log 2\rfloor$ digits cumulatively
+after $j$ further letters, padding batches to size $\lceil P/\log 2\rceil$.
+The schedule is deterministic and the observer can remove the padding.
+Lemma~\ref{lem:digits} gives preserving and rewriting rates $P,2P$.
+The next batch may be empty. Its information is at most
+$O((j+1)e^{-2Pj})$, by the chain rule and summing the lemma's
+single-bit bounds over all remaining digits.
+
+On the second choose an independent positive integer $K$ with
+probabilities $1/[k(k+1)]$ at $k\ge1$. Emit blanks until position
+$K$ within the track, then a single bit with success probability
+$1/2+(2\theta-1)e^{-DK}/4$, then blanks forever. On the third use
+the same scheme with an exact copy of the parameter and
+$\Pr(K>j)=e^{-Cj}$. All tracks are symmetric under exchanging
+parameters by a permutation preserving prefixes. For either delay
+track the fair-prior testing improvement from the observed prefix
+to the whole record is the sum of the unseen biases weighted by their
+delay probabilities, since the revealed bit is the only evidence.
+Sampling the remaining delay conditionally and generating unseen bits fairly attains precisely this total variation (TV) bound under
+both parameters. These sums have exponents $D,C$ respectively by
+bounding below by the first omitted term and above by the maximum
+omitted bias times the tail mass. The one-step information is the
+next delay mass times $\log 2-H(1/2+\text{bias})$ by symmetry.
+This gives rates $2D,C$ since the entropy deficit is asymptotic to twice the squared bias
+at zero bias and equals $\log 2$ at exact revelation.
+
+Simulation upper bounds average across marked tracks. Testing lower
+bounds add for a common prior because the track is observed. For $d_n$
+use the first track's midpoint prior or the second track's fair prior,
+as other improvements are nonnegative. For $p_n$ every track must be
+retained so the first track alone gives its weighted lower bound.
+The track is observed, so conditional information adds with track weights at the common maximizing fair prior.
+The third track contributes $(1-e^{-C})e^{-Cj}\log 2$ before
+weighting at every $j=n-1$, and $2D\ge2P\ge C$.
+Thus all three limits exist and give $(P,D,C)$. For all rates zero use
+polynomial delay with exact reveal, and for all infinite reveal
+immediately.
+\end{proof}\uses{lem:digits,def:risks}

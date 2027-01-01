@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.226.0
+
+- Simulation and Prediction from a Prefix classifies the lower exponential rates of minimax full-record simulation with and without prefix preservation and of worst finite-prior next-letter parameter information given the prefix for laws on a common finite alphabet. For finite stationary families at positive finite preservation rate, it bounds the growth of the number of possible words from below. For finite families of stationary ergodic laws the three rates agree.
+
 ## v0.223.0
 
 - Added stability estimates for squared block norms on real unit lines in dimension $r\ge3$ under independent Haar rotations with at least one nonsingleton block per setting.

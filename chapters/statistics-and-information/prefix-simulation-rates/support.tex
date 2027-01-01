@@ -1,0 +1,162 @@
+\section{Support entropy bounds the simulation gap}\label{sec:support}\ReaderFocus{thm:support}
+
+\begin{theorem}\label{thm:support}
+For two stationary laws on one-sided sequences over a common finite alphabet
+of size $a$, let $d_n$ be the infimum over randomized kernels from the
+first $n$ letters to the entire sequence of the larger of the two
+total variation errors (supremum over events). Define $p_n$ by requiring
+the actual prefix to be retained. Let $D,P$ be the respective lower
+limits of negative natural log divided by $n$, with zero errors giving
+infinite rates. Let $W_n$ count words of length $n$ having positive
+probability under at least one law and $h=\limsup_n n^{-1}\log W_n$.
+If $0<P<\infty$ then $P\le D<2P$ and, with $\delta=2P-D$,
+\[
+ \log a\ge h\ge \frac{D}{2P}
+ \left[D-P+\frac12\sum_{i=1}^\infty (P-2^i\delta)_+\right].
+\]
+Here the positive part is the maximum with zero.
+\uses{def:risks}
+\end{theorem}
+
+In particular, subexponential growth of the word count forces $D=P$
+when $0<P<\infty$, since every term in the sum is nonnegative.
+The count concerns support, irrespective of the probabilities of the
+words. The proof changes those probabilities to make the posterior
+spread visible to two neighboring blocks.
+
+\begin{proof}
+Under the equal mixture $\mu$ write $U$ for the posterior probability
+of parameter one given the sequence and $M_n$ for its conditional mean
+given the prefix. Since $2U$ is the first law's density, stationarity
+gives $\E_\mu[U(U\circ T)]=\E_\mu U^2$ for the shift $T$.
+The two factors have equal second moment, so $U$ is invariant almost
+surely. Simulating from the mixture given the prefix replaces $U$ by
+$M_n$ in both densities $2U,2(1-U)$. Thus
+$p_n\le\E_\mu|U-M_n|$.
+
+For a prior giving probability $1-t$ to parameter one, $0\le t\le1$,
+the testing risk decrease from prefix to record is
+$2\E_\mu[(U-t)_+-(M_n-t)_+]$, by integrating the smaller weighted
+density. Running the record test after simulation bounds this by $d_n$.
+Subtract $\mathbf1_{M_n>t}(U-M_n)$ inside the expectation at zero
+mean cost. The remaining integrand equals $|U-t|$ between $U$ and
+$M_n$ and zero outside, ignoring endpoints. Integrating over $t$ gives
+$\E_\mu|U-M_n|^2\le d_n$. Hence $p_n^2\le d_n\le p_n$ and $P\le D\le2P$.
+
+Halving a block length increases the entropy per letter by the mutual
+information of the halves divided by the original length. To accumulate
+these increases we need a single stationary law under which adjacent
+blocks share information at several scales.
+
+Pass to a subsequence where $p_n=\exp(-Pn+o(n))$. The deviations
+$|U-M_n|\ge p_n/2$ contribute at least $p_n/2$ to the first moment.
+Group them in $O(n)$ intervals $[r,2r)$ starting at $p_n/2$ and
+doubling. Choose a group $A$ contributing at least $p_n/O(n)$.
+After passing to a further subsequence write
+$r=\exp(-\beta n+o(n))$ and $\mu(A)=\exp(-\alpha n+o(n))$.
+Such finite limits exist along a subsequence since both factors are
+bounded by one and their product is at least $p_n/O(n)$.
+Thus $\alpha+\beta\le P$ and $\alpha+2\beta\ge D$ by the second moment
+bound. In particular $0\le\alpha\le\delta$.
+
+Conditioning the whole record on $A$ could destroy stationarity.
+Instead change only the distribution of the invariant posterior.
+Use the stationary law $\nu$ with density $\mu(A\mid U)/\mu(A)$
+relative to $\mu$, varying with $n$. For any interval $J$ of length $w$,
+integrate the testing bound over $J$ enlarged by $r$ at both ends,
+intersected with $[0,1]$. On $A$ with $U\in J$ the segment of length
+$r$ next to $U$ contributes $r^2$ including the factor two. Thus
+\[
+ \nu(U\in J)=\frac{\mu(A,\ U\in J)}{\mu(A)}
+ \le (w+2r)\frac{d_n}{r^2\mu(A)}
+ \le(w+2r)\exp((2\beta+\alpha-D)n+o(n)).
+\]
+
+Fix an integer $i\ge0$, put $s=P/2^i$ and $L=\lfloor 2sn/D\rfloor$.
+Write $H_L$ for length-$L$ block entropy under $\nu$. We claim
+\[
+ H_L\ge (s-\delta)_+n-o(n),\qquad
+ 2H_L-H_{2L}\ge (s-\delta)_+n-o(n).
+\]
+Both left sides are nonnegative by stationarity and subadditivity,
+so take $s>\delta$. Estimate $U$ separately from each of two adjacent
+length-$L$ blocks by the original $M_L$. Invariance and the density
+bound give mean squared error under $\nu$ at most
+$d_L/\mu(A)\le\exp(-(2s-\alpha)n+o(n))$ for either estimate.
+For fixed $0<\varepsilon<s-\delta$ partition $[0,1]$ into bins
+of width $w=\exp(-(s-\alpha/2-\varepsilon)n)$, clipping the last
+bin and including one there. By the interval bound the negative log
+of each positive bin probability is at least
+\[
+ n\left[\min(s-\alpha/2-\varepsilon,\beta)
+       -2\beta-\alpha+D\right]-o(n)
+ \ge n(s-\delta-\varepsilon)-o(n).
+\]
+Indeed the first branch uses $2\beta+3\alpha/2\le2P$ and the second uses
+$\alpha+\beta\le P$ and $s\le P$.
+Thus bin entropy satisfies the same bound. Conditional on either block
+the bin entropy is $o(n)$, since squared error gives probability $o(1)$
+of error exceeding $w$, and after recording this flag one needs at most
+three choices on success or $\lceil1/w\rceil$ on failure. The block
+entropy and the mutual information of the blocks both dominate bin
+entropy minus the sum of those two conditional entropies, by the chain
+rule applied after adjoining the bin to the first block.
+Letting $\varepsilon$ tend to zero after taking lower limits proves
+the claims.
+
+At $i=0$ use the first claim divided by $L$. For each successive $i$
+use the second divided by $2L$ as a lower bound on the increase in
+entropy per letter from length $2L$ to length $L$. The previous length
+differs from $2L$ by at most one, costing $o(1)$ in normalized entropy
+since one symbol adds at most $\log a$. For any fixed number of scales
+these estimates telescope in the same $\nu$. At the shortest length
+the entropy is at most $\log W_L$ by absolute continuity. Passing to
+the limit gives $D(D-P)/(2P)$ from the initial scale and
+$D(P-2^i\delta)_+/(4P)$ from each further scale, hence the
+stated bound for every partial sum. Since
+$W_L\le a^L$, the sum cannot diverge, excluding $\delta=0$.
+\end{proof}\uses{def:risks}
+
+\begin{corollary}\label{cor:ergodic}
+For two stationary ergodic laws on a common finite alphabet the lower
+rates of Definition~\ref{def:risks} satisfy $P=D=C$, including zero
+and infinity.
+\uses{def:risks}
+\end{corollary}
+\begin{proof}
+If the laws coincide, both errors and the information vanish.
+Otherwise the invariant posterior $U$ in the proof of
+Theorem~\ref{thm:support} is constant almost surely under each law by
+ergodicity. The constants differ, since a common constant would be
+$1/2$ under the equal mixture $\mu$ and both densities would be one.
+Thus the record identifies the parameter and $U$ equals its binary
+value. Given the prefix, $U$ is Bernoulli with mean $M_n$, so
+\[
+ p_n\le \E_\mu |U-M_n|
+ =2\E_\mu (U-M_n)^2\le 2d_n
+\]
+by the finite-length estimates in that proof.
+
+For any prior the minimum error probability of a prefix test is at
+most $d_n$, by simulating the record before applying the perfect test.
+Given the prefix, the error indicator of a deterministic optimal guess
+determines the parameter. Hence the conditional entropy of the parameter given the prefix,
+and thus the next-letter information, are bounded above by
+$H(\min(d_n,1/2))$, where $H$ is binary entropy in nats.
+
+For the reverse rate bound use the fair prior. Its conditional
+parameter entropy $\E_\mu H(M_n)$ tends to zero. Indeed the perfect
+test event can be approximated in $\mu$-probability by prefix events,
+so the minimum testing error tends to zero. Such approximable events
+form a sigma algebra containing all cylinders, since complements
+preserve approximation and countable unions can first be truncated
+to finite unions. As $H(x)\ge 2x(1-x)$ by the logarithm inequality,
+\[
+ p_n\le 2\E_\mu[M_n(1-M_n)]\le \E_\mu H(M_n)
+ \le \sum_{j\ge n} C_j .
+\]
+The last inequality telescopes the entropy drops, each bounded by
+the supremum over priors. For every $0<b<C$ this sum is eventually
+$O(e^{-bn})$, giving $P\ge C$. Theorem~\ref{thm:cone} gives the
+remaining inequalities.
+\end{proof}\uses{thm:support,thm:cone,def:risks}
