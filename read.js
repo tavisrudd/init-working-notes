@@ -784,11 +784,8 @@ async function show() {
   $('#contents-links').innerHTML = `<a class="level-1" href="#title" data-id="title">Title and abstract</a>` + result.toc.map(t =>
     `<a class="level-${t.level}" href="#${escapeHtml(labelOf[t.id] ?? t.id)}" data-id="${t.id}">${t.num ? `<span class="num">${t.num}</span> ` : ''}${t.html}</a>`).join('');
   $('#bar').hidden = false;
-  // Links stop below the head, which stays on the screen.
-  const measure = () => document.documentElement.style.setProperty('--head', $('#head').offsetHeight + 'px');
-  measure();
-  new ResizeObserver(measure).observe($('#head'));
   menus();
+  panes();
   if (result.errors.length) console.warn('read.js:', result.errors);
 
   const at = volume.slugs.indexOf(slug), near = [[at - 1, '← '], [at + 1, '']];
@@ -813,7 +810,116 @@ function headingOf(mark) {
     && /^H[2-4]$/.test(mark.parentElement.previousElementSibling?.tagName ?? '') ? mark.parentElement.previousElementSibling : mark;
 }
 
+/* ---- The panes: the chapter and its companion, side by side or stacked, with the divider of the main Reader
+   (papers/site/readers/desk.js). Each pane scrolls by itself. ---- */
+
+const store = (key, value) => { try { if (value === undefined) return localStorage.getItem('working-notes:' + key); localStorage.setItem('working-notes:' + key, value); } catch {} return null; };
+const small = matchMedia('(max-width:720px)');
+const view = {layout() {}, hasCompanion: () => $('#desk').dataset.layout !== 'paper'};
+
+function panes() {
+  const desk = $('#desk'), paper = $('#paper'), divider = $('#divider'), toggle = $('#toggleStack'), swap = $('#swap');
+  const buttons = [...document.querySelectorAll('.layouts [data-layout]')];
+  const clamp = n => Math.max(25, Math.min(75, Math.round(n)));
+  const saved = key => { const n = parseFloat(store(key)); return Number.isFinite(n) ? clamp(n) : null; };
+  // side: the width of the companion in percent. stack: the height of the chapter.
+  let side = saved('width'), stack = saved('height'), place = null, drag = null;
+  const reversed = () => desk.classList.contains('reverse');
+
+  // Keep the paragraph at the top in place when the lines break anew.
+  function remember() {
+    place = null;
+    if (!paper.clientWidth) return;
+    const edge = paper.getBoundingClientRect().top;
+    const el = [...article.children, ...document.querySelectorAll('#disclosure,#near')].find(e => e.getBoundingClientRect().bottom > edge + 40);
+    if (el && paper.scrollTop > 0) place = {el, delta: el.getBoundingClientRect().top - edge};
+  }
+  function keep() { if (place && paper.clientWidth) paper.scrollTop += place.el.getBoundingClientRect().top - paper.getBoundingClientRect().top - place.delta; }
+  function split() {
+    const value = desk.dataset.layout === 'stack' ? stack : side === null ? null : reversed() ? side : 100 - side;
+    if (value === null) desk.style.removeProperty('--split'); else desk.style.setProperty('--split', value + '%');
+    divider.setAttribute('aria-valuenow', value ?? (small.matches ? 50 : 55));
+  }
+  function layout(which, save = true) {
+    remember();
+    desk.dataset.layout = small.matches && which === 'side' ? 'stack' : which;
+    split();
+    const open = desk.dataset.layout !== 'paper', bar = open ? $('#companion .tools') : $('#bar');
+    if (toggle.parentNode !== bar) bar.append(toggle);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.title = (open ? 'Hide' : 'Show') + ' companion stack';
+    toggle.setAttribute('aria-label', toggle.title);
+    divider.setAttribute('aria-orientation', desk.dataset.layout === 'stack' ? 'horizontal' : 'vertical');
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.layout === desk.dataset.layout));
+    swap.hidden = ['paper', 'notes'].includes(desk.dataset.layout);
+    keep();
+    if (save) store('layout', desk.dataset.layout);
+  }
+  function divide(n) {
+    const wraps = desk.dataset.layout === 'side', value = clamp(n);
+    if (wraps) remember();
+    if (wraps) { side = reversed() ? value : 100 - value; store('width', side); } else { stack = value; store('height', stack); }
+    split();
+    if (wraps) keep();
+  }
+  for (const b of buttons) b.onclick = () => layout(b.dataset.layout);
+  swap.onclick = () => { desk.classList.toggle('reverse'); split(); store('reverse', reversed() ? 'on' : 'off'); };
+  toggle.onclick = () => layout(desk.dataset.layout === 'paper' ? 'stack' : 'paper');
+  small.addEventListener('change', () => layout(desk.dataset.layout, false));
+
+  // Measure from the first contact, so that taking hold of the handle never moves it.
+  divider.title = 'Drag to resize. Tap for more chapter, more companion, or equal panes.';
+  function begin(point, id) {
+    const vertical = desk.dataset.layout === 'stack';
+    drag = {id, axis: vertical ? 'clientY' : 'clientX', size: vertical ? desk.clientHeight : desk.clientWidth,
+      start: vertical ? point.clientY : point.clientX, value: Number(divider.getAttribute('aria-valuenow')), moved: false};
+  }
+  function move(point, touch) {
+    const delta = point[drag.axis] - drag.start;
+    if (!drag.moved && touch && Math.abs(delta) < 6) return;
+    drag.moved = true;
+    divide(drag.value + 100 * delta / drag.size);
+  }
+  function finish(touch) {
+    if (!drag.moved && touch) { const more = reversed() ? 35 : 65; divide(drag.value === 50 ? more : drag.value === more ? 100 - more : 50); }
+    drag = null;
+  }
+  divider.onpointerdown = event => {
+    if (!event.isPrimary || event.button !== 0 || drag) return;
+    begin(event, event.pointerId);
+    if (event.pointerType !== 'touch') { event.preventDefault(); divider.setPointerCapture(event.pointerId); }
+  };
+  divider.onpointermove = event => { if (drag?.id === event.pointerId) move(event, event.pointerType === 'touch'); };
+  divider.onpointerup = event => { if (drag?.id === event.pointerId) finish(event.pointerType === 'touch'); };
+  divider.onpointercancel = divider.onlostpointercapture = event => { if (drag?.id === event.pointerId) drag = null; };
+  // Touch events stay on the handle when a browser cancels the pointer. Only the handle stops the scrolling.
+  divider.addEventListener('touchstart', event => {
+    if (event.touches.length !== 1) { drag = null; return; }
+    event.preventDefault();
+    begin(event.touches[0], 'touch');
+  }, {passive: false});
+  divider.addEventListener('touchmove', event => { if (drag?.id === 'touch') { event.preventDefault(); move(event.touches[0], true); } }, {passive: false});
+  divider.addEventListener('touchend', event => { if (drag?.id === 'touch') { move(event.changedTouches[0], true); finish(true); } });
+  divider.addEventListener('touchcancel', () => { drag = null; });
+  divider.ondblclick = event => { if (!event.sourceCapabilities?.firesTouchEvents) divide(50); };
+  divider.onkeydown = event => {
+    if (!event.key.startsWith('Arrow')) return;
+    event.preventDefault();
+    divide(Number(divider.getAttribute('aria-valuenow')) + (['ArrowUp', 'ArrowLeft'].includes(event.key) ? -3 : 3));
+  };
+
+  desk.classList.toggle('reverse', store('reverse') === 'on');
+  const last = store('layout');
+  layout(['side', 'stack', 'paper', 'notes'].includes(last) ? last : small.matches ? 'stack' : 'side', false);
+  $('.layouts').hidden = false;
+  view.layout = layout;
+}
+
 /* ---- Navigation. Links do here what they do in the main Reader (papers/site/readers/desk.js). ---- */
+
+const beside = () => view.layout(small.matches ? 'stack' : 'side', false);
+// The line that a heading crosses when its section becomes the current one.
+const readingLine = () => { const paper = $('#paper'); return paper.getBoundingClientRect().top + Math.min(125, paper.clientHeight * .29); };
 
 // held: the place that was opened. The pane stays on it until the reader moves the text.
 const reading = {pane: null, held: null, destination: null, hidePreview() {}};
@@ -821,7 +927,9 @@ const reading = {pane: null, held: null, destination: null, hidePreview() {}};
 function jumpTo(id) {
   const found = target('#' + id);
   if (!found) return;
-  scrollTo(0, found.id === 'title' ? 0 : Math.max(0, found.getBoundingClientRect().top + scrollY - $('#head').offsetHeight - 20));
+  if ($('#desk').dataset.layout === 'notes') beside();
+  const paper = $('#paper');
+  paper.scrollTop = found.id === 'title' ? 0 : paper.scrollTop + found.getBoundingClientRect().top - paper.getBoundingClientRect().top - 20;
   reading.destination = id;
   hold(id);
 }
@@ -830,7 +938,7 @@ function hold(id) {
   reading.held = label ? {id, el, label} : null;
   reading.pane.follow();
 }
-const snapshot = () => ({reader: true, y: Math.round(scrollY), held: reading.held?.id ?? '', pane: reading.pane.save()});
+const snapshot = () => ({reader: true, y: Math.round($('#paper').scrollTop), held: reading.held?.id ?? '', pane: reading.pane.save()});
 /* Each step can be undone with the Back button: the place in the text and what the pane shows. */
 function visit(action) {
   const before = snapshot();
@@ -845,7 +953,7 @@ function visit(action) {
 }
 function restore(state) {
   reading.hidePreview();
-  scrollTo(0, state.y);
+  $('#paper').scrollTop = state.y;
   reading.pane.restore(state.pane);
   hold(state.held);
 }
@@ -863,9 +971,11 @@ function navigation(drawn) {
   addEventListener('pagehide', () => history.replaceState(snapshot(), '', location.href));
 
   const release = () => { reading.held = null; };
-  addEventListener('wheel', event => { if (event.deltaY && !event.ctrlKey && !event.target.closest?.('#companion')) release(); }, {passive: true});
-  addEventListener('touchmove', event => { if (!event.target.closest?.('#companion')) release(); }, {passive: true});
-  addEventListener('pointerdown', event => { if (event.target === document.documentElement) release(); });
+  const paper = $('#paper');
+  paper.addEventListener('wheel', event => { if (event.deltaY && !event.ctrlKey) release(); }, {passive: true});
+  paper.addEventListener('touchmove', release, {passive: true});
+  // The scroll bar belongs to the pane itself. A click in the text scrolls nothing.
+  paper.addEventListener('pointerdown', event => { if (event.target === paper) release(); });
   addEventListener('keydown', event => {
     if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key) && !event.target.closest?.('#companion,.contents-menu,input,select,button')) release();
   });
@@ -900,7 +1010,8 @@ function follow() {
   const update = () => {
     waiting = false;
     let now = places[0], section = '';
-    const line = $('#head').offsetHeight + 60;
+    if (!$('#paper').clientHeight) return;
+    const line = readingLine();
     for (const e of places) { if (e.getBoundingClientRect().top > line) break; now = e; if (e.tagName === 'H2') section = e.id; }
     if (now.id !== follower.at) {
       follower.at = now.id;
@@ -911,7 +1022,7 @@ function follow() {
     }
     if (section !== follower.id) { follower.id = section; follower.call.forEach(f => f(section)); }
   };
-  addEventListener('scroll', () => { if (!waiting) { waiting = true; requestAnimationFrame(update); } }, {passive: true});
+  $('#paper').addEventListener('scroll', () => { if (!waiting) { waiting = true; requestAnimationFrame(update); } }, {passive: true});
   update();
 }
 
@@ -997,15 +1108,7 @@ function card(entry, full = true) {
 
 /* The pane beside the text, or over it on a small screen, with the tabs of the main Reader. */
 function companion(result) {
-  const pane = $('#companion'), button = $('#companion-button'), scroller = $('#companion-scroll'), tabs = [...pane.querySelectorAll('[data-tab]')];
-  const wide = matchMedia('(min-width: 1200px)');
-  const store = (key, value) => { try { if (value === undefined) return localStorage.getItem('working-notes:' + key); localStorage.setItem('working-notes:' + key, value); } catch {} return null; };
-  const set = (open, save) => {
-    pane.hidden = !open;
-    document.querySelector('.reader').classList.toggle('with-companion', open);
-    button.setAttribute('aria-expanded', String(open));
-    if (save) store('companion', open ? 'on' : 'off');
-  };
+  const pane = $('#companion'), scroller = $('#companion-scroll'), tabs = [...pane.querySelectorAll('[data-tab]')];
   // mode: the open tab. back: the tab to which a reference returns.
   let mode = 'links', back = 'links';
   const tab = name => {
@@ -1014,24 +1117,22 @@ function companion(result) {
     for (const b of tabs) { b.setAttribute('aria-pressed', String(b.dataset.tab === name)); $('#' + b.dataset.tab).hidden = b.dataset.tab !== name; }
     scroller.scrollTop = 0;
   };
-  const reveal = name => { if (pane.hidden) set(true, false); tab(name); };
+  let quiet = false;
+  const reveal = name => { if (!quiet && !view.hasCompanion()) beside(); tab(name); };
   const list = notation(result), web = connections(result, {
     reveal, back: () => ({words: `← Back to ${back === 'links' ? 'Connections' : 'Notation'}`, tab: () => tab(back), run: () => visit(() => { tab(back); web.follow(); })}),
   });
   for (const b of tabs) b.onclick = () => visit(() => {
     if (b.dataset.tab === 'reference') web.again(); else { tab(b.dataset.tab); store('tab', b.dataset.tab); web.follow(); }
   });
-  button.onclick = () => set(pane.hidden, true);
-  $('#companion-close').onclick = () => { set(false, true); button.focus(); };
-  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !event.defaultPrevented && !wide.matches && !pane.hidden) set(false, false); });
   tab(store('tab') === 'notation' ? 'notation' : 'links');
-  set(wide.matches && store('companion') !== 'off', false);
   return {
     ...web, tab: reveal,
     // A symbol opens in the list of the notation if that is on the screen, and by itself otherwise.
-    symbol(k) { if (pane.hidden || mode !== 'notation' || !list.reveal(k, scroller)) web.symbol(k); },
-    save: () => ({open: !pane.hidden, mode, back, top: scroller.scrollTop, ...web.save()}),
-    restore(state) { web.restore(state); set(state.open, false); tab(state.back); tab(state.mode); scroller.scrollTop = state.top; },
+    symbol(k) { if (!view.hasCompanion() || mode !== 'notation' || !list.reveal(k, scroller)) web.symbol(k); },
+    save: () => ({mode, back, top: scroller.scrollTop, ...web.save()}),
+    // Going back changes what the pane shows and leaves the layout alone.
+    restore(state) { quiet = true; web.restore(state); quiet = false; tab(state.back); tab(state.mode); scroller.scrollTop = state.top; },
   };
 }
 
@@ -1196,14 +1297,15 @@ function connections(result, {reveal, back}) {
 
   // The result or section at the top of the text, or the one that was opened while it is in view.
   const follow = () => {
-    const edge = $('#head').offsetHeight;
-    if (reading.held) { const r = reading.held.el.getBoundingClientRect(); if (r.bottom < edge || r.top > innerHeight) reading.held = null; }
+    const box = $('#paper').getBoundingClientRect(), line = readingLine();
+    if (!box.height) return;
+    if (reading.held) { const r = reading.held.el.getBoundingClientRect(); if (r.bottom < box.top || r.top > box.bottom) reading.held = null; }
     let now = reading.held?.label ?? null;
-    if (!now) for (const p of places) { if (p.el.getBoundingClientRect().top > edge + 60) break; now = p.label; }
+    if (!now) for (const p of places) { if (p.el.getBoundingClientRect().top > line) break; now = p.label; }
     show(now);
   };
   let waiting = false;
-  addEventListener('scroll', () => { if (!waiting) { waiting = true; requestAnimationFrame(() => { waiting = false; follow(); }); } }, {passive: true});
+  $('#paper').addEventListener('scroll', () => { if (!waiting) { waiting = true; requestAnimationFrame(() => { waiting = false; follow(); }); } }, {passive: true});
   follow();
   const open = what => { if (typeof what === 'number') symbol(what); else if (what) reference(what); };
   return {
@@ -1268,7 +1370,8 @@ async function drawAll(result, dest) {
       words.innerHTML = drawing.text;
       host.setAttribute('aria-label', words.textContent.trim() || 'Drawing');
       window.TexTikz.fit(host);
-      new ResizeObserver(() => window.TexTikz.fit(host)).observe(host.parentElement);
+      // Fitting changes the height of the place, so it waits for the next frame.
+      new ResizeObserver(() => requestAnimationFrame(() => window.TexTikz.fit(host))).observe(host.parentElement);
     } catch (error) {
       console.warn('read.js:', error.message);
       host.className = 'drawing';
@@ -1335,7 +1438,8 @@ function previews(result) {
     if (link) timer = setTimeout(() => { current = link; open(link); }, 180);
     else if (!tip.hidden) timer = setTimeout(close, 220);
   });
-  addEventListener('scroll', close, {passive: true});
+  // Both panes scroll by themselves, so listen on the way down.
+  $('#desk').addEventListener('scroll', event => { if (event.target !== $('#contents-links')) close(); }, {passive: true, capture: true});
   addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
   document.addEventListener('pointerdown', event => { if (!tip.contains(event.target)) close(); });
   article.addEventListener('focusin', event => { if (desktop.matches && event.target.matches('a[href^="#"]:focus-visible')) { current = event.target; open(event.target); } });
