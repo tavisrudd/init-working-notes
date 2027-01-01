@@ -61,9 +61,21 @@ function setupReaderLinks() {
   }
 }
 
-/* The abstracts are TeX. Set the dashes of the text, not of the formulas. */
-function setDashes(text) {
-  return text.split(/(\$[^$]*\$)/).map((s, i) => i % 2 ? s : s.replace(/---/g, '—').replace(/--/g, '–')).join('');
+/* The abstracts are TeX. Write the accents, quotes and dashes of the text as characters, and leave formulas to KaTeX. */
+const MARKS = {"'": '\u0301', '`': '\u0300', '^': '\u0302', '"': '\u0308', '~': '\u0303', '=': '\u0304', '.': '\u0307',
+  H: '\u030b', c: '\u0327', k: '\u0328', r: '\u030a', u: '\u0306', v: '\u030c'};
+const LETTERS = {l: 'ł', L: 'Ł', o: 'ø', O: 'Ø', ss: 'ß', ae: 'æ', AE: 'Æ', aa: 'å', AA: 'Å', i: 'ı', S: '§'};
+function plainText(tex) {
+  const accent = (_, mark, letter) => (letter.replace(/^\\i$/, 'i') + MARKS[mark]).normalize('NFC');
+  return tex.split(/(\$[^$]*\$|\\\([^]*?\\\)|\\\[[^]*?\\\])/).map((s, i) => i % 2 ? s : s
+    .replace(/\\(['`^"~=.])\s*\{?(\\i|[a-zA-Z])\}?/g, accent)
+    .replace(/\\([Hckruv])\s*\{(\\i|[a-zA-Z])\}/g, accent)
+    .replace(/\\([Hckruv]) (\\i|[a-zA-Z])/g, accent)
+    .replace(/\\(?:emph|texttt|textit|textbf|textup)\s*\{([^{}]*)\}/g, '$1')
+    .replace(/\\allowbreak\s*/g, '')
+    .replace(/\\(l|L|o|O|ss|ae|AE|aa|AA|i|S)(?![a-zA-Z])(?:\{\}|\s+)?/g, (_, name) => LETTERS[name])
+    .replace(/``/g, '“').replace(/''/g, '”').replace(/---/g, '—').replace(/--/g, '–')
+    .replace(/~|\\ /g, '\u00a0').replace(/\\([%&#_$])/g, '$1').replace(/[{}]/g, '')).join('');
 }
 
 addEventListener('DOMContentLoaded', () => {
@@ -75,6 +87,7 @@ addEventListener('DOMContentLoaded', () => {
       applyTheme();
     };
   }
+  setupTheoremFilter();
   setupReaderLinks();
   setupHoverPreviews();
   setupChapterFilter();
@@ -129,7 +142,7 @@ function setupHoverPreviews() {
     for (const para of abstractText.split(/\n\s*\n/)) {
       if (!para.trim()) continue;
       const p = document.createElement('p');
-      p.textContent = setDashes(para.trim());
+      p.textContent = plainText(para.trim());
       absBox.append(p);
     }
     renderMath(absBox);
@@ -298,6 +311,38 @@ function setupChapterFilter() {
   }
   for (const g of items) g.details.addEventListener('toggle', updateToggle);
   input.addEventListener('input', filter);
+  filter();
+}
+
+/* The table of theorems. A page made before this function has its own filter, and its form is already shown. */
+function setupTheoremFilter() {
+  const form = document.querySelector('#filters');
+  if (!form || !form.hidden) return;
+  const query = form.querySelector('#query'), part = form.querySelector('#part'), kind = form.querySelector('#kind');
+  const groups = Array.from(document.querySelectorAll('.theorem-table tbody'), body => {
+    const title = body.rows[0].textContent.toLowerCase();
+    const rows = Array.from(body.querySelectorAll('[data-kind]'), row => [row, title + ' ' + row.textContent.toLowerCase()]);
+    return [body, rows];
+  });
+  function filter() {
+    const terms = query.value.toLowerCase().trim().split(/\s+/);
+    let count = 0;
+    for (const [body, rows] of groups) {
+      const before = count;
+      for (const [row, text] of rows) {
+        row.hidden = Boolean((part.value && body.dataset.part !== part.value) ||
+          (kind.value && row.dataset.kind !== kind.value) || !terms.every(term => text.includes(term)));
+        if (!row.hidden) count++;
+      }
+      body.hidden = before === count;
+    }
+    form.querySelector('output').value = count.toLocaleString('en') + (count === 1 ? ' result' : ' results');
+    document.querySelector('#empty').hidden = count > 0;
+  }
+  form.hidden = false;
+  form.oninput = filter;
+  form.onreset = () => requestAnimationFrame(filter);
+  form.onsubmit = event => event.preventDefault();
   filter();
 }
 

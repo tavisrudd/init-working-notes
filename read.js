@@ -2,7 +2,8 @@
 
 It fetches the published TeX of the chapter, assembled/PART/SLUG.tex, and typesets it here. The number
 of the chapter and its neighbours come from assembled/front/PART/chapters.tex. Nothing is prepared
-when a chapter is released. convert() is pure text to HTML, and lists in `errors` what it does not know. */
+when a chapter is released. convert() is pure text to HTML, and lists in `errors` what it does not know.
+The meanings of the symbols come from chapters/PART/SLUG/symbols.tex, and tikz.js draws the figures. */
 (() => {
 'use strict';
 
@@ -35,6 +36,8 @@ const PAR = {par: true};
 
 const escapeHtml = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // A % in a web address is no comment.
+// Only web addresses become links.
+const webLink = (url, text, cls = '') => /^https?:\/\//i.test(url) ? `<a${cls} href="${escapeHtml(url)}">${text}</a>` : text;
 const stripComments = s => s.replace(/\\(?:url|path|href\s*)\{[^}\n]*\}|(^|[^\\])%[^\n]*(?:\n[ \t]*|$)/gm,
   (all, before) => before === undefined ? all : before);
 const roman = n => ['', 'i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x', 'xi', 'xii', 'xiii', 'xiv', 'xv', 'xvi'][n] || String(n);
@@ -74,8 +77,80 @@ function splitTop(s, match) {
 const rowBreak = (s, i) => s.startsWith('\\\\', i) ? /^\\\\\*?(?:\s*\[[^\]]*\])?/.exec(s.slice(i, i + 40))[0].length : 0;
 const itemBreak = (s, i) => /^\\item(?![a-zA-Z])/.test(s.slice(i, i + 6)) ? 5 : 0;
 
+/* What a formula holds besides symbols: names set upright, control words, environments with their columns, lengths.
+   These rules, and those of decorate() below, are those of the main Reader (papers/site/readers/notation.js). */
+const PLAIN = new RegExp('^(?:' + [
+  '\\\\begin\\{array\\}(?:\\[[^\\]]*\\])?\\{(?:[^{}]|\\{[^{}]*\\})*\\}', '\\\\(?:begin|end|tag|hspace|vspace|phantom|href|color)\\*?\\{[^{}]*\\}',
+  '\\\\(?:text(?:up|it|bf|rm|sf|tt|normal)?|[mh]box|operatorname\\*?|math(?:rm|bb|cal|sf|bf|frak|it|tt|scr))(?:\\{(?:[^{}]|\\{[^{}]*\\})*\\}|\\s+[A-Za-z])',
+  '\\\\genfrac(?:\\\\[^a-zA-Z]|\\{[^{}]*\\}|[^a-zA-Z{\\\\]){2}\\{[^{}]*\\}',
+  '\\\\(?:m?kern|m?skip|hskip|raisebox|rule)\\s*-?[0-9.]+\\s*[a-z]{2}', '\\\\\\\\\\[[^\\]]*\\]', '\\\\def\\\\arraystretch\\s*\\{[^{}]*\\}', '\\\\rm\\s+[A-Za-z]+',
+  '\\\\[a-zA-Z]+', '\\\\[^a-zA-Z]'].join('|') + ')');
+const ON_OPERATOR = /(?:\\(?:otimes|oplus|boxtimes|times|cong|simeq|sim|sum|prod|int|bigoplus)|\||\\operatorname\{[a-zA-Z]+\}(?:\^(?:[0-9]|\{[0-9]+\}))?)_$/;
+
+/* Mark each symbol of a formula that has a meaning here. forms: Map of spelling to number, longest first. */
+function decorate(source, forms) {
+  let tex = '';
+  for (let i = 0; i < source.length;) {
+    const rest = source.slice(i);
+    let form;
+    for (const f of forms.keys()) {
+      // A subscript belongs to the name before it, unless it stands on an operator as in \sum_d.
+      if (!rest.startsWith(f) || source[i - 1] === '_' && !ON_OPERATOR.test(source.slice(0, i))) continue;
+      const after = rest[f.length] ?? '';
+      // The d of a differential such as dx is not a symbol.
+      if (f === 'd' && /[a-zA-Z]/.test(after) && (source.includes('\\int') || source.slice(0, i).endsWith('\\,'))) continue;
+      if (after !== '_' && !(/\\[a-zA-Z]+$/.test(f) && /[a-zA-Z]/.test(after))) { form = f; break; }
+    }
+    if (form) {
+      // Attach both scripts to the same base, as in C_6^2. In f(X) the argument keeps its own meaning.
+      const power = form.includes('_') ? /^\^(?:\{[^{}]*\}|[0-9])/.exec(rest.slice(form.length))?.[0] ?? '' : '';
+      const call = /^(.+)\(([a-zA-Z]+)\)$/.exec(form);
+      const token = call && [...call[2]].every(letter => forms.has(letter)) ? call[1] : form + power;
+      tex += `{\\htmlData{symbol=${forms.get(form)}}{${token}}}`;
+      i += token.length;
+    } else {
+      const token = PLAIN.exec(rest)?.[0] ?? rest[0];
+      tex += token; i += token.length;
+    }
+  }
+  return tex;
+}
+
+/* The entries of symbols.tex: [{scope, forms, title, kind, meaning, limits, source}], and the scopes that share them. */
+function readSymbols(text) {
+  const symbols = [], byName = new Map(), uses = [], found = /\\Reader(Symbol|Alias|Use)(?![a-zA-Z])/g;
+  text = stripComments(text);
+  for (let m; (m = found.exec(text));) {
+    const values = [];
+    let i = m.index + m[0].length;
+    for (let k = m[1] === 'Symbol' ? 7 : 3; k; k--) {
+      while (/\s/.test(text[i] ?? '')) i++;
+      if (text[i] !== '{') break;
+      const end = groupEnd(text, i);
+      values.push(text.slice(i + 1, end).trim()); i = end + 1;
+    }
+    found.lastIndex = i;
+    const spelling = s => s.replace(/^\$([^]*)\$$/, '$1');
+    if (m[1] === 'Symbol') {
+      const [scope, form, title, kind, meaning, limits, source] = values;
+      byName.set(scope + ' ' + spelling(form), symbols.length);
+      symbols.push({scope, forms: [spelling(form)], title, kind, meaning, limits, source: source || scope});
+    } else if (m[1] === 'Alias') {
+      const entry = symbols[byName.get(values[0] + ' ' + spelling(values[1]))];
+      entry?.forms.push(...splitTop(values[2], (s, k) => s[k] === ',' ? 1 : 0).parts.map(s => spelling(s.trim())));
+    } else uses.push({scope: values[0], from: values[1], form: spelling(values[2])});
+  }
+  const places = new Map(), put = (scope, form, k) => { if (!places.has(scope)) places.set(scope, new Map()); if (form) places.get(scope).set(form, k); };
+  symbols.forEach((entry, k) => entry.forms.forEach(form => put(entry.scope, form, k)));
+  for (const {scope, from, form} of uses) {
+    const k = byName.get(from + ' ' + form);
+    if (k !== undefined) symbols[k].forms.forEach(f => put(scope, f, k));
+  }
+  return {symbols, places};
+}
+
 /* chapter: {code, part, slug, siblings: {slug: code}} */
-function convert(source, chapter, katex) {
+function convert(source, chapter, katex, symbolSource = '') {
   const synthesis = chapter.part === SYNTHESIS;
   const prefix = synthesis || !chapter.code ? '' : chapter.code + '.';
   const errors = [], labels = {}, bib = {}, toc = [], notes = [], maths = [], macros = {...BASE_MACROS};
@@ -83,17 +158,24 @@ function convert(source, chapter, katex) {
   const sep = chapter.slug + '--';
   const local = label => label.replace(sep, '');
   let title = '', current = {num: '', box: ''}, figureText = '', figureLink = '', lists = [];
+  const {symbols, places} = readSymbols(symbolSource), drawings = [];
+  // Where a formula stands, from its section inwards. Each place gathers the names that symbols.tex can use for it.
+  const opening = {names: [], proofOf: []};
+  let chain = [opening], statement = null, firstSection = null;
+  const within = place => { const outer = chain; chain = [...chain, place]; return () => { chain = outer; }; };
+  const namesOf = place => [...place.names, ...place.proofOf.flatMap(p => typeof p === 'string' ? ['proof-' + p] : p.names.map(n => 'proof-' + n))];
 
   const problem = text => { if (!errors.includes(text)) errors.push(text); };
   const box = () => 'box-' + (++count.box);
   const thesection = () => prefix + count.section;
   const step = name => `${thesection()}.${++count[name]}`;
   // Numbers and formulas may point forward, so both wait until the whole text has been read.
-  const hold = (kind, value) => { maths.push([kind, value]); return `\uE000${maths.length - 1}\uE001`; };
+  const hold = (kind, value) => { maths.push([kind, value, chain]); return `\uE000${maths.length - 1}\uE001`; };
   const setLabel = raw => {
     const label = local(raw.trim());
     if (labels[label]) problem('label twice: ' + label);
     labels[label] = {...current};
+    chain[chain.length - 1].names.push(label);
     return `<a class="anchor" id="${escapeHtml(label)}"></a>`;
   };
 
@@ -257,7 +339,10 @@ function convert(source, chapter, katex) {
     if (THEOREMS[name]) {
       const note = takeOption(), num = step('theorem'), id = box(), saved = current;
       current = {num, box: id, kind: name};
+      const place = {names: [], proofOf: []}, leave = within(place);
       const text = block(body);
+      leave();
+      statement = place;
       const head = `<span class="head"><b>${THEOREMS[name]} ${num}</b>${note ? ` (${inline(note)})` : ''}.</span>`;
       current = saved;
       if (name === 'theorem') toc.push({level: 3, num: `Theorem ${num}`, html: note ? inline(note) : '', id});
@@ -266,8 +351,11 @@ function convert(source, chapter, katex) {
     switch (name) {
       case 'proof': {
         const note = takeOption(), symbol = macros['\\qedsymbol'];
+        const named = [...(note + ' ' + (/\\proves\s*\{[^}]*\}/.exec(body)?.[0] ?? '')).matchAll(/\\(?:ref|proves)\s*\{([^}]*)\}/g)].map(m => local(m[1].trim()));
+        const leave = within({names: [], proofOf: named.length ? named : statement ? [statement] : []});
         const text = block(body), sign = macros['\\qedsymbol'] !== symbol ? inline(macros['\\qedsymbol']) : '∎';
         if (symbol === undefined) delete macros['\\qedsymbol']; else macros['\\qedsymbol'] = symbol;
+        leave();
         const html = runIn(`<em class="head">${note ? inline(note) : 'Proof'}.</em>`, text).trimEnd();
         const end = `<span class="qed" title="End of proof">${sign}</span>`;
         return {html: `<div class="proof">${html.endsWith('</p>') ? html.slice(0, -4) + end + '</p>' : html + end}</div>`};
@@ -289,9 +377,12 @@ function convert(source, chapter, katex) {
         return {html: `<figure class="${name}" id="${id}">${html}</figure>`};
       }
       case 'tikzpicture': {
-        const text = figureText;
+        const text = figureText, here = chain;
         figureText = '';
-        return {html: `<div class="drawing"><a data-pdf="${count.section ? `section.${thesection()}` : ''}">Drawing: open this section in the PDF ↗</a>${text ? `<p>${text}</p>` : ''}</div>`};
+        // The page draws it, since the size of a text is known only there.
+        drawings.push({source: body, text, dest: count.section ? `section.${thesection()}` : '',
+          label: tex => { const outer = chain; chain = here; const html = settle(inline(tex)); chain = outer; return html; }});
+        return {html: `<div class="tikz" data-drawing="${drawings.length - 1}"></div>`};
       }
       case 'thebibliography':
         takeGroup();
@@ -424,10 +515,10 @@ function convert(source, chapter, katex) {
         }
         case 'href': {
           const url = arg().replace(/\\([#%&_~])/g, '$1').trim(), text = inline(arg());
-          out.push(`<a href="${escapeHtml(url)}">${text}</a>`);
+          out.push(webLink(url, text));
           break;
         }
-        case 'url': { const url = arg().replace(/\\([#%&_~])/g, '$1').trim(); out.push(`<a class="url" href="${escapeHtml(url)}">${escapeHtml(url)}</a>`); break; }
+        case 'url': { const url = arg().replace(/\\([#%&_~])/g, '$1').trim(); out.push(webLink(url, escapeHtml(url), ' class="url"')); break; }
         case 'path': out.push(`<span class="url">${escapeHtml(arg().replace(/\\([#%&_])/g, '$1'))}</span>`); break;
         case 'par': out.push(PAR); break;
         case 'qedsymbol': out.push('∎'); break;
@@ -482,13 +573,26 @@ function convert(source, chapter, katex) {
       else num = `${thesection()}.${++count.subsection}`;
       current = {num, box: id, kind: name};
     }
+    const place = {names: [], proofOf: [], heading: id};
+    if (level === 1) { chain = [place]; firstSection ??= place; } else if (level === 2) chain = [chain[0], place];
     const html = inline(raw);
     toc.push({level, num, html, id});
     out.push({html: `<h${level + 1} id="${id}">${num ? `<span class="num">${num}</span> ` : ''}${html}</h${level + 1}>`});
   }
 
   /* Formulas and references, now that every number is known. */
-  const cache = new Map();
+  const unmarked = [], cache = new Map(), known = new Map();
+  /* The spellings with a meaning at a place, the innermost first in force and the longest first in the search. */
+  function formsAt(where) {
+    if (!known.has(where)) {
+      const all = new Map();
+      // The abstract uses the notation of the introduction.
+      for (const place of where[0] === opening && firstSection ? [firstSection, ...where] : where)
+        for (const name of namesOf(place)) for (const [form, k] of places.get(name) ?? []) all.set(form, k);
+      known.set(where, new Map([...all].sort((a, b) => b[0].length - a[0].length)));
+    }
+    return known.get(where);
+  }
   const refHtml = ({label, parens}) => {
     const wrap = text => parens ? `(${text})` : text;
     const other = /^part:(.+)$/.exec(label);
@@ -505,14 +609,13 @@ function convert(source, chapter, katex) {
     }
     return tex;
   }
-  function typeset(tex, displayMode) {
+  function typeset(tex, displayMode, where = []) {
     const words = /^\s*\\parbox\s*\{[^}]*\}\s*\{/.exec(tex);
     if (words) {
+      chain = where;
       const end = groupEnd(tex, words[0].length - 1), num = /\\tag\{([^}]*)\}/.exec(tex.slice(end));
       return `<p class="words">${settle(inline(tex.slice(words[0].length, end)))}${num ? ` <span class="number">(${num[1]})</span>` : ''}</p>`;
     }
-    const key = (displayMode ? 'D' : 'I') + tex;
-    if (cache.has(key)) return cache.get(key);
     const ready = spans(tex)
       .replace(/\\(?:uses|proves|evidence|ReaderFocus|ReaderCites|label)\s*\{[^}]*\}/g, '')
       .replace(/\\(eq)?ref\s*\{([^}]*)\}/g, (_, eq, raw) => {
@@ -531,10 +634,15 @@ function convert(source, chapter, katex) {
       .replace(/(\\begin\{array\}\s*\{)((?:[^{}]|\{[^{}]*\})*)\}/g, (_, open, spec) => open + spec.replace(/[@!]\{[^{}]*\}/g, '') + '}')
       .replace(/\\renewcommand\s*\{?\\arraystretch\}?/g, '\\def\\arraystretch')
       .replace(/\n\s*\n/g, '\n');
+    const forms = symbols.length ? formsAt(where) : null, marked = forms?.size ? decorate(ready, forms) : ready;
+    const key = (displayMode ? 'D' : 'I') + marked;
+    if (cache.has(key)) return cache.get(key);
+    const render = source => katex.renderToString(source, {displayMode, macros: {...macros}, strict: false, throwOnError: true,
+      trust: context => context.command === '\\href' && context.url.startsWith('#')
+        || context.command === '\\htmlData' && Object.keys(context.attributes).length === 1 && /^\d+$/.test(context.attributes['data-symbol'])});
     let html;
     try {
-      html = katex.renderToString(ready, {displayMode, macros: {...macros}, strict: false, throwOnError: true,
-        trust: context => context.command === '\\href' && context.url.startsWith('#')});
+      try { html = render(marked); } catch (error) { if (marked === ready) throw error; html = render(ready); unmarked.push(ready.trim().slice(0, 100)); }
     } catch (error) {
       problem('formula: ' + String(error.message).slice(0, 160) + ' in ' + ready.trim().slice(0, 100));
       html = `<code class="bad">${escapeHtml(tex)}</code>`;
@@ -543,13 +651,13 @@ function convert(source, chapter, katex) {
     return html;
   }
   const settle = html => html.replace(/\uE000(\d+)\uE001/g, (_, k) => {
-    const [kind, value] = maths[k];
+    const [kind, value, where] = maths[k];
     if (kind === 'ref') return refHtml(value);
     if (kind === 'cite') return `<span class="cite">[${value.keys.map(key => {
       if (!bib[key]) problem('citation of ' + key);
       return `<a class="ref" href="#bib-${escapeHtml(key)}">${bib[key] ?? '?'}</a>`;
     }).join(', ')}${value.note ? ', ' + settle(value.note) : ''}]</span>`;
-    return typeset(value, kind === 'display');
+    return typeset(value, kind === 'display', where);
   });
 
   const body = block(stripComments(source));
@@ -559,7 +667,23 @@ function convert(source, chapter, katex) {
   const html = settle(body + footnotes)
     .replace(new RegExp(`\\b((?:${words})&nbsp;)(<a (?:class="ref" )?href="[^"]*">)`, 'g'), '$2$1');
   for (const [, l] of Object.entries(labels)) l.num = settle(String(l.num));
-  return {title: settle(title), html, toc: toc.map(t => ({...t, html: settle(t.html)})), labels, bib, errors, formulas: cache.size};
+  // The section in which each name of a place stands, for the list of the notation.
+  const sectionOf = {};
+  for (const [, , where] of maths) for (const place of where) for (const name of namesOf(place)) sectionOf[name] ??= where[0].heading ?? '';
+  // Some limits are a formula without dollars, as in 1\le i\le 3.
+  const isFormula = s => /\\[a-zA-Z]/.test(s) && !/\$|\\\(/.test(s) && !/[a-zA-Z]{3}/.test(s.replace(/\\[a-zA-Z]+(?:\{[a-zA-Z]*\})?/g, ''));
+  const phrase = s => settle(inline(isFormula(s) ? `$${s}$` : s));
+  const meaning = (entry, k) => ({title: entry.title, kind: phrase(entry.kind), meaning: phrase(entry.meaning), limits: phrase(entry.limits),
+    form: typeset(entry.forms[0], false), source: entry.source, origin: originOf(entry.source), section: sectionOf[entry.scope] ?? null, scope: entry.scope, id: k});
+  function originOf(label) {
+    const l = labels[label.replace(/^proof-/, '')];
+    if (!l) return '';
+    return (label.startsWith('proof-') ? 'proof of ' : '') + (THEOREMS[l.kind] ?? ({equation: 'Equation', figure: 'Figure', table: 'Table', item: 'item'}[l.kind] ?? 'Section')) + ' ' + l.num;
+  }
+  const lost = [...places.keys()].filter(name => !(name in sectionOf));
+  chain = [];
+  return {title: settle(title), html, toc: toc.map(t => ({...t, html: settle(t.html)})), labels, bib, errors, formulas: cache.size, drawings, unmarked, lost,
+    symbols, define: k => meaning(symbols[k], k), sectionOf, inline: tex => settle(inline(tex))};
 }
 
 /* ---- The files of the volume ---- */
@@ -579,10 +703,11 @@ function order(part) {
   });
 }
 async function load(part, slug, katex) {
-  const [volume, source] = await Promise.all([order(part), text(`assembled/${part}/${slug}.tex`)]);
+  const [volume, source, symbolSource] = await Promise.all([order(part), text(`assembled/${part}/${slug}.tex`),
+    text(`chapters/${part}/${slug}/symbols.tex`).catch(() => '')]);
   const chapter = {part, slug, code: volume.siblings[slug], siblings: volume.siblings};
   if (!chapter.code) throw new Error(`${slug} is not a chapter of ${part}`);
-  return {chapter, volume, result: convert(source, chapter, katex)};
+  return {chapter, volume, result: convert(source, chapter, katex, symbolSource)};
 }
 
 window.TexReader = {convert, order, load, text, SYNTHESIS};
@@ -604,22 +729,28 @@ async function show() {
   plain.querySelectorAll('.katex-html').forEach(e => e.remove());
   document.title = `${chapter.code} · ${plain.textContent}`;
   $('#part').textContent = `Part ${volume.letter}. ${volume.title} · Chapter ${chapter.code}`;
-  $('#title').innerHTML = result.title;
+  $('#title').innerHTML = $('#running-title').innerHTML = result.title;
   $('#pdf').href = dest(part === SYNTHESIS ? '' : `part.${chapter.code}`);
   $('#tex').href = `assembled/${part}/${slug}.tex`;
   $('#table').href = `theorems.html#${slug}`;
   $('#actions').hidden = false;
   article.innerHTML = result.html;
-  article.querySelectorAll('[data-pdf]').forEach(a => { a.href = dest(a.dataset.pdf); });
-  $('#toc').innerHTML = result.toc.map(t => `<a class="level-${t.level}" href="#${t.id}">${t.num ? `<span class="num">${t.num}</span> ` : ''}${t.html}</a>`).join('');
-  $('#contents').open = matchMedia('(min-width: 1001px)').matches;
-  $('#contents').hidden = false;
+  $('#contents-links').innerHTML = `<a class="level-1" href="#title">Title and abstract</a>` + result.toc.map(t =>
+    `<a class="level-${t.level}" href="#${t.id}">${t.num ? `<span class="num">${t.num}</span> ` : ''}${t.html}</a>`).join('');
+  $('#bar').hidden = false;
+  // Links stop below the head, which stays on the screen.
+  const measure = () => document.documentElement.style.setProperty('--head', $('#head').offsetHeight + 'px');
+  measure();
+  new ResizeObserver(measure).observe($('#head'));
+  menus();
   if (result.errors.length) console.warn('read.js:', result.errors);
 
   const at = volume.slugs.indexOf(slug), near = [[at - 1, '← '], [at + 1, '']];
   $('#near').innerHTML = near.map(([k, arrow]) => volume.slugs[k]
     ? `<a href="read.html?c=${part}/${volume.slugs[k]}">${arrow}Chapter ${volume.letter}${k + 1}${arrow ? '' : ' →'}</a>` : '<span></span>').join('');
-  previews();
+  drawAll(result, dest);
+  previews(result);
+  notation(result);
   jump();
   addEventListener('hashchange', jump);
   follow();
@@ -629,7 +760,7 @@ async function show() {
 
 /* Labels sit inside what they name: go to the whole statement, heading or display. */
 function target(hash) {
-  const mark = document.getElementById(decodeURIComponent(hash.replace(/^#/, '')));
+  const mark = document.getElementById(decodeURIComponent(hash.replace(/^#/, '')).replace(/^proof-/, ''));
   return mark?.classList.contains('anchor') ? mark.closest('.theorem,.display,figure,li') ?? headingOf(mark) : mark;
 }
 function headingOf(mark) {
@@ -645,20 +776,173 @@ function jump() {
   found.classList.add('reached');
 }
 
-/* Mark the current section in the contents. */
+/* The section that is on the screen, for the bar and the list of the notation. */
+const follower = {id: '', call: []};
 function follow() {
-  const links = new Map([...document.querySelectorAll('#toc a')].map(a => [a.getAttribute('href').slice(1), a]));
-  const places = [...links.keys()].map(id => document.getElementById(id)).filter(e => e && /^H[23]$/.test(e.tagName));
+  const links = new Map([...document.querySelectorAll('#contents-list a')].map(a => [a.getAttribute('href').slice(1), a]));
+  const places = [...links.keys()].map(id => document.getElementById(id)).filter(e => e && /^H[1-3]$/.test(e.tagName));
   let waiting = false;
   const update = () => {
     waiting = false;
-    let now = null;
-    for (const e of places) { if (e.getBoundingClientRect().top > 140) break; now = e; }
-    document.querySelector('#toc .now')?.classList.remove('now');
-    if (now) links.get(now.id).classList.add('now');
+    let now = places[0], section = '';
+    const line = $('#head').offsetHeight + 60;
+    for (const e of places) { if (e.getBoundingClientRect().top > line) break; now = e; if (e.tagName === 'H2') section = e.id; }
+    if (now.id !== follower.at) {
+      follower.at = now.id;
+      document.querySelector('#contents-list [aria-current]')?.removeAttribute('aria-current');
+      const link = links.get(now.id);
+      link.setAttribute('aria-current', 'true');
+      $('#here').innerHTML = link.innerHTML;
+    }
+    if (section !== follower.id) { follower.id = section; follower.call.forEach(f => f(section)); }
   };
   addEventListener('scroll', () => { if (!waiting) { waiting = true; requestAnimationFrame(update); } }, {passive: true});
   update();
+}
+
+/* The contents drop down from the bar. */
+function menus() {
+  // The timings and the keys are those of the main Reader (papers/site/readers/search_menu.js).
+  const area = $('.contents-menu'), button = $('#contents'), menu = $('#contents-list'), links = $('#contents-links'), filter = $('#contents-filter');
+  const mouse = matchMedia('(hover: hover) and (pointer: fine)');
+  const rows = [...links.children].map(el => ({el, words: el.textContent.toLowerCase(), level: Number(/level-(\d)/.exec(el.className)[1])}));
+  const visible = () => rows.map(row => row.el).filter(el => !el.hidden);
+  let matches = [], openTimer, closeTimer, hovered = false;
+  function search() {
+    const query = filter.value.trim().toLowerCase(), parents = [];
+    matches = [];
+    for (const {el, words, level} of rows) {
+      parents.length = level;
+      el.hidden = !!query && !words.includes(query);
+      // A match keeps the headings above it in view.
+      if (!el.hidden) { parents.forEach(parent => { parent.hidden = false; }); matches.push(el); }
+      parents[level] = el;
+    }
+    $('#contents-empty').hidden = visible().length > 0;
+    links.scrollTop = 0;
+  }
+  function open(typing = false) {
+    clearTimeout(openTimer); clearTimeout(closeTimer);
+    hovered = false;
+    menu.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+    links.style.maxHeight = Math.max(160, innerHeight - links.getBoundingClientRect().top - 26) + 'px';
+    const current = links.querySelector('[aria-current]:not([hidden])');
+    links.scrollTop = current ? current.offsetTop - links.clientHeight / 3 : 0;
+    if (typing) filter.focus({preventScroll: true});
+  }
+  function close() {
+    clearTimeout(openTimer); clearTimeout(closeTimer);
+    menu.hidden = true;
+    button.setAttribute('aria-expanded', 'false');
+    if (filter.value) { filter.value = ''; search(); }
+  }
+  filter.oninput = search;
+  // A click on a menu that hovering opened keeps it open and starts the search.
+  button.onclick = event => { if (menu.hidden || hovered) open(event.pointerType !== 'touch' && mouse.matches); else close(); };
+  area.onpointerenter = event => {
+    clearTimeout(closeTimer);
+    if (mouse.matches && event.pointerType === 'mouse' && menu.hidden) openTimer = setTimeout(() => { open(); hovered = true; }, 120);
+  };
+  area.onpointerleave = event => {
+    clearTimeout(openTimer);
+    if (event.pointerType === 'mouse' && !menu.contains(document.activeElement)) closeTimer = setTimeout(close, 550);
+  };
+  links.addEventListener('click', event => { if (event.target.closest('a') && !event.ctrlKey && !event.metaKey && !event.shiftKey) close(); });
+  area.addEventListener('focusout', event => { if (event.relatedTarget && !area.contains(event.relatedTarget)) close(); });
+  document.addEventListener('pointerdown', event => { if (!area.contains(event.target)) close(); });
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === 'Escape') {
+      if (!menu.hidden) { event.preventDefault(); close(); button.focus({preventScroll: true}); }
+      return;
+    }
+    if (!event.shiftKey && (event.key === '/' || event.key === 't') && !event.target.closest?.('input,textarea,select')) { event.preventDefault(); open(true); return; }
+    if (!area.contains(event.target)) return;
+    const selected = links.querySelector('[aria-current]:not([hidden])'), first = filter.value.trim() ? matches[0] : selected;
+    if (event.target === filter && event.key === 'Enter') { event.preventDefault(); (first ?? visible()[0])?.click(); return; }
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key) || event.target === filter && ['Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    if (menu.hidden) open();
+    const all = visible(), at = all.indexOf(document.activeElement), step = event.key === 'ArrowDown' ? 1 : -1;
+    const next = event.key === 'Home' ? all[0] : event.key === 'End' ? all.at(-1) : at < 0 ? first ?? all[0] : all[(at + step + all.length) % all.length];
+    next?.focus();
+  });
+}
+
+/* The meaning of a symbol. Every part of it is HTML that convert() made, except the title. */
+function card(entry, full = true) {
+  const box = document.createElement('div');
+  box.className = 'definition';
+  box.innerHTML = (full ? `<h3>${entry.form} <span></span></h3>` : '') + `<p class="kind">${entry.kind}</p><p>${entry.meaning}</p>`
+    + (entry.limits ? `<p class="limits">${entry.limits}</p>` : '') + (entry.origin ? `<p class="origin"><a href="#${escapeHtml(entry.source.replace(/^proof-/, ''))}">See ${escapeHtml(entry.origin)}</a></p>` : '');
+  if (full) box.querySelector('h3 > span:last-child').textContent = entry.title;
+  return box;
+}
+
+/* The notation of the section on the screen. */
+function notation(result) {
+  const pane = $('#notation'), button = $('#notation-button'), body = $('#notation-list');
+  if (!result.symbols.length) { button.hidden = true; return; }
+  const entries = result.symbols.map((s, k) => ({k, section: result.sectionOf[s.scope] ?? null, title: s.title}));
+  const wide = matchMedia('(min-width: 1200px)');
+  let wanted = null;
+  try { wanted = localStorage.getItem('working-notes:notation'); } catch {}
+  const set = (open, save) => {
+    pane.hidden = !open;
+    document.querySelector('.reader').classList.toggle('with-notation', open);
+    button.setAttribute('aria-expanded', String(open));
+    if (save) try { localStorage.setItem('working-notes:notation', open ? 'on' : 'off'); } catch {}
+  };
+  const mark = k => { for (const e of article.querySelectorAll('.matching')) e.classList.remove('matching'); if (k !== null) for (const e of article.querySelectorAll(`[data-symbol="${k}"]`)) e.classList.add('matching'); };
+  function fill(section) {
+    const heading = section && document.getElementById(section);
+    $('#notation-title').innerHTML = heading ? heading.innerHTML : 'Abstract';
+    // The abstract uses the notation of the first section.
+    const first = section || document.querySelector('#chapter h2')?.id;
+    body.replaceChildren(...entries.filter(e => e.section === first).map(e => {
+      const row = document.createElement('details'), head = document.createElement('summary'), entry = result.define(e.k);
+      head.innerHTML = `<span class="form">${entry.form}</span><span></span>`;
+      head.lastChild.textContent = entry.title;
+      row.append(head);
+      row.ontoggle = () => { if (row.open && row.children.length < 2) row.append(card(entry, false)); };
+      row.onpointerenter = () => mark(e.k);
+      row.onpointerleave = () => mark(null);
+      return row;
+    }));
+    if (!body.childElementCount) body.textContent = 'No notation is listed for this section.';
+  }
+  button.onclick = () => set(pane.hidden, true);
+  $('#notation-close').onclick = () => { set(false, true); button.focus(); };
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !wide.matches && !pane.hidden) set(false, false); });
+  follower.call.push(fill);
+  fill('');
+  set(wide.matches && wanted !== 'off', false);
+}
+
+/* Draw the figures. One that tikz.js does not know links to the PDF. */
+async function drawAll(result, dest) {
+  const hosts = [...article.querySelectorAll('.tikz')];
+  if (!hosts.length) return;
+  // The boxes of the nodes follow the size of their texts, so the fonts come first.
+  await Promise.all(['16px "STIX Two Text"', '16px KaTeX_Main', 'italic 16px KaTeX_Math', '16px KaTeX_Size1'].map(f => document.fonts.load(f).catch(() => {})));
+  for (const host of hosts) {
+    const drawing = result.drawings[host.dataset.drawing];
+    try {
+      window.TexTikz.draw(host, drawing.source, drawing.label);
+      host.setAttribute('role', 'img');
+      const words = document.createElement('div');
+      words.innerHTML = drawing.text;
+      host.setAttribute('aria-label', words.textContent.trim() || 'Drawing');
+      window.TexTikz.fit(host);
+      new ResizeObserver(() => window.TexTikz.fit(host)).observe(host.parentElement);
+    } catch (error) {
+      console.warn('read.js:', error.message);
+      host.className = 'drawing';
+      host.innerHTML = `<a href="${escapeHtml(dest(drawing.dest))}">Drawing: open this section in the PDF ↗</a>${drawing.text ? `<p>${result.inline(drawing.text)}</p>` : ''}`;
+    }
+  }
+  if (location.hash.length > 1 && scrollY > 0) jump();
 }
 
 /* The TeX links chapters of other parts to their PDF. Send these to the reader. */
@@ -680,8 +964,8 @@ async function disclosure() {
   if (source) $('#disclosure').innerHTML = convert(source, {code: '', part: '', slug: ''}, window.katex).html.replace(/ id="[^"]*"/g, '');
 }
 
-/* Rest on a reference to see what it names. */
-function previews() {
+/* Rest on a reference or a symbol to see what it names. A touch shows the meaning of a symbol. */
+function previews(result) {
   const desktop = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 800px)');
   const tip = document.createElement('aside');
   tip.id = 'paper-preview'; tip.className = 'reader-preview'; tip.hidden = true;
@@ -690,13 +974,17 @@ function previews() {
   let timer, current;
   const close = () => { clearTimeout(timer); current = null; tip.hidden = true; };
   const open = link => {
-    const found = target(link.getAttribute('href'));
-    if (!found) return;
-    const copy = found.cloneNode(true);
-    copy.classList.remove('reached');
-    copy.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
-    copy.removeAttribute('id');
-    tip.replaceChildren(copy);
+    if (link.dataset.symbol) tip.replaceChildren(card(result.define(Number(link.dataset.symbol))));
+    else {
+      const found = target(link.getAttribute('href'));
+      if (!found) return;
+      const copy = found.cloneNode(true);
+      copy.classList.remove('reached');
+      copy.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+      copy.removeAttribute('id');
+      tip.replaceChildren(copy);
+    }
+    tip.classList.toggle('symbol-card', !!link.dataset.symbol);
     tip.style.maxHeight = ''; tip.hidden = false;
     const at = link.getBoundingClientRect(), below = innerHeight - at.bottom - 24, above = at.top - 24;
     const under = below >= tip.offsetHeight || below >= above;
@@ -707,7 +995,7 @@ function previews() {
   document.addEventListener('mouseover', event => {
     if (!desktop.matches) return;
     if (tip.contains(event.target)) { clearTimeout(timer); return; }
-    const link = event.target.closest?.('#chapter a[href^="#"]');
+    const link = event.target.closest?.('#chapter a[href^="#"], #chapter [data-symbol]');
     if (link && link === current) { clearTimeout(timer); return; }
     clearTimeout(timer);
     if (link) timer = setTimeout(() => { current = link; open(link); }, 180);
@@ -715,6 +1003,11 @@ function previews() {
   });
   addEventListener('scroll', close, {passive: true});
   addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
+  document.addEventListener('click', event => {
+    if (desktop.matches || tip.contains(event.target)) return;
+    const symbol = !event.target.closest?.('a') && event.target.closest?.('#chapter [data-symbol]');
+    if (symbol) { current = symbol; open(symbol); } else close();
+  });
   tip.addEventListener('click', event => { if (event.target.closest('a')) close(); });
 }
 
