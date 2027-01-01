@@ -1,0 +1,585 @@
+\part{Tilted Overlaps and Convexity}\label{part:tilted-overlap-geometry}
+\begingroup
+\begin{abstract}
+For a fixed finite number of weights per word on a fixed finite alphabet, assume a nonempty common support at each length $n$ and uniformly upper-bounded real normalized log weights there. Suppose the normalized log sum of shifted minima has a finite limit with error $O(\log(2n)/n)$ uniformly over all real shift vectors. We prove that this limit determines the normalized log sums of geometric means to the same accuracy uniformly on the closed simplex, keeping the support fixed. Optimizing a single tilt separately at each shift in the reverse direction replaces a level set by its closed convex hull. The worst loss over shifts is their Hausdorff distance in the sup norm. For fixed $q\ge1$ complex square matrix families over a fixed finite nonempty alphabet $\Sigma$ with a common nonzero word at every length, the hypographs of normalized log counts meeting simultaneous normalized log norm thresholds converge in sup-norm Hausdorff distance. Given only the exact pressures of the minimum threshold excess capped above at zero and multiplied by each integer $k=1,\ldots,K$ at all thresholds, the minimax error for recovering the limiting hypograph in this distance is $\log|\Sigma|/(2K)$ for every integer $K\ge1$, even in dimension two.
+\end{abstract}
+\section{Introduction}\label{sec:tilted-overlap-geometry--intro}\ReaderFocus{thm:tilted-overlap-geometry--recover-tilts}
+
+In a binary test we add the smaller of two prior-weighted probabilities
+at each observation to get the least probability of error. Replacing
+each minimum by a weighted geometric mean gives an upper bound.
+We ask the inverse question. If we know the exponential rate of the
+sum of minima for every exponential change of prior odds, how well
+can we recover the sums of geometric means?
+
+\begin{definition}[Two log sums]\label{def:tilted-overlap-geometry--rates}
+Fix an integer $q\ge1$ and a nonempty finite alphabet $\Sigma$.
+For every integer $n\ge1$, take a nonempty $W_n\subseteq\Sigma^n$.
+Assign to each word $w\in W_n$ a vector $x(w)\in\R^q$.
+Its entries $x_j(w)$ are the natural logs of positive weights divided
+by $n$, with $1\le j\le q$. For a shift $b\in\R^q$ and a tilt
+$\theta\in\Delta=\{\theta\in[0,1]^q:\sum_j\theta_j=1\}$ put
+\[
+ R_n(b)=\frac1n\log\sum_{w\in W_n} e^{n\min_j(b_j+x_j(w))},
+ \qquad
+ G_n(\theta)=\frac1n\log\sum_{w\in W_n} e^{n\theta\cdot x(w)} .
+\]
+Use the same $W_n$ for every shift and tilt, including simplex faces.
+\uses{sec:tilted-overlap-geometry--intro}
+\end{definition}
+
+For probabilities, retain precisely the words with positive probability
+under every law. The shifts multiply the probabilities by $e^{nb_j}$
+without normalizing. For three or more laws the least
+probability of error in \emph{exclusion} with priors proportional to
+$e^{nb_j}$ is $e^{nR_n(b)}/\sum_j e^{nb_j}$. One names
+a law to rule out and errs if it was the true law, so one should name
+a law of least posterior probability.
+
+\begin{theorem}[Recovery of every geometric pressure]\label{thm:tilted-overlap-geometry--recover-tilts}
+For the arrays of Definition~\ref{def:tilted-overlap-geometry--rates}, suppose $x_j(w)\le B$
+for all $n,w,j$ with a common real bound $B$. Assume that some
+$R:\R^q\to\R$ and constant $C$ satisfy
+\[
+ \sup_{b\in\R^q}|R_n(b)-R(b)|\le C\log(2n)/n\qquad(n\ge1).
+\]
+Put $U=\{t\in\R^q:R(-t)\ge0\}$. Uniformly for all $\theta\in\Delta$,
+\[
+ G_n(\theta)=G(\theta)+O(\log(2n)/n),\qquad
+ G(\theta)=\sup_{t\in\R^q}\{\theta\cdot t+R(-t)\}
+          =\sup_{t\in U}\theta\cdot t .
+\]
+\uses{def:tilted-overlap-geometry--rates}
+\end{theorem}
+
+We assume no common lower bound on the log coordinates. Even a word with
+large geometric weight can have a very small coordinate if the
+corresponding tilt weight is small. Grouping words by the
+\emph{weighted} coordinates keeps the number of relevant groups
+polynomial in the length. Within one group we can make a single
+shift that nearly realizes its entire geometric contribution.
+
+The reverse operation can lose information. Take just the two words
+$0^n,1^n$ with vectors $(0,-2),(-2,0)$ respectively. At every shift
+the larger of the two log summands divided by $n$ gives
+\[
+ R(b)=\max\{\min(b_1,b_2-2),\min(b_1-2,b_2)\}
+\]
+with error at most $(\log 2)/n$ in $R_n$. Thus $R(0)=-2$. The same
+comparison gives $G(\theta)=-2\min(\theta_1,\theta_2)$, whose minimum
+is $-1$. Each word has a different smaller coordinate.
+Corollary~\ref{cor:tilted-overlap-geometry--signed-loss} measures this loss over all shifts.
+
+\paragraph{Earlier results.}
+For binary experiments, Reid and Williamson
+\cite[Theorem~12]{tilted-overlap-geometry--RW} represent $f$-divergences through prior-indexed
+primitive divergences. Each primitive divergence subtracts the optimal
+binary error from the smaller prior. For mutually absolutely continuous
+laws, taking $f(u)=1-u^s$ with $0<s<1$ recovers one minus the geometric
+affinity from the full Bayes risk curve. Here the input has already
+lost polynomial factors in the sums. In the forward direction Hiai,
+Mosonyi and Ogawa \cite[Theorem~3.4, (28)]{tilted-overlap-geometry--HMO} give the exponentially
+weighted binary error rate under two-sided factorization for spin
+chains, including the classical diagonal case.
+
+Mishra, Nussbaum and Wilde \cite[Theorem~7]{tilted-overlap-geometry--MNW} give the fixed-prior
+exclusion exponent for independent identically distributed observations
+even with unequal supports. Park and Lee \cite[Theorem~2]{tilted-overlap-geometry--PL} include
+exclusion in a general finite Bayesian regret problem for such observations.
+The convention $0^0=1$ in \cite[Definition~2]{tilted-overlap-geometry--MNW} can enlarge the
+support on a face. For example, compare the point mass at zero with a
+fair bit in independent repetitions. With all tilt weight on the fair
+law our sum is $2^{-n}$, from the all-zero word alone, while theirs is
+one. On a finite alphabet the infimum over tilts agrees for the two
+conventions. Our sum extends continuously from the interior, where
+the two agree, and adding words on a face can only increase it.
+
+The chapter ``Testing Hidden Markov Laws'' of this volume already gives
+uniform pressure estimates and the Hausdorff loss formula for finite hidden
+Markov laws with positive initial distributions and a cycle in the product
+graph. It constructs the relevant sets from chains of communicating
+classes. Here the shifted limit alone supplies the set $U$. A bounded
+search located no earlier source for this uniform recovery from shifted
+log rates on arbitrary arrays under the hypotheses above.
+
+For products of complex matrices we can ask a finer question.
+How many words meet several prescribed lower bounds on their norms?
+A single shifted minimum combines the log norm and the log count.
+By taking tensor powers before forming the minimum we can vary their
+relative importance. One exceptional word in a diagonal matrix family
+will show exactly how much information a finite list of powers can miss.
+
+\section{Recovery on the closed simplex}\label{sec:tilted-overlap-geometry--recovery}\ReaderFocus{thm:tilted-overlap-geometry--recover-tilts}
+
+\begin{proof}[Proof of Theorem~\ref{thm:tilted-overlap-geometry--recover-tilts}]
+Write $\mathbf1$ for the vector of ones. First replace $R$ by $R_n$ in the unrestricted supremum.
+The resulting value is at most $G_n(\theta)$ since
+$\min_j(x_j(w)-t_j)\le\theta\cdot(x(w)-t)$. For the reverse bound
+choose a constant $A$ with $R_n(0)\ge-A$ at all lengths.
+Discard words with $\theta\cdot x(w)<-A-\log|\Sigma|-1$.
+Their total geometric weight is at most $e^{-n(A+1)}$, hence at most
+$e^{-n}$ of the sum since $G_n(\theta)\ge R_n(0)$.
+
+Group the remaining words by the integers $\lfloor n\theta_j x_j(w)\rfloor$.
+Each weighted coordinate is at most $\max(B,0)$ and at least
+$-A-\log|\Sigma|-1-\max(B,0)$ by the cutoff and the bound on the other
+coordinates together. There are $O((2n)^q)$ groups uniformly in the tilt.
+In a group of largest geometric mass let $t_j$ be the minimum of $x_j(w)$
+over that group, including for $\theta_j=0$. Every member has
+$\min_j(x_j(w)-t_j)\ge0$ and $n\theta\cdot(x(w)-t)\le q$.
+Indeed, when $\theta_j=0$ the weighted difference vanishes,
+and otherwise it is less than $1/n$ by the bin width.
+Each group member contributes at least one to the sum defining
+$R_n(-t)$ before taking its logarithm. Consequently the group mass is at most
+$\exp(q+n\theta\cdot t+nR_n(-t))$. This group carries at least
+$(1-e^{-n})$ times the full mass divided by the number of groups.
+Taking logs and dividing by $n$ bounds the reverse error by
+$O(\log(2n)/n)$. The thresholds need not stay bounded.
+The hypothesis controls the error at every $-t$, so replacing $R_n$
+by $R$ changes the supremum by at most $C\log(2n)/n$.
+Finally $R(b+c\mathbf1)=R(b)+c$ for every real $c$ by the finite sums.
+Thus $t+R(-t)\mathbf1\in U$ for every $t$, proving one comparison
+of suprema. The other follows from $R(-t)\ge0$ on $U$.
+\end{proof}\proves{thm:tilted-overlap-geometry--recover-tilts}\uses{def:tilted-overlap-geometry--rates}
+
+\section{The loss from using one tilt}\label{sec:tilted-overlap-geometry--loss}\ReaderFocus{cor:tilted-overlap-geometry--signed-loss}
+
+A tilt bounds the shifted log rate from above by adding
+$\theta\cdot b$ to $G(\theta)$. We can minimize this bound separately
+for each shift. The resulting loss measures nonconvexity.
+Angeletti, Touchette, Bertin and Abry \cite[(14) and discussion]{tilted-overlap-geometry--AT}
+describe the loss of nonconvex structure under conjugation for
+matrix-correlated sums. Fradelizi, Madiman, Marsiglietti and Zvavitch
+\cite[(8)]{tilted-overlap-geometry--FMMZ} use distance to the convex hull as a measure of
+nonconvexity for compact sets. Here $U$ is unbounded.
+
+\begin{corollary}[Exact loss of convexification]\label{cor:tilted-overlap-geometry--signed-loss}
+For the arrays of Definition~\ref{def:tilted-overlap-geometry--rates} with uniformly
+upper-bounded coordinates and the uniform estimate over all shifts
+of Theorem~\ref{thm:tilted-overlap-geometry--recover-tilts}, let $\mathbf1$ be the vector of ones,
+take $U,G$ from that theorem and put
+$V=\overline{\operatorname{conv}}U$ and
+$H(b)=\min_{\theta\in\Delta}(G(\theta)+\theta\cdot b)$.
+Then
+\[
+ R(b)=\max\{c:c\mathbf1-b\in U\},\qquad
+ H(b)=\max\{c:c\mathbf1-b\in V\}.
+\]
+The worst loss $\sup_{b\in\R^q}(H(b)-R(b))$ equals the finite Hausdorff
+distance between $U$ and $V$ in the sup norm. Thus equality holds at
+every shift exactly when $U$ is convex.
+\uses{def:tilted-overlap-geometry--rates,thm:tilted-overlap-geometry--recover-tilts}
+\end{corollary}
+
+\begin{proof}
+The finite sums show that $R$ is coordinatewise nondecreasing and
+$1$-Lipschitz in sup norm. Translation gives the first maximum.
+Hence $U$ is closed, downward closed and nonempty. Each coordinate
+is bounded above by $B+\log|\Sigma|$ on $U$ since
+$R(-t)\le B+\log|\Sigma|-t_j$ for every $j$. These properties persist for $V$.
+For downward closure, subtract the same nonnegative vector from
+each term of a convex combination and then pass to limits. The minimum defining $H$ exists
+because $G$ is a supremum of continuous linear functions,
+hence lower semicontinuous on the compact simplex.
+
+A point $z$ belongs to $V$ exactly when $\theta\cdot z\le G(\theta)$
+for all simplex weights. Indeed these inequalities persist under closed
+convex hulls. If $z\notin V$, take a nearest point $y$ of $V$ in
+Euclidean distance, which exists by restricting to a large closed ball.
+Differentiating squared distance along each segment from $y$ in $V$
+shows $z-y$ strictly separates $z$ from $V$. Downward closure forces
+every coordinate of this normal to be nonnegative. Normalize its sum
+to one to obtain a violated inequality. Substitution of $c\mathbf1-b$
+gives the second maximum.
+
+For any $z$, the sup norm distance to $U$ equals $\max(0,-R(-z))$,
+since a closed ball of radius $r\ge0$ meets $U$ exactly when
+$z-r\mathbf1\in U$. Over $V$ this distance is bounded by comparing
+the common upper bound with any fixed point of $U$ and using downward
+closure. Its supremum on $V$ is the Hausdorff distance since $U\subseteq V$.
+At $z=H(b)\mathbf1-b$ the distance equals $H(b)-R(b)$.
+Conversely for $z\in V$ take $b=-z$, so $H(b)\ge0$ and the loss
+dominates the distance. Hence the suprema agree.
+Zero distance forces $U=V$ since $U$ is closed.
+\end{proof}\uses{def:tilted-overlap-geometry--rates,thm:tilted-overlap-geometry--recover-tilts}
+\section{The entropy of simultaneous lower bounds}\label{sec:tilted-overlap-geometry--tail}
+\ReaderFocus{thm:tilted-overlap-geometry--tail-limit}
+
+We now specialize to matrices. Take $q\ge1$ families of complex square
+matrices on a fixed finite nonempty alphabet $\Sigma$, one matrix per
+letter in each family, with a fixed size within each family.
+Write $M_j(w)$ for the product in reading order in family $j$ and
+$\|\cdot\|$ for the Euclidean operator norm. Let $W_n$ consist of all
+words of length $n$ with every product nonzero. Assume $W_n$ is nonempty
+at every positive length. Otherwise every longer word has a zero product
+by considering its prefix, so both sums in Definition~\ref{def:tilted-overlap-geometry--rates}
+eventually vanish.
+
+Take $x_j(w)=n^{-1}\log\|M_j(w)\|$ on $W_n$. The log of the largest
+letter norm bounds these coordinates above. The chapter
+``Testing Exponents at Finite Rank'' of this volume gives the other
+hypothesis of Theorem~\ref{thm:tilted-overlap-geometry--recover-tilts}. Indeed
+Theorem~A126.3.5 bounds the difference between $nR_n(b)$ and $nR(b)$
+by $C\log(2n)$ uniformly in $b$, since words outside $W_n$ contribute
+zero to the minimum. Thus both recovery and the loss formula apply.
+
+For $t\in\R^q$ define
+\[
+ h_n(t)=\frac1n\log\#\{w\in W_n:x(w)\ge t\},\qquad
+ D_n=\{(t,s)\in\R^{q+1}:s\le h_n(t)\}.
+\]
+Use coordinatewise order and $\log 0=-\infty$. Each $D_n$ is a
+nonempty closed downward set. Indeed for each nonempty subset of
+$W_n$ take its coordinatewise minimum vector and the normalized log
+of its cardinality. The downward closure of these finitely many
+points is precisely $D_n$. All sets are bounded above coordinatewise
+by constants from the letter norms and the alphabet size. Write
+$\mathbf1$ for a vector of ones of the required dimension.
+
+\begin{theorem}[Tail hypographs]\label{thm:tilted-overlap-geometry--tail-limit}
+For any fixed list of $q\ge1$ complex square matrix families over a
+finite nonempty alphabet with a common nonzero word at every length,
+there exists a nonempty closed downward set $D\subset\R^{q+1}$ such
+that with $\epsilon_n=C\log(2n)/n$ for a family-dependent constant,
+\[
+ D_n-\epsilon_n\mathbf1\subseteq D,\qquad
+ D-\epsilon_n\mathbf1\subseteq D_n .
+\]
+Equivalently the Hausdorff distance in the supremum norm is at most
+$\epsilon_n$. This order is sharp even for a one-letter alphabet.
+\uses{sec:tilted-overlap-geometry--tail}
+\end{theorem}
+
+\begin{proof}
+Dividing every letter matrix by one sufficiently large positive constant gives
+contractions and translates the first $q$ coordinates of every set by
+the same vector. We establish two inclusions for all sufficiently
+large $n$ with $a_n=C_0\log(2n)/n$,
+\[
+ D_n-a_n\mathbf1\subseteq D_N\quad
+ \text{for all sufficiently large $N$ at fixed $n$},\qquad
+ D_{2n}-a_n\mathbf1\subseteq D_n .
+\]
+
+For the first assertion take any of the finitely many generating points
+$(t,s)$ of $D_n$. Partition its witnessing words by the descriptions
+of Lemma~A126.3.2, testing a largest entry in absolute value in
+each family. A description specifies the positions of marked intervals
+and intervening literal letters, together with the entry choices used
+to bound products on those intervals. It records no numerical values.
+There are polynomially many descriptions by Lemma~A126.2.5.
+A largest class therefore has size $B\ge e^{ns}(2n)^{-C_1}$. Every member already satisfies
+$x_j(w)\ge t_j$, so no subdivision into bins is needed.
+Put $r=\lceil N/n\rceil$ and use the ordered-list construction in the
+proof of Theorem~A126.6.2. At each mark supply the corresponding
+subwords of the $r$ class members in order. The $B^r$ lists yield length-$N$
+outputs $v$ with multiplicity at most $\exp(C_2(r+n))$, and
+\[
+ \log\|M_j(v)\|\ge r(nt_j-C_2\log(2n))-C_n .
+\]
+Here $C_n$ is independent of $N$. In that construction the
+joint bin condition supplies a common lower bound on each input
+coordinate. Here $t$ supplies it directly. The number of literal
+letters is bounded, so for large $n$ a mark is available for padding.
+Use the compatible padding word of Lemma~A126.3.3 at that mark.
+For each literal position, $r-1$ copies of a nonempty word cover
+the missing length. The repetition argument of Lemma~A126.2.6
+permits arbitrarily many copies. Padding and connectors cost a
+fixed factor per copy and give length between $rn$ and $rn+O(r)$.
+Truncation to $N$ cannot decrease norms. Restoring the tail of length
+at most $n+O(r)$ and specifying connector choices account for the
+multiplicity bound. Divide by $N$ and take $N$ large at fixed $n$.
+Rounding $r$ up costs at most $n|t_j|/N$ in coordinate $j$.
+Both the coordinate thresholds and the normalized log count lose
+at most $C_3\log(2n)/n+o(1)$ as $r/N\to1/n$. The error tending to
+zero may depend on the generating point, harmless by finiteness.
+Increase $C_0$ to absorb it.
+
+For the second assertion encode each word counted at level $t$ in
+length $2n$ by a pair of length-$n$ words using the first half of
+the proof of Theorem~A126.3.5. There each output norm is at least
+the square root of the input norm times a fixed inverse polynomial
+in $n$. Each member of the pair
+has every coordinate at least $t_j-C_4\log(2n)/n$. Each pair has
+at most $(2n)^{C_4}$ preimages. Thus the number of words meeting
+the relaxed threshold at length $n$, squared, dominates the original
+count divided by $(2n)^{C_4}$. Taking logarithms and dividing by $2n$
+gives the desired inclusion after enlarging $C_0$.
+
+Define
+\[
+ D=\{u\in\R^{q+1}:\operatorname{dist}_\infty(u,D_N)\to0
+                         \text{ as } N\to\infty\}.
+\]
+This is a closed set since distance functions are $1$-Lipschitz.
+It is downward by the same property of every $D_N$. The first
+inclusion proves nonemptiness and $D_n-a_n\mathbf1\subseteq D$.
+For $u\in D$ approximate $u$ by points of $D_{2^k n}$ and iterate
+the second inclusion. Closedness of $D_n$ gives
+\[
+ u-\left(\sum_{i=0}^\infty a_{2^i n}\right)\mathbf1\in D_n .
+\]
+The sum is $2C_0(\log(2n)+\log 2)/n$. Increase the constant for the remaining
+small lengths using nonemptiness, downward closure and the common
+coordinatewise upper bounds. For closed downward sets, the two shift
+inclusions are equivalent to the distance bound since the least point
+of a closed sup-norm ball belongs to the set whenever the ball meets it.
+Finally the unary matrix
+$\left(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\right)$
+from Proposition~A126.6.3 has $n$th power of norm between $n$ and
+$n+1$, by its off-diagonal entry and the triangle inequality.
+For this one family we get rectangles with upper corners
+$(\log\|M_1(w)\|/n,0)$ converging to $(0,0)$ at distance asymptotic
+to $(\log n)/n$.
+\end{proof}\uses{sec:tilted-overlap-geometry--tail}
+
+\section{Separating count from size}\label{sec:tilted-overlap-geometry--separate}
+\ReaderFocus{thm:tilted-overlap-geometry--entropy-recovery}
+
+For the same matrix families and any coordinatewise nondecreasing
+uniformly continuous $F:\R^q\to\R$, define
+\[
+ S_n(F)=\sum_{w\in W_n}\exp(nF(x(w))),\qquad
+ P_F=\lim_{n\to\infty}n^{-1}\log S_n(F).
+\]
+Theorem~A126.6.2 gives existence and finiteness. Write $\omega_F$
+for the modulus of continuity in the sup norm, the supremum of
+absolute differences in value at distance at most the argument.
+The limit set lets us evaluate all these pressures at once.
+
+Feng and Huang \cite[Theorem~4.2]{tilted-overlap-geometry--FH} relate vector Lyapunov
+spectra for asymptotically subadditive potentials to pressure
+under subgradient conditions. In the scalar setting of Birkhoff
+averages for random dynamical systems, Nan
+\cite[proof of Theorem~5.12(2), after (5.2)]{tilted-overlap-geometry--Nan} already recovers
+the upper semicontinuous envelope of an entropy spectrum using negative multiples
+of distance and a finite entropy bound under an abundance hypothesis
+on ergodic measures. Here we penalize only shortfalls from simultaneous
+lower bounds. This makes the tests monotone and permits an exact
+tensor representation. A bounded search located no earlier source for
+the sharp minimax error in Theorem~\ref{thm:tilted-overlap-geometry--minimax}.
+
+\begin{theorem}[Recovery in both directions]\label{thm:tilted-overlap-geometry--entropy-recovery}
+Under the hypotheses of Theorem~\ref{thm:tilted-overlap-geometry--tail-limit}, for every
+coordinatewise nondecreasing uniformly continuous $F:\R^q\to\R$,
+\[
+ P_F=\sup_{(x,s)\in D}\big(F(x)+s\big).
+\]
+Conversely put $h(t)=\sup\{s:(t,s)\in D\}$ with empty supremum
+$-\infty$. For $t\in\R^q$ and positive integers $K$, the functions
+$F_{t,K}(x)=K\min(0,\min_j(x_j-t_j))$ satisfy
+\[
+ h(t)=\lim_{K\to\infty,\ K\in\mathbb N} P_{F_{t,K}} .
+\]
+These pressures require only shifted minimum rates of the $K$th
+tensor powers and an extra scalar family identically one.
+For the unpowered shifted minimum rate $R$ of
+Theorem~\ref{thm:tilted-overlap-geometry--recover-tilts}, the set $U=\{t:R(-t)\ge0\}$ is
+the projection $U=\{x+s\mathbf1:(x,s)\in D\}$.
+\uses{thm:tilted-overlap-geometry--tail-limit,thm:tilted-overlap-geometry--recover-tilts,sec:tilted-overlap-geometry--separate}
+\end{theorem}
+\begin{proof}
+For the first assertion the supremum over $D_n$ in place of $D$
+is at most $n^{-1}\log S_n(F)$, by counting words at each threshold.
+Conversely group words by the joint integer bins of $n x(w)$ using floors.
+Lemma~A126.6.1 gives polynomially many bins per family, hence
+polynomially many joint bins since $q$ is fixed. The coordinatewise minimum in each group is within $1/n$
+of each member, and with the normalized log group size it gives a
+point of $D_n$. Thus the normalized log sum exceeds the supremum by
+at most $\omega_F(1/n)+O(\log(2n)/n)$. The inclusions of
+Theorem~\ref{thm:tilted-overlap-geometry--tail-limit} change the supremum by at most
+$\epsilon_n+\omega_F(\epsilon_n)$. This proves the identity.
+
+The capped pressures decrease with $K$ and dominate $h(t)$. If their
+limit is finite, choose points of $D$ attaining within $1/K$ of
+each supremum. Their last coordinates are bounded below by the limit
+minus $1/K$ and bounded above by the log alphabet size. Hence every
+first coordinate is at least its threshold minus $O(1/K)$. They are
+bounded above as well. Taking a convergent subsequence and using
+closedness and downward closure proves the reverse inequality.
+If the limit is $-\infty$ equality already holds. The tensor
+realization uses the tensor power of each letter matrix in
+each family. Their word products are the corresponding tensor powers
+of the original products, whose Euclidean operator norms are raised
+to power $K$ by singular value decomposition. The support is unchanged.
+Shift by $-Kt_j$ in coordinate $j$ and by zero on the extra scalar
+family. Its constant product one caps the normalized log minimum at zero.
+
+For the projection apply the first identity to
+$F(x)=\min_j(x_j-t_j)$. The supremum is attained since any maximizing
+sequence has all coordinates bounded below by the objective and the
+coordinatewise upper bounds. Therefore $R(-t)\ge0$ exactly when some
+$(x,s)\in D$ has $x+s\mathbf1\ge t$. Downward closure gives equality
+of the stated sets.
+\end{proof}\uses{thm:tilted-overlap-geometry--tail-limit,sec:tilted-overlap-geometry--separate}
+
+\begin{proposition}[Two losses of information]\label{ex:tilted-overlap-geometry--tail-boundary}
+Unpowered shifted minimum rates do not in general determine $D$.
+At fixed thresholds $h_n(t)$ need not converge even for scalar matrices.
+\uses{thm:tilted-overlap-geometry--entropy-recovery}
+\end{proposition}
+\begin{proof}
+In each experiment use two copies of the same binary independent
+source, with scalar letter probabilities. Then $R(b)=\min_j b_j$
+regardless of the source. For fair letters the largest possible first
+coordinate of $D$ is $\log(1/2)$, whereas for probabilities $1/4,3/4$
+it is $\log(3/4)$, by considering a most probable word at every length
+and the inclusions of Theorem~\ref{thm:tilted-overlap-geometry--tail-limit}. For the second
+claim use the binary scalar families $(1,e^{-1})$ and
+$(e^{-1},1)$ of Proposition~A126.6.3. The threshold $(-1/2,-1/2)$
+forces equal letter counts. Thus $h_n$ there is $-\infty$ at odd
+lengths and tends to $\log 2$ along even lengths since the largest
+binomial coefficient lies between $2^n/(n+1)$ and $2^n$.
+\end{proof}\uses{thm:tilted-overlap-geometry--tail-limit,thm:tilted-overlap-geometry--entropy-recovery}
+
+\section{How many powers suffice?}\label{sec:tilted-overlap-geometry--orders}
+\ReaderFocus{thm:tilted-overlap-geometry--minimax}
+
+The capped test charges $K$ times the largest coordinate deficit.
+No count can contribute more than $\log|\Sigma|$ per letter.
+This gives a horizontal interval of uncertainty that we can center.
+
+\begin{corollary}[One tensor order]\label{cor:tilted-overlap-geometry--one-power}
+Under the hypotheses of Theorem~\ref{thm:tilted-overlap-geometry--entropy-recovery}, for an
+integer $K\ge1$ set
+\[
+ D^{(K)}=\{(t,s):P_{F_{t,K}}\ge\max(0,s)\},\qquad
+ \eta=\frac{\log|\Sigma|}{K}.
+\]
+Then $D\subseteq D^{(K)}$ and
+$D^{(K)}-(\eta\mathbf1,0)\subseteq D$.
+The sup-norm Hausdorff bound $\eta$ is sharp.
+\uses{thm:tilted-overlap-geometry--entropy-recovery}
+\end{corollary}
+\begin{proof}
+The set $D^{(K)}$ is closed because the pressure is $K$-Lipschitz
+in $t$, by the same bound on the test uniformly in $x$.
+Each nonempty vertical section of $D_n$ contains height zero, since
+one word suffices. The same holds for $D$ by approximating any point
+by points of $D_n$ and raising their negative heights to zero.
+The recovery identity now gives the first inclusion. For the second,
+the supremum defining $P_{F_{t,K}}$ over $D$ is attained by the same
+boundedness argument as in Theorem~\ref{thm:tilted-overlap-geometry--entropy-recovery}.
+At a maximizer $(x,u)$ we have $s\le u\le\log|\Sigma|$
+and $F_{t,K}(x)+u\ge0$. Hence $K(t_j-x_j)\le u$ for every
+$j$, so $x_j\ge t_j-\eta$. Apply downward closure.
+For one scalar family with every letter equal to one,
+$D=(-\infty,0]\times(-\infty,\log|\Sigma|]$ and $(\eta,0)\in D^{(K)}$,
+which proves sharpness.
+\end{proof}\uses{thm:tilted-overlap-geometry--entropy-recovery,thm:tilted-overlap-geometry--tail-limit}
+
+The highest order also determines every lower order. For $1\le k\le K$,
+\[
+ P_{F_{t,k}}=\sup_{z\in\R^q}\big(P_{F_{z,K}}+F_{t,k}(z)\big).
+\]
+Indeed $F_{z,K}(x)+F_{t,k}(z)\le F_{t,k}(x)$ since the sum of
+the two maximum shortfalls bounds the total shortfall from above.
+Equality holds at $z=x$. Now take the supremum over $z$ and over
+$(x,s)\in D$ after adding $s$, using Theorem~\ref{thm:tilted-overlap-geometry--entropy-recovery}.
+
+\begin{theorem}[Optimal finite-order reconstruction]\label{thm:tilted-overlap-geometry--minimax}
+Fix a finite nonempty alphabet $\Sigma$, $q\ge1$, and an integer $K\ge1$. Suppose the data
+are precisely the functions $t\mapsto P_{F_{t,k}}$ on $\R^q$ at all integer
+orders $1\le k\le K$. Over the matrix families of
+Theorem~\ref{thm:tilted-overlap-geometry--tail-limit} the smallest possible worst-case
+sup-norm Hausdorff error for recovering $D$ by a nonempty closed set from these data alone is
+\[
+ \frac{\log|\Sigma|}{2K}.
+\]
+The same holds for the subclass with all dimensions two.
+\uses{thm:tilted-overlap-geometry--tail-limit,thm:tilted-overlap-geometry--entropy-recovery,cor:tilted-overlap-geometry--one-power}
+\end{theorem}
+\begin{proof}
+Write $\eta=\log|\Sigma|/K$. Return
+$D^{(K)}-(\frac12\eta\mathbf1,0)$. The two inclusions of
+Corollary~\ref{cor:tilted-overlap-geometry--one-power} give error at most $\eta/2$.
+Indeed, subtracting $(\eta\mathbf1/2,0)$ from any point of either
+set puts it in the other.
+
+For the lower bound use $q$ identical copies per experiment.
+First set every letter matrix to $\operatorname{diag}(1,0)$.
+In the second, change one letter to $\operatorname{diag}(1,e^\eta)$.
+Every word has log vector zero except for the constant word of the
+changed letter in the second experiment, with normalized log vector
+$\eta\mathbf1$. The first has
+$D=\{(x,s):x\le0,\ s\le\log|\Sigma|\}$.
+The second adds the rectangle $x\le\eta\mathbf1,\ s\le0$.
+All words meet threshold zero. The corner $(\eta\mathbf1,0)$ is at distance
+$\eta$ from the first set and every other added point is at most that
+far away. When $|\Sigma|=1$ the sets coincide and the error is zero.
+The first pressure at order $k$ is
+$\log|\Sigma|+F_{t,k}(0)$, and the added rectangle contributes at
+most this much since
+$F_{t,k}(\eta\mathbf1)-F_{t,k}(0)\le k\eta\le\log|\Sigma|$.
+By Theorem~\ref{thm:tilted-overlap-geometry--entropy-recovery} the two data sets agree.
+Any common output therefore incurs error at least $\eta/2$ on
+one experiment by the triangle inequality.
+\end{proof}\uses{cor:tilted-overlap-geometry--one-power,thm:tilted-overlap-geometry--entropy-recovery}
+
+\section{Limits}\label{sec:tilted-overlap-geometry--limits}
+
+
+
+In the two-word example $U$ consists of the points below $(0,-2)$
+or $(-2,0)$ in coordinatewise order. Its convex hull contains $(-1,-1)$.
+The highest diagonal point rises by one without changing any tilt.
+
+For matrices even $U$ can forget how much of a rate came from the count.
+Increasing the tensor order separates count from size.
+Theorem~\ref{thm:tilted-overlap-geometry--minimax} concerns exact pressures through order $K$
+alone. The matrices themselves distinguish its examples in one entry.
+{\microtypesetup{protrusion=false}
+\begin{thebibliography}{1}
+
+\bibitem{tilted-overlap-geometry--AT}
+Florian Angeletti, Hugo Touchette, Eric Bertin, and Patrice Abry.
+\newblock Large deviations for correlated random variables described by a
+  matrix product ansatz, 2014.
+\newblock \href{https://arxiv.org/abs/1310.6952v2}{\texttt{arXiv:1310.6952v2}}.
+
+\bibitem{tilted-overlap-geometry--FH}
+De-Jun Feng and Wen Huang.
+\newblock Lyapunov spectrum of asymptotically sub-additive potentials, 2010.
+\newblock \href{https://arxiv.org/abs/0905.2680v2}{\texttt{arXiv:0905.2680v2}}.
+
+\bibitem{tilted-overlap-geometry--FMMZ}
+Matthieu Fradelizi, Mokshay Madiman, Arnaud Marsiglietti, and Artem Zvavitch.
+\newblock The convexification effect of {Minkowski} summation, 2018.
+\newblock
+  \href{https://arxiv.org/abs/1704.05486v3}{\texttt{arXiv:1704.05486v3}}.
+
+\bibitem{tilted-overlap-geometry--HMO}
+Fumio Hiai, Mil{\'a}n Mosonyi, and Tomohiro Ogawa.
+\newblock Error exponents in hypothesis testing for correlated states on a spin
+  chain, 2007.
+\newblock \href{https://arxiv.org/abs/0707.2020v2}{\texttt{arXiv:0707.2020v2}}.
+
+\bibitem{tilted-overlap-geometry--MNW}
+Hemant~K. Mishra, Michael Nussbaum, and Mark~M. Wilde.
+\newblock On the optimal error exponents for classical and quantum
+  antidistinguishability, 2024.
+\newblock
+  \href{https://arxiv.org/abs/2309.03723v2}{\texttt{arXiv:2309.03723v2}}.
+
+\bibitem{tilted-overlap-geometry--Nan}
+Cunyi Nan.
+\newblock Nonlinear thermodynamic formalism and entropy spectra for random
+  dynamical systems, 2026.
+\newblock
+  \href{https://arxiv.org/abs/2612.37352v1}{\texttt{arXiv:2612.37352v1}}.
+
+\bibitem{tilted-overlap-geometry--PL}
+Hyun-Young Park and Si-Hyeon Lee.
+\newblock Optimal regret exponents for {Bayesian} statistical decision
+  problems, 2026.
+\newblock
+  \href{https://arxiv.org/abs/2606.08895v1}{\texttt{arXiv:2606.08895v1}}.
+
+\bibitem{tilted-overlap-geometry--RW}
+Mark~D. Reid and Robert~C. Williamson.
+\newblock Information, divergence and risk for binary experiments, 2009.
+\newblock \href{https://arxiv.org/abs/0901.0356v1}{\texttt{arXiv:0901.0356v1}}.
+
+\end{thebibliography}
+}
+\endgroup

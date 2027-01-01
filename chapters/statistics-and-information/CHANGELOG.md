@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.232.0
+
+- Tilted Overlaps and Convexity recovers geometric pressures uniformly on the closed simplex for a fixed finite number of uniformly upper-bounded real normalized log weights per word on nonempty common supports at every length over a fixed finite alphabet, given a finite normalized log minimum limit with error O(log(2n)/n) uniform over all real shifts. The worst loss over shifts from optimizing one tilt separately at each shift equals the sup-norm Hausdorff distance from a level set to its closed convex hull. For a fixed positive number of complex square matrix families on a fixed finite nonempty alphabet Σ with a common nonzero word at every length, recovering the limiting hypograph of normalized log counts meeting simultaneous normalized log norm thresholds from only the exact capped minimum pressures at all thresholds and integer orders 1 through K ≥ 1 has minimax sup-norm Hausdorff error log|Σ|/(2K).
+
 ## v0.231.0
 
 - Testing Hidden Markov Laws adds nested spectral bounds along multiples of the block length for finitely many finite hidden Markov laws on one finite alphabet with positive initial distributions and a cycle in the product graph. The width for the limiting normalized log overlap is at most the log of the largest cyclic component size divided by block length, uniformly in the exponential weight rates.
