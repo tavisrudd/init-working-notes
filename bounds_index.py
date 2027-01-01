@@ -118,6 +118,94 @@ SECTIONS = [
          r'Tight worst-case $\Theta(1/(t\log t))$ (with exact leading constant on $\mathbb{T}^1$)',
          r'$\frac{1}{t} \to \frac{1}{t\log t}$'),
     ]),
+    ('testing', 'Testing, Simulation & Source Identification', [
+        ('prefix-simulation', ['A123'],
+         r'Simulating an infinite record from $n$ letters for any family on a common finite alphabet. Lower exponential rates of minimax total variation error with prefix preserved ($P$) or free ($D$)',
+         'Exact rates', 'minimax tightening',
+         r'$P\le D$ by relaxing the prefix constraint',
+         r'$P\le D\le C\le 2P$, where $C$ is the lower decay rate of worst finite-prior next-letter parameter information given the prefix. Two laws realize every triple. For stationary pairs with $0<P<\infty$, exactly $D=2P$ is excluded',
+         r'At most twice the exponent'),
+        ('component-packing', ['Z5', 'A124'],
+         r'Counting distinct ergodic components of stationary sources on $a\ge2$ letters of real Hankel rank at most $r$, given full-path simulation from $n$ letters with uniform total variation error $O(e^{-cn})$, $c>0$',
+         'Upper bound', 'ub tightening',
+         r'Z5 gives $r\binom{2D}{D}$ for $D=a^L$, $L=2r^2\lceil\log(32r^2)/c\rceil$',
+         r'$O_{a,r}((L\log(2L))^{(a-1)r^2})$ by packing representatives with nonproportional weight functions at total variation gap $1/2$',
+         r'Doubly exponential to polynomial in $L$'),
+        ('positive-source-packing', ['A124'],
+         r'Packing stationary laws on $a\ge2$ letters of real Hankel rank $s$ at length-$L$ total variation gap $1/2$. Write $d=(a-1)s^2$',
+         'Sharp power', 'ub lb minimax',
+         r'$O_{a,s}((L\log(2L))^d)$ over the full rank stratum (A124)',
+         r'$O_{\mathcal K}(L^{d/2})$ on a compact family $\mathcal K$ where each law has a finite strictly positive hidden presentation after some disjoint blocking. Some such families attain this order',
+         r'Power $d\to d/2$ under positivity'),
+        ('finite-rank-testing', ['Z5', 'A126'],
+         r'Optimal equal-prior error $e_n$ for two stationary laws of finite real Hankel rank on a common finite alphabet. Let $e_\infty$ be half their common ergodic mass',
+         'Exact exponent', 'minimax tightening',
+         r'Z5 gives $e_n-e_\infty=O(e^{-cn})$ for some $c>0$',
+         r'The excess is zero eventually or $\exp(-nE+O(\log n))$. $E$ is the minimum overlap exponent across pairs of components with opposite weight differences. With such pairs, eventual equality can be tested at the largest opposing rank product',
+         r'Exponential bound to polynomial precision'),
+        ('hidden-overlap', ['A125'],
+         r'Finite hidden Markov laws on a common finite alphabet, positive initial distributions and a cycle in the joint graph. Normalized log overlap $n^{-1}\log\sum_w\min_i e^{nb_i}P_i(w)$ over length-$n$ words',
+         'Uniform precision', 'tightening ub',
+         r'One global Chernoff tilt gives an upper bound on the limiting log overlap and can be strict',
+         r'Optimizing the tilt separately on each chain of joint communicating classes and taking the largest value gives the exact limit. The finite-length error is $O(\log(2n)/n)$ uniformly over all real shifts $b_i$',
+         r'One-sided bound to exact rate'),
+        ('reversal-bit', ['Z5'],
+         r'Reconstructing $n$ letters from any randomized bit under a stationary ergodic finite-alphabet law of finite real Hankel rank and its distinct reversal. Minimax total variation error $\eta$ versus minimax testing error $r$ from the bit',
+         'Tight lower bound', 'lb tightening',
+         r'Test and resample gives $\eta\le r$',
+         r'If the two laws share a word at every length, $\eta\ge(1-e^{-cn})r$ for some $c>0$ uniformly over bits for large $n$. With disjoint supports, $\eta=r$ from that length on',
+         r'Exponentially small relative gap'),
+        ('rotation-testing', ['A90'],
+         r'Equal-prior reversal testing for a dense rotation of a compact metrizable abelian group with uniform phase. A finite Borel partition with null boundaries selects conditionally independent observations from fixed probability rows',
+         'Exact exponent', 'minimax tightening',
+         r'Order-$1/2$ affinity bounds error from above up to a constant factor',
+         r'The optimal error exponent equals the affinity exponent. Minimize the mean negative log affinity of the rows at $x$ and $a-x$ over reflections $x\mapsto a-x$, including infinite costs',
+         r'Exact exponent by reflection minimization'),
+        ('rank-two-packing', ['A124'],
+         r'Packing stationary laws on $a\ge2$ letters of real Hankel rank two at length-$L$ total variation gap $1/2$',
+         'Sharp power', 'ub lb minimax',
+         r'$O_a((L\log(2L))^{4(a-1)})$ from the general rank bound',
+         r'$\Theta_a(L^{2(a-1)})$ over the full rank-two class. More generally, at rank $s$ and gap $0<\eta\le1$, nonnegative presentations of uniformly bounded size and disjoint block length give $O((\sqrt L/\eta)^{(a-1)s^2})$ even with zero entries',
+         r'Sharp rank-two power without positivity'),
+        ('reversal-states', ['A125'],
+         r'Testing a stationary irreducible finite machine against ordinary reversal with equal priors, positive probability of every letter in every state and permutation updates',
+         'Sharp threshold', 'lb ub separation',
+         r'For affinity exponent $A$ and optimal error exponent $E$, the classical affinity inequalities give $A\le E\le 2A$',
+         r'At most five states force $E=A$. Six states suffice for $E>A$ and for $E/A$ arbitrarily close to two, even with a primitive chain',
+         r'Six states necessary and sufficient for a gap'),
+        ('reversal-cuts', ['A114'],
+         r'How many thresholds of a measurable real signal distinguish forward and reverse word laws for a dense translation of the $d$-torus with uniform phase? Assume no reflection preserves the signal almost everywhere',
+         'Sharp count', 'ub lb minimax',
+         r'One threshold can fail at every level even on the circle when all superlevel sets are arcs',
+         r'$d+1$ suffice and can be necessary even for smooth signals. For real analytic signals two suffice in every dimension',
+         r'Sharp $d+1$, analytic upper bound $2$'),
+        ('reversal-lag', ['A94', 'A95', 'A96'],
+         r'Attaining equal-prior reversal error $\sim r(n)$ and relative entropy at most $\lambda(n)+o(1)$ nats, $\lambda=-\log r$, through some fixed strictly positive finite memoryless channel with a stationary finite-alphabet input',
+         'Exact criterion', 'separation minimax',
+         r'For positive, eventually nonincreasing and discretely convex $r$, A95 gives a lag test when $\lambda(n)\ge(\log n)^2$ eventually',
+         r'For the same shape with $r(n)=O(n^{-\alpha})$, $\alpha>0$, existence is equivalent to $m=n-\lfloor\lambda(n)\rfloor>0$ eventually and $\lambda(n)-\lambda(m)\to0$. For $r(n)=e^{-n^a}$, $a>0$, this means $a<1/2$',
+         r'Extends to polynomial decay'),
+    ]),
+    ('scans', 'Circular Scans, Quadrature & Conditional Sampling', [
+        ('scan-error', ['A103', 'A104'],
+         r'$M$ independent uniform circle points. Probability that fewer deletions than the minimum open $1/n$-turn count destroy nonnegative trigonometric quadrature through degree $n-1$, $n\ge3$',
+         'Sharp order', 'ub lb tightening',
+         r'$O(n^3/M)$ (Rudd, Theorem 8.1 cited in A103)',
+         r'$\Theta(n/M)$ for $M\ge K n^2\log M$ with absolute $K$ and large $M$. At fixed $n$ the probability is $2\pi\cot(\pi/n)/M+O_n(M^{-3/2})$',
+         r'$n^3/M\to n/M$ in the dense regime'),
+        ('scan-deletions', ['A98'],
+         r'Certifying nonnegative quadrature through degree $n-1$ after every deletion of at most $h$ of $M$ independent uniform circle points for an integer $h$ as $n\to\infty$. Put $\lambda=M/n>h\ge0$, $\delta=1-h/\lambda$',
+         'Sharp threshold', 'separation',
+         r'A surviving gap longer than $1/n$ turn rules out quadrature. The converse can fail',
+         r'If $\lambda\delta^2\to\infty$ and $M\delta\Pr(\mathrm{Poisson}(\lambda)=h)=\Theta(1)$, the gap test works simultaneously with high probability exactly for $h=o((\log n)^2)$',
+         r'Sharp budget scale $(\log n)^2$'),
+        ('conditional-redraw', ['A100', 'A120'],
+         r'Exact conditional block redraw for $M$ independent uniform circle points given cubic deletion excess at least fixed $k\ge1$ (A100), with third moment cap $0<c=c_M<1$ and $M\arccos((\sqrt{c^2+8}+c)/4)/(2\pi)=\Theta(\log M)$',
+         'Mean cost', 'ub',
+         r'A100 gives the limiting signs and relative spacings of the crossing block',
+         r'Including the span gives an exact redraw at fixed exterior. The mean over active observations is $1+o(1)$ proposals including success, excluding the cost of sampling the exterior',
+         r'Asymptotically one proposal'),
+    ]),
     ('streaming', 'Streaming, Memory, Rounding & Sketching', [
         ('streaming-products-sum', ['A34', 'B3'],
          r'1-pass streaming products of $n$ $b$-bit probabilities ($\mathrm{APP}_\varepsilon$) and real summation',
@@ -221,6 +309,12 @@ SECTIONS = [
          r'1st 4-way sep; $\Theta(\sqrt{K})$'),
     ]),
     ('distributed', 'Local / Distributed Algorithms, Communication & Nonlocal Games', [
+        ('scan-privacy', ['A121'],
+         r'Distinguishing two joint inputs from independent copies with the same marginals. Countable transcripts with coordinate privacy budgets $\epsilon_i>0$, $u_i=\tanh(\epsilon_i/2)$. One input is countable discrete',
+         'Sharp contraction', 'ub lb separation',
+         r'Unrestricted private channels retain at most $\min(u_1,u_2)$ of the total variation distance, attained by randomized response to a joint test',
+         r'Local channels with factored transcript probabilities retain at most $u_1u_2$. In the conditioned circular scan regime of A121, one randomized bit per observer attains this fraction to first order',
+         r'Minimum to product under locality'),
         ('bell-violations', ['D36'],
          r'Two-party no-signalling Bell violations ($S\times S$ settings) and nonlocal game ratio $w_{\mathrm{NS}}/w_{\mathrm{L}}$',
          'Tightening + exact', 'tightening minimax',
@@ -352,7 +446,7 @@ def reuse(old, digest):
     for row in re.findall(r'<tr id="[^"]+" data-kind=.*?</tr>', old, re.S):
         cells.extend(re.search(
             r'<td data-label="Problem / Setting">(.*?)<div class="ch-badges">.*'
-            r'<td data-label="Previous SOTA" class="sota-cell">(.*?)</td>'
+            r'<td data-label="Previous bound / baseline" class="sota-cell">(.*?)</td>'
             r'<td data-label="Our Result" class="our-cell">(.*?)</td>'
             r'<td data-label="Delta" class="delta-cell"><span class="delta-pill">(.*?)</span></td>', row, re.S).groups())
     return cells
@@ -401,7 +495,7 @@ def render(old=''):
                 f'<tr id="{row_id}" data-kind="{kind_tags}">'
                 f'<td data-label="Problem / Setting">{prob_html}{badges_html}</td>'
                 f'<td data-label="Kind"><span class="kind-tag">{escape(kind_label)}</span></td>'
-                f'<td data-label="Previous SOTA" class="sota-cell">{sota_html}</td>'
+                f'<td data-label="Previous bound / baseline" class="sota-cell">{sota_html}</td>'
                 f'<td data-label="Our Result" class="our-cell">{res_html}</td>'
                 f'<td data-label="Delta" class="delta-cell"><span class="delta-pill">{delta_html}</span></td>'
                 '</tr>'
@@ -439,7 +533,7 @@ def render(old=''):
         '<h1>Algorithmic &amp; Complexity Bound Improvements</h1>\n'
         f'<p class="meta-line">Tavis Rudd · {escape(volume["date"])}{doi}</p>\n'
         f'<p class="lead">{total_rows} algorithmic, statistical-computation, and complexity bound improvements '
-        'proved in the Working Notes, comparing prior state of the art against our results. '
+        'proved in the Working Notes, with earlier bounds and comparison baselines. '
         'Select or hover any chapter badge (e.g., A38, D59) to preview its abstract or jump straight to its PDF page.</p>\n'
         '<div class="actions">'
         f'<a href="./">← All {len(catalog)} chapters</a>'
@@ -462,7 +556,7 @@ def render(old=''):
         '<output id="bounds-count" aria-live="polite"></output>\n'
         '</form>\n'
         f'<table class="bounds-table" data-source="{digest}" aria-label="Algorithmic and complexity bound improvements">\n'
-        '<thead><tr><th>Problem / Setting</th><th>Kind</th><th>Previous SOTA</th><th>Our Result</th><th>Delta</th></tr></thead>\n'
+        '<thead><tr><th>Problem / Setting</th><th>Kind</th><th>Previous bound / baseline</th><th>Our Result</th><th>Delta</th></tr></thead>\n'
         + '\n'.join(tbodies) + '\n'
         '</table>\n'
         '<p hidden id="bounds-empty">No entries match these filters.</p>\n'

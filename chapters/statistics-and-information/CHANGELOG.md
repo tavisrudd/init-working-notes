@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.230.0
+
+- Extended Packing Laws of Bounded Hankel Rank to nonnegative hidden presentations with uniformly bounded state count and disjoint block length, including all stationary rank-two laws on a fixed finite alphabet.
+
 ## v0.229.0
 
 - Added Testing Exponents at Finite Rank. For finitely many stationary laws of finite real Hankel rank on a common finite alphabet with a shared positive word at every length, the log overlap has a logarithmic remainder uniform in exponential weights.
