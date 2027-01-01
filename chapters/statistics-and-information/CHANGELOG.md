@@ -1,5 +1,13 @@
 # Statistics and Information: changes
 
+## v0.220.0
+
+- Added Singular Extremes of Tilted Orthogonal Corners. For a leading p-corner B of Haar O(p+q) with fixed p,q ≥ 1 and determinant weight det(I−B) to power b above −q/2 on positive support, the chapter gives the joint limit of the orthogonal matrix and the inverse (I−B)⁻¹ divided by t when the rth largest singular value of that inverse exceeds t, 1 ≤ r ≤ p, as t tends to infinity.
+- Add “Log Weight Ratios and Collisions in Positive Circle Quadrature” on the ordered inverse problem and the collision law for determinant tilts.
+- Added Products of Singular Values at Competing Ranks. For the leading p-corner B of Haar O(p+q) with fixed p,q ≥ 1 and weight det(I−B) to fixed power b > −q/2 on positive support, the chapter gives the upper tail equivalent for products of the doubled singular values of (I−B)⁻¹ in decreasing order raised to fixed real powers with at least one positive prefix sum.
+- Added Singular Values Through a Cluster. For fixed integers N ≥ h ≥ 2, the estimates for all h−1 small singular values and both singular directions are uniform over spacing ratios when a Cʰ curve in ℝᴺ is sampled at h distinct real parameters tending to zero and the remaining columns approach limits that form a basis with the first h Taylor coefficients.
+- Added Exact Readings of Large Singular Gaps. For the leading p-corner B of Haar O(p+q) with fixed p,q ≥ 1 weighted by det(I−B) to fixed power b above −q/2 on positive support, we prove that given simultaneous exceedances of any nonempty set of adjacent log gaps of the decreasing singular values of 2(I−B)⁻¹ with 1 appended, the excesses converge in total variation to independent exponentials as all selected thresholds diverge.
+
 ## v0.218.0
 
 - Added The Degree Cost of a Circular Scan. For M independent uniform circle points and integer n ≥ 3, the probability of destroying nonnegative quadrature for uniform probability through trigonometric degree n−1 with fewer deletions than the minimum open 1/n-turn arc count lies between c n/M and C n/M for sufficiently large M ≥ K n² log M, with the lower bound valid already for sufficiently large M ≥ K n log M and all constants absolute.

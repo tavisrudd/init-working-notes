@@ -1,5 +1,9 @@
 # Harmonic Analysis and Interpolation: changes
 
+## v0.220.0
+
+- Added Two Smooth Squares on a Line or Circle. Every smooth nonnegative function on an open real interval or a circle is a sum of two squares of smooth real functions.
+
 ## v0.219.0
 
 - Added Spectral Delay and the Cost of Extrapolation. Fix positive B,T and an infinite compact E inside (0,B) with finite polynomial extrapolation exponent g at B. Consider Laplace transforms F of real signed measures of total variation at most D ≥ 1 on varying compact delay sets S in [0,T] of at least two points, with F(0) = 0 and F(B) = 1. The negative log of the minimum uniform norm on E is asymptotic to g times the largest degree whose factorial is at most D times the monic minimax norm on S, as that degree diverges.
