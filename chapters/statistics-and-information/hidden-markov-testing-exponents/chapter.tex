@@ -1,0 +1,113 @@
+\section{Introduction}\label{sec:intro}\ReaderFocus{thm:precision}
+
+Suppose we must decide which of two hidden Markov chains produced
+a word. With equal priors, twice the optimal error probability is the
+sum of the smaller word probabilities. For background on asymptotic
+testing see Chernoff \cite{Chernoff}. The Chernoff bound here follows
+because a weighted geometric mean of two positive numbers lies between
+them. Replace each minimum on the common support by such a mean and
+choose the weight, or \emph{tilt}, that gives the smallest sum.
+How much can this cost
+in the error exponent?
+
+The answer depends on which parts of the two hidden graphs can be
+visited in succession while reading the same word. One tilt suffices
+along any one chain of communicating classes. Different chains may
+require incompatible tilts. In testing a stationary machine against
+its time reversal, symmetry forces the best global tilt to be one
+half. Even with every letter possible at every state, the true
+exponent can approach twice the resulting bound.
+
+\begin{definition}\label{def:pr}
+Fix $k\ge2$ laws on a common finite alphabet $\Sigma$. For law
+$i\in\{1,\ldots,k\}$ take a finite state space $S_i$, a strictly positive
+initial distribution $\pi_i$, and nonnegative square matrices $M^i_a$
+indexed by $S_i$ for $a\in\Sigma$, with $\sum_a M^i_a$ row stochastic.
+For a word $w$ let $M^i_w$ be the matrix product in reading order
+(identity for the empty word). Its probability is
+$P_i(w)=\pi_i M^i_w\mathbf1$, with $\mathbf1$ the column of ones.
+Define the product graph on $S=\prod_i S_i$ with an edge $s\to t$
+labelled $a$ when $M^i_a(s_i,t_i)>0$ for every $i$.
+A chain $\Gamma$ is a nonempty collection of strongly connected components
+containing cycles, totally ordered by reachability. Write $d=|S|$. A vertex with a loop
+counts as cyclic.
+
+For $s\in S$ and $n\ge1$ put
+$L(s,n)=\{w\in\Sigma^n:M^i_w(s_i,s_i)>0\text{ for every }i\}$.
+For a probability $\mu$ on this set let
+\[
+ v_i(s,n,\mu)=
+ \frac{H(\mu)+\sum_w\mu(w)\log M^i_w(s_i,s_i)}{n},
+ \qquad H(\mu)=-\sum_w\mu(w)\log\mu(w),
+\]
+using natural logarithms and omitting zero masses.
+Let $K_\Gamma$ be the closed convex hull of all such vectors for $s$
+in components of $\Gamma$. Each coordinate lies in $[\log\delta,0]$,
+where $\delta$ is the smallest positive letter entry across all laws.
+Indeed a positive path gives the lower bound, and concavity of the log
+gives the upper bound since the return probabilities sum to at most one.
+\uses{sec:intro}
+\end{definition}
+
+A common word of length $n$ exists exactly when the graph has a
+path of length $n$, by choosing a hidden path in each law. Without
+cycles the overlap vanishes for $n\ge d$, giving infinite decay exponent. Otherwise every length
+occurs, and each chain hull is compact and nonempty. Stationary
+presentations fit the positive initial assumption after deleting
+zero-mass states, since no positive-mass state can reach them.
+
+\begin{theorem}[Polynomial precision]\label{thm:precision}
+For $k\ge2$ finite hidden Markov laws on a common finite alphabet
+with positive initial distributions and a cycle in the product graph
+of Definition~\ref{def:pr}, there is a constant $A$ depending
+only on the presentations such that for every $n\ge1$, $b\in\R^k$,
+\[
+\left|\log\sum_{w\in\Sigma^n}\min_i e^{nb_i}P_i(w)
+-n\max_\Gamma\max_{v\in K_\Gamma}\min_i(b_i+v_i)\right|
+\le A\log(n+1).
+\]
+\uses{def:pr}
+\end{theorem}
+
+Write $R(b)$ for the maximum multiplying $n$. We use log rates,
+so the error exponent for two equally likely laws is $-R(0)$.
+For more than two laws we study the displayed overlap itself.
+
+The upper bound records the few times when a joint hidden path
+changes component. The lower bound must do more than concatenate
+loops. A profile close to optimal might use loops far longer than
+the test word. We first cut them into blocks of a common length.
+Then we use proportional division to select a prescribed fraction of
+a block, retaining that fraction of the entropy while paying only
+that fraction of each likelihood cost, up to logarithmic errors.
+
+Hiai, Mosonyi and Ogawa \cite[Theorem~6.1]{HMO} distinguish a
+Chernoff bound under upper factorization from equality under two-sided
+factorization for spin chains. For stationary pairs with one-way
+absolute continuity, Cuneo, Jak\v{s}i\'c, Pillet and Shirikyan
+\cite[Theorem~2.8]{CJPS} obtain a convex large deviation principle
+for entropy production under joint selective symmetric decoupling.
+This condition supplies a common connecting word of sublinear length
+with subexponential comparison costs. In reducible Markov chains,
+Daures \cite[Definition~1.2 and Theorem~1.3]{Daures} already uses
+totally ordered classes for empirical pair measures. Here each
+observed word can sum over arbitrarily many hidden paths. The profiles
+therefore use the full matrix entry for a word, even within a single
+component. A bounded search located no earlier source for the strict gap against ordinary reversal in
+primitive hidden Markov laws of full support.
+
+\input{precision}
+\input{pressure}
+\input{reversal}
+\input{threshold}
+
+\section{Limits}\label{sec:limits}
+
+The chain formula allows zeros in the letter matrices and requires
+positive initial rows after any stationary reduction. Its hulls use
+loops of unbounded length. The finite list of paired matrices in
+the reversal example comes from the permutation updates. Six is
+the minimum state count under those updates and positive emissions.
+This minimality assertion concerns the stated permutation class.
+It gives no corresponding minimum for unrestricted hidden Markov
+presentations or for real Hankel rank.

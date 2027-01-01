@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.228.0
+
+- Testing Hidden Markov Laws gives a chain formula with logarithmic error for weighted log overlap when finitely many finite hidden Markov laws on one finite alphabet have positive initial distributions and a cycle in the product graph. Without a cycle the overlap eventually vanishes. For stationary irreducible finite machines with positive emissions at every state for every letter and permutation updates, six states are necessary and sufficient for a strict gap between overlap and affinity exponents against ordinary reversal.
+
 ## v0.227.0
 
 - Added Packing Laws of Bounded Hankel Rank, with a uniform polynomial packing estimate for stationary laws of fixed real Hankel rank and a sharp length exponent at total variation gap 1/2 for compact families admitting finite strictly positive hidden presentations after law-dependent disjoint blocking.

@@ -1,0 +1,770 @@
+\part{Testing Hidden Markov Laws}\label{part:hidden-markov-testing-exponents}
+\begingroup
+\begin{abstract}
+For finitely many finite hidden Markov laws on a common finite alphabet with positive initial distributions and a cycle in the joint support graph, we prove that the log sum of the minimum weighted word probabilities at length $n$ differs from $n$ times a chain optimum by $O(\log(n+1))$, uniformly in the exponential weight rates. Proportional division of word classes preserves entropy and controls all likelihood costs. A global Chernoff tilt convexifies the union of the chain profiles. Against ordinary reversal, among stationary irreducible finite machines with positive probability for every letter at every state and permutation updates, six states are necessary and sufficient for a strict gap. At each prescribed positive right derivative $d$ of the limiting log pressure at one half, the supremum of the gap is $d/2$ and is never attained.
+\end{abstract}
+\section{Introduction}\label{sec:hidden-markov-testing-exponents--intro}\ReaderFocus{thm:hidden-markov-testing-exponents--precision}
+
+Suppose we must decide which of two hidden Markov chains produced
+a word. With equal priors, twice the optimal error probability is the
+sum of the smaller word probabilities. For background on asymptotic
+testing see Chernoff \cite{hidden-markov-testing-exponents--Chernoff}. The Chernoff bound here follows
+because a weighted geometric mean of two positive numbers lies between
+them. Replace each minimum on the common support by such a mean and
+choose the weight, or \emph{tilt}, that gives the smallest sum.
+How much can this cost
+in the error exponent?
+
+The answer depends on which parts of the two hidden graphs can be
+visited in succession while reading the same word. One tilt suffices
+along any one chain of communicating classes. Different chains may
+require incompatible tilts. In testing a stationary machine against
+its time reversal, symmetry forces the best global tilt to be one
+half. Even with every letter possible at every state, the true
+exponent can approach twice the resulting bound.
+
+\begin{definition}\label{def:hidden-markov-testing-exponents--pr}
+Fix $k\ge2$ laws on a common finite alphabet $\Sigma$. For law
+$i\in\{1,\ldots,k\}$ take a finite state space $S_i$, a strictly positive
+initial distribution $\pi_i$, and nonnegative square matrices $M^i_a$
+indexed by $S_i$ for $a\in\Sigma$, with $\sum_a M^i_a$ row stochastic.
+For a word $w$ let $M^i_w$ be the matrix product in reading order
+(identity for the empty word). Its probability is
+$P_i(w)=\pi_i M^i_w\mathbf1$, with $\mathbf1$ the column of ones.
+Define the product graph on $S=\prod_i S_i$ with an edge $s\to t$
+labelled $a$ when $M^i_a(s_i,t_i)>0$ for every $i$.
+A chain $\Gamma$ is a nonempty collection of strongly connected components
+containing cycles, totally ordered by reachability. Write $d=|S|$. A vertex with a loop
+counts as cyclic.
+
+For $s\in S$ and $n\ge1$ put
+$L(s,n)=\{w\in\Sigma^n:M^i_w(s_i,s_i)>0\text{ for every }i\}$.
+For a probability $\mu$ on this set let
+\[
+ v_i(s,n,\mu)=
+ \frac{H(\mu)+\sum_w\mu(w)\log M^i_w(s_i,s_i)}{n},
+ \qquad H(\mu)=-\sum_w\mu(w)\log\mu(w),
+\]
+using natural logarithms and omitting zero masses.
+Let $K_\Gamma$ be the closed convex hull of all such vectors for $s$
+in components of $\Gamma$. Each coordinate lies in $[\log\delta,0]$,
+where $\delta$ is the smallest positive letter entry across all laws.
+Indeed a positive path gives the lower bound, and concavity of the log
+gives the upper bound since the return probabilities sum to at most one.
+\uses{sec:hidden-markov-testing-exponents--intro}
+\end{definition}
+
+A common word of length $n$ exists exactly when the graph has a
+path of length $n$, by choosing a hidden path in each law. Without
+cycles the overlap vanishes for $n\ge d$, giving infinite decay exponent. Otherwise every length
+occurs, and each chain hull is compact and nonempty. Stationary
+presentations fit the positive initial assumption after deleting
+zero-mass states, since no positive-mass state can reach them.
+
+\begin{theorem}[Polynomial precision]\label{thm:hidden-markov-testing-exponents--precision}
+For $k\ge2$ finite hidden Markov laws on a common finite alphabet
+with positive initial distributions and a cycle in the product graph
+of Definition~\ref{def:hidden-markov-testing-exponents--pr}, there is a constant $A$ depending
+only on the presentations such that for every $n\ge1$, $b\in\R^k$,
+\[
+\left|\log\sum_{w\in\Sigma^n}\min_i e^{nb_i}P_i(w)
+-n\max_\Gamma\max_{v\in K_\Gamma}\min_i(b_i+v_i)\right|
+\le A\log(n+1).
+\]
+\uses{def:hidden-markov-testing-exponents--pr}
+\end{theorem}
+
+Write $R(b)$ for the maximum multiplying $n$. We use log rates,
+so the error exponent for two equally likely laws is $-R(0)$.
+For more than two laws we study the displayed overlap itself.
+
+The upper bound records the few times when a joint hidden path
+changes component. The lower bound must do more than concatenate
+loops. A profile close to optimal might use loops far longer than
+the test word. We first cut them into blocks of a common length.
+Then we use proportional division to select a prescribed fraction of
+a block, retaining that fraction of the entropy while paying only
+that fraction of each likelihood cost, up to logarithmic errors.
+
+Hiai, Mosonyi and Ogawa \cite[Theorem~6.1]{hidden-markov-testing-exponents--HMO} distinguish a
+Chernoff bound under upper factorization from equality under two-sided
+factorization for spin chains. For stationary pairs with one-way
+absolute continuity, Cuneo, Jak\v{s}i\'c, Pillet and Shirikyan
+\cite[Theorem~2.8]{hidden-markov-testing-exponents--CJPS} obtain a convex large deviation principle
+for entropy production under joint selective symmetric decoupling.
+This condition supplies a common connecting word of sublinear length
+with subexponential comparison costs. In reducible Markov chains,
+Daures \cite[Definition~1.2 and Theorem~1.3]{hidden-markov-testing-exponents--Daures} already uses
+totally ordered classes for empirical pair measures. Here each
+observed word can sum over arbitrarily many hidden paths. The profiles
+therefore use the full matrix entry for a word, even within a single
+component. A bounded search located no earlier source for the strict gap against ordinary reversal in
+primitive hidden Markov laws of full support.
+
+\section{Proportional division of word classes}\label{sec:hidden-markov-testing-exponents--precision}\ReaderFocus{lem:hidden-markov-testing-exponents--pie}
+
+\begin{theorem}[Stromquist--Woodall, imported]\label{thm:hidden-markov-testing-exponents--pie}
+Given $h\ge2$ nonatomic probability measures on an interval and
+$\lambda\in[0,1]$, a union of at most $h$ intervals has mass $\lambda$
+in each measure. Stromquist and Woodall \cite[Theorem~1]{hidden-markov-testing-exponents--SW}
+give at most $h-1$ arcs on a circle. See also Segal-Halevi
+\cite[\S4]{hidden-markov-testing-exponents--ESH}. Merge overlapping arcs and cut the circle at the
+seam. At most one arc splits in two, and the endpoints have zero mass.
+\uses{sec:hidden-markov-testing-exponents--precision}
+\end{theorem}\ReaderCites{hidden-markov-testing-exponents--SW,hidden-markov-testing-exponents--ESH}
+
+Assume the hypotheses of Theorem~\ref{thm:hidden-markov-testing-exponents--precision} throughout.
+Fix a length $m\ge1$ and two vertices $s,t$ in one cyclic component.
+Partition words with all entries $M^i_w(s_i,t_i)>0$ by the integers
+$g_i=\lfloor\log M^i_w(s_i,t_i)\rfloor$.
+Each nonempty class $B$ has vector $u_i=\log|B|+g_i$.
+All implicit constants below depend only on the presentations.
+
+\begin{lemma}[Selecting a fraction of a word class]\label{lem:hidden-markov-testing-exponents--pie}
+For every such class and $0\le\lambda\le1$, at fixed endpoints in a cyclic component, one can choose at most
+$k+2$ disjoint integer stretches of the $m$ positions, with prescribed
+product endpoints in the component for each stretch, such that
+their total length is between $\lambda m-2(k+2)$ and $\lambda m$.
+At least $\exp(\lambda\log|B|-O(\log(m+1)))$ distinct tuples of
+stretch words occur for which the product of the corresponding
+stretch entries in each law $i$ is at least
+$\exp(\lambda g_i-O(\log(m+1)))$.
+\uses{sec:hidden-markov-testing-exponents--precision}
+\end{lemma}\ReaderCites{hidden-markov-testing-exponents--SW,hidden-markov-testing-exponents--ESH}
+\begin{proof}
+Fix a word in $B$. For each law $i$ sample a hidden path from $s_i$
+to $t_i$ proportional to its weight for this word. Denote its states
+by $x_r$, $0\le r\le m$, and set
+$D_r=M^i_{w_{1:r}}(s_i,x_r)$, with $D_0=1$.
+For $0\le r<j\le m$ the conditional probability of the sampled
+state at $r$ given the state at $j$ is
+\[
+ D_r M^i_{w_{r+1:j}}(x_r,x_j)/D_j,
+\]
+by cancellation of the suffix weight. The chance of a value below
+$\epsilon=1/(2d(m+1)^2)$ is at most $d\epsilon$ for each pair,
+by summing the small atoms. Thus a path exists satisfying every
+bound at once. Choose such a path separately for each law.
+The combined path stays in the given component.
+
+Write $L_r=-\log D_r$. Then $L_r\le L_j+\log(1/\epsilon)$ for $r<j$,
+since entries are at most one. The sequence
+$J_r=\min_{r\le j\le m}L_j$ is nondecreasing from zero to $L_m$,
+and lies within $\log(1/\epsilon)$ of $L_r$. Consequently
+\[
+ \log M^i_{w_{r+1:j}}(x_r,x_j)
+ \ge -(J_j-J_r)-2\log(1/\epsilon).
+\]
+This supplies one nonnegative cost sequence per law, with total
+$L_m\le-g_i$.
+
+Now draw the word uniformly in $B$. Let $Y_r$ be minus the log
+conditional probability of its letter at position $r$ given its past.
+The sum of these surprises is $\log|B|$. With probability at least $1/2$ all are at
+most $\log(2m|\Sigma|)$ by the same small-atom bound. For each such
+word apply Theorem~\ref{thm:hidden-markov-testing-exponents--pie} to length, the $k$ sequences of
+increments of $J$ and the sequence of $Y_r$, as constant densities
+on unit cells. Normalize nonzero measures and replace zero ones by
+normalized length. Round inward to whole cells. This loses at most
+$2(k+2)$ units of length and $O(\log(m+1))$ of the selected surprise
+$\lambda\log|B|$, and can only decrease costs. The entry bounds follow
+by summing the preceding inequality. Among these words fix one pattern
+of positions and endpoint states occurring with probability at least
+$(m+1)^{-O(1)}$, possible since only boundedly many cuts are used.
+
+Keep these positions fixed and return to the uniform law on all of
+$B$, without conditioning on how the positions were chosen.
+For any particular tuple of letters in these positions,
+the expectation of its indicator times $\exp(\sum Y_r)$, summing over
+selected positions only, is at most one. Indeed each selected step
+multiplies by the indicator of the required letter divided by its
+conditional probability, of conditional mean at most one, including
+the case of an impossible letter. Hence each tuple accounts for
+probability at most $\exp(-\lambda\log|B|+O(\log(m+1)))$ of this
+pattern. Division yields the count.
+\end{proof}\uses{thm:hidden-markov-testing-exponents--pie,sec:hidden-markov-testing-exponents--precision}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hidden-markov-testing-exponents--precision}]
+\emph{Upper bound.} Take $n\ge d$. Given a common word, condition
+each law independently on it and record the initial and final product
+states, the times and endpoints of all component changes. At most $d-1$
+changes occur, so some record has probability at least $(n+1)^{-O(1)}$.
+A fixed record is a product event across laws, because every path
+between two vertices of a component stays there. Thus each law gives
+its prescribed constraints conditional probability at least this large.
+Group the words by their chosen record and the crossing letters.
+There are polynomially many groups. Under the law proportional to
+the weighted minima in a group, its log total equals entropy plus
+mean log minimum. Entropy is at most the sum of marginal entropies
+on positive length internal stretches by Jensen applied to the
+product of marginals divided by joint mass. For each law the log
+probability is at most the sum of log entries for those stretches
+plus $O(\log(n+1))$ by the record bound. Closing each stretch
+by a fixed return of length at most $d-1$ preserves marginal entropy
+and loses at most $(d-1)|\log\delta|$ in log entry. The resulting
+lengths total $n+O(1)$, and their weighted average profile is in
+one chain hull. Taking the minimum and summing groups gives the upper
+bound. For smaller $n$, the sum is at most $\exp(n\min_i b_i)$,
+which suffices by the profile bounds.
+
+\emph{Lower bound.} Put $m=n+2(k+1)(k+2)$. Fix $v\in K_\Gamma$.
+There is a convex combination of at most $k+1$ class vectors $u$
+at this length from components of $\Gamma$ which dominates
+$mv-O(\log(m+1))$ coordinatewise. To see this, first consider one
+return distribution of length $\ell$. Concatenate $m$ independent samples of it,
+so the length is $m\ell$, the entropy multiplies by $m$,
+and each expected log entry is at least $m$ times its former value.
+Cut into blocks of length $m$. At each cut choose an intermediate
+product vertex maximizing the product of the two resulting entries
+over all laws for the remaining stretch. The sum over vertices of
+these products equals the product before cutting, by independence
+of the coordinates. Thus each law loses at most $\log d$ in log
+entry per cut, since each split entry product is bounded by the
+unsplit entry. All cut vertices remain in the component. The entropy
+of each random block is bounded by the expected log class size plus
+$O(\log(m+1))$, by also recording its endpoints and integer indices,
+which have only polynomially many possibilities by the $\delta^m$
+bound. This entropy estimate holds even when the choice of endpoints
+depends on other blocks, since conditional on the class the block
+takes at most as many values as there are words in that class. Thus for the successive
+random classes $B_j$, using also the unit rounding error in $g_i$,
+\[
+ m\ell v_i\le\sum_{j=1}^{\ell}\E u_i(B_j)+\ell\, O(\log(m+1)).
+\]
+Divide by $\ell$ to get the assertion for a single profile.
+Convex combinations and limits preserve the assertion by compactness
+of the finite class hull. More than $k+1$ positive coefficients can
+be reduced by perturbing along an affine dependence until one vanishes.
+
+Apply Lemma~\ref{lem:hidden-markov-testing-exponents--pie} to each chosen class with its coefficient.
+Arrange the stretches in chain order and join their prescribed endpoints
+by fixed paths of length at most $d-1$ each. Total length is at least
+$n$ and at most $n+O(1)$. The fixed cuts make distinct combinations
+distinct words. Each law gives each resulting word probability at least
+the product of the specified stretch entries times a fixed positive
+constant from the initial row and connectors. Combining multiplicity
+and the minimum of the mass bounds gives a log sum at least
+$n\min_i(b_i+v_i)-O(\log(n+1))$, using $m-n=O(1)$ and bounded
+profiles. At this longer length the factors are still $e^{nb_i}$.
+Grouping by length-$n$ prefixes only increases the sum of minima.
+Maximize over $v$ and $\Gamma$.
+\end{proof}\proves{thm:hidden-markov-testing-exponents--precision}\uses{def:hidden-markov-testing-exponents--pr,lem:hidden-markov-testing-exponents--pie}
+
+\begin{example}[Logarithmic precision is necessary]\label{ex:hidden-markov-testing-exponents--sharp}
+For two one-state Bernoulli laws with success probabilities $1/3$ and
+$2/3$, let $b=0$ and $n=2m$. At $m$ successes the contribution is
+$\binom{2m}{m}(2/9)^m$. On either side the successive contributions
+decrease by a factor at least two, by symmetry and the binomial
+coefficient ratios. The total lies between one and three times the
+central contribution. Since
+$\binom{2m}{m}4^{-m}=\prod_{r=1}^m(1-1/(2r))$, its log is
+$-\frac12\log m+O(1)$ by the summable quadratic Taylor error and
+integral comparison for the harmonic sum. Hence the log overlap is
+$m\log(8/9)-\frac12\log m+O(1)$, proving the claimed order.
+\uses{thm:hidden-markov-testing-exponents--precision}
+\end{example}
+\section{One tilt for each chain}\label{sec:hidden-markov-testing-exponents--pressure}\ReaderFocus{cor:hidden-markov-testing-exponents--loss}
+
+For a vector of weights summing to one, the geometric mean of the
+word probabilities dominates their minimum. We restrict the sum to
+common words even if some weights are zero. This keeps the support
+fixed up to the boundary.
+
+\begin{corollary}\label{cor:hidden-markov-testing-exponents--pressure}
+For the finite hidden Markov laws of Theorem~\ref{thm:hidden-markov-testing-exponents--precision}, put
+$\Delta=\{\theta\in[0,1]^k:\sum_i\theta_i=1\}$ and, for a cyclic
+component $C$, define
+\[
+ F_C(\theta)=\sup_{s\in C,\ n\ge1}\frac1n
+ \log\sum_{w\in L(s,n)}\prod_i M^i_w(s_i,s_i)^{\theta_i}.
+\]
+The rate in Theorem~\ref{thm:hidden-markov-testing-exponents--precision} is
+\[
+ \max_\Gamma\min_{\theta\in\Delta}
+ \left(\theta\cdot b+\max_{C\in\Gamma}F_C(\theta)\right).
+\]
+On common words, the normalized log sum of
+$\prod_i P_i(w)^{\theta_i}$ converges to $\max_C F_C(\theta)$,
+uniformly for $\theta\in\Delta$, including boundary weights, with $\log 0=-\infty$.
+\uses{thm:hidden-markov-testing-exponents--precision}
+\end{corollary}
+\begin{proof}
+On any nonempty loop set, normalizing the displayed summands gives
+the maximizing distribution for $\theta\cdot v(s,n,\mu)$ by log
+concavity. Thus $\max_{C\in\Gamma}F_C(\theta)$ is the maximum of
+$\theta\cdot v$ on $K_\Gamma$.
+To see the minimax step directly, take any
+$h>\max_{v\in K_\Gamma}\min_i(b_i+v_i)$.
+The compact convex set $b+K_\Gamma$ and $[h,\infty)^k$ have a closest
+pair $x,y$ at positive distance, since the search can be confined to a
+bounded ball. The vector $y-x$ is nonnegative by coordinatewise nearest
+point projection. It gives a linear functional maximized at $x$ on the
+first set and minimized at $y$ on the second by differentiating squared
+distance along segments. Normalize it to sum one to obtain a weight in
+$\Delta$ for which the maximum on the first set is smaller than $h$.
+Let $h$ decrease to the claimed value. The reverse inequality follows
+from the minimum being at most any weighted average.
+For the common-word sum, repeat the proof of Theorem~\ref{thm:hidden-markov-testing-exponents--precision}
+with zero $b$, replacing the minimum of log probabilities throughout
+by their $\theta$-average. The class selection, which controls every coordinate simultaneously,
+is unchanged. The prefix step holds because the sum of
+weighted geometric means of conditional probabilities is at most the
+sum of their weighted arithmetic means, hence at most one.
+Maximization of a linear functional over the hull now needs only one
+component. All the coordinate errors are bounded independently of
+the tilt, and their weighted average is bounded in absolute value
+by their largest absolute value. Hence the normalized log sum differs
+from $\max_C F_C(\theta)$ by $O(\log(n+1)/n)$ uniformly on $\Delta$.
+\end{proof}\uses{thm:hidden-markov-testing-exponents--precision}
+
+Adding $\theta\cdot b$ to both sides of the uniform estimate and
+minimizing over $\Delta$ preserves the error bound. Thus the best
+finite-length geometric bound, on the normalized log scale, converges
+to $G(b)$ below even when the tilt is chosen separately at each length.
+
+The maximum over components at a fixed tilt forgets which components
+can be visited together. Angeletti, Touchette, Bertin and Abry
+\cite[Eq.~(14) and discussion]{hidden-markov-testing-exponents--AT} describe convexification of
+nonconvex rates for matrix-correlated sums. Here we can measure its
+cost over all exponential weights. Indeed the optimized global
+log bound uses the support function of the entire union of hulls.
+
+\begin{corollary}[Worst loss from convexification]\label{cor:hidden-markov-testing-exponents--loss}
+For the laws of Theorem~\ref{thm:hidden-markov-testing-exponents--precision} put
+$U=\bigcup_\Gamma K_\Gamma$ and $V=\operatorname{conv} U$.
+Let $R(b)$ be the limiting normalized log overlap at prior rates $b$,
+and $G(b)$ the minimum over probability vectors $\theta$ of
+$\max_{v\in U}\theta\cdot(b+v)$. Then
+\[
+ \max_{b\in\R^k}\big(G(b)-R(b)\big)
+ =\max_{z\in V}\min_{v\in U}\max_i(z_i-v_i)
+ =d_{\mathrm H}(V-\R_+^k,U-\R_+^k),
+\]
+where the Hausdorff distance uses the sup norm and $\R_+=[0,\infty)$.
+In particular equality for every prior holds exactly when the downward
+closure of $U$ is convex.
+\uses{thm:hidden-markov-testing-exponents--precision}
+\end{corollary}
+\begin{proof}
+The set $V$ is compact by the affine dependence reduction in
+Theorem~\ref{thm:hidden-markov-testing-exponents--precision}. We have
+$G(b)=\max_{z\in V}\min_i(b_i+z_i)$.
+Indeed the separation argument in Corollary~\ref{cor:hidden-markov-testing-exponents--pressure}
+applies to $V$ in place of a chain hull, and a linear functional has
+the same supremum over $U$ and $V$.
+
+For a maximizing $z$ the loss is bounded by $\min_{v\in U}\max_i(z_i-v_i)$
+by coordinatewise comparison. Conversely, taking $b=-z$ gives $G(b)\ge0$
+and $-R(b)=\min_{v\in U}\max_i(z_i-v_i)$. These extrema exist by
+compactness and continuity. The distance from $z$ to the downward
+closure of $U$ is the positive part of this last quantity by coordinatewise
+projection. Decreasing any coordinate cannot increase the distance,
+and the maximum loss is nonnegative since $U\subset V$. This proves the
+identity, as both downward closures are closed by compactness of their
+generating sets.
+\end{proof}\uses{thm:hidden-markov-testing-exponents--precision,cor:hidden-markov-testing-exponents--pressure}
+\section{Reversal testing on six states}\label{sec:hidden-markov-testing-exponents--six}\ReaderFocus{thm:hidden-markov-testing-exponents--six}
+
+For a finite word $w$ of length $n$, let $P(w)$ be its probability and
+$Q(w)$ the probability of its reversal. Define the overlap and affinity
+\[
+ U_n=\sum_{|w|=n}\min(P(w),Q(w)),\qquad
+ V_n=\sum_{|w|=n}\sqrt{P(w)Q(w)}.
+\]
+For positive word probabilities $V_n$ also minimizes the Chernoff
+coefficient over tilts $s\in[0,1]$. Indeed
+$\sum_{|w|=n}P(w)^sQ(w)^{1-s}$ is convex as a sum of exponentials
+and symmetric by word reversal.
+
+For comparison, Benoist, Jak\v{s}i\'c, Pautrat and Pillet
+\cite[Theorem~2.12]{hidden-markov-testing-exponents--BJPP} consider reversal of a repeated quantum
+measurement process with a faithful stationary initial state and
+matching supports. When the limiting log pressure has finite infimum,
+the limsup of their normalized log error is at most the pressure
+at one half. Its liminf is at least that value less half the right
+derivative there. Their assumption (C), a uniform product lower
+bound for the two laws together using one bounded connector, gives
+equality with the upper bound. We will see how close to the lower
+bound a classical process can come at a prescribed slope.
+
+The stationary machines below fit their setting. Take the diagonal
+density matrix of the stationary distribution and use the identity
+involution on letters. For each letter with matrix $M_l$ use the
+instrument map sending an observable to the diagonal matrix whose
+diagonal is $M_l$ times the observable's diagonal column.
+This map is completely positive by summing conjugations with matrix
+units weighted by the corresponding nonnegative entries.
+The maps sum to a unital map by row stochasticity, and composition
+on the identity gives the usual word probabilities after taking
+expectation in the stationary state. Their error probability is
+$U_n/2$, which gives the same normalized log limit as $U_n$.
+
+\begin{lemma}[Orbit formula]\label{lem:hidden-markov-testing-exponents--orbit}
+Consider a stationary irreducible finite machine on a finite alphabet.
+In each state $i$ it emits any letter $l$ with probability $p_i(l)>0$
+and moves by the permutation $T_l$. Pair states by the update
+\[
+ (x,y)\longmapsto (x',y')=(T_l x,T_l^{-1}y).
+\]
+On each orbit $O$ let $M(s)$ sum the weights
+$p_x(l)^s p_{y'}(l)^{1-s}$ of all edges between each pair of
+vertices, and let $r_O(s)$ be the limiting $n$th root of the sum
+$Z_n(s)$ of entries of $M(s)^n$. These roots exist and are positive
+and smooth in real $s$. For the output law and ordinary reversal,
+\[
+ u=\lim_n U_n^{1/n}=\max_O\min_{0\le s\le1}r_O(s),
+ \qquad v=\lim_n V_n^{1/n}=\max_O r_O(1/2).
+\]
+For $0\le s\le1$ the limiting normalized log geometric sum at tilt
+$s$ on the forward law is $\max_O\log r_O(s)$.
+\uses{sec:hidden-markov-testing-exponents--six}
+\end{lemma}
+\begin{proof}
+The stationary distribution $\pi$ is positive by irreducibility.
+For the reverse law a letter takes $y$ to $y'$ with probability
+$\pi(y')p_{y'}(l)/\pi(y)$. Stationarity makes the row sums over letters
+one, and the ratios telescope, giving the reversed word probabilities
+when started at $\pi$. Each paired permutation has its inverse among
+its positive powers, so every orbit is a closed communicating class.
+Thus each chain consists of one orbit. On a loop the stationary
+ratios cancel and each starting vertex and word determine a unique
+path. The sum in the loop pressure of Corollary~\ref{cor:hidden-markov-testing-exponents--pressure}
+is exactly the corresponding diagonal entry of $M(s)^n$.
+
+At fixed $s$ write $M=M(s)$ and initially put $r=\limsup_n Z_n(s)^{1/n}$. Row sums bound $r$
+above and away from zero. For $t>r$ the vector
+$z=\sum_{n\ge0}M^n\mathbf1/t^{n+1}$ satisfies $Mz=tz-\mathbf1$.
+Its norm diverges as $t\downarrow r$, since a finite monotone limit
+would give $Mz\le(r-1/\max_i z_i)z$ at the limit, contradicting the
+definition of $r$ by iteration. Normalizing by coordinate sum and
+taking a subsequential limit gives a nonnegative eigenvector $q$
+at $r$, positive by reachability. Comparing $\mathbf1$ to $q$
+bounds $Z_n(s)$ between fixed positive multiples of $r^n$.
+The same construction for the transpose gives a positive left
+eigenvector. Every real eigenvector at $r$ is proportional to $q$,
+since subtracting a multiple of $q$ to leave a nonnegative vector
+with a zero coordinate gives zero by reachability.
+The equations $Mq=rq$, $\sum_i q_i=1$ have invertible derivative
+in $(q,r)$. Indeed a null direction $(d,c)$ satisfies
+$(M-rI)d=cq$, $\sum_i d_i=0$. The left eigenvector forces $c=0$,
+then $d=0$. The implicit function theorem makes $r_O$ smooth since
+a positive eigenvector still identifies the growth rate by comparison.
+
+The loop pressure is $\log r$. Each diagonal entry is at most
+$r^n$ by comparison with the positive eigenvector. Conversely some
+entry is at least $Z_n(s)/|O|^2$, and closing it by a path of bounded
+length costs only a constant factor at fixed tilt. Taking the supremum
+over loop lengths proves the claim. Corollary~\ref{cor:hidden-markov-testing-exponents--pressure} now
+gives all the testing formulas.
+\end{proof}\uses{cor:hidden-markov-testing-exponents--pressure}
+
+\begin{theorem}[Sharp factor two on six states]\label{thm:hidden-markov-testing-exponents--six}
+For every $0<b<2^{-1/4}$ there is a family indexed by $0<\varepsilon<1$
+of stationary primitive six-state edge-emitting hidden Markov sources on five letters,
+with positive probability for every letter at every state and permutation updates,
+of full support and real Hankel rank at most six, whose overlap and
+affinity against ordinary reversal have limiting $n$th roots $u,v$.
+For fixed $b$, as $\varepsilon\downarrow0$ these satisfy
+\[
+ u\longrightarrow (b^4/2)^{1/4},\qquad
+ v\longrightarrow ((1-b^4)b^4/4)^{1/8}.
+\]
+Consequently the difference $-\log u+\log v$ is unbounded above
+and the ratio $(-\log u)/(-\log v)$ can approach two, its universal
+upper bound when $0<v<1$.
+\uses{sec:hidden-markov-testing-exponents--six,lem:hidden-markov-testing-exponents--orbit}
+\end{theorem}
+
+\begin{proof}
+Use the six permutations of three objects as states. Set
+$h=(123)$, $f=(12)$, and let
+\[
+ (a_0,a_1,a_2,a_3)=(1,f,h,fh)
+\]
+with indices $j$ modulo four. Letter $j$ acts by left multiplication
+by $a_{j+1}a_j^{-1}$, a transposition since parity alternates.
+A fifth letter acts identically. At zero noise give letter $j$ the following probabilities,
+with all unlisted emissions zero.
+\[
+ \begin{array}{c|cccc}
+ j&0&1&2&3\\ \hline
+ a_j\ \text{emits with probability}&1&1&1/2&1-b^4\\
+ a_{j+1}h\ \text{emits with probability}&b^4&1&1&1/2
+ \end{array}
+\]
+The second row of states is $fh,h^2,fh^2,h$, so each state's
+probabilities sum to one. Mix each law with the uniform law on all
+five letters with weight $\varepsilon$. This gives full support.
+Letters zero and one generate the group since their multipliers are
+$f,hf$, and the fifth pads paths, giving primitivity. Start at a
+stationary law, obtained for instance by a subsequential limit of
+Cesàro averages. Factoring word probabilities at any cut through
+the hidden state gives real Hankel rank at most six, since the matrix
+of concatenation probabilities indexed by prefixes and suffixes then
+factors through six coordinates.
+
+The offset $x^{-1}y$ is invariant because the two coordinates have
+the same left multiplier. Each offset is one orbit because the multipliers
+generate the group. At zero noise and fixed $0<s<1$ only
+matches between the two displayed rows or within one row survive.
+The former give the cycle
+$(a_j,a_jh)\to(a_{j+1},a_{j+1}h)$ and its swapped reverse,
+at distinct offsets $h,h^{-1}$. Their geometric mean weights are
+$X^s Y^{1-s}$ and $Y^s X^{1-s}$, where
+\[
+ X=((1-b^4)/2)^{1/4},\qquad Y=(b^4/2)^{1/4}.
+\]
+Every within-row match swaps $(x,y)$ to $(y,x)$ at a transposition offset,
+the conjugate by $x$ of the letter multiplier. The identity offset has no
+surviving edges.
+The total swap weight equals the transition probability from $x$ to $y$.
+The two prescribed directed four-cycles of states are
+$1,f,h,fh,1$ and $fh,h,fh^2,h^2,fh$, with respective letter orders
+$0,1,2,3$ and $0,3,2,1$. Thus the sole reciprocal edge
+joins $h$ and $fh$ at offset $h^{-1}fh=fh^2$. Its two-step geometric mean is $Y^2$.
+There are no other pair cycles.
+
+For fixed interior tilt the orbit growth rate as noise vanishes
+tends to the largest listed cycle mean in that orbit, or zero for
+none. Indeed following a cycle repeatedly bounds growth below.
+For the upper bound take limits of the normalized eigenvectors
+along any subsequence where the bounded rates converge. The limiting
+matrix has at most one successor per row. A positive limiting
+eigenvalue forces the successor of each positive coordinate to be
+positive, hence forces a cycle whose mean equals that eigenvalue
+by multiplying around it. This proves the assertion and gives
+$v\to\sqrt{XY}$ since $0<Y<X<1$.
+
+The first cross cycle gives $u\ge(1-\varepsilon)Y$ uniformly
+over tilts by following its four edges. For the upper bound on $u$
+use tilt $s$ at offset $h$, $1-s$ at $h^{-1}$, and half elsewhere.
+First let noise vanish, then let $s\downarrow0$, giving
+$\limsup u\le\max(Y,Y^2)=Y$. The two claimed limits follow.
+Sending $b$ to zero after the noise limit proves both assertions
+about exponents. Finally Cauchy--Schwarz gives
+$V_n^2\le U_n(2-U_n)$ by pairing square roots of pointwise minima
+and maxima. Thus $v^2\le u$, proving optimality.
+\end{proof}\uses{lem:hidden-markov-testing-exponents--orbit}
+
+\begin{corollary}[Blocking]\label{cor:hidden-markov-testing-exponents--block}
+Whenever a stationary finite-alphabet law has limiting roots $u<v$
+against ordinary reversal, its process of successive disjoint blocks
+of any fixed positive length has no finite hidden Markov presentation
+with every entry of every letter matrix strictly positive.
+\uses{sec:hidden-markov-testing-exponents--six}
+\end{corollary}
+\begin{proof}
+Suppose such a presentation exists for length $m$. We may take a
+stationary initial row $\pi$ by averaging the hidden distributions at
+successive block times and passing to a subsequential limit. Each
+starting time gives the same observed law by stationarity, and
+positivity gives $\pi>0$. For a block $w$ write $\bar w$ for its
+internal reversal and $M_w$ for its letter matrix. The reverse
+presentation uses entries
+$\pi(j) M_{\bar w}(j,i)/\pi(i)$ from $i$ to $j$. As in
+Lemma~\ref{lem:hidden-markov-testing-exponents--orbit}, these give the desired probabilities by
+telescoping. Both presentations have all entries positive, so their
+product graph has one component. Corollary~\ref{cor:hidden-markov-testing-exponents--pressure} then
+identifies the log overlap rate with the minimum global log pressure.
+Reversing the block order and each block internally reverses the whole
+word, so the global minimum is at half. Restricting to lengths divisible
+by $m$ gives $m\log u=m\log v$, a contradiction.
+\end{proof}\uses{cor:hidden-markov-testing-exponents--pressure,lem:hidden-markov-testing-exponents--orbit}
+\section{Minimum state count and loss at a fixed slope}\label{sec:hidden-markov-testing-exponents--threshold}\ReaderFocus{thm:hidden-markov-testing-exponents--threshold}
+
+Consider a stationary irreducible machine on a finite state set $S$ of
+size $m$. At each state it emits every letter of a finite alphabet
+with positive probability and updates by the permutation assigned to
+that letter. Use $P,Q,U_n,V_n,u,v$ as in Section~\ref{sec:hidden-markov-testing-exponents--six} and put
+\[
+ E(s)=\lim_{n\to\infty}\frac{1}{n}\log\sum_{|w|=n}P(w)^sQ(w)^{1-s},
+ \qquad 0\le s\le1.
+\]
+The overlap loss is $\log v-\log u$. Its sign is nonnegative by
+pointwise comparison.
+
+\begin{theorem}[Six states are necessary and sufficient]\label{thm:hidden-markov-testing-exponents--threshold}
+Among stationary irreducible finite machines with positive emission
+probabilities for every letter at every state and deterministic
+permutation updates, the least state count for $u<v$ against ordinary
+reversal is six. This holds even when periodic chains are allowed.
+\uses{sec:hidden-markov-testing-exponents--threshold,lem:hidden-markov-testing-exponents--orbit,thm:hidden-markov-testing-exponents--six}
+\end{theorem}
+
+\begin{proof}
+For each letter permutation $T$, form the paired permutation
+$(x,y)\mapsto(Tx,T^{-1}y)$. On each orbit $O$ write
+$g_O(s)=\log r_O(s)$ using the rates in
+Lemma~\ref{lem:hidden-markov-testing-exponents--orbit}. That lemma gives
+\[
+ \log u=\max_O\min_{s\in[0,1]}g_O(s),\qquad
+ E(s)=\max_O g_O(s),\qquad \log v=E(1/2).
+\]
+Each $g_O$ is smooth and convex,
+the latter because the normalized log path sums are convex as log sums of exponentials of affine functions divided by $n$ and converge pointwise. Coordinate exchange $J$
+conjugates each paired permutation to its inverse, so $JO$ is an orbit.
+Reversing a path and exchanging its coordinates swaps its weights.
+Thus $g_{JO}(s)=g_O(1-s)$. If all orbits are fixed by $J$, each branch
+has its minimum at half, giving $u=v$.
+
+Suppose $JO\ne O$. Regard the pairs of $O$ as directed arcs on $S$.
+Disjointness excludes loops and opposite arcs. Every outdegree is
+the same since the first projection acts transitively by irreducibility,
+and likewise for indegrees since inverse generators also act transitively.
+Counting arcs makes both degrees equal to some $k\ge1$, with
+$2k\le m-1$. No arc can join $x$ to $Tx$ in either direction since
+the paired permutation sends $(x,Tx)$ to $(Tx,x)$.
+
+If $m\le5$ and $k\ge2$, necessarily $m=5$ and $k=2$. Every distinct
+pair is joined, so all generators are identities, impossible. If $k=1$
+the arcs are the graph of a permutation $F$ with all cycles of length
+at least three, hence a single cycle. When $m=4$ every generator
+preserves the two pairs of opposite vertices individually, precluding
+transitivity. For odd $m$, invariance gives $FT=T^{-1}F$, so $F^2$
+commutes with $T$. Since $F$ is a power of $F^2$, it also commutes
+with $T$, hence $T=T^{-1}$. Commuting with a full cycle forces $T$
+to be a power of it by the image of one point. Odd order then forces
+$T$ to be the identity, again impossible. This rules out $m\le5$.
+Theorem~\ref{thm:hidden-markov-testing-exponents--six} attains six since $X>Y$ there.
+\end{proof}\uses{sec:hidden-markov-testing-exponents--threshold,lem:hidden-markov-testing-exponents--orbit,thm:hidden-markov-testing-exponents--six}
+
+The correction in \cite[Theorem~2.12(2)]{hidden-markov-testing-exponents--BJPP} is optimal even
+if we fix the right derivative in advance.
+
+\begin{theorem}[Sharp loss at a prescribed slope]\label{thm:hidden-markov-testing-exponents--slope}
+For stationary irreducible finite machines with positive emission
+probabilities for every letter at every state and permutation updates,
+let $d=E'_+(1/2)$ for ordinary reversal. If $d=0$ then $u=v$.
+For each prescribed $d>0$ the supremum of $\log v-\log u$ at exactly
+that slope is $d/2$ and is never attained. The supremum is unchanged
+when restricted to primitive six-state machines on five letters.
+\uses{sec:hidden-markov-testing-exponents--threshold,lem:hidden-markov-testing-exponents--orbit,thm:hidden-markov-testing-exponents--six,thm:hidden-markov-testing-exponents--threshold}
+\end{theorem}
+
+\begin{proof}
+Call an orbit active if $g_O(1/2)=\log v$. The active slopes occur in
+opposite pairs by exchange, and their maximum equals $d$ by taking
+the right derivative of a finite maximum. Let $D$ be the smallest
+absolute active slope. By the tangent inequality on the corresponding
+branch and the orbit formula,
+\[
+ 0\le\log v-\log u\le D/2\le d/2.
+\]
+In fact $D=0$ is equivalent to $u=v$. For the reverse implication take
+an orbit attaining the largest minimum. Its value at half is squeezed
+between $\log u$ and $\log v$, so it is active and minimizes there.
+For $D>0$ the tangent minimum occurs at only one endpoint and is
+strictly negative. Yet $g_O(0)=g_O(1)=0$ for every orbit, since the
+tilted matrix at one has row sums one and at zero has column sums
+one by the unique incoming edge per letter with weight given by the
+second destination state's emission law. Thus the branch minimum is
+strictly above the tangent minimum by compactness. This proves strict
+loss bound for every positive $d$, including the case $D=0$.
+
+For sharpness, use the family of Theorem~\ref{thm:hidden-markov-testing-exponents--six} and its notation.
+At fixed $b$, as $\varepsilon\downarrow0$, precisely the two offsets
+$h,h^{-1}$ are active for all sufficiently small noise. They have
+equal half values by exchange and their limiting root $\sqrt{XY}$
+exceeds $Y^2$. For the first offset the interior branch converges to
+$s\log X+(1-s)\log Y$. Its derivative at half lies between the secant
+slopes from $1/4$ and to $3/4$, hence converges to $\log(X/Y)$.
+The other derivative is its negative. Consequently the limiting
+right slope is $\log(X/Y)$, and the loss tends to half that value.
+
+These limits also hold when $b$ varies with noise and converges to an
+interior parameter. Indeed the limiting tilted matrices at each fixed
+interior tilt are unchanged from those at the limiting parameter.
+The repeated-cycle lower bound and normalized eigenvector upper bound
+therefore apply verbatim, as do the secant bounds. For $u$ the lower
+bound uses the varying $(1-\varepsilon)Y$, and the upper bound still
+takes fixed interior tilt before sending that tilt to zero.
+
+Given $d>0$, solve $\log(X/Y)=d$ by $b^4=1/(1+\exp(4d))$.
+Choose a closed interval inside $(0,2^{-1/4})$ containing this solution
+in its interior. For sufficiently small noise just the two specified
+orbits are active throughout the interval, since otherwise a convergent
+subsequence of offending parameters contradicts the preceding limits.
+At positive noise each orbit slope depends continuously on the parameter
+by the normalized eigenvector argument of Lemma~\ref{lem:hidden-markov-testing-exponents--orbit} with
+both tilt and parameter as variables. Thus the right slope is continuous
+on the interval as a maximum of these two slopes. Its endpoint values
+straddle $d$ for small noise since the limiting slope is strictly
+decreasing. Choose a parameter attaining $d$ at each such noise level.
+Every accumulation point as noise vanishes solves the same equation
+by the varying-parameter limits. Uniqueness gives convergence to the
+chosen solution and hence loss tending to $d/2$.
+\end{proof}\uses{sec:hidden-markov-testing-exponents--threshold,lem:hidden-markov-testing-exponents--orbit,thm:hidden-markov-testing-exponents--six,thm:hidden-markov-testing-exponents--threshold}
+
+\section{Limits}\label{sec:hidden-markov-testing-exponents--limits}
+
+The chain formula allows zeros in the letter matrices and requires
+positive initial rows after any stationary reduction. Its hulls use
+loops of unbounded length. The finite list of paired matrices in
+the reversal example comes from the permutation updates. Six is
+the minimum state count under those updates and positive emissions.
+This minimality assertion concerns the stated permutation class.
+It gives no corresponding minimum for unrestricted hidden Markov
+presentations or for real Hankel rank.
+{\microtypesetup{protrusion=false}
+\begin{thebibliography}{1}
+
+\bibitem{hidden-markov-testing-exponents--AT}
+Florian Angeletti, Hugo Touchette, Eric Bertin, and Patrice Abry.
+\newblock Large deviations for correlated random variables described by a
+  matrix product ansatz, 2014.
+\newblock \href{https://arxiv.org/abs/1310.6952v2}{\texttt{arXiv:1310.6952v2}}.
+
+\bibitem{hidden-markov-testing-exponents--BJPP}
+T.~Benoist, V.~Jak{\v s}i{\'c}, Y.~Pautrat, and C.-A. Pillet.
+\newblock On entropy production of repeated quantum measurements {I}. {General}
+  theory, 2016.
+\newblock
+  \href{https://arxiv.org/abs/1607.00162v2}{\texttt{arXiv:1607.00162v2}}.
+
+\bibitem{hidden-markov-testing-exponents--Chernoff}
+Herman Chernoff.
+\newblock A measure of asymptotic efficiency for tests of a hypothesis based on
+  the sum of observations.
+\newblock {\em The Annals of Mathematical Statistics}, 23(4):493--507, 1952.
+\newblock
+  \href{https://doi.org/10.1214/aoms/1177729330}{\path{doi:10.1214/aoms/1177729330}}.
+
+\bibitem{hidden-markov-testing-exponents--CJPS}
+No{\'e} Cuneo, Vojkan Jak{\v s}i{\'c}, Claude-Alain Pillet, and Armen
+  Shirikyan.
+\newblock Large deviations and fluctuation theorem for selectively decoupled
+  measures on shift spaces, 2019.
+\newblock
+  \href{https://arxiv.org/abs/1712.09038v3}{\texttt{arXiv:1712.09038v3}}.
+
+\bibitem{hidden-markov-testing-exponents--Daures}
+L{\'e}o Daures.
+\newblock Large deviations for possibly reducible {Markov} chains on discrete
+  state spaces, 2026.
+\newblock
+  \href{https://arxiv.org/abs/2507.11166v2}{\texttt{arXiv:2507.11166v2}}.
+
+\bibitem{hidden-markov-testing-exponents--HMO}
+Fumio Hiai, Mil{\'a}n Mosonyi, and Tomohiro Ogawa.
+\newblock Large deviations and {Chernoff} bound for certain correlated states
+  on a spin chain, 2008.
+\newblock \href{https://arxiv.org/abs/0706.2141v3}{\texttt{arXiv:0706.2141v3}}.
+
+\bibitem{hidden-markov-testing-exponents--ESH}
+Erel Segal-Halevi.
+\newblock Cake-cutting with different entitlements: How many cuts are needed?,
+  2019.
+\newblock
+  \href{https://arxiv.org/abs/1803.05470v3}{\texttt{arXiv:1803.05470v3}}.
+
+\bibitem{hidden-markov-testing-exponents--SW}
+Walter Stromquist and D.~R. Woodall.
+\newblock Sets on which several measures agree.
+\newblock {\em Journal of Mathematical Analysis and Applications},
+  108(1):241--248, 1985.
+\newblock
+  \href{https://doi.org/10.1016/0022-247X(85)90021-6}{\path{doi:10.1016/0022-247X(85)90021-6}}.
+
+\end{thebibliography}
+}
+\endgroup

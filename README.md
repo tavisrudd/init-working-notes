@@ -16,7 +16,7 @@ These notes are the first output of my “gem mining” research swarm: many AI 
 <!-- generated: files -->
 **[Read the notes online →](https://tavisrudd.github.io/init-working-notes/)** · **[Search the table of theorems](https://tavisrudd.github.io/init-working-notes/theorems.html)** · **[Algorithmic and complexity bounds](https://tavisrudd.github.io/init-working-notes/bounds.html)**
 
-- **[Part A. Statistics and Information](https://tavisrudd.github.io/init-working-notes/#part-a)** · 124 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/statistics-and-information.pdf)
+- **[Part A. Statistics and Information](https://tavisrudd.github.io/init-working-notes/#part-a)** · 125 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/statistics-and-information.pdf)
 - **[Part B. Probability, Geometry, and Computation](https://tavisrudd.github.io/init-working-notes/#part-b)** · 68 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf)
 - **[Part C. Voting, Ranking and Games](https://tavisrudd.github.io/init-working-notes/#part-c)** · 29 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/voting-ranking-and-games.pdf)
 - **[Part D. Positivity and Hidden Structure](https://tavisrudd.github.io/init-working-notes/#part-d)** · 59 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/positivity-and-hidden-structure.pdf)
@@ -27,7 +27,7 @@ These notes are the first output of my “gem mining” research swarm: many AI 
 - **[Part I. Periods and Algebraic Geometry](https://tavisrudd.github.io/init-working-notes/#part-i)** · 5 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/periods-and-algebraic-geometry.pdf)
 - **[Part Z. Syntheses and Compressions](https://tavisrudd.github.io/init-working-notes/#part-z)** · 5 chapters
 
-417 chapters in all.
+418 chapters in all.
 <!-- end -->
 
 [TeX source](main.tex) · [Build](#build)
@@ -165,6 +165,7 @@ This volume collects theorems with complete proofs, one topic to a chapter. Each
 122. **[Stability of Random Orthogonal Block Measurements](https://tavisrudd.github.io/init-working-notes/chapter/orthogonal-block-stability/).** For four independent Haar orthogonal settings in real dimension three, each comprising a line and its perpendicular plane, we prove that the probability of a Euclidean lower Lipschitz constant at most ε for squared block norms on unit lines in Frobenius projector distance has order ε log(1/ε) as ε decreases to zero, while the probability of lying within product Frobenius distance ε of noninjectivity has order ε.
 123. **[Simulation and Prediction from a Prefix](https://tavisrudd.github.io/init-working-notes/chapter/prefix-simulation-rates/).** For any nonempty family of laws on sequences over a common finite alphabet, the lower exponential rates P and D of minimax total variation for simulating the full record with and without prefix preservation and the lower rate C of worst finite-prior next-letter parameter information given the prefix satisfy P ≤ D ≤ C ≤ 2P, with every such triple attained as limits by two laws on some finite alphabet.
 124. **[Packing Laws of Bounded Hankel Rank](https://tavisrudd.github.io/init-working-notes/chapter/packing-finite-rank-laws/).** For stationary laws on a ≥ 2 letters of fixed real Hankel rank s, we prove that the packing size at length L and total variation gap 1/2 is O(L^((a−1)s²/2)) on any compact family where each law has a finite strictly positive hidden presentation after some disjoint blocking, and this power is attained.
+125. **[Testing Hidden Markov Laws](https://tavisrudd.github.io/init-working-notes/chapter/hidden-markov-testing-exponents/).** For stationary irreducible finite machines with positive probability for every letter at every state and permutation updates, we prove that six states are necessary and sufficient for the overlap exponent against ordinary reversal to exceed the affinity exponent.
 
 ### Part B. Probability, Geometry, and Computation
 
