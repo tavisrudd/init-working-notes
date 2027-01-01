@@ -6,6 +6,8 @@
 Tavis Rudd · Working notes · December 2026
 <!-- end -->
 
+These notes are the first output of my “gem mining” research swarm: many AI agents, working under my direction, that search mathematics for beautiful new results and prove them. We want explanatory reach and synthesis, so we look above all for bridges between fields, and push each find through multiple rounds for its latent headline. The notes are a new step between initial research and a finished preprint, and I have not yet reviewed every chapter myself. **[What we look for, and how a chapter is checked →](https://tavisrudd.github.io/init-working-notes/about.html)**
+
 > **More than 100 finished preprints are published separately.** These working notes are in addition to them.
 > **[Browse the finished preprints →](https://tavisrudd.github.io/math-papers-summary/papers/)**
 

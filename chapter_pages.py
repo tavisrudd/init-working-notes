@@ -47,6 +47,7 @@ PAGE = '''<!doctype html>
 <h1>{title}</h1>
 <p class="paper-actions"><a href="read.html?c={part}/{slug}">Read Interactively&nbsp;→</a><span><a id="pdf" href="{pdf}">PDF</a> · <a href="assembled/{part}/{slug}.tex">TeX</a> · <a href="theorems.html#{slug}">Table of theorems</a></span></p>
 <p class="record" id="record">Working Notes</p>
+<p class="record">A working note: proved and checked by AI systems, not yet fully reviewed by the author. <a href="about.html">How it is checked →</a></p>
 <p id="summary">{summary}</p>
 <div id="live"></div>
 </article></main>

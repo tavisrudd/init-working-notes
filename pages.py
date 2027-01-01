@@ -115,6 +115,12 @@ def index_page(volume, parts):
         f'<div class="eyebrow">Working Notes · {total} chapters</div>\n'
         f'<h1>{say(volume["title"])}</h1>\n'
         f'<p class="meta-line">Tavis Rudd · {say(volume["date"])} · {say(volume["version"])}{doi}</p>\n'
+        # The same words open README.md. about.html has the whole text.
+        '<p class="lead">These notes are the first output of my “gem mining” research swarm: many AI agents, working under my direction, '
+        'that search mathematics for beautiful new results and prove them. We want explanatory reach and synthesis, so we look above all '
+        'for bridges between fields, and push each find through multiple rounds for its latent headline. '
+        'The notes are a new step between initial research and a finished preprint, and I have not yet '
+        'reviewed every chapter myself. <a href="about.html">What we look for, and how a chapter is checked →</a></p>\n'
         f'<p class="lead">{say(volume["summary"])}</p>\n'
         '<div class="actions">'
         '<a href="theorems.html">Search the table of theorems →</a>'
