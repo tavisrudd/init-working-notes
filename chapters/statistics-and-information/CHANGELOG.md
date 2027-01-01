@@ -1,5 +1,9 @@
 # Statistics and Information: changes
 
+## v0.227.0
+
+- Added Packing Laws of Bounded Hankel Rank, with a uniform polynomial packing estimate for stationary laws of fixed real Hankel rank and a sharp length exponent at total variation gap 1/2 for compact families admitting finite strictly positive hidden presentations after law-dependent disjoint blocking.
+
 ## v0.226.0
 
 - Simulation and Prediction from a Prefix classifies the lower exponential rates of minimax full-record simulation with and without prefix preservation and of worst finite-prior next-letter parameter information given the prefix for laws on a common finite alphabet. For finite stationary families at positive finite preservation rate, it bounds the growth of the number of possible words from below. For finite families of stationary ergodic laws the three rates agree.
