@@ -1,0 +1,110 @@
+\section{The cost of discarding confidence}\label{sec:confidence}\ReaderFocus{thm:confidence}
+
+A typical record can provide much stronger evidence than the
+binary verdict suggests. We compare the growth of the log likelihood
+ratio with the decay of the average error. Their strict separation
+will force the relative simulation error to approach one.
+
+\begin{theorem}\label{thm:confidence}
+Let $P$ be an ergodic stationary finite-alphabet law, $Q$ its distinct
+stationary time reversal determined by the reversed word marginals. Assume finite real rank of the matrix $(P[uv])_{u,v}$
+of word probabilities, including the empty word. Suppose all one-letter
+predictive laws under both directions after any finite history belong
+to the convex hull of a fixed finite family of strictly positive
+probability rows. Write $K$ for the maximum relative entropy over
+ordered pairs of rows in this family. Outputs of a strictly positive finite memoryless channel satisfy the
+predictive hypothesis by conditioning on the current input.
+
+For length $n$ write $P_n,Q_n$ for the two laws, $D_n=D(P_n\Vert Q_n)$
+in nats and $e_n$ for the equal-prior Bayes error. Let $\eta_n$ be the
+infimum over kernels from the optimal fair decision (fair ties) to records
+of the larger total variation error in reproducing the two laws. Then
+\[
+ d=\lim_n D_n/n\in(0,K],\qquad
+ \limsup_n n^{-1}\log(1/e_n)\le dK/(d+K)<d.
+\]
+Moreover, for some $c>0$ and all sufficiently large $n$,
+\[
+ 0\le 1-\eta_n/e_n\le \exp(-cn).
+\]
+\uses{sec:confidence}
+\end{theorem}
+
+\begin{proof}
+Write $L_n=\log(P_n/Q_n)$. The row condition bounds all increments
+in absolute value by a common finite constant. Joint convexity of relative entropy
+bounds either directed conditional divergence by $K$ (mix row pairs
+with product weights), so $D_n\le nK$ by the chain rule.
+
+By Lemma~\ref{lem:windows}, sums of a fixed bounded function over
+all consecutive windows of a fixed size have exponentially small
+tails at every fixed positive linear threshold about their means.
+Indeed one can rescale a nonconstant function to the unit interval.
+
+A word with differing probabilities therefore gives exponentially small
+$e_n$ by testing frequency at the midpoint (reverse the word for the
+$Q$ estimate). Fair ties and reversal make both conditional errors equal.
+Data processing gives $D_n\ge(1-2e_n)\log((1-e_n)/e_n)$.
+
+\emph{One-sided likelihood concentration.}
+By Lemma~\ref{lem:atoms}, $Q$ has finite rank. Thus
+$Q[uv]\le C Q[u]Q[v]$ for some finite $C\ge1$. Indeed the conditional
+future laws under $Q$ have norm one, hence uniformly bounded coordinates
+in a fixed finite basis of such laws. Each basis law after a word $u$
+is dominated by $Q/Q[u]$ by stationarity. Consequently for each positive integer $k$,
+$D_{n+k}\ge D_n+D_k-\log C$ by stationarity and nonnegativity of mutual
+information between the two blocks. Repeating any fixed block size and
+bounding the remainder gives
+$d=\lim_n D_n/n=\sup_{k\ge1}(D_k-\log C)/k$, positive by the preceding test.
+
+For every $\epsilon>0$ we claim
+\[
+ P(L_n<(d-\epsilon)n)\le O(\exp(-cn)),
+\]
+where the positive constant $c$ may depend on the threshold.
+Choose fixed $k$ with $(D_k-\log C)/k>d-\epsilon/3$.
+For each offset from zero through $k-1$, partition into full $k$-blocks
+after that offset and at most two shorter ends. The product of the $P$
+marginals of these pieces is a probability law. Its ratio to $P_n$ thus
+exceeds $\exp(n\epsilon/3)$ with probability at most $\exp(-n\epsilon/3)$.
+Outside the union of these exceptions, bound $Q_n$ above by the product
+of its marginals times $C$ per join. Averaging the resulting lower bounds
+on $L_n$ over offsets gives, for the record $X_1,\ldots,X_n$,
+\[
+ L_n\ge k^{-1}\sum_{i=1}^{n-k+1}L_k(X_i,\ldots,X_{i+k-1})
+ -(n/k+1)\log C-n\epsilon/3-O(1).
+\]
+Each full window occurs once and the end costs are bounded for fixed $k$.
+Window concentration proves the claim. Since $L_n/n$ is bounded and its
+mean tends to $d$, its negative deviation from $d$ tends to zero in mean,
+hence so does its positive deviation.
+
+\emph{Continuation at the minority law.}
+Fix $K/(K+d)<s<1$ and $m=\lfloor sn\rfloor$. For sufficiently small
+$\epsilon>0$ the prefixes satisfying $|L_m/m-d|\le\epsilon$ have
+$P$ probability tending to one, and on them
+$(d-\epsilon)m>K(n-m)$ for large $n$.
+Under $Q$ conditional on any such prefix the mean of $L_m-L_n$ is at
+most $K(n-m)$ by the chain rule. Its negative part has mean at most one
+since the exponential of its negative has mean one. Markov's inequality
+therefore gives
+\[
+ Q(L_n\le0\mid X_1,\ldots,X_m)
+ \le \frac{K(n-m)+1}{(d-\epsilon)m},
+\]
+uniformly bounded away from one. On $L_n>0$ the overlap pays the full
+$Q$ mass. The indicated prefixes have $Q$ mass at least
+$(1-o(1))\exp(-(d+\epsilon)m)$, so $2e_n$ exceeds a fixed positive
+multiple of this exponential. Send $\epsilon$ to zero and $s$ down to
+$K/(K+d)$.
+
+\emph{Reconstruction.}
+Guessing the direction from the bit and sampling that law costs at most
+$e_n$ in total variation. At prior $e_n$ on $P$ the bit alone has Bayes
+risk $e_n$ since it flips with probability $e_n$ in both directions.
+As in the prior-risk bound of Lemma~\ref{lem:reconstruct},
+any simulation with worst-case error $\eta$ makes the optimal
+record risk at this prior at least $e_n-\eta$. Choose $dK/(d+K)<a<d$. Testing $L_n\ge an$ on the record
+has risk at most $e_n P(L_n<an)+\exp(-an)$ by change of measure.
+Divide by $e_n$ and use both preceding bounds.
+\end{proof}\uses{lem:windows,lem:atoms,lem:reconstruct}

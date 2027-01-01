@@ -1,5 +1,9 @@
 # Syntheses and Compressions: changes
 
+## v0.224.0
+
+- The Observer's Arrow of Time. For two stationary finite-alphabet laws of finite real Hankel rank, minimum equal-prior error approaches half their common ergodic mass exponentially. The chapter compares this limit with reconstruction from the optimal verdict.
+
 ## v0.201.0
 
 For each sufficiently small log error and each prescribed finite order, Chapter Z2 gives two Gibbs families on the same finite support whose log partitions agree through that order on all three edges of a triangle, yet whose positive term counts on the triangle differ by logarithmic factors.

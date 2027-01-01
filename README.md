@@ -25,9 +25,9 @@ These notes are the first output of my “gem mining” research swarm: many AI 
 - **[Part G. Arithmetic Geometry and Representation Theory](https://tavisrudd.github.io/init-working-notes/#part-g)** · 39 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/arithmetic-geometry-and-representation-theory.pdf)
 - **[Part H. Observation, Inference and Dynamics](https://tavisrudd.github.io/init-working-notes/#part-h)** · 26 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/observation-inference-and-dynamics.pdf)
 - **[Part I. Periods and Algebraic Geometry](https://tavisrudd.github.io/init-working-notes/#part-i)** · 5 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/periods-and-algebraic-geometry.pdf)
-- **[Part Z. Syntheses and Compressions](https://tavisrudd.github.io/init-working-notes/#part-z)** · 4 chapters
+- **[Part Z. Syntheses and Compressions](https://tavisrudd.github.io/init-working-notes/#part-z)** · 5 chapters
 
-414 chapters in all.
+415 chapters in all.
 <!-- end -->
 
 [TeX source](main.tex) · [Build](#build)
@@ -482,6 +482,7 @@ This volume collects theorems with complete proofs, one topic to a chapter. Each
 2. **[Sampling and Compressing a Gibbs Family](https://tavisrudd.github.io/init-working-notes/chapter/distinguishable-temperatures/).** For a bounded statistic on a standard Borel probability space and a nonempty compact convex parameter set in d dimensions, one Poisson race uses at most d + 1 times the infimum of the expected number of distinct samples. On a fixed convex polygon with interior this count is comparable to the fewest mass-preserving positive terms on the statistic support at fixed positive absolute log error. This comparison can fail on a three-dimensional box and holds for products of planar polygons when the changes in the log partition add to bounded error across blocks. [PDF](https://tavisrudd.github.io/init-working-notes/preprints/distinguishable-temperatures.pdf)
 3. **[Zeros and Decay in a Strip](https://tavisrudd.github.io/init-working-notes/chapter/zeros-and-decay/).** For every b greater than 0 the exponential system at positive integers n with multiplicities ⌈exp(πn/(2b))/n⌉ is complete in L² with norm multiplier exp(−b∣x∣), and loses completeness on multiplying that factor by exp(A∣x∣/log(e+∣x∣)) for any A greater than 0. [PDF](https://tavisrudd.github.io/init-working-notes/preprints/zeros-and-decay.pdf)
 4. **[The Statistical Price of Independence](https://tavisrudd.github.io/init-working-notes/chapter/statistical-price-of-independence/).** A binary probability determines the cost of coordinating measurements with fixed marginals when the information bounds and a feasible design match. [PDF](https://tavisrudd.github.io/init-working-notes/preprints/statistical-price-of-independence.pdf)
+5. **[The Observer's Arrow of Time](https://tavisrudd.github.io/init-working-notes/chapter/observers-arrow-of-time/).** For two stationary laws of finite real Hankel rank on a finite alphabet, the minimum equal-prior error approaches half the overlap of their ergodic component weights exponentially. [PDF](https://tavisrudd.github.io/init-working-notes/preprints/observers-arrow-of-time.pdf)
 <!-- end -->
 
 Part Z publishes each synthesis as a standalone PDF with its own title and numbering. In Parts A through H, the table of theorems at the front of each PDF gives the version in which each statement first appeared. New chapters go at the end of their part, so adding one does not change the existing numbers of chapters and theorems.
