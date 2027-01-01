@@ -1,0 +1,804 @@
+\part{When the Gap Test Fails for Random Circle Quadrature}\label{part:growing-erasure-window}
+\begingroup
+\begin{abstract}
+Take $M$ independent uniform points on a circle of length $n$. How many deletions prevent nonnegative quadrature through trigonometric degree $n-1$? Let $n\to\infty$, $0\le h<\lambda=M/n$ be an integer budget and $\delta=1-h/\lambda$. Assume $\lambda\delta^2\to\infty$ and $M\delta e^{-\lambda}\lambda^h/h!\asymp1$. We prove that the minimum deletion cost equals the least count on an open unit arc with high probability. Yet the unit gap test works simultaneously for all deletions of at most $h$ points with high probability exactly when $h=o((\log n)^2)$. A second gap can destroy quadrature even when no gap exceeds one. If $\lambda/(\log n)^2\to\infty$, the least cost of doing so differs from the scan minimum by $o(\sqrt{\lambda/\log n})$ in probability.
+\end{abstract}
+\section{Introduction}\label{sec:growing-erasure-window--intro}\ReaderFocus{thm:growing-erasure-window--growth}
+
+How many sample points must we erase to destroy positive quadrature?
+One strategy empties the least populated open arc of length one on a
+circle of length $n$. Almost surely the resulting gap is longer than
+one, which prevents exactness through trigonometric degree $n-1$.
+We ask both whether this strategy is cheapest and whether the gaps
+detect \emph{every} successful attack.
+
+In the model of Rudd~\cite{growing-erasure-window--rudd-circle} we use the following convention.
+A rule integrates uniform probability on the circle exactly on trigonometric
+polynomials of degree at most $n-1$, with nonnegative weights on surviving
+nodes. Lengths are scaled so one turn has length $n$. Constants $c,C>0$
+can change from line to line. Write $p_j(t)=e^{-t}t^j/j!$.
+
+\begin{theorem}\label{thm:growing-erasure-window--growth}
+For integers $n\to\infty$, take $M$ independent uniform circle samples and
+an integer budget $0\le h<\lambda=M/n$. Write $L=\log n$,
+$\delta=1-h/\lambda$. Assume
+\[
+ \lambda\delta^2\to\infty,\qquad
+ M\delta p_h(\lambda)=e^{-x},\qquad |x|\le C.
+\]
+Let $S$ be the minimum sample count in an open unit arc and $J$ the
+fewest deletions destroying existence of a rule. Then
+\[
+ \Pr(J\ne S)=o(1),\qquad \Pr(J>h)=\exp(-e^{-x})+o(1).
+\]
+Let $E$ mean that for every deletion of at most $h$ samples, a rule
+exists exactly when all surviving gaps have length at most one.
+Then $\Pr(E)\to1$ if and only if $h=o(L^2)$. More precisely,
+for $\lambda\le L^2$,
+\[
+ \Pr(E^c)\le C\big((\log L)^2/L+\lambda/L^2\big).
+\]
+For $\lambda\ge16L$ we have $\Pr(E^c)\ge c\min(1,\lambda/L^2)$.
+\uses{sec:growing-erasure-window--intro}\end{theorem}\ReaderCites{growing-erasure-window--rudd-circle}
+
+If one deletion set defeats the gap test, the scan can still identify
+the cheapest attack. With high probability any successful attack deleting
+at most $h$ samples and leaving gaps at most one needs a gap almost one unit long. How close it must come to one depends quadratically on the
+length of a second gap. Below the scan minimum, extending the long gap
+to one unit bounds the budget available to make that second gap.
+For arbitrary deletion sets we must instead count pairs of gaps.
+Section~\ref{sec:growing-erasure-window--dense} uses such pairs to locate the first failure of
+the test when $\lambda/L^2\to\infty$.
+
+\paragraph{Related work.}
+Rudd~\cite[Theorems 7.1 and 8.1]{growing-erasure-window--rudd-circle} proves simultaneous
+correctness in the fixed-budget window and the general bound
+$\Pr(J<S)\le Cn^3/M$, with $J\le S$ almost surely.
+We adapt his localization and root estimates
+\cite[Lemmas 3.2 and 7.3]{growing-erasure-window--rudd-circle} to a growing budget.
+His proof of Theorem~8.1 tests a nearly minimizing arc by sliding
+it in both directions. In Lemma~\ref{lem:growing-erasure-window--maxband} we use both
+directions to test a maximizing spacing at each deletion cost.
+For fixed $h$, compare the maximal uniform spacing of order $h+1$ on
+an interval in Mijatovi\'c and Vysotsky~\cite[Theorem 1]{growing-erasure-window--spacing}.
+Cutting at a labelled sample leaves only $h$ additional blocks that
+wrap around the circle. Fang and Siegmund~\cite[Theorem 2.1]{growing-erasure-window--moving}
+give a Poisson approximation for linear moving sums at a given slope
+under exponential family hypotheses. We give a ballot argument for the
+cyclic scan throughout the range here. We know of no earlier source for the simultaneous
+cutoff or the dense comparison with the first misleading deletion.
+
+\section{The growing erasure window}\label{sec:growing-erasure-window--growth}\ReaderFocus{thm:growing-erasure-window--growth}
+
+\paragraph{Scales.}
+Put $I=\lambda-h+h\log(h/\lambda)$ with $0\log0=0$.
+By Stirling's formula, $p_h(\lambda)\asymp e^{-I}/\sqrt{h+1}$.
+Since $\delta^2/2\le I/\lambda\le\delta^2$ by integration
+of $-\log(1-\delta)$ or its series, the prefactor
+$\lambda\delta/\sqrt{h+1}$ lies between $c\sqrt{\lambda\delta^2}$
+and $C(1+\lambda\delta^2)$ (split at $h=\lambda/2$). Thus
+$I=L+O(\log L)$ and $\lambda\delta^2\asymp L$.
+At fixed $h$, $x=\lambda-\log M-h\log\log M+\log(h!)+o(1)$.
+If $h/L\to b>0$ finite, $\lambda/L$ tends to the unique $z>b$
+with $z-b+b\log(b/z)=1$ by strict increase.
+For fixed $n,h$, shifting $\lambda$ by $y/\delta$ for bounded $y$
+and rounding $M$ to the nearest integer increases $x$ by $y+o(1)$:
+the derivative of $-\log(n(\lambda-h)p_h(\lambda))$ is
+$\delta-1/(\lambda-h)$ and varies by $O(1/(\lambda\delta))$ there.
+For every $n,h$ and bounded target $x$, a real center on this branch
+exists for large $n$ by continuity between $\lambda\delta^2=L/2$
+and $4L$, using the same prefactor bounds.
+
+\begin{lemma}\label{lem:growing-erasure-window--ballot}
+In the setting of Theorem~\ref{thm:growing-erasure-window--growth}, $\Pr(S>h)=\exp(-e^{-x})+o(1)$.
+\uses{thm:growing-erasure-window--growth}\end{lemma}
+
+\begin{proof}
+With probability one there are no ties or exact unit distances.
+The largest gap obtainable after $h$ deletions equals the maximum sum of $r=h+1$
+consecutive spacings. It exceeds one exactly when $S\le h$.
+Starting at a labelled sample the cyclic spacings are $n$ times
+independent mean-one exponentials divided by their total $V$.
+Indeed rotating that sample to zero, ordering and differencing
+gives constant density on the simplex of proportions. The exponential
+density in total and proportions is $e^{-V}V^{M-1}$, independent of the
+proportions. Chebyshev allows deterministic thresholds
+$t=\lambda\pm L\sqrt M/n$ in place of $V/n$, with error probability
+at most $L^{-2}$. Both satisfy $\delta|t-\lambda|=o(1)$,
+$(t-h)/t\sim\delta$ and $p_h(t)\sim p_h(\lambda)$ by logarithmic
+differentiation.
+
+Mark a block of $r$ consecutive exponentials when its sum exceeds
+$t$ and none of the previous $h$ block sums do. Its mark probability is
+\[
+ \alpha=p_h(t)\,\E\frac{(N+1-h)_+}{N+1},\qquad N\sim{\rm Poisson}(t).
+\]
+Indeed condition on the block sum $t+z$, $z>0$, of density
+$e^{-(t+z)}(t+z)^h/h!$ by simplex volume. The $h$ partial sums
+from the right are ordered independent uniform positions on $(0,t+z)$.
+For every $k=1,\ldots,h$ the $k$th such position must exceed $z$
+plus the $k$th partial sum from the preceding independent exponentials
+read backwards. Requiring all positions above $z$ introduces
+$(t/(t+z))^h$, leaving density $p_h(t)e^{-z}$ and shifted uniform
+positions on $(0,t)$. Continue the preceding exponential sequence after its first $h$
+terms with fresh independent exponentials, since no comparison needs
+a later arrival. The preceding arrivals in $(0,t)$ have count
+$N$ and conditional uniform positions, by integrating the exponential
+density with no further arrival before $t$. Of their random interleavings
+with the $h$ shifted positions the proportion keeping arrivals weakly
+ahead is $(N+1-h)_+/(N+1)$. For $N\ge h$, reflect the prefix through
+the first deficit in each bad word to get all words with $N+1$
+arrivals and $h-1$ other letters. For $N<h$ success is impossible.
+This proves the identity, including $h=0$.
+The expectation is $\delta+o(\delta)$, since on $N\ge t/2$ the error
+from $(1-h/t)$ is bounded by $C(|N-t|+1)/t$, and the complementary
+probability is $O(1/t)$. Thus $M\alpha=e^{-x}+o(1)$.
+
+Here is a uniform control of long blocks. Among $2r$ consecutive
+starting indices the probability of any exceedance is $o(1)$:
+a centered partial sum among $3r$ variables must reach absolute
+value $(t-r)/2$. Its probability is at most $12r/(t-r)^2=o(1)$
+by stopping at the first crossing, since the expected final square
+conditional on a crossing and its past dominates the crossing square.
+Order the $M$ possible marks linearly. Pairs at forward distances
+$1,\ldots,h$ are impossible. At distances $r,\ldots,2r-1$ at most
+one mark can occur, and its necessary exceedance lies wholly in
+new variables independent of the first mark. Their summed joint
+probabilities per first index are therefore $\alpha o(1)$.
+At distances at least $2r$ and at most $M-2r$ marks are independent.
+Divide the indices into runs of length $\lfloor\sqrt{Mr}\rfloor$,
+discarding the last $2r$ in each and any leftover run. Discarded
+marks have total expectation $o(1)$, since $r/M=o(1)$.
+Retained runs are independent and the total within-run pair
+expectation is $o(1)+O(M\sqrt{Mr}\alpha^2)=o(1)$. The probabilities
+of nonempty runs consequently sum to $M\alpha+o(1)$, with maximum
+$o(1)$. Multiplication gives the probability of zero marks.
+Exceedances with no mark require one within the first $r$ positions
+by cyclicity, of probability $o(1)$. Squeezing at both thresholds proves
+the lemma.
+\end{proof}\uses{sec:growing-erasure-window--growth}
+
+\paragraph{Localization conventions.}
+Put $\tau=L^{-1/3}$ and $\epsilon=L^{-1/4}$.
+If $\lambda\le L^5$ use windows of radius $L^{10}$ and
+$\eta=L^{-7}$. Otherwise use the whole circle and $\eta=0$.
+The next argument adapts the fixed-budget local-root proof, with
+a smaller degree loss and a separate global case.
+
+\begin{lemma}\label{lem:growing-erasure-window--groot}
+Suppose a nonempty finite set on the scaled circle has gaps at most
+one, and in every window the gaps longer than $\tau$ meeting it have
+sum at most $1+\epsilon$. If there is no rule, then in some window
+a gap of length $1-D$ meets it with $0\le D=O(\epsilon)$ and
+$D\le C(\eta+g^2)$, where $g$ is the largest other gap meeting that
+window, or zero if absent. The assertion holds for large $n$ with
+the preceding conventions.
+\uses{sec:growing-erasure-window--growth}\end{lemma}\ReaderCites{growing-erasure-window--rudd-circle}
+
+\begin{proof}
+Take a real mean-zero polynomial $p$ of degree at most $n-1$, strictly
+negative at the nodes, normalized to $\int |p|=1$. Indeed the convex
+hull of the cosine and sine vectors for frequencies $1,\ldots,n-1$
+misses zero by the failure of a rule. The negative of its nearest
+point gives this functional before normalization by differentiating
+squared distance along segments. Fourier coefficients have modulus
+at most one, so $\|p\|_\infty\le2n$.
+
+\paragraph{Localization.}
+In the local case adapt the local margin argument of Rudd~\cite{growing-erasure-window--rudd-circle} with a shrinking degree allowance.
+Put $a=\lfloor n/L^8\rfloor$, $b=\lceil L\rceil$ and normalize
+\[
+ \left|a^{-1}\sum_{j=0}^{a-1}e^{2\pi ijt}\right|^{2b}+n^{-14}
+\]
+to a kernel $K(t)$ of integral one, with $t$ in turns. Its degree
+is $m=b(a-1)\le 2n/L^7$. Before normalization its integral is at
+least $c n^{-2}$ by the interval $|t|\le n^{-2}$ where the real
+part of the average is at least $1-O(n^{-2})$. Outside the centered
+window the geometric sum average has modulus at most $Cn/(aL^{10})$
+by the sine formula, so $K\le n^{-10}$ there for large $n$.
+Choose a center $y$ with $\int(p+n^{-2}|p|)K(\cdot-y)\ge n^{-2}$
+by averaging. Put $U=\int |p|K(\cdot-y)\ge n^{-2}/2$ and $q=n+m$.
+
+In the global case take $K=1$, $m=0$, $U=1$, $q=n$ and arbitrary $y$. The grid mean below is then exactly zero and all tail and mean errors in the final deficit estimate vanish.
+For the rest of the localization work in cell coordinates $s$ modulo
+$q$, with one cell equal to $1/q$ turns. Write
+\[
+ f(s)=\frac{p(s/q)K(s/q-y)}{qU},\qquad
+ \int_0^q|f(s)|\,ds=1,\qquad
+ \sum_{j=0}^{q-1}f(s+j)=\int_0^q f\ge -n^{-2}.
+\]
+The equalities use degree less than $q$ and the lower bound uses the
+choice of center. The sum of absolute values outside the window
+centered at $y$ on any grid is $O(n^{-7})$ by the preceding bounds.
+
+\paragraph{Derivative control.}
+Uniformly in $s$,
+\[
+ \sum_{j=0}^{q-1}\sup_{|t|\le1}|f^{(r)}(s+j+t)|\le C,
+ \qquad r=0,1,2 .
+\]
+Indeed on this circle define
+$H_a(s)=(aq)^{-1}|\sum_{j=0}^{a-1}e^{2\pi ijs/q}|^2$,
+here using the local index $a=q,2q$. Convolution with $2H_{2q}-H_q$
+using ordinary length reproduces $f$, since its multiplier at integer
+frequency $j$ is one for $|j|<q$ by counting pairs in the squares.
+For both kernels derivatives through order two are bounded by
+$C/(1+\mathrm{dist}(s,q\mathbb Z)^2)$. Near zero differentiate
+the finite sums. At distance at least one use
+$\sin^2(\pi as/q)/(aq\sin^2(\pi s/q))$ and differentiate,
+since each derivative of the denominator's reciprocal introduces
+at most a constant factor there. Summing local suprema of this
+decay over the grid is bounded uniformly by a convergent series.
+Integrate against $|f|$ to obtain the claim.
+Thus on any grid the positive entries in components of $\{f>0\}$
+of cell length at most $w\le1$ have sum at most $Cw^2$. For each
+entry Taylor expand from the interior maximum towards an endpoint
+and use the corresponding local second derivative supremum.
+
+\paragraph{Finding one long component.}
+Call a positive component major if it meets the centered window and
+has length greater than $\tau$ in the original scaled units.
+It lies in a gap since $K$ is strictly positive. Their combined
+cell length is at most $(q/n)(1+\epsilon)\le1+C\epsilon$, even if
+several lie in one gap. On each grid the positive entries outside
+major components sum to $O(\tau^2)$ by the tail and derivative
+bounds, since $q/n\le2$. Integration in offsets over $[0,1)$ and
+$\int_0^q f\ge-n^{-2}$ now give positive mass at least
+$(1-n^{-2})/2-O(\tau^2)$ on major components. Thus $\sup |f|\ge c$.
+
+Let $F(s)$ be the sum of positive grid entries. The absolute grid
+sum is at most $2F(s)+n^{-2}$, meaning the sum of absolute values.
+For any two offsets $s,t$ we have
+\[
+ \mathrm{dist}(s-t,\mathbb Z)\le C(F(s)+F(t)+n^{-2}).
+\]
+Indeed for Fourier coefficients $u_j$ of $f$ on the length $q$
+circle, averaging $f(s+l)e^{-2\pi ij(s+l)/q}$ over integers
+$0\le l<q$ gives $u_j+u_{j-q}e^{-2\pi i s}$ for $1\le j<q$.
+Subtract the expression at $t$, also doing so after multiplication by
+the respective $e^{2\pi i s},e^{2\pi i t}$, to bound each coefficient
+times $2|\sin\pi(s-t)|$ by $(2F(s)+2F(t)+2n^{-2})/q$.
+For $u_0$ use the absolute grid sum divided by $q$ directly.
+Sum and use $\sum_j|u_j|\ge\sup|f|\ge c$.
+
+Offsets meeting no major component therefore have measure $O(\tau^2)$
+modulo one, since their pairwise distances are that small.
+Integrating the number of major hits shows offsets with two or more
+have measure $O(\epsilon)$. Hence within $C\epsilon$ of any offset
+there is one with exactly one major hit. There is a tie for the largest
+entry somewhere, since otherwise its index is constant on the line
+but shifts cyclically after one cell. Near any tie take such a
+single-hit offset. One tied index now has value at most $C\tau^2$,
+so by the uniform first derivative bound the maximum at the tie and
+then at the nearby offset is at most $C\epsilon$. Hence $F$ at
+that nearby offset is $O(\epsilon)$, since other positive entries
+total $O(\tau^2)$ besides the major hit.
+
+Fix one such low-sum offset $s_0$. Applying the two-offset bound to the nearby single-hit
+representatives places all
+ties within $C\epsilon$ of it modulo one. On the interval
+$[s_0+T\epsilon,s_0+1-T\epsilon]$ for a sufficiently large fixed $T$,
+the maximum is unique and $F\ge\epsilon$ by the same bound.
+The maximizing index is constant and its entry positive. In the last
+$C_1\epsilon$ of this interval, for a suitable fixed $C_1$, there
+is a single-hit offset. There the major entry is at least
+$\epsilon-O(\tau^2)$ and wins. Translating by the maximizing index
+therefore puts the whole interval inside one major component $(u,v)$.
+Its cell length is at most $q/n=1+O(\eta)$. The winning point just
+found lies within $O(\epsilon)$ of $v$. The mean value theorem and
+the uniform second derivative bound give $f'(v)\le-c$.
+
+\paragraph{Using the second gap.}
+Return to scaled lengths in units of $1/n$. Write $1-d$ for the
+component length, $1-D$ for its containing gap length, and $g$ for
+the largest length of any other gap meeting the window, zero if absent.
+Then $0\le D\le d=O(\epsilon)$ and $g\le D+\epsilon+\tau$.
+If $d>1-n/q$, the cell coordinate $u+1$ lies past $v$ by
+$(q/n)(d-(1-n/q))$. Its value is at most $-c(d-(1-n/q))$
+by the derivative bounds. The grid at $u$ misses the open component
+and $f(u)=0$. Other positives in the window lie in components of
+scaled length at most $\max(g,d)$, since fragments in the main gap
+have total length at most $d-D$. The summed Taylor bound, the tail
+and the lower grid sum now imply
+\[
+ d\le C(\eta+g^2+d^2).
+\]
+This holds also for $d\le1-n/q=O(\eta)$. Absorb $Cd^2$ since
+$d=o(1)$, giving the claim.
+\end{proof}\uses{sec:growing-erasure-window--growth}
+
+\paragraph{Local count comparisons.}
+Condition on positions of at most four specified labelled samples.
+On any fixed set of scaled length at most six the other samples have
+law bounded above by $C$ times that of a Poisson process of rate
+$\lambda$. Indeed obtain them by conditioning a Poisson process on
+its total equalling $M$ minus the number of specified labels.
+The likelihood ratio on the set is the remaining total's Poisson
+mass at the required value divided by the original total's mass.
+By Stirling the numerator is at most $C/\sqrt M$ and denominator
+at least $c/\sqrt M$. The ratio is $1+o(1)$ uniformly when the
+set count is within $O(\sqrt{\lambda L})$ of its mean, since
+$\sqrt{\lambda L}=o(\sqrt M)$ and the complementary mean is
+$(1-o(1))M$. Ordered tuples of $k\le4$ distinct labels integrated
+over positions have intensity $(1+o(1))\lambda^k$ by direct counting.
+
+\begin{lemma}\label{lem:growing-erasure-window--ggaps}
+Assume Theorem~\ref{thm:growing-erasure-window--growth}. Write $R=\log L$ if $\lambda\le L^5$,
+$R=\log M$ otherwise. Except on an event of probability $O(L^{-3})$,
+the following holds for every deletion of $k\le h$ points leaving gaps
+at most one and no rule. Some gap has length $1-D$, with $j\le h$
+original samples in its interior, and
+\[
+ D\le C\left(\eta+\frac{(h-j+R)^2}{\lambda^2}\right).
+\]
+If the deletion set has size $k<S$, then $D\le C(\eta+R^2/\lambda^2)$.
+In the local case, even without $k<S$, we also have $D\le C R^2/(\lambda\delta)^2$.
+\uses{sec:growing-erasure-window--growth,thm:growing-erasure-window--growth}\end{lemma}
+
+\begin{proof}
+First ensure the total length hypothesis in Lemma~\ref{lem:growing-erasure-window--groot}.
+A minimal violation uses at most $1+(1+\epsilon)/\tau$ disjoint
+gap interiors of total length in $(1+\epsilon,2+\epsilon]$.
+In the local case also forbid any pair meeting one window of
+combined length above $1+B_0 R/(\lambda\delta)$ for a large constant $B_0$.
+Round all endpoints inward on a mesh of step $1/\lceil\lambda^2\rceil$,
+allowing empty arcs. The number of choices for $r$ arcs is
+$n\exp(O(rR))$, by first fixing the integer part of the window center
+then choosing endpoints within radius $L^{10}+2$ locally or anywhere
+globally. A rounded union of length $w>1$ contains at most $h$
+original samples. Its probability is at most
+$\exp(-I-\lambda\delta(w-1))$ by applying Markov to the count
+generating function at $h/\lambda$ and using $1+u\le e^u$,
+including $h=0$ by a limit. Rounding costs at most $2r/\lambda$
+in the exponent. Since $\lambda\delta\epsilon\gg L^{1/3}R$
+with diverging ratio in both cases, and $n e^{-I}=O(1)$,
+these failures cost $O(L^{-3})$ with $B_0$ large.
+Lemma~\ref{lem:growing-erasure-window--groot} gives the gap with $D=o(1)$. Locally,
+$g\le D+B_0 R/(\lambda\delta)$, so absorbing $O(D^2)$ gives
+the preliminary local bound, as $\eta\le C R^2/(\lambda\delta)^2$.
+
+For this gap we can impose both
+\[
+ \lambda g\le C(k-j+R),\qquad
+ \#\{\text{samples in length }D
+      \text{ past the gap}\}\le C(\lambda D+R).
+\]
+Globally these follow for all intervals of length at most one by
+rounding inward and outward on the same mesh. At each of
+$O((n\lceil\lambda^2\rceil)^2)$ choices, a count of mean $\mu$
+lies between $\mu/2-C R$ and $2\mu+C R$ with failure at most
+$2e^{-c C R}$ by exponential Markov at parameters $\pm1/2$.
+Rounding changes means by $O(1)$. An additional gap contains at most
+$k-j$ deleted samples.
+
+Locally fix the ordered endpoints of a candidate main gap of deficit
+between zero and $C R^2/(\lambda\delta)^2$ and condition on its
+interior count $j\le h$. The remaining $M-2-j$ samples outside are
+uniform independently at density $(1+o(1))\lambda$. Intervals outside
+the main gap within distance $2L^{10}+3$ of its left endpoint
+obey the same bounds with enlarged constants, rounding on a mesh
+clipped to this region and adding two for specified endpoints.
+There are only polynomially many choices in $L$, so conditional failure
+is $O(L^{-20})$. Expected candidate count is polynomial with room
+to spare: by the local comparison it is bounded by
+\[
+ C M\lambda \sum_{j=0}^h p_j(\lambda)
+ \le C M\lambda p_h(\lambda)/\delta=O(\lambda/\delta^2)=O(L^9),
+\]
+since $\lambda D=O(R^2/L)=o(1)$ in this band and the Poisson
+masses decrease geometrically backwards with ratio at most $1-\delta$.
+This proves both count bounds with the stated exceptional probability.
+
+Substitution proves the first estimate. If $k<S$, extend the main gap
+to length one to its right. Its original count is at least $k+1$,
+so $k-j\le C(\lambda D+R)$, including the right endpoint.
+Thus $D\le C(\eta+D^2+R^2/\lambda^2)$ and absorption proves the second.
+\end{proof}\uses{lem:growing-erasure-window--groot,sec:growing-erasure-window--growth}
+
+\begin{lemma}\label{lem:growing-erasure-window--maxband}
+Under Theorem~\ref{thm:growing-erasure-window--growth}, for $0<u=o(1)$ with $\lambda u=o(1)$,
+the probability that for some $0\le j\le h$ the largest attainable
+gap after $j$ deletions belongs to $[1-u,1]$ is $O(\lambda u)$.
+\uses{sec:growing-erasure-window--growth,thm:growing-erasure-window--growth}\end{lemma}
+
+\begin{proof}
+A maximizing ordered pair separated by $w\in[1-u,1]$ has $j$
+interior samples. Bound their law together with the two adjacent
+outside half-lengths $w/2$ by Poisson comparison.
+When shifting the block to the right by $k$ samples, $1\le k\le j$,
+the $k$th arrival beyond the right endpoint must be no farther from it
+than the $k$th interior sample from the left endpoint. Hence in the first
+half-length, outside arrivals stay ahead of interior arrivals.
+The reverse shift imposes the same test on the other two halves.
+Given the four counts these tests are independent by uniform ordering.
+For an exterior count $N$ and opposing interior count $H$ the success
+fraction is $(N+1-H)_+/(N+1)$ by reflection as in Lemma~\ref{lem:growing-erasure-window--ballot}.
+Given total interior count $j$, each $H$ is binomial $(j,1/2)$
+and each $N$ is Poisson of mean $\lambda w/2$.
+By Cauchy--Schwarz the joint test probability is bounded by the
+second moment of either fraction, at most
+$C((1-j/\lambda)^2+1/\lambda)$ by restricting to $N\ge\lambda/4$,
+using the variances and Chebyshev on the complement.
+Integrating pairs, using $p_j(\lambda w)\le e^{\lambda u}p_j(\lambda)$,
+gives at most
+\[
+ C M\lambda u\,p_h(\lambda)
+ \sum_{l=0}^h(1-\delta)^l
+       ((\delta+l/\lambda)^2+1/\lambda)
+ \le C M\lambda u\,p_h(\lambda)\delta.
+\]
+Here $\sum l^2(1-\delta)^l\le2/\delta^3$ and $\lambda\delta^2\gg1$.
+\end{proof}\uses{lem:growing-erasure-window--ballot,sec:growing-erasure-window--growth}
+
+\begin{lemma}\label{lem:growing-erasure-window--badpair}
+Under Theorem~\ref{thm:growing-erasure-window--growth}, if $\lambda\ge16L$,
+the probability that some deletion of at most $h$ leaves only gaps
+at most one but no rule is bounded below by $c\min(1,\lambda/L^2)$.
+\uses{sec:growing-erasure-window--growth,thm:growing-erasure-window--growth}\end{lemma}
+
+\begin{proof}
+Here $\delta<1/2$ by $\lambda\delta^2\le2I$. Put $m=\lfloor\min(\sqrt L,1/\delta)\rfloor$,
+$\rho=m/(8\lambda)$ and $u=c_0\rho^2$ with $c_0>0$ a sufficiently
+small absolute constant. Count ordered endpoint pairs at clockwise
+distance $w\in[1-u,1-u/2]$ with at most $h-m$ interior samples.
+Also require at most $m$ samples in the interval
+$(2-\rho,2+\rho)$ relative to the left endpoint. For such a pair
+delete both interiors. Except with probability $O(ne^{-\lambda/12})$ all original gaps
+are smaller than $1/6$, by testing the $12n$ mesh arcs of length $1/12$.
+Thus the main gap has length $w$, the second deletion creates a gap of
+length at most $2\rho+1/3$ if it deletes anything, and all gaps are at most one.
+
+In scaled coordinates $s$ relative to the first endpoint, set
+$A(s)=\sin(\pi s/n)$. The function
+\[
+ -A(s)A(s-w)A(s-2+\rho)A(s-2-\rho)
+ \left(\frac{\sin(\pi s)}
+ {A(s)A(s-1)A(s-2)}\right)^2
+\]
+is a trigonometric polynomial of degree at most $n-1$ in turns.
+Indeed each of the three distinct denominator roots cancels in
+the degree $n$ numerator polynomial after removing the exponential
+prefactors, giving degree $n-3$ before squaring and centering,
+and the four outer sines add two frequencies on each side.
+It is nonpositive at all survivors but has positive mean.
+On the integer grid only $1,2$ can contribute, with signs negative
+and positive respectively. The squared quotient at $2$ divided
+by that at $1$ equals $A(1)^2/A(2)^2\ge1/4$ by taking limits.
+The absolute outer products at $1$ and $2$ are at most
+$C(1-w)n^{-4}$ and at least $c\rho^2 n^{-4}$ respectively,
+by the elementary sine bounds near zero. Hence the grid average,
+equal to the mean, is positive for small $c_0$.
+
+Write $Z$ for the count of qualifying pairs. We show
+$\E Z\asymp\min(1,\lambda/L^2)$ and $\E Z^2=O(\E Z)$. Set $P=p_h(\lambda)/\delta$.
+Poisson mass through $h-m$ at mean $\lambda w$ is between
+$c P$ and $C P$. Indeed $\lambda u=o(1)$, $m\delta=O(1)$,
+and moving down $m+\lfloor1/\delta\rfloor$ steps from $h$
+costs at most a constant factor by the consecutive ratios,
+since $(m+1/\delta)^2/\lambda=O(1)$.
+The upper bound follows from the geometric series.
+The last $\lfloor1/\delta\rfloor$ terms suffice for the lower bound.
+The second interval has Poisson mean $m/4$ so its test passes with
+probability at least $3/4$ by Markov. Both counts in this restricted
+lower bound lie within $O(\sqrt{\lambda L})$ of their means, so
+the local comparison gives
+\[
+ \E Z\asymp n\lambda^2 u P\asymp m^2/L\asymp \min(1,\lambda/L^2)
+\]
+using $\lambda\delta^2\asymp L$.
+
+For the upper second moment ignore the second interval test.
+Pairs with all four endpoints distinct and disjoint main intervals
+contribute $O((n\lambda^2u P)^2)$ by Poisson comparison.
+Those sharing an endpoint contribute $O(n\lambda^3u^2P)$
+apart from the diagonal, by bounding just one count.
+For overlapping main intervals order their left endpoints with
+clockwise separation $v\in[0,1]$ on a common lift.
+The probability of both low counts for the remaining Poisson process
+is bounded by
+\[
+ C P\exp(-c\lambda\delta^2 v).
+\]
+To see this condition on the first count $h-l$, $0\le l\le h$.
+Its mass is at most $C p_h(\lambda)e^{-\delta l}$.
+The lost count $X$ is binomial with $h-l$ trials and success
+probability at most $(v+u)/(1-u)$ by uniform location.
+The new count $Y$ is independent Poisson of mean between
+$\lambda(v-u)_+$ and $\lambda(v+u)$.
+A second low count requires $Y-X\le l$. For $\theta=\delta/8$
+exponential Markov bounds this probability by
+\[
+ \exp\big(\theta l+\lambda(v-u)_+(e^{-\theta}-1)
+      +h(v+u)(e^\theta-1)/(1-u)\big)
+ \le C\exp(\theta l-c\lambda\delta^2 v).
+\]
+Use $e^{\pm\theta}\le1\pm\theta+\theta^2$ and $\lambda u=o(1)$.
+Summing over $l$ proves the bound, which also applies up to a constant
+under the original law by comparison, dropping specified labels
+from counts. Integrating $v$ gives contribution at most
+$C n\lambda^4u^2P/L=O(\E Z)$ since $\lambda^2u=O(L)$.
+Cauchy--Schwarz now gives $\Pr(Z>0)\ge(\E Z)^2/\E Z^2$,
+and $ne^{-\lambda/12}=o(1/L)$ completes the proof.
+\end{proof}\uses{sec:growing-erasure-window--growth}
+
+\begin{proof}[Proof of Theorem~\ref{thm:growing-erasure-window--growth}]
+A gap longer than $1/n$ turns precludes a rule. Place the arc
+$(0,1/n)$ strictly inside that gap by rotation, avoiding all grid
+coincidences with nodes. Then
+\[
+ \frac{\sin^2(\pi nt)}{\sin(\pi t)\sin(\pi(1/n-t))}
+\]
+is strictly negative on all nodes. It has degree at most $n-1$
+by cancelling both denominator factors as linear factors in
+$e^{2\pi it}$ after clearing powers. Its mean equals the average over the grid
+of multiples of $1/n$, where it vanishes even at the two removable
+singularities.
+Thus $J\le S$ almost surely by deleting the points of a minimizing
+arc, since exact unit separations have probability zero.
+
+First bound $\Pr(J<S,\ J\le h)$. By Lemma~\ref{lem:growing-erasure-window--ggaps},
+except with probability $O(L^{-3})$, the longest attainable gap
+at budget $J$ must then lie in $[1-u,1]$ with
+$u=C(\eta+R^2/\lambda^2)$: a longer gap would imply $S\le J$.
+Here $\lambda u=o(1)$ even in the global case since
+$(L+\log\lambda)^2/\lambda=o(1)$ for $\lambda>L^5$.
+Lemma~\ref{lem:growing-erasure-window--maxband} gives $o(1)$.
+To remove the cutoff, pass along subsequences on which $h/\lambda$
+converges. If bounded below away from zero, use budget
+$H=h+\lceil A/\delta\rceil$ for fixed $A>0$ instead.
+Along these steps the successive intensity ratios
+\[
+ \frac{(1-(j+1)/\lambda)p_{j+1}(\lambda)}
+ {(1-j/\lambda)p_j(\lambda)}
+ =\left(1-\frac1{\lambda-j}\right)\frac{\lambda}{j+1}
+\]
+have logarithms between $\delta/2$ and $C\delta$ for large $n$,
+since $\lambda\delta^2\to\infty$.
+The hypotheses still hold at $H$ with constants depending on $A$.
+The cutoff bound there and Lemma~\ref{lem:growing-erasure-window--ballot} leave limsup at
+most $\exp(-c e^{A/2})$ for $\Pr(J<S)$, and $A$ is arbitrary.
+If $h/\lambda\to0$, the intensity at $h+1$ diverges by the same ratio.
+For any fixed $A>0$ increase $\lambda$ to the real center with
+intensity $A$ at $h+1$, rounding the sample count up. This is possible
+by continuity and strict decrease on the upper branch, and rounding
+changes log intensity by $o(1)$. Adding samples can only increase $S$,
+so Lemma~\ref{lem:growing-erasure-window--ballot} gives $\limsup\Pr(S>h+1)\le e^{-A}$.
+When $S\le h+1$, $J<S$ implies $J\le h$, finishing this case.
+Lemma~\ref{lem:growing-erasure-window--ballot} now gives the success law.
+
+Finally take $\lambda\le L^2$. For a failure of $E$, count the
+ordered pairs of Lemma~\ref{lem:growing-erasure-window--ggaps} by their interior count
+$j=h-l$. On its preliminary band $\lambda D=o(1)$, so that
+$p_j(\lambda(1-D))\le C p_j(\lambda)$. Using the sharper band
+for the integration length gives
+\[
+ \begin{aligned}
+ \Pr(E^c)&\le O(L^{-3})+
+ C M\lambda p_h(\lambda)\sum_{l=0}^h(1-\delta)^l
+ \left(\eta+\frac{(l+R)^2}{\lambda^2}\right)
+ \\ &\le O(L^{-3})+C\left(\frac{\lambda\eta}{\delta^2}
+ +\frac1{\lambda\delta^4}+\frac{R^2}{\lambda\delta^2}\right).
+ \end{aligned}
+\]
+This gives the asserted estimate. Since $\lambda=O(h+L)$ it applies
+eventually whenever $h=o(L^2)$. Lemma~\ref{lem:growing-erasure-window--badpair} on any
+subsequence with $h\ge a L^2$ proves the converse.
+\end{proof}\proves{thm:growing-erasure-window--growth}\uses{sec:growing-erasure-window--growth,lem:growing-erasure-window--ggaps,lem:growing-erasure-window--maxband,lem:growing-erasure-window--ballot,lem:growing-erasure-window--badpair}
+\section{The first misleading deletion}\label{sec:growing-erasure-window--dense}\ReaderFocus{thm:growing-erasure-window--dense}
+
+On a circle of length $n$ take $M$ independent uniform points.
+A rule uses nonnegative weights on survivors to integrate uniform
+probability exactly through trigonometric degree $n-1$ in turns.
+Write $S$ for the least count on any open unit arc, $J$ for the
+fewest deletions destroying all rules, and $B$ for the fewest
+deletions leaving a nonempty set with gaps at most one but no rule.
+An impossible minimum is infinity. Set $L=\log n$, $\lambda=M/n$,
+$p_j=e^{-\lambda}\lambda^j/j!$ for integers $j\ge0$.
+
+\begin{theorem}\label{thm:growing-erasure-window--dense}
+In this model let integers $n\to\infty$, $M>0$, $0\le h<\lambda$ satisfy
+$\delta=1-h/\lambda$, $\lambda\delta^2\to\infty$,
+$M\delta p_h=e^{-x}$ with $|x|$ bounded, and $\lambda/L^2\to\infty$.
+Then
+\[
+ \Pr(\{B\le h\}\triangle\{S\le h\})=o(1),\qquad
+ \Pr(B>h)=\exp(-e^{-x})+o(1),
+\]
+\[
+ \delta(B-S)\longrightarrow0\quad\text{in probability},
+\]
+where $\triangle$ denotes symmetric difference of events.
+\uses{sec:growing-erasure-window--dense}\end{theorem}
+
+\begin{proof}
+Theorem~\ref{thm:growing-erasure-window--growth}, its scale estimates and Lemma~\ref{lem:growing-erasure-window--ballot}
+give $\lambda\delta^2\asymp L$, $\Pr(J=S)=1-o(1)$
+and $\Pr(S>h)=\exp(-e^{-x})+o(1)$. In particular $\delta\to0$.
+We use the local count comparison preceding Lemma~\ref{lem:growing-erasure-window--ggaps}
+and the two-interval polynomial in the proof of Lemma~\ref{lem:growing-erasure-window--badpair}.
+Constants $c,C>0$ may vary.
+
+Fix $0<d<1$ and let $m=\lfloor d/\delta\rfloor$.
+We will show $\Pr(S\le h-4m, B>h)=o(1)$.
+Choose $b>0$ sufficiently small depending on $d$, fixed as $n$ grows.
+Cover the circle by consecutive cells of length
+$v=b/(\lambda\delta^2)$, shortening the last as necessary.
+All tests use full length $v$ even in that cell.
+At each left edge use relative coordinates and put
+$W(t)=\#(t,t+1)$ for $0\le t\le v$.
+
+For any local failure event below, involving a fixed region of length
+at most four, its probability is at most $C$ times its probability
+under a Poisson process of rate $\lambda$, by local comparison.
+Under this process condition on $W(0)=j$. The points in $(0,1)$
+are then independent uniform and the exterior is unchanged.
+The restriction of those interior points to $(0,v)$ is dominated
+in law up to a constant factor by a Poisson process of rate $j$.
+Indeed conditioning the latter process on total $j$ over $(0,1)$
+costs at most the ratio of the mode mass at mean $j(1-v)$ to the
+mass at $j$ at mean $j$, bounded by Stirling, including the trivial
+case $j=0$. Thus we can bound all events using only that strip and
+the exterior by using independent Poisson processes there.
+The motion $W(t)-j$ then has the form $Y(t)-X(t)$ with independent
+Poisson counts of rates $\lambda,j$ respectively. At jump points
+the open-arc convention selects one of the adjacent values almost
+surely, so extrema are unaffected.
+
+For either sign, the probability that the corresponding signed
+centered difference ever reaches $r>0$ by time $v$ is at most
+\[
+ \exp(-\theta r+(\lambda+j)v\theta^2),\qquad 0<\theta\le1 .
+\]
+Indeed exponentiate $\theta$ times that difference and divide by its
+expectation. Independent increments give conditional final expectation
+equal to the present normalized value. Stopping at a first crossing
+on a finite mesh and summing over crossing times gives the bound
+using $e^{\pm\theta}\le1\pm\theta+\theta^2$. Pass to dense meshes
+and thresholds increasing to $r$.
+
+First suppose $j>h-3m$ and set $l=j-h+3m$.
+A value $W(t)\le h-4m$ requires a downward centered excursion of
+at least $m+l/2$, since $(j-\lambda)_+v\le lv$.
+Take $\theta=d\delta/(32b)$. For large $n$,
+$2\lambda v\theta^2\le\theta m/4$ and $lv\theta^2\le\theta l/4$.
+Also $p_j\le p_h e^{2\delta l}$ by successive ratios. Taking
+$\theta\ge16\delta$ by choice of $b$ and summing over $l\ge1$,
+the cell failure probability is at most
+$C(p_h/\delta)\exp(-c d^2/b)$.
+
+Next suppose $h-3m-j=l\ge0$. The probability of any $W(t)>h-m$
+obeys the same summed bound. Indeed the upward drift is
+$(\lambda\delta+3m+l)v\le m+ l/2$ for small $b$ and large $n$,
+so the required centered excursion is at least $m+l/2$.
+Here $p_j\le p_h e^{-\delta l}$.
+For the remaining construction discard $j<\lambda/2$,
+of total Poisson mass $o(p_h/\delta)$ by the same geometric bound.
+
+For $\lambda/2\le j\le h-3m$ seek a point $t\in(0,v)$ and
+another at distance $w\in[1-u,1-u/2]$ to its right, where
+$\rho=m/(8\lambda)$ and $u=c_0\rho^2$ for a sufficiently small
+absolute $c_0>0$. Use disjoint consecutive bins of length $u/8$
+in $(2u,v)$, pairing each with its translate by $1-3u/4$.
+All translated bins lie beyond one. Every matched pair of points
+in corresponding bins has the required separation. Under the
+independent strip comparison, each bin pair succeeds independently
+with probability at least $c\lambda^2u^2$, since $\lambda u=o(1)$.
+There are at least $cv/u$ bin pairs. Thus the conditional
+failure probability is at most
+\[
+ C\exp(-c\lambda^2uv)=o(1),
+ \qquad \lambda^2uv\asymp d^2 b\lambda/L^2\to\infty.
+\]
+Select the first successful pair, using only the two strips.
+The interval $(t+2-\rho,t+2+\rho)$ is independent of that selection
+under the Poisson law and has mean count $m/4$. Its count exceeds $m$
+with probability $o(1)$ by Chebyshev. Summing these errors over $j$
+costs $o(p_h/\delta)$ per cell. These estimates use unconditional
+unions of failure events at given $j$, without conditioning the
+bin search on a path constraint.
+
+With probability $1-o(1)$ all original gaps are below $1/10$,
+by a union bound over the grid of step $1/40$. In a successful
+cell with $W(t)\le h-m$ delete the points strictly between the pair
+and those in the second interval. At most $h$ points are deleted,
+and the only new gaps have lengths $w$ and at most $2\rho+1/5$.
+The two-interval polynomial of Lemma~\ref{lem:growing-erasure-window--badpair} is nonpositive on this
+complement and has positive mean for $1-w\le c_0\rho^2$,
+so $B\le h$.
+
+There are at most $2n/v$ cells, and $(n/v)p_h/\delta=e^{-x}/b$.
+Thus the limsup of $\Pr(S\le h-4m,B>h)$ is bounded by
+$C b^{-1}\exp(-cd^2/b)$, which tends to zero as $b\downarrow0$.
+For any fixed real $y$, replacing $h$ by $h+\lfloor y/\delta\rfloor$
+changes $\delta$ by a relative $o(1)$ and multiplies the intensity
+by $e^{y+o(1)}$. Indeed successive log mass ratios are
+$\delta+O_y(\delta^2+1/(\lambda\delta))$ throughout those steps.
+The same holds for bounded rounding errors. Hence the scan law bounds
+$\limsup\Pr(h-4m<S\le h)$ by $O(d)$ uniformly in bounded $x$.
+Let $d\downarrow0$. Since $B\ge J$, this proves the first two claims.
+
+Finally the same event comparison holds at every fixed shifted
+budget just considered. The scan law there makes $\delta(S-h)$ tight
+by taking $y$ large positive and negative. On any fixed compact
+interval take a finite mesh of such $y$ values including its ends.
+With probability tending to one both variables $\delta(S-h)$ and
+$\delta(B-h)$ agree on every comparison to the mesh points. When
+the former is strictly between the ends both lie within one mesh
+width. Enlarging the interval and refining the mesh gives the result.
+\end{proof}\uses{thm:growing-erasure-window--growth,lem:growing-erasure-window--ballot,sec:growing-erasure-window--growth,lem:growing-erasure-window--badpair}
+
+\begin{corollary}\label{cor:growing-erasure-window--dense-all}
+For the same independent uniform circle model with integers
+$n\to\infty$, $M>0$, assume only $\lambda/L^2\to\infty$.
+Then
+\[
+ \sqrt{2L/\lambda}\,(B-S)\to0\quad\text{in probability},
+ \qquad
+ \sup_{k\ge0}\Pr(\{B\le k\}\triangle\{S\le k\})\to0 ,
+\]
+where $k$ ranges over integer budgets.
+\uses{sec:growing-erasure-window--dense,thm:growing-erasure-window--dense}\end{corollary}
+\begin{proof}
+For integer $h$ between $\lambda-2\sqrt{\lambda L}$ and
+$\lambda-\sqrt{\lambda L}$, Stirling gives uniformly
+\[
+ \log(M\delta p_h)=L-(1+o(1))\lambda\delta^2/2+O(\log L),
+ \qquad \delta=1-h/\lambda.
+\]
+Indeed $\delta=o(1)$, the Poisson rate divided by $\lambda$ is
+$\delta+(1-\delta)\log(1-\delta)\sim\delta^2/2$ and
+$\lambda\delta/\sqrt{h}\asymp\sqrt L$. The log intensity has
+opposite signs at the extreme integers and steps of size $o(1)$
+by the consecutive ratios. Choose the first crossing of zero.
+Then $x=o(1)$ and $\delta\sim\sqrt{2L/\lambda}$, proving the
+first assertion by Theorem~\ref{thm:growing-erasure-window--dense}. The scan survival
+function for $\delta(S-h)$ converges at every fixed $y$ to
+$\exp(-e^y)$ by the shifted law in that proof. For a fixed finite
+mesh making every interval, including both tails, have limiting
+mass at most $\epsilon>0$, both variables agree on all mesh
+comparisons with probability $1-o(1)$. At any intermediate budget
+a disagreement then requires the scan variable to lie in the
+corresponding interval. Thus the limsup of the supremum is at most
+$\epsilon$, which is arbitrary.
+\end{proof}\uses{thm:growing-erasure-window--dense}
+
+\section{Limits of the gap test}\label{sec:growing-erasure-window--limits}
+Suppose a deletion within the budget destroys quadrature at a cost
+below the scan minimum. Outside the exceptional event of
+Lemma~\ref{lem:growing-erasure-window--ggaps}, one gap must then be nearly a unit long.
+Extending it to a full unit shows how few deletions the attack could
+have spent on a second gap. This in turn confines the largest gap
+attainable at that cost to a narrow interval just below one. Once there is room in the
+budget, a second gap can support enough positive mass to defeat the test.
+At high density even a small fraction of the fluctuation scale suffices
+for this construction. Corollary~\ref{cor:growing-erasure-window--dense-all} controls disagreement
+at each deterministic budget uniformly. Equality of the random minima
+would require agreement at all budgets simultaneously. The bounds in
+Theorem~\ref{thm:growing-erasure-window--growth} also leave undetermined the limiting probability
+of simultaneous correctness when $\lambda/(\log n)^2$ tends to a finite
+positive constant.
+{\microtypesetup{protrusion=false}
+\begin{thebibliography}{1}
+
+\bibitem{growing-erasure-window--moving}
+Xiao Fang and David Siegmund.
+\newblock Poisson approximation for two scan statistics with rates of
+  convergence, 2015.
+\newblock \href{https://arxiv.org/abs/1403.4692v2}{\texttt{arXiv:1403.4692v2}}.
+
+\bibitem{growing-erasure-window--spacing}
+Aleksandar Mijatovi{\'c} and Vladislav Vysotsky.
+\newblock On the weak limit law of the maximal uniform {$k$}-spacing, 2015.
+\newblock
+  \href{https://arxiv.org/abs/1508.00944v1}{\texttt{arXiv:1508.00944v1}}.
+
+\bibitem{growing-erasure-window--rudd-circle}
+Tavis Rudd.
+\newblock Sharp thresholds for positive quadrature on the circle after random
+  sampling and adversarial erasures, 2027.
+\newblock Version v0.2.0, manuscript dated December 2026,
+  \href{https://doi.org/10.5281/zenodo.25857775}{\path{doi:10.5281/zenodo.25857775}}.
+
+\end{thebibliography}
+}
+\endgroup
