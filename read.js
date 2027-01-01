@@ -149,7 +149,7 @@ function readSymbols(text) {
 }
 
 /* chapter: {code, part, slug, siblings: {slug: code}} */
-function convert(source, chapter, katex, symbolSource = '') {
+function convert(source, chapter, katex, symbolSource = '', lazy = false) {
   const synthesis = chapter.part === SYNTHESIS;
   const prefix = synthesis || !chapter.code ? '' : chapter.code + '.';
   const errors = [], labels = {}, bib = {}, toc = [], notes = [], maths = [], macros = {...BASE_MACROS};
@@ -181,7 +181,7 @@ function convert(source, chapter, katex, symbolSource = '') {
   // The links of the results, from the macros of reader-annotations.tex. Each belongs to the last label before it,
   // or to the proof that it stands in or after. What a statement names is its context, and what a proof names it uses.
   const links = {}, titles = {};
-  let owner = null, inProof = false;
+  let owner = null, inProof = false, waits = false;
   function annotate(macro, raw) {
     const keys = raw.split(',').map(key => local(key.trim())).filter(Boolean);
     if (macro === 'proves') { owner = {label: keys[0], proof: true}; return; }
@@ -682,15 +682,20 @@ function convert(source, chapter, katex, symbolSource = '') {
       if (!bib[key]) problem('citation of ' + key);
       return `<a class="ref" href="#bib-${escapeHtml(key)}">${bib[key] ?? '?'}</a>`;
     }).join(', ')}${value.note ? ', ' + settle(value.note) : ''}]</span>`;
+    // The page typesets a formula of the text when it comes near the screen. Until then its TeX holds the place.
+    if (waits) return `<span class="tex" data-formula="${k}">${escapeHtml(value)}</span>`;
     return typeset(value, kind === 'display', where);
   });
+  const formula = k => typeset(maths[k][1], maths[k][0] === 'display', maths[k][2]);
 
   const body = block(stripComments(source));
   const footnotes = notes.length ? `<section class="notes"><h2>Notes</h2><ul class="list">${notes.map((html, k) =>
     `<li id="note-${k + 1}"><span class="mark"><a href="#noteref-${k + 1}">${k + 1}</a></span><div>${html}</div></li>`).join('')}</ul></section>` : '';
   const words = Object.values(THEOREMS).join('|') + '|Section|Table|Figure|Chapter|Equation';
+  waits = lazy;
   const html = settle(body + footnotes)
     .replace(new RegExp(`\\b((?:${words})&nbsp;)(<a (?:class="ref" )?href="[^"]*">)`, 'g'), '$2$1');
+  waits = false;
   for (const [, l] of Object.entries(labels)) l.num = settle(String(l.num));
   // The section in which each name of a place stands, for the list of the notation.
   const sectionOf = {};
@@ -715,7 +720,7 @@ function convert(source, chapter, katex, symbolSource = '') {
     // The bibliography holds only the sources that the text cites, so a source named in an annotation can be missing.
     node.uses = node.uses.filter(key => labels[key]); node.context = node.context.filter(key => labels[key]); node.sources = node.sources.filter(key => bib[key]);
   }
-  return {links, titles, title: settle(title), html, toc: toc.map(t => ({...t, html: settle(t.html)})), labels, bib, errors, formulas: cache.size, drawings, unmarked, lost,
+  return {formula, links, titles, title: settle(title), html, toc: toc.map(t => ({...t, html: settle(t.html)})), labels, bib, errors, formulas: cache.size, drawings, unmarked, lost,
     symbols, define: k => meaning(symbols[k], k), sectionOf, inline: tex => settle(inline(tex))};
 }
 
@@ -735,12 +740,13 @@ function order(part) {
     return {letter, title, slugs, siblings: Object.fromEntries(slugs.map((slug, i) => [slug, letter + (i + 1)]))};
   });
 }
-async function load(part, slug, katex) {
+/* With `lazy`, the formulas of the text wait for result.formula(). */
+async function load(part, slug, katex, lazy = false) {
   const [volume, source, symbolSource] = await Promise.all([order(part), text(`assembled/${part}/${slug}.tex`),
     text(`chapters/${part}/${slug}/symbols.tex`).catch(() => '')]);
   const chapter = {part, slug, code: volume.siblings[slug], siblings: volume.siblings};
   if (!chapter.code) throw new Error(`${slug} is not a chapter of ${part}`);
-  return {chapter, volume, result: convert(source, chapter, katex, symbolSource)};
+  return {chapter, volume, result: convert(source, chapter, katex, symbolSource, lazy)};
 }
 
 window.TexReader = {convert, order, load, text, SYNTHESIS};
@@ -754,7 +760,7 @@ const $ = selector => document.querySelector(selector);
 async function show() {
   const [, part, slug] = /^([a-z0-9-]+)\/([a-z0-9-]+)$/.exec(new URLSearchParams(location.search).get('c') ?? '') ?? [];
   if (!slug) throw new Error('This address names no chapter.');
-  const {chapter, volume, result} = await load(part, slug, window.katex);
+  const {chapter, volume, result} = await load(part, slug, window.katex, true);
   const pdf = part === SYNTHESIS ? `preprints/${slug}.pdf` : `${part}.pdf`;
   const dest = name => pdf + (name ? `#nameddest=${name}` : '');
   const plain = document.createElement('div');
@@ -770,6 +776,7 @@ async function show() {
   $('#table').href = `theorems.html#${slug}`;
   $('#actions').hidden = false;
   article.innerHTML = result.html;
+  formulas.start(result);
   // An address names a label, which stays when the chapter changes. A heading without one has only its place.
   const labelOf = Object.fromEntries(Object.entries(result.labels).reverse().map(([label, l]) => [l.box, label]));
   for (const heading of article.querySelectorAll('h2[id], h3[id], h4[id]')) {
@@ -853,6 +860,7 @@ function panes() {
     for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.layout === desk.dataset.layout));
     swap.hidden = ['paper', 'notes'].includes(desk.dataset.layout);
     keep();
+    if (open) reading.pane?.follow();
     if (save) store('layout', desk.dataset.layout);
   }
   function divide(n) {
@@ -915,6 +923,46 @@ function panes() {
   view.layout = layout;
 }
 
+/* ---- Formulas. A long chapter has many thousands, so each block is typeset when it comes near the screen, as in the
+   main Reader (typeset() in papers/site/readers/desk.js). ---- */
+const formulas = {
+  units: [], waiting: new Set(), observer: null, result: null,
+  unitOf: tex => tex.closest('p,.display,tr,figcaption,h2,h3,h4,li') ?? tex.parentElement,
+  start(result) {
+    this.result = result;
+    this.units = [...new Set([...article.querySelectorAll('.tex')].map(this.unitOf))];
+    this.waiting = new Set(this.units);
+    this.set(this.units.slice(0, 30));
+    this.observer = new IntersectionObserver(entries => this.set(entries.filter(e => e.isIntersecting).map(e => e.target)), {root: $('#paper'), rootMargin: '900px 0px'});
+    for (const unit of this.waiting) this.observer.observe(unit);
+    addEventListener('beforeprint', () => this.set(this.units));
+  },
+  set(units) {
+    const batch = units.filter(unit => this.waiting.has(unit));
+    if (!batch.length) return;
+    // When formulas above the screen change height, keep the first visible block where it is.
+    const paper = $('#paper'), edge = paper.getBoundingClientRect().top;
+    let anchor = null, offset = 0;
+    if (paper.scrollTop && batch.some(unit => unit.getBoundingClientRect().top < edge)) {
+      anchor = this.units.find(unit => unit.getBoundingClientRect().bottom > edge);
+      offset = anchor?.getBoundingClientRect().top;
+    }
+    for (const unit of batch) {
+      this.observer?.unobserve(unit);
+      this.waiting.delete(unit);
+      for (const tex of unit.querySelectorAll('.tex')) tex.outerHTML = this.result.formula(tex.dataset.formula);
+    }
+    if (anchor) paper.scrollTop += anchor.getBoundingClientRect().top - offset;
+  },
+  /* Everything in an element, before it is copied. */
+  inside(element) { this.set([...new Set([...element.querySelectorAll('.tex')].map(this.unitOf))]); },
+  /* What will be on the screen when an element stands at the top. */
+  around(element) {
+    const at = this.units.findIndex(unit => unit === element || element.contains(unit) || element.compareDocumentPosition(unit) & Node.DOCUMENT_POSITION_FOLLOWING);
+    if (at >= 0) this.set(this.units.slice(Math.max(0, at - 6), at + 40));
+  },
+};
+
 /* ---- Navigation. Links do here what they do in the main Reader (papers/site/readers/desk.js). ---- */
 
 const beside = () => view.layout(small.matches ? 'stack' : 'side', false);
@@ -929,6 +977,7 @@ function jumpTo(id) {
   if (!found) return;
   if ($('#desk').dataset.layout === 'notes') beside();
   const paper = $('#paper');
+  formulas.around(found);
   paper.scrollTop = found.id === 'title' ? 0 : paper.scrollTop + found.getBoundingClientRect().top - paper.getBoundingClientRect().top - 20;
   reading.destination = id;
   hold(id);
@@ -938,7 +987,21 @@ function hold(id) {
   reading.held = label ? {id, el, label} : null;
   reading.pane.follow();
 }
-const snapshot = () => ({reader: true, y: Math.round($('#paper').scrollTop), held: reading.held?.id ?? '', pane: reading.pane.save()});
+// A place is a block and its distance from the top. Pixels from the start change as formulas above are typeset.
+const blocksOf = () => [...document.querySelectorAll('#paper main > :not(#chapter,#disclosure), #chapter > *, #chapter .proof > *, #chapter .references li, #disclosure > *')];
+function placeNow() {
+  const paper = $('#paper'), edge = paper.getBoundingClientRect().top;
+  if (!paper.clientHeight || !paper.scrollTop) return {block: -1, delta: 0};
+  const blocks = blocksOf(), block = blocks.findIndex(e => e.getBoundingClientRect().bottom > edge && e.getBoundingClientRect().height);
+  return {block, delta: block < 0 ? 0 : Math.round(blocks[block].getBoundingClientRect().top - edge)};
+}
+function takePlace({block, delta}) {
+  const paper = $('#paper'), element = blocksOf()[block];
+  if (!element) { paper.scrollTop = 0; return; }
+  formulas.around(element);
+  paper.scrollTop += element.getBoundingClientRect().top - paper.getBoundingClientRect().top - delta;
+}
+const snapshot = () => ({reader: true, place: placeNow(), held: reading.held?.id ?? '', pane: reading.pane.save()});
 /* Each step can be undone with the Back button: the place in the text and what the pane shows. */
 function visit(action) {
   const before = snapshot();
@@ -953,7 +1016,7 @@ function visit(action) {
 }
 function restore(state) {
   reading.hidePreview();
-  $('#paper').scrollTop = state.y;
+  takePlace(state.place ?? {block: -1});
   reading.pane.restore(state.pane);
   hold(state.held);
 }
@@ -1142,6 +1205,7 @@ function describe(id, result) {
   const found = target('#' + id);
   if (!found) return null;
   const clone = e => {
+    formulas.inside(e);
     const copy = e.cloneNode(true);
     for (const x of copy.querySelectorAll('.permalink')) x.remove();
     for (const x of [copy, ...copy.querySelectorAll('[id]')]) x.removeAttribute('id');
@@ -1198,6 +1262,7 @@ function connections(result, {reveal, back}) {
   const link = label => { const a = place(label); a.href = '#' + label; return a; };
   // A source by its number and the start of its entry.
   const source = key => {
+    formulas.inside(document.getElementById('bib-' + key));
     const entry = document.getElementById('bib-' + key).querySelector('div').cloneNode(true), a = element('a', 'source', `<b>[${result.bib[key]}]</b> `);
     entry.querySelectorAll('.katex-mathml').forEach(e => e.remove());
     const words = entry.textContent.trim().replace(/\s+/g, ' ');
@@ -1298,7 +1363,8 @@ function connections(result, {reveal, back}) {
   // The result or section at the top of the text, or the one that was opened while it is in view.
   const follow = () => {
     const box = $('#paper').getBoundingClientRect(), line = readingLine();
-    if (!box.height) return;
+    // Nobody sees the connections while the companion is hidden. The layout calls this again when it comes back.
+    if (!box.height || !view.hasCompanion()) return;
     if (reading.held) { const r = reading.held.el.getBoundingClientRect(); if (r.bottom < box.top || r.top > box.bottom) reading.held = null; }
     let now = reading.held?.label ?? null;
     if (!now) for (const p of places) { if (p.el.getBoundingClientRect().top > line) break; now = p.label; }
@@ -1323,6 +1389,7 @@ function notation(result) {
   const entries = result.symbols.map((s, k) => ({k, section: result.sectionOf[s.scope] ?? null, title: s.title}));
   const mark = k => { for (const e of article.querySelectorAll('.matching')) e.classList.remove('matching'); if (k !== null) for (const e of article.querySelectorAll(`[data-symbol="${k}"]`)) e.classList.add('matching'); };
   function fill(section) {
+    if (section) formulas.inside(document.getElementById(section));
     const heading = section ? document.getElementById(section).cloneNode(true) : null;
     heading?.querySelector('.permalink')?.remove();
     $('#notation-title').innerHTML = heading ? heading.innerHTML : 'Abstract';
