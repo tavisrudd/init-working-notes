@@ -832,7 +832,7 @@ function panes() {
   const clamp = n => Math.max(25, Math.min(75, Math.round(n)));
   const saved = key => { const n = parseFloat(store(key)); return Number.isFinite(n) ? clamp(n) : null; };
   // side: the width of the companion in percent. stack: the height of the chapter.
-  let side = saved('width'), stack = saved('height'), place = null, drag = null;
+  let side = saved('width'), stack = saved('height'), place = null, drag = null, grip = null;
   const reversed = () => desk.classList.contains('reverse');
 
   // Keep the paragraph at the top in place when the lines break anew.
@@ -861,6 +861,7 @@ function panes() {
     divider.setAttribute('aria-orientation', desk.dataset.layout === 'stack' ? 'horizontal' : 'vertical');
     for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.layout === desk.dataset.layout));
     swap.hidden = ['paper', 'notes'].includes(desk.dataset.layout);
+    grip(!swap.hidden);
     keep();
     if (open) reading.pane?.follow();
     if (save) store('layout', desk.dataset.layout);
@@ -902,15 +903,18 @@ function panes() {
   divider.onpointermove = event => { if (drag?.id === event.pointerId) move(event, event.pointerType === 'touch'); };
   divider.onpointerup = event => { if (drag?.id === event.pointerId) finish(event.pointerType === 'touch'); };
   divider.onpointercancel = divider.onlostpointercapture = event => { if (drag?.id === event.pointerId) drag = null; };
-  // Touch events stay on the handle when a browser cancels the pointer. Only the handle stops the scrolling.
-  divider.addEventListener('touchstart', event => {
+  // Touch events stay on the handle when a browser cancels the pointer. Only the handle stops the scrolling, and only while
+  // it is on the screen: a browser waits for such a handler before it scrolls.
+  const touch = {};
+  touch.touchstart = event => {
     if (event.touches.length !== 1) { drag = null; return; }
     event.preventDefault();
     begin(event.touches[0], 'touch');
-  }, {passive: false});
-  divider.addEventListener('touchmove', event => { if (drag?.id === 'touch') { event.preventDefault(); move(event.touches[0], true); } }, {passive: false});
-  divider.addEventListener('touchend', event => { if (drag?.id === 'touch') { move(event.changedTouches[0], true); finish(true); } });
-  divider.addEventListener('touchcancel', () => { drag = null; });
+  };
+  touch.touchmove = event => { if (drag?.id === 'touch') { event.preventDefault(); move(event.touches[0], true); } };
+  touch.touchend = event => { if (drag?.id === 'touch') { move(event.changedTouches[0], true); finish(true); } };
+  touch.touchcancel = () => { drag = null; };
+  grip = on => { for (const [type, call] of Object.entries(touch)) if (on) divider.addEventListener(type, call, {passive: false}); else divider.removeEventListener(type, call); };
   divider.ondblclick = event => { if (!event.sourceCapabilities?.firesTouchEvents) divide(50); };
   divider.onkeydown = event => {
     if (!event.key.startsWith('Arrow')) return;
