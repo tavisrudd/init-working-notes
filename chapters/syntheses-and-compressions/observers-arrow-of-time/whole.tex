@@ -1,0 +1,295 @@
+\section{Simulating the whole record from a prefix}\label{sec:whole}\ReaderFocus{thm:whole}
+
+Suppose we keep all $n$ letters and want to make a decision that
+would ordinarily require an infinite record. How well can one
+simulation serve every such decision? For independent identically
+distributed observations, Axelrod et al.\ \cite[Section~3]{axelrod}
+describe the cost of simulating a larger finite sample in terms of
+Le Cam distance. Here the target is an entire one-sided path, and
+the observations can be dependent.
+
+Let $P_\xi$ range over a nonempty family of path laws on a common
+alphabet of finite size $a$. Write $P_{\xi,n}$ for the law of the
+prefix $W_n$ of length $n\ge1$. Put
+\[
+ d_n=\inf_K\sup_\xi\operatorname{TV}(KP_{\xi,n},P_\xi).
+\]
+A kernel $K$ assigns a path law to each word. It may redraw even
+the first $n$ letters. Write $d_n^{\rm keep}$ for the infimum when
+the output must begin with the input. Truncation simulates the prefix
+exactly in the other direction. Any decision with loss in $[0,1]$
+made on simulated data changes risk by at most the simulation error
+under each parameter.
+
+\begin{theorem}\label{thm:whole}
+Consider a nonempty family of stationary laws $P_\xi$ on a common
+finite alphabet of size $a$, each of real Hankel rank at most the
+positive integer $r$. The following are equivalent.
+\begin{enumerate}
+\item $d_n\le C e^{-cn}$ for every $n\ge1$, for some $C,c>0$.
+\item Only finitely many distinct ergodic components occur in the family.
+\item The joint row space $\sum_\xi V(P_\xi)$ has finite dimension.
+\item $d_n^{\rm keep}\le C e^{-cn}$ for every $n\ge1$, for some $C,c>0$.
+\end{enumerate}
+For each component $\mu_i$ let $h_i(\xi)$ be its weight, zero where
+absent. Under the first condition set
+\[
+ L=2r^2\left\lceil\frac{\log(32r^2)}{c}\right\rceil,
+ \qquad D=a^L.
+\]
+If $h_i,h_j$ are not positive multiples, the length-$L$ marginals
+of $\mu_i,\mu_j$ have total variation distance greater than $1/2$.
+There are at most $r\binom{2D}{D}$ components in all.
+\uses{sec:whole,sec:testing}
+\end{theorem}
+
+A rare component could take a long time to affect the simulation
+error appreciably. We first compare two parameters at unequal prior
+odds. This transfers the exponential bound to the overlap of two
+components, at the price of a possibly large prefactor. A finite
+recurrence then removes the prefactor.
+
+\begin{proof}[Proof of Theorem~\ref{thm:whole}]
+By Lemma~\ref{lem:atoms} each law has at most $r$ components and
+each has rank at most $r$. For any two distinct components choose a
+word on which they differ. Compare its sliding frequency to the
+midpoint of its two probabilities. Under either component the mean
+frequency equals its word probability by stationarity. Lemma~\ref{lem:windows}
+bounds the error exponentially, since the distance from one to the
+remaining spectrum is positive in finite dimension. The probability
+of any error after length $n$ tends to zero by summing the bounds.
+Thus eventual selection of one component separates the two path
+laws. Any finite collection has disjoint sets of full respective
+measure by intersecting these pairwise choices.
+
+Assume the first condition and fix nonproportional $h_i,h_j$.
+Their two columns have a nonzero minor, since otherwise a row
+where $h_i$ is positive would give a constant ratio everywhere.
+Order the two parameters $\xi,\zeta$ so that
+$h_i(\xi)h_j(\zeta)>h_j(\xi)h_i(\zeta)$. Taking
+\[
+ \frac{h_j(\xi)}{h_j(\zeta)}<t<\frac{h_i(\xi)}{h_i(\zeta)}
+\]
+with upper endpoint infinity for a zero denominator makes the
+coefficients of $\mu_i,\mu_j$ in $\nu=P_\xi-tP_\zeta$ respectively
+$\alpha>0$ and $-\beta<0$. For path laws $P,Q$ write
+$O_n(P,Q)=\sum_{|u|=n}\min(P[u],Q[u])$. With full variation norm
+and prefix projection $\nu_n$ we have
+\[
+ 2\min(\alpha,\beta)O_n(\mu_i,\mu_j)
+ \le \|\nu\|-\|\nu_n\|\le 2(1+t)d_n .
+\]
+Indeed the positive and negative parts dominate $\alpha\mu_i$ and
+$\beta\mu_j$ by disjointness for the finitely many components in
+these two laws. Projection loses twice the overlap of the projected
+parts. For the other bound, $\|K\nu_n\|\le\|\nu_n\|$ and the triangle
+inequality bounds $\|\nu-K\nu_n\|$ by $2(1+t)$ times the worst
+simulation error. Take the infimum. Thus the overlap has the same
+exponential upper bound up to a constant.
+
+\emph{Removing the prefactor.}
+Lemma~\ref{lem:separate} below gives the asserted separation at $L$.
+Group the columns by positive proportionality. At any parameter
+where one member has positive weight, all members do, so each group
+has size at most $r$. Take one representative per group. For each
+length-$L$ probability vector $p$ of a representative form the
+tuple $(\lfloor Dp_u\rfloor)_{|u|=L}$. Equal tuples would give
+coordinate differences strictly below $1/D$, hence total variation
+below $1/2$. The tuple entries sum to at most $D$. Adding a slack
+coordinate to make the sum $D$ gives $\binom{2D}{D}$ possible tuples.
+This proves the second condition and the count.
+
+\emph{Recovering the tail.}
+For a finite list, applying the memory argument after
+Theorem~\ref{thm:floor} to the uniform mixture also gives an
+exponentially accurate component classifier, since each individual
+error is at most the list size times the average. For a direct
+construction, run all the pairwise frequency tests
+above and choose a component winning every comparison, with arbitrary
+fallback. A sole component wins automatically. Under each component
+the probability of any wrong comparison involving it is exponentially
+small by a finite union bound, uniformly over this finite list.
+Absorb short lengths into the prefactor. Keep the prefix and sample
+the tail under the chosen component conditional on that prefix,
+using any tail on null cells. On correct selection the simulated and
+true tails can be coupled identically. Averaging over the true
+component gives the fourth condition, which implies the first.
+
+Finally, Lemma~\ref{lem:atoms} identifies the joint row space with
+the sum of the component row spaces. A finite list gives finite
+dimension. In the other direction every finite list of distinct
+components is linearly independent as measures by the disjoint sets
+above, and each component is its own empty row.
+\end{proof}\uses{lem:atoms,lem:windows,lem:separate}
+
+\subsection*{From an exponent to a finite separation length}
+\begin{lemma}\label{lem:separate}
+Let $P,Q$ be any path laws on a common finite alphabet, with real
+Hankel ranks at most $r\ge1$, an integer. If $O_n(P,Q)\le Ce^{-cn}$
+for all $n\ge1$ with $C,c>0$, then $O_L(P,Q)^2\le1/31$ for
+$L=2r^2\lceil\log(32r^2)/c\rceil$.
+\uses{sec:whole}
+\end{lemma}
+\begin{proof}
+Fix a block length $k\ge1$. For each $k$-letter word $w$ take
+$M(w)$ to be the supremum of its conditional probability after
+any positive-probability prefix, including the empty prefix, under
+either law. Then $R=\sum_w M(w)\le2r$. Indeed for one law the
+conditional block vectors are normalized row restrictions and span
+dimension at most $r$. In their compact closure choose a basis
+maximizing absolute determinant in fixed coordinates of the span.
+Replacing one column shows that every conditional vector has
+coefficients of modulus at most one in this basis. The sum of the
+basis vectors therefore dominates every conditional vector
+coordinatewise. Add the two laws' bounds.
+
+For a concatenation $u$ of $j$ blocks let $A(u)$ be the product of
+their $M$ values. Both word probabilities are at most $A(u)$ by the
+chain rule. Set $s_0=1$ and for $j\ge1$ put
+\[
+ s_j=\sum_{|u|=jk,\ A(u)>0}\frac{P[u]Q[u]}{A(u)},
+ \qquad
+ O_{jk}(P,Q)^2\le R^j s_j,\qquad s_j\le O_{jk}(P,Q).
+\]
+Cauchy--Schwarz gives the first bound. Use weights $A(u)$ summing to
+$R^j$ and $\min(P[u],Q[u])^2\le P[u]Q[u]$. The second holds termwise.
+
+The advantage of $s_j$ is that it obeys a linear recurrence.
+On rows viewed as functions of suffixes $v$, the map $f(v)\mapsto
+f(wv)$ appends $w$ to the prefix indexing the row. On the tensor
+product of the two row spaces sum the tensor products of these maps
+for matching $w$, each divided by $M(w)$, omitting zero weights.
+Call the resulting operator $B$. Apply $B^j$ to the tensor of
+empty rows and evaluate both factors at the empty word to obtain
+$s_j$. With $d=r^2$, the adjugate formula for $(I-zB)^{-1}$ therefore
+gives
+\[
+ \sum_{j\ge0}s_jz^j=\frac{N(z)}{F(z)},\qquad
+ \deg N<d,\quad \deg F\le d,\quad F(0)=1
+\]
+after cancellation. Put $q=e^{-ck}$. Since $s_j\le Cq^j$ for
+$j\ge1$, the reduced fraction has no poles in $|z|<1/q$.
+Thus $F$ is a product of $d$ factors $1-\lambda z$ with
+$|\lambda|\le q$, padding with zeros. For coefficients $F_j$ of $F$
+and $H_\ell$ of $1/F$, multiplication of the factors and of the
+geometric series gives
+\[
+ |F_j|\le\binom dj q^j,\qquad
+ |H_\ell|\le\binom{\ell+d-1}{d-1}q^\ell\quad(\ell\ge0).
+\]
+The numerator is the truncation below degree $d$ of the series
+multiplied by $F$. At degree $2d$ this gives
+\[
+ s_{2d}=\sum_{i=0}^{d-1}s_i\sum_{j=0}^{d-i-1}F_j H_{2d-i-j}
+       =-\sum_{i=0}^{d-1}s_i\sum_{j=d-i}^{d}F_j H_{2d-i-j},
+\]
+since the full inner sum is the coefficient of positive degree
+$2d-i$ in $F/F$. Now $2d-i-j\le d$, so the binomial in the
+bound for $H$ is at most $\binom{2d-1}{d-1}$. Using $s_i\le1$,
+\[
+ O_{2kd}(P,Q)^2\le R^{2d} 2^d\binom{2d-1}{d-1}
+ \sum_{i=0}^{d-1}q^{2d-i}
+ \le (32r^2q)^d\frac{q}{1-q}.
+\]
+Taking $k=\lceil\log(32r^2)/c\rceil$ gives $q\le1/(32r^2)$,
+as required.
+\end{proof}\uses{sec:testing}
+
+\subsection*{One decision that measures the simulation error}
+
+For a finite list of components we can certify the cost at every
+length with a single prior and a single loss. The prior must
+distinguish all groups that carry different information about the
+parameter.
+
+\begin{proposition}\label{prop:score}
+Let a nonempty family $P_\xi$ on a common finite alphabet consist
+of mixtures of a fixed finite list of mutually singular path laws.
+Discard unused laws and group laws whose weight functions are
+positive multiples. Write $G$ for the sampled group. If there is
+only one group, both simulation errors vanish. Otherwise there is a
+finitely supported prior $\pi$ giving all groups positive probability
+and distinct posterior vectors $z_g$ for the parameter given $G=g$.
+Set
+\[
+ m=\min_g\Pr_\pi(G=g),\qquad
+ \Delta=\min_{g\ne h}\|z_g-z_h\|_2.
+\]
+For a probability vector $x$ on the prior support use half the
+Brier score $\|x-e_\xi\|_2^2/2$, where $e_\xi$ is the unit vector
+of the true parameter. Take loss zero outside the prior support.
+Let $b_n$ be the excess Bayes risk at $\pi$ of observing $W_n$
+instead of the whole record when actions are restricted to the
+$z_g$. Write $b_n^0$ for the excess with all probability vectors
+allowed. For every $n\ge1$,
+\[
+ b_n^0\le b_n\le d_n\le d_n^{\rm keep}
+ \le \frac{2b_n}{m\Delta^2}\le\frac{4b_n^0}{m\Delta^2}.
+\]
+No stationarity or rank hypothesis is required.
+\uses{sec:whole}
+\end{proposition}
+\begin{proof}
+Within each group the relative weights are fixed. Thus given $G$
+the record law is independent of the parameter. Conversely the whole
+record reveals $G$ almost surely by disjoint full-measure sets.
+For a single group, sample from the common conditional law given the
+prefix. Otherwise write $w_g(\xi)$ for group weights. Choose $\pi$
+charging one parameter witnessing positive weight for each group
+and both rows of one nonzero minor for each pair of group columns.
+Such minors exist by nonproportionality. Then
+$z_g(\xi)=\pi(\xi)w_g(\xi)/\Pr_\pi(G=g)$ are distinct as vectors
+by these minors.
+
+Given $G$ and the prefix the posterior is still $z_G$. Expanding
+the square shows that the full-record optimum in either action
+set is $z_G$, and that the regret of a prefix rule $x$ equals
+$\E_\pi\|x-z_G\|_2^2/2$. The unrestricted optimum is therefore
+the conditional mean of $z_G$ given $W_n$. Trying a conditionally
+independent draw from the law of $z_G$ given $W_n$ doubles the
+mean squared deviation from that mean, proving $b_n\le2b_n^0$.
+Simulation followed by the full-record optimum gives $b_n\le d_n$
+because the loss lies in $[0,1]$.
+
+An optimal restricted rule $z_{\widehat G}$ mistakes the group with
+probability at most $2b_n/\Delta^2$ under $\pi$. Its error conditional
+on any group is therefore at most $2b_n/(m\Delta^2)$, and the
+conditional error is the same under every parameter using that
+group. Keep the prefix and draw the tail conditional on the prefix
+and the guessed group, arbitrarily on impossible pairs. On a correct
+guess the tail can again be coupled exactly, giving the stated bound.
+\end{proof}\uses{sec:whole}
+
+\subsection*{Information left in the tail}
+Under Proposition~\ref{prop:score} with $s\ge2$ groups, write
+$T_n(\rho)$ for the conditional mutual information in nats between
+the parameter and the whole path given $W_n$, under a finite prior
+$\rho$. Since the path reveals $G$ and is independent of the
+parameter given $G$, this is precisely the information in $G$
+given $W_n$. Put $t_n=2b_n/(m\Delta^2)$. For $t_n\le1/2$,
+\[
+ b_n^0\le T_n(\pi)\le\sup_\rho T_n(\rho)
+ \le H_2(t_n)+t_n\log(s-1),
+\]
+where $H_2$ is binary entropy in nats. Indeed $T_n(\pi)$ is the mean
+relative entropy of $z_G$ against its conditional mean given $W_n$.
+Relative entropy dominates half squared Euclidean distance since
+$y\log y$ has second derivative $1/y\ge1$ on $(0,1]$.
+Sum the scalar tangent inequalities, using continuity at zero and
+omitting identically zero coordinates on each prefix cell.
+For the upper bound, the same group rule errs with probability at
+most $t_n$ under every prior. To specify the group given the prefix,
+reveal the error bit and, on error, one of at most $s-1$ alternatives.
+This bounds the conditional group entropy as claimed.
+
+Here $b_n\to0$ since the disjoint sets revealing $G$ can be
+approximated in mixture probability under $\pi$ by unions of prefix
+cylinders, as in Lemma~\ref{lem:atoms}. Taking the first matching
+set with arbitrary fallback makes the error at most the sum of the
+approximation errors. Thus both information quantities and all four
+errors in Proposition~\ref{prop:score} have identical lower exponential
+rates and identical upper exponential rates. Indeed take the limit
+inferior and superior of minus the logarithm divided by $n$, assigning
+infinity at zero, and use $H_2(t_n)=O(t_n^{1-\epsilon})$ for each
+$0<\epsilon<1$ before sending $\epsilon$ to zero. The information
+here concerns the entire remaining path.

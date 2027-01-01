@@ -1,5 +1,9 @@
 # Syntheses and Compressions: changes
 
+## v0.225.0
+
+- The Observer's Arrow of Time. Added bounds on reconstruction from one bit, a fixed test for compression loss and a criterion for simulating entire stationary records from finite prefixes.
+
 ## v0.224.0
 
 - The Observer's Arrow of Time. For two stationary finite-alphabet laws of finite real Hankel rank, minimum equal-prior error approaches half their common ergodic mass exponentially. The chapter compares this limit with reconstruction from the optimal verdict.

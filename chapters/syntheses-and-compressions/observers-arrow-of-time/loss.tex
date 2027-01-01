@@ -1,0 +1,269 @@
+\section{Every one-bit description}\label{sec:loss}\ReaderFocus{thm:loss}
+
+Could a different bit preserve more of the record? For a reversal
+pair the answer depends only on how well one can test from the bit.
+The best bit for testing also gives the smallest reconstruction error.
+The formula below for arbitrary bits is a consequence of Torgersen's
+criterion \cite[Theorems~10 and~15]{torgersen}. Indeed, at prior $t$
+the bit's Bayes error is at most $\min(t,1-t,r)$, where $r$ is its
+minimax error. Subtracting the record error $R(t)$ gives an upper
+bound maximized at $r$ and $1-r$ by symmetry and concavity of $R$.
+As the proof shows, the bit attains its minimax error at one of
+those priors. We also give an explicit decoder.
+
+\begin{lemma}\label{lem:everybit}
+Let $P,Q$ be probability laws on a finite set exchanged by an involution.
+For any randomized bit $B$ of the record let $r(B)$ be the smallest
+maximum of the two conditional error probabilities over randomized
+tests from $B$. Let $\eta(B)$ be the smallest maximum total variation
+error over decoders from $B$ to the record. Write $R(t)$ for optimal
+record error at prior $t$ on $P$, $e=R(1/2)$, and $U$ for the smaller
+posterior under equal priors. With $r=r(B)$,
+\[
+ e\le r\le 1/2,\qquad
+ \eta(B)=r-R(r)=\E(r-U)_+ ,
+\]
+where the expectation uses the equal mixture. Every such $r$ occurs.
+Exactly the bits with $r=e$ minimize $\eta(B)$. For $e>0$ they also
+minimize $\eta(B)/r$. For $e=0$ one has $\eta(B)=r$.
+\uses{sec:simulation}
+\end{lemma}
+\begin{proof}
+Orient the bit as a verdict so that its errors $\alpha$ under $P$
+and $\beta$ under $Q$ sum to at most one. First suppose $\alpha\ge\beta$.
+Change a $Q$ verdict to $P$ with probability
+$(\alpha-\beta)/(1+\alpha-\beta)$. Both errors become
+$x=\alpha/(1+\alpha-\beta)\le1/2$. At prior $1-x$ the original
+verdict and the constant $P$ decision each cost $x$. The other two
+deterministic rules cost $1-x$. Thus $r=x$, since randomization
+cannot lower this average below $x$. If $\beta>\alpha$ exchange the
+laws, obtaining $r=\beta/(1+\beta-\alpha)$ at prior $r$.
+Either way, simulating the record and applying its best test at this
+prior gives $\eta(B)\ge r-R(r)$ by symmetry and the total variation
+bound on changes in error.
+
+For a decoder first equalize the two errors as above. Independently
+draw an orbit of the involution with its common probability under the
+two laws, omitting null orbits. Output a singleton directly. On a
+two-point orbit the conditional laws are opposite binary laws with
+smaller mass $U$, possibly zero. Assign the two points to their more
+likely hypotheses, breaking an equality by either bijection. Use the
+equalized verdict to select a point, mixing in a fair coin until the
+conditional error is $\max(r,U)$. This is possible even at $r=1/2$.
+The conditional total variation cost under either law is $(r-U)_+$,
+also zero on singletons where $U=1/2$. Averaging gives the lower
+bound exactly since $R(r)=\E\min(r,U)$ by the orbit calculation in
+Lemma~\ref{lem:reconstruct}, valid also for $e=0$.
+
+Equal priors force $r\ge e$. Mixing the optimal fair verdict with
+a fair coin realizes the whole interval by the equal-error case.
+Since $\E U=e$, an orbit of positive mass has $U\le e$.
+Its contribution increases strictly for $r>e$, and the others
+are nondecreasing. For positive $r$ the ratio is
+$\E(1-U/r)_+$, also nondecreasing.
+\end{proof}\uses{lem:reconstruct}
+
+\subsection*{The exponent gap without positive predictions}
+
+A zero prediction can rule out one direction altogether. Even when
+both directions allow exactly the same words, the next letter can
+have arbitrarily small conditional probability. We will restrict the
+continuation of a typical prefix to words with frequent returns to
+one fixed block. Each return gives control of the next stretch.
+
+\begin{theorem}\label{thm:loss}
+Let $P$ be a stationary ergodic law on a finite alphabet of finite
+real Hankel rank and $Q$ its distinct time reversal. Write $e_n$
+for optimal equal-prior error on the first $n$ letters and
+$D_n=D(P_n\Vert Q_n)$ in nats. Either $e_n$ vanishes from some length
+on, in which case $\eta(B_n)=r(B_n)$ there for every randomized
+bit $B_n$ of the record, or $e_n>0$ at every length and
+\[
+ 0<b:=\limsup_n \frac{\log(1/e_n)}n
+ <d:=\lim_n\frac{D_n}n\le\infty .
+\]
+In the latter case there is $c>0$ such that for all sufficiently
+large $n$ and every randomized bit $B_n$,
+\[
+ 0\le 1-\frac{\eta(B_n)}{r(B_n)}\le \exp(-cn).
+\]
+Here $r(B_n)$ and $\eta(B_n)$ are the minimax testing and reconstruction
+errors of Lemma~\ref{lem:everybit}.
+\uses{lem:everybit,sec:testing}
+\end{theorem}
+
+For common word support, Benoist, Jak\v{s}i\'c, Pautrat and Pillet
+\cite[Theorem~2.1 and Section~2.6]{bjpp} give the entropy rate and
+typical log likelihood under upper factorization. We give the one-sided
+exponential estimate needed here. The strict inequality concerns
+the upper error exponent and does not assert its convergence.
+
+\begin{proof}
+By Lemma~\ref{lem:atoms}, $Q$ is ergodic of the same rank.
+Theorem~\ref{thm:floor} gives exponentially small $e_n$.
+Disjoint supports stay disjoint on extension, so the first case
+follows from Lemma~\ref{lem:everybit}. Assume henceforth $e_n>0$
+for all $n$. By the same lemma
+\[
+ 1-\frac{\eta(B_n)}{r(B_n)}
+ =\frac{R_n(r(B_n))}{r(B_n)}\le\frac{R_n(e_n)}{e_n}.
+\]
+
+\emph{A finite upper exponent.}
+The probability $z_n=\sum_{|u|=n}P[u]Q[u]$ of equal independent words
+decreases weakly with $n$ and satisfies $0<z_n\le2e_n$.
+On either row space write $T_u\nu=\nu_u$, so $T_{uv}=T_vT_u$.
+Apply the $n$th power of $\sum_x T_x\otimes T_x$ over letters $x$
+to $P\otimes Q$ in $V(P)\otimes V(Q)$. Evaluating both factors
+on the whole space gives $z_n$. Linear dependence of the iterates,
+followed by applying further powers and evaluating, gives a recurrence
+$\sum_{i=0}^j c_i z_{n+i}=0$ for all sufficiently large $n$,
+after dropping initial zero coefficients. Here $c_0\ne0$ and
+$j\ge1$ by positivity. Hence
+$z_n\le(\sum_{i=1}^j |c_i/c_0|)z_{n+1}$ on this tail.
+Iteration gives $b<\infty$.
+
+If the word supports differ, reversal supplies a word $w$ with
+$P[w]>0=Q[w]$. Then $d=\infty$. Testing for an occurrence of $w$
+never errs under $Q$ by stationarity and misses with exponentially
+small probability under $P$ by Lemma~\ref{lem:windows}. At prior
+$e_n$ this bounds $R_n(e_n)/e_n$ as required.
+
+\emph{Common word support.}
+Write $L_n=\log(P_n/Q_n)$ on support. For every supported prefix $u$
+and future event $E$ we have
+\[
+ Q[E\mid u]\le C Q[E]
+\]
+with one finite $C\ge1$. Indeed the conditional future laws have
+variation norm one in the finite-dimensional $V(Q)$, hence bounded
+coordinates in a fixed basis of such laws. Each basis law after $v$
+is dominated by $Q/Q[v]$ by stationarity. Summing absolute bounds
+proves the assertion. In particular $Q[uv]\le C Q[u]Q[v]$.
+Taking logs and using nonnegative mutual information between adjacent
+blocks under $P$ gives $D_{n+k}\ge D_n+D_k-\log C$.
+Repeating blocks of length $k$ with a bounded remainder gives
+$d=\lim_n D_n/n=\sup_{k\ge1}(D_k-\log C)/k$.
+The fair verdict has both errors $e_n$, so data processing gives
+$D_n\ge(1-2e_n)\log((1-e_n)/e_n)$ and $d\ge b>0$.
+
+For each finite $a<d$, choose $k$ and $\epsilon>0$ with
+$(D_k-\log C)/k>a+2\epsilon$. At each of the $k$ offsets partition
+the word into full $k$-blocks and shorter end pieces. The product of
+the $P$ marginals of the pieces divided by $P_n$ has expectation at
+most one under $P$. Except on a set of probability at most
+$k\exp(-n\epsilon)$ all these ratios are at most $\exp(n\epsilon)$.
+Use the upper product bound for $Q_n$ and average the resulting
+log likelihood bounds over offsets. For the letters $X_i$ this gives
+\[
+ L_n\ge \frac1k\sum_{i=1}^{n-k+1}L_k(X_i,\ldots,X_{i+k-1})
+ -(n/k+1)\log C-n\epsilon-O_k(1).
+\]
+Each full window occurs once. Common support bounds the end costs
+at fixed $k$. Extend $L_k$ by zero off support. It is bounded with
+mean $D_k$, so Lemma~\ref{lem:windows} after rescaling gives
+exponentially small $P(L_n<an)$.
+
+When $d=\infty$ we already have $b<d$. For finite $d$ the last
+estimate also gives $L_n/n\to d$ in $P$ probability. Indeed
+$\E_P(-L_n)_+\le\E_P\exp(-L_n)=1$. Splitting at $d-\epsilon$
+therefore bounds $\E_P(d-L_n/n)_+$ by
+$\epsilon+dP(L_n<(d-\epsilon)n)+1/n$.
+Convergence of the means handles the positive deviation.
+
+\emph{Returns to a word of minimum rank.}
+Still assuming finite $d$, choose a nonempty supported word $w$
+minimizing the rank of $T_w$ on $V(P)$. Whenever $wv$ is supported,
+$T_vT_w$ has the same rank as $T_w$, so $T_v$ is injective on
+$\operatorname{im}T_w$. Fix an integer $L\ge|w|$ large enough that
+$\gamma=(\log 2)/L<d$ and the $Q$ probability of missing $w$ in
+$L$ letters is at most $1/(2C)$. This is possible by
+Lemma~\ref{lem:windows} since $Q[w]>0$. For this fixed $L$ there
+is $0<\rho\le1$ such that
+\[
+ \|T_v\nu\|\ge\rho\|\nu\|\qquad
+ (\nu\in\operatorname{im}T_w,\ |v|\le2L,\ P[wv]>0).
+\]
+Use compactness of the variation unit sphere and the finite list of
+injective restrictions.
+
+Call a suffix $y$ good if each full disjoint block of $L$ letters,
+starting at the beginning of $y$, contains $w$ internally. After
+any supported prefix $u$, conditional domination makes the chance
+under $Q$ of a hit in the next block at least $1/2$. Thus a suffix
+of length $\ell$ is good with conditional probability at least
+$2^{-\lfloor\ell/L\rfloor}\ge\exp(-\gamma\ell)$.
+
+Suppose $u$ ends in $w$, $y$ is good and $Q[uy]>0$. Then $P[uy]>0$.
+Cut $y$ just after one occurrence in each complete block. Each piece
+$v$, including the remainder, has length at most $2L$ and starts
+after $w$, so $P[wv]>0$ by stationarity. At each cut the incoming
+prefix row lies in $\operatorname{im}T_w$. Its norm and that of the
+outgoing row are their masses. Multiplying the norm bounds yields
+\[
+ P[y\mid u]\ge\rho^{\lfloor\ell/L\rfloor+1}
+ \ge\exp(-K\ell-H),\qquad H=-\log\rho,\quad K=H/L .
+\]
+
+\emph{Paying for the suffix.}
+Choose $K/(K+d)<s<1$, $m=\lfloor sn\rfloor$ and $\ell=n-m$.
+Let $A_m$ consist of supported prefixes ending in $w$ with
+$|L_m/m-d|\le\epsilon$. Their $P$ mass tends to $P[w]$ by stationarity
+and convergence in probability. For $u\in A_m$ and small enough fixed $\epsilon>0$,
+every good supported continuation satisfies
+\[
+ L_n(uy)\ge(d-\epsilon)m-K\ell-H>0
+\]
+for large $n$, since $Q[y\mid u]\le1$. The overlap thus includes
+their full $Q$ mass, giving
+\[
+ 2e_n\ge P[A_m]\exp(-(d+\epsilon)m-\gamma\ell).
+\]
+Let $\epsilon$ decrease to zero and then $s$ decrease to $K/(K+d)$.
+We obtain $b\le d(K+\gamma)/(K+d)<d$. Only $\gamma$ needed to
+be small. The cost $K$ could be arbitrarily large once $L$ was fixed.
+
+Finally for either finite or infinite $d$ on common support, take
+$b<a<d$. Testing $L_n\ge an$ at prior $e_n$ gives
+\[
+ R_n(e_n)/e_n\le P(L_n<an)+\exp(-an)/e_n
+\]
+by change of measure. Both terms decay exponentially.
+\end{proof}\uses{lem:atoms,thm:floor,lem:everybit,lem:windows}
+
+\subsection*{A mixture with any intermediate limit}
+
+Fix $0<\lambda<1$. Start uniformly on the three residues modulo
+three. With probability $\lambda$ always step by $+1$. Otherwise
+take independent steps with probability $p=9/10$ for $-1$ and
+$q=1/20$ each for $+1$ and $0$. The choice is made once. Keeping
+the choice and current residue gives a stationary six-state Markov
+chain. Its output $P$ has finite rank since conditioning on the
+hidden state spans all predictions by six future laws.
+Reversal negates and reverses the steps, since the final residue
+is uniform independently of them. Both laws give every word positive
+mass. The shift-invariant event of eventually always stepping by
+$+1$ has $P$ probability $\lambda$, so $P$ is nonergodic.
+
+For $N=n-1\ge1$ the events of all positive and all negative steps
+have respective $P$ masses
+\[
+ F_n=\lambda+(1-\lambda)q^N,\qquad G_n=(1-\lambda)p^N .
+\]
+Under $Q$ the masses swap. Both laws give uniform starting residues
+within each event. Elsewhere the sum of smaller masses is bounded
+by the sum of geometric means, at most $(1-\lambda)h^N$ by multiplying
+the single-step sums, where $h=2\sqrt{pq}+q<p$.
+Since eventually $F_n>G_n$, we get $e_n=G_n+O(h^N)$.
+
+At prior $e_n$ the all-positive event contributes
+$\min(F_n,(1-e_n)G_n/e_n)$ to $R_n(e_n)/e_n$. This equals $F_n$
+eventually since $(1-e_n)G_n/e_n\to1>\lambda$. The all-negative
+event contributes at most $G_n$, and the rest at most
+$(1-\lambda)h^N/e_n$. Thus for the optimal verdict with fair ties
+Lemma~\ref{lem:everybit} gives
+\[
+ e_n\longrightarrow0,\qquad
+ \frac{\eta_n}{e_n}=1-\frac{R_n(e_n)}{e_n}\longrightarrow1-\lambda
+\]
+with exponential convergence for each fixed $\lambda$.
