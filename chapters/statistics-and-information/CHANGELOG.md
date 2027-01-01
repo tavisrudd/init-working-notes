@@ -1,5 +1,11 @@
 # Statistics and Information: changes
 
+## v0.221.0
+
+- Added Small Harmonic Moments of Point Clusters. For five centred labelled points in three dimensions with fixed positive probability weights and a locally continuous configuration density positive at zero, the probability that the Frobenius norms of the trace-free second and third moments sum to at most ε is asymptotic to a positive constant times ε^(17/3) as ε tends to zero.
+- Added How Many Thresholds Detect Time Direction? For a dense translation of the d-torus with uniform phase, some set of at most d+1 nested thresholds distinguishes the forward and backward word laws of any given measurable real scalar without almost everywhere reflection symmetry, and this bound is sharp even for smooth scalars.
+- Added Precision from a Window of Coefficients. For N ≥ 2 positive numbers with elementary symmetric sums cⱼ (c₀ = 1, zero extension), fix integers 1 ≤ m ≤ N−1 and L ≥ 1. If r = cₘ₋₁cₘ₊₁/cₘ² ≤ 1/25, exact coefficients within L of m give the log product of the largest m numbers to absolute error at most log(2) times the (L+1)st power of 25r. For each fixed L the worst-case exponent is sharp already at m = 1, N = L+2.
+
 ## v0.220.0
 
 - Added Singular Extremes of Tilted Orthogonal Corners. For a leading p-corner B of Haar O(p+q) with fixed p,q ≥ 1 and determinant weight det(I−B) to power b above −q/2 on positive support, the chapter gives the joint limit of the orthogonal matrix and the inverse (I−B)⁻¹ divided by t when the rth largest singular value of that inverse exceeds t, 1 ≤ r ≤ p, as t tends to infinity.
