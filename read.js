@@ -936,6 +936,22 @@ const formulas = {
     this.observer = new IntersectionObserver(entries => this.set(entries.filter(e => e.isIntersecting).map(e => e.target)), {root: $('#paper'), rootMargin: '900px 0px'});
     for (const unit of this.waiting) this.observer.observe(unit);
     addEventListener('beforeprint', () => this.set(this.units));
+    // The fonts and the width of the pane decide which displays are too wide.
+    const all = () => this.fit([...article.querySelectorAll('.display')]);
+    let width = $('#paper').clientWidth;
+    new ResizeObserver(() => {
+      const now = $('#paper').clientWidth;
+      if (now && now !== width) { width = now; requestAnimationFrame(all); }
+    }).observe($('#paper'));
+    // WebKit does not say when a font of a later formula has arrived, so the usual ones come now.
+    Promise.all(['KaTeX_Main', 'bold 16px KaTeX_Main', 'italic 16px KaTeX_Math', 'KaTeX_AMS', 'KaTeX_Size1', 'KaTeX_Size2', 'KaTeX_Size3', 'KaTeX_Size4']
+      .map(font => document.fonts.load(font.includes('px') ? font : '16px ' + font).catch(() => {}))).then(() => requestAnimationFrame(all));
+    document.fonts.ready.then(all);
+  },
+  /* Let a display scroll sideways only if it is wider than the text. Read all widths before the first change. */
+  fit(displays) {
+    const wide = displays.map(display => display.scrollWidth > display.clientWidth + 1);
+    displays.forEach((display, k) => { if (display.classList.contains('wide') !== wide[k]) display.classList.toggle('wide', wide[k]); });
   },
   set(units) {
     const batch = units.filter(unit => this.waiting.has(unit));
@@ -952,6 +968,7 @@ const formulas = {
       this.waiting.delete(unit);
       for (const tex of unit.querySelectorAll('.tex')) tex.outerHTML = this.result.formula(tex.dataset.formula);
     }
+    this.fit(batch.flatMap(unit => unit.matches('.display') ? [unit] : [...unit.querySelectorAll('.display')]));
     if (anchor) paper.scrollTop += anchor.getBoundingClientRect().top - offset;
   },
   /* Everything in an element, before it is copied. */

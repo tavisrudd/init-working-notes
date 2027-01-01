@@ -4,7 +4,8 @@
 .num {margin-right:.15em}
 
 /* The window holds the head and the panes, as in the main Reader (papers/site/readers/desk.css). */
-.book {position:fixed;inset:0;display:flex;flex-direction:column;--edge:clamp(14px,2.4vw,34px)}
+html:has(.book) {overflow:hidden}
+.book {position:fixed;inset:0;height:100dvh;overflow:hidden;display:flex;flex-direction:column;--edge:clamp(14px,2.4vw,34px)}
 .book-bar {display:flex;align-items:center;gap:2em;padding:12px var(--edge);background:var(--paper)}
 .book-bar .brand {font-size:21px;flex:none}
 .book-bar .overview {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font-size:1.06rem}
@@ -110,7 +111,9 @@
 .run {font-weight:600}
 .up {font-style:normal}
 .sc {font-variant:small-caps}
-.display {margin:.9em 0;overflow-x:auto;overflow-y:hidden;padding:.15em 0}
+/* Only a display that is too wide scrolls (formulas.fit() in read.js). On iOS hundreds of scrolling boxes make the chapter slow. */
+.display {display:flow-root;margin:.9em 0;padding:.15em 0}
+.display.wide,.citation-copy .display {overflow-x:auto;overflow-y:hidden}
 p+.display,.display+p {margin-top:.6em}
 .display .katex-display {margin:0}
 .words {margin:0 2em}
@@ -155,13 +158,13 @@ figcaption b {color:var(--ink);font-weight:600}
   .stackToggle svg {pointer-events:none}
   .stackToggle[aria-expanded=false] path:last-child {display:none}
   #desk {--split:50%}
-  /* The chapter repaints by itself, whether the companion is there or not. */
-  #manuscript {overflow:clip}
-  #paper {contain:paint}
+  #desk[data-layout=stack] #manuscript {overflow:clip}
+  #desk[data-layout=stack] #paper {contain:paint}
   .theorem {padding:.6em .8em}
 }
 @media print {
-  .book {position:static;display:block}
+  html:has(.book) {overflow:visible}
+  .book {position:static;display:block;height:auto;overflow:visible}
   .book-bar,.tools,#divider,#companion,.actions,.near {display:none !important}
   #desk,#manuscript,#paper {display:block;overflow:visible}
 }
