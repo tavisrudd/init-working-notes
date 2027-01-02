@@ -15,22 +15,7 @@ NATIVE = ROOT.parent / "native-experiments"
 MD = MarkdownIt("commonmark", {"html":False}).enable("table")
 
 
-def measurements(study):
-    values = defaultdict(list)
-    if study.special:
-        for row in DATA["cases"]:
-            if row["inputs"][0] != study.special:
-                continue
-            n = row["inputs"][1 if study.special==4 else 3]
-            for arm, samples in zip("ab",zip(*row["elapsed_ns"]),strict=True):
-                values[str(n),arm] = [v/row["calls"]/1e6 for v in samples]
-    else:
-        path = NATIVE/study.slug/("compare.csv" if study.slug=="phasors" else "time.csv")
-        with path.open() as stream:
-            for row in csv.DictReader(stream):
-                values[row["case"],row["method"]].append(int(row["ns"])/1e6)
-    return values
-
+from pages import measurements, timing_delta, headline
 
 def chart(study):
     samples = measurements(study)
@@ -44,7 +29,7 @@ def chart(study):
         points.append([label,*times])
         cells="".join(f'<td data-label="{escape(name)}">{time(v[1])}<small>{time(v[0])} – {time(v[2])}</small></td>'
                       for name,v in zip([blue,red],times))
-        table.append(f'<tr><th scope="row">{escape(label)}</th>{cells}<td data-label="Rounds">{len(a)}</td></tr>')
+        table.append(f'<tr><th scope="row">{escape(label)}</th>{cells}<td data-label="Median difference">{timing_delta(*times)}</td><td data-label="Rounds">{len(a)}</td></tr>')
     packed=escape(json.dumps(points,separators=(",",":")),quote=True)
     return f"""<section class="measure" aria-labelledby="native">
 <div class="chart-title"><div><div class="kicker">Single core · Native measurements</div>
@@ -55,7 +40,7 @@ def chart(study):
 <p>{escape(study.note)}</p>
 <details open><summary>Median and full range</summary>
 <div class="scroll" tabindex="0" role="region" aria-label="Timing comparison"><table>
-<thead><tr><th scope="col">{escape(study.problem)}</th><th scope="col">{escape(blue)}</th><th scope="col">{escape(red)}</th><th scope="col">Rounds</th></tr></thead>
+<thead><tr><th scope="col">{escape(study.problem)}</th><th scope="col">{escape(blue)}</th><th scope="col">{escape(red)}</th><th scope="col">Median difference</th><th scope="col">Rounds</th></tr></thead>
 <tbody>{''.join(table)}</tbody></table></div></details></section>"""
 
 
@@ -133,7 +118,7 @@ def detail(study):
     return frame(study.title,f"""
 <div class="overview"><div><div class="eyebrow"><a href="index.html#native-studies">Native studies</a> · {escape(study.topic)}</div>
 <h1>{escape(study.title)}</h1><p class="lead">{escape(study.takeaway)}</p></div>
-<aside class="highlight"><strong>{escape(study.featured)}</strong><span>{escape(study.unit)}</span>
+<aside class="highlight">{headline(study)}<p>{escape(study.featured)} {escape(study.unit)}</p>
 <p><a href="#files">Source and evidence ↓</a></p></aside></div>
 {chart(study)}{report(study)}""")
 

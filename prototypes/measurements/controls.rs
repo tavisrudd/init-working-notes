@@ -1,8 +1,8 @@
 // Integer cutoffs for the same ordered two-binomial experiment.
 #[allow(dead_code)]
 #[path = "rope.rs"]
-mod rope;
-fn score(a: f64, b: f64, n: f64, lr: bool) -> f64 {
+pub mod rope;
+pub fn score(a: f64, b: f64, n: f64, lr: bool) -> f64 {
     let delta = 0.01;
     let mut l = 0.;
     let mut h = 1. - delta;

@@ -59,15 +59,16 @@
     if (task===0) {
       const {h,b,r,min}=scoreRanks(x,y,t), j=Math.max(h,r);
       out=bars([["Harmonic rank",h],["Bonferroni rank",b],["Race bound rank",r]],num,"Descending ranks.");
-      decision("Largest certified rank", j ? num(j) : "No finite cutoff",
-        `At ${100-t}% coverage the harmonic rule first gives a finite cutoff with <b>${num(min)}</b> observations. Bonferroni needs <b>${num(Math.ceil(100*x/t)-1)}</b>. A larger rank gives a smaller or equal cutoff.`);
+      const other=Math.ceil(100*x/t)-1;
+      decision("Harmonic vs Bonferroni · observations to first finite cutoff", min===other?"Equal":pct(Math.abs(min/other-1))+(min<other?" fewer":" more"),
+        `Largest certified rank now: ${j||"none"}. At ${100-t}% coverage the harmonic rule first gives a finite cutoff with <b>${num(min)}</b> observations. Bonferroni needs <b>${num(Math.ceil(100*x/t)-1)}</b>. A larger rank gives a smaller or equal cutoff.`);
     } else if (task===1) {
       const n=x*y, p=y===1?1:n-2, q=y===1?1:n-y-1;
       const a=Math.floor((200*q+t*(n*q+p)-100*p)/(200*q));
       const prev=(u,v)=>Math.floor(Math.max(0,t*v-100*u)*(n+1)/(200*v));
       const b=Math.max(prev(2*(x-1),x*(y+1)),prev(y-1,y*(x+1)));
       out=bars([["Finite-sample rank",a],["Earlier rank",b]]);
-      decision(num(n)+" observations",a ? "Rank "+num(a) : "Whole line",
+      decision(num(n)+" observations",a&&!b?"Finite vs unbounded":a?"Rank "+num(a)+" vs "+num(b):"Both unbounded",
         `At ${100-t}% coverage, ${b ? "the earlier correction certifies rank "+num(b) : "the earlier correction certifies only the whole line"}. ${a ? "Use the lower and upper endpoints "+num(a)+" places in from each end, counting from one." : "Neither bound yields a finite interval."}`);
     } else if (task===2) {
       const w=graph[x], cycle=w.length===4;
@@ -79,12 +80,12 @@
       const a=expected(false),b=expected(true);
       out=bars([[names[0],a],[names[1],b]],v=>v.toFixed(4),"Expected matched weight.");
       const delta=(a-b)/b;
-      decision("Expected matched weight",Math.abs(delta)<1e-10?"Tie":(delta>0?"+":"−")+pct(Math.abs(delta)),
+      decision("Expected matched weight",Math.abs(delta)<1e-10?"Tie":pct(Math.abs(delta))+(delta>0?" more":" less"),
         `Relative to the shared clocks. The weights run along the ${cycle?"cycle":"path"} in order. The calculation sums the exact edge marginals. Run the simulation to see sampling variation.`);
     } else if (task===3) {
       const draws=(x-1)**2, queries=x*(x-1)/2;
       out=bars([[names[0],queries],[names[1],draws]],num,"Expected paid queries.");
-      decision("Expected query reduction",pct((draws-queries)/draws),
+      decision("Paid queries vs querying every draw",pct((draws-queries)/draws)+" fewer",
         `Both rules draw ${num(draws)} pairs on average. The probability of returning the first candidate is 4/${x+3}, or ${pct(4/(x+3))}.`);
     }
     el("diagram").innerHTML=out;
@@ -130,7 +131,9 @@
         const output=explain([x,y],data.answers);
         cancel();
         el("live").replaceChildren();
-        for (const sentence of [output,...summary.map((v,i)=>names[i]+" · "+ms(v[2])+" median ("+ms(v[0])+" – "+ms(v[4])+")")]) {
+        const ratio=summary[0][2]/summary[1][2];
+        const diff=Number.isFinite(ratio)&&ratio>0?names[0]+" vs "+names[1]+" · "+pct(Math.abs(ratio-1))+(ratio<=1?" less":" more")+" median time":"Below clock resolution";
+        for (const sentence of [diff,output,...summary.map((v,i)=>names[i]+" · "+ms(v[2])+" median ("+ms(v[0])+" – "+ms(v[4])+")")]) {
           const line=document.createElement("p"); line.textContent=sentence; el("live").append(line);
         }
         el("live").hidden=false;

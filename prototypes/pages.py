@@ -1,5 +1,6 @@
 """Render the public demonstration index and experiment pages."""
-import argparse
+import argparse, csv
+from collections import defaultdict
 from html import escape
 import json
 from pathlib import Path
@@ -42,36 +43,115 @@ def frame(title, main, index=False):
 """
 
 
+def measurements(study):
+    values = defaultdict(list)
+    if study.special:
+        for row in DATA["cases"]:
+            if row["inputs"][0] != study.special:
+                continue
+            n = row["inputs"][1 if study.special==4 else 3]
+            for arm, samples in zip("ab",zip(*row["elapsed_ns"]),strict=True):
+                values[str(n),arm] = [v/row["calls"]/1e6 for v in samples]
+    else:
+        path = NATIVE/study.slug/("compare.csv" if study.slug=="phasors" else "time.csv")
+        with path.open() as stream:
+            for row in csv.DictReader(stream):
+                values[row["case"],row["method"]].append(int(row["ns"])/1e6)
+    return values
+
+
+
+NATIVE=ROOT.parent/"native-experiments"
+
+def timing_delta(a,b):
+    ratio=a[1]/b[1]
+    overlap=max(a[0],b[0])<=min(a[2],b[2])
+    if abs(ratio-1)<.0005:return 'Equal within 0.05%'
+    amount=(f'{abs(1-ratio):.1%} {"less" if ratio<1 else "more"} time' if .5<ratio<2
+            else f'{1/ratio:,.1f}× faster' if ratio<1 else f'{ratio:,.1f}× as long')
+    return f'<b class="{"blue" if ratio<1 else "red"}">{amount}</b>'+(' · ranges overlap' if overlap else '')
+
+context={
+'attention':'1,024 queries after 100,000 edits',
+'filter':'1,024 steps · 384 states',
+'word-risk':'28 symbols · pair 2',
+'overlap':'65,536 buckets · estimates can differ',
+'network':'32 links · greedy costs more in 77 of 192 fixtures overall',
+'duels':'64× strength · simulated oracle',
+'randomization':'120 units · 8 grids',
+'reconstruction':'1,024 trials · verification only',
+'phasors':'50 copies each · one prime',
+'laplace':'Log support 24 · local time only',
+'quadrature':'6,384 vs 17,023 nodes · different workloads',
+'fixed-overlap':'131,072 buckets · simulated keys',
+'channels':'65,536 decisions',
+}
+def pair(study):
+    left,blue,right,red=study.arms
+    key=study.rows[-1][0]
+    p,q=key if isinstance(key,tuple) else (key,key)
+    samples=measurements(study)
+    a,b=([min(v),median(v),max(v)] for v in (samples[p,left],samples[q,right]))
+    return a,b
+
+def gain(study):
+    a,b=pair(study)
+    return b[1]/a[1]
+
+def headline(study):
+    a,b=pair(study)
+    _,blue,_,red=study.arms
+    return (f'<strong>{timing_delta(a,b)}</strong>'
+            f'<span>{escape(blue)} · {time(a[1])}</span><span>vs {escape(red)} · {time(b[1])}</span>'
+            f'<span>{context[study.slug]}</span>')
+
+LIVE=[
+    ('87.5% fewer observations','40 harmonic vs 319 Bonferroni · 90% coverage'),
+    ('Finite vs unbounded','Rank 2 vs 0 · 95% coverage'),
+    ('4.41% more to 1.16% less','Expected weight vs shared clocks · cycle to path'),
+    ('49.2% fewer calls','2,016 vs 3,969 · 64 candidates'),
+]
+
+def agreement_speed():
+    _,grids=json.loads((ROOT/'measurements/scaling.json').read_text())
+    assert grids[34]['title'].startswith('Bayesian agreement')
+    return grids[34]['ratio'][-1]
+
 def home():
     items = []
-    for i, case in enumerate(EXPERIMENTS):
+    for rank,i in enumerate([0,3,1,2],1):
+        case=EXPERIMENTS[i]
         items.append(f"""<a class="entry live-entry" href="{case['slug']}.html">
-<span class="number">{i+1:02d}</span>
+<span class="number">{rank:02d}</span>
 <div><span class="kicker">{case['topic']} · {case['code']}</span>
-<h2>{case['title']}</h2><p>{case['takeaway']}</p></div>
-<div class="highlight"><strong>{case['featured']}</strong><span>{case['unit']}</span></div>
+<h2>{case['title']}</h2></div>
+<div class="highlight"><strong>{LIVE[i][0]}</strong><span>{LIVE[i][1]}</span></div>
 <span class="go" aria-hidden="true">↗</span></a>""")
     native=[]
-    for i,study in enumerate(STUDIES,1):
+    ordered=sorted(STUDIES,key=lambda x:(x.slug=='quadrature',-gain(x)))
+    assert [x.slug for x in ordered[:2]]==['fixed-overlap','laplace']
+    for i,study in enumerate(ordered,1):
         native.append(f"""<a class="entry native-entry" href="native-{study.slug}.html">
 <span class="number">{i:02d}</span>
 <div><span class="kicker">{escape(study.topic)} · Native</span>
-<h2>{escape(study.title)}</h2><p>{escape(study.takeaway)}</p></div>
-<div class="highlight"><strong>{escape(study.featured)}</strong><span>{escape(study.unit)}</span></div>
+<h2>{escape(study.title)}</h2><p class="result">{escape(study.featured)} {escape(study.unit)}</p></div>
+<div class="highlight">{headline(study)}</div>
 <span class="go" aria-hidden="true">↗</span></a>""")
     return frame("Algorithm experiments", f"""
-<div class="overview">
-<div><div class="eyebrow">Working Notes · Experiments</div>
-<h1>Algorithms from the Working Notes</h1>
-<p class="lead">Compare time, accuracy and resource use on fixed inputs. Explore 27 scaling studies and a live Bayesian calculator alongside the original native measurements and four browser experiments.</p>
-<p class="jump"><a href="scaling.html">27 scaling studies →</a> <a href="split-test.html">Bayesian A/B test →</a></p>
-<p class="jump"><a href="#native-studies">{len(STUDIES)} native studies ↓</a> <a href="#live-studies">4 live experiments ↓</a></p></div>
-<aside><b>How to read the comparisons</b>
-<p><span class="blue">●</span> The featured method and <span class="red">◆</span> its comparison share a timing chart. Check which costs are included. A faster method can have higher error or return a different answer.</p>
-<a href="method.html">Clocks, checks and source code →</a></aside>
+<div class="eyebrow">Working Notes · Algorithm experiments</div>
+<h1>Where the algorithms save time</h1>
+<div class="leaders">
+<a href="native-fixed-overlap.html"><strong>{gain(ordered[0]):.0f}× faster</strong><b>Simulating overlap</b><span>Geometric skips vs scanning random keys · 131,072 buckets</span></a>
+<a href="native-laplace.html"><strong>{gain(ordered[1]):.0f}× faster</strong><b>Laplace recovery</b><span>Two batches vs one · local computation at log support 24</span></a>
+<a href="scaling.html#s34"><strong>{agreement_speed():.1f}× faster</strong><b>Bayesian agreement</b><span>Interval vs frontier · 65,536 states on a uniform path</span></a>
 </div>
-<h2 class="collection" id="native-studies">Native studies</h2>
-<div class="entries">{''.join(native)}</div>
+<p class="jump"><a href="scaling.html">27 scaling studies →</a> <a href="split-test.html">Bayesian A/B test →</a> <a href="#live-studies">4 live experiments ↓</a> <a href="method.html">Timing method →</a></p>
+<h2 class="collection" id="native-studies">Native studies by speedup</h2>
+<p>Median time at the displayed size. Select a study for its scaling curve.</p>
+<div class="entries">{''.join(native[:-1])}</div>
+<h2 class="collection">How sample size affects runtime</h2>
+<p>The same method runs on two different workloads.</p>
+<div class="entries">{native[-1]}</div>
 <h2 class="collection" id="live-studies">Live experiments</h2>
 <div class="entries">{''.join(items)}</div>""",True)
 
@@ -100,12 +180,10 @@ def chart(i,case):
         label=GRAPH[key] if case["line"] is None else format(key,",")
         pairs = [[t/row['calls']/1e6 for t in r] for r in zip(*row['elapsed_ns'])]
         a,b = [[min(s),median(s),max(s)] for s in pairs]
-        ratio=b[1]/a[1]
-        verdict="Overlap" if max(a[0],b[0])<=min(a[2],b[2]) else ("Featured" if ratio>1 else "Comparison")
         rows.append([label,a,b])
         def cell(v,label):
             return f'<td data-label="{label}">{time(v[1])}<small>{time(v[0])} – {time(v[2])}</small></td>'
-        table.append(f'<tr><th scope="row">{label}</th>{cell(a,case["left"])}{cell(b,case["right"])}<td data-label="Ratio">{ratio:.2f}×</td><td data-label="Faster">{verdict}</td></tr>')
+        table.append(f'<tr><th scope="row">{label}</th>{cell(a,case["left"])}{cell(b,case["right"])}<td data-label="Median difference">{timing_delta(a,b)}</td></tr>')
     assert rows
     packed=escape(json.dumps(rows,separators=(",",":")),quote=True)
     return f"""<section class="measure" aria-labelledby="native">
@@ -113,12 +191,12 @@ def chart(i,case):
 <div class="switch" role="group" aria-label="Time units"><button aria-pressed="true" id="relative">Relative</button><button aria-pressed="false" id="absolute">Time</button></div></div>
 <p class="fixture">{case['fixture']}</p>
 <div class="legend"><span class="blue">● {case['left']}</span><span class="red">◆ {case['right']}</span></div>
-<div id="plot" data-series="{packed}"></div><p id="scale-note"></p>
+<p class="delta-key">Median time for {case["left"]} compared with {case["right"]}</p><div id="plot" data-series="{packed}"></div><p id="scale-note"></p>
 <p>{case['result']}</p>
 <details open><summary>All native times</summary>
 <div class="scroll" tabindex="0" role="region" aria-label="Recorded times">
-<table><thead><tr><th>{case['scale']}</th><th>{case['left']}</th><th>{case['right']}</th><th>Ratio</th><th>Faster</th></tr></thead><tbody>{''.join(table)}</tbody></table></div>
-<p class="note">Medians and full ranges over eight alternating rounds. Ratio = comparison time divided by featured time. Overlap means the ranges intersect. Times include synthetic input generation. These fixed runs are independent of the live controls above.</p>
+<table><thead><tr><th>{case['scale']}</th><th>{case['left']}</th><th>{case['right']}</th><th>Median difference</th></tr></thead><tbody>{''.join(table)}</tbody></table></div>
+<p class="note">Medians and full ranges over eight alternating rounds. Differences compare the first method with the second. Times include synthetic input generation. These fixed runs are independent of the live controls above.</p>
 <a href="method.html">Machine and timing method</a> · <a href="native.json">All samples</a></details></section>"""
 
 

@@ -165,3 +165,28 @@ the winning schedules. Floating point results may differ in the final
 digits across systems. Sections 03 and 04 use separate recorded simulation
 and design tables. Only the calculator recomputes posterior probabilities
 from the counts entered by the reader.
+
+### Refined schedules and decision timings
+
+The 51-rate screen also admits a finer search over 28,413 schedules per
+method at 3,000 per arm. The two finalists were checked on 48 further
+baselines. Means use equal weights at no lift and a three-point lift.
+The [results](measurements/fine.csv) include both early stop probabilities.
+The coarse schedules in the selector remain available for comparison.
+
+After running control-run above, reproduce the finer search and independent
+no-launch tail check in measurements with the same Python environment.
+
+```sh
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+for script in fine.py tail-check.py; do
+  uv run --offline --no-project --python 3.12 --with numpy==2.2.6 --with scipy==1.15.3 python -B "$script"
+done
+cmp fine.csv ~/.cache/working-notes/sequential/fine.csv
+./timing-run
+```
+
+The timing runner writes a new timing.csv in the same cache on CPU 4.
+The site uses the recorded [eight rounds](measurements/timing.csv).
+Both rules classify the same 1,024 pairs per size. Lookup uses 512
+batches. Table construction writes to caller-provided storage.

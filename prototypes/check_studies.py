@@ -25,6 +25,17 @@ with sync_playwright() as p:
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.on('console',lambda m:errors.append(m.text[:140]) if 'Content Security Policy' in m.text else None)
         page.goto((root/'index.html').as_uri())
+        assert page.locator('.leaders strong').all_text_contents()==['508× faster','155× faster','46.5× faster']
+        urls=page.locator('.entry').evaluate_all('links=>links.map(l=>l.href)')
+        assert len(urls)==17
+        for url in urls:
+            page.goto(url)
+            assert page.locator('#plot svg').count()
+            assert page.locator('td[data-label="Median difference"]').count()
+            for width in [360,1170]:
+                page.set_viewport_size({'width':width,'height':850})
+                assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),url
+        page.goto((root/'index.html').as_uri())
         page.click('a[href="scaling.html"]')
         page.wait_for_selector('#studies a')
         assert not errors,errors
@@ -65,9 +76,9 @@ with sync_playwright() as p:
             toggle(page,[['#bar div','backgroundColor'],['#labels div','color']])
             assert page.input_value('#sa')=='432'
             for button in page.locator('#presets button').all():button.click()
-            for panel in ['training','selection','mid','refit','stress']:
+            for panel in ['screen','extra','training','selection','mid','refit','stress']:
                 page.select_option('#panel',panel)
-                assert page.locator('#matched tr').count()==3
+                assert page.locator('#matched tr').count()==(2 if panel in ['screen','extra'] else 3)
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             page.select_option('#plan','gentler')
             assert '95.79%' in page.inner_text('#power')
