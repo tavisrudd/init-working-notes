@@ -116,7 +116,7 @@ def report(study):
 
 def detail(study):
     return frame(study.title,f"""
-<div class="overview"><div><div class="eyebrow"><a href="index.html#native-studies">Native studies</a> · {escape(study.topic)}</div>
+<div class="overview"><div><div class="eyebrow"><a href="index.html#native-studies">Experiments</a> · {escape(study.topic)}</div>
 <h1>{escape(study.title)}</h1><p class="lead">{escape(study.takeaway)}</p></div>
 <aside class="highlight">{headline(study)}<p>{escape(study.featured)} {escape(study.unit)}</p>
 <p><a href="#files">Source and evidence ↓</a></p></aside></div>

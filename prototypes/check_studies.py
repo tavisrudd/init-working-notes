@@ -25,7 +25,17 @@ with sync_playwright() as p:
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.on('console',lambda m:errors.append(m.text[:140]) if 'Content Security Policy' in m.text else None)
         page.goto((root/'index.html').as_uri())
-        assert page.locator('.leaders strong').all_text_contents()==['508× faster','155× faster','46.5× faster']
+        assert page.locator('.speedups strong').all_text_contents()==['508× faster','155× faster','46.5× faster']
+        for width in [360,390,768,1170]:
+            page.set_viewport_size({'width':width,'height':850})
+            for plain in [False,True]:
+                page.evaluate("off=>{for(const sheet of document.styleSheets)sheet.disabled=off}",plain)
+                for link in page.locator('.speedups a').all():
+                    lines=[t for t in link.inner_text().splitlines() if t.strip()]
+                    assert len(lines)>=4 and lines[0].endswith('faster'),lines
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth") or plain
+        page.evaluate("()=>{for(const sheet of document.styleSheets)sheet.disabled=false}")
+        assert page.locator('#native-studies .entry').count()==12
         urls=page.locator('.entry').evaluate_all('links=>links.map(l=>l.href)')
         assert len(urls)==17
         for url in urls:

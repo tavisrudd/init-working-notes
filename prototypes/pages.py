@@ -30,7 +30,7 @@ def frame(title, main, index=False):
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="{PORTFOLIO}assets/fonts.css">
 <link rel="stylesheet" href="../site.css">
-<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="lab.css{'?v=0.233.2' if index else ''}">
 <script src="../site.js"></script>{files}
 </head><body>
 <header><div class="bar">
@@ -101,8 +101,8 @@ def gain(study):
 def headline(study):
     a,b=pair(study)
     _,blue,_,red=study.arms
-    return (f'<strong>{timing_delta(a,b)}</strong>'
-            f'<span>{escape(blue)} · {time(a[1])}</span><span>vs {escape(red)} · {time(b[1])}</span>'
+    return (f'<strong>{timing_delta(a,b)}</strong>\n'
+            f'<span>{escape(blue)} · {time(a[1])}</span>\n<span>vs {escape(red)} · {time(b[1])}</span>\n'
             f'<span>{context[study.slug]}</span>')
 
 LIVE=[
@@ -125,7 +125,8 @@ def home():
 <span class="number">{rank:02d}</span>
 <div><span class="kicker">{case['topic']} · {case['code']}</span>
 <h2>{case['title']}</h2></div>
-<div class="highlight"><strong>{LIVE[i][0]}</strong><span>{LIVE[i][1]}</span></div>
+<div class="highlight"><strong>{LIVE[i][0]}</strong>
+<span>{LIVE[i][1]}</span></div>
 <span class="go" aria-hidden="true">↗</span></a>""")
     native=[]
     ordered=sorted(STUDIES,key=lambda x:(x.slug=='quadrature',-gain(x)))
@@ -133,22 +134,37 @@ def home():
     for i,study in enumerate(ordered,1):
         native.append(f"""<a class="entry native-entry" href="native-{study.slug}.html">
 <span class="number">{i:02d}</span>
-<div><span class="kicker">{escape(study.topic)} · Native</span>
+<div><span class="kicker">{escape(study.topic)}</span>
 <h2>{escape(study.title)}</h2><p class="result">{escape(study.featured)} {escape(study.unit)}</p></div>
 <div class="highlight">{headline(study)}</div>
 <span class="go" aria-hidden="true">↗</span></a>""")
     return frame("Algorithm experiments", f"""
 <div class="eyebrow">Working Notes · Algorithm experiments</div>
 <h1>Where the algorithms save time</h1>
-<div class="leaders">
-<a href="native-fixed-overlap.html"><strong>{gain(ordered[0]):.0f}× faster</strong><b>Simulating overlap</b><span>Geometric skips vs scanning random keys · 131,072 buckets</span></a>
-<a href="native-laplace.html"><strong>{gain(ordered[1]):.0f}× faster</strong><b>Laplace recovery</b><span>Two batches vs one · local computation at log support 24</span></a>
-<a href="scaling.html#s34"><strong>{agreement_speed():.1f}× faster</strong><b>Bayesian agreement</b><span>Interval vs frontier · 65,536 states on a uniform path</span></a>
-</div>
-<p class="jump"><a href="scaling.html">27 scaling studies →</a> <a href="split-test.html">Bayesian A/B test →</a> <a href="#live-studies">4 live experiments ↓</a> <a href="method.html">Timing method →</a></p>
-<h2 class="collection" id="native-studies">Native studies by speedup</h2>
-<p>Median time at the displayed size. Select a study for its scaling curve.</p>
-<div class="entries">{''.join(native[:-1])}</div>
+<ul class="speedups">
+<li><a href="native-fixed-overlap.html">
+<strong>{gain(ordered[0]):.0f}× faster</strong><br>
+<b>Simulating overlap</b><br>
+<span>Geometric skips vs direct scan<br>131,072 buckets · simulated keys</span>
+</a></li>
+<li><a href="native-laplace.html">
+<strong>{gain(ordered[1]):.0f}× faster</strong><br>
+<b>Laplace recovery</b><br>
+<span>Two batches vs one<br>Log support 24 · local time</span>
+</a></li>
+<li><a href="scaling.html#s34">
+<strong>{agreement_speed():.1f}× faster</strong><br>
+<b>Bayesian agreement</b><br>
+<span>Interval vs frontier<br>65,536 states · uniform path</span>
+</a></li>
+</ul>
+<ul class="experiment-links">
+<li><a href="scaling.html">27 scaling studies&nbsp;→</a></li>
+<li><a href="split-test.html">Bayesian A/B test&nbsp;→</a></li>
+<li><a href="#live-studies">4 live experiments&nbsp;↓</a></li>
+<li><a href="method.html">Timing method&nbsp;→</a></li>
+</ul>
+<div id="native-studies" class="entries">{''.join(native[:-1])}</div>
 <h2 class="collection">How sample size affects runtime</h2>
 <p>The same method runs on two different workloads.</p>
 <div class="entries">{native[-1]}</div>
@@ -223,7 +239,7 @@ def method():
 <div class="eyebrow"><a href="index.html">Experiments</a> / Method</div>
 <article><h1>What the clocks measure</h1>
 <p class="lead">Compare measurements within one study. Check the input size, output and timing boundary before interpreting a ratio. The blue circle marks the featured method. A rust diamond marks its comparison.</p>
-<h2>Native studies</h2>
+<h2>How to read the timing charts</h2>
 <p>The <a href="index.html#native-studies">recorded studies</a> use pinned native runs. Each chart reports one elapsed time per batch or call as labelled. Switch to relative time to divide both medians by the first. The whiskers span all rounds. These ranges measure timing variation, not statistical uncertainty.</p>
 <p>See each study for the cost of setup, the source of its inputs and the guarantees required from each implementation. An estimate with a larger error, a partial decision and an exact solver perform different work. The quadrature chart compares the same procedure at two sample sizes. External package measurements have their own replay commands.</p>
 <p>Eleven studies share a <a href="../native-experiments/README.md">native replay guide</a>. The fixed-load sketch and backup-channel examples use the shared harness below.</p>
