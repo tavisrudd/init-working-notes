@@ -556,6 +556,7 @@ def render(old=''):
         '<div class="actions">'
         f'<a href="./">← All {len(catalog)} chapters</a>'
         '<a href="theorems.html">Search the table of theorems →</a>'
+        '<a href="prototypes/">Algorithm experiments →</a>'
         f'<a href="{SITE}papers/">Browse finished preprints →</a>'
         '</div>\n'
         '<form hidden id="bounds-filters" class="bounds-filters" role="search">\n'

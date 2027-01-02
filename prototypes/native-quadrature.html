@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' https://tavisrudd.github.io/math-papers-summary/assets/; font-src 'self' https://tavisrudd.github.io/math-papers-summary/assets/; img-src 'self' data:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Positive quadrature after node loss · Working Notes</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://tavisrudd.github.io/math-papers-summary/assets/fonts.css">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="lab.css">
+<script src="../site.js"></script><script defer src="lab.js"></script>
+</head><body>
+<header><div class="bar">
+<a class="brand" aria-label="Hard Problems over Hidden Structure" href="https://tavisrudd.github.io/math-papers-summary/"><span>Hard Problems</span><em>Hidden Structure</em></a>
+<nav aria-label="Working Notes"><a href="../">Working Notes</a><a href="../bounds.html">Bounds</a><a href="../theorems.html">Theorems</a><a href="index.html" aria-current="true">Experiments</a></nav>
+<button id="theme" aria-label="Switch colour theme">◐ Carbon</button></div></header>
+<main class="lab">
+<div class="overview"><div><div class="eyebrow"><a href="index.html#native-studies">Native studies</a> · Numerical integration</div>
+<h1>Positive quadrature after node loss</h1><p class="lead">Separate a proof of infeasibility from a positive numerical solution and an unresolved case.</p></div>
+<aside class="highlight"><strong>327 / 384</strong><span>cases decided before the LP</span>
+<p><a href="#files">Source and evidence ↓</a></p></aside></div>
+<section class="measure" aria-labelledby="native">
+<div class="chart-title"><div><div class="kicker">Single core · Native measurements</div>
+<h2 id="native">Degree and sample sizes</h2></div>
+<div class="switch" role="group" aria-label="Time units"><button aria-pressed="false" id="relative">Relative</button><button aria-pressed="true" id="absolute">Time</button></div></div>
+<div class="legend"><span class="blue">● Smaller sample</span><span class="red">◆ Larger sample</span></div>
+<div id="plot" data-series="[[&quot;k=16 \u00b7 129 / 343 nodes&quot;,[0.022061,0.022247000000000003,0.022572],[1.69113,1.696234,1.701378]],[&quot;k=32 \u00b7 322 / 858 nodes&quot;,[0.063759,0.064029,0.068237],[7.082281,7.0865295,7.109252]],[&quot;k=64 \u00b7 919 / 2,450 nodes&quot;,[0.211924,0.222479,0.272357],[39.337698,39.3729685,39.396207]],[&quot;k=256 \u00b7 6,384 / 17,023 nodes&quot;,[0.229086,0.23742200000000002,0.28473],[129.893973,135.970655,140.849587]]]"></div><p id="scale-note"></p>
+<p>These are different sample sizes, not competing methods. Smaller samples fail the gap test quickly. Batches contain 32 instances through degree 64 and four at 256.</p>
+<details open><summary>Median and full range</summary>
+<div class="scroll" tabindex="0" role="region" aria-label="Timing comparison"><table>
+<thead><tr><th scope="col">Degree and sample sizes</th><th scope="col">Smaller sample</th><th scope="col">Larger sample</th><th scope="col">Rounds</th></tr></thead>
+<tbody><tr><th scope="row">k=16 · 129 / 343 nodes</th><td data-label="Smaller sample">22.25 µs<small>22.06 µs – 22.57 µs</small></td><td data-label="Larger sample">1.696 ms<small>1.691 ms – 1.701 ms</small></td><td data-label="Rounds">8</td></tr><tr><th scope="row">k=32 · 322 / 858 nodes</th><td data-label="Smaller sample">64.03 µs<small>63.76 µs – 68.24 µs</small></td><td data-label="Larger sample">7.087 ms<small>7.082 ms – 7.109 ms</small></td><td data-label="Rounds">8</td></tr><tr><th scope="row">k=64 · 919 / 2,450 nodes</th><td data-label="Smaller sample">222.48 µs<small>211.92 µs – 272.36 µs</small></td><td data-label="Larger sample">39.373 ms<small>39.338 ms – 39.396 ms</small></td><td data-label="Rounds">8</td></tr><tr><th scope="row">k=256 · 6,384 / 17,023 nodes</th><td data-label="Smaller sample">237.42 µs<small>229.09 µs – 284.73 µs</small></td><td data-label="Larger sample">135.971 ms<small>129.894 ms – 140.850 ms</small></td><td data-label="Rounds">8</td></tr></tbody></table></div></details></section><article class="record"><h2>Study and controls</h2><p>Can the retained nodes integrate every trigonometric polynomial through
+degree k with positive weights? A surviving gap strictly longer than
+1/(k+1) rules this out by the <a href="https://github.com/tavisrudd/random-circle-quadrature">sign test</a>.
+The largest gap exposed by h erasures is the largest sum of h+1
+consecutive spacings. The solver deletes the h interior nodes of a
+maximizing arc. Only the negative result witnesses failure of robustness
+against arbitrary erasures. Finding weights after that attack answers
+one specific deletion pattern.</p>
+<h2>Native decisions versus a blind linear program</h2>
+<p>For 384 fixed cases the integer gap test rejected 186. The iterative
+solver returned 141 positive weight sets. All 327 decisions agreed
+with a numerical LP. Of the other 57, the LP found 54 feasible.
+A small enough gap alone never counts as success.</p>
+<table>
+<thead>
+<tr>
+<th>Degree</th>
+<th>Losses</th>
+<th>Nodes</th>
+<th>Native ms for 32</th>
+<th>Rejected</th>
+<th>Weights</th>
+<th>Unresolved</th>
+<th>LP ms for 32</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Degree">16</td>
+<td data-label="Losses">4</td>
+<td data-label="Nodes">129</td>
+<td data-label="Native ms for 32">0.022</td>
+<td data-label="Rejected">32</td>
+<td data-label="Weights">0</td>
+<td data-label="Unresolved">0</td>
+<td data-label="LP ms for 32">240</td>
+</tr>
+<tr>
+<td data-label="Degree">16</td>
+<td data-label="Losses">4</td>
+<td data-label="Nodes">343</td>
+<td data-label="Native ms for 32">1.70</td>
+<td data-label="Rejected">0</td>
+<td data-label="Weights">31</td>
+<td data-label="Unresolved">1</td>
+<td data-label="LP ms for 32">428</td>
+</tr>
+<tr>
+<td data-label="Degree">32</td>
+<td data-label="Losses">5</td>
+<td data-label="Nodes">322</td>
+<td data-label="Native ms for 32">0.064</td>
+<td data-label="Rejected">32</td>
+<td data-label="Weights">0</td>
+<td data-label="Unresolved">0</td>
+<td data-label="LP ms for 32">1188</td>
+</tr>
+<tr>
+<td data-label="Degree">32</td>
+<td data-label="Losses">5</td>
+<td data-label="Nodes">858</td>
+<td data-label="Native ms for 32">7.09</td>
+<td data-label="Rejected">0</td>
+<td data-label="Weights">31</td>
+<td data-label="Unresolved">1</td>
+<td data-label="LP ms for 32">2320</td>
+</tr>
+<tr>
+<td data-label="Degree">64</td>
+<td data-label="Losses">8</td>
+<td data-label="Nodes">919</td>
+<td data-label="Native ms for 32">0.222</td>
+<td data-label="Rejected">32</td>
+<td data-label="Weights">0</td>
+<td data-label="Unresolved">0</td>
+<td data-label="LP ms for 32">9871</td>
+</tr>
+<tr>
+<td data-label="Degree">64</td>
+<td data-label="Losses">8</td>
+<td data-label="Nodes">2450</td>
+<td data-label="Native ms for 32">39.37</td>
+<td data-label="Rejected">0</td>
+<td data-label="Weights">31</td>
+<td data-label="Unresolved">1</td>
+<td data-label="LP ms for 32">15090</td>
+</tr>
+</tbody>
+</table>
+<p>The native clock includes copying precomputed points, sorting,
+erasure search and any weight solve. It reuses scratch. A returned
+weight vector has positive finite entries and maximum absolute residual
+below 1e-10. Python independently checks all such vectors with direct
+trigonometric calls to 2e-10. These are numerical witnesses. There is
+no interval proof for a positive floating-point solution.</p>
+<p>The LP clock begins with the retained nodes. It includes construction,
+conversion and a SciPy HiGHS interior point solve minimizing the largest
+absolute Fourier residual with nonnegative weights of unit sum. A
+solver error triggers dual simplex and both times are counted. One
+case needed the retry. The LP uses 1e-8 as numerical acceptance
+threshold. Its column sums individual timings from one pass, unlike
+the repeated native median. It solves a more general optimization
+problem and is the fallback. For 2450 nodes the single unresolved
+case alone cost another 529 ms by LP.</p>
+<h2>Scaling and replay</h2>
+<p>For a finite reference size solve x−h+h log(h/x)=log k with x&gt;h,
+using x=log k at zero losses. Multiply kx by the displayed percentage
+and round up. This reference scale is not an exact finite threshold.
+The sweep draws 1024 seeded sets of 52-bit turns per size and loss
+budget. At degree 256 and 16 erasures, a fatal gap occurred in 1024,
+878 and 0 sets at 6384, 8512 and 12767 points respectively. Weight
+attempts cover only unscreened cases among the first 32 seeds through
+degree 64 and four seeds above. The solver corrects Voronoi weights by
+conjugate gradients with up to eight reweightings and 80 steps each.
+An unsuccessful correction returns unresolved.</p>
+<p>Run the parent replay for the native study. From this directory use
+Python 3.12 with NumPy 2.2.6 and SciPy 1.15.3 for the paired control.</p>
+<pre><code class="language-sh">sha256sum -c control.sha256
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 taskset -c 2 python3 -B control.py
+</code></pre>
+<h2>Rust heap requests</h2>
+<p>512 sorted angles and order eight. The solve reuses the prepared workspace.</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Requests</th>
+<th>Bytes requested</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Operation">Prepare</td>
+<td data-label="Requests">7</td>
+<td data-label="Bytes requested">82,328</td>
+</tr>
+<tr>
+<td data-label="Operation">Solve</td>
+<td data-label="Requests">0</td>
+<td data-label="Bytes requested">0</td>
+</tr>
+</tbody>
+</table>
+<p>This separate run counts Rust allocation requests for each listed operation. The byte total excludes the stack and counts the full new size on reallocation. Zero applies only to the measured call with its inputs ready. <a href="../native-experiments/allocations.rs">Audit source</a> · <a href="../native-experiments/allocations.csv">All counts</a> · <a href="../native-experiments/allocations.sha256">Checksums</a></p>
+
+<h2 id="files">Source and evidence</h2><p>AMD Ryzen AI 9 HX 370 w/ Radeon 890M · Rust 1.100.0 · <a href='../native-experiments/README.md'>Native replay guide</a> · <a href='../native-experiments/replay.py'>Replay script</a></p><p class="files"><a href="../native-experiments/quadrature/README.md">README.md</a><a href="../native-experiments/quadrature/time.csv">time.csv</a><a href="../native-experiments/quadrature/result.csv">result.csv</a><a href="../native-experiments/quadrature/manifest.json">manifest.json</a><a href="../native-experiments/quadrature/main.rs">main.rs</a><a href="../native-experiments/quadrature/bench.rs">bench.rs</a><a href="../native-experiments/quadrature/tests.rs">tests.rs</a><a href="../native-experiments/quadrature/control.csv">control.csv</a><a href="../native-experiments/quadrature/control.py">control.py</a><a href="../native-experiments/quadrature/control.sha256">control.sha256</a><a href="../native-experiments/quadrature/gaps.rs">gaps.rs</a><a href="../native-experiments/quadrature/pair.rs">pair.rs</a><a href="../native-experiments/quadrature/study.json">study.json</a><a href="../native-experiments/quadrature/weights.rs">weights.rs</a></p></article></main>
+<footer><a href="index.html">All experiments</a><a href="README.md">Reproduction guide</a><a href="../about.html">About the notes</a></footer>
+</body></html>

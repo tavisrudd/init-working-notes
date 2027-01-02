@@ -25,7 +25,7 @@ def readme(volume, parts, text):
     headings = {part.name: f'Part {letter(volume, part.name)}. {part.meta["title"]}' for part in parts}
     chapters_in = lambda n: f'{n} chapter' + ('' if n == 1 else 's')
     blocks['files'] = (f'**[Read the notes online →]({PAGES})** · **[Search the table of theorems]({PAGES}theorems.html)** · '
-                       f'**[Algorithmic and complexity bounds]({PAGES}bounds.html)**\n\n') + ''.join(
+                       f'**[Algorithmic and complexity bounds]({PAGES}bounds.html)** · **[Algorithm experiments]({PAGES}prototypes/)**\n\n') + ''.join(
         f'- **[{headings[part.name]}]({PAGES}#{part_id(volume, part)})** · {chapters_in(len(part.chapters))}'
         + ('\n' if part.name == SYNTHESIS else f' · [PDF]({PAGES}{part.name}.pdf)\n')
         for part in parts) + f'\n{chapters_in(sum(len(part.chapters) for part in parts))} in all.\n'
@@ -125,6 +125,7 @@ def index_page(volume, parts):
         '<div class="actions">'
         '<a href="theorems.html">Search the table of theorems →</a>'
         '<a href="bounds.html">Algorithmic &amp; complexity bounds →</a>'
+        '<a href="prototypes/">Algorithm experiments →</a>'
         f'<a href="{PREPRINTS}">Browse the finished preprints →</a>'
         '</div>\n'
         '<p class="note-banner"><strong>More than 100 finished preprints are published separately.</strong> '

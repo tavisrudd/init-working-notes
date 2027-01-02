@@ -1,0 +1,176 @@
+"""Render the public demonstration index and experiment pages."""
+import argparse
+from html import escape
+import json
+from pathlib import Path
+import re
+from statistics import median
+
+from cases import EXPERIMENTS
+from native_cases import STUDIES
+
+ROOT = Path(__file__).resolve().parent
+DATA = json.loads((ROOT/"native.json").read_text())
+PORTFOLIO = "https://tavisrudd.github.io/math-papers-summary/"
+GRAPH = ["2 · 1 · 2", "1 · 1 · 1", "1 · 10 · 1", "3 · 1 · 3 · 1"]
+CHAPTERS = {code:slug for code, slug in re.findall(r'data-code="([^"]+)"[^>]*?data-slug="([^"]+)"',
+                                                   (ROOT.parent/"index.html").read_text())}
+
+
+def frame(title, main, index=False):
+    files = "" if index or 'id="plot"' not in main else '<script defer src="lab.js"></script>'
+    return f"""<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' {PORTFOLIO}assets/; font-src 'self' {PORTFOLIO}assets/; img-src 'self' data:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>{escape(title)} · Working Notes</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="{PORTFOLIO}assets/fonts.css">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="lab.css">
+<script src="../site.js"></script>{files}
+</head><body>
+<header><div class="bar">
+<a class="brand" aria-label="Hard Problems over Hidden Structure" href="{PORTFOLIO}"><span>Hard Problems</span><em>Hidden Structure</em></a>
+<nav aria-label="Working Notes"><a href="../">Working Notes</a><a href="../bounds.html">Bounds</a><a href="../theorems.html">Theorems</a><a href="index.html" aria-current="{'page' if index else 'true'}">Experiments</a></nav>
+<button id="theme" aria-label="Switch colour theme">◐ Carbon</button></div></header>
+<main class="lab">{main}</main>
+<footer><a href="index.html">All experiments</a><a href="README.md">Reproduction guide</a><a href="../about.html">About the notes</a></footer>
+</body></html>
+"""
+
+
+def home():
+    items = []
+    for i, case in enumerate(EXPERIMENTS):
+        items.append(f"""<a class="entry live-entry" href="{case['slug']}.html">
+<span class="number">{i+1:02d}</span>
+<div><span class="kicker">{case['topic']} · {case['code']}</span>
+<h2>{case['title']}</h2><p>{case['takeaway']}</p></div>
+<div class="highlight"><strong>{case['featured']}</strong><span>{case['unit']}</span></div>
+<span class="go" aria-hidden="true">↗</span></a>""")
+    native=[]
+    for i,study in enumerate(STUDIES,1):
+        native.append(f"""<a class="entry native-entry" href="native-{study.slug}.html">
+<span class="number">{i:02d}</span>
+<div><span class="kicker">{escape(study.topic)} · Native</span>
+<h2>{escape(study.title)}</h2><p>{escape(study.takeaway)}</p></div>
+<div class="highlight"><strong>{escape(study.featured)}</strong><span>{escape(study.unit)}</span></div>
+<span class="go" aria-hidden="true">↗</span></a>""")
+    return frame("Algorithm experiments", f"""
+<div class="overview">
+<div><div class="eyebrow">Working Notes · Experiments</div>
+<h1>Algorithms from the Working Notes</h1>
+<p class="lead">Compare time, accuracy and resource use on fixed inputs. Each native study includes the Rust source, measurements and limits. Four examples also run in your browser.</p>
+<p class="jump"><a href="#native-studies">{len(STUDIES)} native studies ↓</a> <a href="#live-studies">4 live experiments ↓</a></p></div>
+<aside><b>How to read the comparisons</b>
+<p><span class="blue">●</span> The featured method and <span class="red">◆</span> its comparison share a timing chart. Check which costs are included. A faster method can have higher error or return a different answer.</p>
+<a href="method.html">Clocks, checks and source code →</a></aside>
+</div>
+<h2 class="collection" id="native-studies">Native studies</h2>
+<div class="entries">{''.join(native)}</div>
+<h2 class="collection" id="live-studies">Live experiments</h2>
+<div class="entries">{''.join(items)}</div>""",True)
+
+
+def controls(case):
+    result = []
+    for i,(label,choices,default) in enumerate(case['controls']):
+        options = []
+        for item in choices:
+            value, text = item if isinstance(item,tuple) else (item,format(item,','))
+            options.append(f'<option value="{value}"{" selected" if value==default else ""}>{text}</option>')
+        result.append(f'<label>{label}<select id="q{i}">{"".join(options)}</select></label>')
+    return ''.join(result)
+
+
+def time(ms):
+    return f"{ms*1000:,.2f} µs" if ms<1 else f"{ms:,.3f} ms"
+
+
+def chart(i,case):
+    rows, table = [], []
+    for row in DATA["cases"]:
+        if row["inputs"][0] != i:
+            continue
+        key=row["inputs"][1] if case["line"] is None else row["inputs"][case["line"]+1]
+        label=GRAPH[key] if case["line"] is None else format(key,",")
+        pairs = [[t/row['calls']/1e6 for t in r] for r in zip(*row['elapsed_ns'])]
+        a,b = [[min(s),median(s),max(s)] for s in pairs]
+        ratio=b[1]/a[1]
+        verdict="Overlap" if max(a[0],b[0])<=min(a[2],b[2]) else ("Featured" if ratio>1 else "Comparison")
+        rows.append([label,a,b])
+        def cell(v,label):
+            return f'<td data-label="{label}">{time(v[1])}<small>{time(v[0])} – {time(v[2])}</small></td>'
+        table.append(f'<tr><th scope="row">{label}</th>{cell(a,case["left"])}{cell(b,case["right"])}<td data-label="Ratio">{ratio:.2f}×</td><td data-label="Faster">{verdict}</td></tr>')
+    assert rows
+    packed=escape(json.dumps(rows,separators=(",",":")),quote=True)
+    return f"""<section class="measure" aria-labelledby="native">
+<div class="chart-title"><div><div class="kicker">Native Rust · recorded on one core</div><h2 id="native">Elapsed time by input</h2></div>
+<div class="switch" role="group" aria-label="Time units"><button aria-pressed="true" id="relative">Relative</button><button aria-pressed="false" id="absolute">Time</button></div></div>
+<p class="fixture">{case['fixture']}</p>
+<div class="legend"><span class="blue">● {case['left']}</span><span class="red">◆ {case['right']}</span></div>
+<div id="plot" data-series="{packed}"></div><p id="scale-note"></p>
+<p>{case['result']}</p>
+<details open><summary>All native times</summary>
+<div class="scroll" tabindex="0" role="region" aria-label="Recorded times">
+<table><thead><tr><th>{case['scale']}</th><th>{case['left']}</th><th>{case['right']}</th><th>Ratio</th><th>Faster</th></tr></thead><tbody>{''.join(table)}</tbody></table></div>
+<p class="note">Medians and full ranges over eight alternating rounds. Ratio = comparison time divided by featured time. Overlap means the ranges intersect. Times include synthetic input generation. These fixed runs are independent of the live controls above.</p>
+<a href="method.html">Machine and timing method</a> · <a href="native.json">All samples</a></details></section>"""
+
+
+def detail(i,c):
+    ref=f'../chapter/{CHAPTERS[c["code"]]}/' if c['code'] in CHAPTERS else c.get('ref')
+    assert ref, c["code"]
+    return frame(c["title"],f"""
+<div class="eyebrow"><a href="index.html">Experiments</a> / {c['topic']} · {c['code']}</div>
+<h1>{c['title']}</h1><p class="lead">{c['intro']}</p>
+<noscript>Enable JavaScript for the live controls. The measurements and methods below are available without it.</noscript>
+<section id="experiment" data-task="{i}" aria-label="Interactive comparison">
+<div class="controls">{controls(c)}<button id="reset">Reset</button></div>
+<div class="outcome" aria-live="polite"><div id="diagram"></div><div id="decision"><p>{c['takeaway']}</p></div></div>
+<div class="run"><button id="run">Run in this browser</button><div id="status" role="status">WebAssembly · runs locally</div></div>
+<div id="live" hidden></div></section>
+<div class="guide"><div><h2>How the comparison works</h2><p>{c['method']}</p><p>{c['example']}</p>
+<p class="source"><a href="{ref}">Read the result · {c['code']} ↗</a> · <a href="{c['src']}">Rust source</a></p>
+</div><aside><b>Limits</b><p>{c['limit']}</p></aside></div>
+{chart(i,c)}""")
+
+
+def method():
+    return frame("Measurement method",f"""
+<div class="eyebrow"><a href="index.html">Experiments</a> / Method</div>
+<article><h1>What the clocks measure</h1>
+<p class="lead">Compare measurements within one study. Check the input size, output and timing boundary before interpreting a ratio. The blue circle marks the featured method. A rust diamond marks its comparison.</p>
+<h2>Native studies</h2>
+<p>The <a href="index.html#native-studies">recorded studies</a> use pinned native runs. Each chart reports one elapsed time per batch or call as labelled. Switch to relative time to divide both medians by the first. The whiskers span all rounds. These ranges measure timing variation, not statistical uncertainty.</p>
+<p>See each study for the cost of setup, the source of its inputs and the guarantees required from each implementation. An estimate with a larger error, a partial decision and an exact solver perform different work. The quadrature chart compares the same procedure at two sample sizes. External package measurements have their own replay commands.</p>
+<p>Eleven studies share a <a href="../native-experiments/README.md">native replay guide</a>. The fixed-load sketch and backup-channel examples use the shared harness below.</p>
+<h2>Shared Rust measurements</h2>
+<p>One logical CPU ({DATA['core']}) on an {escape(DATA['cpu'])}, Linux {DATA['platform']}. The compiler was {DATA['rust']}, optimization level 3, targeting the native CPU. These are standalone implementations. They use fixed-size scratch arrays.</p>
+<p>The timer includes generating the input, executing the chosen algorithm and writing four 64-bit words in memory. It excludes compilation, process startup, text output and correctness checks. The two versions warm up once. Their execution order reverses on each of eight rounds. Each plotted point is the median time per call. Whiskers span the full range. When the ranges overlap we leave speed undecided.</p>
+<h2>In your browser</h2>
+<p>A dedicated worker loads the WebAssembly module only when you run an example. No observations leave your browser. Five rounds alternate the two methods after a warm-up. The time includes reading each answer through the WebAssembly interface. It excludes loading and compiling the module and rendering the page. Your machine, browser and timer resolution affect the result. Native timings are kept separate.</p>
+<h2>Checks and interpretation</h2>
+<p>The order-statistic controls must agree with sorting. The matching rules can differ, so simulated means are checked against exact probabilities. The two duel simulations must agree on pair draws and how often the first label wins. Repetition measures timing variability on one input, not uncertainty in the underlying statistical model.</p>
+<p class="source"><a href="README.md">Replay guide</a> · <a href="replay.py">Build and check</a> · <a href="timing.rs">Native timer</a> · <a href="tests.rs">Checks</a> · <a href="native.json">Raw timings</a> · <a href="hashes.json">File hashes</a></p>
+</article>""")
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--check',action='store_true')
+    args=parser.parse_args()
+    pages={"index":home(),"method":method()}
+    for i,c in enumerate(EXPERIMENTS):
+        pages[c["slug"]]=detail(i,c)
+    for slug,html in pages.items():
+        path=ROOT/(slug+".html")
+        if args.check:
+            if html!=path.read_text():
+                raise SystemExit(f"Stale {path.name}")
+        else:
+            path.write_text(html)
+    print(len(pages),"pages")

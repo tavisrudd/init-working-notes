@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' https://tavisrudd.github.io/math-papers-summary/assets/; font-src 'self' https://tavisrudd.github.io/math-papers-summary/assets/; img-src 'self' data:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Minimum-cost networks after link failures · Working Notes</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://tavisrudd.github.io/math-papers-summary/assets/fonts.css">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="lab.css">
+<script src="../site.js"></script><script defer src="lab.js"></script>
+</head><body>
+<header><div class="bar">
+<a class="brand" aria-label="Hard Problems over Hidden Structure" href="https://tavisrudd.github.io/math-papers-summary/"><span>Hard Problems</span><em>Hidden Structure</em></a>
+<nav aria-label="Working Notes"><a href="../">Working Notes</a><a href="../bounds.html">Bounds</a><a href="../theorems.html">Theorems</a><a href="index.html" aria-current="true">Experiments</a></nav>
+<button id="theme" aria-label="Switch colour theme">◐ Carbon</button></div></header>
+<main class="lab">
+<div class="overview"><div><div class="eyebrow"><a href="index.html#native-studies">Native studies</a> · Procurement</div>
+<h1>Minimum-cost networks after link failures</h1><p class="lead">Find the cheapest links that survive two failures and measure what a greedy rule leaves on the table.</p></div>
+<aside class="highlight"><strong>192 / 192</strong><span>optimum prices matched HiGHS</span>
+<p><a href="#files">Source and evidence ↓</a></p></aside></div>
+<section class="measure" aria-labelledby="native">
+<div class="chart-title"><div><div class="kicker">Single core · Native measurements</div>
+<h2 id="native">Links with two allowed failures</h2></div>
+<div class="switch" role="group" aria-label="Time units"><button aria-pressed="false" id="relative">Relative</button><button aria-pressed="true" id="absolute">Time</button></div></div>
+<div class="legend"><span class="blue">● Exact search</span><span class="red">◆ Greedy</span></div>
+<div id="plot" data-series="[[&quot;12&quot;,[0.008676,0.008741,0.016832],[0.003166,0.003271,0.004208]],[&quot;16&quot;,[0.047278,0.0631625,0.076793],[0.008756,0.009642999999999999,0.010389]],[&quot;20&quot;,[0.164065,0.1913065,0.199301],[0.018684,0.02141,0.025518]],[&quot;24&quot;,[0.981898,0.9967005,1.017104],[0.039423,0.0461565,0.048991]],[&quot;28&quot;,[1.612622,1.6265135000000002,1.70843],[0.06983,0.07629749999999999,0.078757]],[&quot;32&quot;,[12.119944,12.228576,14.699457],[0.158114,0.16658,0.174595]]]"></div><p id="scale-note"></p>
+<p>Times cover 16 networks. Greedy is faster. It costs more on 77 of the 192 one- and two-loss fixtures.</p>
+<details open><summary>Median and full range</summary>
+<div class="scroll" tabindex="0" role="region" aria-label="Timing comparison"><table>
+<thead><tr><th scope="col">Links with two allowed failures</th><th scope="col">Exact search</th><th scope="col">Greedy</th><th scope="col">Rounds</th></tr></thead>
+<tbody><tr><th scope="row">12</th><td data-label="Exact search">8.74 µs<small>8.68 µs – 16.83 µs</small></td><td data-label="Greedy">3.27 µs<small>3.17 µs – 4.21 µs</small></td><td data-label="Rounds">12</td></tr><tr><th scope="row">16</th><td data-label="Exact search">63.16 µs<small>47.28 µs – 76.79 µs</small></td><td data-label="Greedy">9.64 µs<small>8.76 µs – 10.39 µs</small></td><td data-label="Rounds">12</td></tr><tr><th scope="row">20</th><td data-label="Exact search">191.31 µs<small>164.06 µs – 199.30 µs</small></td><td data-label="Greedy">21.41 µs<small>18.68 µs – 25.52 µs</small></td><td data-label="Rounds">12</td></tr><tr><th scope="row">24</th><td data-label="Exact search">996.70 µs<small>981.90 µs – 1.017 ms</small></td><td data-label="Greedy">46.16 µs<small>39.42 µs – 48.99 µs</small></td><td data-label="Rounds">8</td></tr><tr><th scope="row">28</th><td data-label="Exact search">1.627 ms<small>1.613 ms – 1.708 ms</small></td><td data-label="Greedy">76.30 µs<small>69.83 µs – 78.76 µs</small></td><td data-label="Rounds">8</td></tr><tr><th scope="row">32</th><td data-label="Exact search">12.229 ms<small>12.120 ms – 14.699 ms</small></td><td data-label="Greedy">166.58 µs<small>158.11 µs – 174.59 µs</small></td><td data-label="Rounds">8</td></tr></tbody></table></div></details></section><article class="record"><h2>Study and controls</h2><p>Each priced link joins two sites. Choose a minimum-cost set that stays
+connected after any one or two link failures. This is the graphic
+special case of <a href="https://github.com/tavisrudd/surviving-multiple-losses">Surviving Multiple Losses</a>.
+The benchmark uses explicit graph cuts. The general subspace algorithm
+in the paper has a different complexity bound.</p>
+<h2>Decisions and costs</h2>
+<p>The native optimum matched a zero-gap HiGHS integer program on all
+192 generated instances. Removing links from highest price downward
+when feasible cost more in 77 cases. In 16 instances with 32 links and
+one allowed failure, optimal costs summed to 3916 against 4208 for
+reverse deletion. With two failures the totals were 7999 and 8341.</p>
+<table>
+<thead>
+<tr>
+<th>Sites</th>
+<th>Links</th>
+<th>Losses</th>
+<th>Exact ms</th>
+<th>Exhaustive ms</th>
+<th>SciPy MILP ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Sites">7</td>
+<td data-label="Links">20</td>
+<td data-label="Losses">1</td>
+<td data-label="Exact ms">0.078</td>
+<td data-label="Exhaustive ms">186.14</td>
+<td data-label="SciPy MILP ms">83.63</td>
+</tr>
+<tr>
+<td data-label="Sites">7</td>
+<td data-label="Links">20</td>
+<td data-label="Losses">2</td>
+<td data-label="Exact ms">0.191</td>
+<td data-label="Exhaustive ms">34.08</td>
+<td data-label="SciPy MILP ms">172.93</td>
+</tr>
+<tr>
+<td data-label="Sites">10</td>
+<td data-label="Links">32</td>
+<td data-label="Losses">1</td>
+<td data-label="Exact ms">2.35</td>
+<td data-label="Exhaustive ms">—</td>
+<td data-label="SciPy MILP ms">174.16</td>
+</tr>
+<tr>
+<td data-label="Sites">10</td>
+<td data-label="Links">32</td>
+<td data-label="Losses">2</td>
+<td data-label="Exact ms">12.23</td>
+<td data-label="Exhaustive ms">—</td>
+<td data-label="SciPy MILP ms">369.78</td>
+</tr>
+</tbody>
+</table>
+<p>Each row covers 16 different instances. The native clocks include
+generation, sorting, cut construction and solving. The SciPy clock
+starts from the recorded edges and includes a fresh cut matrix and
+a binary HiGHS solve with Python dispatch. Values are medians of three
+batch sums for that control. For comparison, greedy took only 0.167 ms
+per 16 in the last row. The search is an option when optimality matters.</p>
+<h2>Exact checks and scale limits</h2>
+<p>Any partition must have at least one more crossing link than the failure
+budget. Conversely disconnection after losses would exhibit a violating
+cut. Search branches on a cheap link in a tight cut and commits all
+remaining choices if a cut requires each. A lower bound sums the cheapest
+outstanding requirements only for cuts with disjoint remaining links.</p>
+<p>Synthetic instances start with two parallel copies of a ring and add
+random links. Prices are integers from 1 to 100. All generated instances
+are feasible. An infeasible example and comparisons against removing
+links explicitly are in the tests. Every reported solution also undergoes
+direct connectivity checks after every permitted failure set. Exhaustive
+subset enumeration checks the price through 20 links. The Python program
+fixes the other endpoint convention for cuts and independently checks
+feasibility and price.</p>
+<p>Explicit cuts are exponential in site count and branch search can be
+exponential in link count. These tests end at ten sites and 32 links.
+The Rust search allocates the graph and cut list before recursion and
+uses fixed-size masks during recursion.</p>
+<p>Run the parent replay for Rust. From here, use Python 3.12, NumPy
+2.2.6 and SciPy 1.15.3 for the independent check.</p>
+<pre><code class="language-sh">sha256sum -c control.sha256
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 taskset -c 2 python3 -B control.py
+</code></pre>
+<h2>Rust heap requests</h2>
+<p>One prepared market with ten vertices, 32 links and a two-link failure budget.</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Requests</th>
+<th>Bytes requested</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Operation">Solve</td>
+<td data-label="Requests">0</td>
+<td data-label="Bytes requested">0</td>
+</tr>
+</tbody>
+</table>
+<p>This separate run counts Rust allocation requests for each listed operation. The byte total excludes the stack and counts the full new size on reallocation. Zero applies only to the measured call with its inputs ready. <a href="../native-experiments/allocations.rs">Audit source</a> · <a href="../native-experiments/allocations.csv">All counts</a> · <a href="../native-experiments/allocations.sha256">Checksums</a></p>
+
+<h2 id="files">Source and evidence</h2><p>AMD Ryzen AI 9 HX 370 w/ Radeon 890M · Rust 1.100.0 · <a href='../native-experiments/README.md'>Native replay guide</a> · <a href='../native-experiments/replay.py'>Replay script</a></p><p class="files"><a href="../native-experiments/network/README.md">README.md</a><a href="../native-experiments/network/time.csv">time.csv</a><a href="../native-experiments/network/result.csv">result.csv</a><a href="../native-experiments/network/manifest.json">manifest.json</a><a href="../native-experiments/network/main.rs">main.rs</a><a href="../native-experiments/network/bench.rs">bench.rs</a><a href="../native-experiments/network/tests.rs">tests.rs</a><a href="../native-experiments/network/control.csv">control.csv</a><a href="../native-experiments/network/control.py">control.py</a><a href="../native-experiments/network/control.sha256">control.sha256</a><a href="../native-experiments/network/graph.rs">graph.rs</a><a href="../native-experiments/network/solve.rs">solve.rs</a><a href="../native-experiments/network/study.json">study.json</a></p></article></main>
+<footer><a href="index.html">All experiments</a><a href="README.md">Reproduction guide</a><a href="../about.html">About the notes</a></footer>
+</body></html>

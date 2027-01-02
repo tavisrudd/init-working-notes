@@ -14,7 +14,7 @@ These notes are the first output of my “gem mining” research swarm: many AI 
 ## Parts
 
 <!-- generated: files -->
-**[Read the notes online →](https://tavisrudd.github.io/init-working-notes/)** · **[Search the table of theorems](https://tavisrudd.github.io/init-working-notes/theorems.html)** · **[Algorithmic and complexity bounds](https://tavisrudd.github.io/init-working-notes/bounds.html)**
+**[Read the notes online →](https://tavisrudd.github.io/init-working-notes/)** · **[Search the table of theorems](https://tavisrudd.github.io/init-working-notes/theorems.html)** · **[Algorithmic and complexity bounds](https://tavisrudd.github.io/init-working-notes/bounds.html)** · **[Algorithm experiments](https://tavisrudd.github.io/init-working-notes/prototypes/)**
 
 - **[Part A. Statistics and Information](https://tavisrudd.github.io/init-working-notes/#part-a)** · 127 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/statistics-and-information.pdf)
 - **[Part B. Probability, Geometry, and Computation](https://tavisrudd.github.io/init-working-notes/#part-b)** · 68 chapters · [PDF](https://tavisrudd.github.io/init-working-notes/probability-geometry-and-computation.pdf)

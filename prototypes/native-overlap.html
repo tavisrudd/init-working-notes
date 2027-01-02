@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' https://tavisrudd.github.io/math-papers-summary/assets/; font-src 'self' https://tavisrudd.github.io/math-papers-summary/assets/; img-src 'self' data:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Testing for shared keys at unknown load · Working Notes</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://tavisrudd.github.io/math-papers-summary/assets/fonts.css">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="lab.css">
+<script src="../site.js"></script><script defer src="lab.js"></script>
+</head><body>
+<header><div class="bar">
+<a class="brand" aria-label="Hard Problems over Hidden Structure" href="https://tavisrudd.github.io/math-papers-summary/"><span>Hard Problems</span><em>Hidden Structure</em></a>
+<nav aria-label="Working Notes"><a href="../">Working Notes</a><a href="../bounds.html">Bounds</a><a href="../theorems.html">Theorems</a><a href="index.html" aria-current="true">Experiments</a></nav>
+<button id="theme" aria-label="Switch colour theme">◐ Carbon</button></div></header>
+<main class="lab">
+<div class="overview"><div><div class="eyebrow"><a href="index.html#native-studies">Native studies</a> · Sketches</div>
+<h1>Testing for shared keys at unknown load</h1><p class="lead">Separate the cost of inferring load from the effect of register layout on error.</p></div>
+<aside class="highlight"><strong>2.03%</strong><span>worst observed split plug-in error at 1,024 buckets and 8 bits</span>
+<p><a href="#files">Source and evidence ↓</a></p></aside></div>
+<section class="measure" aria-labelledby="native">
+<div class="chart-title"><div><div class="kicker">Single core · Native measurements</div>
+<h2 id="native">Buckets per pair of arrays</h2></div>
+<div class="switch" role="group" aria-label="Time units"><button aria-pressed="false" id="relative">Relative</button><button aria-pressed="true" id="absolute">Time</button></div></div>
+<div class="legend"><span class="blue">● Plug-in</span><span class="red">◆ Profile search</span></div>
+<div id="plot" data-series="[[&quot;1,024&quot;,[0.854468,0.865464,0.872102],[19.568051,19.584607,19.60502]],[&quot;4,096&quot;,[1.629379,1.639363,1.651541],[25.688831,25.708147,25.730929]],[&quot;16,384&quot;,[4.258578,4.2826125,4.342363],[33.325729,33.377686,33.71838]],[&quot;65,536&quot;,[14.331074,14.386688,14.453472],[48.245919,48.282427,48.35932]]]"></div><p id="scale-note"></p>
+<p>Each batch classifies 128 prepared pairs of arrays. Both infer the load. The estimates need not agree on each draw.</p>
+<details open><summary>Median and full range</summary>
+<div class="scroll" tabindex="0" role="region" aria-label="Timing comparison"><table>
+<thead><tr><th scope="col">Buckets per pair of arrays</th><th scope="col">Plug-in</th><th scope="col">Profile search</th><th scope="col">Rounds</th></tr></thead>
+<tbody><tr><th scope="row">1,024</th><td data-label="Plug-in">865.46 µs<small>854.47 µs – 872.10 µs</small></td><td data-label="Profile search">19.585 ms<small>19.568 ms – 19.605 ms</small></td><td data-label="Rounds">12</td></tr><tr><th scope="row">4,096</th><td data-label="Plug-in">1.639 ms<small>1.629 ms – 1.652 ms</small></td><td data-label="Profile search">25.708 ms<small>25.689 ms – 25.731 ms</small></td><td data-label="Rounds">12</td></tr><tr><th scope="row">16,384</th><td data-label="Plug-in">4.283 ms<small>4.259 ms – 4.342 ms</small></td><td data-label="Profile search">33.378 ms<small>33.326 ms – 33.718 ms</small></td><td data-label="Rounds">12</td></tr><tr><th scope="row">65,536</th><td data-label="Plug-in">14.387 ms<small>14.331 ms – 14.453 ms</small></td><td data-label="Profile search">48.282 ms<small>48.246 ms – 48.359 ms</small></td><td data-label="Rounds">12</td></tr></tbody></table></div></details></section><article class="record"><h2>Study and controls</h2><p>Two streams share either 1/16 or 1/8 of their expected size. The load
+per stream ranges from 2 to 1048576. The question is how well a small
+array of paired registers distinguishes the cases without knowing the
+load. The model and split construction come from <a href="https://github.com/tavisrudd/rare-overlap-sketches">Rare Overlap
+Sketches</a>.</p>
+<h2>Error at equal register budgets</h2>
+<p>Each cell is the largest observed percentage of mistakes across both
+classes and six loads, with 4096 trials per condition. No errors observed
+does not imply a zero error probability.</p>
+<table>
+<thead>
+<tr>
+<th>Bits</th>
+<th>Buckets</th>
+<th>Binary profile</th>
+<th>Geometric profile</th>
+<th>Split profile</th>
+<th>Split plug-in</th>
+<th>Weighted ties</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Bits">7</td>
+<td data-label="Buckets">1024</td>
+<td data-label="Binary profile">7.18</td>
+<td data-label="Geometric profile">2.56</td>
+<td data-label="Split profile">2.98</td>
+<td data-label="Split plug-in">2.98</td>
+<td data-label="Weighted ties">30.54</td>
+</tr>
+<tr>
+<td data-label="Bits">7</td>
+<td data-label="Buckets">4096</td>
+<td data-label="Binary profile">0.20</td>
+<td data-label="Geometric profile">0.02</td>
+<td data-label="Split profile">0.02</td>
+<td data-label="Split plug-in">0.02</td>
+<td data-label="Weighted ties">17.21</td>
+</tr>
+<tr>
+<td data-label="Bits">8</td>
+<td data-label="Buckets">1024</td>
+<td data-label="Binary profile">7.18</td>
+<td data-label="Geometric profile">1.83</td>
+<td data-label="Split profile">2.03</td>
+<td data-label="Split plug-in">2.03</td>
+<td data-label="Weighted ties">28.30</td>
+</tr>
+<tr>
+<td data-label="Bits">8</td>
+<td data-label="Buckets">4096</td>
+<td data-label="Binary profile">0.20</td>
+<td data-label="Geometric profile">0</td>
+<td data-label="Split profile">0</td>
+<td data-label="Split plug-in">0</td>
+<td data-label="Weighted ties">14.84</td>
+</tr>
+<tr>
+<td data-label="Bits">8</td>
+<td data-label="Buckets">16384</td>
+<td data-label="Binary profile">0</td>
+<td data-label="Geometric profile">0</td>
+<td data-label="Split profile">0</td>
+<td data-label="Split plug-in">0</td>
+<td data-label="Weighted ties">1.71</td>
+</tr>
+</tbody>
+</table>
+<p>Geometric registers did well. The split layout's simple weighted rule
+lost substantial accuracy at these sizes. The theorem bounds risk up to
+unspecified constants. It gives no finite-sample ranking.
+Run <code>python3 -B overlap/summary.py</code> from the parent for the full table.
+The storage condition of the theorem requires at least 80 nonempty
+states here. Six bits is exploratory. Four and five bits cannot fit
+the 40 levels. State counts include empty. The experiment bounds the
+alphabet by the bit budget and uses one byte per register in memory.</p>
+<h2>Native costs</h2>
+<p>At eight bits and 16384 buckets, ingesting 4194304 prehashed index and
+rank pairs took 2.77 ms for binary ranks, 6.18 ms for the split
+arithmetic update and 42.17 ms for the same split ranks by table
+lookup. The geometric lookup took 42.22 ms. This compares these
+implementations only. Hashing is excluded. Clearing and a final sum
+are included. Lookup and arithmetic must agree register by register.
+Copying and merging 16 MiB of registers with byte maxima took 1.53 ms.</p>
+<p>On 128 independent prepared split arrays of 1024 pairs, weighted ties
+took 0.304 ms, profile likelihood 19.585 ms and plug-in likelihood
+0.865 ms. Each includes its own load inference. At 65536 pairs these
+times were 4.45, 48.28 and 14.39 ms. Each classifier has fixed
+workspace and linear cost in the number of pairs at fixed alphabet.</p>
+<h2>Reproduction and boundaries</h2>
+<p>Independent Poisson shared and private maxima use the same exponential
+variates for all layouts. The loads are powers of two with exponents
+1, 4, 8, 12, 16 and 20. Each mark has an upper tail. Binary halves
+it at every level. Geometric uses equally spaced log tails down to
+2^-24 before clipping. Split uses 40 levels and divides each level
+evenly into as many ordered subranks as fit. The weighted test splits
+buckets into thirds for the median, load and score.</p>
+<p>For unequal maxima the higher mark is private and the lower is from
+the whole other stream. Equal marks use the exact joint tie probability.
+The profiler searches the common load separately for each overlap
+hypothesis by a log grid and 22 refinement steps. The cheaper rule
+uses up to four Newton steps on the two marginal histograms together and
+compares joint scores at that single estimate. Ties go to low overlap.
+The oracle column uses the true load. A finite search is not an exact
+optimization certificate. The tests compare probabilities to joint CDF
+differences and sampled profiles to a dense grid.</p>
+<p>All controls are direct implementations of the specified mark laws.
+No upstream HLL or SetSketch package was timed. This Poisson experiment
+is separate from the fixed-size simulator in the initial portfolio.</p>
+<h2>Rust heap requests</h2>
+<p>Two arrays of 1,024 quantized values, with the second shifted by 23 positions. The layout uses the eight-bit split rule.</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Requests</th>
+<th>Bytes requested</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Operation">Tie</td>
+<td data-label="Requests">0</td>
+<td data-label="Bytes requested">0</td>
+</tr>
+<tr>
+<td data-label="Operation">Count</td>
+<td data-label="Requests">0</td>
+<td data-label="Bytes requested">0</td>
+</tr>
+<tr>
+<td data-label="Operation">Plug in</td>
+<td data-label="Requests">0</td>
+<td data-label="Bytes requested">0</td>
+</tr>
+<tr>
+<td data-label="Operation">Profile</td>
+<td data-label="Requests">0</td>
+<td data-label="Bytes requested">0</td>
+</tr>
+</tbody>
+</table>
+<p>This separate run counts Rust allocation requests for each listed operation. The byte total excludes the stack and counts the full new size on reallocation. Zero applies only to the measured call with its inputs ready. <a href="../native-experiments/allocations.rs">Audit source</a> · <a href="../native-experiments/allocations.csv">All counts</a> · <a href="../native-experiments/allocations.sha256">Checksums</a></p>
+
+<h2 id="files">Source and evidence</h2><p>AMD Ryzen AI 9 HX 370 w/ Radeon 890M · Rust 1.100.0 · <a href='../native-experiments/README.md'>Native replay guide</a> · <a href='../native-experiments/replay.py'>Replay script</a></p><p class="files"><a href="../native-experiments/overlap/README.md">README.md</a><a href="../native-experiments/overlap/time.csv">time.csv</a><a href="../native-experiments/overlap/result.csv">result.csv</a><a href="../native-experiments/overlap/manifest.json">manifest.json</a><a href="../native-experiments/overlap/main.rs">main.rs</a><a href="../native-experiments/overlap/bench.rs">bench.rs</a><a href="../native-experiments/overlap/tests.rs">tests.rs</a><a href="../native-experiments/overlap/layout.rs">layout.rs</a><a href="../native-experiments/overlap/profile.rs">profile.rs</a><a href="../native-experiments/overlap/study.json">study.json</a><a href="../native-experiments/overlap/summary.py">summary.py</a></p></article></main>
+<footer><a href="index.html">All experiments</a><a href="README.md">Reproduction guide</a><a href="../about.html">About the notes</a></footer>
+</body></html>
