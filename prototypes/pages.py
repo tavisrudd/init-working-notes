@@ -8,6 +8,7 @@ import re
 from statistics import median
 
 from cases import EXPERIMENTS
+from context import LIVE_CONTEXT, NATIVE_CONTEXT, METHODS, TITLES, routes
 from native_cases import STUDIES
 
 ROOT = Path(__file__).resolve().parent
@@ -21,6 +22,11 @@ CHAPTERS = {code:slug for code, slug in re.findall(r'data-code="([^"]+)"[^>]*?da
                                                    HOME)}
 
 
+LINKS=routes(ROOT,CHAPTERS)
+
+def first_reading(key):
+    return LINKS[key].partition('</a>')[0]+'</a>'
+
 def frame(title, main, index=False):
     files = "" if index or 'id="plot"' not in main else '<script defer src="lab.js"></script>'
     return f"""<!doctype html>
@@ -33,7 +39,7 @@ def frame(title, main, index=False):
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="{PORTFOLIO}assets/fonts.css">
 <link rel="stylesheet" href="../site.css">
-<link rel="stylesheet" href="lab.css{'?v=0.233.2' if index else ''}">
+<link rel="stylesheet" href="lab.css?v=0.233.4">
 <script src="../site.js"></script>{files}
 </head><body>
 {HEADER}
@@ -76,7 +82,7 @@ context={
 'filter':'1,024 steps · 384 states',
 'word-risk':'28 symbols · pair 2',
 'overlap':'65,536 buckets · estimates can differ',
-'network':'32 links · greedy costs more in 77 of 192 fixtures overall',
+'network':'32 links · two failures · 16 networks',
 'duels':'64× strength · simulated oracle',
 'randomization':'120 units · 8 grids',
 'reconstruction':'1,024 trials · verification only',
@@ -100,7 +106,7 @@ def gain(study):
 
 def headline(study):
     a,b=pair(study)
-    _,blue,_,red=study.arms
+    blue,red=METHODS[study.slug]
     return (f'<strong>{timing_delta(a,b)}</strong>\n'
             f'<span>{escape(blue)} · {time(a[1])}</span>\n<span>vs {escape(red)} · {time(b[1])}</span>\n'
             f'<span>{context[study.slug]}</span>')
@@ -121,41 +127,43 @@ def home():
     items = []
     for rank,i in enumerate([0,3,1,2],1):
         case=EXPERIMENTS[i]
-        items.append(f"""<a class="entry live-entry" href="{case['slug']}.html">
+        items.append(f"""<div class="entry live-entry">
 <span class="number">{rank:02d}</span>
 <div><span class="kicker">{case['topic']} · {case['code']}</span>
-<h2>{case['title']}</h2></div>
+<h2><a href="{case['slug']}.html">{case['title']}</a></h2>
+<p>{LIVE_CONTEXT[case['slug']]}</p><p class="read-result">{first_reading(case['slug'])}</p></div>
 <div class="highlight"><strong>{LIVE[i][0]}</strong>
 <span>{LIVE[i][1]}</span></div>
-<span class="go" aria-hidden="true">↗</span></a>""")
+<span class="go" aria-hidden="true">↗</span></div>""")
     native=[]
     ordered=sorted(STUDIES,key=lambda x:(x.slug=='quadrature',-gain(x)))
     assert [x.slug for x in ordered[:2]]==['fixed-overlap','laplace']
     for i,study in enumerate(ordered,1):
-        native.append(f"""<a class="entry native-entry" href="native-{study.slug}.html">
+        native.append(f"""<div class="entry native-entry">
 <span class="number">{i:02d}</span>
 <div><span class="kicker">{escape(study.topic)}</span>
-<h2>{escape(study.title)}</h2><p class="result">{escape(study.featured)} {escape(study.unit)}</p></div>
+<h2><a href="native-{study.slug}.html">{TITLES[study.slug]}</a></h2>
+<p>{NATIVE_CONTEXT[study.slug][0]}</p><p class="read-result">{first_reading(study.slug)}</p></div>
 <div class="highlight">{headline(study)}</div>
-<span class="go" aria-hidden="true">↗</span></a>""")
+<span class="go" aria-hidden="true">↗</span></div>""")
     return frame("Algorithm experiments", f"""
 <div class="eyebrow">Working Notes · Algorithm experiments</div>
 <h1>Where the algorithms save time</h1>
 <ul class="speedups">
 <li><a href="native-fixed-overlap.html">
 <strong>{gain(ordered[0]):.0f}× faster</strong><br>
-<b>Simulating overlap</b><br>
-<span>Geometric skips vs direct scan<br>131,072 buckets · simulated keys</span>
+<b>Simulating set overlap</b><br>
+<span>Geometric vs Bernoulli sampling<br>131,072 buckets · simulated keys</span>
 </a></li>
 <li><a href="native-laplace.html">
 <strong>{gain(ordered[1]):.0f}× faster</strong><br>
-<b>Laplace recovery</b><br>
-<span>Two batches vs one<br>Log support 24 · local time</span>
+<b>Recovering a Laplace transform</b><br>
+<span>Adaptive sampling vs a fixed grid<br>Log support 24 · local time</span>
 </a></li>
 <li><a href="scaling.html#s34">
 <strong>{agreement_speed():.1f}× faster</strong><br>
-<b>Bayesian agreement</b><br>
-<span>Interval vs frontier<br>65,536 states · uniform path</span>
+<b>Computing Bayesian agreement</b><br>
+<span>Interval updates vs state scans<br>65,536 states · uniform path</span>
 </a></li>
 </ul>
 <ul class="experiment-links">
@@ -217,11 +225,12 @@ def chart(i,case):
 
 
 def detail(i,c):
-    ref=f'../chapter/{CHAPTERS[c["code"]]}/' if c['code'] in CHAPTERS else c.get('ref')
-    assert ref, c["code"]
+    proof=LINKS[c['slug']]
+    if i==0:proof=LINKS['score-race']+' · '+proof
     return frame(c["title"],f"""
 <div class="eyebrow"><a href="index.html">Experiments</a> / {c['topic']} · {c['code']}</div>
 <h1>{c['title']}</h1><p class="lead">{c['intro']}</p>
+<p class="read-result">{proof}</p>
 <noscript>Enable JavaScript for the live controls. The measurements and methods below are available without it.</noscript>
 <section id="experiment" data-task="{i}" aria-label="Interactive comparison">
 <div class="controls">{controls(c)}<button id="reset">Reset</button></div>
@@ -229,7 +238,7 @@ def detail(i,c):
 <div class="run"><button id="run">Run in this browser</button><div id="status" role="status">WebAssembly · runs locally</div></div>
 <div id="live" hidden></div></section>
 <div class="guide"><div><h2>How the comparison works</h2><p>{c['method']}</p><p>{c['example']}</p>
-<p class="source"><a href="{ref}">Read the result · {c['code']} ↗</a> · <a href="{c['src']}">Rust source</a></p>
+<p class="source"><a href="{c['src']}">Rust source</a></p>
 </div><aside><b>Limits</b><p>{c['limit']}</p></aside></div>
 {chart(i,c)}""")
 
@@ -259,7 +268,7 @@ if __name__=="__main__":
     parser.add_argument('--check',action='store_true')
     args=parser.parse_args()
     from studies import render
-    render(ROOT,frame,args.check)
+    render(ROOT,frame,args.check,LINKS)
     pages={"index":home(),"method":method()}
     for i,c in enumerate(EXPERIMENTS):
         pages[c["slug"]]=detail(i,c)

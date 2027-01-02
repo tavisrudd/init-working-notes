@@ -4,11 +4,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' https://tavisrudd.github.io/math-papers-summary/assets/; font-src 'self' https://tavisrudd.github.io/math-papers-summary/assets/; img-src 'self' data:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Exact state reduction in hidden Markov filters · Working Notes</title>
+<title>Hidden Markov model filtering by state aggregation · Working Notes</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://tavisrudd.github.io/math-papers-summary/assets/fonts.css">
 <link rel="stylesheet" href="../site.css">
-<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="lab.css?v=0.233.4">
 <script src="../site.js"></script><script defer src="lab.js"></script>
 </head><body>
 <header><div class="bar"><a class="brand" aria-label="Hard Problems over Hidden Structure" href="https://tavisrudd.github.io/math-papers-summary/"><span>Hard Problems</span><em>Hidden Structure</em></a>
@@ -16,30 +16,31 @@
 <button id="theme" aria-label="Switch colour theme">◐ Carbon</button></div></header>
 <main class="lab">
 <div class="overview"><div><div class="eyebrow"><a href="index.html#native-studies">Experiments</a> · Inference</div>
-<h1>Exact state reduction in hidden Markov filters</h1><p class="lead">Check transition and emission laws before replacing a full filter with group probabilities.</p></div>
+<h1>Hidden Markov model filtering by state aggregation</h1><p class="lead">If only group probabilities matter, an exact reduction from 384 states to 96 groups can cut the cost of filtering a sequence.</p>
+<p>Compute the observation likelihood and group probabilities. The forward algorithm on the lumped chain first checks that states in each group agree on emissions and transitions between groups, then updates 96 probabilities instead of 384.</p><p class="read-result"><a href="../read.html?c=probability-geometry-and-computation/what-a-nearly-exact-reduction-preserves#thm:block-law">Background · Theorem B17.5.2 · The law of the block, uniformly in time</a> · <a href="https://mc-stan.org/docs/functions-reference/hidden_markov_models.html">Stan · Hidden Markov models</a></p></div>
 <aside class="highlight"><strong><b class="blue">10.5× faster</b></strong>
-<span>96 groups · 997.47 µs</span>
-<span>vs 384 states · 10.460 ms</span>
+<span>Forward algorithm · 96 groups · 997.47 µs</span>
+<span>vs Forward algorithm · 384 states · 10.460 ms</span>
 <span>1,024 steps · 384 states</span><p>10.5× at 384 states and 1,024 steps</p>
 <p><a href="#files">Source and evidence ↓</a></p></aside></div>
 <section class="measure" aria-labelledby="native">
 <div class="chart-title"><div><div class="kicker">Single core · Native measurements</div>
 <h2 id="native">Observations at 384 states</h2></div>
 <div class="switch" role="group" aria-label="Time units"><button aria-pressed="false" id="relative">Relative</button><button aria-pressed="true" id="absolute">Time</button></div></div>
-<div class="legend"><span class="blue">● 96 groups</span><span class="red">◆ 384 states</span></div>
+<div class="legend"><span class="blue">● Forward algorithm · 96 groups</span><span class="red">◆ Forward algorithm · 384 states</span></div>
 <div id="plot" data-series="[[&quot;1&quot;,[0.040235,0.040495500000000004,0.041227],[0.025849,0.027111000000000003,0.039985]],[&quot;4&quot;,[0.04297,0.043446,0.043792],[0.060403,0.060693,0.064681]],[&quot;16&quot;,[0.054662,0.055028,0.055313],[0.201106,0.20244800000000002,0.209221]],[&quot;64&quot;,[0.098895,0.10037750000000001,0.104445],[0.76078,0.7621375,0.768584]],[&quot;1,024&quot;,[0.989206,0.997471,1.004204],[10.425477,10.460477000000001,10.629808]]]"></div><p id="scale-note"></p>
 <p>Both clocks include setup. The grouped path checks every transition block. A single observation favors the full filter.</p>
 <details open><summary>Median and full range</summary>
 <div class="scroll" tabindex="0" role="region" aria-label="Timing comparison"><table>
-<thead><tr><th scope="col">Observations at 384 states</th><th scope="col">96 groups</th><th scope="col">384 states</th><th scope="col">Median difference</th><th scope="col">Rounds</th></tr></thead>
-<tbody><tr><th scope="row">1</th><td data-label="96 groups">40.50 µs<small>40.23 µs – 41.23 µs</small></td><td data-label="384 states">27.11 µs<small>25.85 µs – 39.98 µs</small></td><td data-label="Median difference"><b class="red">49.4% more time</b></td><td data-label="Rounds">8</td></tr><tr><th scope="row">4</th><td data-label="96 groups">43.45 µs<small>42.97 µs – 43.79 µs</small></td><td data-label="384 states">60.69 µs<small>60.40 µs – 64.68 µs</small></td><td data-label="Median difference"><b class="blue">28.4% less time</b></td><td data-label="Rounds">8</td></tr><tr><th scope="row">16</th><td data-label="96 groups">55.03 µs<small>54.66 µs – 55.31 µs</small></td><td data-label="384 states">202.45 µs<small>201.11 µs – 209.22 µs</small></td><td data-label="Median difference"><b class="blue">3.7× faster</b></td><td data-label="Rounds">8</td></tr><tr><th scope="row">64</th><td data-label="96 groups">100.38 µs<small>98.89 µs – 104.44 µs</small></td><td data-label="384 states">762.14 µs<small>760.78 µs – 768.58 µs</small></td><td data-label="Median difference"><b class="blue">7.6× faster</b></td><td data-label="Rounds">8</td></tr><tr><th scope="row">1,024</th><td data-label="96 groups">997.47 µs<small>989.21 µs – 1.004 ms</small></td><td data-label="384 states">10.460 ms<small>10.425 ms – 10.630 ms</small></td><td data-label="Median difference"><b class="blue">10.5× faster</b></td><td data-label="Rounds">8</td></tr></tbody></table></div></details></section><article class="record"><h2>Study and controls</h2><p>A state changes before each binary observation. We need the sequence
+<thead><tr><th scope="col">Observations at 384 states</th><th scope="col">Forward algorithm · 96 groups</th><th scope="col">Forward algorithm · 384 states</th><th scope="col">Median difference</th><th scope="col">Rounds</th></tr></thead>
+<tbody><tr><th scope="row">1</th><td data-label="Forward algorithm · 96 groups">40.50 µs<small>40.23 µs – 41.23 µs</small></td><td data-label="Forward algorithm · 384 states">27.11 µs<small>25.85 µs – 39.98 µs</small></td><td data-label="Median difference"><b class="red">49.4% more time</b></td><td data-label="Rounds">8</td></tr><tr><th scope="row">4</th><td data-label="Forward algorithm · 96 groups">43.45 µs<small>42.97 µs – 43.79 µs</small></td><td data-label="Forward algorithm · 384 states">60.69 µs<small>60.40 µs – 64.68 µs</small></td><td data-label="Median difference"><b class="blue">28.4% less time</b></td><td data-label="Rounds">8</td></tr><tr><th scope="row">16</th><td data-label="Forward algorithm · 96 groups">55.03 µs<small>54.66 µs – 55.31 µs</small></td><td data-label="Forward algorithm · 384 states">202.45 µs<small>201.11 µs – 209.22 µs</small></td><td data-label="Median difference"><b class="blue">3.7× faster</b></td><td data-label="Rounds">8</td></tr><tr><th scope="row">64</th><td data-label="Forward algorithm · 96 groups">100.38 µs<small>98.89 µs – 104.44 µs</small></td><td data-label="Forward algorithm · 384 states">762.14 µs<small>760.78 µs – 768.58 µs</small></td><td data-label="Median difference"><b class="blue">7.6× faster</b></td><td data-label="Rounds">8</td></tr><tr><th scope="row">1,024</th><td data-label="Forward algorithm · 96 groups">997.47 µs<small>989.21 µs – 1.004 ms</small></td><td data-label="Forward algorithm · 384 states">10.460 ms<small>10.425 ms – 10.630 ms</small></td><td data-label="Median difference"><b class="blue">10.5× faster</b></td><td data-label="Rounds">8</td></tr></tbody></table></div></details></section><article class="record"><h2>Study and controls</h2><p>A state changes before each binary observation. We need the sequence
 likelihood and the posterior over groups. Two integer checks suffice for
 this model. All states in each group must have equal observation laws
 and equal transition masses into every destination group. Summing a
 prediction over groups then gives the reduced prediction, and multiplying
 by the common observation probability preserves the identity. This does
 not recover individual state probabilities. For context see
-<a href="../chapter/what-a-nearly-exact-reduction-preserves/">the introduction to B17</a>.</p>
+<a href="../read.html?c=probability-geometry-and-computation/what-a-nearly-exact-reduction-preserves">the introduction to B17</a>.</p>
 <h2>Costs including setup</h2>
 <table>
 <thead>

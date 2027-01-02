@@ -4,11 +4,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' https://tavisrudd.github.io/math-papers-summary/assets/; font-src 'self' https://tavisrudd.github.io/math-papers-summary/assets/; img-src 'self' data:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Fixed-load overlap detection · Working Notes</title>
+<title>Simulation of set overlap at a known load · Working Notes</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://tavisrudd.github.io/math-papers-summary/assets/fonts.css">
 <link rel="stylesheet" href="../site.css">
-<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="lab.css?v=0.233.4">
 <script src="../site.js"></script><script defer src="lab.js"></script>
 </head><body>
 <header><div class="bar"><a class="brand" aria-label="Hard Problems over Hidden Structure" href="https://tavisrudd.github.io/math-papers-summary/"><span>Hard Problems</span><em>Hidden Structure</em></a>
@@ -16,23 +16,24 @@
 <button id="theme" aria-label="Switch colour theme">◐ Carbon</button></div></header>
 <main class="lab">
 <div class="overview"><div><div class="eyebrow"><a href="index.html#native-studies">Experiments</a> · Sketches</div>
-<h1>Fixed-load overlap detection</h1><p class="lead">Measure how often a six-bit sketch separates two overlap fractions as storage grows.</p></div>
+<h1>Simulation of set overlap at a known load</h1><p class="lead">A sketch summarizes two sets in a fixed number of buckets. How many buckets does it need to tell two overlap rates apart?</p>
+<p>Both simulators count buckets with no hit above a threshold. One flips a coin for every key. The other samples geometric waiting times between hits. Processing real keys still requires reading them all.</p><p class="read-result"><a href="https://tavisrudd.github.io/math-papers-summary/paper/rare-overlap-sketches/read/#prop:six">Proposition 5.1 · A six-bit register</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.geom.html">SciPy · Geometric distribution</a></p></div>
 <aside class="highlight"><strong><b class="blue">508.2× faster</b></strong>
-<span>Geometric skips · 1.341 ms</span>
-<span>vs Direct scan · 681.492 ms</span>
+<span>Geometric waiting times · 1.341 ms</span>
+<span>vs Bernoulli trials · 681.492 ms</span>
 <span>131,072 buckets · simulated keys</span><p>0 / 8,192 misses observed in each class at the largest size</p>
 <p><a href="#files">Source and evidence ↓</a></p></aside></div>
 <section class="measure" aria-labelledby="native">
 <div class="chart-title"><div><div class="kicker">Single core · Native measurements</div>
 <h2 id="native">Buckets</h2></div>
 <div class="switch" role="group" aria-label="Time units"><button aria-pressed="false" id="relative">Relative</button><button aria-pressed="true" id="absolute">Time</button></div></div>
-<div class="legend"><span class="blue">● Geometric skips</span><span class="red">◆ Direct scan</span></div>
+<div class="legend"><span class="blue">● Geometric waiting times</span><span class="red">◆ Bernoulli trials</span></div>
 <div id="plot" data-series="[[&quot;1,024&quot;,[0.010239,0.0104395,0.012102],[5.755681,6.540820500000001,6.617006]],[&quot;16,384&quot;,[0.166188,0.1669745,0.169785],[84.583039,86.2813195,91.573587]],[&quot;131,072&quot;,[1.337418,1.3409244999999999,1.356111],[676.326034,681.4918195,686.722391]]]"></div><p id="scale-note"></p>
 <p>This comparison measures the simulation of random keys. Arbitrary real streams still require processing each key.</p>
 <details open><summary>Median and full range</summary>
 <div class="scroll" tabindex="0" role="region" aria-label="Timing comparison"><table>
-<thead><tr><th scope="col">Buckets</th><th scope="col">Geometric skips</th><th scope="col">Direct scan</th><th scope="col">Median difference</th><th scope="col">Rounds</th></tr></thead>
-<tbody><tr><th scope="row">1,024</th><td data-label="Geometric skips">10.44 µs<small>10.24 µs – 12.10 µs</small></td><td data-label="Direct scan">6.541 ms<small>5.756 ms – 6.617 ms</small></td><td data-label="Median difference"><b class="blue">626.5× faster</b></td><td data-label="Rounds">8</td></tr><tr><th scope="row">16,384</th><td data-label="Geometric skips">166.97 µs<small>166.19 µs – 169.78 µs</small></td><td data-label="Direct scan">86.281 ms<small>84.583 ms – 91.574 ms</small></td><td data-label="Median difference"><b class="blue">516.7× faster</b></td><td data-label="Rounds">8</td></tr><tr><th scope="row">131,072</th><td data-label="Geometric skips">1.341 ms<small>1.337 ms – 1.356 ms</small></td><td data-label="Direct scan">681.492 ms<small>676.326 ms – 686.722 ms</small></td><td data-label="Median difference"><b class="blue">508.2× faster</b></td><td data-label="Rounds">8</td></tr></tbody></table></div></details></section><article class="record"><h2>Study and controls</h2><p>In the <a href="https://github.com/tavisrudd/rare-overlap-sketches">fixed-size example</a> each set holds 4096 times the bucket count. Inputs give buckets, reciprocal intersection fraction and bit cutoff. Both simulators count buckets with no union hit above the cutoff. Direct coin flips and geometric waiting times have the same ideal distribution. The latter shortcut requires simulated data. It cannot accelerate ingestion of arbitrary keys. Only the threshold indicator is kept. Run <code>taskset -c 2 python3 -B replay.py --sweep</code> for the full error sweep. Each overlap.jsonl row gives buckets, reciprocal fraction, trials, classification errors, summed empty counts and the sum of their squares. At 131072 buckets neither group made an error in 8192 trials. This observation gives no guarantee of zero error.</p>
+<thead><tr><th scope="col">Buckets</th><th scope="col">Geometric waiting times</th><th scope="col">Bernoulli trials</th><th scope="col">Median difference</th><th scope="col">Rounds</th></tr></thead>
+<tbody><tr><th scope="row">1,024</th><td data-label="Geometric waiting times">10.44 µs<small>10.24 µs – 12.10 µs</small></td><td data-label="Bernoulli trials">6.541 ms<small>5.756 ms – 6.617 ms</small></td><td data-label="Median difference"><b class="blue">626.5× faster</b></td><td data-label="Rounds">8</td></tr><tr><th scope="row">16,384</th><td data-label="Geometric waiting times">166.97 µs<small>166.19 µs – 169.78 µs</small></td><td data-label="Bernoulli trials">86.281 ms<small>84.583 ms – 91.574 ms</small></td><td data-label="Median difference"><b class="blue">516.7× faster</b></td><td data-label="Rounds">8</td></tr><tr><th scope="row">131,072</th><td data-label="Geometric waiting times">1.341 ms<small>1.337 ms – 1.356 ms</small></td><td data-label="Bernoulli trials">681.492 ms<small>676.326 ms – 686.722 ms</small></td><td data-label="Median difference"><b class="blue">508.2× faster</b></td><td data-label="Rounds">8</td></tr></tbody></table></div></details></section><article class="record"><h2>Study and controls</h2><p>In the <a href="https://github.com/tavisrudd/rare-overlap-sketches">fixed-size example</a> each set holds 4096 times the bucket count. Inputs give buckets, reciprocal intersection fraction and bit cutoff. Both simulators count buckets with no union hit above the cutoff. Direct coin flips and geometric waiting times have the same ideal distribution. The latter shortcut requires simulated data. It cannot accelerate ingestion of arbitrary keys. Only the threshold indicator is kept. Run <code>taskset -c 2 python3 -B replay.py --sweep</code> for the full error sweep. Each overlap.jsonl row gives buckets, reciprocal fraction, trials, classification errors, summed empty counts and the sum of their squares. At 131072 buckets neither group made an error in 8192 trials. This observation gives no guarantee of zero error.</p>
 <p>At 16,384 buckets the low and high groups made 364 and 393 errors out of 8,192 trials each. At 65,536 buckets the counts were three and four.</p>
 
 <h2 id="files">Source and evidence</h2><p>Native clocks include generated inputs. See the replay guide for definitions.</p><p class="files"><a href="README.md">README.md</a><a href="native.json">native.json</a><a href="hashes.json">hashes.json</a><a href="replay.py">replay.py</a><a href="overlap.rs">overlap.rs</a><a href="overlap.jsonl">overlap.jsonl</a><a href="sweep.rs">sweep.rs</a></p></article></main>

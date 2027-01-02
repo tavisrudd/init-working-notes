@@ -4,11 +4,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' https://tavisrudd.github.io/math-papers-summary/assets/; font-src 'self' https://tavisrudd.github.io/math-papers-summary/assets/; img-src 'self' data:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Exact error probabilities for hidden sources · Working Notes</title>
+<title>Bayes error for two hidden Markov models · Working Notes</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://tavisrudd.github.io/math-papers-summary/assets/fonts.css">
 <link rel="stylesheet" href="../site.css">
-<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="lab.css?v=0.233.4">
 <script src="../site.js"></script><script defer src="lab.js"></script>
 </head><body>
 <header><div class="bar"><a class="brand" aria-label="Hard Problems over Hidden Structure" href="https://tavisrudd.github.io/math-papers-summary/"><span>Hard Problems</span><em>Hidden Structure</em></a>
@@ -16,26 +16,27 @@
 <button id="theme" aria-label="Switch colour theme">◐ Carbon</button></div></header>
 <main class="lab">
 <div class="overview"><div><div class="eyebrow"><a href="index.html#native-studies">Experiments</a> · Testing</div>
-<h1>Exact error probabilities for hidden sources</h1><p class="lead">Use integer bounds to decide when a group of words can be scored together.</p></div>
+<h1>Bayes error for two hidden Markov models</h1><p class="lead">How many observations distinguish two hidden sources? For the second pair, the minimum classification error first falls below 10% at 29 symbols.</p>
+<p>For each possible word, the smaller of its two probabilities contributes to classification error. The grouped method sums blocks of words whenever the same source wins throughout a block.</p><p class="read-result"><a href="../read.html?c=statistics-and-information/hidden-markov-testing-exponents">Background · A125 · Hidden Markov testing exponents</a> · <a href="https://mc-stan.org/docs/functions-reference/hidden_markov_models.html">Stan · Hidden Markov models</a></p></div>
 <aside class="highlight"><strong><b class="blue">9.9× faster</b></strong>
-<span>Grouped · 25.598 ms</span>
-<span>vs Direct pairs · 254.517 ms</span>
+<span>Block summation · 25.598 ms</span>
+<span>vs Pairwise summation · 254.517 ms</span>
 <span>28 symbols · pair 2</span><p>29 symbols first error below 10% on pair 2</p>
 <p><a href="#files">Source and evidence ↓</a></p></aside></div>
 <section class="measure" aria-labelledby="native">
 <div class="chart-title"><div><div class="kicker">Single core · Native measurements</div>
 <h2 id="native">Word length for pair 2</h2></div>
 <div class="switch" role="group" aria-label="Time units"><button aria-pressed="false" id="relative">Relative</button><button aria-pressed="true" id="absolute">Time</button></div></div>
-<div class="legend"><span class="blue">● Grouped</span><span class="red">◆ Direct pairs</span></div>
+<div class="legend"><span class="blue">● Block summation</span><span class="red">◆ Pairwise summation</span></div>
 <div id="plot" data-series="[[&quot;12&quot;,[0.007063,0.0071085,0.007875],[0.001272,0.0012825,0.001332]],[&quot;16&quot;,[0.05371,0.0539505,0.058198],[0.01601,0.016055,0.01617]],[&quot;20&quot;,[0.411507,0.41878499999999996,0.430932],[0.246669,0.249234,0.254113]],[&quot;24&quot;,[3.327866,3.3347485,3.349497],[15.907848,15.966788000000001,16.059079]],[&quot;28&quot;,[25.479058,25.5976745,25.792311],[253.543902,254.5169295,256.179049]]]"></div><p id="scale-note"></p>
 <p>Both methods build their own word halves. Direct pairs use 128-bit arithmetic above length 20. The grouped method can still require exponential work.</p>
 <details open><summary>Median and full range</summary>
 <div class="scroll" tabindex="0" role="region" aria-label="Timing comparison"><table>
-<thead><tr><th scope="col">Word length for pair 2</th><th scope="col">Grouped</th><th scope="col">Direct pairs</th><th scope="col">Median difference</th><th scope="col">Rounds</th></tr></thead>
-<tbody><tr><th scope="row">12</th><td data-label="Grouped">7.11 µs<small>7.06 µs – 7.88 µs</small></td><td data-label="Direct pairs">1.28 µs<small>1.27 µs – 1.33 µs</small></td><td data-label="Median difference"><b class="red">5.5× as long</b></td><td data-label="Rounds">12</td></tr><tr><th scope="row">16</th><td data-label="Grouped">53.95 µs<small>53.71 µs – 58.20 µs</small></td><td data-label="Direct pairs">16.05 µs<small>16.01 µs – 16.17 µs</small></td><td data-label="Median difference"><b class="red">3.4× as long</b></td><td data-label="Rounds">12</td></tr><tr><th scope="row">20</th><td data-label="Grouped">418.78 µs<small>411.51 µs – 430.93 µs</small></td><td data-label="Direct pairs">249.23 µs<small>246.67 µs – 254.11 µs</small></td><td data-label="Median difference"><b class="red">68.0% more time</b></td><td data-label="Rounds">12</td></tr><tr><th scope="row">24</th><td data-label="Grouped">3.335 ms<small>3.328 ms – 3.349 ms</small></td><td data-label="Direct pairs">15.967 ms<small>15.908 ms – 16.059 ms</small></td><td data-label="Median difference"><b class="blue">4.8× faster</b></td><td data-label="Rounds">8</td></tr><tr><th scope="row">28</th><td data-label="Grouped">25.598 ms<small>25.479 ms – 25.792 ms</small></td><td data-label="Direct pairs">254.517 ms<small>253.544 ms – 256.179 ms</small></td><td data-label="Median difference"><b class="blue">9.9× faster</b></td><td data-label="Rounds">8</td></tr></tbody></table></div></details></section><article class="record"><h2>Study and controls</h2><p>An observation is a binary word. Two competing hidden Markov laws
+<thead><tr><th scope="col">Word length for pair 2</th><th scope="col">Block summation</th><th scope="col">Pairwise summation</th><th scope="col">Median difference</th><th scope="col">Rounds</th></tr></thead>
+<tbody><tr><th scope="row">12</th><td data-label="Block summation">7.11 µs<small>7.06 µs – 7.88 µs</small></td><td data-label="Pairwise summation">1.28 µs<small>1.27 µs – 1.33 µs</small></td><td data-label="Median difference"><b class="red">5.5× as long</b></td><td data-label="Rounds">12</td></tr><tr><th scope="row">16</th><td data-label="Block summation">53.95 µs<small>53.71 µs – 58.20 µs</small></td><td data-label="Pairwise summation">16.05 µs<small>16.01 µs – 16.17 µs</small></td><td data-label="Median difference"><b class="red">3.4× as long</b></td><td data-label="Rounds">12</td></tr><tr><th scope="row">20</th><td data-label="Block summation">418.78 µs<small>411.51 µs – 430.93 µs</small></td><td data-label="Pairwise summation">249.23 µs<small>246.67 µs – 254.11 µs</small></td><td data-label="Median difference"><b class="red">68.0% more time</b></td><td data-label="Rounds">12</td></tr><tr><th scope="row">24</th><td data-label="Block summation">3.335 ms<small>3.328 ms – 3.349 ms</small></td><td data-label="Pairwise summation">15.967 ms<small>15.908 ms – 16.059 ms</small></td><td data-label="Median difference"><b class="blue">4.8× faster</b></td><td data-label="Rounds">8</td></tr><tr><th scope="row">28</th><td data-label="Block summation">25.598 ms<small>25.479 ms – 25.792 ms</small></td><td data-label="Pairwise summation">254.517 ms<small>253.544 ms – 256.179 ms</small></td><td data-label="Median difference"><b class="blue">9.9× faster</b></td><td data-label="Rounds">8</td></tr></tbody></table></div></details></section><article class="record"><h2>Study and controls</h2><p>An observation is a binary word. Two competing hidden Markov laws
 are equally likely. Sum the smaller probability of each word and
 divide by two for the optimal error. This is the finite-sample
-quantity in <a href="../chapter/hidden-markov-testing-exponents/">the hidden Markov testing chapter</a>.
+quantity in <a href="../read.html?c=statistics-and-information/hidden-markov-testing-exponents">the hidden Markov testing chapter</a>.
 The example computes finite risks directly. It does not estimate the
 asymptotic exponent.</p>
 <p>For source pair 2 the error first drops below 10% at <strong>29 symbols</strong>.

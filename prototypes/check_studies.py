@@ -43,7 +43,7 @@ with sync_playwright() as p:
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth") or plain
         page.evaluate("()=>{for(const sheet of document.styleSheets)sheet.disabled=false}")
         assert page.locator('#native-studies .entry').count()==12
-        urls=page.locator('.entry').evaluate_all('links=>links.map(l=>l.href)')
+        urls=page.locator('.entry h2 a').evaluate_all('links=>links.map(l=>l.href)')
         assert len(urls)==17
         for url in urls:
             page.goto(url)
@@ -64,6 +64,7 @@ with sync_playwright() as p:
             for i,s in enumerate(items):
                 page.select_option('#study',str(i))
                 page.wait_for_function("expected=>document.querySelector('h2').textContent===expected",arg=s['title'])
+                assert page.inner_text('#application')
                 page.click('#ratio')
                 pts=s['curves'][0]['points']
                 assert page.locator('#chart circle').count()==len(pts)

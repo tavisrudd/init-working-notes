@@ -1,5 +1,25 @@
 (()=>{
 'use strict';
+const context=/*CONTEXT*/;
+const familyName=name=>({
+ 'Deletion LP':'Deletion codes · linear programming',
+ 'Paired signs':'Paired sign-flip permutation test',
+ 'Markov repair':'Markov chain lumpability',
+ 'Positive integrals':'Chebyshev bounds for integrals',
+ 'Balanced traces':'Sign recovery from fourth traces',
+ 'Exact rebinning':'Optimal histogram binning',
+ 'Posterior races':'Posterior sampling by races',
+ 'Streaming mixture':'Sliding-window mixture likelihood',
+ 'Bayesian curiosity':'Expected information gain',
+ 'Cluster occupancy':'Posterior cluster occupancy',
+ 'CV+ intervals':'CV+ prediction intervals',
+ 'Short chains':'Short Markov chains',
+ 'Annealing':'Annealed importance sampling',
+ 'Tempering':'Simulated tempering',
+ 'Filter existence':'Bayesian filter existence',
+ 'ROPE split tests':'Bayesian A/B tests with a practical margin',
+ 'Bandit allocation':'Thompson sampling with practical ties'
+}[name]||name);
 const [families,items]=/*DATA*/;
 const $=id=>document.getElementById(id),num=x=>x.toLocaleString('en-US'),fmt=x=>+x.toPrecision(4),mult=x=>(x<.01?x.toPrecision(3):x.toFixed(2))+'×';
 const teal='var(--blue)',orange='var(--rust)',grid='var(--rule)';
@@ -64,7 +84,7 @@ document.querySelector('#studies').innerHTML=ranked.map((j,rank)=>{
  const s=items[i],p=s.curves[0].points,r=s.ratio;
  const extra=items.some(x=>x.family===j&&x.title.startsWith('Adaptive'))?' · switch tested':'';
 
- return `<a href="#s${i}"><b>${String(rank+1).padStart(2,'0')}　${name}</b>${plot([p.map(([x],k)=>[x,r[k]])],215,51,true)}<strong class="${r.at(-1)>=1?'blue':'red'}">${difference(r.at(-1),measure(s))}</strong><span>${s.curves[0].label} vs ${s.curves[s.best.at(-1)].label} at ${num(p.at(-1)[0])}</span><br><span>${num(p[0][0])}–${num(p.at(-1)[0])} ${s.axis.toLowerCase()}</span>${extra}</a>`
+ return `<a href="#s${i}"><b>${String(rank+1).padStart(2,'0')}　${familyName(name)}</b>${plot([p.map(([x],k)=>[x,r[k]])],215,51,true)}<strong class="${r.at(-1)>=1?'blue':'red'}">${difference(r.at(-1),measure(s))}</strong><span>${s.curves[0].label} vs ${s.curves[s.best.at(-1)].label} at ${num(p.at(-1)[0])}</span><br><span>${num(p[0][0])}–${num(p.at(-1)[0])} ${s.axis.toLowerCase()}</span>${extra}</a>`
 }).join('');
 $('study').innerHTML=items.map((s,i)=>`<option value="${i}">${s.title}</option>`).join('');
 function select(){
@@ -73,9 +93,13 @@ function select(){
  const s=items[idx];
  $('study').value=idx;
  document.querySelectorAll('#studies a').forEach((a,i)=>a.setAttribute('aria-current',s.family===ranked[i]));
- $('tag').textContent=String(1+ranked.indexOf(s.family)).padStart(2,'0')+' / '+families[s.family][0];
+ $('tag').textContent=String(1+ranked.indexOf(s.family)).padStart(2,'0')+' / '+familyName(families[s.family][0]);
  document.querySelector('h2').textContent=s.title;
  $('source').textContent=families[s.family][2];
+ const [application,reading]=context[families[s.family][0]];
+ $('application').textContent=application;
+ $('reading').innerHTML=reading;
+ $('reading').hidden=!reading;
  $('desc').textContent=s.desc;
  const related=items.flatMap((v,i)=>v.family===s.family&&i!==idx?['<a href="#s'+i+'">'+v.title+'</a>']:[]);
  if(s.family>=25)related.unshift('<a href="split-test.html">Open the live split test ↗</a>');

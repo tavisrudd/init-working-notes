@@ -4,11 +4,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' https://tavisrudd.github.io/math-papers-summary/assets/; font-src 'self' https://tavisrudd.github.io/math-papers-summary/assets/; img-src 'self' data:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Minimum-cost networks after link failures · Working Notes</title>
+<title>Minimum-cost survivable network design · Working Notes</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://tavisrudd.github.io/math-papers-summary/assets/fonts.css">
 <link rel="stylesheet" href="../site.css">
-<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="lab.css?v=0.233.4">
 <script src="../site.js"></script><script defer src="lab.js"></script>
 </head><body>
 <header><div class="bar"><a class="brand" aria-label="Hard Problems over Hidden Structure" href="https://tavisrudd.github.io/math-papers-summary/"><span>Hard Problems</span><em>Hidden Structure</em></a>
@@ -16,23 +16,24 @@
 <button id="theme" aria-label="Switch colour theme">◐ Carbon</button></div></header>
 <main class="lab">
 <div class="overview"><div><div class="eyebrow"><a href="index.html#native-studies">Experiments</a> · Procurement</div>
-<h1>Minimum-cost networks after link failures</h1><p class="lead">Find the cheapest links that survive two failures and measure what a greedy rule leaves on the table.</p></div>
+<h1>Minimum-cost survivable network design</h1><p class="lead">Greedy removal is faster but costs more in 77 of 192 cases. For the timed networks, exact optimization cuts total cost from 8,341 to 7,999.</p>
+<p>Find a cheapest set of links that keeps every site connected after failures. Branch and bound over graph cuts certifies the minimum. Greedy removal drops expensive links when connectivity permits and can leave a costlier network.</p><p class="read-result"><a href="https://tavisrudd.github.io/math-papers-summary/paper/surviving-multiple-losses/read/#thm:selection">Background · Theorem 1.1 · Minimum price under simultaneous failures</a></p></div>
 <aside class="highlight"><strong><b class="red">73.4× as long</b></strong>
-<span>Exact search · 12.229 ms</span>
-<span>vs Greedy · 166.58 µs</span>
-<span>32 links · greedy costs more in 77 of 192 fixtures overall</span><p>192 / 192 optimum prices matched HiGHS</p>
+<span>Branch and bound · 12.229 ms</span>
+<span>vs Reverse-delete heuristic · 166.58 µs</span>
+<span>32 links · two failures · 16 networks</span><p>192 / 192 optimum prices matched HiGHS</p>
 <p><a href="#files">Source and evidence ↓</a></p></aside></div>
 <section class="measure" aria-labelledby="native">
 <div class="chart-title"><div><div class="kicker">Single core · Native measurements</div>
 <h2 id="native">Links with two allowed failures</h2></div>
 <div class="switch" role="group" aria-label="Time units"><button aria-pressed="false" id="relative">Relative</button><button aria-pressed="true" id="absolute">Time</button></div></div>
-<div class="legend"><span class="blue">● Exact search</span><span class="red">◆ Greedy</span></div>
+<div class="legend"><span class="blue">● Branch and bound</span><span class="red">◆ Reverse-delete heuristic</span></div>
 <div id="plot" data-series="[[&quot;12&quot;,[0.008676,0.008741,0.016832],[0.003166,0.003271,0.004208]],[&quot;16&quot;,[0.047278,0.0631625,0.076793],[0.008756,0.009642999999999999,0.010389]],[&quot;20&quot;,[0.164065,0.1913065,0.199301],[0.018684,0.02141,0.025518]],[&quot;24&quot;,[0.981898,0.9967005,1.017104],[0.039423,0.0461565,0.048991]],[&quot;28&quot;,[1.612622,1.6265135000000002,1.70843],[0.06983,0.07629749999999999,0.078757]],[&quot;32&quot;,[12.119944,12.228576,14.699457],[0.158114,0.16658,0.174595]]]"></div><p id="scale-note"></p>
 <p>Times cover 16 networks. Greedy is faster. It costs more on 77 of the 192 one- and two-loss fixtures.</p>
 <details open><summary>Median and full range</summary>
 <div class="scroll" tabindex="0" role="region" aria-label="Timing comparison"><table>
-<thead><tr><th scope="col">Links with two allowed failures</th><th scope="col">Exact search</th><th scope="col">Greedy</th><th scope="col">Median difference</th><th scope="col">Rounds</th></tr></thead>
-<tbody><tr><th scope="row">12</th><td data-label="Exact search">8.74 µs<small>8.68 µs – 16.83 µs</small></td><td data-label="Greedy">3.27 µs<small>3.17 µs – 4.21 µs</small></td><td data-label="Median difference"><b class="red">2.7× as long</b></td><td data-label="Rounds">12</td></tr><tr><th scope="row">16</th><td data-label="Exact search">63.16 µs<small>47.28 µs – 76.79 µs</small></td><td data-label="Greedy">9.64 µs<small>8.76 µs – 10.39 µs</small></td><td data-label="Median difference"><b class="red">6.6× as long</b></td><td data-label="Rounds">12</td></tr><tr><th scope="row">20</th><td data-label="Exact search">191.31 µs<small>164.06 µs – 199.30 µs</small></td><td data-label="Greedy">21.41 µs<small>18.68 µs – 25.52 µs</small></td><td data-label="Median difference"><b class="red">8.9× as long</b></td><td data-label="Rounds">12</td></tr><tr><th scope="row">24</th><td data-label="Exact search">996.70 µs<small>981.90 µs – 1.017 ms</small></td><td data-label="Greedy">46.16 µs<small>39.42 µs – 48.99 µs</small></td><td data-label="Median difference"><b class="red">21.6× as long</b></td><td data-label="Rounds">8</td></tr><tr><th scope="row">28</th><td data-label="Exact search">1.627 ms<small>1.613 ms – 1.708 ms</small></td><td data-label="Greedy">76.30 µs<small>69.83 µs – 78.76 µs</small></td><td data-label="Median difference"><b class="red">21.3× as long</b></td><td data-label="Rounds">8</td></tr><tr><th scope="row">32</th><td data-label="Exact search">12.229 ms<small>12.120 ms – 14.699 ms</small></td><td data-label="Greedy">166.58 µs<small>158.11 µs – 174.59 µs</small></td><td data-label="Median difference"><b class="red">73.4× as long</b></td><td data-label="Rounds">8</td></tr></tbody></table></div></details></section><article class="record"><h2>Study and controls</h2><p>Each priced link joins two sites. Choose a minimum-cost set that stays
+<thead><tr><th scope="col">Links with two allowed failures</th><th scope="col">Branch and bound</th><th scope="col">Reverse-delete heuristic</th><th scope="col">Median difference</th><th scope="col">Rounds</th></tr></thead>
+<tbody><tr><th scope="row">12</th><td data-label="Branch and bound">8.74 µs<small>8.68 µs – 16.83 µs</small></td><td data-label="Reverse-delete heuristic">3.27 µs<small>3.17 µs – 4.21 µs</small></td><td data-label="Median difference"><b class="red">2.7× as long</b></td><td data-label="Rounds">12</td></tr><tr><th scope="row">16</th><td data-label="Branch and bound">63.16 µs<small>47.28 µs – 76.79 µs</small></td><td data-label="Reverse-delete heuristic">9.64 µs<small>8.76 µs – 10.39 µs</small></td><td data-label="Median difference"><b class="red">6.6× as long</b></td><td data-label="Rounds">12</td></tr><tr><th scope="row">20</th><td data-label="Branch and bound">191.31 µs<small>164.06 µs – 199.30 µs</small></td><td data-label="Reverse-delete heuristic">21.41 µs<small>18.68 µs – 25.52 µs</small></td><td data-label="Median difference"><b class="red">8.9× as long</b></td><td data-label="Rounds">12</td></tr><tr><th scope="row">24</th><td data-label="Branch and bound">996.70 µs<small>981.90 µs – 1.017 ms</small></td><td data-label="Reverse-delete heuristic">46.16 µs<small>39.42 µs – 48.99 µs</small></td><td data-label="Median difference"><b class="red">21.6× as long</b></td><td data-label="Rounds">8</td></tr><tr><th scope="row">28</th><td data-label="Branch and bound">1.627 ms<small>1.613 ms – 1.708 ms</small></td><td data-label="Reverse-delete heuristic">76.30 µs<small>69.83 µs – 78.76 µs</small></td><td data-label="Median difference"><b class="red">21.3× as long</b></td><td data-label="Rounds">8</td></tr><tr><th scope="row">32</th><td data-label="Branch and bound">12.229 ms<small>12.120 ms – 14.699 ms</small></td><td data-label="Reverse-delete heuristic">166.58 µs<small>158.11 µs – 174.59 µs</small></td><td data-label="Median difference"><b class="red">73.4× as long</b></td><td data-label="Rounds">8</td></tr></tbody></table></div></details></section><article class="record"><h2>Study and controls</h2><p>Each priced link joins two sites. Choose a minimum-cost set that stays
 connected after any one or two link failures. This is the graphic
 special case of <a href="https://github.com/tavisrudd/surviving-multiple-losses">Surviving Multiple Losses</a>.
 The benchmark uses explicit graph cuts. The general subspace algorithm

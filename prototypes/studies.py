@@ -3,7 +3,9 @@ import base64
 import csv
 import json
 
-def render(root,frame,check):
+from context import SCALE
+
+def render(root,frame,check,links):
     data=root/'measurements'
     wasm=(data/'calculator.wasm').read_bytes()
     rows=[{k:v if k=='method' else float(v) for k,v in row.items()} for row in csv.DictReader(open(data/'summary.csv'))]
@@ -66,12 +68,17 @@ def render(root,frame,check):
             table.append(f'<tr><td>{n:,}</td><td>{a:.3f}</td><td>{b:.3f}</td><td>{diff}</td></tr>')
         blocks.append(f'<h3>{title} ({unit})</h3><div class="scroll"><table><thead><tr><th>Per arm</th><th>Bayesian</th><th>Likelihood root</th><th>Bayesian time vs root</th></tr></thead><tbody>{"".join(table)}</tbody></table></div>')
     scaling=json.loads((data/'scaling.json').read_text())
+    explanations={}
+    for family,_,_ in scaling[0]:
+        text,key=SCALE[family]
+        explanations[family]=[text,links.get(key or family,'')]
     assert len(scaling[0])==27 and len(scaling[1])==87
     for slug,title,values in [
-        ('scaling','How 27 algorithms scale',dict(DATA=scaling)),
+        ('scaling','How 27 algorithms scale',dict(DATA=scaling,CONTEXT=explanations)),
         ('split-test','Bayesian A/B testing',dict(MATCHED=comparisons,DESIGNS=designs,FRESH=fresh,ROWS=rows))
     ]:
         main=(data/(slug+'.inc')).read_text().replace('<!--TIMINGS-->',''.join(blocks))
+        main=main.replace('<!--THOMPSON-->',links['split-test']).replace('<!--INFO-->',links['curiosity'])
         html=frame(title,'<div class="study">'+main+'</div>').replace('</head>',
             f'<link rel="stylesheet" href="studies.css">\n<script defer src="{slug}.js"></script>\n</head>')
         script=(data/(slug+'.js.in')).read_text().replace('/*WASM*/',base64.b64encode(wasm).decode())

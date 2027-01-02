@@ -4,11 +4,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' https://tavisrudd.github.io/math-papers-summary/assets/; font-src 'self' https://tavisrudd.github.io/math-papers-summary/assets/; img-src 'self' data:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>False positives from balanced treatment redraws · Working Notes</title>
+<title>Type I error in randomization tests · Working Notes</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://tavisrudd.github.io/math-papers-summary/assets/fonts.css">
 <link rel="stylesheet" href="../site.css">
-<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="lab.css?v=0.233.4">
 <script src="../site.js"></script><script defer src="lab.js"></script>
 </head><body>
 <header><div class="bar"><a class="brand" aria-label="Hard Problems over Hidden Structure" href="https://tavisrudd.github.io/math-papers-summary/"><span>Hard Problems</span><em>Hidden Structure</em></a>
@@ -16,23 +16,24 @@
 <button id="theme" aria-label="Switch colour theme">◐ Carbon</button></div></header>
 <main class="lab">
 <div class="overview"><div><div class="eyebrow"><a href="index.html#native-studies">Experiments</a> · Inference</div>
-<h1>False positives from balanced treatment redraws</h1><p class="lead">Count assignments exactly to see when a nominal five percent test rejects too often.</p></div>
+<h1>Type I error in randomization tests</h1><p class="lead">With five responders among eight units, the nominal 5% test rejects a true null one time in seven. Exact counting exposes the excess.</p>
+<p>For binary outcomes, count assignments at least as extreme as the observed split. Cumulative counts reuse partial sums across cutoffs. Direct summation starts again at each cutoff.</p><p class="read-result"><a href="../read.html?c=statistics-and-information/exact-randomisation-tests-and-designs#thm:exact-schemes">Background · Theorem A25.2.2 · Valid schemes</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.permutation_test.html">SciPy · Permutation tests</a></p></div>
 <aside class="highlight"><strong><b class="blue">12.6× faster</b></strong>
-<span>Cumulative counts · 487.92 µs</span>
-<span>vs Direct sum · 6.149 ms</span>
+<span>Cumulative sums · 487.92 µs</span>
+<span>vs Direct summation · 6.149 ms</span>
 <span>120 units · 8 grids</span><p>1 in 7 false-positive probability with five responders among eight units</p>
 <p><a href="#files">Source and evidence ↓</a></p></aside></div>
 <section class="measure" aria-labelledby="native">
 <div class="chart-title"><div><div class="kicker">Single core · Native measurements</div>
 <h2 id="native">Units per study</h2></div>
 <div class="switch" role="group" aria-label="Time units"><button aria-pressed="false" id="relative">Relative</button><button aria-pressed="true" id="absolute">Time</button></div></div>
-<div class="legend"><span class="blue">● Cumulative counts</span><span class="red">◆ Direct sum</span></div>
+<div class="legend"><span class="blue">● Cumulative sums</span><span class="red">◆ Direct summation</span></div>
 <div id="plot" data-series="[[&quot;12 units \u00b7 128 grids&quot;,[0.14487,0.14830700000000002,0.153567],[0.159638,0.160645,0.244276]],[&quot;24 units \u00b7 128 grids&quot;,[0.225131,0.227665,0.232464],[0.356155,0.357508,0.445883]],[&quot;48 units \u00b7 8 grids&quot;,[0.045164,0.045225,0.049362],[0.154378,0.1546435,0.158556]],[&quot;80 units \u00b7 8 grids&quot;,[0.159648,0.15995900000000002,0.223487],[0.99057,0.99378,1.000628]],[&quot;120 units \u00b7 8 grids&quot;,[0.483513,0.4879215,0.492139],[6.094609,6.14906,6.217208]]]"></div><p id="scale-note"></p>
 <p>Both compute the same balanced p-value. Batch sizes change at 48 units. A faster evaluation does not fix an invalid test.</p>
 <details open><summary>Median and full range</summary>
 <div class="scroll" tabindex="0" role="region" aria-label="Timing comparison"><table>
-<thead><tr><th scope="col">Units per study</th><th scope="col">Cumulative counts</th><th scope="col">Direct sum</th><th scope="col">Median difference</th><th scope="col">Rounds</th></tr></thead>
-<tbody><tr><th scope="row">12 units · 128 grids</th><td data-label="Cumulative counts">148.31 µs<small>144.87 µs – 153.57 µs</small></td><td data-label="Direct sum">160.65 µs<small>159.64 µs – 244.28 µs</small></td><td data-label="Median difference"><b class="blue">7.7% less time</b></td><td data-label="Rounds">8</td></tr><tr><th scope="row">24 units · 128 grids</th><td data-label="Cumulative counts">227.67 µs<small>225.13 µs – 232.46 µs</small></td><td data-label="Direct sum">357.51 µs<small>356.15 µs – 445.88 µs</small></td><td data-label="Median difference"><b class="blue">36.3% less time</b></td><td data-label="Rounds">8</td></tr><tr><th scope="row">48 units · 8 grids</th><td data-label="Cumulative counts">45.23 µs<small>45.16 µs – 49.36 µs</small></td><td data-label="Direct sum">154.64 µs<small>154.38 µs – 158.56 µs</small></td><td data-label="Median difference"><b class="blue">3.4× faster</b></td><td data-label="Rounds">8</td></tr><tr><th scope="row">80 units · 8 grids</th><td data-label="Cumulative counts">159.96 µs<small>159.65 µs – 223.49 µs</small></td><td data-label="Direct sum">993.78 µs<small>990.57 µs – 1.001 ms</small></td><td data-label="Median difference"><b class="blue">6.2× faster</b></td><td data-label="Rounds">8</td></tr><tr><th scope="row">120 units · 8 grids</th><td data-label="Cumulative counts">487.92 µs<small>483.51 µs – 492.14 µs</small></td><td data-label="Direct sum">6.149 ms<small>6.095 ms – 6.217 ms</small></td><td data-label="Median difference"><b class="blue">12.6× faster</b></td><td data-label="Rounds">8</td></tr></tbody></table></div></details></section><article class="record"><h2>Study and controls</h2><p>With eight units, five responders and a uniformly random treatment arm
+<thead><tr><th scope="col">Units per study</th><th scope="col">Cumulative sums</th><th scope="col">Direct summation</th><th scope="col">Median difference</th><th scope="col">Rounds</th></tr></thead>
+<tbody><tr><th scope="row">12 units · 128 grids</th><td data-label="Cumulative sums">148.31 µs<small>144.87 µs – 153.57 µs</small></td><td data-label="Direct summation">160.65 µs<small>159.64 µs – 244.28 µs</small></td><td data-label="Median difference"><b class="blue">7.7% less time</b></td><td data-label="Rounds">8</td></tr><tr><th scope="row">24 units · 128 grids</th><td data-label="Cumulative sums">227.67 µs<small>225.13 µs – 232.46 µs</small></td><td data-label="Direct summation">357.51 µs<small>356.15 µs – 445.88 µs</small></td><td data-label="Median difference"><b class="blue">36.3% less time</b></td><td data-label="Rounds">8</td></tr><tr><th scope="row">48 units · 8 grids</th><td data-label="Cumulative sums">45.23 µs<small>45.16 µs – 49.36 µs</small></td><td data-label="Direct summation">154.64 µs<small>154.38 µs – 158.56 µs</small></td><td data-label="Median difference"><b class="blue">3.4× faster</b></td><td data-label="Rounds">8</td></tr><tr><th scope="row">80 units · 8 grids</th><td data-label="Cumulative sums">159.96 µs<small>159.65 µs – 223.49 µs</small></td><td data-label="Direct summation">993.78 µs<small>990.57 µs – 1.001 ms</small></td><td data-label="Median difference"><b class="blue">6.2× faster</b></td><td data-label="Rounds">8</td></tr><tr><th scope="row">120 units · 8 grids</th><td data-label="Cumulative sums">487.92 µs<small>483.51 µs – 492.14 µs</small></td><td data-label="Direct summation">6.149 ms<small>6.095 ms – 6.217 ms</small></td><td data-label="Median difference"><b class="blue">12.6× faster</b></td><td data-label="Rounds">8</td></tr></tbody></table></div></details></section><article class="record"><h2>Study and controls</h2><p>With eight units, five responders and a uniformly random treatment arm
 of size four, ten of the seventy possible assignments beat every
 balanced redraw. The nominal 5% test rejects in 1/7 of assignments
 under the null. Restricting the redraws changes the null distribution.</p>
@@ -41,7 +42,7 @@ under the null. Restricting the redraws changes the null distribution.</p>
 numbers of binary responders. Ties count as at least as extreme. The
 three rules use the absolute difference of response rates. The
 corrected cutoff uses the better of the two general size bounds in
-<a href="../chapter/exact-randomisation-tests-and-designs/">the balanced redraw section</a>.</p>
+<a href="../read.html?c=statistics-and-information/exact-randomisation-tests-and-designs">the balanced redraw section</a>.</p>
 <table>
 <thead>
 <tr>

@@ -4,11 +4,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' https://tavisrudd.github.io/math-papers-summary/assets/; font-src 'self' https://tavisrudd.github.io/math-papers-summary/assets/; img-src 'self' data:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Testing for shared keys at unknown load · Working Notes</title>
+<title>Estimation of set overlap at unknown load · Working Notes</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://tavisrudd.github.io/math-papers-summary/assets/fonts.css">
 <link rel="stylesheet" href="../site.css">
-<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="lab.css?v=0.233.4">
 <script src="../site.js"></script><script defer src="lab.js"></script>
 </head><body>
 <header><div class="bar"><a class="brand" aria-label="Hard Problems over Hidden Structure" href="https://tavisrudd.github.io/math-papers-summary/"><span>Hard Problems</span><em>Hidden Structure</em></a>
@@ -16,23 +16,24 @@
 <button id="theme" aria-label="Switch colour theme">◐ Carbon</button></div></header>
 <main class="lab">
 <div class="overview"><div><div class="eyebrow"><a href="index.html#native-studies">Experiments</a> · Sketches</div>
-<h1>Testing for shared keys at unknown load</h1><p class="lead">Separate the cost of inferring load from the effect of register layout on error.</p></div>
+<h1>Estimation of set overlap at unknown load</h1><p class="lead">Estimate whether two streams share 1/16 or 1/8 of their elements without knowing the stream sizes. Fitting the size once saves time but can change the decision.</p>
+<p>Classify each pair of register arrays as 1/16 or 1/8 overlap. The plug-in rule estimates the load once. Profile search fits it separately under each hypothesis. Compare error as well as time.</p><p class="read-result"><a href="https://tavisrudd.github.io/math-papers-summary/paper/rare-overlap-sketches/read/#tm-range">Background · Theorem 1.1 · Testing with unknown load</a></p></div>
 <aside class="highlight"><strong><b class="blue">3.4× faster</b></strong>
-<span>Plug-in · 14.387 ms</span>
-<span>vs Profile search · 48.282 ms</span>
+<span>Plug-in estimate · 14.387 ms</span>
+<span>vs Profile likelihood · 48.282 ms</span>
 <span>65,536 buckets · estimates can differ</span><p>2.03% worst observed split plug-in error at 1,024 buckets and 8 bits</p>
 <p><a href="#files">Source and evidence ↓</a></p></aside></div>
 <section class="measure" aria-labelledby="native">
 <div class="chart-title"><div><div class="kicker">Single core · Native measurements</div>
 <h2 id="native">Buckets per pair of arrays</h2></div>
 <div class="switch" role="group" aria-label="Time units"><button aria-pressed="false" id="relative">Relative</button><button aria-pressed="true" id="absolute">Time</button></div></div>
-<div class="legend"><span class="blue">● Plug-in</span><span class="red">◆ Profile search</span></div>
+<div class="legend"><span class="blue">● Plug-in estimate</span><span class="red">◆ Profile likelihood</span></div>
 <div id="plot" data-series="[[&quot;1,024&quot;,[0.854468,0.865464,0.872102],[19.568051,19.584607,19.60502]],[&quot;4,096&quot;,[1.629379,1.639363,1.651541],[25.688831,25.708147,25.730929]],[&quot;16,384&quot;,[4.258578,4.2826125,4.342363],[33.325729,33.377686,33.71838]],[&quot;65,536&quot;,[14.331074,14.386688,14.453472],[48.245919,48.282427,48.35932]]]"></div><p id="scale-note"></p>
 <p>Each batch classifies 128 prepared pairs of arrays. Both infer the load. The estimates need not agree on each draw.</p>
 <details open><summary>Median and full range</summary>
 <div class="scroll" tabindex="0" role="region" aria-label="Timing comparison"><table>
-<thead><tr><th scope="col">Buckets per pair of arrays</th><th scope="col">Plug-in</th><th scope="col">Profile search</th><th scope="col">Median difference</th><th scope="col">Rounds</th></tr></thead>
-<tbody><tr><th scope="row">1,024</th><td data-label="Plug-in">865.46 µs<small>854.47 µs – 872.10 µs</small></td><td data-label="Profile search">19.585 ms<small>19.568 ms – 19.605 ms</small></td><td data-label="Median difference"><b class="blue">22.6× faster</b></td><td data-label="Rounds">12</td></tr><tr><th scope="row">4,096</th><td data-label="Plug-in">1.639 ms<small>1.629 ms – 1.652 ms</small></td><td data-label="Profile search">25.708 ms<small>25.689 ms – 25.731 ms</small></td><td data-label="Median difference"><b class="blue">15.7× faster</b></td><td data-label="Rounds">12</td></tr><tr><th scope="row">16,384</th><td data-label="Plug-in">4.283 ms<small>4.259 ms – 4.342 ms</small></td><td data-label="Profile search">33.378 ms<small>33.326 ms – 33.718 ms</small></td><td data-label="Median difference"><b class="blue">7.8× faster</b></td><td data-label="Rounds">12</td></tr><tr><th scope="row">65,536</th><td data-label="Plug-in">14.387 ms<small>14.331 ms – 14.453 ms</small></td><td data-label="Profile search">48.282 ms<small>48.246 ms – 48.359 ms</small></td><td data-label="Median difference"><b class="blue">3.4× faster</b></td><td data-label="Rounds">12</td></tr></tbody></table></div></details></section><article class="record"><h2>Study and controls</h2><p>Two streams share either 1/16 or 1/8 of their expected size. The load
+<thead><tr><th scope="col">Buckets per pair of arrays</th><th scope="col">Plug-in estimate</th><th scope="col">Profile likelihood</th><th scope="col">Median difference</th><th scope="col">Rounds</th></tr></thead>
+<tbody><tr><th scope="row">1,024</th><td data-label="Plug-in estimate">865.46 µs<small>854.47 µs – 872.10 µs</small></td><td data-label="Profile likelihood">19.585 ms<small>19.568 ms – 19.605 ms</small></td><td data-label="Median difference"><b class="blue">22.6× faster</b></td><td data-label="Rounds">12</td></tr><tr><th scope="row">4,096</th><td data-label="Plug-in estimate">1.639 ms<small>1.629 ms – 1.652 ms</small></td><td data-label="Profile likelihood">25.708 ms<small>25.689 ms – 25.731 ms</small></td><td data-label="Median difference"><b class="blue">15.7× faster</b></td><td data-label="Rounds">12</td></tr><tr><th scope="row">16,384</th><td data-label="Plug-in estimate">4.283 ms<small>4.259 ms – 4.342 ms</small></td><td data-label="Profile likelihood">33.378 ms<small>33.326 ms – 33.718 ms</small></td><td data-label="Median difference"><b class="blue">7.8× faster</b></td><td data-label="Rounds">12</td></tr><tr><th scope="row">65,536</th><td data-label="Plug-in estimate">14.387 ms<small>14.331 ms – 14.453 ms</small></td><td data-label="Profile likelihood">48.282 ms<small>48.246 ms – 48.359 ms</small></td><td data-label="Median difference"><b class="blue">3.4× faster</b></td><td data-label="Rounds">12</td></tr></tbody></table></div></details></section><article class="record"><h2>Study and controls</h2><p>Two streams share either 1/16 or 1/8 of their expected size. The load
 per stream ranges from 2 to 1048576. The question is how well a small
 array of paired registers distinguishes the cases without knowing the
 load. The model and split construction come from <a href="https://github.com/tavisrudd/rare-overlap-sketches">Rare Overlap

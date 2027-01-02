@@ -15,11 +15,13 @@ NATIVE = ROOT.parent / "native-experiments"
 MD = MarkdownIt("commonmark", {"html":False}).enable("table")
 
 
-from pages import measurements, timing_delta, headline
+from pages import measurements, timing_delta, headline, LINKS
+from context import METHODS, NATIVE_CONTEXT, TITLES
 
 def chart(study):
     samples = measurements(study)
-    left,blue,right,red=study.arms
+    left,_,right,_=study.arms
+    blue,red=METHODS[study.slug]
     table,points=[],[]
     for key,label in study.rows:
         p,q=key if isinstance(key,tuple) else (key,key)
@@ -103,6 +105,8 @@ def report(study):
         citation=f"{escape(cpu)} · Rust 1.100.0 · <a href='../native-experiments/README.md'>Native replay guide</a> · <a href='../native-experiments/replay.py'>Replay script</a>"
     content=MD.render(body)
     content=re.sub(r' style="text-align:[^"]+"','',content)
+    # Route chapter references in existing evidence to the same interactive text.
+    content=re.sub(r'href="\.\./chapter/([^/]+)/"',lambda m:'href="../read.html?c='+re.search('data-chapter="([^"]+)"',(ROOT.parent/'chapter'/m[1]/'index.html').read_text())[1]+'"',content)
     def mobile(match):
         html=match.group()
         headings=re.findall(r"<th>(.*?)</th>",html)
@@ -115,9 +119,14 @@ def report(study):
 
 
 def detail(study):
-    return frame(study.title,f"""
+    purpose,method=NATIVE_CONTEXT[study.slug]
+    reading=LINKS[study.slug]
+    if study.slug=='duels':reading+=' · '+LINKS['duel-cost']
+    if study.slug=='quadrature':reading+=' · '+LINKS['circle']
+    return frame(TITLES[study.slug],f"""
 <div class="overview"><div><div class="eyebrow"><a href="index.html#native-studies">Experiments</a> · {escape(study.topic)}</div>
-<h1>{escape(study.title)}</h1><p class="lead">{escape(study.takeaway)}</p></div>
+<h1>{TITLES[study.slug]}</h1><p class="lead">{purpose}</p>
+<p>{method}</p><p class="read-result">{reading}</p></div>
 <aside class="highlight">{headline(study)}<p>{escape(study.featured)} {escape(study.unit)}</p>
 <p><a href="#files">Source and evidence ↓</a></p></aside></div>
 {chart(study)}{report(study)}""")

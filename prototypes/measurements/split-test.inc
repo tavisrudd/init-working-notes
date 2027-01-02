@@ -20,12 +20,12 @@
 <div class=thirds id=labels></div>
 <p id=lift></p>
 <details><summary>Evidence and information from the next visitor</summary>
-<p id=evidence></p><p class=muted>The log Bayes factor compares two independent uniform rates with one shared uniform rate. Positive values favour separate rates. A model with identical rates asks a different question from whether two rates are close enough for practical purposes. Information gain is expected reduction in uncertainty about the sampled arm’s own rate.</p></details>
+<p id=evidence></p><p class="read-result"><!--INFO--></p><p class=muted>The log Bayes factor compares two independent uniform rates with one shared uniform rate. Positive values favour separate rates. A model with identical rates asks a different question from whether two rates are close enough for practical purposes. Information gain is expected reduction in uncertainty about the sampled arm’s own rate.</p></details>
 <p class=muted>Independent Beta(1,1) priors. The percentages integrate posterior mass over three intervals. A label requires the chosen posterior probability threshold. The default 95% is illustrative. This does not establish a frequentist error rate or justify repeated tests across many variants.</p>
 </div></section>
 <section><small>02　/　Next assignment</small><h2>How often would B get the next visitor?</h2>
 <div class=thirds id=policy></div>
-<p id=cost></p>
+<p id=cost></p><p class="read-result"><!--THOMPSON--></p>
 <details><summary>How the policies assign traffic</summary><p>Ordinary Thompson sampling chooses the larger posterior draw. The tie policy flips a fair coin whenever the two draws differ by at most the margin. Its probability of assigning B is the probability B is meaningfully better plus half the equivalence probability.</p>
 <p class=muted>The traffic gate uses the practical tie rule only after 20 visits and when at least 85% of assignments have gone to one arm. Otherwise it uses ordinary Thompson sampling. The threshold above does not affect allocation. None of these rules stops the experiment.</p></details></section>
 <section><small>03　/　Policy simulation</small><h2>Balance versus lost conversions</h2>
