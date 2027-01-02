@@ -14,8 +14,11 @@ ROOT = Path(__file__).resolve().parent
 DATA = json.loads((ROOT/"native.json").read_text())
 PORTFOLIO = "https://tavisrudd.github.io/math-papers-summary/"
 GRAPH = ["2 · 1 · 2", "1 · 1 · 1", "1 · 10 · 1", "3 · 1 · 3 · 1"]
+HOME = (ROOT.parent/"index.html").read_text()
+# Use the site's header verbatim, adjusting the Working Notes link for this directory.
+HEADER = HOME[HOME.index("<header>"):HOME.index("</header>")+len("</header>")].replace('href="./"', 'href="../"')
 CHAPTERS = {code:slug for code, slug in re.findall(r'data-code="([^"]+)"[^>]*?data-slug="([^"]+)"',
-                                                   (ROOT.parent/"index.html").read_text())}
+                                                   HOME)}
 
 
 def frame(title, main, index=False):
@@ -33,10 +36,7 @@ def frame(title, main, index=False):
 <link rel="stylesheet" href="lab.css{'?v=0.233.2' if index else ''}">
 <script src="../site.js"></script>{files}
 </head><body>
-<header><div class="bar">
-<a class="brand" aria-label="Hard Problems over Hidden Structure" href="{PORTFOLIO}"><span>Hard Problems</span><em>Hidden Structure</em></a>
-<nav aria-label="Working Notes"><a href="../">Working Notes</a><a href="../bounds.html">Bounds</a><a href="../theorems.html">Theorems</a><a href="index.html" aria-current="{'page' if index else 'true'}">Experiments</a></nav>
-<button id="theme" aria-label="Switch colour theme">◐ Carbon</button></div></header>
+{HEADER}
 <main class="lab">{main}</main>
 <footer><a href="index.html">All experiments</a><a href="README.md">Reproduction guide</a><a href="../about.html">About the notes</a></footer>
 </body></html>

@@ -16,6 +16,13 @@ def toggle(page,selectors):
     after=colors()
     assert prior and all(x!=y for x,y in zip(prior,after,strict=True)),(prior[:4],after[:4])
 
+def header(path):
+    return path.read_text().split('<header>',1)[1].split('</header>',1)[0]
+
+expected=header(root.parent/'index.html').replace('href="./"', 'href="../"')
+for page_path in root.glob('*.html'):
+    assert header(page_path)==expected,page_path
+
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=str(Path.home()/'.local/bin/tavis-nix/chromium-automation'),headless=True)
     try:
