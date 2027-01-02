@@ -63,7 +63,8 @@ def home():
 <div class="overview">
 <div><div class="eyebrow">Working Notes · Experiments</div>
 <h1>Algorithms from the Working Notes</h1>
-<p class="lead">Compare time, accuracy and resource use on fixed inputs. Each native study includes the Rust source, measurements and limits. Four examples also run in your browser.</p>
+<p class="lead">Compare time, accuracy and resource use on fixed inputs. Explore 27 scaling studies and a live Bayesian calculator alongside the original native measurements and four browser experiments.</p>
+<p class="jump"><a href="scaling.html">27 scaling studies →</a> <a href="split-test.html">Bayesian A/B test →</a></p>
 <p class="jump"><a href="#native-studies">{len(STUDIES)} native studies ↓</a> <a href="#live-studies">4 live experiments ↓</a></p></div>
 <aside><b>How to read the comparisons</b>
 <p><span class="blue">●</span> The featured method and <span class="red">◆</span> its comparison share a timing chart. Check which costs are included. A faster method can have higher error or return a different answer.</p>
@@ -163,6 +164,8 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument('--check',action='store_true')
     args=parser.parse_args()
+    from studies import render
+    render(ROOT,frame,args.check)
     pages={"index":home(),"method":method()}
     for i,c in enumerate(EXPERIMENTS):
         pages[c["slug"]]=detail(i,c)

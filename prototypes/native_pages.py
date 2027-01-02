@@ -96,7 +96,7 @@ def allocation_report(slug):
 def report(study):
     if study.special:
         raw=(ROOT/"README.md").read_text()
-        body=raw.split("### Native studies")[1].split("- **")[study.special-3]
+        body=raw.split("### Native studies")[1].split("\n## ",1)[0].split("- **")[study.special-3]
         body=body.split("**",1)[1].strip().replace("\n  "," ")
         if study.special==4:
             body+="\n\nAt 16,384 buckets the low and high groups made 364 and 393 errors out of 8,192 trials each. At 65,536 buckets the counts were three and four."

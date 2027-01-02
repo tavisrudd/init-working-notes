@@ -1,0 +1,101 @@
+(()=>{
+'use strict';
+const [families,items]=/*DATA*/;
+const $=id=>document.getElementById(id),num=x=>x.toLocaleString('en-US'),fmt=x=>+x.toPrecision(4),mult=x=>(x<.01?x.toPrecision(3):x.toFixed(2))+'×';
+const teal='var(--blue)',orange='var(--rust)',grid='var(--rule)';
+const line=(a,b,c,d,color=grid,dash='')=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${color}" stroke-dasharray="${dash}"/>`;
+function plot(points,w,h,mini=false,betas=[]){
+ const L=mini?4:79,R=w-(mini?4:23),T=mini?4:24,B=h-(mini?4:55);
+ const xs=points[0].map(p=>p[0]),ys=points.flatMap(a=>a.flatMap(p=>p.slice(1)));
+ const fits=betas.map((beta,i)=>{
+  const logA=points[i].reduce((v,[x,y])=>v+Math.log(y)-beta*Math.log(x),0)/xs.length;
+  return [xs[0],xs.at(-1)].map(x=>Math.exp(logA)*x**beta)
+ });
+ ys.push(...fits.flat());
+ const relative=mini||mode==='ratio';
+ if(relative)ys.push(1);
+ if(relative)ys.push(.8,1.25);
+ const lo=Math.min(...ys),hi=Math.max(...ys);
+ const X=x=>L+(R-L)*Math.log(x/xs[0])/Math.log(xs.at(-1)/xs[0]);
+ const Y=y=>B-(B-T)*Math.log(y/lo)/Math.log(hi/lo);
+ const label=(x,y,v,align='middle')=>`<text x="${x}" y="${y}" text-anchor="${align}">${v}</text>`;
+ let html='';
+ if(!mini){
+  for(let i=0;i<=4;i++){
+   const v=lo*(hi/lo)**(i/4);
+   html+=line(L,Y(v),R,Y(v))+label(L-7,Y(v)+4,+v.toPrecision(3)+(relative?'×':''),'end')
+  }
+  let last=-100;
+  xs.forEach((x,i)=>{
+   html+=line(X(x),T,X(x),B);
+   if(i===xs.length-1||(X(x)-last>68&&R-X(x)>72)){
+    html+=label(X(x),B+21,num(x),i===xs.length-1?'end':'middle');last=X(x)
+   }
+  });
+  html+=label((L+R)/2,h-5,items[idx].axis+' · log scale');
+ }
+ if(relative) html+=line(L,Y(1),R,Y(1),'var(--muted)','5 4');
+ points.forEach((arr,k)=>{
+  const color=k?orange:teal;
+  html+=`<polyline fill="none" stroke="${color}" stroke-width="2.4" points="${arr.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>`;
+  if(fits[k]) html+=line(L,Y(fits[k][0]),R,Y(fits[k][1]),color,'3 3');
+  arr.forEach(([x,v,a,b])=>{
+   if(a)html+=line(X(x),Y(a),X(x),Y(b),color);
+   html+=`<circle cx="${X(x)}" cy="${Y(v)}" r="${mini?2.5:4}" fill="${color}"><title>${num(x)} · ${fmt(v)}${relative?'×':' '+(items[idx].unit||(items[idx].work?'races':'ms'))}</title></circle>`
+  })
+ })
+ return `<svg aria-hidden="true" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${html}</svg>`
+}
+let idx=0,mode='ratio';
+document.querySelector('#studies').innerHTML=families.map(([name,i],j)=>{
+ const s=items[i],p=s.curves[0].points,r=s.ratio;
+ const extra=items.some(x=>x.family===j&&x.title.startsWith('Adaptive'))?' · switch tested':'';
+ const opponents=[...new Set(s.best.map(k=>s.curves[k].label))];
+ return `<a href="#s${i}"><b>${String(j+1).padStart(2,'0')}　${name}</b>${plot([p.map(([x],k)=>[x,r[k]])],215,51,true)}<strong>${mult(r[0])} → ${mult(r.at(-1))}</strong><span>${num(p[0][0])}–${num(p.at(-1)[0])} ${s.axis.toLowerCase()}</span><br><span>${s.unit||"Time"} vs ${opponents.join(" / ")}${extra}</span></a>`
+}).join('');
+$('study').innerHTML=items.map((s,i)=>`<option value="${i}">${s.title}</option>`).join('');
+function select(){
+ idx=Number(location.hash.slice(2))||0;
+ if(!items[idx])idx=0;
+ const s=items[idx];
+ $('study').value=idx;
+ document.querySelectorAll('#studies a').forEach((a,i)=>a.setAttribute('aria-current',s.family===i));
+ $('tag').textContent=String(1+s.family).padStart(2,'0')+' / '+families[s.family][0];
+ document.querySelector('h2').textContent=s.title;
+ $('source').textContent=families[s.family][2];
+ $('desc').textContent=s.desc;
+ const related=items.flatMap((v,i)=>v.family===s.family&&i!==idx?['<a href="#s'+i+'">'+v.title+'</a>']:[]);
+ if(s.family>=25)related.unshift('<a href="split-test.html">Open the live split test ↗</a>');
+ $('related').innerHTML=related.join('　·　');
+
+ $('compare').innerHTML='<option value="0">Best control per size</option>'+s.curves.map((c,i)=>i?`<option value="${i}">${c.label}${c.control?'':' (variant)'}</option>`:'').join('');
+ render();
+ if(location.hash.startsWith('#s'))$('panel').scrollIntoView();
+}
+function render(){
+ const s=items[idx],c=s.curves,a=c[0],p=a.points,k=+$('compare').value;
+ const unit=s.unit||(s.work?'races':'ms'),metric=' '+unit;
+ $('time').textContent=s.unit||(s.work?'Expected races':'Elapsed time');
+ $('ratio').textContent=s.unit?'Metric ratio':s.work?'Work ratio':'Speed ratio';
+ const b=s.best.map(i=>c[k||i]),q=b.map((v,i)=>v.points[i]),r=q.map(([x,t],i)=>[x,t/p[i][1]]);
+ const beta=k?c[k].beta:s.beta,rel=mode==='ratio';
+ $('ratio').setAttribute('aria-pressed',rel);$('time').setAttribute('aria-pressed',!rel);
+ $('stats').innerHTML=[['First → last',mult(r[0][1])+' → '+mult(r.at(-1)[1])],['β · '+a.label,a.beta.toFixed(2)],['β · '+(k?c[k].label:'best control'),beta.toFixed(2)],['Largest size · '+unit,fmt(p.at(-1)[1])+' vs '+fmt(q.at(-1)[1])]].map(([key,v])=>`<div><b>${key}</b><strong>${v}</strong></div>`).join('');
+ $('chart').innerHTML=plot(rel?[r]:[p,q],Math.max(290,$('chart').clientWidth),330,false,rel?[beta-a.beta]:[a.beta,beta]);
+ const legend=(color,v)=>`<span><i class="${color===teal?'blue-dot':'rust-dot'}"></i>${v}</span>`;
+ const ctrl=k?c[k].label:'Best control';
+ $('keys').innerHTML=rel?legend(teal,ctrl+metric+' ÷ '+a.label+metric)+'<span>Grey dash · parity at 1×</span>':legend(teal,a.label)+legend(orange,ctrl)+'<span>'+unit+' · log scale</span>';
+ const changes=r.flatMap(([x,v],i)=>i&&(v>=1)!==(r[i-1][1]>=1)?[num(r[i-1][0])+'–'+num(x)]:[]);
+ $('keys').innerHTML+='<span>Dotted lines · fitted power law</span>';
+ $('hint').textContent=(changes.length?'Observed change of lead between adjacent sizes '+changes.join(', ')+'.':(r[0][1]>1?a.label:ctrl)+' leads at every sampled size.');
+ const row=(arr,tag='td')=>'<tr>'+arr.map(x=>'<'+tag+'>'+x+'</'+tag+'>').join('')+'</tr>';
+ $('panel').querySelector('table').innerHTML=row([s.axis,'Ratio',a.label+' ('+unit+')','Other ('+unit+')','Compared with'],'th')+p.map(([x,v],i)=>row([num(x),mult(r[i][1]),fmt(v),fmt(q[i][1]),b[i].label])).join('');
+ $('fits').innerHTML='<table>'+row(['Method','β',...p.map(([x])=>num(x))],'th')+c.map((v,i)=>row([v.label+(i&&!v.control?' (variant)':''),v.beta.toFixed(3),...v.points.map(z=>fmt(z[1]))])).join('')+'</table>';
+}
+$('study').onchange=()=>location.hash='s'+$('study').value;
+$('compare').onchange=render;
+for(const key of ['ratio','time'])$(key).onclick=()=>{mode=key;render()};
+window.onresize=render;window.onhashchange=select;
+document.querySelectorAll('#studies a').forEach(a=>a.onclick=()=>{if(location.hash===a.hash)select()});
+select();
+})();

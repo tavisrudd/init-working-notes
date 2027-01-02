@@ -1,0 +1,57 @@
+(()=>{
+'use strict';
+const comparisons=/*MATCHED*/;
+const $=id=>document.getElementById(id),rows=/*ROWS*/,fresh=/*FRESH*/;
+$('panel').onchange=()=>{$('matched').innerHTML=comparisons[$('panel').value].map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')};
+$('panel').onchange();
+const ids=['sa','na','sb','nb','d','cut'];
+const pct=x=>(100*x).toFixed(2)+'%';
+const wasm=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('/*WASM*/'),c=>c.charCodeAt(0)))).exports;
+const designs=/*DESIGNS*/;
+$('base').innerHTML=[...new Set(designs.gentler.map(r=>r.pA))].sort((a,b)=>a-b).map(x=>'<option value="'+x+'">'+pct(x)+'</option>').join('');
+$('base').value='0.1';
+function power(){
+ const mode=$('plan').value, subset=designs[mode].filter(r=>r.pA===+$('base').value);
+ const [low,high,final]=({selected:[45,97.5,96.6],gentler:[45,98,96.4],'two-look':[60,98,97.2]})[mode];
+ $('rule').textContent='At the interim look, launch at '+high+'% or above. Stop without launching below '+low+'%. Otherwise continue and launch at '+final+'% or above at the final look. Baseline group for the selected design is '+subset[0].group+'.';
+ $('power').innerHTML='<table><tr><th>True B</th><th>Fixed launch</th><th>Two-look launch</th><th>Change (pp)</th><th>Mean per arm</th><th>Traffic saved</th></tr>'+subset.map(r=>'<tr><td>'+pct(r.pB)+'</td><td>'+pct(r.fixed_launch)+'</td><td>'+pct(r.sequential_launch)+'</td><td>'+((r.sequential_launch-r.fixed_launch)*100).toFixed(3)+'</td><td>'+Math.round(r.mean_per_arm)+'</td><td>'+pct(r.saved_fraction)+'</td></tr>').join('')+'</table>';
+}
+$('base').onchange=power;$('plan').onchange=power;power();
+function update(){
+ const [a,n,b,m,pp,cut]=ids.map(id=>$(id).valueAsNumber);
+ const ok=ids.every(id=>$(id).validity.valid&&Number.isFinite($(id).valueAsNumber))&&a<=n&&b<=m;
+ $('answer').hidden=!ok;$('policy').hidden=!ok;
+ if(!ok){$('msg').textContent='Check the counts, margin and threshold. Conversions cannot exceed visitors.';$('policy').innerHTML='';$('cost').textContent='';return}
+ const d=pp/100,p=[0,1,2].map(i=>wasm.probability(a,n,b,m,d,i));
+ const j=p.findIndex(x=>x>=cut/100);
+ $('msg').textContent=j<0?'Inconclusive at this threshold.':['A leads beyond the margin.','Practical equivalence meets the threshold.','B leads beyond the margin.'][j];
+ $('bar').replaceChildren(...p.map(x=>{const part=document.createElement('div');part.style.width=x*100+'%';return part}));
+ $('labels').innerHTML=p.map((x,i)=>'<div><strong>'+pct(x)+'</strong>'+['B worse','Within ±'+pp+' pp','B better'][i]+'</div>').join('');
+ $('lift').textContent='Posterior mean lift of B over A is '+(100*((b+1)/(m+2)-(a+1)/(n+2))).toFixed(3)+' percentage points.';
+ const extra=i=>wasm.extra(a,n,b,m,i);
+ const th=wasm.probability(a,n,b,m,0,2),tie=p[2]+p[1]/2,on=Boolean(extra(3));
+ $('evidence').textContent='Log Bayes factor '+extra(0).toFixed(4)+'. Expected information in nats for A is '+extra(1).toPrecision(5)+' and for B is '+extra(2).toPrecision(5)+'.';
+ $('policy').innerHTML=['Thompson','Practical ties','Traffic gate'].map((label,i)=>'<div>'+label+'<strong>'+pct([th,tie,on?tie:th][i])+'</strong></div>').join('');
+ const change=(tie-th)*((b+1)/(m+2)-(a+1)/(n+2));
+ $('cost').textContent='The traffic gate is '+(on?'active.':'inactive.')+' Practical ties change the expected next reward by '+(change*10000).toFixed(2)+' basis points versus Thompson. This one-step calculation excludes the value of future learning.';
+}
+for(const [name,values] of Object.entries({'Close call':[450,5000,510,5000],'Equivalent':[9000,100000,9100,100000],'Clear lift':[450,5000,630,5000],'Rare events':[0,500,3,500],'Lopsided traffic':[450,5000,60,500]})){
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>{[...values,1,95].forEach((x,i)=>$(ids[i]).value=x);update()};$('presets').append(b)
+}
+ids.forEach(id=>$(id).oninput=update);
+const horizons=[...new Set(rows.map(r=>r.horizon))];
+$('horizon').innerHTML=horizons.map(h=>'<option value="'+h+'">'+h.toLocaleString('en-US')+'</option>').join('');
+$('horizon').value=horizons.at(-1);
+function show(){
+ const freshRows=fresh.filter(r=>r.horizon===+$('horizon').value);
+ const t=(gap,name)=>freshRows.find(r=>r.gap===gap&&r.policy===name);
+ const names=['thompson','rope','gate'];
+ $('gatedbalance').textContent='At equal rates, the chance of one arm taking at least 90% of traffic was '+pct(t(0,'thompson').extreme)+' for Thompson, '+pct(t(0,'rope').extreme)+' with practical ties and '+pct(t(0,'gate').extreme)+' with the gate. Mean absolute differences in traffic share were '+names.map(n=>pct(t(0,n).imbalance)).join(', ')+' respectively.';
+ $('contrast').innerHTML='<table><tr><th>Gap</th><th>Thompson loss</th><th>Ties loss</th><th>Gated loss</th><th>Saved vs ties ± SE</th></tr>'+freshRows.filter(r=>r.policy==='gate').sort((a,b)=>a.gap-b.gap).map(r=>'<tr><td>'+r.gap*100+' pp</td>'+names.map(n=>'<td>'+t(r.gap,n).loss.toFixed(2)+'</td>').join('')+'<td>'+(-r.extra_vs_rope).toFixed(2)+' ± '+r.se_vs_rope.toFixed(2)+'</td></tr>').join('')+'</table>';
+ const data=rows.filter(r=>r.horizon===+$('horizon').value);
+ const get=(gap,m)=>data.find(r=>r.gap===gap&&r.method===m);
+ $('balance').textContent='When the rates were equal, one arm received at least 90% of traffic in '+pct(get(0,'thompson').extreme_share)+' of Thompson runs and '+pct(get(0,'rope').extreme_share)+' of ROPE-tie runs.';
+ $('scenario').innerHTML='<table><tr><th>True gap</th><th>Uniform loss</th><th>Thompson loss</th><th>ROPE loss</th><th>Extra loss ± SE</th></tr>'+data.filter(r=>r.method==='rope').map(r=>'<tr><td>'+100*r.gap+' pp</td>'+['uniform','thompson','rope'].map(m=>'<td>'+get(r.gap,m).pseudo_regret.toFixed(2)+'</td>').join('')+'<td>'+r.excess_regret_vs_thompson.toFixed(2)+' ± '+r.paired_se.toFixed(2)+'</td></tr>').join('')+'</table>';
+}
+$('horizon').onchange=show;show();update()
+})();

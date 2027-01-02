@@ -2,7 +2,7 @@
 
 ## Native measurements and live experiments, 2027-01-01
 
-The [experiment directory](index.html) links thirteen recorded studies
+The [experiment directory](index.html) includes a [scaling explorer](scaling.html) and a [Bayesian A/B calculator](split-test.html) alongside thirteen recorded studies
 and four live experiments. Eleven recorded studies have their own
 [native replay instructions](../native-experiments/README.md). The rest
 of this guide covers the four live examples, the fixed-load sketch and
@@ -113,3 +113,55 @@ Run `python3 -B pages.py` and then `python3 -B native_pages.py` with
 markdown-it-py 4.3.0 installed. Append `--check` to either command to
 verify the corresponding pages without writing. Native measurement
 replay does not require the presentation dependency.
+
+## Scaling explorer
+
+The [data](measurements/scaling.json) consist of a family index followed
+by 87 recorded grids. Each point gives the input size, central value and
+range where available. The explorer computes the best eligible comparison
+at each size. Adaptive panels compare dispatch with the better fixed
+choice. The supplied observations let readers check the ratios and fits.
+They are a snapshot. The package does not rerun the 27 workloads.
+
+## Sequential comparison
+
+Section 05 of the calculator compares binding two-look rules for two
+independent Bernoulli arms. The fixed rule uses uniform priors and a 95%
+posterior threshold for exceeding a one-point absolute difference after
+5,000 observations per arm. At interim, stop without launching below
+the lower cutoff and launch at or above the upper cutoff. Continue
+otherwise, then launch at or above the final cutoff. For the score and
+signed likelihood root, transform the listed thresholds by the standard
+normal quantile. The constrained MLE fits rates p and p + 0.01.
+See [group sequential risk differences](https://merck.github.io/gsDesign2/articles/story_risk_difference.html)
+for the score method. All three implementations are local.
+
+The first seven baselines are 2%, 5%, 10%, 15%, 20%, 35% and 50%.
+Selection minimizes mean visitors per arm across these rates and two
+lifts (zero and three points). The initial search checks 2,112 schedules,
+the expanded search 45,696 per family including that first grid, with
+interim sizes 2,000, 2,500 and 3,000. The pooled screen also requires
+passing 19 further baselines. Each pooled winner missed a constraint on
+one of 25 new midpoints. The refit requires all 51 rates. Its reported
+51-rate mean weights them equally. No design has a uniform guarantee.
+The [full results](measurements/control-check.csv) include smaller lifts
+outside the power requirements and a separate stress grid.
+
+Rebuild using Rust 1.100.0 with the wasm32-unknown-unknown target and
+uv with Python 3.12, NumPy 2.2.6 and SciPy 1.15.3 available offline.
+
+```sh
+cd measurements
+rustc +1.100.0 --edition 2021 --crate-type cdylib -O -Dwarnings --target wasm32-unknown-unknown -Cpanic=abort -Cstrip=symbols lib.rs -o calculator.wasm
+./control-run
+cmp control-fit.csv ~/.cache/working-notes/sequential/control-fit.csv
+cmp control-check.csv ~/.cache/working-notes/sequential/control-check.csv
+cd ..
+python3 -B pages.py --check
+```
+
+The search uses Fourier convolution. A direct binomial replay checks
+the winning schedules. Floating point results may differ in the final
+digits across systems. Sections 03 and 04 use separate recorded simulation
+and design tables. Only the calculator recomputes posterior probabilities
+from the counts entered by the reader.

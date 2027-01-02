@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+d=$HOME/.cache/working-notes/sequential
+mkdir -p "$d"
+rustc +1.100.0 --edition 2021 -Ctarget-cpu=native -O -Dwarnings controls.rs -o "$d/controls"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+runner=(uv run --offline --no-project --python 3.12 --with numpy==2.2.6 --with scipy==1.15.3 python -B)
+if (( $# )); then exec "${runner[@]}" controls.py "$@"; fi
+"${runner[@]}" controls.py build
+"${runner[@]}" controls.py train
+"${runner[@]}" audit-controls.py
+"${runner[@]}" control-check.py
